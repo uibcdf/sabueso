@@ -2,6 +2,12 @@
 
 Owner: Sabueso #112/#148. This is the current migration/resumption entry point.
 
+**Current operational override, 2026-11-16:** work is paused and GitHub access
+must not be attempted. Read the [local pause/restart handoff](PAUSE_HANDOFF_20261116.md)
+for the latest committed code, retained environment and unsynchronized local work.
+The transfer/publication instructions below retain their dated historical scope;
+they do not authorize remote operations during the current pause.
+
 **Destination update, 2026-11-06:** restoration, editable receiving and the
 95-case/two-consumer destination scope are complete. Independent verification
 matched all 10,654 original payload files. The maintainer subsequently requested

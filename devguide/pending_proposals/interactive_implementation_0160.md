@@ -11,12 +11,21 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 
 ## Resume here
 
-Checkpoint date: **2026-11-16 (UTC)**. Current owned-workspace adoption starts from
+**Paused at the maintainer's request.** Read the
+[local pause handoff](../PAUSE_HANDOFF_20261116.md) first; do not contact GitHub or
+continue implementation until explicitly resumed. Latest code is committed
+locally at `5fc23eb53b6b8aec66698328e5dce73c2fb7241a`. The
+[normal-close increment](interactive_workspace_close_0160.md) now completes the
+first independent task at bounded scope; scoping the separate reference reading
+is next. Main ledger states remain **20 done / 11 partial / 2 todo**.
+
+Checkpoint date: **2026-11-16 (UTC)**. Earlier owned-workspace adoption starts from
 `78c0958edd7dddd057829e2160216da0559d715d`; its
 [receipt](../evidence/interactive_development_workspace_checkpoint_20261116.json)
 binds the retained development overlay, checked launcher and actual Qt/original
-receiving. Application/scientific bytes remain unchanged apart from generated
-version metadata. The earlier
+receiving. That environment increment preserved application/scientific bytes
+apart from generated version metadata; the subsequent close increment changes
+the optional host/service/frontend with its own final receiving. The earlier
 [larger-model correction receipt](../evidence/interactive_mmcif_fix_checkpoint_20261116.json)
 keeps its isolated source/artifact scope, as do the preceding
 [Sketcher host receipt](../evidence/interactive_sketcher_qt_checkpoint_20261116.json),

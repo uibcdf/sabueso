@@ -5,6 +5,21 @@ Current working-state checkpoint: **2026-11-16 (UTC)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Execution paused — local restart point
+
+The maintainer requests a pause while GitHub access is unavailable. Read the
+[local handoff](PAUSE_HANDOFF_20261116.md) before any continuation. No remote
+Git/GitHub operation is authorized during this pause. Latest implementation is
+committed locally at **`5fc23eb53b6b8aec66698328e5dce73c2fb7241a`**; the locally
+cached `origin/main` is `bf4fb0c`, and the interrupted push outcome is unconfirmed.
+No push/transport remains running. These are local observations, not a remote
+state check. This documentation receives a separate local-only commit.
+
+The handoff records the verified code/artifacts, owned development environment,
+ignored resources to preserve, deferred #154 update and exact restart order.
+Next product work is scoping an independent reference reading; it is not started
+during the pause. Preserve existing acceptance/provider/CI remainders.
+
 ## Next product objective: interactive exploration in 0.16.0
 
 The [workspace-close increment](pending_proposals/interactive_workspace_close_0160.md)

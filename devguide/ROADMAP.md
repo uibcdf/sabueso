@@ -1,5 +1,10 @@
 # Sabueso — Roadmap
 
+Execution is currently paused at the maintainer's request. The
+[local handoff](PAUSE_HANDOFF_20261116.md) owns the pause/restart order and prohibits
+GitHub contact until explicit resumption. Goals and accepted scope below remain
+in force; the pause does not mark any requirement complete or waived.
+
 This page owns long-term objectives, their dependency structure and the integration
 of foundational and pilot-driven work. [CHECKPOINT](CHECKPOINT.md) owns current
 source/qualification; the [continuation plan](CONTINUATION_PLAN_20261104.md#execution-order)

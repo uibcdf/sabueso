@@ -1,5 +1,10 @@
 # Sabueso — Developer Guide
 
+**Development is paused at the maintainer's request.** Start with the
+[local pause/restart handoff](PAUSE_HANDOFF_20261116.md). Keep the latest code and
+ignored workspace resources local; do not contact GitHub until work is explicitly
+resumed. The accepted roadmap and implementation states below remain unchanged.
+
 Sabueso is MOLI's molecular Knowledge component. It builds traceable Cards and
 Decks from what scientific sources state and lets researchers and agents explore
 that knowledge. **Sabueso knows; it does not discover.** Source assertions,
@@ -17,7 +22,7 @@ anything: the remote repository does not contain the whole local state.
 | --- | --- |
 | What does Sabueso do, and why? | [VISION](VISION.md), [ARCHITECTURE](ARCHITECTURE.md), [DATA_FLOW](DATA_FLOW.md), [GLOSSARY](GLOSSARY.md) |
 | What is published, what is local, and what is next? | [CHECKPOINT](CHECKPOINT.md) |
-| In what order do we work? | [Immediate functional closeout of 0.15.0](pending_proposals/functional_closeout_0150.md), within the [integrated B0–B8 plan](CONTINUATION_PLAN_20261104.md#execution-order) |
+| In what order do we work? | [Pause and restart order](PAUSE_HANDOFF_20261116.md), then the [living 0.16.0 plan](pending_proposals/interactive_implementation_0160.md), within the [integrated B0–B8 plan](CONTINUATION_PLAN_20261104.md#execution-order) |
 | What must the complete Card experience deliver? | [Broad exploration inventory](pending_proposals/card_exploration_completion_0150.md) and [observable wow criteria](CONTINUATION_PLAN_20261104.md#required-wow-experience-in-0150) |
 | How can an independent researcher review it? | [Participant invitation and tasks](../docs/content/user/researcher_review.md), [blank worksheet](../docs/_static/researcher_review_worksheet.txt) and [maintainer preparation](pending_proposals/researcher_acceptance_0150.md); the maintainer defers this trial until after 0.15.0, with no independent acceptance claimed |
 | What are the long-term goals and dependencies? | [Accepted six-stage program](ROADMAP.md#accepted-long-term-execution-stages) and [its execution](CONTINUATION_PLAN_20261104.md#accepted-six-stage-program) |
