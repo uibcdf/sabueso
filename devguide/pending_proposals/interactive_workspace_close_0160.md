@@ -1,0 +1,90 @@
+---
+summary: Expose complete-workspace save status and protect normal Qt closing without blocking owned shutdown.
+issue: uibcdf/sabueso#154
+status: open
+opened: 2026-11-16
+verification: implementation_checkpoint
+area: [human-exploration, persistence, lifecycle]
+---
+
+# Workspace save status and normal closing
+
+This implements the first [provider-independent increment](interactive_implementation_0160.md#provider-independent-next-block).
+The application now distinguishes an empty workspace, a complete workspace last
+saved or opened unchanged, and readings/navigation not covered by that save.
+The status concerns the application session, not scientific truth or file backups.
+
+## Researcher-visible behavior
+
+A normal Qt window close checks the service's current state. Unsaved work offers
+**Cancel closing**, **Close without saving**, or **Save workspace and close**.
+Cancel retains the original reading and restores the initiating keyboard control.
+A failed save leaves the window and unsaved status available for retry. A complete
+successful save permits closing; an unchanged original workspace or empty window
+needs no user choice. Saving a Card/Deck reading alone does not save the complete
+workspace's query/history context and does not clear its unsaved marker.
+
+A pending source query or unopened result gets an explicit discard warning.
+Saving before closing includes only the already opened readings and query
+history; it neither waits for nor adopts the pending answer. Automatic query
+adoption pauses while close confirmation is active. Canceling closing permits
+ordinary query handling again. With no service available, save is disabled and
+the user can keep the visible reading or explicitly close without saving.
+
+## Operational boundary
+
+One private service generation tracks accepted Card/Deck/original-file changes,
+navigation and source-result adoption/return. Only successful complete-workspace
+publication or admitted original-workspace reopening marks the generation saved.
+Failed/stale actions leave it alone. Successful navigation conservatively marks
+work unsaved even when the user later returns to a visually familiar page.
+Scroll, hover, layout and molecular camera/selection are outside this generation.
+No Card schema, saved format, assertion, unit or scientific verifier changes.
+
+The authenticated `GET /api/workspace-state` takes the ordinary session lock and
+reports only finite operational state/current revisions. It does not serialize
+Cards or query sources. The frontend waits for already issued mutations before
+checking clean status. The existing workspace publisher still verifies the full
+native envelope and atomically creates its new output. An output-directory
+failure now receives an ordinary storage diagnostic.
+
+The thin native host requests a close decision from the portable frontend and
+polls only while that close attempt is active. A missing/unresponsive frontend
+falls back to a native cancel/discard question; no unknown state silently permits
+closing. Callback generations prevent late replies from affecting a newer close.
+SIGTERM/SIGINT explicitly invalidate callbacks and bypass the human question so
+owned termination remains bounded. Normal accepted closing delegates to the
+underlying WebEngine close handler before retiring the existing page/profile.
+
+## Receiving and limits
+
+The [receipt](../evidence/interactive_workspace_close_checkpoint_20261116.json)
+binds source, the locally built diagnostic wheel/sdist, copied installed tests,
+native Qt controls and actual resource observations. The source gate passes
+215 cases and the copied installed gate passes 212; source and installed Qt
+each pass 29 checks. Published pytest-receptor
+1.2.0 records complete, integrity-verified streams; the shared development
+receptor and shared environment are unchanged.
+
+`devtools/workspace_close_journey.mjs` uses actual Qt close events, pointer controls,
+an owned output obstruction, service loss and restart from the saved original.
+Its optional frozen-client query control holds a synthetic latency fence, checks
+the pending warning and cancellation, then saves the already opened reading
+without adopting the pending result. Synthetic Cards assert no biological facts.
+The receiver records owned process identities and waits a bounded cleanup window;
+no foreign process is stopped. Actual Qt/software-rendered screenshots and DOM/focus checks
+do not supply independent human understanding or native Windows/macOS acceptance.
+
+Earlier failed controls remain evidence: an initial guessed title expectation,
+an unfocusable test control, blocked signal shutdown, and a termination abort
+leaving an owned child. Those executions are not passes. Callback invalidation
+and the base close handler correction receive subsequent clean process retirement;
+their individual contributions to that abort were not separately isolated.
+
+This protects normal application close. It does not implement crash/autosave
+recovery, warn before every file replacement/reopen, monitor external deletion of
+saved files, or persist layout, model scene/camera or pending jobs in Knowledge.
+General provider lifetime, native-platform receiving and human acceptance keep
+S5.3 partial. The main 33-row ledger remains 20 done / 11 partial / 2 todo; the
+next proposed independent increment is a separate reference reading. Supported
+2D/3D integration stays with the existing provider handoffs.

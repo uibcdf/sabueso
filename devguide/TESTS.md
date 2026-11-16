@@ -1631,6 +1631,21 @@ then [staged installed-package gates](../devtools/conda-build/README.md) qualify
 releases across the required OS/minor matrix. Direct development publication with
 deferred CI must be labelled as such and never presented as a qualified checkpoint.
 
+## Normal explorer-close receiving
+
+Normal explorer-close behavior selects `tests/explorer`, the source-only launcher
+controls and a bounded actual `devtools/workspace_close_journey.mjs` run. The
+receiver requires `--output` (a new owned directory), `--card`, and `--python`;
+`--fixtures temp_data` adds the paused frozen-query control. Select the existing
+resource observer rather than unbounded parallelism. Check normal-close cancel,
+complete versus individual saving, failed output/retry, unchanged original/empty
+close, service loss, pending-result exclusion and signal termination. Record every
+owned descendant's retirement. Installed receiving copies the runtime tests and
+public fixtures outside the checkout, excluding only the frontend-source
+inspection already received in the source gate. Bind source/wheel/sdist/install
+payloads and complete receptor integrity; interrupted or cleanup-failed runs are
+not passes. See the [close scope](pending_proposals/interactive_workspace_close_0160.md).
+
 ## Quality rules for knowledge
 
 - Every selected value retains supporting SourceAssertions; selection preserves

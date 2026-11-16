@@ -7,15 +7,18 @@ This page owns current state; dated receipt histories are linked below.
 
 ## Next product objective: interactive exploration in 0.16.0
 
-The [provider-independent next block](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
-now prioritizes investigating unsaved-work status/normal-close protection,
-scoping an independent reference reading and reviewing the available public
-scientific journeys while the separate visual-provider teams advance. These are
-proposed increments and prepared review tasks, not new delivered features or
-added release requirements. Actual source-bound 2D and supported mapped 3D retain
-their provider dependencies; the main ledger remains **20 done / 11 partial /
-2 todo**. Code inspection identifies the close-protection risk; no data-loss
-incident or human acceptance is claimed.
+The [workspace-close increment](pending_proposals/interactive_workspace_close_0160.md)
+now exposes complete-workspace save status and guards normal Qt close with
+save/discard/cancel. Failed saves preserve the reading; pending queries are
+explicitly excluded from saving and discarded on close. Unchanged original
+workspaces close without a user choice; signals invalidate pending callbacks
+and retain bounded owned shutdown. Source/installed receiving and failed controls
+are bound by the [receipt](evidence/interactive_workspace_close_checkpoint_20261116.json).
+The [independent queue](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
+now moves to scoping a separate reference reading and reviewing the available
+scientific journeys while the visual-provider teams advance. Crash recovery,
+human/native-platform acceptance and source-bound 2D/mapped 3D remain open;
+the main ledger stays **20 done / 11 partial / 2 todo**.
 
 The [checked local explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
 now retains the received fixed MolSysMT source in `build/explorer-development/`

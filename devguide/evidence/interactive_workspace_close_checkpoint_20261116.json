@@ -1,0 +1,546 @@
+{
+  "format": "sabueso.interactive_workspace_close_checkpoint@1",
+  "owner": "uibcdf/sabueso#154",
+  "completed_at": "2026-11-16T04:30:14.462775+00:00",
+  "base_commit": "bf4fb0c25264b9269c0fbd6113923dec30779520",
+  "scope": "Normal application close with complete-workspace operational state; native formats/scientific behavior unchanged. No crash recovery or version acceptance.",
+  "source_sha256": {
+    "sabueso/explorer/_qt.py": "c19c9ebdb5677e7ff4427db08f8e794691082eb13e868ee13e5d7c69b6151662",
+    "sabueso/explorer/_service.py": "f0d8d394156893245b41cb120448f65969ba44e4937f869941d49ad7240883cf",
+    "sabueso/explorer/_assets/app.js": "6f101b4860ea496d6f9088f2e264191a866b56e5a02f07676edb9a366301c042",
+    "sabueso/explorer/_assets/app.css": "d4f1ef46f4068f61ebe4bfebb41177545e2a6dfc22597a8210e680656fd01bba",
+    "frontend/explorer/src/app.tsx": "a0ce41e237e9d86bbbc202c3826b53e90064944452506e30802cb28bb2e2034f",
+    "frontend/explorer/src/workspace_close.tsx": "6fc89490ccc375aa4b19e7b325c29897f42fa6276d1c40ac343af048668f8f44",
+    "frontend/explorer/src/style.css": "92663056f623090e7629a855e0aa3eb7c71056c215aa42549a99ea06c6a4510a",
+    "devtools/workspace_close_journey.mjs": "b3cab4482cff36ac98645fe0e4ad304ab819dfd8e97fe8888dd4152200e57130",
+    "tests/explorer/test_workspace_status_offline.py": "e53946b8ebafaf7fa402f38bc3e05b25f43d4c9f9b758faa9c2b664c04568fe2",
+    "tests/explorer/test_service_offline.py": "3d71e1e78065d5686bffbc19e92087124074ab340f8dfd5950af282a7c7c09e8",
+    "tests/explorer/test_queries_offline.py": "4af14d9f797f4a9f3061d4ec6290cda93555fe09f6d14c2b01aa60dbfa9f5802"
+  },
+  "python_gates": {
+    "focused-status-final": {
+      "complete": true,
+      "integrity_valid": true,
+      "counts": {
+        "collected": 5,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 5,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 5,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "duration_s": 5.124686482944526,
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "3c8f8f9c0d194b9b596b9300c7a513578e6c9ae035f3866c3ac043495c025e4b",
+        "records": 16
+      },
+      "raw_events": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1/focused-status-final.jsonl",
+      "resources": {
+        "owner": "uibcdf/sabueso#154",
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "taskset",
+          "-c",
+          "0,1",
+          "build/explorer-development/env/bin/python",
+          "-m",
+          "pytest",
+          "tests/explorer/test_workspace_status_offline.py",
+          "-m",
+          "not online",
+          "--receptor=llm",
+          "--receptor-events=/tmp/sabueso-unsaved-20261116-v_nf5cpe/focused-status-final.jsonl"
+        ],
+        "cwd": "/fast_data/home/liliana/repos@uibcdf/sabueso",
+        "returncode": 0,
+        "elapsed_s": 5.96,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 115318784,
+        "minimum_host_available_bytes": 38662811648,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        },
+        "scope": "Sampled observer, no reservation; exploratory software/native scopes remain distinct"
+      }
+    },
+    "explorer-gate": {
+      "complete": true,
+      "integrity_valid": true,
+      "counts": {
+        "collected": 215,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 215,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 215,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 4,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "duration_s": 186.09368090494536,
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "2b28b9c66b038e53ee8caed01b2b97a726ea704c0dbded015ca427c6a320bca0",
+        "records": 655
+      },
+      "raw_events": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1/explorer-gate.jsonl",
+      "resources": {
+        "owner": "uibcdf/sabueso#154",
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "taskset",
+          "-c",
+          "0,1,2,3",
+          "build/explorer-development/env/bin/python",
+          "-m",
+          "pytest",
+          "tests/explorer",
+          "tests/test_explorer_workspace.py",
+          "-m",
+          "not online",
+          "--receptor=llm",
+          "--receptor-events=/tmp/sabueso-unsaved-20261116-v_nf5cpe/explorer-gate.jsonl"
+        ],
+        "cwd": "/fast_data/home/liliana/repos@uibcdf/sabueso",
+        "returncode": 0,
+        "elapsed_s": 187.15,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 343654400,
+        "minimum_host_available_bytes": 40487129088,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        },
+        "scope": "Sampled observer, no reservation; exploratory software/native scopes remain distinct"
+      }
+    },
+    "installed-gate": {
+      "complete": true,
+      "integrity_valid": true,
+      "counts": {
+        "collected": 212,
+        "deselected": 1,
+        "errors": 0,
+        "executed": 212,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 212,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 4,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "duration_s": 184.46282374300063,
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "674e71097cec42e397a005a4e8cc378c8c9fd61c181912d60d6aee09e1f453ef",
+        "records": 646
+      },
+      "raw_events": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1/installed-gate.jsonl",
+      "resources": {
+        "owner": "uibcdf/sabueso#154",
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "taskset",
+          "-c",
+          "0,1,2,3",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-env/bin/python",
+          "-m",
+          "pytest",
+          "tests/explorer",
+          "--deselect=tests/explorer/test_service_offline.py::test_frontend_assets_declared_and_contain_no_comparison_runtime",
+          "-m",
+          "not online",
+          "--receptor=llm",
+          "--receptor-events=/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-gate.jsonl"
+        ],
+        "cwd": "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-receiving",
+        "returncode": 0,
+        "elapsed_s": 185.498,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 326635520,
+        "minimum_host_available_bytes": 40474689536,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        },
+        "scope": "Sampled observer, no reservation; exploratory software/native scopes remain distinct"
+      }
+    }
+  },
+  "source_epoch_note": "The 215-case source gate predates the final Qt shutdown correction. The final runtime is independently bound to the installed 212-case gate and final actual Qt journeys; every package file matches source/wheel/sdist/install.",
+  "final_Qt": {
+    "qt-close-complete": {
+      "checks": {
+        "new_capture_unsaved": true,
+        "native_close_offers_three_actions": true,
+        "cancel_keeps_original_reading": true,
+        "cancel_restores_keyboard_control": true,
+        "full_save_clears_unsaved": true,
+        "layout_and_scroll_leave_saved_state": true,
+        "navigation_marks_workspace_unsaved": true,
+        "reading_only_does_not_save_workspace": true,
+        "failed_save_keeps_window_and_unsaved_state": true,
+        "previous_workspace_not_overwritten": true,
+        "retry_saves_then_closes": true,
+        "original_workspace_opens_clean": true,
+        "unchanged_original_closes_without_choice": true,
+        "reopening_does_not_change_original": true,
+        "discard_closes_without_new_file": true,
+        "empty_window_closes_without_choice": true,
+        "service_loss_does_not_silently_close": true,
+        "save_disabled_without_service": true,
+        "cancel_after_service_loss_keeps_window": true,
+        "explicit_close_after_service_loss": true,
+        "signal_does_not_wait_for_dialog": true,
+        "pending_query_warning": true,
+        "cancel_keeps_pending_query": true,
+        "pending_result_not_adopted_into_save": true,
+        "original_reading_saved_during_pending": true,
+        "pending_window_closes_cleanly": true,
+        "input_unchanged": true,
+        "no_script_errors": true,
+        "owned_descendants_retired": true
+      },
+      "check_count": 29,
+      "forced_shutdown_seconds": 0.5011105550000029,
+      "owned_processes_after_cleanup": [],
+      "raw_receipt": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1/qt-close-complete/receipt.json",
+      "resources": {
+        "owner": "uibcdf/sabueso#154",
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "taskset",
+          "-c",
+          "0,1,2,3",
+          "node",
+          "devtools/workspace_close_journey.mjs",
+          "--output",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/qt-close-complete",
+          "--card",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/synthetic-card.json",
+          "--python",
+          "/fast_data/home/liliana/repos@uibcdf/sabueso/build/explorer-development/env/bin/python",
+          "--fixtures",
+          "/fast_data/home/liliana/repos@uibcdf/sabueso/temp_data"
+        ],
+        "cwd": "/fast_data/home/liliana/repos@uibcdf/sabueso",
+        "returncode": 0,
+        "elapsed_s": 44.036,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 995065856,
+        "minimum_host_available_bytes": 40844414976,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        },
+        "scope": "Sampled observer, no reservation; exploratory software/native scopes remain distinct"
+      }
+    },
+    "qt-installed": {
+      "checks": {
+        "new_capture_unsaved": true,
+        "native_close_offers_three_actions": true,
+        "cancel_keeps_original_reading": true,
+        "cancel_restores_keyboard_control": true,
+        "full_save_clears_unsaved": true,
+        "layout_and_scroll_leave_saved_state": true,
+        "navigation_marks_workspace_unsaved": true,
+        "reading_only_does_not_save_workspace": true,
+        "failed_save_keeps_window_and_unsaved_state": true,
+        "previous_workspace_not_overwritten": true,
+        "retry_saves_then_closes": true,
+        "original_workspace_opens_clean": true,
+        "unchanged_original_closes_without_choice": true,
+        "reopening_does_not_change_original": true,
+        "discard_closes_without_new_file": true,
+        "empty_window_closes_without_choice": true,
+        "service_loss_does_not_silently_close": true,
+        "save_disabled_without_service": true,
+        "cancel_after_service_loss_keeps_window": true,
+        "explicit_close_after_service_loss": true,
+        "signal_does_not_wait_for_dialog": true,
+        "pending_query_warning": true,
+        "cancel_keeps_pending_query": true,
+        "pending_result_not_adopted_into_save": true,
+        "original_reading_saved_during_pending": true,
+        "pending_window_closes_cleanly": true,
+        "input_unchanged": true,
+        "no_script_errors": true,
+        "owned_descendants_retired": true
+      },
+      "check_count": 29,
+      "forced_shutdown_seconds": 0.40134500299999853,
+      "owned_processes_after_cleanup": [],
+      "raw_receipt": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1/qt-installed/receipt.json",
+      "resources": {
+        "owner": "uibcdf/sabueso#154",
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "taskset",
+          "-c",
+          "0,1,2,3",
+          "node",
+          "devtools/workspace_close_journey.mjs",
+          "--output",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/qt-installed",
+          "--card",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/synthetic-card.json",
+          "--python",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-env/bin/python",
+          "--fixtures",
+          "/fast_data/home/liliana/repos@uibcdf/sabueso/temp_data",
+          "--application-root",
+          "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-receiving"
+        ],
+        "cwd": "/fast_data/home/liliana/repos@uibcdf/sabueso",
+        "returncode": 0,
+        "elapsed_s": 43.086,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 992628736,
+        "minimum_host_available_bytes": 40474689536,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        },
+        "scope": "Sampled observer, no reservation; exploratory software/native scopes remain distinct"
+      }
+    }
+  },
+  "artifact_original_proof": {
+    "wheel": {
+      "name": "sabueso-0.14.0+306.gbf4fb0c.dirty-py3-none-any.whl",
+      "sha256": "d2d798247b4abd2237c6475c4eb0afa2c27e32a5b6897438386d6a32dcba5468"
+    },
+    "sdist": {
+      "name": "sabueso-0.14.0+306.gbf4fb0c.dirty.tar.gz",
+      "sha256": "f834b3679a7a539e52559cdbb9ca72d1cf25a9e3902f5b398847521620729be2"
+    },
+    "installed_module": "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-env/lib/python3.14/site-packages/sabueso/__init__.py",
+    "installed_version": "0.14.0+306.gbf4fb0c.dirty",
+    "editable": false,
+    "runtime_original_SOURCE_and_installed_bytes_equal": {
+      "sabueso/explorer/_qt.py": "c19c9ebdb5677e7ff4427db08f8e794691082eb13e868ee13e5d7c69b6151662",
+      "sabueso/explorer/_session.py": "521687245ec5386574817c5ebfaf661347dd3abdc71722f0769f369539296b30",
+      "sabueso/explorer/_molecular.py": "a9ded2e47fad16cc83af3f5f78e5463334357e84f82d4c4da0dc24692f607c72",
+      "sabueso/explorer/_service.py": "f0d8d394156893245b41cb120448f65969ba44e4937f869941d49ad7240883cf",
+      "sabueso/explorer/_deck_session.py": "7b65196019d0f2a04569fac255e5f3dd6b20c3a94b25209f6d3d86c10737003f",
+      "sabueso/explorer/_source_choices.py": "208d0d02395d4b6eb55d2645ff469cb7e13099a8a4a487b2695ea39b4657e559",
+      "sabueso/explorer/_presentation.py": "2b0434795de70337eedfe4636dd6a6e2dd9d58fce82d50ffd3ca3c1f0b309c95",
+      "sabueso/explorer/__init__.py": "d9f38870c8c8cb9a246e19c53547451343ff05bd8724b52d11b16ea805f07062",
+      "sabueso/explorer/_association_presentation.py": "590c8f44e26ff59af5509d82f1d7278aa9d0a31dd4fd1fc812904c36626bd034",
+      "sabueso/explorer/_record_queries.py": "c3c214d566af6cdbd324bf7fc06cdcb4894f264adb9c67c830a0c09807433e2a",
+      "sabueso/explorer/_layout.py": "83ff00cc24e9d0fe22210ffa61908fa45d1982774ac0097bd554d26f286ad072",
+      "sabueso/explorer/__main__.py": "13e6fc8829e6dd3b15c8523dac1b21a6dcdcd0ec4f3119c417f61c9a1d412891",
+      "sabueso/explorer/_workspace.py": "84f3c23b3b4cb0d7216e8b763b11a2343236a22abef743687c45816813d61fbd",
+      "sabueso/explorer/_queries.py": "a56330d66e7476b4d8e034884c1bf2ec9c763867701c605259ecba3d31e8bf11",
+      "sabueso/explorer/_resolution.py": "7a165ba64694d64f9cda93a12315b77533b1f2e51d7302b68baaf36df6cc9ac9",
+      "sabueso/explorer/_assets/app.js": "6f101b4860ea496d6f9088f2e264191a866b56e5a02f07676edb9a366301c042",
+      "sabueso/explorer/_assets/app.css": "d4f1ef46f4068f61ebe4bfebb41177545e2a6dfc22597a8210e680656fd01bba",
+      "sabueso/explorer/_assets/notices.txt": "a238c0f2172b6b9507e352ce97d0065b73c0abe2b076493e6553789f675e0b15",
+      "sabueso/explorer/_assets/index.html": "be4705852899de9486e6c01fb0d92ad99301024833c9c7b50b545a3827cc785d",
+      "sabueso/core/card_exploration_storage.py": "ded6cfc512de97a667278b023d48f9c4e20ff66914e46879a968622fbdd66bd7",
+      "sabueso/core/deck_exploration_storage.py": "69eafde545d4f1fd84b9660515f636d9d0a146b0a86400c8c6600acad0b50c71",
+      "sabueso/core/_variant_history_v1/SOURCE.json": "b55ee3cd34ef6f7efdca561ce4b06fbacb8ea4f3ca67f7bb2d362cb82f3a6998",
+      "sabueso/core/_sequence_change_history_v1/SOURCE.json": "c7a43ebf63201757abfede8ec0eee1820199ff53bfbf8fd93e4506372aa7c8c0",
+      "sabueso/core/_molecule_activity_history_v1/SOURCE.json": "14d59d034aa795516bc3258f11f8a4f8caaa1b5b38b3c30bfb273f8cfddde797",
+      "sabueso/core/_protein_context_history_v1/SOURCE.json": "de78272c691573e26e04c6028cd7a375616c7c2e51d0e43d7623462bbcf40823",
+      "sabueso/core/_disease_association_history_v1/SOURCE.json": "a927a304b67df6144995c9d5f21e44ff4a34a98e8023221e47361f3dfe53feef",
+      "sabueso/core/_knowledge_comparison_history_v1/SOURCE.json": "cf1f610bff358f89a432484952ddeec7eec3d661615035ead720ea7eb202dd8a",
+      "sabueso/core/_clinical_history_v1/SOURCE.json": "00688c256d6aee51ebc97d752fdd641f7317c5d399ae8dd84db0ee4dc7e60650"
+    },
+    "genuine_prechange_workspace_inert_and_unchanged": true,
+    "original_sha256": "83677c29c26d3676f23009e5df884bbf05bbc872a6e2ace9517f1035ce2398af",
+    "original_native_content_and_exact_back": true,
+    "no_optional_graphics_or_scientific_provider_imports": true,
+    "scope": "Noneditable unpublished diagnostic artifact with shared editable dependencies; not clean public/candidate/platform qualification"
+  },
+  "all_package_payload": {
+    "file_count": 954,
+    "source_wheel_sdist_installed_equal": true,
+    "raw_hashes": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1/all-package-payload.json"
+  },
+  "original_verification_resources": {
+    "owner": "uibcdf/sabueso#154",
+    "command": [
+      "nice",
+      "-n",
+      "10",
+      "taskset",
+      "-c",
+      "0,1",
+      "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-env/bin/python",
+      "/tmp/sabueso-unsaved-20261116-v_nf5cpe/receive_artifact.py"
+    ],
+    "cwd": "/tmp/sabueso-unsaved-20261116-v_nf5cpe/installed-receiving",
+    "returncode": 0,
+    "elapsed_s": 28.885,
+    "stop_reason": null,
+    "peak_owned_rss_bytes": 354742272,
+    "minimum_host_available_bytes": 40887988224,
+    "survivors_after_command": [],
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "native_threads": 1
+    },
+    "scope": "Sampled observer, no reservation; exploratory software/native scopes remain distinct"
+  },
+  "protected_original": {
+    "path": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-composition-20261115-1/baseline/workspace.json.gz",
+    "sha256": "83677c29c26d3676f23009e5df884bbf05bbc872a6e2ace9517f1035ce2398af"
+  },
+  "failed_controls": [
+    {
+      "name": "focused-status",
+      "scope": "One guessed title assertion failed; four passed. Human receptor summary only, no complete JSONL. Not counted as receiving."
+    },
+    {
+      "name": "qt-close",
+      "scope": "Initial focus expectation targeted a disabled control; forced signal shutdown was blocked. Failed."
+    },
+    {
+      "name": "qt-close-final",
+      "scope": "Functional checks passed after the signal bypass; observer rejected a remaining child. Forced Qt termination logged an abort. Not accepted."
+    },
+    {
+      "name": "qt-close-received",
+      "scope": "Explicit descendant check failed after termination abort. Subsequent callback invalidation/base close delegation received clean shutdown; their separate causal contributions were not isolated."
+    }
+  ],
+  "resource_policy": {
+    "host_physical_cores": 20,
+    "host_ram_gib": 60.52,
+    "initial_available_ram_gib": 36.47,
+    "initial_cpu_percent": 12.0,
+    "memory_pressure_avg10": 0.0,
+    "swap_io_before_and_after": {
+      "sin_bytes": 1098088448,
+      "sout_bytes": 2074288128
+    },
+    "manager": "No Slurm allocation; user states infrastructure is not ready for Slurm execution. Bounded direct execution.",
+    "maximum_concurrent_owned_cpu_affinity": 8,
+    "maximum_combined_observer_rss_ceilings_gib": 8,
+    "host_available_floor_gib": 16,
+    "observation_not_reservation": true
+  },
+  "scientific_and_native_implementation_unchanged": true,
+  "local_gates": {
+    "ruff_format_check": "passed; 1795 files",
+    "ruff_check": "passed",
+    "moli_governance": "passed",
+    "frontend_typecheck": "passed",
+    "frontend_build": "passed",
+    "node_syntax": "passed",
+    "links_and_ledger": "passed; 686 relative Markdown targets and unchanged 20/11/2 ledger"
+  },
+  "plan": {
+    "main_microstages": {
+      "done": 20,
+      "partial": 11,
+      "todo": 2
+    },
+    "independent_queue_1": "done at bounded normal-close scope",
+    "S5.3": "partial; provider/general lifetime, native Windows and unsaved crash recovery remain open",
+    "next": "Scope an independent reference reading; exact original/source/Deck context, persistence and resource bounds first."
+  },
+  "limits": [
+    "No crash/autosave recovery or guard before every replacement/reopen.",
+    "Saved status records accepted save/load generation; it does not monitor external file deletion.",
+    "Layout/model scene/camera/selection/pending jobs remain outside workspace Knowledge.",
+    "No independent human usability, native Windows/macOS or general renderer-crash-fallback acceptance.",
+    "No source-bound 2D/mapped 3D, provider dependency adoption, CI dispatch, release/tag/publication or whole-version acceptance."
+  ],
+  "deferred_ci": {
+    "head": "Commit introducing this receipt; exact committed SHA recorded in the consolidated #154 report.",
+    "scope": "Exact-final-source full offline/candidate/hosted and native-platform receiving",
+    "owners": [
+      "uibcdf/sabueso#154",
+      "uibcdf/sabueso#153",
+      "uibcdf/sabueso#112"
+    ],
+    "recovery_route": "Authorized exact-candidate/hosted recovery through existing CI/governance and gh-run-receptor; [skip ci] intermediate source checkpoint."
+  },
+  "raw_evidence": {
+    "path": "recovered_work/checkpoint_recovery_20261106/interactive-workspace-close-20261116-1",
+    "owner": "uibcdf/sabueso#154",
+    "review_trigger": "Next affected workspace/lifecycle change or 0.16 candidate",
+    "scope": "Public frozen/synthetic controls, exact final artifacts and useful negative records."
+  },
+  "cleanup": {
+    "temporary_root": "/tmp/sabueso-unsaved-20261116-v_nf5cpe",
+    "state": "completed",
+    "retained_useful_workspace": "build/explorer-development/; unchanged ownership and source cohort",
+    "temporary_root_exists": false,
+    "removed_owned_bytes": 305692864,
+    "active_owned_processes_before_removal": [],
+    "protected_original_unchanged": true
+  }
+}

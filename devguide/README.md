@@ -34,6 +34,10 @@ The [checked local explorer workspace](pending_proposals/interactive_development
 provides the received fixed-provider cohort under this checkout's owned build
 area, with a direct launch/check command. The shared-prefix pause and canonical
 workspace migration remain separate; this is a local development route.
+The [normal-close increment](pending_proposals/interactive_workspace_close_0160.md)
+now adds complete-workspace save status, save/discard/cancel, failed-save retention
+and explicit pending-query exclusion. Crash recovery and the next independent
+reference-reading proposal retain their separate scope.
 
 The [written functional closeout plan](pending_proposals/functional_closeout_0150.md)
 has reached its implementation decision. The

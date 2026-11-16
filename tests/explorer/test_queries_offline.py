@@ -75,6 +75,7 @@ def test_source_wait_does_not_block_reading_and_result_requires_current_adoption
             started = service.queries.start(body)
             await until(entered.is_set)
             assert started["state"] == "running" and started["worker_running"]
+            assert service.workspace_state()["pending_query"] is True
             panel = await asyncio.wait_for(
                 asyncio.to_thread(
                     service.session.dispatch,
@@ -93,6 +94,7 @@ def test_source_wait_does_not_block_reading_and_result_requires_current_adoption
             original_ref = panel["view_ref"]
             release.set()
             await until(lambda: service.queries.descriptor()["state"] == "ready")
+            assert service.workspace_state()["pending_query"] is True
             before = service.panel()
             with pytest.raises(ArgumentError):
                 service.queries.open(

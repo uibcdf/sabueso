@@ -48,6 +48,12 @@ provider, artifact and platform epochs, not every later commit.
 
 ## Immediate order and completion boundary
 
+The [normal-close increment](interactive_workspace_close_0160.md) extends F16/F17
+with complete-workspace save status, save/discard/cancel, failed-save retention,
+pending-query exclusion and owned signal shutdown. It does not change their
+original format or close crash/native-platform/human remainders. The independent
+reference-reading proposal is now next in the implementation queue.
+
 The navigation increment completes the concrete long-heading/older-trail polish
 item, with original-reference and keyboard receiving. The later
 [position/focus increment](interactive_reading_position_0160.md) receives fresh

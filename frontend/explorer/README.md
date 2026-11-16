@@ -40,6 +40,13 @@ exact Back, finite item/text pages, save/reopen and float/reset controls are
 implemented. All natures use the existing Card readers. Scalar text is available
 in complete 4,096-character pages; the Python-reader navigation footer is hidden
 only in the UI preview. Original reader text and saved meanings are unchanged.
+Complete-workspace save status is now visible. Normal window close offers
+save/discard/cancel for unsaved readings/navigation or a pending source result.
+An individual reading save does not save the complete workspace. A failed save
+keeps the reading open; saving before close excludes unopened query results,
+layout and molecular scene. SIGTERM/SIGINT retain bounded owned shutdown.
+See [close receiving and limits](../../devguide/pending_proposals/interactive_workspace_close_0160.md);
+crash recovery and replacement/reopen guards are not implemented by this increment.
 The Deck workspace preserves repeated occurrences, original metadata, literal
 filters/order and exact Card/source/Deck return. Saving a Card reading does not
 save the surrounding Deck workspace or its membership metadata. The Card file
