@@ -1,5 +1,8 @@
 # Sabueso — Developer Guide
 
+[Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
+GitHub issue mappings and recovery status.
+
 Sabueso is MOLI's molecular Knowledge component. It builds traceable Cards and
 Decks from what scientific sources state and lets researchers and agents explore
 that knowledge. **Sabueso knows; it does not discover.** Source assertions,
