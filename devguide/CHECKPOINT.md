@@ -5,6 +5,18 @@ Current working-state checkpoint: **2026-11-20 (local)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Maintainer pause — 2026-11-20
+
+Product work is paused after migration, cleanup and the final resource audit.
+The [current pause/restart handoff](PAUSE_HANDOFF_20261120.md) owns restart order,
+local archive locations, ignored-data backup limits and the next bounded task.
+The supplementary archive preserves all 25 reviewed legacy original/reference/
+metadata path bindings in this workspace, including eight protected saved
+originals previously left only in old scratch. The
+[pause receipt](evidence/pause_checkpoint_20261120.json) records the audit and
+hash checks. Resume only when the maintainer asks; the plan remains 20 done /
+11 partial / 2 todo.
+
 ## Forgejo restart — current development workspace
 
 The maintainer resumes internal development through Forgejo and selects

@@ -11,8 +11,11 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 
 ## Resume here
 
-**Internal work resumes through Forgejo and `MolI_dev@3.14`.** Read the
-[current handoff](../FORGEJO_HANDOFF_20261119.md) and the
+**Maintainer pause — 2026-11-20.** Product work stops after the local-resource
+audit and verified Forgejo checkpoint. Resume only at the maintainer's request,
+using Forgejo and `MolI_dev@3.14`. Read the
+[pause/restart handoff](../PAUSE_HANDOFF_20261120.md), the
+[migration handoff](../FORGEJO_HANDOFF_20261119.md) and the
 [new continuation thread](https://git.uibcdf.org/MolI/sabueso/issues/124).
 Historical `uibcdf/sabueso#154` remains a distinct inaccessible source record;
 GitHub access/publication remains paused. Recovered code includes
@@ -21,7 +24,7 @@ GitHub access/publication remains paused. Recovered code includes
 first independent task at bounded scope; scoping the separate reference reading
 is next. Main ledger states remain **20 done / 11 partial / 2 todo**.
 
-Current workspace checkpoint: **2026-11-19 (local)**. The following earlier
+Current workspace checkpoint: **2026-11-20 (local), paused**. The following earlier
 fixed-cohort receiving remains dated **2026-11-16 (UTC)** and does not qualify
 the newer routine development environment. Earlier owned-workspace adoption starts from
 `78c0958edd7dddd057829e2160216da0559d715d`; its
@@ -366,8 +369,8 @@ original stage rows and their evidence retain authority over each delivered scop
 
 ### Provider-independent next block
 
-The maintainer asks for the next useful Sabueso work while MolSysSketcher's
-separate team advances its provider. Use the checked development workspace above
+The maintainer's next-work queue applies after the current pause is lifted,
+while MolSysSketcher's separate team advances its provider. Use `MolI_dev@3.14`
 and prioritize the researcher's working session. The following queue recommends
 the next increments and distinguishes implemented work from proposals; it adds
 no release requirements and does not change the 33-row ledger.
@@ -385,8 +388,10 @@ independent reference reading remains proposed. Historical code inspection at
 `be001b1` finds a plain Qt `QWebEngineView`, no normal-close unsaved-work guard in
 the inspected host/frontend, and one live Knowledge panel sharing the active
 reading context. This identifies a protection risk and a presentation limitation;
-it was not a reproduced data-loss incident or a human usability result. #154 owns
-their follow-up. Next scope the independent reference view, with explicit original
+it was not a reproduced data-loss incident or a human usability result. Historical
+#154 records the original proposal; current continuation is in
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
+On resumption, scope the independent reference view, with explicit original
 context, persistence and resource limits, before introducing new window behavior.
 
 Provider readiness is capability-based: a supported attributed preparation/module

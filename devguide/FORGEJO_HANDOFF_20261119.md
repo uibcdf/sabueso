@@ -1,5 +1,10 @@
 # Forgejo development workspace — 2026-11-19
 
+**Current status — 2026-11-20: maintainer pause.** The
+[pause/restart handoff](PAUSE_HANDOFF_20261120.md) now owns the restart order and
+supplemental original-file archive. The transfer and cleanup facts below retain
+their dated scopes. Resume product work only at the maintainer's request.
+
 The maintainer resumes internal Sabueso development in `~/repos@MolI/sabueso`,
 with Forgejo as `origin` and **`MolI_dev@3.14`** as the routine Conda environment.
 GitHub access and publication remain paused. Current Git/issue procedures are
@@ -74,6 +79,12 @@ with about **2.44 GiB** of content and identical before/after hashes. Four retai
 diagnostic source files and three kept-link targets also survive. A scratch name
 or historical `--basetemp` argument alone is not a deletion decision. All 37
 protected local-only fixtures remain unchanged in both checkouts.
+
+The pre-pause closeout also archives these retained files and ten historical
+packaging-metadata files into this workspace, with **25 original-path bindings**
+and **22 immutable objects**. See the [pause receipt](evidence/pause_checkpoint_20261120.json)
+and [local archive map](PAUSE_HANDOFF_20261120.md#code-and-local-resource-continuity).
+These originals are no longer held only by the old checkout.
 
 Raw plans, process-path observations and deletion logs remain ignored under
 `recovered_work/legacy-cleanup-20261120-1/`, owned by Forgejo Sabueso #124. The

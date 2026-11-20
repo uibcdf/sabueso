@@ -1,0 +1,111 @@
+{
+  "format": "sabueso.pause_checkpoint@1",
+  "date_local": "2026-11-20",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "state": "maintainer_pause",
+  "resume_only_at_maintainer_request": true,
+  "history": {
+    "received_merge": "da861abcbd4deea5080d9dce89472db175eefe3f",
+    "cleanup_checkpoint": "6defd01b3b1d058ccc65e89dd8ed59b88a8922e9",
+    "legacy_parent": "c550efb754b5af0a041041baa3216cd203b3523a",
+    "final_pause_commit_and_remote_readback": "Local ignored pause-checkpoint-20261120-1/final-state.json, written after commit/push"
+  },
+  "original_migration_presence": {
+    "regular_files": 133476,
+    "literal_links": 91,
+    "missing": 0,
+    "unexpected_size_changes": 0,
+    "active_ownership_descriptor_intentionally_rebound": true,
+    "scope": "Metadata receiving against the original full SHA-256-verified migration; no new 22 GiB rehash claim. Active ownership descriptor remains deliberately rebound."
+  },
+  "supplemental_archive": {
+    "directory": "recovered_work/legacy-retained-originals-20261120-1",
+    "original_path_bindings": 25,
+    "immutable_objects": 22,
+    "logical_occurrence_bytes": 2616768057,
+    "stored_object_bytes": 2492894768,
+    "manifest_sha256": "7249dcc37dcd9c7f4d3a327748f2554dc0c45eca694671a036938286f3ab71a0",
+    "source_files_unchanged": true,
+    "expected_hashes_matched": true,
+    "every_object_rehashed_after_copy": true,
+    "roles": {
+      "saved_originals": 8,
+      "diagnostic_source_files": 4,
+      "retained_executable_references": 3,
+      "historical_packaging_metadata": 10
+    },
+    "privacy": "Ignored local artifacts and raw manifest, not uploaded to Forgejo"
+  },
+  "remaining_legacy_audit": {
+    "files_inspected": 135644,
+    "additional_historical_metadata_archived": 10,
+    "unreviewed_project_resource_gaps": 0,
+    "generated_root_metadata_not_needed_as_current_input": [
+      "sabueso/_version.py",
+      "sabueso.egg-info/requires.txt",
+      "sabueso.egg-info/SOURCES.txt",
+      "sabueso.egg-info/dependency_links.txt",
+      "sabueso.egg-info/top_level.txt",
+      "sabueso.egg-info/PKG-INFO"
+    ],
+    "independently_received_exclusions": [
+      "Root Git history",
+      "Fixed provider checkouts/native artifact"
+    ],
+    "historical_aliases": {
+      "aliases": 88,
+      "existing_legacy_targets": 41,
+      "already_dangling": 47,
+      "uncopied_empty_directory_targets": 18,
+      "missing_nonempty_targets": [],
+      "scope": "Generated pytest current aliases and empty test directories are historical metadata, not missing project data; original literal targets remain unchanged"
+    },
+    "retention": "Old Git/source, selected historical records, protected originals and minimal generated checkout metadata remain; reviewed retirement is separate"
+  },
+  "cleanup_check": {
+    "all_672_reviewed_targets_still_absent": true,
+    "logical_gib_removed": 63.86,
+    "scope": "All selected reviewed disposable targets. Retained code/history/backups may include reproducible or duplicate bytes; complete clone retirement is not claimed"
+  },
+  "environment": {
+    "name": "MolI_dev@3.14",
+    "outside_checkout_editable_imports": "passed",
+    "provider_heads_and_native_binding_match_receiving": true,
+    "native_sha256": "baf0ea84c0e5bfd9974f9edac54e307962b8772d3ea42e3f3e37270422c096ce",
+    "runtime_code_changed": false
+  },
+  "retained_receiving": {
+    "selected_pytest_passed": 215,
+    "normal_close_qt_checks": 29,
+    "post_cleanup_molecular_qt_checks": 56,
+    "scope": "Earlier dated producer/source bindings preserved. Pause closeout adds archive/hash/inventory/docs checks, not a repeated application or hosted/platform qualification"
+  },
+  "archival_controls": {
+    "initial_attempt": "Stopped on duplicate historical metadata object; preserved original source and prior copied objects",
+    "final_attempt": "Idempotent duplicate admission verifies source and stored objects and completes all 25 bindings",
+    "resource_observer": {
+      "returncode": 0,
+      "elapsed_s": 78.155,
+      "peak_owned_rss_bytes": 20877312,
+      "minimum_host_available_bytes": 47113285632,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    }
+  },
+  "plan_ledger": {
+    "done": 20,
+    "partial": 11,
+    "todo": 2
+  },
+  "next_after_resume": "Scope two independent read-only Knowledge views, retaining original revision/source/Back/Deck occurrence with explicit persistence and resource bounds",
+  "git_and_local_data_scope": "Tracked code/docs/sanitized receipts pushed. Protected local-only inputs, private material, archives, raw diagnostics and reconstructed dependencies stay ignored locally. A fresh Forgejo clone alone does not restore the complete development data.",
+  "release_and_ci": "No release, package, hosted CI or GitHub action. Documentation-only skip-ci pause checkpoint; existing candidate exact-source/installed/platform gates remain due.",
+  "github_contacted": false
+}

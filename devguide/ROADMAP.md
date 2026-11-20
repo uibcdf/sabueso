@@ -1,10 +1,12 @@
 # Sabueso — Roadmap
 
-Internal development has resumed through Forgejo and `MolI_dev@3.14` under the
-[current handoff](FORGEJO_HANDOFF_20261119.md). GitHub contact/publication stays
-paused; the former [pause handoff](PAUSE_HANDOFF_20261116.md) retains its historical
-scope. Goals and accepted scope below remain in force; relocation does not mark
-any product requirement complete or waived.
+**Maintainer pause — 2026-11-20.** The Forgejo workspace, `MolI_dev@3.14`, local
+resources and reviewed legacy cleanup have been received. Follow the
+[current pause/restart handoff](PAUSE_HANDOFF_20261120.md) before resuming product
+work at the maintainer's request. GitHub contact/publication stays paused; the
+former [handoff](PAUSE_HANDOFF_20261116.md) retains its historical scope. Goals and
+accepted scope below remain in force; relocation/cleanup does not complete or
+waive product requirements.
 
 This page owns long-term objectives, their dependency structure and the integration
 of foundational and pilot-driven work. [CHECKPOINT](CHECKPOINT.md) owns current
