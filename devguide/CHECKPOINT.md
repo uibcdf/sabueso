@@ -1,21 +1,49 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-16 (UTC)**. Start with
+Current working-state checkpoint: **2026-11-19 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Forgejo restart — current development workspace
+
+The maintainer resumes internal development through Forgejo and selects
+`MolI_dev@3.14`. The [current handoff](FORGEJO_HANDOFF_20261119.md) owns the received
+Git history, local resource inventory and environment qualification. The legacy
+implementation `5fc23eb53b6b8aec66698328e5dce73c2fb7241a` and pause checkpoint
+`c550efb754b5af0a041041baa3216cd203b3523a` retain their identities alongside
+Forgejo's issue-migration commit `132c2ca6`. Original scientific/native producer
+records remain unchanged. GitHub is not contacted or used for publication.
+
+The working [Forgejo continuation](https://git.uibcdf.org/MolI/sabueso/issues/124)
+is a new forward-looking thread, not a reconstruction of missing historical
+issues. Next product work remains scoping an independent reference reading.
+The main ledger stays **20 done / 11 partial / 2 todo**; acceptance, provider
+integration and hosted/release gates retain their separate scope.
+
+Receiving in `MolI_dev@3.14` passes all **215** selected application/launcher
+cases through a complete published-receptor stream, **29** actual normal-close
+Qt checks, **56** public TcTIM/1TCD molecular Qt checks and fresh inert reopening
+of the genuine pre-change public workspace. Molecular correspondence remains
+explicitly unestablished; these local checks use software rendering.
+The 37 protected local-only inputs retain their verified delivery inventory.
+The [receiving record](evidence/forgejo_relocation_checkpoint_20261119.json)
+keeps current-cohort outcomes separate from the historical fixed-prefix checks.
+
 ## Next product objective: interactive exploration in 0.16.0
 
-The [provider-independent next block](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
-now prioritizes investigating unsaved-work status/normal-close protection,
-scoping an independent reference reading and reviewing the available public
-scientific journeys while the separate visual-provider teams advance. These are
-proposed increments and prepared review tasks, not new delivered features or
-added release requirements. Actual source-bound 2D and supported mapped 3D retain
-their provider dependencies; the main ledger remains **20 done / 11 partial /
-2 todo**. Code inspection identifies the close-protection risk; no data-loss
-incident or human acceptance is claimed.
+The [workspace-close increment](pending_proposals/interactive_workspace_close_0160.md)
+now exposes complete-workspace save status and guards normal Qt close with
+save/discard/cancel. Failed saves preserve the reading; pending queries are
+explicitly excluded from saving and discarded on close. Unchanged original
+workspaces close without a user choice; signals invalidate pending callbacks
+and retain bounded owned shutdown. Source/installed receiving and failed controls
+are bound by the [receipt](evidence/interactive_workspace_close_checkpoint_20261116.json).
+The [independent queue](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
+now moves to scoping a separate reference reading and reviewing the available
+scientific journeys while the visual-provider teams advance. Crash recovery,
+human/native-platform acceptance and source-bound 2D/mapped 3D remain open;
+the main ledger stays **20 done / 11 partial / 2 todo**.
 
 The [checked local explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
 now retains the received fixed MolSysMT source in `build/explorer-development/`
@@ -24,7 +52,7 @@ The shared-prefix pause remains in force; canonical migration is unchanged.
 [The receipt](evidence/interactive_development_workspace_checkpoint_20261116.json)
 records refusal controls, eight original provider cases, twelve consumer cases
 and actual Qt through the launcher. The owned workspace remains available for
-development; disposable Cargo/receiving scratch retires. Application/scientific
+historical comparison; disposable Cargo/receiving scratch retires. Application/scientific
 bytes remain unchanged apart from generated version metadata. Main plan states
 remain 20 done / 11 partial / 2 todo.
 

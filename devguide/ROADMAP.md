@@ -1,5 +1,11 @@
 # Sabueso — Roadmap
 
+Internal development has resumed through Forgejo and `MolI_dev@3.14` under the
+[current handoff](FORGEJO_HANDOFF_20261119.md). GitHub contact/publication stays
+paused; the former [pause handoff](PAUSE_HANDOFF_20261116.md) retains its historical
+scope. Goals and accepted scope below remain in force; relocation does not mark
+any product requirement complete or waived.
+
 This page owns long-term objectives, their dependency structure and the integration
 of foundational and pilot-driven work. [CHECKPOINT](CHECKPOINT.md) owns current
 source/qualification; the [continuation plan](CONTINUATION_PLAN_20261104.md#execution-order)

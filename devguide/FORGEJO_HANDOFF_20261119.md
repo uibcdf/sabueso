@@ -1,0 +1,128 @@
+# Forgejo development workspace — 2026-11-19
+
+The maintainer resumes internal Sabueso development in `~/repos@MolI/sabueso`,
+with Forgejo as `origin` and **`MolI_dev@3.14`** as the routine Conda environment.
+GitHub access and publication remain paused. Current Git/issue procedures are
+owned by the [MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md),
+also available in the sibling `../MolI-git` checkout. The
+[2026-11-16 pause](PAUSE_HANDOFF_20261116.md) remains a historical checkpoint.
+
+## Git continuity
+
+The old checkout under `repos@uibcdf/sabueso` contains two commits after the
+last locally recorded GitHub base `bf4fb0c`:
+
+- `5fc23eb53b6b8aec66698328e5dce73c2fb7241a`: complete-workspace save status and
+  protected normal Qt close, with its original receiving.
+- `c550efb754b5af0a041041baa3216cd203b3523a`: the local pause/restart handoff.
+
+Forgejo already contains `132c2ca66d647aa4fc0e4b0971614790be912553`, which adds
+the issue-migration inventory on the same base. Integrate the two histories
+without rewriting their commits/authorship or discarding that inventory. The
+only content conflict concerns the developer-guide introduction, where both the
+tracker guidance and the recovered work are retained. The current handoff then
+supersedes the old operational pause for internal development.
+
+The [receiving record](evidence/forgejo_relocation_checkpoint_20261119.json)
+binds the actual parents, current source/environment, selected gates and final
+local publication record. No comparison with live GitHub was made. Git network
+operations use only the verified Forgejo origin; a local recovery bundle supplies
+the unpublished commits. The old checkout remains a rollback source.
+
+## Local files and provenance
+
+The selected transfer contains **133,567 payloads**, approximately **20.59 GiB**:
+local frozen fixtures, protected originals, captured readings, useful diagnostics
+and evidence, prepared public inputs, and the lock-matched frontend toolchain.
+Every selected regular file is hashed against its source; symbolic links retain
+their literal targets. **133,566 payloads remain at the same relative paths.**
+One operational ownership descriptor is deliberately rebound to the new prefix;
+its original bytes are preserved separately in the local receiving record.
+Scientific originals, source assertions, units, frozen formats and producer
+records are not rewritten to look as though they were generated at the new path.
+
+Repeated pytest scratch, bytecode/cache directories, completed host-comparison
+build inputs and absolute-path virtual environments are omitted from the copy.
+They remain untouched in the old checkout, with exclusion roots/reasons recorded
+locally. This is a selected development handoff rather than a backup of every
+legacy scratch file. Private local material stays ignored and is never included
+in the Git push or issue body. No source file is deleted by the transfer.
+
+Detailed manifests and SHA-256 proofs are in
+`recovered_work/forgejo-relocation-20261119-1/`, with an owner and review trigger.
+Keep them local: inventories may contain private path metadata. The declared
+37 local-only source inputs keep their existing rights/NOTICE and delivery scope.
+Review the manifest and any historical symbolic links before deciding to retire
+the old tree; this migration does not authorize its deletion.
+
+## Routine environment
+
+`MolI_dev@3.14` already installs Sabueso and participating components editable
+from `repos@MolI`. Receiving checks their actual imports/metadata outside this
+checkout, including the current MolSysMT/Viewer native and runtime cohort.
+
+```bash
+conda activate 'MolI_dev@3.14'
+python -m sabueso.explorer --output-directory build/explorer-readings
+```
+
+Use the existing `--card`, `--deck` or `--reading` entry when supplying a local
+input; an experimental model remains explicitly unestablished against the Card.
+The launch needs a graphical session. This is a development route, not a public
+package-installation claim. If a tool session inherits the previous activation,
+invoke `conda run --no-capture-output -n MolI_dev@3.14 python ...` explicitly.
+
+The old fixed provider cohort is separately retained under
+`build/explorer-development/` for historical comparison. Its owned prefix uses
+independent local provider copies and the exact previously received native
+artifact; no missing historical GitHub blob is fetched to materialize its sparse
+MolSysMT checkout. Its old metadata/build receipts keep their producer epochs.
+The [fixed-cohort helper](pending_proposals/interactive_development_workspace_0160.md)
+deliberately selects that prefix and is not the routine environment. Qualification
+of one cohort does not qualify the other.
+
+The restored code is received with the existing applicable offline application
+gate and actual Qt journeys in `MolI_dev@3.14`. Published receptor streams,
+module origins, native digests, failed controls and resource limits are recorded
+in the receipt. The local tests do not supply hosted CI, native Windows/macOS,
+independent human acceptance, supported mapped 3D or production 2D acceptance.
+Existing candidate/CI recovery remains due under its established scope;
+intermediate `[skip ci]` commits do not replace those gates.
+
+Current receiving passes **215** application/launcher cases, **29** actual
+normal-close checks and independent inert reopening of the genuine pre-change
+workspace. The public TcTIM/1TCD molecular journey adds **56** actual Qt checks:
+source/Back, scroll/focus, retained camera, layout and two runtime reopen cycles,
+with an independent second view. This is software rendering and does not establish
+Card/model correspondence. The earlier normal-close synthetic Card was unsuitable
+for the source-rich journey; its failed attempt remains visible in the receipt.
+Xvfb was absent from the new environment: four exact cached Conda
+packages were added without replacing existing packages. An initial startup
+failure and an offline solver attempt that selected uncached versions remain
+recorded; neither is counted as an application pass.
+
+The reusable workspace-handoff improvements are proposed to
+[MolI-git #2](https://git.uibcdf.org/MolI/MolI-git/issues/2). Raw inventory and
+private local material are excluded from that report.
+
+## Tracker and next product work
+
+Use [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) for new internal
+explorer work. It is a new continuation, not an imported replacement for the
+inaccessible GitHub threads. [ISSUE_TRACKING](ISSUE_TRACKING.md) retains the exact
+source-to-destination mapping and recovery inventory. Do not reinterpret an old
+GitHub number as a Forgejo number or recreate missing author/comment history.
+The deferred normal-close report is delivered through this forward-looking
+thread; recovering its original GitHub context remains a later task.
+
+The accepted 0.15.0 functional milestone and its unpublished delivery state stay
+separate from the 0.16.0 explorer. The plan remains **20 done / 11 partial /
+2 todo**. Next scope two separate read-only Knowledge views, each preserving
+its original revision, source/Back and Deck occurrence. No second reading view
+is implemented by this relocation. Provider surfaces, actual researcher review,
+workload/platform choices and final version acceptance remain open under the
+[living plan](pending_proposals/interactive_implementation_0160.md).
+
+Keep the owned prefix, caller readings and ignored originals until their stated
+review triggers. Owned installation/build/test scratch can retire after receiving;
+protect active sessions, shared environments, sibling sources and caller outputs.

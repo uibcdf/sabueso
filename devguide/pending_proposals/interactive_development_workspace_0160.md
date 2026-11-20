@@ -9,6 +9,13 @@ area: [human-exploration, development, interoperability]
 
 # Checked local explorer workspace
 
+**Current role after the 2026-11-19 move:** routine development uses the
+maintainer-selected `MolI_dev@3.14` and the Forgejo checkouts. This exact older
+cohort has been separately retained under the new checkout for historical
+comparison. Its helper intentionally launches its owned prefix, not the active
+Conda environment. See the [current handoff](../FORGEJO_HANDOFF_20261119.md) before
+choosing a receiving scope. Old pause/installation statements below are historical.
+
 The maintainer authorizes proceeding with adoption of the
 [received MolSysMT correction](interactive_model_scale_0160.md#received-provider-correction-2026-11-16-utc).
 The existing shared-prefix pause under MolSysSuite #82/#175 remains in force.

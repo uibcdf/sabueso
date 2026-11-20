@@ -6,6 +6,15 @@ historical references. Cite internal work as `MolI/sabueso#number` or use the
 full Forgejo URL. Retain `uibcdf/sabueso#number` in existing source records.
 Numbers cited in the imported source text retain their GitHub meaning.
 
+## New internal continuations
+
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns new forward-looking
+0.16.0 explorer work and [workspace continuity](FORGEJO_HANDOFF_20261119.md) after
+receiving the unpublished local checkpoints. This is a new issue, not a migrated
+copy or renumbering of GitHub #148/#153/#154. Their original records and missing
+comments remain in the recovery inventory below. The imported snapshot counts
+and source-to-destination mappings are unchanged by this new internal work.
+
 ## GitHub to Forgejo
 
 The 2026-11-19 export yielded **123 internal issues** (26

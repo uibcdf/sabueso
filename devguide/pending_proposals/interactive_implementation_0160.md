@@ -1,6 +1,6 @@
 ---
 summary: Living 0.16.0 implementation plan and granular checkpoint for the Qt-hosted Card and Deck explorer.
-issue: uibcdf/sabueso#154
+issue: https://git.uibcdf.org/MolI/sabueso/issues/124
 status: open
 opened: 2026-11-13
 verification: implementation_plan
@@ -11,12 +11,25 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 
 ## Resume here
 
-Checkpoint date: **2026-11-16 (UTC)**. Current owned-workspace adoption starts from
+**Internal work resumes through Forgejo and `MolI_dev@3.14`.** Read the
+[current handoff](../FORGEJO_HANDOFF_20261119.md) and the
+[new continuation thread](https://git.uibcdf.org/MolI/sabueso/issues/124).
+Historical `uibcdf/sabueso#154` remains a distinct inaccessible source record;
+GitHub access/publication remains paused. Recovered code includes
+`5fc23eb53b6b8aec66698328e5dce73c2fb7241a`. The
+[normal-close increment](interactive_workspace_close_0160.md) now completes the
+first independent task at bounded scope; scoping the separate reference reading
+is next. Main ledger states remain **20 done / 11 partial / 2 todo**.
+
+Current workspace checkpoint: **2026-11-19 (local)**. The following earlier
+fixed-cohort receiving remains dated **2026-11-16 (UTC)** and does not qualify
+the newer routine development environment. Earlier owned-workspace adoption starts from
 `78c0958edd7dddd057829e2160216da0559d715d`; its
 [receipt](../evidence/interactive_development_workspace_checkpoint_20261116.json)
 binds the retained development overlay, checked launcher and actual Qt/original
-receiving. Application/scientific bytes remain unchanged apart from generated
-version metadata. The earlier
+receiving. That environment increment preserved application/scientific bytes
+apart from generated version metadata; the subsequent close increment changes
+the optional host/service/frontend with its own final receiving. The earlier
 [larger-model correction receipt](../evidence/interactive_mmcif_fix_checkpoint_20261116.json)
 keeps its isolated source/artifact scope, as do the preceding
 [Sketcher host receipt](../evidence/interactive_sketcher_qt_checkpoint_20261116.json),
@@ -356,25 +369,25 @@ original stage rows and their evidence retain authority over each delivered scop
 The maintainer asks for the next useful Sabueso work while MolSysSketcher's
 separate team advances its provider. Use the checked development workspace above
 and prioritize the researcher's working session. The following queue recommends
-the next increments; it does not mark them implemented, add release requirements
-or change the 33-row ledger.
+the next increments and distinguishes implemented work from proposals; it adds
+no release requirements and does not change the 33-row ledger.
 
 | Order | Current state | Bounded result and completion check |
 | --- | --- | --- |
-| 1 — Make unsaved work explicit | `proposed`; inspect and reproduce first | Distinguish the current original reading/query history from the last successful workspace save. Scope a normal-close guard offering save, discard or cancel, with no prompt for unchanged saved work. A failed save must leave the reading available. Exclude transient scroll/hover and independently saved layout/model state; preserve bounded forced shutdown. Receive actual Qt close/cancel/save-failure cases before claiming protection |
+| 1 — Make unsaved work explicit | `done` at bounded normal-close scope | [Workspace state and actual close receiving](interactive_workspace_close_0160.md) distinguish complete-workspace saving from individual reading/layout saves. Real Qt receives save/discard/cancel, failure/retry, clean-original/empty close, pending-query exclusion, service loss and bounded owned signal shutdown. Crash recovery, replacement/reopen guards and native Windows/macOS receiving remain separate |
 | 2 — Keep a reference reading visible | `proposed` usability increment | Scope two read-only Knowledge views: retain a selected reading while exploring another, for example protein annotations beside a supplied ligand's activity/source. Each must retain its own original revision, source, trail and Deck occurrence. Receive source/Back, float/reset and independent closure without cross-view state changes. This is side-by-side reading, not a scientific comparison, identity merge or new acquisition; persistence and resource bounds need an explicit design before implementation |
 | 3 — Review the available scientific experience | Materials `prepared`; actual human observations `not_reviewed` | Exercise the existing public protein → ligand → activity → assay/publication → Deck route, disease/source/Back, and save/restart without molecular coordinates. Audit discoverability, original-source access, units, missing/failed/unqueried distinctions and keyboard navigation. Correct concrete observed obstacles; record maintainer/researcher understanding separately from developer/automated observations. Feedback can begin before final 2D/3D integration |
 | 4 — Receive a meaningful visual-provider milestone | `waiting` for the relevant implemented contract | Under Sketcher #6, first receive source-bound molecular selection → original source → Back; receive Interaction View separately with domain-owned inputs. Under Viewer #368, receive exact current-model correspondence and nonempty bidirectional selection. Reuse the existing acceptance controls when those capabilities arrive; neither provider's progress substitutes for the other |
 
-The first two entries are consumer-side proposals within durability/composable
-workspace goals, not previously delivered functionality. Code inspection at
+The first two entries began as consumer-side proposals within durability/composable
+workspace goals. The first now implements the bounded close route above; the
+independent reference reading remains proposed. Historical code inspection at
 `be001b1` finds a plain Qt `QWebEngineView`, no normal-close unsaved-work guard in
 the inspected host/frontend, and one live Knowledge panel sharing the active
 reading context. This identifies a protection risk and a presentation limitation;
-it is not a reproduced data-loss incident or a human usability result. #154 owns
-their follow-up. Start with the small unsaved-state/close investigation, then
-scope the independent reference view rather than introducing a general window
-or comparison framework.
+it was not a reproduced data-loss incident or a human usability result. #154 owns
+their follow-up. Next scope the independent reference view, with explicit original
+context, persistence and resource limits, before introducing new window behavior.
 
 Provider readiness is capability-based: a supported attributed preparation/module
 surface, exact mappings and owned lifecycle must be received in the actual Card
@@ -386,9 +399,10 @@ their renderer, chemistry or private protocol. Workload/platform decisions and
 #192/#194 remain explicit closeout owners. Broader semantic/source expansion stays
 in the long-term roadmap, rather than silently enlarging 0.16.0 while waiting.
 
-This planning-only checkpoint uses local documentation/link/governance checks.
+The initial planning-only checkpoint uses local documentation/link/governance checks.
+The subsequent close increment has its own code/artifact/Qt receiving above.
 The exact-final-source full/candidate/hosted recovery remains under #154/#153/#112;
-no runtime, candidate, CI dispatch or release acceptance is changed here.
+No candidate, CI dispatch or release acceptance is implied by this queue.
 
 ### Existing implementation and receiving cursor
 

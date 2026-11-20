@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Resume internal development through Forgejo and MolI_dev (2026-11-19)
+
+Follow the maintainer's selected Forgejo origin and `MolI_dev@3.14` environment.
+Preserve the two unpublished commits and Forgejo's issue-migration commit as
+distinct history, and receive necessary local originals/evidence without
+rewriting their scientific producer records. Keep the previous fixed cohort as
+a separately labelled comparison rather than the default environment. Use the
+new internal continuation thread while inaccessible GitHub records retain their
+original identity and recovery status. GitHub publication and established
+release/hosted gates are not resumed by this decision. See the
+[workspace handoff](FORGEJO_HANDOFF_20261119.md).
+
+## Guard normal close with complete-workspace state (2026-11-16)
+
+Under #154, follow the accepted provider-independent sequence by protecting
+normal Qt close using the service's operational complete-workspace status.
+Individual reading/layout saves do not clear it. Keep save/discard/cancel
+explicit, leave failed saves open and exclude pending source results rather
+than acquiring/adopting them during closing. Preserve bounded owned signal
+shutdown through callback invalidation and the WebEngine base close handler.
+This is not crash recovery or a saved-format change. See the
+[scope and receiving](pending_proposals/interactive_workspace_close_0160.md).
+
 ## Keep fixed-provider explorer development in an owned overlay (2026-11-16)
 
 Under #154, proceed with the received MolSysMT correction through a

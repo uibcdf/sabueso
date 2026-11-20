@@ -3,6 +3,12 @@
 [Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
 GitHub issue mappings and recovery status.
 
+Internal development now resumes through the private Forgejo origin and the
+`MolI_dev@3.14` environment. Start with the
+[Forgejo workspace handoff](FORGEJO_HANDOFF_20261119.md) for recovered commits,
+local resources and actual receiving. GitHub access/publication remains paused;
+the [earlier pause handoff](PAUSE_HANDOFF_20261116.md) is historical.
+
 Sabueso is MOLI's molecular Knowledge component. It builds traceable Cards and
 Decks from what scientific sources state and lets researchers and agents explore
 that knowledge. **Sabueso knows; it does not discover.** Source assertions,
@@ -20,7 +26,7 @@ anything: the remote repository does not contain the whole local state.
 | --- | --- |
 | What does Sabueso do, and why? | [VISION](VISION.md), [ARCHITECTURE](ARCHITECTURE.md), [DATA_FLOW](DATA_FLOW.md), [GLOSSARY](GLOSSARY.md) |
 | What is published, what is local, and what is next? | [CHECKPOINT](CHECKPOINT.md) |
-| In what order do we work? | [Immediate functional closeout of 0.15.0](pending_proposals/functional_closeout_0150.md), within the [integrated B0–B8 plan](CONTINUATION_PLAN_20261104.md#execution-order) |
+| In what order do we work? | [Forgejo restart and environment](FORGEJO_HANDOFF_20261119.md), then the [living 0.16.0 plan](pending_proposals/interactive_implementation_0160.md), within the [integrated B0–B8 plan](CONTINUATION_PLAN_20261104.md#execution-order) |
 | What must the complete Card experience deliver? | [Broad exploration inventory](pending_proposals/card_exploration_completion_0150.md) and [observable wow criteria](CONTINUATION_PLAN_20261104.md#required-wow-experience-in-0150) |
 | How can an independent researcher review it? | [Participant invitation and tasks](../docs/content/user/researcher_review.md), [blank worksheet](../docs/_static/researcher_review_worksheet.txt) and [maintainer preparation](pending_proposals/researcher_acceptance_0150.md); the maintainer defers this trial until after 0.15.0, with no independent acceptance claimed |
 | What are the long-term goals and dependencies? | [Accepted six-stage program](ROADMAP.md#accepted-long-term-execution-stages) and [its execution](CONTINUATION_PLAN_20261104.md#accepted-six-stage-program) |
@@ -33,10 +39,16 @@ anything: the remote repository does not contain the whole local state.
 
 ## Current development boundary
 
-The [checked local explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
-provides the received fixed-provider cohort under this checkout's owned build
-area, with a direct launch/check command. The shared-prefix pause and canonical
-workspace migration remain separate; this is a local development route.
+Routine development uses `MolI_dev@3.14`, with editable Sabueso and participating
+components under `repos@MolI`. The
+[checked fixed-cohort explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
+is separately retained under this checkout's owned build area for historical
+comparison. Its earlier receiving and shared-prefix pause do not describe the
+new default environment; see the [current handoff](FORGEJO_HANDOFF_20261119.md).
+The [normal-close increment](pending_proposals/interactive_workspace_close_0160.md)
+now adds complete-workspace save status, save/discard/cancel, failed-save retention
+and explicit pending-query exclusion. Crash recovery and the next independent
+reference-reading proposal retain their separate scope.
 
 The [written functional closeout plan](pending_proposals/functional_closeout_0150.md)
 has reached its implementation decision. The

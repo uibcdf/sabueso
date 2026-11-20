@@ -1,5 +1,11 @@
 # MOLI component coordination
 
+For current internal Git and issue destinations, follow the canonical
+[MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md)
+(`../MolI-git/MOLI_GIT_GUIDE.md` when available locally) and
+`devguide/ISSUE_TRACKING.md`. Internal work uses Forgejo; historical GitHub
+references retain their original identities and meaning.
+
 During development, testing, scientific exploration and human conversations,
 surface actionable suspected defects, inconsistencies, missing capabilities
 and improvements, even uncertain or nonblocking ones. At a natural pause,
@@ -115,7 +121,7 @@ commit messages, issues, pull requests, release notes and documentation.
 
 ## Tests and fixtures
 
-- Local workspace development uses `molsyssuite@uibcdf_3.14`. Sabueso and every
+- Local workspace development uses `MolI_dev@3.14`. Sabueso and every
   MolSysSuite package installed in that environment must use its local checkout
   through `pip install --no-deps --editable .`. Verify editable metadata outside
   the checkout. Use separate environments for installed-artifact qualification.

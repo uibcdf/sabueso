@@ -2,6 +2,12 @@
 
 Owner: Sabueso #112/#148. This is the current migration/resumption entry point.
 
+**Current operational update, 2026-11-19:** internal work resumes through Forgejo
+and `MolI_dev@3.14`. Read the [current workspace handoff](FORGEJO_HANDOFF_20261119.md)
+for recovered commits, local data and environment receiving. The
+[2026-11-16 pause](PAUSE_HANDOFF_20261116.md) and transfer/publication instructions
+below retain their historical scope. They do not authorize GitHub operations.
+
 **Destination update, 2026-11-06:** restoration, editable receiving and the
 95-case/two-consumer destination scope are complete. Independent verification
 matched all 10,654 original payload files. The maintainer subsequently requested

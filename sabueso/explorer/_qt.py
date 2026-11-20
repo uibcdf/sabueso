@@ -25,7 +25,7 @@ def _window(
         QWebEngineUrlRequestInterceptor,
     )
     from PySide6.QtWebEngineWidgets import QWebEngineView
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QMessageBox
 
     origin = urlsplit(url).netloc
     allowed = {origin}
@@ -60,9 +60,80 @@ def _window(
                 and address.authority() in ({origin} if main_frame else allowed)
             )
 
+    class View(QWebEngineView):
+        """Normal window close asks the portable UI; signals still stop promptly."""
+
+        def __init__(self):
+            super().__init__()
+            self.close_allowed = False
+            self.check_pending = False
+            self.close_generation = 0
+            self.close_poll = QTimer(self)
+            self.close_poll.setInterval(200)
+            self.close_poll.timeout.connect(self.check_close)
+            self.close_watchdog = QTimer(self)
+            self.close_watchdog.setSingleShot(True)
+            self.close_watchdog.timeout.connect(self.unavailable_close)
+
+        def closeEvent(self, event):
+            if self.close_allowed:
+                super().closeEvent(event)
+                return
+            event.ignore()
+            self.check_close(request=True)
+
+        def check_close(self, *, request=False):
+            if self.check_pending:
+                return
+            self.check_pending = True
+            self.close_generation += 1
+            generation = self.close_generation
+            self.close_watchdog.start(5000)
+            name = "sabuesoRequestClose" if request else "sabuesoCloseStatus"
+            self.page().runJavaScript(
+                f"typeof window.{name} === 'function' ? window.{name}() : 'unavailable'",
+                lambda state: self.close_reply(state, generation),
+            )
+
+        def close_reply(self, state, generation):
+            if (
+                self.close_allowed
+                or not self.check_pending
+                or generation != self.close_generation
+            ):
+                return
+            self.check_pending = False
+            self.close_watchdog.stop()
+            if state == "ready":
+                self.close_poll.stop()
+                self.close_allowed = True
+                self.close()
+            elif state == "pending":
+                self.close_poll.start()
+            elif state == "cancelled":
+                self.close_poll.stop()
+            else:
+                self.unavailable_close()
+
+        def unavailable_close(self):
+            self.check_pending = False
+            self.close_generation += 1
+            self.close_poll.stop()
+            self.close_watchdog.stop()
+            answer = QMessageBox.question(
+                self,
+                "Close Sabueso?",
+                "The interface cannot verify or save this workspace. Previously saved files remain available. Close without saving?",
+                QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+                QMessageBox.StandardButton.Cancel,
+            )
+            if answer == QMessageBox.StandardButton.Discard:
+                self.close_allowed = True
+                self.close()
+
     app = QApplication([sys.argv[0]])
     app.setApplicationName("Sabueso")
-    view = QWebEngineView()
+    view = View()
     profile = QWebEngineProfile(app)
     interceptor = LocalOnly(profile)
     profile.setUrlRequestInterceptor(interceptor)
@@ -81,6 +152,10 @@ def _window(
                 "Sabueso — Reading service stopped; reopen the application"
             )
         if capture_directory is not None:
+            close_request = capture_directory / "close-request"
+            if close_request.exists():
+                close_request.unlink()
+                view.close()
             request = capture_directory / "capture-request"
             if request.exists():
                 request.unlink()
@@ -90,11 +165,25 @@ def _window(
 
     timer.timeout.connect(tick)
     timer.start(250)
-    signal.signal(signal.SIGTERM, lambda *unused: app.quit())
-    signal.signal(signal.SIGINT, lambda *unused: app.quit())
+
+    def stop(*unused):
+        view.close_allowed = True
+        view.check_pending = False
+        view.close_generation += 1
+        view.close_poll.stop()
+        view.close_watchdog.stop()
+        app.quit()
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
     try:
         app.exec()
     finally:
+        view.close_allowed = True
+        view.check_pending = False
+        view.close_generation += 1
+        view.close_poll.stop()
+        view.close_watchdog.stop()
         view.close()
         page.deleteLater()
         view.deleteLater()

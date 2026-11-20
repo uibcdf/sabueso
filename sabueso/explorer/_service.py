@@ -83,6 +83,36 @@ class _Service:
         self.layout = _Layout(output_directory)
         self.queries = _Queries(self)
         self.workspace_saved = None
+        self._workspace_revision = secrets.token_hex(16)
+        self._saved_workspace_revision = None
+
+    def _workspace_changed(self):
+        self._workspace_revision = secrets.token_hex(16)
+
+    def workspace_state(self):
+        """Cheap operational status; never serialize or acquire knowledge to check it."""
+        present = bool(self.session or self.resolution or self.resolution_history)
+        job = self.queries.descriptor()
+        return {
+            "state_ref": self._workspace_revision,
+            "status": "empty"
+            if not present
+            else "saved"
+            if self._workspace_revision == self._saved_workspace_revision
+            else "unsaved",
+            "can_save": present,
+            "pending_query": bool(job and job["state"] in {"running", "ready"}),
+            "reading_revision": self.session.revision if self.session else "",
+            "resolution_revision": self.resolution.revision if self.resolution else "",
+        }
+
+    def action(self, body):
+        if self.session is None:
+            raise ArgumentError("Open a Card before exploring it.")
+        panel = self.session.dispatch(body)
+        if body["name"] != "save":
+            self._workspace_changed()
+        return panel
 
     def response(self, panel):
         from ._resolution import source_access_preview
@@ -100,6 +130,7 @@ class _Service:
             "molecular": self.molecular.descriptor() if self.molecular else None,
             "presentation": self.layout.read(),
             "query_job": self.queries.descriptor(),
+            "workspace_state": self.workspace_state(),
             "workspace_saved_file": self.workspace_saved[0].name
             if self.workspace_saved
             else None,
@@ -182,6 +213,7 @@ class _Service:
         if session is not None:
             self.session = session
         self.resolution = result
+        self._workspace_changed()
         return self.response(self.panel())
 
     def resolve(self, body, *, choice=False):
@@ -210,6 +242,7 @@ class _Service:
             self.session.revision = secrets.token_hex(16)
         if self.resolution:
             self.resolution.revision = secrets.token_hex(16)
+        self._workspace_changed()
         return self.response(self.panel())
 
     def panel(self):
@@ -227,6 +260,7 @@ class _Service:
         self.session = session
         self.resolution = None
         self.resolution_history = []
+        self._workspace_changed()
         return panel
 
     def load_deck(self, raw):
@@ -240,6 +274,7 @@ class _Service:
         self.session = session
         self.resolution = None
         self.resolution_history = []
+        self._workspace_changed()
         return panel
 
     def load_reading(self, raw):
@@ -278,6 +313,9 @@ class _Service:
         self.session = session
         self.resolution, self.resolution_history = resolution, history
         self.workspace_saved = None
+        self._workspace_changed()
+        if workspace:
+            self._saved_workspace_revision = self._workspace_revision
         return panel
 
     def workspace(self, body, *, reopen=False):
@@ -306,14 +344,22 @@ class _Service:
                 resolution,
                 history,
             )
+            self._workspace_changed()
+            self._saved_workspace_revision = self._workspace_revision
         else:
             from ._workspace import save_workspace
 
             output = Path(self.output_directory)
-            output.mkdir(parents=True, exist_ok=True)
+            try:
+                output.mkdir(parents=True, exist_ok=True)
+            except OSError as error:
+                raise StorageError(
+                    f"Cannot create the workspace output: {error}"
+                ) from error
             path = output / f"workspace-{secrets.token_hex(12)}.json.gz"
             receipt = save_workspace(self, path)
             self.workspace_saved = (path, receipt["bundle_digest"])
+            self._saved_workspace_revision = self._workspace_revision
             panel = self.panel()
         return self.response(panel)
 
@@ -379,10 +425,13 @@ class _Service:
         async def action(request):
             body = await request.json()
             async with self.lock:
-                if self.session is None:
-                    raise ArgumentError("Open a Card before exploring it.")
-                result = await asyncio.to_thread(self.session.dispatch, body)
+                result = await asyncio.to_thread(self.action, body)
             return web.json_response(self.response(result))
+
+        async def workspace_state(request):
+            async with self.lock:
+                result = self.workspace_state()
+            return web.json_response({"workspace_state": result})
 
         async def load(request):
             body = await request.json()
@@ -520,6 +569,7 @@ class _Service:
                 web.post("/api/query-cancel", query_job),
                 web.post("/api/query-open", query_job),
                 web.post("/api/workspace-save", workspace),
+                web.get("/api/workspace-state", workspace_state),
                 web.post("/api/workspace-reopen", workspace),
                 web.get("/api/molecular", molecular),
                 web.post("/api/molecular-close", molecular_action),

@@ -5,16 +5,16 @@ The [living plan](../../devguide/pending_proposals/interactive_implementation_01
 owns implemented versus remaining product scope. This is not a released GUI or
 a verified public installation route.
 
-The [checked local explorer workspace](../../devguide/pending_proposals/interactive_development_workspace_0160.md)
-now supplies the received MolSysMT correction in a component-owned overlay while
-the shared-prefix pause remains in force. On the received machine, run
-`python devtools/explorer_workspace.py check` from the checkout root, then
-`python devtools/explorer_workspace.py run -- --output-directory build/explorer-development/readings`.
-It forwards the existing application arguments and refuses absent or changed
-cohorts instead of using the active shared interpreter. This source-development
-route retains its own local scope; it does not replace canonical workspace migration.
+Routine development now uses `MolI_dev@3.14`, editable sources under `repos@MolI`
+and the private Forgejo origin. Activate that environment, then use the ordinary
+`python -m sabueso.explorer --output-directory /path/to/new-readings` entry below.
+See the [current workspace handoff](../../devguide/FORGEJO_HANDOFF_20261119.md).
+The [checked fixed-cohort workspace](../../devguide/pending_proposals/interactive_development_workspace_0160.md)
+is retained separately for historical comparison. Its `devtools/explorer_workspace.py`
+helper deliberately launches that older owned prefix; it is not the new routine
+environment or a public installation route.
 
-Reuse the shared editable Python 3.14 environment. The frontend's exact lockfile
+Use the editable Python 3.14 environment `MolI_dev@3.14`. The frontend's exact lockfile
 contains React/TypeScript/Dockview and build tooling, with no Electron/Tauri
 runtime. In this directory, `npm ci`, `npm run typecheck`, and `npm run build`
 produce `sabueso/explorer/_assets/`. The compiled files and dependency licence
@@ -40,6 +40,13 @@ exact Back, finite item/text pages, save/reopen and float/reset controls are
 implemented. All natures use the existing Card readers. Scalar text is available
 in complete 4,096-character pages; the Python-reader navigation footer is hidden
 only in the UI preview. Original reader text and saved meanings are unchanged.
+Complete-workspace save status is now visible. Normal window close offers
+save/discard/cancel for unsaved readings/navigation or a pending source result.
+An individual reading save does not save the complete workspace. A failed save
+keeps the reading open; saving before close excludes unopened query results,
+layout and molecular scene. SIGTERM/SIGINT retain bounded owned shutdown.
+See [close receiving and limits](../../devguide/pending_proposals/interactive_workspace_close_0160.md);
+crash recovery and replacement/reopen guards are not implemented by this increment.
 The Deck workspace preserves repeated occurrences, original metadata, literal
 filters/order and exact Card/source/Deck return. Saving a Card reading does not
 save the surrounding Deck workspace or its membership metadata. The Card file

@@ -1,0 +1,290 @@
+{
+  "format": "sabueso.forgejo_relocation_checkpoint@1",
+  "date_local": "2026-11-19",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "purpose": "Resume the existing development workspace through Forgejo and MolI_dev@3.14 without GitHub access",
+  "git": {
+    "common_base": "bf4fb0c25264b9269c0fbd6113923dec30779520",
+    "forgejo_parent": "132c2ca66d647aa4fc0e4b0971614790be912553",
+    "legacy_parent": "c550efb754b5af0a041041baa3216cd203b3523a",
+    "retained_legacy_implementation": "5fc23eb53b6b8aec66698328e5dce73c2fb7241a",
+    "method": "Local recovery bundle and non-rewriting merge; preserve both histories and issue inventory",
+    "only_content_conflict": "Developer-guide introduction; both contributions retained",
+    "product_paths_equal_legacy_parent": true,
+    "product_manifest_files": 1072,
+    "product_manifest_sha256": "e9685ffa4c6237e53b3f4c06f3244fb9dcdca03ae50673005cd8791368e9190f",
+    "github_contacted": false,
+    "final_commit_and_origin_readback": "Local ignored receiving directory/final-state.json, written after commit/push"
+  },
+  "local_resources": {
+    "selected_payloads": 133567,
+    "regular_files": 133476,
+    "literal_symlinks": 91,
+    "selected_logical_bytes": 22104637642,
+    "regular_bytes_hashed": 22104619651,
+    "same_relative_path_exact_payloads": 133566,
+    "all_selected_payloads_preserved": true,
+    "operational_exception": {
+      "original_path": "build/explorer-development/OWNERSHIP.json",
+      "preserved_original": "recovered_work/forgejo-relocation-20261119-1/legacy-workspace-records/OWNERSHIP.json",
+      "original_sha256": "d67947011faecb42ec811db4530f59f6c760759d105094bfc96fbc5746585477",
+      "original_bytes": 419,
+      "reason": "The historical descriptor is retained byte-identically; the active owned workspace must name its new root."
+    },
+    "inventory_sha256": "a769d7cd8d77982170aaca98b42e7148a1f4cb697320d27f92f013190a1c4d37",
+    "verification_sha256": "ceae4813d414970c1321f837a6f94ae2c205038c0ff860ca80244a494e4e01e8",
+    "protected_local_only_inputs": 37,
+    "protected_local_only_bytes": 28766656,
+    "reviewed_repository_inputs": 85,
+    "excluded_tree_roots": 328,
+    "transfer": "No deletes, no destination collisions; original source and omitted scratch remain untouched",
+    "omitted": "Repeated pytest scratch, bytecode/cache, completed comparison-build dependencies and absolute-path environments",
+    "privacy": "Raw path manifests, private local material and expired loopback capabilities remain ignored; never publish them automatically",
+    "old_checkout_disposition": "Keep as rollback until maintainer review and backup/retention decision"
+  },
+  "routine_environment": {
+    "name": "MolI_dev@3.14",
+    "python": "3.14.10",
+    "editable_origin_check": "All participating sources resolve under repos@MolI; verified outside the checkout",
+    "provider_heads": {
+      "molsysmt": "be9aadc06bdb6e5ad2da3dcf35736a24d6ac0b44",
+      "molsysviewer": "2a58c31d1eb6a190401d6b77f86d6e738992526e",
+      "pyunitwizard": "4b68ca4e2ed2457903f9f8f78fe73694b262f2bd",
+      "smonitor": "0319f6539f03987ebec13c3f01bf59de63f2719a",
+      "argdigest": "39e10ff11b7f688fb675496d4d378f4e534ac068",
+      "depdigest": "60179c1f94c81045902557d1ca9599d4827160b8"
+    },
+    "versions_at_receiving": {
+      "sabueso": "0.14.0+307.g132c2ca6",
+      "molsysmt": "0.23.0+1045.gbe9aadc06",
+      "molsysviewer": "0.24.0+501.g2a58c31d",
+      "pyunitwizard": "0.29.5+5.g4b68ca4",
+      "smonitor": "0.23.0+7.g0319f65",
+      "argdigest": "0.17.1+10.g39e10ff",
+      "depdigest": "0.15.2+7.g60179c1"
+    },
+    "selected_distributions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "mmcif": "1.1.1",
+      "PySide6": "6.11.2",
+      "shiboken6": "6.11.2",
+      "aiohttp": "3.14.5",
+      "pint": "0.26.2"
+    },
+    "molsysmt_native_sha256": "baf0ea84c0e5bfd9974f9edac54e307962b8772d3ea42e3f3e37270422c096ce",
+    "receptor": "Published pytest-receptor 1.2.0 wheel supplied through PYTHONPATH; installed editable development receptor unchanged",
+    "xvfb": {
+      "added_cached_packages": [
+        "libfontenc 1.1.9 h4dac143_0",
+        "libxfont2 2.0.9 h1ef87e4_0",
+        "xkbcomp 1.5.0 hb03c661_0",
+        "xorg-xvfb-server 21.1.26 h00d0823_0"
+      ],
+      "existing_packages_replaced": 0,
+      "downloads": 0
+    },
+    "post_merge_metadata": "Refresh only Sabueso editable registration and verify its final version/import outside the checkout; record in final-state.json"
+  },
+  "historical_control": {
+    "prefix": "build/explorer-development",
+    "role": "Separate fixed cohort; not the routine Conda environment or qualification of its newer providers",
+    "workspace_check": "passed",
+    "provider_sources": "Independent owned copies at the original pinned revisions; sparse/partial MolSysMT database preserved without fetching missing historical GitHub objects",
+    "molsysmt_native_sha256": "c8f907c0feafbec6fd9f68b83b9aa521c70e489307315dc98d8f5789ed38108a",
+    "previous_native_artifact_preserved": true,
+    "disposable_cargo_and_target_removed": true
+  },
+  "receiving": {
+    "pytest": {
+      "selectors": [
+        "tests/explorer",
+        "tests/test_explorer_workspace.py"
+      ],
+      "counts": {
+        "collected": 215,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 215,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 215,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 4,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "complete": true,
+      "integrity_valid": true,
+      "event_stream_sha256": "b47f7063d318f6b4415807e2357b4f81a243f6bc731a5279fe92ed8a721f4ef0",
+      "observer": {
+        "returncode": 0,
+        "elapsed_s": 179.412,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 338403328,
+        "minimum_host_available_bytes": 46650363904,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt_normal_close": {
+      "state": "passed",
+      "checks": 29,
+      "receipt_sha256": "bff80d72c0d450ca9524b8d5bf6cce95ef56ef06af3e75d24f5e54bc5bea880a",
+      "observer": {
+        "returncode": 0,
+        "elapsed_s": 45.339,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 999698432,
+        "minimum_host_available_bytes": 46387105792,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt_molecular": {
+      "state": "passed",
+      "checks": 56,
+      "public_inputs": "Retained public TcTIM protein Card and 1TCD; correspondence explicitly not established",
+      "runtime_cycles": 2,
+      "graphics": {
+        "webgl": true,
+        "width": 470,
+        "height": 526,
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 21.1.8 256 bits), OpenGL 4.5)",
+        "error": 0
+      },
+      "receipt_sha256": "3830eca3b1b4e964db9464cac72ba1fda70a1ae021bd9faa15ba15b7d75df082",
+      "observer": {
+        "returncode": 0,
+        "elapsed_s": 67.273,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 3692617728,
+        "minimum_host_available_bytes": 44670889984,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "genuine_original_workspace": {
+      "state": "passed",
+      "environment": "MolI_dev@3.14",
+      "original_sha256": "83677c29c26d3676f23009e5df884bbf05bbc872a6e2ace9517f1035ce2398af",
+      "genuine_prechange_workspace_inert_and_unchanged": true,
+      "original_native_content_and_exact_back": true,
+      "filtered_and_repeated_deck_occurrences": true,
+      "no_optional_graphics_or_scientific_provider_imports": true,
+      "scope": "Fresh-process local-editable receiving; no installed artifact or platform qualification"
+    },
+    "lightweight_gates": [
+      {
+        "command": "ruff format --check .",
+        "result": "1798 files already formatted",
+        "exit_code": 0
+      },
+      {
+        "command": "ruff check .",
+        "result": "All checks passed!",
+        "exit_code": 0
+      },
+      {
+        "command": "python tools/fixture_delivery.py --check",
+        "result": "85 reviewed repository inputs; 37 protected local-only originals",
+        "exit_code": 0
+      },
+      {
+        "command": "python devtools/moli_governance.py",
+        "result": "Local MOLI governance surface is valid",
+        "exit_code": 0
+      },
+      {
+        "command": "python -m pip check",
+        "result": "No broken requirements found",
+        "exit_code": 0
+      },
+      {
+        "command": "npm run typecheck",
+        "cwd": "frontend/explorer",
+        "result": "tsc --noEmit passed",
+        "exit_code": 0
+      },
+      {
+        "command": "git diff --check",
+        "result": "no whitespace errors",
+        "exit_code": 0
+      },
+      {
+        "command": "changed Markdown local-link and plan-ledger validation",
+        "result": "815 valid local links; 20 done / 11 partial / 2 todo; JSON receipt valid",
+        "exit_code": 0
+      }
+    ],
+    "failed_controls": [
+      {
+        "step": "first Qt startup",
+        "reason": "Xvfb absent in MolI_dev@3.14; failed before application receiving",
+        "qualified": false
+      },
+      {
+        "step": "first offline Xvfb installation",
+        "reason": "Solver selected two uncached package builds; offline installation refused a download before linking. Subsequent plan pins all four cached builds and succeeds without replacements.",
+        "qualified": false
+      },
+      {
+        "step": "molecular observer with RSS 5 GiB",
+        "reason": "Unsupported observer CLI value refused before execution; corrected to admitted 4 GiB",
+        "qualified": false
+      },
+      {
+        "step": "molecular journey with normal-close synthetic Card",
+        "reason": "Card contains no retained source items, which the selected source/navigation journey requires; independent-camera comparison also false and remains an observation, not a diagnosed provider defect.",
+        "receipt": "molecular/receipt.json",
+        "qualified": false
+      }
+    ],
+    "no_full_suite_or_installed_artifact_claim": true
+  },
+  "continuation": {
+    "ledger": {
+      "done": 20,
+      "partial": 11,
+      "todo": 2
+    },
+    "next": "Scope two independent read-only Knowledge views with original revision, source/Back and Deck occurrence context",
+    "provider_procedure_proposal": "https://git.uibcdf.org/MolI/MolI-git/issues/2",
+    "historical_tracker_identity": "Original GitHub issue numbers and missing-author recovery state remain in ISSUE_TRACKING.md; #124 is a new continuation",
+    "deferred_ci": "Owner #124 carries this skip-ci merge; complete applicable exact-source code/CI/governance and installed/platform gates for the authorized future candidate through the maintained recovery route when available. GitHub access remains paused.",
+    "limits": "No release, public package, hosted CI, native Windows/macOS, human acceptance, supported mapped 3D or production 2D qualification",
+    "cleanup_owner": "Sabueso #124; retain original artifacts, caller outputs and useful diagnostics. Review the old checkout and historical prefix only with maintainer approval and backup coverage."
+  }
+}
