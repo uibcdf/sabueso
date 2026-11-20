@@ -27,7 +27,8 @@ The [receiving record](evidence/forgejo_relocation_checkpoint_20261119.json)
 binds the actual parents, current source/environment, selected gates and final
 local publication record. No comparison with live GitHub was made. Git network
 operations use only the verified Forgejo origin; a local recovery bundle supplies
-the unpublished commits. The old checkout remains a rollback source.
+the unpublished commits. The old checkout retains Git/source and protected
+records after the separately authorized legacy cleanup below.
 
 ## Local files and provenance
 
@@ -43,17 +44,44 @@ records are not rewritten to look as though they were generated at the new path.
 
 Repeated pytest scratch, bytecode/cache directories, completed host-comparison
 build inputs and absolute-path virtual environments are omitted from the copy.
-They remain untouched in the old checkout, with exclusion roots/reasons recorded
-locally. This is a selected development handoff rather than a backup of every
-legacy scratch file. Private local material stays ignored and is never included
-in the Git push or issue body. No source file is deleted by the transfer.
+They were left untouched during the November 19 transfer, with exclusion
+roots/reasons recorded locally. The November 20 cleanup below retires selected
+disposable paths. This selected handoff preserves the development inputs and
+useful records. Private local material stays ignored and is never included in
+the Git push or issue body. No source file is deleted by the transfer.
 
 Detailed manifests and SHA-256 proofs are in
 `recovered_work/forgejo-relocation-20261119-1/`, with an owner and review trigger.
 Keep them local: inventories may contain private path metadata. The declared
 37 local-only source inputs keep their existing rights/NOTICE and delivery scope.
 Review the manifest and any historical symbolic links before deciding to retire
-the old tree; this migration does not authorize its deletion.
+the old tree. The later cleanup has explicit separate authorization and retains
+the root repository and protected originals.
+
+## Authorized legacy scratch cleanup — 2026-11-20
+
+The maintainer authorizes removal of disposable resources from the old checkout.
+The [cleanup receipt](evidence/legacy_cleanup_checkpoint_20261120.json) binds the
+reviewed deletion plan, actual outcomes and retained-artifact checks. It removes
+**672 planned targets**, containing about **63.86 GiB of logical file data**:
+completed test scratch, Python/tool caches, obsolete comparison-build inputs,
+nonproduct dependencies and retired environments. Tracked source and the legacy
+Git head remain unchanged; provider sources, useful logs and copied originals stay.
+
+Eight saved artifacts cited by tracked receipts still live beneath old
+`pytest-scratch` roots. They are explicitly preserved at their original paths,
+with about **2.44 GiB** of content and identical before/after hashes. Four retained
+diagnostic source files and three kept-link targets also survive. A scratch name
+or historical `--basetemp` argument alone is not a deletion decision. All 37
+protected local-only fixtures remain unchanged in both checkouts.
+
+Raw plans, process-path observations and deletion logs remain ignored under
+`recovered_work/legacy-cleanup-20261120-1/`, owned by Forgejo Sabueso #124. The
+old tree is no longer an untouched copy of the retired environments/scratch.
+Keep its retained originals and Git/source until a separate retirement review;
+the original migration receipts describe the earlier receiving epoch. Available
+space is a shared-filesystem observation, not an attribution of every freed byte
+to this cleanup. MolI-git #2 owns the reusable procedure follow-up.
 
 ## Routine environment
 

@@ -1,0 +1,135 @@
+{
+  "format": "sabueso.legacy_cleanup_checkpoint@1",
+  "date_local": "2026-11-20",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "authority": "Maintainer explicitly requests deletion of disposable resources from ~/repos@uibcdf/sabueso",
+  "source": "~/repos@uibcdf/sabueso",
+  "current_workspace": "~/repos@MolI/sabueso",
+  "source_head_before_and_after": "c550efb754b5af0a041041baa3216cd203b3523a",
+  "source_tracked_files_unchanged": true,
+  "candidate_roots_reviewed": 327,
+  "exact_targets_removed": 672,
+  "failed_targets": 0,
+  "removed_entries": {
+    "files": 812189,
+    "directories": 7317,
+    "logical_bytes": 68570881028,
+    "allocated_bytes_upper_bound": 70922596352,
+    "symlinks": 3583
+  },
+  "reviewed_plan_sha256": "a60377640758dac5572ed26da5bf92402df12a9ca63a9982e00787303b1dcb63",
+  "result_sha256": "4e0cd35afdd97fcfd3d0e11f39fbd86c86ba65a2d57f61f6b321afda33da90a1",
+  "deletion_events_sha256": "4a7f39d8e14de1f264f3b64cf43e5337d28b2b690b0614a098e025d334fd14ee",
+  "removed_categories": [
+    "Completed test scratch with protected originals excluded",
+    "Python/pytest/Ruff caches",
+    "Obsolete Tauri comparison build inputs and caches",
+    "Reconstructible dependency trees",
+    "Retired absolute-path environments"
+  ],
+  "retained": {
+    "root_git_and_tracked_source": true,
+    "provider_source_checkouts": true,
+    "useful_logs_and_receipts": true,
+    "receipt_bound_saved_originals": 8,
+    "receipt_bound_original_bytes": 2616585667,
+    "other_protected_files": 7,
+    "protected_hashes_verified_before_and_after": true,
+    "protected_local_only_fixtures_in_both_checkouts": 37,
+    "original_paths_retained": true,
+    "review_trigger": "Do not retire the remaining legacy tree until retained originals are archived/rebound and the maintainer reviews Git/data backup coverage"
+  },
+  "host_activity_review": {
+    "performed_outside_pid_limited_sandbox": true,
+    "tracked_files_and_registered_worktrees_protected": true,
+    "matching_live_target_paths": 0,
+    "noninteractive_legacy_job_guard": true,
+    "permission_limits": "Some other-user/kernel process handles are not readable; full visibility is not claimed",
+    "foreign_processes_signalled": false
+  },
+  "filesystem_observation": {
+    "free_bytes_at_review": 12305121280,
+    "free_bytes_after_deletion": 93802393600,
+    "delta_is_shared_not_exclusively_attributed": true,
+    "allocated_bytes_is_upper_bound": "Per-entry st_blocks; hard links and concurrent shared-filesystem activity prevent an exact attribution of freed space"
+  },
+  "current_environment_check": {
+    "name": "MolI_dev@3.14",
+    "actual_qt_molecular_checks_passed": 56,
+    "runtime_reopen_cycles": 2,
+    "graphics_scope": "Linux software rendering; public TcTIM/1TCD; Card/model correspondence explicitly not established",
+    "receipt_sha256": "f28be4707db2d82730aeb448a702a117dd98ef120867d8c8085a428577c0ad67",
+    "fixture_preservation_sha256": "d936b0588b5d0a9f6b0d7795fe29406179c232bc3f53b2f39f0be2dd780f6764",
+    "code_changed": false
+  },
+  "resource_observations": {
+    "cleanup-preflight": {
+      "returncode": 0,
+      "elapsed_s": 111.117,
+      "peak_owned_rss_bytes": 32845824,
+      "minimum_host_available_bytes": 46791311360,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      }
+    },
+    "cleanup-final-preflight": {
+      "returncode": 0,
+      "elapsed_s": 121.182,
+      "peak_owned_rss_bytes": 32858112,
+      "minimum_host_available_bytes": 46849200128,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      }
+    },
+    "cleanup-apply": {
+      "returncode": 0,
+      "elapsed_s": 94.958,
+      "peak_owned_rss_bytes": 24666112,
+      "minimum_host_available_bytes": 46648422400,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      }
+    },
+    "post-cleanup-molecular": {
+      "returncode": 0,
+      "elapsed_s": 67.954,
+      "peak_owned_rss_bytes": 3672109056,
+      "minimum_host_available_bytes": 44685070336,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "local_records": "recovered_work/legacy-cleanup-20261120-1; raw manifests and process paths stay ignored",
+  "migration_epoch_note": "The 2026-11-19 transfer and its no-deletion receipts remain historical; this separately authorized cleanup supersedes the untouched-scratch retention state. Root Git/source and protected original records remain.",
+  "procedure_followup": "https://git.uibcdf.org/MolI/MolI-git/issues/2",
+  "hosted_ci": "Not run for this local cleanup/documentation increment; no runtime/source change or release qualification. Existing exact-source candidate recovery remains due.",
+  "github_contacted": false
+}

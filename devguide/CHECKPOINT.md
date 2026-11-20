@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-19 (local)**. Start with
+Current working-state checkpoint: **2026-11-20 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
@@ -29,6 +29,14 @@ explicitly unestablished; these local checks use software rendering.
 The 37 protected local-only inputs retain their verified delivery inventory.
 The [receiving record](evidence/forgejo_relocation_checkpoint_20261119.json)
 keeps current-cohort outcomes separate from the historical fixed-prefix checks.
+
+The maintainer-authorized November 20 legacy cleanup removes **672** disposable
+targets (about **63.86 GiB** logical data), preserving the old Git head/tracked
+source, useful records, eight receipt-bound saved originals and all 37 protected
+fixtures. The old checkout retains code and selected historical records after
+retiring the reviewed scratch and environments. See the
+[cleanup receipt](evidence/legacy_cleanup_checkpoint_20261120.json) and
+[retention details](FORGEJO_HANDOFF_20261119.md#authorized-legacy-scratch-cleanup--2026-11-20).
 
 ## Next product objective: interactive exploration in 0.16.0
 
