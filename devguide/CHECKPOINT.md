@@ -17,6 +17,15 @@ originals previously left only in old scratch. The
 hash checks. Resume only when the maintainer asks; the plan remains 20 done /
 11 partial / 2 todo.
 
+Subsequent authorized maintenance fully removes `~/repos@uibcdf/sabueso` after
+fresh byte verification, preservation of old local branches and complete locally
+present Git metadata, and confirmation that retained Git databases do not borrow
+its objects. The maintainer explicitly accepts deprecated-environment impact and
+an exception for identified old sessions; no process is terminated. After removal,
+all 56 molecular Qt checks, inert original-workspace reading and current editable
+imports pass. See the [retirement receipt](evidence/legacy_retirement_checkpoint_20261120.json).
+Product work remains paused.
+
 ## Forgejo restart — current development workspace
 
 The maintainer resumes internal development through Forgejo and selects
@@ -45,8 +54,8 @@ keeps current-cohort outcomes separate from the historical fixed-prefix checks.
 The maintainer-authorized November 20 legacy cleanup removes **672** disposable
 targets (about **63.86 GiB** logical data), preserving the old Git head/tracked
 source, useful records, eight receipt-bound saved originals and all 37 protected
-fixtures. The old checkout retains code and selected historical records after
-retiring the reviewed scratch and environments. See the
+fixtures. That cleanup initially retained old code/history; the subsequent full
+retirement above preserves them through current copies and local Git archives. See the
 [cleanup receipt](evidence/legacy_cleanup_checkpoint_20261120.json) and
 [retention details](FORGEJO_HANDOFF_20261119.md#authorized-legacy-scratch-cleanup--2026-11-20).
 

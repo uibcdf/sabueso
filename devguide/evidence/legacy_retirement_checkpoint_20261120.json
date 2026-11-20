@@ -1,0 +1,169 @@
+{
+  "format": "sabueso.legacy_retirement_checkpoint@1",
+  "date_local": "2026-11-20",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "state": "legacy_checkout_removed",
+  "product_state": "maintainer_pause_unchanged",
+  "removed_path": "~/repos@uibcdf/sabueso",
+  "current_workspace": "~/repos@MolI/sabueso",
+  "authorization": {
+    "full_retirement_explicitly_requested": true,
+    "deprecated_molsyssuite_environment_impact_accepted": true,
+    "exception_for_identified_old_sessions_explicitly_granted": true,
+    "processes_signalled": 0
+  },
+  "before_removal": {
+    "legacy_head": "c550efb754b5af0a041041baa3216cd203b3523a",
+    "current_canonical_input_head": "9b60f08431b6be42cee4056e0734dc696481f310",
+    "reviewed_plan_sha256": "66dff7938ff51bc23ddeff1dea0c3a8dc633504d68b41615ddac3bd9f64f627a",
+    "fresh_content_verification": {
+      "entries": 139865,
+      "fixed-provider": 4199,
+      "verified_logical_bytes": 24907436402,
+      "rebuildable_metadata_files": 31,
+      "tracked_in_received_history": 2473,
+      "selected-transfer": 133048,
+      "supplemental-archive": 25,
+      "links": 88,
+      "additional-local-archive": 1
+    },
+    "file_binding_journal_sha256": "05a6643bd0fe48f6bc7c42e608899c9cb4082da5b8d25ee187f6f832db9503c9",
+    "source_fingerprint_entries": 143396,
+    "unchanged_source_metadata_and_no_new_unreviewed_entries_checked_before_removal": true,
+    "extra_original_descriptor_preserved": true
+  },
+  "git_preservation": {
+    "old_objects_initially_absent_from_current_clone": 44,
+    "old_only_object_types": {
+      "blob": 14,
+      "tree": 23,
+      "commit": 7
+    },
+    "legacy_local_branches_preserved": 2,
+    "local_archival_namespace": "refs/archive/legacy-sabueso-20261120/heads/",
+    "draft_changes_merged_into_main": false,
+    "archival_refs_pushed": false,
+    "every_legacy_reference_tip_received": true,
+    "complete_locally_present_git_metadata_archives": [
+      {
+        "path": "recovered_work/legacy-retirement-20261120-1/legacy-root-git.tar",
+        "entries": 3474,
+        "bytes": 365537280,
+        "sha256": "d285a93891f4bd57342fe6b35074803463ac7e0e7a08145440150b6677f67930",
+        "verified_regular_files": 3199
+      },
+      {
+        "path": "recovered_work/legacy-retirement-20261120-1/legacy-fixed-molsysmt-git.tar",
+        "entries": 57,
+        "bytes": 64849920,
+        "sha256": "9eeba9fd47ea451d2e5c53a70b911ea2a4688b0b264fa576efa543416878915c",
+        "verified_regular_files": 41
+      }
+    ],
+    "fixed_provider_history_scope": "The original shallow/partial locally available database is preserved; no unavailable historical object was fetched",
+    "retained_repositories_checked_for_borrowing": 73,
+    "borrowers_of_old_tree": 0,
+    "current_git_fsck_before_and_after": "passed"
+  },
+  "removal": {
+    "exact_verified_tree_atomically_renamed_then_removed": true,
+    "old_path_absent": true,
+    "owned_retiring_path_absent": true,
+    "current_clone_present": true,
+    "before_free_bytes": 104786952192,
+    "after_free_bytes": 130904924160,
+    "filesystem_delta_is_shared_observation": true
+  },
+  "after_removal": {
+    "routine_environment": "MolI_dev@3.14",
+    "outside_checkout_current_editable_imports": "passed",
+    "native_sha256": "baf0ea84c0e5bfd9974f9edac54e307962b8772d3ea42e3f3e37270422c096ce",
+    "actual_molecular_qt_checks_passed": 56,
+    "runtime_reopen_cycles": 2,
+    "original_workspace_inert_reading": {
+      "state": "passed",
+      "environment": "MolI_dev@3.14",
+      "original_sha256": "83677c29c26d3676f23009e5df884bbf05bbc872a6e2ace9517f1035ce2398af",
+      "genuine_prechange_workspace_inert_and_unchanged": true,
+      "original_native_content_and_exact_back": true,
+      "filtered_and_repeated_deck_occurrences": true,
+      "no_optional_graphics_or_scientific_provider_imports": true,
+      "scope": "Fresh-process local-editable receiving; no installed artifact or platform qualification"
+    },
+    "graphics_scope": "Linux software rendering; public TcTIM/1TCD; Card/model correspondence not established",
+    "molecular_receipt_sha256": "dc54b8eda73420a43b0dae6372a960277a294ae25af5e127622675e4986f8162",
+    "no_runtime_code_change": true
+  },
+  "historical_paths": "Original producer paths, 88 historical pytest current aliases and archived Git configuration remain literal records. The aliases are now dangling; current application inputs and imports do not rely on them.",
+  "local_retention": "Verified data, supplementary immutable objects, full locally present Git metadata archives and draft refs remain here with owners/review triggers. Raw configuration and payloads stay ignored and are not uploaded to Forgejo. A fresh clone alone does not restore local-only data.",
+  "resource_observations": {
+    "verify-retirement": {
+      "returncode": 0,
+      "elapsed_s": 367.036,
+      "peak_owned_rss_bytes": 521469952,
+      "minimum_host_available_bytes": 46660730880,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "remove-legacy": {
+      "returncode": 0,
+      "elapsed_s": 19.767,
+      "peak_owned_rss_bytes": 644415488,
+      "minimum_host_available_bytes": 50636337152,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "post-retirement-original": {
+      "returncode": 0,
+      "elapsed_s": 30.244,
+      "peak_owned_rss_bytes": 354918400,
+      "minimum_host_available_bytes": 48988151808,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "post-retirement-molecular": {
+      "returncode": 0,
+      "elapsed_s": 70.0,
+      "peak_owned_rss_bytes": 3696988160,
+      "minimum_host_available_bytes": 48310702080,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    }
+  },
+  "next_product_work": "None during the pause. On maintainer resumption, scope the second independent read-only Knowledge view under the existing 0.16.0 plan.",
+  "deferred_ci": "Documentation-only skip-ci retirement record under Sabueso #124; existing authorized candidate exact-source CI/governance and installed/platform receiving remain due.",
+  "procedure_followup": "https://git.uibcdf.org/MolI/MolI-git/issues/2",
+  "github_contacted": false
+}

@@ -5,6 +5,14 @@ cleaning reviewed legacy scratch. Product implementation stops here. Resume
 only when the maintainer asks; no polling, provider adoption, CI dispatch,
 release or package publication is scheduled by this handoff.
 
+**Later maintenance on the same date:** the maintainer explicitly authorizes
+retiring the complete old checkout, accepts impact on the deprecated
+`molsyssuite@uibcdf_3.14` environment and exceptionally waives protection of the
+identified old sessions. The old directory is now removed. The
+[retirement receipt](evidence/legacy_retirement_checkpoint_20261120.json) records
+fresh file/Git receiving and post-removal application checks. This maintenance
+does not resume product implementation.
+
 ## Where to restart
 
 Read [CHECKPOINT](CHECKPOINT.md), this handoff, the
@@ -55,7 +63,7 @@ the legacy tree outside the independently received Git/provider sources;
 reproducible root version/packaging metadata is explicitly accounted for.
 
 Eighty-eight historical pytest `*current` aliases retain their literal old
-targets, including previously dangling aliases. They are producer diagnostics,
+targets and are now dangling after retirement. They are producer diagnostics,
 not application entrypoints. Use direct retained paths or the supplemental
 archive manifest when inspecting artifacts. Routine application receiving does
 not rely on these aliases. Do not retarget them to make old provenance appear
@@ -74,16 +82,22 @@ workspace. Do not upload private payloads as part of an ordinary Git push.
 The [cleanup receipt](evidence/legacy_cleanup_checkpoint_20261120.json) records
 all **672** reviewed disposable targets removed without failures: about
 **63.86 GiB of logical file data**. The pre-pause check verifies those targets
-remain absent. Legacy tracked source/Git, useful records, provider copies and
-protected originals remain. The old clone has not been deleted; it is a retained
-source/archive whose retired scratch and environments are absent.
+remain absent. At that checkpoint, legacy source/Git and protected records were
+retained. The later full retirement supersedes the old-directory-presence state:
+useful files and provider material were verified against their current copies,
+and both locally present Git metadata stores were archived before removal.
 
 The supplemental archive closes the identified original-file gap in the current
-workspace. Keeping the old source tree remains useful for rollback and historical
-review. Further archival deduplication or retirement requires a separate review;
-the existing migration/cleanup receipts retain their original dates and scopes.
-No foreign process was signalled. Owned scratch from completed closeout commands
-is removed; useful records have an owner and review trigger.
+workspace. Retirement additionally preserves both old local branches under
+`refs/archive/legacy-sabueso-20261120/heads/` in this clone and the complete locally
+present Git metadata in two ignored tar archives beneath
+`recovered_work/legacy-retirement-20261120-1/`. This preserves draft/dangling
+objects that were not in the canonical main history; draft code is not merged
+or published by retirement. Raw Git configuration/objects stay private locally.
+The current Git database passes full integrity checks and borrows no objects
+from the removed tree. No process was signalled. Existing migration, cleanup
+and pause receipts retain their original epochs; future archive retirement
+requires the recorded history/backup review.
 
 ## Verified state and next work
 

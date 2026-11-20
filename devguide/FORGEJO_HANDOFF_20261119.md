@@ -3,7 +3,9 @@
 **Current status — 2026-11-20: maintainer pause.** The
 [pause/restart handoff](PAUSE_HANDOFF_20261120.md) now owns the restart order and
 supplemental original-file archive. The transfer and cleanup facts below retain
-their dated scopes. Resume product work only at the maintainer's request.
+their dated scopes. The [later retirement](evidence/legacy_retirement_checkpoint_20261120.json)
+removes the old directory after verified preservation of its useful files and
+locally present Git metadata. Resume product work only at the maintainer's request.
 
 The maintainer resumes internal Sabueso development in `~/repos@MolI/sabueso`,
 with Forgejo as `origin` and **`MolI_dev@3.14`** as the routine Conda environment.
@@ -32,8 +34,9 @@ The [receiving record](evidence/forgejo_relocation_checkpoint_20261119.json)
 binds the actual parents, current source/environment, selected gates and final
 local publication record. No comparison with live GitHub was made. Git network
 operations use only the verified Forgejo origin; a local recovery bundle supplies
-the unpublished commits. The old checkout retains Git/source and protected
-records after the separately authorized legacy cleanup below.
+the unpublished commits. The later authorized retirement preserves old Git/source
+and protected records through current copies and local archives, then removes
+the old checkout.
 
 ## Local files and provenance
 
@@ -59,9 +62,10 @@ Detailed manifests and SHA-256 proofs are in
 `recovered_work/forgejo-relocation-20261119-1/`, with an owner and review trigger.
 Keep them local: inventories may contain private path metadata. The declared
 37 local-only source inputs keep their existing rights/NOTICE and delivery scope.
-Review the manifest and any historical symbolic links before deciding to retire
-the old tree. The later cleanup has explicit separate authorization and retains
-the root repository and protected originals.
+The later retirement reviews the manifest and historical symbolic links, receives
+all useful remaining files and Git metadata, then removes the old tree under
+separate explicit authorization. Keep the current copies and local archives
+through their recorded ownership/review triggers.
 
 ## Authorized legacy scratch cleanup — 2026-11-20
 
@@ -73,8 +77,8 @@ completed test scratch, Python/tool caches, obsolete comparison-build inputs,
 nonproduct dependencies and retired environments. Tracked source and the legacy
 Git head remain unchanged; provider sources, useful logs and copied originals stay.
 
-Eight saved artifacts cited by tracked receipts still live beneath old
-`pytest-scratch` roots. They are explicitly preserved at their original paths,
+At cleanup time, eight saved artifacts cited by tracked receipts remained in old
+`pytest-scratch` roots. They were explicitly preserved at their original paths,
 with about **2.44 GiB** of content and identical before/after hashes. Four retained
 diagnostic source files and three kept-link targets also survive. A scratch name
 or historical `--basetemp` argument alone is not a deletion decision. All 37
@@ -88,9 +92,9 @@ These originals are no longer held only by the old checkout.
 
 Raw plans, process-path observations and deletion logs remain ignored under
 `recovered_work/legacy-cleanup-20261120-1/`, owned by Forgejo Sabueso #124. The
-old tree is no longer an untouched copy of the retired environments/scratch.
-Keep its retained originals and Git/source until a separate retirement review;
-the original migration receipts describe the earlier receiving epoch. Available
+old tree was retained after the initial cleanup, then removed by the subsequent
+authorized retirement. Its useful files and locally present Git metadata are
+preserved here; original migration receipts describe their earlier epoch. Available
 space is a shared-filesystem observation, not an attribution of every freed byte
 to this cleanup. MolI-git #2 owns the reusable procedure follow-up.
 
