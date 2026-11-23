@@ -15,8 +15,10 @@ copy or renumbering of GitHub #148/#153/#154. Their original records and missing
 comments remain in the recovery inventory below. The imported snapshot counts
 and source-to-destination mappings are unchanged by this new internal work.
 
-The [interim recovery plan](ISSUE_RECOVERY_PLAN.md) records the preserved material
-and two batches of active follow-ups while GitHub access is paused.
+The [interim recovery plan](ISSUE_RECOVERY_PLAN.md) records three completed
+batches of active follow-ups. The [local issue review](ISSUE_RECOVERY_INVENTORY.md)
+covers all identified missing issue references and partial comment threads while
+GitHub access is paused.
 
 | Historical GitHub issue | Current continuation or summary | Current action and evidence |
 | --- | --- | --- |
@@ -28,6 +30,8 @@ and two batches of active follow-ups while GitHub access is paused.
 | [#173](https://github.com/uibcdf/sabueso/issues/173) | [Sabueso Forgejo #128](https://git.uibcdf.org/MolI/sabueso/issues/128) | Carry the [bounded assembly interoperability gate](pending_proposals/structural_journey_acceptance_20261104.md) and remaining B3 review |
 | [#186](https://github.com/uibcdf/sabueso/issues/186) and [#188](https://github.com/uibcdf/sabueso/issues/188) | [Sabueso Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) | Keep the [six-case scientific review](pending_proposals/measurement_correspondence_review_20261104.md) and [opt-in target-scope receiving](pending_bugs/bioactivity_target_scope.md) together for the B2 default decisions |
 | [#167](https://github.com/uibcdf/sabueso/issues/167) and [#178](https://github.com/uibcdf/sabueso/issues/178) | [Transport context in Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124#issuecomment-8666) | Apply the existing [saved-file bounds](pending_proposals/exploration_file_transport.md) when aligning save and reopen in the explorer |
+| [#174](https://github.com/uibcdf/sabueso/issues/174) | [Sabueso Forgejo #130](https://git.uibcdf.org/MolI/sabueso/issues/130) | Define bounded HTTP response admission with explicit response completeness and refusal |
+| [#157](https://github.com/uibcdf/sabueso/issues/157) and [#182](https://github.com/uibcdf/sabueso/issues/182) | [Sabueso Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131) | Review legacy quantity seals and nested glossary validation with versioned historical compatibility |
 
 ## GitHub to Forgejo
 

@@ -1,8 +1,10 @@
 # Interim recovery of Sabueso issue context
 
-**Two interim batches applied and read back on 2026-11-23.** The plan restores enough
-technical and decision context to continue work in Forgejo while GitHub access
-is paused. Use the
+**Interim recovery completed on 2026-11-23.** The three batches produced seven
+new Sabueso follow-ups and one owning MolI issue, with targeted additions to
+existing Sabueso threads. The [local issue review](ISSUE_RECOVERY_INVENTORY.md)
+records the disposition of all 53 identified issues, four unclassified
+references, nine numbering gaps and 17 partially imported threads. Use the
 [migration inventory](ISSUE_TRACKING.md#historical-references-awaiting-recovery)
 as the record of missing original material and the
 [MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md)
@@ -66,6 +68,21 @@ work. Validate author and date against the original records when accessible.
 | [#166 comment 6452095824](https://github.com/uibcdf/sabueso/issues/166#issuecomment-6452095824) | `recovered_work/source_observations_166_20261027/audit-comment.json` captures the comment body. The [source-observation correction](pending_bugs/source_observation_identity.md) records later closure of the insertion issue; [selected-value source aliases](pending_bugs/selected_value_source_alias.md) have a distinct receiving scope |
 | [#167 comment 6667961487](https://github.com/uibcdf/sabueso/issues/167#issuecomment-6667961487) | `recovered_work/alphafold_archive_control_20261105/issue167-publication-receipt.json` verifies `issue167-published-body.md`. This is the AlphaFold archived-workload report. The Qt workspace upload findings have their own receipt and current owner above |
 
+## Final interim batch
+
+| Historical issues | Forgejo continuation | Current evidence and action |
+| --- | --- | --- |
+| #174 — Source HTTP response buffering | [Sabueso #130](https://git.uibcdf.org/MolI/sabueso/issues/130) | At `b0a34447`, the JSON acquisition path still reads whole response bodies without a byte limit. The separate release-file downloader streams. Review bounded admission and explicit incomplete outcomes with small controls |
+| #157 and #182 — Legacy quantity seals and typed glossary inputs | [Sabueso #131](https://git.uibcdf.org/MolI/sabueso/issues/131) | Preserve the two observed compatibility cases and decide their versioned admission separately. Review original raw Card loading, stored pins and genuine historical replay |
+
+The [local issue review](ISSUE_RECOVERY_INVENTORY.md#original-comment-matching)
+also records 90 historical comment references without import markers, including
+five IDs with bodies in structured local captures. All 17 Forgejo lists matched
+their current comment counters and the recorded original import counts. Captured
+references support reconciliation while access is paused. The historical migration
+still records 188 pending comments. Submitted bodies, readback and the local
+matching inventories are retained in `recovered_work/issue-recovery-20261123-3/`.
+
 ## Coordination summaries and later work
 
 1. Start with #112 → [Forgejo #23](https://git.uibcdf.org/MolI/sabueso/issues/23)
@@ -77,9 +94,9 @@ work. Validate author and date against the original records when accessible.
    records the acquisition and bibliography boundaries for the explorer. Each
    summary links two verified historical comment IDs for future import. The 188
    pending original comments are still counted in the migration inventory.
-2. Use the B3 and B2 continuations above when their reviews resume. Apply the
-   same triage to further missing issues using their references and current code
-   or decision record.
+2. Use the B3 and B2 continuations above when their reviews resume. The
+   [local issue review](ISSUE_RECOVERY_INVENTORY.md) records where other topics
+   can resume and the scope of earlier corrections.
 3. Use the inventory alone for resolved historical topics, unclassified references
    and numbering gaps until there is new evidence or an actionable task. For a
    GitHub issue connected to a private pilot, use the component's generalized
@@ -108,6 +125,7 @@ Put report bodies and readback receipts with their local evidence under
 | First batch applied | Four owning issues read back with exact submitted bodies and links to original reports and evidence |
 | Targeted coordination retained | Three summaries read back with exact submitted bodies. Four historical comment IDs recorded in the mapped threads |
 | Second batch applied | Two owning issues and one existing-thread update read back with exact submitted bodies. Three further original comment bodies are indexed for later reconciliation |
+| Interim recovery completed | Two final owning issues read back. All 53 identified issues have a local disposition. The 17 mapped comment threads and their local candidates are reconciled by original ID |
 | Original access restored | Pending. Fetch records through the agreed migration route. Compare original issue and comment IDs, authorship, dates and text with the retained copies. Import missing originals, link them to any interim continuation, and retain current decisions and discussion in Forgejo. Reconcile duplicate material before adding it. Update the migration inventory to reflect verified imports |
 
 ## Local evidence for the first batch

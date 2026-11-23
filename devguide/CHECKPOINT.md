@@ -28,12 +28,11 @@ requests a readiness notice with an exact development revision or artifact.
 The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 
-The [interim issue recovery plan](ISSUE_RECOVERY_PLAN.md) records verified
-Forgejo follow-ups for ligand aggregation, comparison defaults and macOS.
-The [second batch](ISSUE_RECOVERY_PLAN.md#second-batch) adds assembly review,
-the deferred scientific review of copied activity records and saved-reading
-transport context. The migrated coordination issues retain targeted summaries
-with original comment IDs.
+The [interim issue recovery plan](ISSUE_RECOVERY_PLAN.md) is complete at local
+scope. The [local issue review](ISSUE_RECOVERY_INVENTORY.md) records the
+disposition of the 53 identified references and the 17 partial comment threads.
+The final batch adds verified Forgejo follow-ups for HTTP response admission
+and historical Card validation. Original import remains pending GitHub access.
 
 ## Maintainer pause and retirement — 2026-11-20
 

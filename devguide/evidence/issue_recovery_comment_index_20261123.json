@@ -1,0 +1,280 @@
+{
+  "format": "sabueso.interim_comment_index@1",
+  "review_date": "2026-11-23",
+  "migration_snapshot_date": "2026-11-19",
+  "github_repository": "uibcdf/sabueso",
+  "forgejo_repository": "MolI/sabueso",
+  "scope": "Local comment references reconciled with Forgejo import markers and current issue counts. Original GitHub records remain pending import.",
+  "counts": {
+    "partially_imported_threads": 17,
+    "unimported_original_comments": 188,
+    "local_unimported_ids": 90,
+    "local_structured_comment_bodies": 5
+  },
+  "threads": [
+    {
+      "github_issue": 31,
+      "forgejo_issue": 44,
+      "imported_original_comments": 8,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 34,
+      "forgejo_issue": 46,
+      "imported_original_comments": 6,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 83,
+      "forgejo_issue": 10,
+      "imported_original_comments": 5,
+      "unimported_original_comments": 4,
+      "locally_referenced_unimported_ids": [
+        6057338702,
+        6061022497,
+        6061746346
+      ],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 91,
+      "forgejo_issue": 14,
+      "imported_original_comments": 17,
+      "unimported_original_comments": 3,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 92,
+      "forgejo_issue": 15,
+      "imported_original_comments": 12,
+      "unimported_original_comments": 3,
+      "locally_referenced_unimported_ids": [
+        6169334256
+      ],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 95,
+      "forgejo_issue": 17,
+      "imported_original_comments": 0,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [
+        6063731678
+      ],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 98,
+      "forgejo_issue": 19,
+      "imported_original_comments": 3,
+      "unimported_original_comments": 2,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 108,
+      "forgejo_issue": 22,
+      "imported_original_comments": 62,
+      "unimported_original_comments": 29,
+      "locally_referenced_unimported_ids": [
+        6097094646,
+        6097634925,
+        6098080561,
+        6099112866,
+        6151546700,
+        6153771469,
+        6154492133,
+        6323949429
+      ],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 112,
+      "forgejo_issue": 23,
+      "imported_original_comments": 33,
+      "unimported_original_comments": 135,
+      "locally_referenced_unimported_ids": [
+        6057351190,
+        6057570230,
+        6060762515,
+        6061946457,
+        6062086611,
+        6062691987,
+        6062813640,
+        6063719176,
+        6097095110,
+        6097635500,
+        6098081422,
+        6099112678,
+        6149457079,
+        6151527013,
+        6153770279,
+        6154491884,
+        6169345060,
+        6322681877,
+        6324212097,
+        6324707452,
+        6355656891,
+        6374368908,
+        6388412050,
+        6389435801,
+        6389515080,
+        6390558788,
+        6390830832,
+        6391184086,
+        6391698385,
+        6391918870,
+        6426649803,
+        6428025714,
+        6428403275,
+        6428679673,
+        6429998826,
+        6434170431,
+        6449213892,
+        6506923543,
+        6509080672,
+        6529601837,
+        6530355677,
+        6530931962,
+        6532252579,
+        6536161282,
+        6536769882,
+        6537198333,
+        6593649612,
+        6594968415,
+        6595374290,
+        6595931606,
+        6610329185,
+        6611220457,
+        6612141940,
+        6613054482,
+        6613941417,
+        6614301028,
+        6614909775,
+        6617219376,
+        6617744103,
+        6618608656,
+        6620318866,
+        6632880087,
+        6632983802,
+        6635009670,
+        6642900769,
+        6644782615,
+        6645355348,
+        6647153236,
+        6647833384,
+        6672227123,
+        6673190778,
+        6674093872,
+        6676304396,
+        6677053628,
+        6782369822,
+        6811617174
+      ],
+      "local_body_captures": [
+        {
+          "github_comment_id": 6434170431,
+          "utf8_sha256": [
+            "f47997c1e385823f40d1e0ebdc51d49d709ef28f8c423ed2223a58c1ccadaa0b"
+          ]
+        },
+        {
+          "github_comment_id": 6449213892,
+          "utf8_sha256": [
+            "1a06a4fdcc253ca07bf9b2d35f8cddb05f5e53a1dc3902e5beb17f9e4f43ccd6"
+          ]
+        },
+        {
+          "github_comment_id": 6635009670,
+          "utf8_sha256": [
+            "b6c3b4936f3cec2e6bae53409d7da89a6ad782dcf31a8c8631cc40f8f6a50d11"
+          ]
+        },
+        {
+          "github_comment_id": 6672227123,
+          "utf8_sha256": [
+            "091a7c0a5fe2d5c876171727d1cea6706e814f7587517a76350ba6f4ae654ac0",
+            "59906c177e86c2dfae1a3f9fb1c5b5c0b71e405d07d6976effd75ea79f08ceda"
+          ]
+        },
+        {
+          "github_comment_id": 6673190778,
+          "utf8_sha256": [
+            "24a11ca0c824c7a600b8d9f6b46451f1052c7b656cbfff35ff20e8db919da67f"
+          ]
+        }
+      ]
+    },
+    {
+      "github_issue": 122,
+      "forgejo_issue": 112,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 123,
+      "forgejo_issue": 113,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 124,
+      "forgejo_issue": 114,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 125,
+      "forgejo_issue": 115,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 126,
+      "forgejo_issue": 116,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 127,
+      "forgejo_issue": 117,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 128,
+      "forgejo_issue": 118,
+      "imported_original_comments": 3,
+      "unimported_original_comments": 1,
+      "locally_referenced_unimported_ids": [],
+      "local_body_captures": []
+    },
+    {
+      "github_issue": 187,
+      "forgejo_issue": 123,
+      "imported_original_comments": 1,
+      "unimported_original_comments": 2,
+      "locally_referenced_unimported_ids": [
+        6662198326
+      ],
+      "local_body_captures": []
+    }
+  ]
+}

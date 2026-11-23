@@ -275,6 +275,10 @@ before changing caches/storage (#98/#100). Keep missing identity, coordinate axe
 input revisions and rights explicit; the registry and owning issues record
 reactivation conditions and design decisions.
 
+[Forgejo #130](https://git.uibcdf.org/MolI/sabueso/issues/130) tracks response
+byte admission for the JSON acquisition path from historical #174. Use the
+existing archive and source-outcome contracts when defining bounded refusal.
+
 ## Explicit article metadata acquisition (since 0.13.0, #92/#108)
 
 Explicit Europe PMC PMID/PMCID/DOI metadata and source-stated binding preserve
