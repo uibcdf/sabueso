@@ -11,20 +11,21 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 
 ## Resume here
 
-**Maintainer pause — 2026-11-20.** Product work stops after the local-resource
-audit and verified Forgejo checkpoint. Resume only at the maintainer's request,
-using Forgejo and `MolI_dev@3.14`. Read the
-[pause/restart handoff](../PAUSE_HANDOFF_20261120.md), the
+**Development resumes on 2026-11-23** through Forgejo and `MolI_dev@3.14`.
+Start with the [scoped reference reading](interactive_reference_reading_0160.md).
+For the recovered workspace, read the
+[November 20 handoff](../PAUSE_HANDOFF_20261120.md), the
 [migration handoff](../FORGEJO_HANDOFF_20261119.md) and the
 [new continuation thread](https://git.uibcdf.org/MolI/sabueso/issues/124).
 Historical `uibcdf/sabueso#154` remains a distinct inaccessible source record;
 GitHub access/publication remains paused. Recovered code includes
 `5fc23eb53b6b8aec66698328e5dce73c2fb7241a`. The
 [normal-close increment](interactive_workspace_close_0160.md) now completes the
-first independent task at bounded scope; scoping the separate reference reading
-is next. Main ledger states remain **20 done / 11 partial / 2 todo**.
+first independent task at bounded scope. Next implement the reference session
+and validate its independent source and Deck navigation. Main ledger states
+remain **20 done / 11 partial / 2 todo**.
 
-Current workspace checkpoint: **2026-11-20 (local), paused**. The following earlier
+Current workspace checkpoint: **2026-11-23 (local)**. The following earlier
 fixed-cohort receiving remains dated **2026-11-16 (UTC)** and does not qualify
 the newer routine development environment. Earlier owned-workspace adoption starts from
 `78c0958edd7dddd057829e2160216da0559d715d`; its
@@ -369,30 +370,23 @@ original stage rows and their evidence retain authority over each delivered scop
 
 ### Provider-independent next block
 
-The maintainer's next-work queue applies after the current pause is lifted,
-while MolSysSketcher's separate team advances its provider. Use `MolI_dev@3.14`
-and prioritize the researcher's working session. The following queue recommends
-the next increments and distinguishes implemented work from proposals; it adds
-no release requirements and does not change the 33-row ledger.
+The maintainer resumes this queue in `MolI_dev@3.14` while the MolSysSketcher
+team advances its provider. The queue prioritizes increments in the
+researcher's working session within the current 33-row plan.
 
 | Order | Current state | Bounded result and completion check |
 | --- | --- | --- |
 | 1 — Make unsaved work explicit | `done` at bounded normal-close scope | [Workspace state and actual close receiving](interactive_workspace_close_0160.md) distinguish complete-workspace saving from individual reading/layout saves. Real Qt receives save/discard/cancel, failure/retry, clean-original/empty close, pending-query exclusion, service loss and bounded owned signal shutdown. Crash recovery, replacement/reopen guards and native Windows/macOS receiving remain separate |
-| 2 — Keep a reference reading visible | `proposed` usability increment | Scope two read-only Knowledge views: retain a selected reading while exploring another, for example protein annotations beside a supplied ligand's activity/source. Each must retain its own original revision, source, trail and Deck occurrence. Receive source/Back, float/reset and independent closure without cross-view state changes. This is side-by-side reading, not a scientific comparison, identity merge or new acquisition; persistence and resource bounds need an explicit design before implementation |
+| 2 — Keep a reference reading visible | `scoped`, implementation pending | [First reference reading slice](interactive_reference_reading_0160.md): one temporary reference beside the main reading, with exact source/Back and Deck occurrence. Implement backend isolation first, then receive independent navigation, float/reset and closure in Qt |
 | 3 — Review the available scientific experience | Materials `prepared`; actual human observations `not_reviewed` | Exercise the existing public protein → ligand → activity → assay/publication → Deck route, disease/source/Back, and save/restart without molecular coordinates. Audit discoverability, original-source access, units, missing/failed/unqueried distinctions and keyboard navigation. Correct concrete observed obstacles; record maintainer/researcher understanding separately from developer/automated observations. Feedback can begin before final 2D/3D integration |
 | 4 — Receive a meaningful visual-provider milestone | `waiting` for the relevant implemented contract | Under Sketcher #6, first receive source-bound molecular selection → original source → Back; receive Interaction View separately with domain-owned inputs. Under Viewer #368, receive exact current-model correspondence and nonempty bidirectional selection. Reuse the existing acceptance controls when those capabilities arrive; neither provider's progress substitutes for the other |
 
-The first two entries began as consumer-side proposals within durability/composable
-workspace goals. The first now implements the bounded close route above; the
-independent reference reading remains proposed. Historical code inspection at
-`be001b1` finds a plain Qt `QWebEngineView`, no normal-close unsaved-work guard in
-the inspected host/frontend, and one live Knowledge panel sharing the active
-reading context. This identifies a protection risk and a presentation limitation;
-it was not a reproduced data-loss incident or a human usability result. Historical
-#154 records the original proposal; current continuation is in
+Historical code inspection at `be001b1` found one live Knowledge panel and a
+plain Qt `QWebEngineView` without a normal-close guard. The close increment
+above addresses the guard. The scoped reference slice addresses the single
+reading panel and starts with isolation of session state and original context.
+Historical #154 records the original proposal. Current continuation is in
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
-On resumption, scope the independent reference view, with explicit original
-context, persistence and resource limits, before introducing new window behavior.
 
 Provider readiness is capability-based: a supported attributed preparation/module
 surface, exact mappings and owned lifecycle must be received in the actual Card

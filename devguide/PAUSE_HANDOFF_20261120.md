@@ -1,5 +1,9 @@
 # Maintainer pause and restart — 2026-11-20
 
+**Resumption recorded on 2026-11-23.** See
+[CHECKPOINT](CHECKPOINT.md#development-resumption--2026-11-23) for the active task.
+This handoff records the November 20 pause, recovery and retirement.
+
 The maintainer requests a pause after receiving the Forgejo workspace and
 cleaning reviewed legacy scratch. Product implementation stops here. Resume
 only when the maintainer asks; no polling, provider adoption, CI dispatch,

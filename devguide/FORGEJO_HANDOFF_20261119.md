@@ -1,11 +1,12 @@
 # Forgejo development workspace — 2026-11-19
 
-**Current status — 2026-11-20: maintainer pause.** The
-[pause/restart handoff](PAUSE_HANDOFF_20261120.md) now owns the restart order and
+**Historical handoff.** Development resumed on 2026-11-23. See
+[CHECKPOINT](CHECKPOINT.md#development-resumption--2026-11-23) for the next task.
+The [November 20 handoff](PAUSE_HANDOFF_20261120.md) records the retirement and
 supplemental original-file archive. The transfer and cleanup facts below retain
-their dated scopes. The [later retirement](evidence/legacy_retirement_checkpoint_20261120.json)
+their dated scopes. The [retirement receipt](evidence/legacy_retirement_checkpoint_20261120.json)
 removes the old directory after verified preservation of its useful files and
-locally present Git metadata. Resume product work only at the maintainer's request.
+locally present Git metadata.
 
 The maintainer resumes internal Sabueso development in `~/repos@MolI/sabueso`,
 with Forgejo as `origin` and **`MolI_dev@3.14`** as the routine Conda environment.

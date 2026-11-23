@@ -1,21 +1,32 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-20 (local)**. Start with
+Current working-state checkpoint: **2026-11-23 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
-## Maintainer pause — 2026-11-20
+## Development resumption — 2026-11-23
 
-Product work is paused after migration, cleanup and the final resource audit.
-The [current pause/restart handoff](PAUSE_HANDOFF_20261120.md) owns restart order,
+The maintainer resumes work from `~/repos@MolI/sabueso` with `MolI_dev@3.14`.
+Forgejo `main` and the clean local checkout matched at `6a2ee7e4` at resumption.
+An import outside the checkout confirmed Python 3.14 and the editable
+Sabueso source in `repos@MolI`. The
+[reference reading proposal](pending_proposals/interactive_reference_reading_0160.md)
+now defines the first slice. Start implementation with independent session
+state and original source/Back and repeated Deck occurrence checks, then
+receive the second panel in Qt. The plan ledger remains 20 done / 11 partial /
+2 todo. [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
+
+## Maintainer pause and retirement — 2026-11-20
+
+Product work paused after migration, cleanup and the final resource audit.
+The [pause/restart handoff](PAUSE_HANDOFF_20261120.md) records the restart order,
 local archive locations, ignored-data backup limits and the next bounded task.
 The supplementary archive preserves all 25 reviewed legacy original/reference/
 metadata path bindings in this workspace, including eight protected saved
 originals previously left only in old scratch. The
 [pause receipt](evidence/pause_checkpoint_20261120.json) records the audit and
-hash checks. Resume only when the maintainer asks; the plan remains 20 done /
-11 partial / 2 todo.
+hash checks.
 
 Subsequent authorized maintenance fully removes `~/repos@uibcdf/sabueso` after
 fresh byte verification, preservation of old local branches and complete locally
@@ -24,7 +35,6 @@ its objects. The maintainer explicitly accepts deprecated-environment impact and
 an exception for identified old sessions; no process is terminated. After removal,
 all 56 molecular Qt checks, inert original-workspace reading and current editable
 imports pass. See the [retirement receipt](evidence/legacy_retirement_checkpoint_20261120.json).
-Product work remains paused.
 
 ## Forgejo restart — current development workspace
 
@@ -38,7 +48,7 @@ records remain unchanged. GitHub is not contacted or used for publication.
 
 The working [Forgejo continuation](https://git.uibcdf.org/MolI/sabueso/issues/124)
 is a new forward-looking thread, not a reconstruction of missing historical
-issues. Next product work remains scoping an independent reference reading.
+issues. The scoped reference reading is the next product increment.
 The main ledger stays **20 done / 11 partial / 2 todo**; acceptance, provider
 integration and hosted/release gates retain their separate scope.
 
@@ -69,7 +79,7 @@ workspaces close without a user choice; signals invalidate pending callbacks
 and retain bounded owned shutdown. Source/installed receiving and failed controls
 are bound by the [receipt](evidence/interactive_workspace_close_checkpoint_20261116.json).
 The [independent queue](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
-now moves to scoping a separate reference reading and reviewing the available
+now moves to implementing the scoped reference reading and reviewing the available
 scientific journeys while the visual-provider teams advance. Crash recovery,
 human/native-platform acceptance and source-bound 2D/mapped 3D remain open;
 the main ledger stays **20 done / 11 partial / 2 todo**.
