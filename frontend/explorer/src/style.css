@@ -24,3 +24,9 @@ dialog.close-workspace::backdrop{background:#17324d66}
 .close-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .workspace-save-state{display:block;padding:.35rem 1.25rem;font-size:.85rem;color:#40576a}
 .workspace-save-state[data-save-state="unsaved"]{color:#795213}
+.workspace-tools{flex-wrap:wrap}
+.reference-panel{display:flex;flex-direction:column;height:100%;min-width:0;background:#f9fbfa}
+.reference-panel .reading{flex:1;min-height:0}
+.reference-actions{display:flex;gap:6px;flex-wrap:wrap;padding:7px 9px;border-bottom:1px solid #e0e8e6}
+.reference-actions button{font-size:11px;padding:5px 8px}
+.reference-tab{padding:0 8px}

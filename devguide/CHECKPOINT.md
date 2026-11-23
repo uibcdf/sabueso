@@ -10,12 +10,19 @@ This page owns current state; dated receipt histories are linked below.
 The maintainer resumes work from `~/repos@MolI/sabueso` with `MolI_dev@3.14`.
 Forgejo `main` and the clean local checkout matched at `6a2ee7e4` at resumption.
 An import outside the checkout confirmed Python 3.14 and the editable
-Sabueso source in `repos@MolI`. The
-[reference reading proposal](pending_proposals/interactive_reference_reading_0160.md)
-now defines the first slice. Start implementation with independent session
-state and original source/Back and repeated Deck occurrence checks, then
-receive the second panel in Qt. The plan ledger remains 20 done / 11 partial /
-2 todo. [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
+Sabueso source in `repos@MolI`.
+
+The [reference reading](pending_proposals/interactive_reference_reading_0160.md)
+is implemented. Pin one Card or Deck view for the session and continue in the
+main panel. Reference source and Back navigation preserve exact Deck occurrence,
+focus and scroll. The complete-workspace and layout saves retain the primary
+reading and primary presentation. See
+[the receiving record](evidence/interactive_reference_reading_checkpoint_20261123.json)
+for the offline and Qt checks and the existing native save-size limit observed
+on the deeper activity trail. The
+[prepared researcher review](pending_proposals/interactive_researcher_review_0160.md)
+is next. The plan ledger stands at 20 done / 11 partial / 2 todo.
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 
 ## Maintainer pause and retirement — 2026-11-20
 
@@ -48,7 +55,7 @@ records remain unchanged. GitHub is not contacted or used for publication.
 
 The working [Forgejo continuation](https://git.uibcdf.org/MolI/sabueso/issues/124)
 is a new forward-looking thread, not a reconstruction of missing historical
-issues. The scoped reference reading is the next product increment.
+issues. It now tracks the reference reading and prepared researcher review.
 The main ledger stays **20 done / 11 partial / 2 todo**; acceptance, provider
 integration and hosted/release gates retain their separate scope.
 
@@ -79,8 +86,8 @@ workspaces close without a user choice; signals invalidate pending callbacks
 and retain bounded owned shutdown. Source/installed receiving and failed controls
 are bound by the [receipt](evidence/interactive_workspace_close_checkpoint_20261116.json).
 The [independent queue](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
-now moves to implementing the scoped reference reading and reviewing the available
-scientific journeys while the visual-provider teams advance. Crash recovery,
+now moves to reviewing the available scientific journeys with participants
+while the visual-provider teams advance. Crash recovery,
 human/native-platform acceptance and source-bound 2D/mapped 3D remain open;
 the main ledger stays **20 done / 11 partial / 2 todo**.
 

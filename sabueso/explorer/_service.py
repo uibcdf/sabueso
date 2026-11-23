@@ -29,6 +29,20 @@ from sabueso.explorer._session import _Session
 
 ASSETS = Path(__file__).parent / "_assets"
 COOKIE = "sabueso_explorer"
+REFERENCE_ACTIONS = {
+    "back",
+    "back_to",
+    "deck",
+    "deck_next",
+    "deck_previous",
+    "metadata",
+    "open",
+    "orientation_field",
+    "page",
+    "related",
+    "text_page",
+    "topic",
+}
 
 
 def _publish_bootstrap(path, configuration):
@@ -71,6 +85,7 @@ class _Service:
     def __init__(self, output_directory, session=None, resolver=None):
         self.web = _web()
         self.session = session
+        self.reference = None
         self.output_directory = output_directory
         self.origin = None
         self.token = secrets.token_urlsafe(32)
@@ -110,8 +125,47 @@ class _Service:
         if self.session is None:
             raise ArgumentError("Open a Card before exploring it.")
         panel = self.session.dispatch(body)
+        if body["name"] == "reopen":
+            self.reference = None
         if body["name"] != "save":
             self._workspace_changed()
+        return panel
+
+    def reference_action(self, body):
+        """Navigate a temporary reading using revisions private to that pane."""
+        if not isinstance(body, dict) or not isinstance(body.get("name"), str):
+            raise ArgumentError("Invalid reference reading action.")
+        name = body["name"]
+        current = self.reference
+        if name == "pin":
+            if (
+                set(body) != {"name", "revision", "reference_revision"}
+                or self.session is None
+                or body["revision"] != self.session.revision
+                or body["reference_revision"] != (current.revision if current else "")
+            ):
+                raise ArgumentError("The readings changed. Reload before pinning.")
+            from ._reference import independent_reading
+
+            candidate = independent_reading(self.session)
+            candidate.revision = secrets.token_hex(16)
+            candidate.saved = None
+            panel = candidate.panel()
+        else:
+            if current is None or body.get("revision") != current.revision:
+                raise ArgumentError("The reference reading changed or was closed.")
+            if name == "close" and set(body) == {"name", "revision"}:
+                self.reference = None
+                return None
+            if name not in REFERENCE_ACTIONS or (
+                name == "topic" and body.get("topic") != "sources"
+            ):
+                raise ArgumentError(
+                    "This action is unavailable in the reference reading."
+                )
+            candidate = current.fork()
+            panel = candidate.dispatch(body)
+        self.reference = candidate
         return panel
 
     def response(self, panel):
@@ -240,6 +294,8 @@ class _Service:
         self.resolution = copy(original) if original else None
         if self.session:
             self.session.revision = secrets.token_hex(16)
+        else:
+            self.reference = None
         if self.resolution:
             self.resolution.revision = secrets.token_hex(16)
         self._workspace_changed()
@@ -258,6 +314,7 @@ class _Service:
         session = _Session.from_card(Card.from_dict(data), self.output_directory)
         panel = session.panel()
         self.session = session
+        self.reference = None
         self.resolution = None
         self.resolution_history = []
         self._workspace_changed()
@@ -272,6 +329,7 @@ class _Service:
             session = _DeckSession(Deck.from_jsonl(str(path)), self.output_directory)
         panel = session.panel()
         self.session = session
+        self.reference = None
         self.resolution = None
         self.resolution_history = []
         self._workspace_changed()
@@ -311,6 +369,7 @@ class _Service:
                 resolution, history = None, []
         panel = session.panel() if session else None
         self.session = session
+        self.reference = None
         self.resolution, self.resolution_history = resolution, history
         self.workspace_saved = None
         self._workspace_changed()
@@ -344,6 +403,7 @@ class _Service:
                 resolution,
                 history,
             )
+            self.reference = None
             self._workspace_changed()
             self._saved_workspace_revision = self._workspace_revision
         else:
@@ -420,13 +480,26 @@ class _Service:
         async def panel(request):
             async with self.lock:
                 result = await asyncio.to_thread(self.panel)
-            return web.json_response(self.response(result))
+                reference = (
+                    await asyncio.to_thread(self.reference.panel)
+                    if self.reference is not None
+                    else None
+                )
+                return web.json_response(
+                    {**self.response(result), "reference": reference}
+                )
 
         async def action(request):
             body = await request.json()
             async with self.lock:
                 result = await asyncio.to_thread(self.action, body)
             return web.json_response(self.response(result))
+
+        async def reference_action(request):
+            body = await request.json()
+            async with self.lock:
+                result = await asyncio.to_thread(self.reference_action, body)
+                return web.json_response({"reference": result})
 
         async def workspace_state(request):
             async with self.lock:
@@ -556,6 +629,7 @@ class _Service:
                 web.post("/auth", auth),
                 web.get("/api/panel", panel),
                 web.post("/api/action", action),
+                web.post("/api/reference", reference_action),
                 web.post("/api/card", load),
                 web.post("/api/deck", load_deck),
                 web.post("/api/reading", load_deck),

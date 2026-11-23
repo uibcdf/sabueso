@@ -1,0 +1,182 @@
+{
+  "format": "sabueso.reference_reading_receipt@1",
+  "date_local": "2026-11-23",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "environment": "MolI_dev@3.14",
+  "source_parent": "b7d8045458a3c68e99ab0c7bcc0c62829cfae3d7",
+  "code_sha256": {
+    "devtools/deck_explorer_journey.mjs": "20c780eb580793c6b5a597a305721f0cee6bf589debecb1a8f4e83b57efceeed",
+    "devtools/standalone_probe/receive_reference.mjs": "5b345a07c97795676c64c4cacc7e0a972b7f412f38352fe923eee35b6ed040cc",
+    "frontend/explorer/src/app.tsx": "381f5b592e46e4c14af7d927d66aa2703224af47e84d81cad4f18b60713cddfe",
+    "frontend/explorer/src/reference_layout.ts": "cbb258774499d6f845a81617be288d6cf918a89d867c270039c766efae45c339",
+    "frontend/explorer/src/style.css": "2b5377110b589fbf13e6d6fb012b58b80ea9bee837b5527a5c2d199d793b722e",
+    "sabueso/core/card_scientific_access.py": "552cf8b33e6562b5843a665c89493b5bd534deef89a9a910c00ae6c810a9230c",
+    "sabueso/explorer/_assets/app.css": "dfac7f9bdbaaad75a004b9f90ab1e45198d6c189fa9a13286ee5de7c0e87589c",
+    "sabueso/explorer/_assets/app.js": "b379e40839d8a7c4eb5db350fe745d84c99c310620818792819ed2a99eb83850",
+    "sabueso/explorer/_reference.py": "78e82df53e0659f698d236c983757edb4eba76362272d5e2414f94e37d7a27c6",
+    "sabueso/explorer/_service.py": "5336117cf4ddd81c6f17d2b406704b82a13ceb36959435f22fb3da810cad2923",
+    "tests/explorer/test_reference_reading_offline.py": "4abf7493658a1b306842c4cb4a8d85a8f7bfa378825418c62f0544d6a9bff791"
+  },
+  "verification": {
+    "offline_explorer": {
+      "passed": 220,
+      "warnings": 4,
+      "events_sha256": "475c087e7dda109d7ea4455f892708d89d62551f85670c84992df3d3b8c13c47"
+    },
+    "package_data": {
+      "passed": 2,
+      "warnings": 0,
+      "events_sha256": "d09052c05f56fc9d510828e4623958843d9f1e5e3528827ae5e0b93e00b13a44"
+    },
+    "qt_with_experimental_1tcd": {
+      "checks": {
+        "repeated_occurrences_are_distinct": true,
+        "reference_opens_original_source": true,
+        "reference_navigation_keeps_primary": true,
+        "reference_restores_scroll_and_item_focus": true,
+        "primary_ligand_activity_with_reference_visible": true,
+        "floating_reference_excluded_from_saved_layout": true,
+        "reset_keeps_both_readings": true,
+        "docked_reference_excluded_from_saved_layout": true,
+        "reference_returns_to_exact_deck": true,
+        "close_releases_reference": true,
+        "workspace_save_keeps_temporary_reference": true,
+        "reopen_clears_reference_and_restores_original_primary": true,
+        "live_molecular_view_survives_reference_and_layout_changes": true,
+        "provider_registration_unchanged": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "elapsed_and_peak": {
+        "elapsed_s": 188.653,
+        "peak_owned_rss_bytes": 2715164672,
+        "minimum_host_available_bytes": 50570981376,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      },
+      "sampled_phases": {
+        "primary_baseline": {
+          "samples": 5,
+          "median_owned_rss_bytes": 1726918656
+        },
+        "pinned": {
+          "samples": 6,
+          "median_owned_rss_bytes": 1750224896
+        },
+        "after_repeated_replacements": {
+          "samples": 5,
+          "median_owned_rss_bytes": 1881776128
+        },
+        "closed": {
+          "samples": 5,
+          "median_owned_rss_bytes": 1912696832
+        }
+      },
+      "input_sha256": "290d722ae0f224158a6bf9c66f5079eefb49cd7be2d6daf98eec5726d57517b5",
+      "receipt_sha256": "67006b4b7206d7737266996c3ce6880ff2603c93eac1128d773d00424b341279"
+    },
+    "qt_layout_fresh_renderer": {
+      "checks": {
+        "repeated_occurrences_are_distinct": true,
+        "reference_opens_original_source": true,
+        "reference_navigation_keeps_primary": true,
+        "reference_restores_scroll_and_item_focus": true,
+        "primary_ligand_activity_with_reference_visible": true,
+        "floating_reference_excluded_from_saved_layout": true,
+        "reset_keeps_both_readings": true,
+        "docked_reference_excluded_from_saved_layout": true,
+        "reference_returns_to_exact_deck": true,
+        "close_releases_reference": true,
+        "saved_layout_restores_in_fresh_renderer": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "elapsed_and_peak": {
+        "elapsed_s": 32.527,
+        "peak_owned_rss_bytes": 1134923776,
+        "minimum_host_available_bytes": 51585536000,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      },
+      "sampled_phases": {
+        "primary_baseline": {
+          "samples": 6,
+          "median_owned_rss_bytes": 967303168
+        },
+        "pinned": {
+          "samples": 5,
+          "median_owned_rss_bytes": 986877952
+        },
+        "after_repeated_replacements": {
+          "samples": 5,
+          "median_owned_rss_bytes": 1134923776
+        },
+        "closed": {
+          "samples": 5,
+          "median_owned_rss_bytes": 1110691840
+        }
+      },
+      "input_sha256": "290d722ae0f224158a6bf9c66f5079eefb49cd7be2d6daf98eec5726d57517b5",
+      "receipt_sha256": "c787515ca98d5e47924d3a096413eb94837b0aaf2e9a2f6e70466446db0e74b8"
+    },
+    "frontend_typecheck_and_build": "passed",
+    "reference_visit_excluded_from_primary_native_save": true
+  },
+  "deep_activity_size_control": {
+    "decoded_byte_limit": 67108864,
+    "fixture": "Prepared public mixed Deck, TcTIM to native BTS activity records",
+    "qt_with_reference": "Refused before publishing a workspace, with both readings preserved",
+    "service_without_reference": "Equivalent public navigation route reaches the same decoded size limit",
+    "qt_failure_receipt_sha256": "e4f734085ea5bfe662405551617672abdd66f279d7e158fa7f5e009b49d388c1",
+    "baseline_log_sha256": "7ca27f27e68a68e50d6da31063f5dd8e1e999e344af1d5a592d1dec200068c0f",
+    "bounded_success": "Save the exact Deck return point while the reference shows activity"
+  },
+  "saved_workspace_opening_control": {
+    "encoded_bytes": 19043313,
+    "file_picker_limit_bytes": 16777216,
+    "launch_reading_limit_bytes": 67108864,
+    "fresh_service_startup": "Restored the original five-occurrence Deck without a reference; file digest unchanged.",
+    "service_startup_log_sha256": "a77d7f122ebb244b769815241717fcfa706ae3aeaa5b73ecd79317c70a549e45",
+    "service_startup_resources": {
+      "elapsed_s": 50.315,
+      "peak_owned_rss_bytes": 680857600,
+      "minimum_host_available_bytes": 52019933184,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "scope": "Observed file size and source-defined picker limit. Qt same-session reopening passed. The alternate route was verified using the fresh service command invoked by the launcher."
+  },
+  "early_controls": [
+    "Timestamped Qt attempt corrected a selector that inspected panel content instead of its floating tab.",
+    "Native view registration originally leaked between shallow copies. The new offline archive test verifies that a reference-only source visit is absent from the primary saved capture.",
+    "A scientific input wrapper recursed during deepcopy before its state was initialized. The wrapper now resolves its backing attribute without re-entering attribute delegation."
+  ],
+  "scope": "Local checkout, Qt Linux/Xvfb software rendering, existing public frozen Deck and 1TCD. One reference per session. Original scientific and layout formats retained. Sampled RSS covers owned process trees and includes Qt and the service.",
+  "pending": "Human researcher review, mapped molecular correspondence, provider adoption, platform and installed-artifact receiving, and the existing exact-source candidate gates.",
+  "raw_records": "recovered_work/interactive-reference-20261123-1"
+}

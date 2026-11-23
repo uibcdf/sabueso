@@ -7,6 +7,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
 import {receiveDeckPosition} from './standalone_probe/receive_position.mjs';
+import {receiveReference} from './standalone_probe/receive_reference.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
 const output=path.resolve(option('--output')),card=path.resolve(option('--deck'));
 fs.mkdirSync(output,{recursive:false});
@@ -24,13 +25,16 @@ try{
   await until(()=>/^\d+\n/.test(display),'Xvfb');env.DISPLAY=`:${display.trim()}`;
   const server=net.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const port=server.address().port;await new Promise(resolve=>server.close(resolve));
-  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')?[]:[args.includes('--reading')?'--reading':'--deck',card]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
+  const model=option('--model');
+  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
   await until(async()=>{try{browser=await connectNative(`http://127.0.0.1:${port}`);return true;}catch{return false;}},'actual Qt application');
   const page=browser.contexts()[0].pages()[0];page.on('pageerror',error=>result.errors.push(String(error)));
   if(args.includes('--empty')){await page.waitForFunction(()=>!!document.querySelector('.welcome button:not(:disabled)'));result.checks.empty_entry_visible=true;const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[card]});}
   await page.waitForFunction(()=>!!document.querySelector('[data-view-ref]'),null,{timeout:60000});
   const current=()=>page.evaluate(()=>({ref:document.querySelector('[data-view-ref]').dataset.viewRef,result:document.querySelector('[data-view-ref]').dataset.resultRef,text:document.querySelector('[data-testid="reading-text"]').textContent}));
-  if(args.includes('--resume-scientific')){
+  if(args.includes('--receive-reference')){
+    await receiveReference(page,result,output,Boolean(model));
+  }else if(args.includes('--resume-scientific')){
     const state=()=>page.evaluate(async()=>await(await fetch('/api/panel')).json());
     const resumed=await state();result.checks.independent_startup_is_original=resumed.panel.mode==='saved';
     result.checks.original_publication_and_entry_retained=resumed.panel.title.includes('35189560')&&resumed.panel.deck_context.entry_position===4;

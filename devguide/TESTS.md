@@ -1141,6 +1141,20 @@ See the [S1 receipt](evidence/interactive_card_app_checkpoint_20261113.json) for
 the exact current scope and [implementation plan](pending_proposals/interactive_implementation_0160.md)
 for remaining work and the provider boundary.
 
+For the temporary reference reading, select
+`tests/explorer/test_reference_reading_offline.py` with the explorer and package
+data gates. Check repeated Deck occurrences, exact source/Back, both revision
+boundaries, refused actions, inert saved reopening and the primary save status.
+Build and typecheck the frontend. Run
+`devtools/deck_explorer_journey.mjs --receive-reference` on the prepared public
+mixed Deck, with a separate `--model` run for the experimental live Viewer.
+The Qt run covers keyboard source access and scroll return, original BTS
+activity and units, float/reset, exclusion from saved layout, replacement,
+closure and reopening the primary workspace. Check locally sampled elapsed
+time and process-tree RSS before pinning, after pinning, across replacements
+and after closure. Human observations use the
+[researcher review](pending_proposals/interactive_researcher_review_0160.md).
+
 For heading/history presentation changes, select the complete application and
 package-data gate, frontend typecheck/build and actual Qt nature-specific source
 navigation. `explorer_journey.mjs --receive-navigation` and the same flag on

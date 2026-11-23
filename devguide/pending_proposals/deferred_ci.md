@@ -9,6 +9,18 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Temporary independent reference reading (2026-11-23)
+
+From `b7d80454`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives one temporary reference panel with independent original reading and
+Deck navigation. The [receipt](../evidence/interactive_reference_reading_checkpoint_20261123.json)
+binds 220 offline explorer/workspace cases, two package-data cases and actual
+Qt receiving with and without the experimental model. The local checks support
+the intermediate `[skip ci]` push. Git and #124 record its final SHA and scope.
+Recover exact-final-source CI and governance and the applicable installed
+candidate checks through [the established route](../TESTS.md#recovering-deferred-ci)
+when hosted qualification resumes. The human researcher review is still due.
+
 ### Checked component-owned explorer workspace (2026-11-16 UTC)
 
 From `78c0958`, #154 adopts the received fixed source for local explorer work

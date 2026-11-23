@@ -12,7 +12,9 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 ## Resume here
 
 **Development resumes on 2026-11-23** through Forgejo and `MolI_dev@3.14`.
-Start with the [scoped reference reading](interactive_reference_reading_0160.md).
+The [temporary reference reading](interactive_reference_reading_0160.md) now
+supports independent navigation beside the main reading. The next task uses the
+[prepared researcher review](interactive_researcher_review_0160.md).
 For the recovered workspace, read the
 [November 20 handoff](../PAUSE_HANDOFF_20261120.md), the
 [migration handoff](../FORGEJO_HANDOFF_20261119.md) and the
@@ -21,9 +23,9 @@ Historical `uibcdf/sabueso#154` remains a distinct inaccessible source record;
 GitHub access/publication remains paused. Recovered code includes
 `5fc23eb53b6b8aec66698328e5dce73c2fb7241a`. The
 [normal-close increment](interactive_workspace_close_0160.md) now completes the
-first independent task at bounded scope. Next implement the reference session
-and validate its independent source and Deck navigation. Main ledger states
-remain **20 done / 11 partial / 2 todo**.
+first independent task at bounded scope. The subsequent reference increment
+covers independent source and Deck navigation. Main ledger states are
+**20 done / 11 partial / 2 todo**.
 
 Current workspace checkpoint: **2026-11-23 (local)**. The following earlier
 fixed-cohort receiving remains dated **2026-11-16 (UTC)** and does not qualify
@@ -377,14 +379,14 @@ researcher's working session within the current 33-row plan.
 | Order | Current state | Bounded result and completion check |
 | --- | --- | --- |
 | 1 — Make unsaved work explicit | `done` at bounded normal-close scope | [Workspace state and actual close receiving](interactive_workspace_close_0160.md) distinguish complete-workspace saving from individual reading/layout saves. Real Qt receives save/discard/cancel, failure/retry, clean-original/empty close, pending-query exclusion, service loss and bounded owned signal shutdown. Crash recovery, replacement/reopen guards and native Windows/macOS receiving remain separate |
-| 2 — Keep a reference reading visible | `scoped`, implementation pending | [First reference reading slice](interactive_reference_reading_0160.md): one temporary reference beside the main reading, with exact source/Back and Deck occurrence. Implement backend isolation first, then receive independent navigation, float/reset and closure in Qt |
-| 3 — Review the available scientific experience | Materials `prepared`; actual human observations `not_reviewed` | Exercise the existing public protein → ligand → activity → assay/publication → Deck route, disease/source/Back, and save/restart without molecular coordinates. Audit discoverability, original-source access, units, missing/failed/unqueried distinctions and keyboard navigation. Correct concrete observed obstacles; record maintainer/researcher understanding separately from developer/automated observations. Feedback can begin before final 2D/3D integration |
+| 2 — Keep a reference reading visible | `done` at temporary-panel scope | [Reference reading slice](interactive_reference_reading_0160.md): independent source/Back and exact Deck occurrence, with Qt float/reset, replacement and closure. Workspace and layout saves restore the primary context |
+| 3 — Review the available scientific experience | Next, materials `prepared` and actual human observations `not_reviewed` | Exercise the [prepared tasks](interactive_researcher_review_0160.md), including keeping a protein source visible during the ligand activity route. Observe original-source access, units, navigation, keyboard and save/restart. Record maintainer and independent researcher observations and address concrete obstacles |
 | 4 — Receive a meaningful visual-provider milestone | `waiting` for the relevant implemented contract | Under Sketcher #6, first receive source-bound molecular selection → original source → Back; receive Interaction View separately with domain-owned inputs. Under Viewer #368, receive exact current-model correspondence and nonempty bidirectional selection. Reuse the existing acceptance controls when those capabilities arrive; neither provider's progress substitutes for the other |
 
 Historical code inspection at `be001b1` found one live Knowledge panel and a
 plain Qt `QWebEngineView` without a normal-close guard. The close increment
-above addresses the guard. The scoped reference slice addresses the single
-reading panel and starts with isolation of session state and original context.
+above addresses the guard. The reference panel now preserves its own session
+state and original context.
 Historical #154 records the original proposal. Current continuation is in
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
 

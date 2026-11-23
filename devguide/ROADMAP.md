@@ -1,8 +1,11 @@
 # Sabueso — Roadmap
 
 **Development resumes on 2026-11-23** in the Forgejo workspace with
-`MolI_dev@3.14`. The immediate increment is the
-[reference reading](pending_proposals/interactive_reference_reading_0160.md).
+`MolI_dev@3.14`. The
+[reference reading](pending_proposals/interactive_reference_reading_0160.md)
+adds an independent temporary panel. The
+[prepared researcher review](pending_proposals/interactive_researcher_review_0160.md)
+now includes this interaction.
 The [November 20 handoff](PAUSE_HANDOFF_20261120.md) records workspace recovery
 and retirement. GitHub access and publication remain paused.
 

@@ -146,7 +146,8 @@ class _CapturedCard:
         self._pin = capture.pin
 
     def __getattr__(self, name):
-        return getattr(self._card, name)
+        # Copying probes special methods before installing instance state.
+        return getattr(object.__getattribute__(self, "_card"), name)
 
     def pinned_ref(self):
         return self._pin

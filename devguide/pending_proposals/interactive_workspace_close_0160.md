@@ -86,5 +86,5 @@ recovery, warn before every file replacement/reopen, monitor external deletion o
 saved files, or persist layout, model scene/camera or pending jobs in Knowledge.
 General provider lifetime, native-platform receiving and human acceptance keep
 S5.3 partial. The main 33-row ledger remains 20 done / 11 partial / 2 todo; the
-next proposed independent increment is a separate reference reading. Supported
+next independent increment adds a [separate reference reading](interactive_reference_reading_0160.md). Supported
 2D/3D integration stays with the existing provider handoffs.

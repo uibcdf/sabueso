@@ -1,9 +1,9 @@
 ---
-summary: Scope for a second independent reading in the interactive Sabueso workspace.
+summary: Temporary independent reading in the interactive Sabueso workspace.
 issue: https://git.uibcdf.org/MolI/sabueso/issues/124
 status: open
 opened: 2026-11-23
-verification: scoped_proposal
+verification: local_python_and_qt
 area: [human-exploration, deck, standalone]
 ---
 
@@ -12,34 +12,28 @@ area: [human-exploration, deck, standalone]
 A researcher can pin the current reading beside their main Knowledge panel.
 For example, pin a protein annotation and its source, then use the main panel
 to follow a supplied ligand's activity and assay. Either panel can return to
-its own prior reading. This is the next independent increment in the
-[0.16.0 plan](interactive_implementation_0160.md#provider-independent-next-block).
-The first slice below is a proposed implementation scope.
-
-A local probe with two occurrences of a synthetic Card confirms that the
-existing Deck fork can return through its own source topic and outer Deck
-while the main view stays on the second occurrence. Source connections were
-forbidden during the probe. The checks below cover the service and Qt behavior
-of the proposed feature.
+its own prior reading. The temporary panel is available in the
+[0.16.0 explorer](interactive_implementation_0160.md#provider-independent-next-block).
+See the [receiving record](../evidence/interactive_reference_reading_checkpoint_20261123.json)
+for local Python and Qt results.
 
 ## Interaction and ownership
 
-- Offer **Pin as reference** on the current Card or Deck reading. Keep one
+- Use **Pin as reference** on the current Card or Deck reading. Keep one
   reference panel. The user explicitly closes it or replaces it with the
   current reading. Keep it through primary navigation and captured source
   result adoption. A successful explicit input replacement or workspace
-  reopen clears it. A refused replacement keeps both readings.
+  reopen clears it, as does returning to a query context without a reading.
+  A refused replacement keeps both readings.
 - Preserve the captured reading, exact view/result references, prior trail,
   and page or text offset at pin time. Preserve the Deck capture, selected
   occurrence and outer selection/return point when present. Equal Card IDs
   can represent different captured revisions or Deck occurrences.
 - Give each panel its own action revision, trail, page, focus and scroll state.
-  Reuse the existing serialized Python service and native navigation contracts.
-  The Card and Deck sessions already provide `fork()` for retained return
-  points. Reuse it after checking isolation of shared owners and nested
-  navigation, and assign a fresh revision to the reference. Route each action
-  to its panel and check its current revision before dispatch. Closing or
-  replacing a reference invalidates its outstanding callbacks.
+  The serialized Python service routes each action to its panel and checks
+  the current revision before dispatch. A reference shares detached Card
+  inputs and owns its native navigation and save registries. This separation
+  matters because the original writer retains visited native views.
 - Start with original item and source inspection, paging, Back and exact Deck
   return. Apply a reference action allowlist in the service and show the same
   controls in the UI. Source queries, result adoption and file write/reopen
@@ -51,23 +45,31 @@ of the proposed feature.
 
 ## Persistence and resource scope
 
-The first reference panel lasts for the current session. State this beside the
-pin control or when it is first used. Workspace and reading saves retain their
-existing primary context. Reference navigation and layout changes leave the
-primary workspace's save status intact. Save layout continues to store the
-primary presentation. Project the transient panel out of the saved layout
-without closing either live pane. Existing saved workspace and layout files
-retain their current formats and reopen normally.
+The reference lasts for the current session, as indicated when it is pinned.
+Workspace and reading saves store the primary context. Reference navigation
+and layout changes preserve the primary workspace's save status. **Save layout**
+stores the primary presentation while both panels stay open.
+Existing saved workspace and layout files use their current formats.
 
-Keep at most one reference session and reuse the captured payload and native
-owners wherever isolation permits. Copy the navigation state and retain current
-page and history limits. Replacement or closure releases the old reference.
-The feature uses the existing service and renderer. Measure baseline, pin,
-repeated replacement and closure in one bounded local Qt run with a public
-reading. Check elapsed time and owned-process memory so a growing retained
-reference or payload copy is visible before expanding the scope.
+The service retains one reference and copies its navigation state with current
+page and history limits. Replacement and closure release the old reference.
+The feature uses the existing service and renderer. The Qt receipt records
+baseline, pin, repeated replacement and closure samples for the public Deck.
+Process RSS stayed above the baseline after closure during the sampled window.
+Releasing the reference discards its state. The short samples cannot establish
+long-run memory behavior.
+The complete workspace still uses the original 64 MiB decoded limit.
+The public Deck's deeper BTS activity trail reaches that limit both with the
+reference open in Qt and in a service replay without a reference. In the Qt
+refusal, both readings remained available and the workspace stayed unsaved.
+The successful save/reopen check saves the original Deck at its return point
+while the reference still shows the activity reading. Forgejo #124 tracks
+the deeper save limit for the workload and recovery review.
+That successful workspace also exceeds the 16 MiB file picker limit. Open
+such a workspace with the [launcher's `--reading` option](interactive_researcher_review_0160.md).
+The fresh service run through that route restored the original Deck.
 
-## Implementation and validation order
+## Acceptance checks
 
 1. Add the backend reference lifecycle and route retained actions by panel.
    Verify both directions of isolation with a Deck that repeats one Card.
@@ -83,8 +85,6 @@ reference or payload copy is visible before expanding the scope.
    and reopen with the temporary reference open. Run a regression with the
    molecular panel present.
 
-This slice is ready for user review when the two readings and their source
-paths remain independently navigable throughout the Qt journey. Record
-developer observations and invite the prepared human review once the slice
-works. Integration of provider-owned 2D and mapped 3D continues through the
-existing provider handoffs.
+The [prepared researcher review](interactive_researcher_review_0160.md) now
+includes the reference panel. Integration of provider-owned 2D and mapped 3D
+continues through the existing provider handoffs.
