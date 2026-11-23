@@ -15,6 +15,9 @@ copy or renumbering of GitHub #148/#153/#154. Their original records and missing
 comments remain in the recovery inventory below. The imported snapshot counts
 and source-to-destination mappings are unchanged by this new internal work.
 
+The [interim recovery plan](ISSUE_RECOVERY_PLAN.md) records the preserved material
+and the proposed first batch of active follow-ups while GitHub access is paused.
+
 ## GitHub to Forgejo
 
 The 2026-11-19 export yielded **123 internal issues** (26
