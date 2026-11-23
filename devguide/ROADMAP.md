@@ -65,8 +65,8 @@ consumer surface. Design and repository preparation do not qualify an implemente
 2D product or adopt a dependency.
 The subsequent [actual Qt probe](pending_proposals/interactive_2d_component_0160.md#first-actual-qt-molecular-surface-receiving)
 receives the provider's finite experimental molecular surface through a packed
-ESM artifact. Direct consumer requirements now live in
-[MolSysSketcher #6](https://github.com/uibcdf/molsyssketcher/issues/6). This advances
+ESM artifact. [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
+tracks the first source-linked ligand milestone. The probe advances
 host receiving while source-Card integration, Interaction View and supported
 admission/delivery retain their separate acceptance.
 The [living implementation plan](pending_proposals/interactive_implementation_0160.md)

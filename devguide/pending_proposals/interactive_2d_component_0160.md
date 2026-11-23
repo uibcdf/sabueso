@@ -1,14 +1,28 @@
 ---
 summary: Track the separately developed MolSysSketcher dependency and Sabueso's source-bound 2D receiving requirements.
-issue: uibcdf/sabueso#154
+issue: https://git.uibcdf.org/MolI/sabueso/issues/124
 status: open
 opened: 2026-11-14
 verification: consumer_design_handoff
 area: [human-exploration, visualization, interoperability, architecture]
-blocked_by: [uibcdf/molsyssketcher#6, uibcdf/molsyssuite#199]
+blocked_by: [https://git.uibcdf.org/MolI/molsyssketcher/issues/4, uibcdf/molsyssuite#199]
 ---
 
 # Reusable molecular 2D component: MolSysSketcher consumer handoff
+
+## Internal readiness tracking (2026-11-23)
+
+[MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
+asks the provider team to post a commit, tag or reproducible development
+artifact when the source-linked read-only ligand view is ready for Sabueso.
+It requests the preparation and module entry points, exact atom/bond mapping,
+local assets and an example for the QWebEngine BTS journey. Sabueso tracks the
+integration in [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
+
+The [historical GitHub #6](https://github.com/uibcdf/molsyssketcher/issues/6)
+issue body and initial receiving comment are preserved locally in
+`recovered_work/checkpoint_recovery_20261106/molsyssketcher-consumer-handoff-20261116-1/`.
+Their SHA-256 values match the recorded publication readback.
 
 ## Current decision and consumer receiving (2026-11-16 UTC)
 
@@ -22,7 +36,7 @@ finite experimental molecular surface; the receiving below does not qualify a
 complete, published or admitted dependency. Shared coordination remains in
 [MolSysSuite #199](https://github.com/uibcdf/molsyssuite/issues/199).
 
-The direct provider request is now
+The original direct provider request was published as
 [MolSysSketcher #6](https://github.com/uibcdf/molsyssketcher/issues/6). It records
 Sabueso's exact molecular/source journey, both primary views, Qt lifecycle and
 delivery receiving, scientific ownership and future correspondence-backed 2D/3D

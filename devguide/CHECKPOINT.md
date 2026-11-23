@@ -23,7 +23,9 @@ on the deeper activity trail. The
 [internal BTS walkthrough](pending_proposals/interactive_researcher_review_0160.md#internal-bts-walkthrough)
 records the activity and original source experience and usability follow-up.
 The independent researcher session waits for source-linked ligand 2D through
-MolSysSketcher. The plan ledger stands at 20 done / 11 partial / 2 todo.
+MolSysSketcher. [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
+requests a readiness notice with an exact development revision or artifact.
+The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 
 ## Maintainer pause and retirement — 2026-11-20
@@ -115,7 +117,7 @@ Shared sources/environment stay unchanged; this does not establish a published
 provider minimum, mapped Card identity or broader scaling/platform acceptance.
 
 The [MolSysSketcher consumer handoff](pending_proposals/interactive_2d_component_0160.md)
-now has a direct provider issue, [MolSysSketcher #6](https://github.com/uibcdf/molsyssketcher/issues/6),
+records the original provider request in [GitHub #6](https://github.com/uibcdf/molsyssketcher/issues/6)
 and first actual Qt receiving: **27 checks over twelve frozen real-RDKit-prepared
 controls** pass through a private packed experimental ESM artifact. Two independent
 views receive pointer/keyboard, wheel/drag, context, replacement and disposal.
