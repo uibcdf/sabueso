@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Include source-linked ligand 2D in the independent review (2026-11-23)
+
+Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), rehearse
+the public BTS route in the existing Qt explorer. Hold the independent
+researcher session until MolSysSketcher supports a source-linked read-only
+ligand view in Sabueso. The research task will connect the drawing, retained
+activity and original source. See the
+[walkthrough and review plan](pending_proposals/interactive_researcher_review_0160.md)
+and [provider requirements](pending_proposals/interactive_2d_component_0160.md).
+
 ## Resume internal development through Forgejo and MolI_dev (2026-11-19)
 
 Follow the maintainer's selected Forgejo origin and `MolI_dev@3.14` environment.

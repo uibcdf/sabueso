@@ -9,12 +9,46 @@ area: [human-exploration, acceptance, standalone]
 
 # Interactive 0.16.0 researcher review
 
-Status: **prepared, not reviewed**. No maintainer or independent researcher
-observation is inferred from automated Qt receiving. The 0.16.0 review also
-includes usability and Deck semantics from historical #154 and #153. Use
+Status: **internal walkthrough complete; human review pending**. The independent
+session will include the source-linked 2D ligand view once it is integrated.
+The walkthrough below records a developer-driven inspection of the Qt interface.
+The review covers usability and Deck semantics from historical #154 and #153. Use
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) for current
 observations and the [implementation plan](interactive_implementation_0160.md)
 for S6 status.
+
+## Internal BTS walkthrough
+
+On 2026-11-23, the public Deck in Qt at 1280 × 900 supported keeping a
+retained protein source pinned from its fifth occurrence.
+Searching for `BTS` and taking **Sources / questions** on `pdb.ligand:BTS`
+led to the captured ligand. **Activity Context** led to activity `24815542`,
+whose retained measurement displays `33000.0 nanomolar`. The assay context
+(`CHEMBL5138431`) and full original publication context (`35189560`) opened in
+the primary pane while the reference remained visible. The procedure used
+both pointer and keyboard input.
+
+After returning to the original five-occurrence Deck, saving took 93.9 s and
+reopening in the same Qt session took 45.3 s. The pinned source remained visible
+through the save and cleared on reopen. A new Qt window rejected the generated
+19,590,793-byte file through **Open reading**, showing the 16 MiB opening limit.
+Launching Qt with `--reading` on the same bytes restored all five occurrences,
+including the repeated protein, with the reference cleared. The picker check
+used the actual saved file and the normal file-input handler.
+
+| Observed on screen | Follow-up to evaluate |
+| --- | --- |
+| **Open reading** refused a workspace emitted by **Save workspace**. | Align the workspace save and open contracts, keeping bounded input validation. Exercise the complete route through the file picker in a fresh session. |
+| The same **Sources / questions** label opens the route to the captured ligand and the route to assay/publication context. **Open** and **Support** sit beside it. | Give the next action a more specific label when a retained destination is known. Verify that the wording leads to the original record. |
+| The measurement appears below several technical fields in the default card. The context panel also occupies a third of the workspace after pinning, and compact headings split technical role names in the remaining reading columns. | Bring the original quantity and unit forward and give more space to the two readings when comparing. Keep the full field details and original titles accessible. |
+
+Record these as interface observations. Their effect on unaided task completion
+still needs a participant. Track the follow-up in
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124). Local captures,
+logs and the generated workspace are retained under
+`recovered_work/interactive-internal-walkthrough-20261123-1/` on the development
+machine. The walkthrough used source `93d212349ae8f0ba81e212ef65fea21e7050f5fa`
+with editable Sabueso, Python 3.14.10, PySide6 6.11.2 and aiohttp 3.14.5.
 
 ## Maintainer preparation
 
@@ -46,6 +80,7 @@ the experimental panel as mapped annotation navigation.
 | Orient in the Deck | Can the participant explain the repeated protein occurrence, original membership and the selected versus complete Deck? |
 | Explore P52270 | Can they find organism/sequence/annotations and their original source, and distinguish text positions from structural coordinates? |
 | Follow BTS | Search retained content for BTS, inspect its original related Entity, open the supplied small-molecule Card and explain why a matching label would not suffice |
+| Explore the ligand in 2D | Once the source-linked view is integrated, select part of the drawing, follow its original structure source, and return to the same ligand reading |
 | Inspect activity | Open Targets, measurements and assay context, the supplied target, native group and record; read value/unit and original assay/full publication |
 | Consult a reference while reading activity | Keep an original protein source visible while following BTS activity in the main reading. Check whether the participant finds how to pin, switch between both readings with the keyboard, and return to the source. Ask what they expect to be present after reopening the workspace. |
 | Return exactly | Return to the original Deck selection and repeated occurrence without silently querying a source or changing the original revision |

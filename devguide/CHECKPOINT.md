@@ -20,8 +20,10 @@ reading and primary presentation. See
 [the receiving record](evidence/interactive_reference_reading_checkpoint_20261123.json)
 for the offline and Qt checks and the existing native save-size limit observed
 on the deeper activity trail. The
-[prepared researcher review](pending_proposals/interactive_researcher_review_0160.md)
-is next. The plan ledger stands at 20 done / 11 partial / 2 todo.
+[internal BTS walkthrough](pending_proposals/interactive_researcher_review_0160.md#internal-bts-walkthrough)
+records the activity and original source experience and usability follow-up.
+The independent researcher session waits for source-linked ligand 2D through
+MolSysSketcher. The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 
 ## Maintainer pause and retirement — 2026-11-20
