@@ -17,9 +17,16 @@ The inventory records 53 further issue references, four unclassified references,
 nine gaps in numbering and 188 comments pending on 17 already imported issues.
 At least 22 of the 53 issues have a local developer-guide document whose
 metadata explicitly names the original issue. Those documents establish
-technical context and sometimes a recorded decision or test result. The
-inventory still needs the original GitHub metadata to establish authorship,
-thread completeness and original status.
+technical context and sometimes a recorded decision or test result.
+
+### Maintainer confirmation of authorship
+
+The November 19 migration imported the records accessible at the time. The
+maintainer confirms that the issue and comment material preserved locally and
+missing from Forgejo was authored by LMMV. The original GitHub account IDs,
+timestamps, states and full discussion remain to be reconciled at import.
+Numbering gaps and references without a retained record remain in the
+[historical inventory](ISSUE_TRACKING.md#historical-references-awaiting-recovery).
 
 The local material currently supports the following attributions:
 
@@ -60,7 +67,7 @@ continuations. Published bodies and exact readback are retained in
 
 The following original comment IDs and local bodies are ready to match to
 their original threads at import. Use their exact technical scope in interim
-work. Validate author and date against the original records when accessible.
+work and reconcile original account metadata and dates when accessible.
 
 | Original comment | Local evidence and scope |
 | --- | --- |

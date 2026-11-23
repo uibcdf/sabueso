@@ -4,8 +4,10 @@ Reviewed 2026-11-23 using the repository, retained local material and the
 private Forgejo tracker. The [migration inventory](ISSUE_TRACKING.md#historical-references-awaiting-recovery)
 holds the original URLs and dated reference locations. This review records the
 strongest local evidence and the next action for every identified issue.
-Implementation and qualification statements refer to the cited scope. Original
-authorship, dates, discussion and metadata are pending reconciliation with GitHub.
+Implementation and qualification statements refer to the cited scope. The
+[maintainer confirms](ISSUE_RECOVERY_PLAN.md#maintainer-confirmation-of-authorship)
+LMMV's authorship of the locally preserved material missing from Forgejo.
+Original account metadata, dates and full discussion await reconciliation.
 
 ## The 53 identified issues
 

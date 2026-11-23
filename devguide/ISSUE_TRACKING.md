@@ -19,6 +19,8 @@ The [interim recovery plan](ISSUE_RECOVERY_PLAN.md) records three completed
 batches of active follow-ups. The [local issue review](ISSUE_RECOVERY_INVENTORY.md)
 covers all identified missing issue references and partial comment threads while
 GitHub access is paused.
+The [maintainer's authorship confirmation](ISSUE_RECOVERY_PLAN.md#maintainer-confirmation-of-authorship)
+identifies LMMV as the author of the locally preserved material missing from Forgejo.
 
 | Historical GitHub issue | Current continuation or summary | Current action and evidence |
 | --- | --- | --- |
