@@ -12,6 +12,10 @@ supersedes: []
 
 # Order-dependent ligand investigation flags
 
+Current follow-up: [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
+retains the historical #192 report, both observed surfaces and the pending
+aggregation decision.
+
 ## Explicit 0.15.0 deferral — 2026-11-12
 
 The maintainer chooses to postpone this correction with a visible limitation for
@@ -31,8 +35,7 @@ All original input dictionaries stay unchanged during the calls.
 
 The concrete public-boundary control is retained under #192/#148/#112 in
 `recovered_work/checkpoint_recovery_20261106/b7-functional-closeout-1/flag-surface-audit.json`.
-Its additional site observation is retained for owning-issue handoff; the original
-publication approval did not cover a new issue comment. The visible user limitation
+The additional site observation is summarized in Forgejo #125. The visible user limitation
 describes both surfaces. Inspect original occurrence/source records when the flag
 matters; a grouped scalar is not a reconciled declaration or a relevance finding.
 

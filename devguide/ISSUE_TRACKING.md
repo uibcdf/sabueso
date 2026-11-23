@@ -16,7 +16,15 @@ comments remain in the recovery inventory below. The imported snapshot counts
 and source-to-destination mappings are unchanged by this new internal work.
 
 The [interim recovery plan](ISSUE_RECOVERY_PLAN.md) records the preserved material
-and the proposed first batch of active follow-ups while GitHub access is paused.
+and the first batch of active follow-ups while GitHub access is paused.
+
+| Historical GitHub issue | Current continuation or summary | Current action and evidence |
+| --- | --- | --- |
+| [#192](https://github.com/uibcdf/sabueso/issues/192) | [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125) | Review the deferred [ligand flag aggregation semantics](pending_bugs/ligand_investigation_flag_ordering.md) before a later release |
+| [#194](https://github.com/uibcdf/sabueso/issues/194) | [Sabueso Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126) and [MolI Forgejo #62](https://git.uibcdf.org/MolI/MolI/issues/62) | Review the [macOS exception and requalification](pending_proposals/macos_support_exception.md); align the central registry |
+| [#193](https://github.com/uibcdf/sabueso/issues/193) | [Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) | Decide the [native comparison default and compatibility](pending_proposals/card_knowledge_comparison_exploration.md) in B2 |
+| [#108](https://github.com/uibcdf/sabueso/issues/108) | [Source coverage summary in Forgejo #22](https://git.uibcdf.org/MolI/sabueso/issues/22#issuecomment-8655) | Retain acquisition and bibliography scope and two original comment IDs |
+| [#112](https://github.com/uibcdf/sabueso/issues/112) | [Release coordination summary in Forgejo #23](https://git.uibcdf.org/MolI/sabueso/issues/23#issuecomment-8656) | Carry the accepted functional milestone and exact-source candidate requirements forward; retain two original comment IDs |
 
 ## GitHub to Forgejo
 

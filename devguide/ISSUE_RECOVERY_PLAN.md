@@ -1,7 +1,8 @@
 # Interim recovery of Sabueso issue context
 
-**Proposed on 2026-11-23.** Restore enough technical and decision context to
-continue work in Forgejo while GitHub access is paused. Use the
+**First batch applied and read back on 2026-11-23.** The plan restores enough
+technical and decision context to continue work in Forgejo while GitHub access
+is paused. Use the
 [migration inventory](ISSUE_TRACKING.md#historical-references-awaiting-recovery)
 as the record of missing original material and the
 [MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md)
@@ -29,28 +30,29 @@ The local material currently supports the following attributions:
 
 ## First batch
 
-The November 23 Forgejo inventory has 124 Sabueso issues, including the existing
-explorer continuation. A title check found no dedicated thread for #192, #193 or
-#194. Check the tracker again before opening any follow-up and reuse a matching
-owning issue where available.
+The November 23 baseline had 124 Sabueso issues, including the existing explorer
+continuation. The new issues were checked against the tracker and verified by
+readback. Reuse a matching owning issue for later follow-up.
 
-| Historical GitHub issue | Disposition to apply | Source and next observable result |
+| Historical GitHub issue | Interim disposition | Source and next observable result |
 | --- | --- | --- |
-| #192 — Order-dependent ligand investigation flags | First proposed dedicated continuation | Use the [reproduced defect](pending_bugs/ligand_investigation_flag_ordering.md) and the recorded 0.15.0 deferral. Keep the grouped crossing explanation and ligand-site findings distinct. Before deciding a change, agree the semantics for positive, negative and unknown declarations and add permutation and original-reader controls. The decision for 0.15.0 schedules a fresh review for a later release |
-| #194 — Deferred macOS qualification | First proposed dedicated continuation | Use the [current prospective support exception](pending_proposals/macos_support_exception.md) and [measured capacity receipt](evidence/macos_capacity_observation_20261112.json). Record the affected release scope, the review before each candidate and the acceptance criteria for a feasible Apple Silicon route. The previously considered 16 GiB machine was a capacity option. Record any central registry follow-up with its owning project |
-| #193 — Typed values and duplicate comparison candidates | Review after the first two; propose a focused continuation if the legacy default still needs a decision | The [current native API](../sabueso/core/card.py) defaults to `card_knowledge_diff@1`; the [exploration route](../sabueso/core/card_knowledge_comparison_exploration.py) uses `@2`. Check the current B2 decision against the [comparison contract](pending_proposals/card_knowledge_comparison_exploration.md). Carry the open compatibility and default-adoption question to its owning issue, with the original defect report and exact tests |
-| #148, #153, #154 — Card, Deck and interactive exploration | Reuse [Sabueso Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) for active explorer work | Point to the [accepted 0.15.0 functional milestone](evidence/functional_milestone_acceptance_20261112.json), [Deck contract](pending_proposals/deck_exploration_contract_0160.md) and [living 0.16.0 plan](pending_proposals/interactive_implementation_0160.md) for their respective scopes. Bring over only observed decisions needed for an active task. [Sketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4) already owns notification for ligand 2D readiness |
+| #192 — Order-dependent ligand investigation flags | [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125) | The [reproduced defect](pending_bugs/ligand_investigation_flag_ordering.md) and recorded 0.15.0 deferral carry forward. Review the grouped crossing explanation and ligand-site outcomes before a later release. Agree positive, negative and unknown semantics before changing the result. Check permutations and original-reader compatibility |
+| #194 — Deferred macOS qualification | [Sabueso Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126) and [MolI Forgejo #62](https://git.uibcdf.org/MolI/MolI/issues/62) | Review the [prospective support exception](pending_proposals/macos_support_exception.md) before each candidate and qualify a feasible Apple Silicon route for resumption. The observed Forgejo registry blob `37c29d7f13365b5b881a34131852898ceb182f35` still includes macOS for Sabueso. Its owners have the registry follow-up |
+| #193 — Typed values and duplicate comparison candidates | [Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) | The [native API](../sabueso/core/card.py) defaults to `card_knowledge_diff@1`; the [exploration route](../sabueso/core/card_knowledge_comparison_exploration.py) uses `@2`. B2 deferred the default decision. On `9496c2c6`, 13 [focused offline cases](../tests/core/test_card_knowledge_diff_v2_offline.py) passed for typed values, explicit legacy compatibility and duplicate candidate retention |
+| #148, #153, #154 — Card, Deck and interactive exploration | The active [Sabueso Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124#issuecomment-8661) links the recovered decisions | Preserve the scopes of the [accepted 0.15.0 functional milestone](evidence/functional_milestone_acceptance_20261112.json), [Deck contract](pending_proposals/deck_exploration_contract_0160.md) and [living 0.16.0 plan](pending_proposals/interactive_implementation_0160.md). [Sketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4) owns notification for ligand 2D readiness |
 | #197, #191 — Deck envelope admission and retained scalar filtering | Record as implemented in source at the observed scope | Preserve the [Deck receiving](evidence/interactive_deck_checkpoint_20261113.json) and [filter regression record](pending_bugs/retained_display_filter.md). Revisit if a current regression or pending delivery task needs its own action. Historical GitHub closure and release qualification require their own evidence |
 
-## Next batch: recover decisions only when they serve current work
+## Coordination summaries and later work
 
 1. Start with #112 → [Forgejo #23](https://git.uibcdf.org/MolI/sabueso/issues/23)
    and #108 → [Forgejo #22](https://git.uibcdf.org/MolI/sabueso/issues/22).
    These account for 164 of the 188 missing comments in the migration snapshot
-   (135 and 29). Read the current Forgejo thread and relevant local receipts.
-   Recover decisions needed for the candidate, hosted gates or active source
-   routes as a concise dated summary in the existing issue. Preserve any
-   separately identified original comment text and IDs for future import.
+   (135 and 29). The [coordination summary](https://git.uibcdf.org/MolI/sabueso/issues/23#issuecomment-8656)
+   records the functional milestone and candidate and CI boundaries. The
+   [source coverage summary](https://git.uibcdf.org/MolI/sabueso/issues/22#issuecomment-8655)
+   records the acquisition and bibliography boundaries for the explorer. Each
+   summary links two verified historical comment IDs for future import. The 188
+   pending original comments are still counted in the migration inventory.
 2. When the roadmap takes up assemblies or measurement review, use the
    [#173 preparation](pending_proposals/structural_journey_acceptance_20261104.md)
    and [#186/#188 review](pending_proposals/measurement_correspondence_review_20261104.md).
@@ -82,14 +84,17 @@ Put report bodies and readback receipts with their local evidence under
 | Checkpoint | Completion evidence |
 | --- | --- |
 | Study and proposed batch | This plan and the November 23 read-only inventory check |
-| First batch applied | Owning Forgejo links read back, exact historical origin and evidence recorded, current decision or next action visible for each selected issue |
-| Targeted comments recovered | Relevant decisions noted in their existing Forgejo thread, with original IDs and content checks where available |
-| Original access restored | Fetch records through the agreed migration route. Compare original issue and comment IDs, authorship, dates and text with the retained copies. Import missing originals, link them to any interim continuation, and retain current decisions and discussion in Forgejo. Reconcile duplicate material before adding it. Update the migration inventory to reflect verified imports |
+| First batch applied | Four owning issues read back with exact submitted bodies and links to original reports and evidence |
+| Targeted coordination retained | Three summaries read back with exact submitted bodies. Four historical comment IDs recorded in the mapped threads |
+| Original access restored | Pending. Fetch records through the agreed migration route. Compare original issue and comment IDs, authorship, dates and text with the retained copies. Import missing originals, link them to any interim continuation, and retain current decisions and discussion in Forgejo. Reconcile duplicate material before adding it. Update the migration inventory to reflect verified imports |
 
 ## Local evidence for the first batch
 
 Paths below are relative to `recovered_work/checkpoint_recovery_20261106/` in
 the development workspace.
+
+New issue bodies, exact Forgejo readback and the complete 13-case receptor
+artifact are under `recovered_work/issue-recovery-20261123-1/`.
 
 | Historical item | Preserved material |
 | --- | --- |

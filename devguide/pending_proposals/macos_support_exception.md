@@ -9,6 +9,11 @@ area: [platform-support, release, qualification]
 
 # Bounded prospective macOS support exception
 
+[Sabueso Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126) owns current
+review and requalification while the historical #194 thread awaits recovery.
+[MolI Forgejo #62](https://git.uibcdf.org/MolI/MolI/issues/62) tracks alignment of
+the central registry entry, which still listed macOS on 2026-11-23.
+
 The maintainer selects Linux and Windows as the supported-platform scope for
 0.15.0 preparation and subsequent development releases while the tracked macOS
 exception remains necessary. Review it before every proposed release, including

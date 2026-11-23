@@ -26,6 +26,8 @@ uses Python scalar equality and selects the first list identity candidate. Real
 source prevalence and clean installed-release impact remain unverified. The concrete
 defect report is [published in #193](https://github.com/uibcdf/sabueso/issues/193),
 separate from #148's already published preceding saved-profile report.
+[Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) carries the
+current default-adoption and compatibility decision from that report.
 
 The new rule retains booleans, integers and floats distinctly, including nested
 values. Quantity values retain their declared units; this is comparison of stored
