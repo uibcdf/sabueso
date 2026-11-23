@@ -9,6 +9,9 @@ area: [scientific-review, bioactivities, source-scope]
 
 # Scientific review: copied activity records and summary meaning
 
+[Sabueso Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) carries
+the scientific review and its target-scope dependency from historical #186/#188.
+
 Reviewer response: **pending, deliberately deferred**. On 2026-11-04 the maintainer
 accepted responsibility for this scientific review and explicitly left it for
 later. Continuation of implementation is not review acceptance or default-adoption

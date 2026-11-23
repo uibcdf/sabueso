@@ -9,6 +9,9 @@ area: [scientific-review, structural-context, human-exploration, agent-access]
 
 # B3: structural knowledge and the assembly boundary
 
+[Sabueso Forgejo #128](https://git.uibcdf.org/MolI/sabueso/issues/128) carries
+the current B3 follow-up while historical GitHub #173 awaits recovery.
+
 Owner [#173](https://github.com/uibcdf/sabueso/issues/173), experience #148,
 coordination #112. The [continuation plan](../CONTINUATION_PLAN_20261104.md#execution-order)
 requires a defined scientific question and source-supported acceptance before

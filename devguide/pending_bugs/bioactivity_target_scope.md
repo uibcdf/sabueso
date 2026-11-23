@@ -12,6 +12,9 @@ supersedes: []
 
 # Source-bound bioactivity target scope
 
+[Sabueso Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) tracks the
+current target-scope and scientific review follow-up from historical #188/#186.
+
 Owner: [#188](https://github.com/uibcdf/sabueso/issues/188), a B2 prerequisite
 for #186/#148/#112. This is a Sabueso selection defect, not a demonstrated provider
 error. Scientific/default adoption remains pending. The maintainer will review

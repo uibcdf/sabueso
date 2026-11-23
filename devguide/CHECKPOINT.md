@@ -28,10 +28,12 @@ requests a readiness notice with an exact development revision or artifact.
 The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 
-The [first interim issue recovery batch](ISSUE_RECOVERY_PLAN.md#first-batch)
-records verified Forgejo follow-ups for ligand aggregation, comparison defaults
-and macOS qualification. The migrated source and release coordination issues
-now carry focused recovery summaries with original comment IDs.
+The [interim issue recovery plan](ISSUE_RECOVERY_PLAN.md) records verified
+Forgejo follow-ups for ligand aggregation, comparison defaults and macOS.
+The [second batch](ISSUE_RECOVERY_PLAN.md#second-batch) adds assembly review,
+the deferred scientific review of copied activity records and saved-reading
+transport context. The migrated coordination issues retain targeted summaries
+with original comment IDs.
 
 ## Maintainer pause and retirement — 2026-11-20
 
