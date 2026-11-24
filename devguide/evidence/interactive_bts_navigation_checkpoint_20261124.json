@@ -1,0 +1,95 @@
+{
+  "format": "sabueso.bts_navigation_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_parent": "d8ade18d5ff293e6188e33a9588849c7c3f0764a",
+  "code_sha256": {
+    "devtools/standalone_probe/receive_reference.mjs": "19bdbd280c71e5e0cbba51b9a978ee83300aa3a98951886ea5c3d0ef87ba9a25",
+    "frontend/explorer/src/app.tsx": "0f74597b691b94ebdeba4092e9cbf518aac23b47c32adb56857dad0ac667780d",
+    "frontend/explorer/src/style.css": "4756368136fc2471da9e6b7bac6a55af9a41509c295b7aec27d653f1fa4579f3",
+    "sabueso/explorer/_assets/app.css": "ed9580d1475e9e67aa6d6884c664c43e500f978b40fe68d0603182d8f24b7e6d",
+    "sabueso/explorer/_assets/app.js": "276d3dd7e4b1e93ab2e59aa3c8e75acb6f0fc9a7adfe426c8c085c47a93d7baf",
+    "sabueso/explorer/_presentation.py": "dea6324c888d223fe17a49f12e282cb5b3c5000316730ee6e37f64123c7ac112",
+    "sabueso/explorer/_session.py": "f96bb80553bbf3c2f930afecc793aec1c519b3c68a9e340c81e86aaf62962ae3",
+    "tests/explorer/test_presentation_offline.py": "1dacba02f963cf1df6f989fd4256daf45ed8a02edf34f5be9f613be902eb6ab9"
+  },
+  "input_deck_sha256": "290d722ae0f224158a6bf9c66f5079eefb49cd7be2d6daf98eec5726d57517b5",
+  "frontend_typecheck_and_build": "passed",
+  "offline": {
+    "passed": 59,
+    "warnings": 2,
+    "stream_sha256": "e2c735aec55dda7bb10fbcee9a0d782ac7e02fa5f82040bb3307c5400c8217b4",
+    "resources": {
+      "elapsed_s": 86.653,
+      "peak_owned_rss_bytes": 339046400,
+      "minimum_host_available_bytes": 52987199488,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "scope": "Linux/Xvfb, 1280 \u00d7 900, original public five-occurrence Deck, pinned protein source, pointer and keyboard.",
+    "activity": "24815542",
+    "displayed_measurement": "= 33000.0 nanomolar",
+    "original_assay": "CHEMBL5138431",
+    "original_publication": "35189560",
+    "checks": {
+      "repeated_occurrences_are_distinct": true,
+      "reference_opens_original_source": true,
+      "reference_navigation_keeps_primary": true,
+      "reference_restores_scroll_and_item_focus": true,
+      "named_ligand_actions_keep_exact_occurrence": true,
+      "primary_ligand_activity_with_reference_visible": true,
+      "activity_quantity_unit_and_relation_visible_above_details": true,
+      "compact_cards_keep_measurement": true,
+      "table_keeps_original_measurement_and_columns": true,
+      "named_assay_action_opens_exact_original": true,
+      "named_publication_action_opens_exact_original": true,
+      "named_actions_return_to_exact_activity_and_reference": true,
+      "floating_reference_excluded_from_saved_layout": true,
+      "reset_keeps_both_readings": true,
+      "docked_reference_excluded_from_saved_layout": true,
+      "reference_returns_to_exact_deck": true,
+      "close_releases_reference": true,
+      "saved_layout_restores_in_fresh_renderer": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "receipt_sha256": "2ed1c3c5509b8a40633900ee0d45c835666213b7d7ee95a6efd85b9bcc9739fc",
+    "screenshot_sha256": "46419d69f46fc8a3bdae579653bde027c98df37e9a2570d8a0e3fcb45aa93d1e",
+    "resources": {
+      "elapsed_s": 34.481,
+      "peak_owned_rss_bytes": 1151389696,
+      "minimum_host_available_bytes": 53291737088,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "early_qt_attempt": {
+    "receipt_sha256": "403dc0e0eac2d4c2ced3d85e8311658402e5dd412ae2b4eb73592ffc2836af8d",
+    "failed_checks": [
+      "activity_quantity_unit_and_relation_visible_above_details",
+      "reset_keeps_both_readings",
+      "reference_returns_to_exact_deck",
+      "close_releases_reference"
+    ],
+    "finding": "The measurement was partly below the visible pane. Moved a single retained measurement under its reading title. Updated the test's operational revision after exact Back before subsequent reference-only actions."
+  },
+  "scope": "Presentation and retained navigation on the developer-driven public route. The independent researcher review and source-linked visual providers remain open.",
+  "local_evidence": "recovered_work/explorer-bts-navigation-20261124-1"
+}

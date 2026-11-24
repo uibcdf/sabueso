@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Make the original BTS reading easier to navigate (2026-11-24)
+
+From `d8ade18d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the named ligand and activity-source actions and compact measurement
+display. The [receipt](../evidence/interactive_bts_navigation_checkpoint_20261124.json)
+records the selected native and actual Qt checks. Apply exact-final-source CI,
+governance and installed-candidate checks through
+[the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Protect both in-place reopening commands (2026-11-24)
 
 From `7619de8c`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

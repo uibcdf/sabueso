@@ -63,6 +63,16 @@ def test_sequence_text_positions_are_not_inferred_from_similar_text(tmp_path):
     assert act(s, "open", item_ref=item.item_ref)["full_text"]["kind"] == "text"
 
 
+def test_ligand_like_literal_key_does_not_get_a_ligand_action(tmp_path):
+    card = Card()
+    card.unknown_stored["pdb.ligand:BTS"] = "Synthetic literal; no entity declared"
+    s = _Session.from_card(card, tmp_path)
+    panel = act(s, "search", text="pdb.ligand:BTS")
+    rows = [row for row in panel["items"] if row["label"] == "pdb.ligand:BTS"]
+    assert rows
+    assert all("open_label" not in row and "related_label" not in row for row in rows)
+
+
 def test_mondo_graph_contains_only_native_relationship_rows(tmp_path):
     from sabueso.tools.card.disease import resolve_disease_card
     from sabueso.tools.db.mondo import FixtureMONDOClient

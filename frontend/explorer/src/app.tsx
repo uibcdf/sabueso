@@ -9,12 +9,12 @@ import {useWorkspaceGuard,WorkspaceSaveStatus,workspaceOperation,type WorkspaceS
 import {withoutReference} from './reference_layout';
 
 type PreviewCell={column:string;text:string;state:string;reason:string|null;filterable:boolean;quantity:null|{field:string;unit:string;record:unknown}};
-type Preview={cells:PreviewCell[];cell_count:number;complete:boolean};
+type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement_relation?:string};
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
 type Panel={workspace?:'deck';deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;
-  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
+  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
@@ -49,10 +49,10 @@ function preview(text:string){
   if(lines.at(-1)==='Full values: rows(), native_payload. Start: explorer.topics().' && lines.at(-2)?.startsWith('items()[i]'))return lines.slice(0,-2).join('\n');
   return text;
 }
-function ValueCell({cell,itemRef}:{cell:PreviewCell;itemRef:string}){
-  const {busy,act,reference}=useSession();return <div className="value-cell" data-column={cell.column}><span className="cell-label">{cell.column.replaceAll('_',' ')}</span>
-    <span className="cell-value">{cell.text}</span><span className="cell-state" title={cell.reason??undefined}>{cell.state.replaceAll('_',' ')}</span>
-    {cell.quantity&&<span className="unit-label">{cell.quantity.unit}</span>}
+function ValueCell({cell,itemRef,relation}:{cell:PreviewCell;itemRef:string;relation?:string}){
+  const {busy,act,reference}=useSession();return <div className={relation?'value-cell featured-measurement':'value-cell'} data-column={cell.column} data-item-ref={relation?itemRef:undefined}><span className="cell-label">{cell.column.replaceAll('_',' ')}</span>
+    <span className="cell-value">{relation&&relation+' '}{cell.text}</span><span className="cell-state" title={cell.reason??undefined}>{cell.state.replaceAll('_',' ')}</span>
+    {cell.quantity&&!relation&&<span className="unit-label">{cell.quantity.unit}</span>}
     {cell.filterable&&!reference&&<button className="cell-filter" data-reading-control="filter_cell" disabled={busy} title={'Keep rows with the same '+cell.column} onClick={()=>void act('filter_cell',{item_ref:itemRef,column:cell.column})}>Keep same value</button>}
     {cell.reason&&<span className="cell-reason">{cell.reason}</span>}</div>;
 }
@@ -66,11 +66,19 @@ function Reading(){
   const readingRef=useReadingPosition(panel,position);
   const [expanded,setExpanded]=useState(true);
   const data=panel.orientation,primary=data?.fields[0],mode=display==='graph'&&!panel.graph?'cards':display;
+  function featuredMeasurement(item:Panel['items'][number]){
+    if(mode==='cards'&&item.preview?.measurement_relation){
+      return item.preview.cells.find(cell=>cell.column==='measurement'&&cell.state==='present'&&cell.quantity);
+    }
+  }
+  const singleItem=panel.items.length===1?panel.items[0]:null;
+  const leadMeasurement=singleItem?featuredMeasurement(singleItem):undefined;
   return <article ref={readingRef} className="reading" data-reading-pane={reference?'reference':'primary'} data-view-ref={panel.view_ref} data-result-ref={panel.result_ref} data-reading-control="reading" tabIndex={-1} aria-label={reference?'Reference reading':'Knowledge reading'}>
     {panel.deck_context&&<p className="deck-entry" data-testid="deck-entry">Deck entry: occurrence {panel.deck_context.entry_position+1}. Return to Deck keeps your original selection.</p>}
     <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
     <ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy} select={index=>void act('back_to',{history_index:index})}/>
     <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}/>
+    {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
     {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
     {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
       <span className="cell-label">{field.label}</span><strong>{field.state.startsWith('retained')?field.text:field.state.replaceAll('_',' ')}</strong><span className="cell-state">{field.state.replaceAll('_',' ')}</span>
@@ -84,11 +92,20 @@ function Reading(){
     {panel.items.some(item=>item.preview)&&<div className="display-controls" role="group" aria-label="Reading presentation"><button data-reading-control="cards" disabled={busy} aria-pressed={mode==='cards'} onClick={()=>setDisplay('cards')}>Cards</button><button data-reading-control="table" disabled={busy} aria-pressed={mode==='table'} onClick={()=>setDisplay('table')}>Table</button>{panel.graph&&<button data-reading-control="graph" disabled={busy} aria-pressed={mode==='graph'} onClick={()=>setDisplay('graph')}>Relationship graph</button>}<button data-reading-control="values" disabled={busy} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Compact values':'Show values'}</button></div>}
     {panel.grain&&<p className="quiet">{panel.grain}</p>}
     {mode==='graph'&&panel.graph?<SourceGraph graph={panel.graph}/>:panel.items.length>0&&<section aria-label="Explore this reading" className={'items '+(mode==='table'?'table-items':'')}>
-      {panel.items.map(item=><div className="item" key={item.ref} data-item-ref={item.ref}>
+      {panel.items.map(item=>{
+        const featured=featuredMeasurement(item);
+        return <div className="item" key={item.ref} data-item-ref={item.ref}>
         <div className="item-body"><span className="kind">{item.kind.replaceAll('_',' ')}</span><strong>{item.display_label??item.label}</strong>{item.display_label&&<details className="original-reference"><summary>Exact original reference</summary><code>{item.label}</code></details>}{item.membership_preview&&<details className="membership-preview"><summary>Why included? · {item.membership_preview.state.replaceAll('_',' ')}</summary><p>{item.membership_preview.scope}</p><pre>{item.membership_preview.text}</pre>{!item.membership_preview.complete&&<p>Preview limited to 2048 characters. Original membership and metadata retains the complete basis.</p>}</details>}
-          {item.preview&&(expanded||mode==='table')&&<><div className="cell-grid">{item.preview.cells.map(cell=><ValueCell key={cell.column} cell={cell} itemRef={item.ref}/>)}</div>{!item.preview.complete&&<p className="quiet">Showing {item.preview.cells.length} of {item.preview.cell_count} fields. Open the item for its complete retained content.</p>}</>}
-        </div><div className="item-actions"><button data-reading-control="open" disabled={busy} onClick={()=>void act('open',{item_ref:item.ref})}>Open</button><button data-reading-control="related" disabled={busy||!panel.can_related} onClick={()=>void act('related',{item_ref:item.ref})}>Sources / questions</button>{!reference&&item.query_record&&<button data-reading-control="query_record" disabled={busy||queryBusy} title={'Query a fresh record for '+item.query_record.reference+'; keep this original reading'} onClick={()=>void queryRecord(item.ref)}>Query referenced record</button>}{!reference&&panel.can_explain&&<button data-reading-control="explain" disabled={busy} data-action="explain" onClick={()=>void act('explain',{item_ref:item.ref})}>Support</button>}</div>
-      </div>)}</section>}
+          {featured&&featured!==leadMeasurement&&<ValueCell cell={featured} itemRef={item.ref} relation={item.preview?.measurement_relation}/>}
+          {item.preview&&(expanded||mode==='table')&&<><div className="cell-grid">{item.preview.cells.filter(cell=>cell!==featured).map(cell=><ValueCell key={cell.column} cell={cell} itemRef={item.ref}/>)}</div>{!item.preview.complete&&<p className="quiet">Showing {item.preview.cells.length} of {item.preview.cell_count} fields. Open the item for its complete retained content.</p>}</>}
+        </div><div className="item-actions">
+          <button className={item.open_label?'specific-action':undefined} data-reading-control="open" disabled={busy} onClick={()=>void act('open',{item_ref:item.ref})}>{item.open_label??'Open'}</button>
+          <button className={item.related_label?'specific-action':undefined} data-reading-control="related" disabled={busy||!panel.can_related} onClick={()=>void act('related',{item_ref:item.ref})}>{item.related_label??'Sources / questions'}</button>
+          {!reference&&item.query_record&&<button data-reading-control="query_record" disabled={busy||queryBusy} title={'Query a fresh record for '+item.query_record.reference+'; keep this original reading'} onClick={()=>void queryRecord(item.ref)}>Query referenced record</button>}
+          {!reference&&panel.can_explain&&<button data-reading-control="explain" disabled={busy} data-action="explain" onClick={()=>void act('explain',{item_ref:item.ref})}>Support</button>}
+        </div>
+      </div>;
+      })}</section>}
     <nav className="pagination" aria-label="Reading pages"><button data-reading-control="previous_page" disabled={busy||!panel.has_previous} onClick={()=>void(panel.workspace==='deck'?act('deck_previous'):act('page',{offset:panel.offset-40}))}>Previous page</button>
       <span>{panel.count?`${panel.offset+1}–${panel.offset+panel.items.length} of ${panel.count} items`:'No retained items in this reading'}</span><button data-reading-control="next_page" disabled={busy||!panel.has_next} onClick={()=>void(panel.workspace==='deck'?act('deck_next'):act('page',{offset:panel.offset+40}))}>Next page</button></nav>
   </article>;

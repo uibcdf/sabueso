@@ -57,11 +57,58 @@ def item_preview(item):
 
     # Keep the finite native identity/support cells beside source/channel.
     limit = 11 if applies(item._view) else CELL_LIMIT
-    return {
+    result = {
         "cells": [_cell(item, name, cells[name]) for name in names[:limit]],
         "cell_count": len(names),
         "complete": len(names) <= limit,
     }
+    if (
+        item._view._record_panel == "activity_context"
+        and item.kind == "activity_context_record"
+    ):
+        relation = cells["relation"]
+        if relation.state == "present" and isinstance(relation.value, str):
+            result["measurement_relation"] = preview(relation.value, TEXT_LIMIT)
+    return result
+
+
+def item_actions(item):
+    """Name existing actions from their original role or typed source location."""
+    from ._record_queries import reference_query
+
+    if item._view._link_panel:
+        link = item._entry.value
+        if link["availability"] != "available":
+            return {}
+        if link.get("rule") == "molecule_activity_context_links@1":
+            labels = {
+                "assay_context": "Open original assay",
+                "publication_context": "Open full publication",
+            }
+            if link["role"] in labels:
+                return {"open_label": labels[link["role"]]}
+        if link["role"] == "entity":
+            record = reference_query(link["target_ref"])
+            if record and record["kind"] == "pdb_ligand":
+                return {"open_label": "Open retained ligand"}
+    elif (
+        item._view._record_panel == "activity_context"
+        and item.kind == "activity_context_record"
+    ):
+        return {"related_label": "Activity sources"}
+    else:
+        location = item._entry.location
+        segments = location.get("segments", ())
+        if (
+            location["kind"] == "card"
+            and len(segments) == 2
+            and segments[0] == {"type": "Key", "value": "entities"}
+            and segments[1]["type"] == "Key"
+        ):
+            record = reference_query(segments[1]["value"])
+            if record and record["kind"] == "pdb_ligand":
+                return {"related_label": "Ligand context"}
+    return {}
 
 
 def orientation(view):

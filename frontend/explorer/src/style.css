@@ -30,3 +30,6 @@ dialog.close-workspace::backdrop{background:#17324d66}
 .reference-actions{display:flex;gap:6px;flex-wrap:wrap;padding:7px 9px;border-bottom:1px solid #e0e8e6}
 .reference-actions button{font-size:11px;padding:5px 8px}
 .reference-tab{padding:0 8px}
+.featured-measurement{margin-top:9px;background:#edf6f2;border-color:#3c8575}
+.featured-measurement .cell-value{font-size:15px;font-weight:650;color:#204e45}
+.item-actions .specific-action:not(:disabled){border-color:#9dbdb4;background:#f1f8f5;color:#234f49}

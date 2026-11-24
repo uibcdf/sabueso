@@ -40,6 +40,7 @@ class _Session:
         from ._association_presentation import graph as association_graph
         from ._association_presentation import scope as association_scope
         from ._presentation import (
+            item_actions,
             item_preview,
             orientation,
             relationship_graph,
@@ -90,6 +91,7 @@ class _Session:
                     "kind": item.kind,
                     "preview": item_preview(item),
                     "query_record": item_query(view, item),
+                    **item_actions(item),
                 }
                 for item in visible
             ],

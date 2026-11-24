@@ -39,8 +39,8 @@ used the actual saved file and the normal file-input handler.
 | Observed on screen | Follow-up to evaluate |
 | --- | --- |
 | **Open reading** refused a workspace emitted by **Save workspace**. | The [picker correction](#saved-reading-picker-correction) aligns save and reopen admission and receives the same file in a fresh Qt session. |
-| The same **Sources / questions** label opens the route to the captured ligand and the route to assay/publication context. **Open** and **Support** sit beside it. | Give the next action a more specific label when a retained destination is known. Verify that the wording leads to the original record. |
-| The measurement appears below several technical fields in the default card. The context panel also occupies a third of the workspace after pinning, and compact headings split technical role names in the remaining reading columns. | Bring the original quantity and unit forward and give more space to the two readings when comparing. Keep the full field details and original titles accessible. |
+| The same **Sources / questions** label opens the route to the captured ligand and the route to assay/publication context. **Open** and **Support** sit beside it. | The [BTS navigation update](#bts-navigation-and-measurement) gives these retained routes specific names. |
+| The measurement appears below several technical fields in the default card. The context panel also occupies a third of the workspace after pinning, and compact headings split technical role names in the remaining reading columns. | The [BTS navigation update](#bts-navigation-and-measurement) brings the original measurement forward. Reading widths and compact titles remain topics for participant observation. |
 
 Record these as interface observations. Their effect on unaided task completion
 still needs a participant. Track the follow-up in
@@ -49,6 +49,28 @@ logs and the generated workspace are retained under
 `recovered_work/interactive-internal-walkthrough-20261123-1/` on the development
 machine. The walkthrough used source `93d212349ae8f0ba81e212ef65fea21e7050f5fa`
 with editable Sabueso, Python 3.14.10, PySide6 6.11.2 and aiohttp 3.14.5.
+
+## BTS navigation and measurement
+
+In the public Deck, **Ligand context** on the typed ligand entity leads to
+**Open retained ligand**. The activity record's **Activity sources** menu
+offers **Open original assay** for the source-linked assay and
+**Open full publication** for the retained publication context. These labels
+follow existing original item actions and preserve the Deck occurrence and
+its trail. An ordinary field containing a ligand-like key keeps its usual
+actions.
+
+Cards show a reported activity quantity with its retained relation and unit.
+A single visible activity record shows this measurement below the reading
+title, including in compact values mode. With several records, each applicable
+card leads with its own measurement. Table keeps its native preview column
+order and the original item remains available for complete detail.
+
+The [Qt receiving record](../evidence/interactive_bts_navigation_checkpoint_20261124.json)
+binds the original activity `24815542`, the `= 33000.0 nanomolar` display,
+assay `CHEMBL5138431`, publication `35189560`, exact Back and the separate
+pinned reference. The material is ready for the independent walkthrough once
+the source-linked 2D path is received.
 
 ## Saved-reading picker correction
 

@@ -18,9 +18,16 @@ export async function receiveReference(page, result, output, model) {
       return !!view && view !== previous;
     }, {selector, previous}
   );
-  async function openItem(selector, item, before, action = 'open') {
+  async function openItem(selector, item, before, action = 'open', label = null, keyboard = false) {
     if (!item) throw new Error('Expected a retained scientific item');
-    await page.locator(`${selector} [data-item-ref="${item.ref}"] .item-actions [data-reading-control="${action}"]`).click();
+    const button = page.locator(`${selector} [data-item-ref="${item.ref}"] .item-actions [data-reading-control="${action}"]`);
+    if (label && await button.evaluate(element => element?.textContent) !== label) {
+      throw new Error(`Missing visible "${label}" action on "${item.label}"`);
+    }
+    if (keyboard) {
+      await button.focus();
+      await page.keyboard.press('Enter');
+    } else await button.click();
     await nextView(selector, before);
     return state();
   }
@@ -83,8 +90,12 @@ export async function receiveReference(page, result, output, model) {
   await nextView(primary, second.panel.view_ref);
   const search = await state();
   const entity = search.panel.items.find(item => item.label === 'pdb.ligand:BTS');
-  const links = await openItem(primary, entity, search.panel.view_ref, 'related');
-  const ligand = await openItem(primary, links.panel.items.find(item => item.label === 'Entity · pdb.ligand:BTS'), links.panel.view_ref);
+  const links = await openItem(primary, entity, search.panel.view_ref, 'related', 'Ligand context', true);
+  const ligand = await openItem(primary, links.panel.items.find(item => item.label === 'Entity · pdb.ligand:BTS'), links.panel.view_ref, 'open', 'Open retained ligand');
+  result.checks.named_ligand_actions_keep_exact_occurrence =
+    ligand.panel.profile === 'small_molecule' &&
+    ligand.panel.deck_context.entry_position === second.panel.deck_context.entry_position &&
+    ligand.reference.view_ref === sources.panel.view_ref;
   await page.locator('[data-topic="activity_context"]').click();
   await nextView(primary, ligand.panel.view_ref);
   const activity = await state();
@@ -94,7 +105,58 @@ export async function receiveReference(page, result, output, model) {
     ligand.panel.profile === 'small_molecule' &&
     records.panel.items[0].preview.cells.some(cell => cell.quantity?.unit === 'nanomolar') &&
     records.reference.view_ref === sources.panel.view_ref;
+  const record = records.panel.items.find(item => item.label === 'Activity 24815542');
+  const originalValue = record.preview.cells.find(cell => cell.column === 'measurement');
+  const itemSelector = `${primary} .item[data-item-ref="${record.ref}"]`;
+  result.checks.activity_quantity_unit_and_relation_visible_above_details = await page.evaluate(
+    ({primary, itemSelector, expected}) => {
+      const pane = document.querySelector(primary);
+      const item = document.querySelector(itemSelector);
+      const featured = pane?.querySelector('.featured-measurement');
+      const details = item?.querySelector('.cell-grid');
+      if (!featured || !details) return false;
+      const box = featured.getBoundingClientRect(), viewport = pane.getBoundingClientRect();
+      return featured.querySelector('.cell-value').textContent === expected &&
+        pane.querySelectorAll('[data-column="measurement"]').length === 1 &&
+        box.top >= viewport.top && box.bottom <= viewport.bottom &&
+        box.top < details.getBoundingClientRect().top;
+    }, {primary, itemSelector, expected: `${record.preview.measurement_relation} ${originalValue.text}`}
+  );
+  const compact = page.locator(`${primary} [data-reading-control="values"]`);
+  await compact.click();
+  result.checks.compact_cards_keep_measurement = await page.evaluate(
+    ({primary, itemSelector}) => !!document.querySelector(`${primary} .featured-measurement`) &&
+      !document.querySelector(`${itemSelector} .cell-grid`), {primary, itemSelector});
+  await page.locator(`${primary} [data-reading-control="table"]`).click();
+  result.checks.table_keeps_original_measurement_and_columns = await page.evaluate(
+    ({selector, columns, value}) =>
+      JSON.stringify([...document.querySelectorAll(`${selector} .cell-grid .value-cell`)].map(cell => cell.dataset.column)) === JSON.stringify(columns) &&
+      document.querySelector(`${selector} .cell-grid [data-column="measurement"] .cell-value`)?.textContent === value,
+    {selector:itemSelector, columns:record.preview.cells.map(cell=>cell.column), value:originalValue.text}
+  );
+  await page.locator(`${primary} [data-reading-control="cards"]`).click();
+  await compact.click();
   await page.screenshot({path: path.join(output, 'parallel-readings.png')});
+
+  const context = await openItem(primary, record, records.panel.view_ref, 'related', 'Activity sources');
+  const assay = context.panel.items.find(item => item.label === 'Retained original target assay context');
+  const assayReading = await openItem(primary, assay, context.panel.view_ref, 'open', 'Open original assay');
+  result.checks.named_assay_action_opens_exact_original =
+    assayReading.panel.text.includes('CHEMBL5138431') && assayReading.reference.view_ref === sources.panel.view_ref;
+  await click('Back');
+  await viewIs(primary, context.panel.view_ref);
+  const publication = context.panel.items.find(item => item.label.startsWith('Full original target publication context') && item.label.includes('35189560'));
+  const paper = await openItem(primary, publication, context.panel.view_ref, 'open', 'Open full publication', true);
+  result.checks.named_publication_action_opens_exact_original =
+    paper.panel.text.includes('35189560') && paper.reference.view_ref === sources.panel.view_ref;
+  await click('Back');
+  await viewIs(primary, context.panel.view_ref);
+  await click('Back');
+  await viewIs(primary, records.panel.view_ref);
+  const returned = await state();
+  result.checks.named_actions_return_to_exact_activity_and_reference =
+    returned.panel.view_ref === records.panel.view_ref &&
+    returned.reference.revision === records.reference.revision;
 
   await click('Float reference');
   await page.waitForFunction(() => !!document.querySelector('.dv-groupview-floating .reference-tab'));
@@ -106,7 +168,7 @@ export async function receiveReference(page, result, output, model) {
   await click('Reset layout');
   await page.waitForFunction(() => !document.querySelector('.dv-groupview-floating'));
   await viewIs(reference, sources.panel.view_ref);
-  result.checks.reset_keeps_both_readings = (await state()).panel.revision === records.panel.revision;
+  result.checks.reset_keeps_both_readings = (await state()).panel.revision === returned.panel.revision;
   await click('Save layout');
   await page.waitForFunction(() => document.querySelector('[role="status"]').textContent.includes('Presentation layout saved.'));
   result.checks.docked_reference_excluded_from_saved_layout =
@@ -114,7 +176,7 @@ export async function receiveReference(page, result, output, model) {
 
   await click('Reference Deck');
   await viewIs(reference, initial.panel.view_ref);
-  result.checks.reference_returns_to_exact_deck = (await state()).panel.revision === records.panel.revision;
+  result.checks.reference_returns_to_exact_deck = (await state()).panel.revision === returned.panel.revision;
   for (let run = 0; run < 3; run++) {
     const revision = (await state()).reference.revision;
     await click('Replace reference with current reading');
@@ -128,7 +190,7 @@ export async function receiveReference(page, result, output, model) {
   await click('Close reference');
   await page.waitForFunction(() => !document.querySelector('[data-reading-pane="reference"]'));
   await observe('closed');
-  result.checks.close_releases_reference = (await state()).reference === null && (await state()).panel.revision === records.panel.revision;
+  result.checks.close_releases_reference = (await state()).reference === null && (await state()).panel.revision === returned.panel.revision;
 
   if (model) {
     // Save an exact Deck return point within the existing native size ceiling.

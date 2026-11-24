@@ -1164,6 +1164,13 @@ time and process-tree RSS before pinning, after pinning, across replacements
 and after closure. Human observations use the
 [researcher review](pending_proposals/interactive_researcher_review_0160.md).
 
+The same public receiver checks the named BTS ligand, activity sources, assay
+and publication actions, including keyboard selection and exact Back with the
+reference pinned. At 1280 × 900 require the original relation, quantity and
+unit to be visible before the technical fields. Compact cards retain the
+measurement, while Table retains the native preview order. The presentation
+gate covers the ligand-like literal key control.
+
 For heading/history presentation changes, select the complete application and
 package-data gate, frontend typecheck/build and actual Qt nature-specific source
 navigation. `explorer_journey.mjs --receive-navigation` and the same flag on

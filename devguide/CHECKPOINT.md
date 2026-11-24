@@ -5,6 +5,16 @@ Current working-state checkpoint: **2026-11-24 (local)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Public BTS navigation — 2026-11-24
+
+The [BTS navigation update](pending_proposals/interactive_researcher_review_0160.md#bts-navigation-and-measurement)
+labels the retained ligand, assay and publication actions and surfaces the
+original activity measurement with its relation and unit. The
+[receiving record](evidence/interactive_bts_navigation_checkpoint_20261124.json)
+checks the public Qt journey with a pinned protein source, including keyboard
+navigation and exact Back. Independent researcher review and source-linked 2D
+remain open.
+
 ## Reopening in place — 2026-11-24
 
 The [workspace guard](pending_proposals/interactive_workspace_close_0160.md#protect-reopening-in-place)
@@ -12,8 +22,7 @@ now covers **Reopen saved** and **Reopen workspace**. Saving before reopening
 preserves the earlier destination and the new complete save. Cancel and
 refused originals retain the current reading, trail and pinned reference.
 The [receiving record](evidence/interactive_workspace_reopen_guard_checkpoint_20261124.json)
-binds local native and Qt checks. The BTS navigation and reading-presentation
-observations are next in the independent product queue.
+binds local native and Qt checks.
 
 ## File-picker replacement — 2026-11-24
 

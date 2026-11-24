@@ -404,9 +404,10 @@ protects unsaved session state when selecting a Card, Deck or saved reading.
 The [reopening guard](interactive_workspace_close_0160.md#protect-reopening-in-place)
 covers **Reopen saved** and **Reopen workspace**, including the exact original
 destination when a new save occurs before reopening. Crash recovery remains
-open in S5.3. The
-[BTS observations](interactive_researcher_review_0160.md#internal-bts-walkthrough)
-own the next navigation and reading-presentation follow-ups.
+open in S5.3. The [BTS navigation and measurement increment](interactive_researcher_review_0160.md#bts-navigation-and-measurement)
+receives named original ligand/assay/publication actions, a visible retained
+quantity and exact return with the reference pinned. The prepared human review
+still awaits source-linked 2D.
 
 Provider readiness is capability-based: a supported attributed preparation/module
 surface, exact mappings and owned lifecycle must be received in the actual Card
