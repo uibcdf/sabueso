@@ -105,6 +105,7 @@ class _Service:
         self.layout = _Layout(output_directory)
         self.queries = _Queries(self)
         self.workspace_saved = None
+        self._previous_workspace_saved = None
         self._workspace_revision = secrets.token_hex(16)
         self._saved_workspace_revision = None
 
@@ -380,16 +381,16 @@ class _Service:
         self.reference = None
         self.resolution, self.resolution_history = resolution, history
         self.workspace_saved = None
+        self._previous_workspace_saved = None
         self._workspace_changed()
         if workspace:
             self._saved_workspace_revision = self._workspace_revision
         return panel
 
     def workspace(self, body, *, reopen=False):
-        if not isinstance(body, dict) or set(body) != {
-            "revision",
-            "resolution_revision",
-        }:
+        revisions = {"revision", "resolution_revision"}
+        fields = (revisions, revisions | {"saved_file"}) if reopen else (revisions,)
+        if not isinstance(body, dict) or set(body) not in fields:
             raise ArgumentError("Malformed workspace action.")
         current = self.session.revision if self.session else ""
         resolution = self.resolution.revision if self.resolution else ""
@@ -400,10 +401,25 @@ class _Service:
         if reopen:
             from ._workspace import read_workspace
 
-            if self.workspace_saved is None:
+            destination = self.workspace_saved
+            if "saved_file" in body:
+                name = body["saved_file"]
+                destination = next(
+                    (
+                        saved
+                        for saved in (destination, self._previous_workspace_saved)
+                        if saved is not None and saved[0].name == name
+                    ),
+                    None,
+                )
+                if destination is None:
+                    raise ArgumentError(
+                        "That saved workspace is no longer available for reopening."
+                    )
+            if destination is None:
                 raise ArgumentError("Save this workspace before reopening it.")
             session, resolution, history = read_workspace(
-                self.workspace_saved[0], self.output_directory, self.workspace_saved[1]
+                destination[0], self.output_directory, destination[1]
             )
             panel = session.panel() if session else None
             self.session, self.resolution, self.resolution_history = (
@@ -426,6 +442,7 @@ class _Service:
                 ) from error
             path = output / f"workspace-{secrets.token_hex(12)}.json.gz"
             receipt = save_workspace(self, path)
+            self._previous_workspace_saved = self.workspace_saved
             self.workspace_saved = (path, receipt["bundle_digest"])
             self._saved_workspace_revision = self._workspace_revision
             panel = self.panel()

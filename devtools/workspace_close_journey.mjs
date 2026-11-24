@@ -10,6 +10,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
 import {selectExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 import {receiveWorkspaceReplacement} from './standalone_probe/receive_workspace_replacement.mjs';
+import {receiveWorkspaceReopen} from './standalone_probe/receive_workspace_reopen.mjs';
 const args=process.argv.slice(2),option=name=>args[args.indexOf(name)+1];
 const output=path.resolve(option('--output')),card=path.resolve(option('--card')),python=path.resolve(option('--python'));
 const replacementDeck=args.includes('--replacement-deck')?path.resolve(option('--replacement-deck')):null;
@@ -106,6 +107,12 @@ try{
     const replacement=await start('replacement',['--card',card]);
     await receiveWorkspaceReplacement(page,result,replacement.directory,card,replacementDeck);
     replacement.child.kill('SIGTERM');await until(()=>exited(replacement.child),'replacement control shutdown',12);
+  }
+  if(args.includes('--reopen-guards')){
+    result.scope='Owned Linux Qt/software-rendered window close and protected file-picker and in-place replacements';
+    const reopen=await start('reopen',['--card',card]);
+    await receiveWorkspaceReopen(page,result,reopen.directory);
+    reopen.child.kill('SIGTERM');await until(()=>exited(reopen.child),'reopen control shutdown',12);
   }
   if(args.includes('--fixtures')){
     const pending=await start('pending-query',[],true),readings=path.join(pending.directory,'readings');

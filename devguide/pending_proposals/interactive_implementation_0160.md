@@ -401,7 +401,10 @@ Historical #154 records the original proposal. Current continuation is in
 
 The [file-picker replacement guard](interactive_workspace_close_0160.md#protect-file-picker-replacements)
 protects unsaved session state when selecting a Card, Deck or saved reading.
-S5.3 still covers separate in-place reopening and crash recovery work. The
+The [reopening guard](interactive_workspace_close_0160.md#protect-reopening-in-place)
+covers **Reopen saved** and **Reopen workspace**, including the exact original
+destination when a new save occurs before reopening. Crash recovery remains
+open in S5.3. The
 [BTS observations](interactive_researcher_review_0160.md#internal-bts-walkthrough)
 own the next navigation and reading-presentation follow-ups.
 

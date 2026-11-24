@@ -1681,6 +1681,14 @@ and invalid input, keyboard focus return, failure and retry before upload,
 save before replacement, discard, a clean direct open and explicit adoption
 of the late source result.
 
+Add `--reopen-guards` for in-place reopening. Verify both commands preserve
+the exact reading, trail and reference on cancellation or unavailable original.
+Require a save before reopening to retain the selected older workspace and the
+newly saved current workspace. Use the native checks in
+`test_workspace_status_offline.py` for previous, expired, foreign and tampered
+workspace targets. The public Deck journey exercises the native Deck reopen and
+its separately admitted original file.
+
 ## Quality rules for knowledge
 
 - Every selected value retains supporting SourceAssertions; selection preserves

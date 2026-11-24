@@ -4,7 +4,7 @@ export type WorkspaceState={state_ref:string;status:'empty'|'saved'|'unsaved';ca
 type Api=(path:string,body?:unknown)=>Promise<any>;
 type Check={state:WorkspaceState|null;busy:boolean;error:string|null};
 type Attempt={kind:'close';origin:HTMLElement|null}
-  |{kind:'replace';resolve:(state:WorkspaceState|null)=>void;reject:(error:unknown)=>void};
+  |{kind:'replace';reopening:boolean;resolve:(state:WorkspaceState|null)=>void;reject:(error:unknown)=>void};
 let operations=0;
 export async function workspaceOperation<T>(run:()=>Promise<T>):Promise<T>{
   operations++;try{return await run();}finally{operations--;window.dispatchEvent(new Event('sabueso-operation-finished'));}
@@ -47,10 +47,10 @@ export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
     if(attempt?.kind==='replace')attempt.resolve(null);
     else if(attempt?.origin?.isConnected)attempt.origin.focus();
   }
-  function confirmReplacement():Promise<WorkspaceState|null>{
+  function confirmReplacement(reopening=false):Promise<WorkspaceState|null>{
     if(active.current)return Promise.resolve(null);
     return new Promise((resolve,reject)=>{
-      active.current={kind:'replace',resolve,reject};void inspect();
+      active.current={kind:'replace',reopening,resolve,reject};void inspect();
     });
   }
   useEffect(()=>{
@@ -82,7 +82,9 @@ export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
     finally{savingRef.current=false;setSaving(false);}
   }
   useEffect(()=>{if(check&&!dialog.current?.open)dialog.current?.showModal();},[!!check]);
-  const replacing=active.current?.kind==='replace';
+  const attempt=active.current;
+  const replacing=attempt?.kind==='replace';
+  const action=replacing?(attempt.reopening?'reopen':'open'):'close';
   return {isActive:()=>active.current!==null,confirmReplacement,dialog:check?<dialog className="close-workspace" ref={dialog} aria-labelledby="close-workspace-title" onCancel={event=>{event.preventDefault();if(!savingRef.current)cancel();}}>
     <h2 id="close-workspace-title">{replacing?'Replace the current workspace?':'Close Sabueso?'}</h2>
     <p>{check.busy?'An operation is still running. Wait to save its completed reading, or cancel closing.':check.state?.status==='unsaved'?'Save the current readings and navigation as a workspace to keep them.':'Check your workspace before closing.'}</p>
@@ -91,9 +93,9 @@ export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
     {check.error&&<p role="alert">{check.error}</p>}
     {saving&&<p role="status">Saving the workspace…</p>}
     <div className="close-actions">
-      <button autoFocus disabled={saving} onClick={cancel}>{replacing?'Cancel opening':'Cancel closing'}</button>
-      <button disabled={saving} onClick={()=>finish(check.state)}>{replacing?'Open without saving':'Close without saving'}</button>
-      <button disabled={saving||check.busy||!check.state?.can_save} onClick={()=>void save()}>{replacing?'Save workspace and open':'Save workspace and close'}</button>
+      <button autoFocus disabled={saving} onClick={cancel}>{action==='reopen'?'Cancel reopening':replacing?'Cancel opening':'Cancel closing'}</button>
+      <button disabled={saving} onClick={()=>finish(check.state)}>{action==='reopen'?'Reopen':replacing?'Open':'Close'} without saving</button>
+      <button disabled={saving||check.busy||!check.state?.can_save} onClick={()=>void save()}>Save workspace and {action}</button>
     </div>
   </dialog>:null};
 }

@@ -1,0 +1,184 @@
+{
+  "format": "sabueso.workspace_reopen_guard_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_parent": "7619de8c317faa94b2f7eb47cd9d06966b07d92e",
+  "code_sha256": {
+    "sabueso/explorer/_service.py": "3dfe5ae4e00c09542cf5f5659e871f4938d559497390b7f4cdb4d913d801d4d8",
+    "sabueso/explorer/_assets/app.js": "1df1fbc5fed0e40dddc0728cadc9b1d9bea2d9d6a7a72aabfe6474054687eb0b",
+    "frontend/explorer/src/app.tsx": "d8910bb6d1393877d071a6c0c54f52e23a5c0e058d3b58365c422661f1e964b7",
+    "frontend/explorer/src/workspace_close.tsx": "8021d1709a00aa9ea075b85d3b4c34b6bc73b5e5050899be2a8681d42da4a774",
+    "tests/explorer/test_workspace_status_offline.py": "3e7b7639d17010dacc3dfa7518309b69348fa86bcd72c05961b33718d4b317e6",
+    "devtools/deck_explorer_journey.mjs": "e7c282904f48ab7b5e972896db0e9ea9ad9d4b7e731f108146895ca062aefc80",
+    "devtools/explorer_journey.mjs": "c17692da3b67c4a21f56ece2539d592428eff3fed820b5834d7fe1decf5f0775",
+    "devtools/workspace_close_journey.mjs": "521f792d19e1cd0effcd56a49bbdb02768cc152a14e4b8eb01e0257f0c3944d4",
+    "devtools/standalone_probe/receive_workspace_reopen.mjs": "27e442f5f91a27b89bd12dfbbf1c9cb403322291ebe16050533792d949cb3a9f",
+    "devtools/standalone_probe/select_explorer_file.mjs": "9c323af5699466765b8f49c3112f8fd75224ea69e100fa7bca8ff6be582d7dd3"
+  },
+  "frontend_typecheck_and_build": "passed",
+  "offline": {
+    "passed": 40,
+    "stream_sha256": "61ec4d4f166eea92651d685864c63da4515a66bec85b39abd86bec700072f7a7",
+    "resources": {
+      "elapsed_s": 78.908,
+      "peak_owned_rss_bytes": 266653696,
+      "minimum_host_available_bytes": 53257670656,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "qt-reopen-final": {
+      "scope": "Owned Linux Qt/software-rendered window close and protected file-picker and in-place replacements",
+      "checks": {
+        "new_capture_unsaved": true,
+        "native_close_offers_three_actions": true,
+        "cancel_keeps_original_reading": true,
+        "cancel_restores_keyboard_control": true,
+        "full_save_clears_unsaved": true,
+        "layout_and_scroll_leave_saved_state": true,
+        "navigation_marks_workspace_unsaved": true,
+        "reading_only_does_not_save_workspace": true,
+        "failed_save_keeps_window_and_unsaved_state": true,
+        "previous_workspace_not_overwritten": true,
+        "retry_saves_then_closes": true,
+        "original_workspace_opens_clean": true,
+        "unchanged_original_closes_without_choice": true,
+        "reopening_does_not_change_original": true,
+        "discard_closes_without_new_file": true,
+        "empty_window_closes_without_choice": true,
+        "service_loss_does_not_silently_close": true,
+        "save_disabled_without_service": true,
+        "cancel_after_service_loss_keeps_window": true,
+        "explicit_close_after_service_loss": true,
+        "signal_does_not_wait_for_dialog": true,
+        "replacement_starts_with_history_and_reference": true,
+        "cancel_card_keeps_reading_history_reference_and_focus": true,
+        "escape_cancels_deck_with_exact_state": true,
+        "malformed_reading_keeps_reading_history_reference": true,
+        "failed_save_keeps_original_and_offers_retry": true,
+        "save_then_open_keeps_original_history_on_disk": true,
+        "successful_replacement_clears_reference": true,
+        "discard_opens_exact_saved_reading_without_another_save": true,
+        "clean_workspace_can_be_replaced_without_a_prompt": true,
+        "file_types_are_set_before_the_native_picker_opens": true,
+        "cancel_native_reopen_retains_exact_state_and_focus": true,
+        "missing_native_reading_preserves_history_and_reference": true,
+        "saving_before_native_reopen_keeps_both_readings": true,
+        "cancel_workspace_reopen_retains_exact_state_and_focus": true,
+        "missing_workspace_preserves_history_and_reference": true,
+        "save_and_reopen_uses_the_workspace_selected_before_saving": true,
+        "new_save_is_accessible_from_clean_reopen_without_prompt": true,
+        "pending_query_warning": true,
+        "cancel_keeps_pending_query": true,
+        "pending_result_not_adopted_into_save": true,
+        "original_reading_saved_during_pending": true,
+        "pending_window_closes_cleanly": true,
+        "ready_query_does_not_replace_reading_during_prompt": true,
+        "ready_query_remains_separate_after_replacement": true,
+        "retained_query_can_be_opened_explicitly": true,
+        "input_unchanged": true,
+        "no_script_errors": true,
+        "owned_descendants_retired": true
+      },
+      "receipt_sha256": "4ed16e321e0cc198f608c69e1536e3dc15af311fb47d580b60a7f70dc553faa0",
+      "resources": {
+        "elapsed_s": 62.506,
+        "peak_owned_rss_bytes": 1042939904,
+        "minimum_host_available_bytes": 53296451584,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-public-deck-final": {
+      "scope": "Actual Qt original Deck save/reopen and independent file upload/startup; exact metadata, repeated occurrences, source and Back; Linux/Xvfb software only",
+      "checks": {
+        "three_original_occurrences": true,
+        "saved_scope_explicit": true,
+        "in_place_reopening_preserves_metadata": true,
+        "independent_upload_is_original": true,
+        "exact_saved_selection": true,
+        "original_member_occurrence": true,
+        "original_source_readable": true,
+        "exact_saved_deck_return": true,
+        "original_ordered_back": true,
+        "original_root_back": true,
+        "saved_file_unchanged": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "receipt_sha256": "9714e7eb1224f7b69f7a1b60a41d1d183222992acf0c16db7b4cfff38e181c91",
+      "resources": {
+        "elapsed_s": 17.885,
+        "peak_owned_rss_bytes": 993685504,
+        "minimum_host_available_bytes": 53783040000,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-public-reading": {
+      "scope": "Fresh Qt Open reading file picker with an original public Deck workspace",
+      "checks": {
+        "fresh_picker_has_no_reading": true,
+        "input_exceeds_card_and_deck_limit": true,
+        "original_workspace_is_saved_and_has_five_occurrences": true,
+        "repeated_protein_occurrences_are_distinct": true,
+        "malformed_input_preserves_both_readings": true,
+        "oversized_reading_preserves_both_readings": true,
+        "card_picker_keeps_its_smaller_limit": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "receipt_sha256": "6c14d78f864890b1a0c3a76c917a1a5faa3db6a3d614584ac9958a9358d14f9c",
+      "resources": {
+        "elapsed_s": 60.88,
+        "peak_owned_rss_bytes": 1474859008,
+        "minimum_host_available_bytes": 53241520128,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "earlier_qt_attempts": {
+    "initial_combined_receiver": {
+      "receipt_sha256": "daa819e629dc1364ebe528077e2a835aa079585ba4f6cfccda235bc663ced926",
+      "finding": "Restored the Open reading control omitted in an initial header edit and repeated its Qt file-picker receiving on the final bundle."
+    },
+    "initial_deck_receiver": {
+      "receipt_sha256": "634bbb1d917f4c0374ea51efb3ebbb1b017f76951b4e26ca52d050471b23e26b",
+      "finding": "The receiver now waits for the asynchronous confirmation dialog before choosing discard."
+    }
+  },
+  "scope": "Bounded in-place native reading and workspace reopen, exact prior save selection, file-picker replacement and ordinary window close. Actual Linux/Xvfb and selected offline tests.",
+  "local_evidence": "recovered_work/explorer-reopen-guards-20261124-1"
+}

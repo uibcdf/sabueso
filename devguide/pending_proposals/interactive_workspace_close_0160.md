@@ -52,6 +52,24 @@ reference stays temporary and clears after successful file replacement.
 The [local receiving record](../evidence/interactive_workspace_replacement_checkpoint_20261124.json)
 binds the Qt close and replacement controls and selected native regressions.
 
+## Protect reopening in place
+
+**Reopen saved** and **Reopen workspace** use the same unsaved-work guard.
+The user can save the complete workspace first, reopen without saving or
+cancel. Cancel and refused files preserve the visible reading, history and
+temporary reference. A clean workspace can reopen directly.
+
+**Reopen saved** binds the native Card or Deck reading to its current revision.
+**Reopen workspace** retains the selected workspace filename through the
+confirmation and any preceding save. The service recognizes its latest and
+immediately previous completed workspace saves and validates the selected
+file against its original digest. A save before reopening remains the latest
+workspace on disk and can be opened from the same window. A pinned reference
+clears after successful reopening, as it does after a successful upload.
+
+The [reopening receiving record](../evidence/interactive_workspace_reopen_guard_checkpoint_20261124.json)
+binds the selected native tests and actual Qt journeys.
+
 ## Operational boundary
 
 One private service generation tracks accepted Card/Deck/original-file changes,
@@ -102,9 +120,8 @@ leaving an owned child. Those executions are not passes. Callback invalidation
 and the base close handler correction receive subsequent clean process retirement;
 their individual contributions to that abort were not separately isolated.
 
-The close and file-picker guards cover user-confirmed replacement and ordinary
-window close. The in-place **Reopen saved** and **Reopen workspace** commands
-have their own destination and require separate protection. Crash recovery,
+The shared guard covers user-confirmed file-picker replacement, in-place
+reopening and ordinary window close. Crash recovery,
 external file deletion, general provider lifetime, native-platform receiving and
 human acceptance keep S5.3 partial. The main 33-row ledger remains
 20 done / 11 partial / 2 todo. Supported 2D/3D integration stays with the

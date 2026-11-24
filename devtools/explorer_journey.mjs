@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
-import {replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
+import {reopenExplorerReading,replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 import {receiveNavigation} from './standalone_probe/receive_navigation.mjs';
 import {receivePosition} from './standalone_probe/receive_position.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
@@ -80,7 +80,7 @@ try{
   await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,sources.ref);
   result.checks.original_source_opened=(await current()).text.includes('asserted_value');
   await page.getByRole('button',{name:'Save reading'}).click();await page.waitForFunction(()=>document.querySelector('[role="status"]').textContent.includes('Reading saved'),null,{timeout:120000});
-  const saved=await current();await page.getByRole('button',{name:'Reopen saved'}).click();
+  const saved=await current();await reopenExplorerReading(page);
   await page.waitForFunction(()=>document.querySelector('[data-view-ref] .eyebrow').textContent==='Original saved reading');
   const reopened=await current();result.checks.original_saved_reading_reopened=reopened.result===saved.result && reopened.text.includes('Saved exploration');
   await page.getByRole('button',{name:'Back'}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,saved.ref);

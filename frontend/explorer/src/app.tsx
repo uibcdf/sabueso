@@ -184,7 +184,7 @@ function App(){
   const [panel,setPanel]=useState<Panel|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Opening your workspace…'),[query,setQuery]=useState('');
   const file=useRef<HTMLInputElement>(null);
   const fileSelection=useRef<{mode:FileMode;origin:HTMLElement|null}>({mode:'card',origin:null});
-  const openingFile=useRef(false);
+  const replacingReading=useRef(false);
   const fileOpenLimits=useRef<FileOpenLimits|null>(null);
   const [position]=useState(()=>new ReadingPositionMemory());
   const [reference,setReference]=useState<Panel|null>(null);
@@ -216,18 +216,18 @@ function App(){
   function applyReading(result:any,intent:ReadingIntent='reset',origin?:Element|null){setWorkspaceState(result.workspace_state??null);setWorkspaceSaved(result.workspace_saved_file??null);showPanel(result.panel,intent,origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);}
   useEffect(()=>{if(!job||!queryWatch)return;let stopped=false,pending=false;
     async function poll(){if(pending||stopped)return;pending=true;try{const response=await api('/api/query');const current:QueryJob|null=response.query_job;if(!current||stopped)return;setJob(current);
-      if(current.state==='ready'&&!guard.isActive()&&!openingFile.current&&!attemptedJobs.current.has(current.ref)){attemptedJobs.current.add(current.ref);
+      if(current.state==='ready'&&!guard.isActive()&&!replacingReading.current&&!attemptedJobs.current.has(current.ref)){attemptedJobs.current.add(current.ref);
         try{const result=await api('/api/query-open',{job_ref:current.ref,revision:current.original_revision,resolution_revision:current.original_resolution_revision});if(!stopped){applyReading(result);setJob(result.query_job);setEntryOpen(false);setMessage(result.resolution?.has_card?'Card acquired. Further browsing reads this capture without refreshing sources.':'Source query finished. Inspect its original outcome.');}}
         catch{if(!stopped)setMessage('Source result ready. Your reading changed; choose Open result when you want to inspect it.');}}
-      else if(current.state==='failed'&&!openingFile.current&&!stopped)setMessage(current.error??'Source query failed. Your previous reading remains available.');
+      else if(current.state==='failed'&&!replacingReading.current&&!stopped)setMessage(current.error??'Source query failed. Your previous reading remains available.');
     }catch(error){if(!stopped)setMessage(String(error));}finally{pending=false;}}
     const timer=setInterval(()=>void poll(),500);void poll();return()=>{stopped=true;clearInterval(timer);};
   },[job?.ref,queryWatch]);
   async function cancelQuery(){if(!job)return;try{const result=await api('/api/query-cancel',{job_ref:job.ref});setJob(result.query_job);setMessage(result.query_job.worker_running?'Result discarded. An active source request may finish; browsing remains available.':'Query result discarded.');}catch(error){setMessage(String(error));}}
   async function openQueryResult(){if(!job||busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);try{const result=await api('/api/query-open',{job_ref:job.ref,revision:panel?.revision??'',resolution_revision:resolution?.revision??''});applyReading(result,'reset',origin);setJob(result.query_job);setEntryOpen(false);setMessage('Opened the retained source result. No new source query was made.');}catch(error){setMessage(String(error));}finally{setBusy(false);}}
-  async function workspaceAction(reopen=false){if(busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setMessage(reopen?'Reopening the original workspace…':'Saving the current readings and source-query history…');
-    try{const result=await api(reopen?'/api/workspace-reopen':'/api/workspace-save',{revision:panel?.revision??'',resolution_revision:resolution?.revision??''});if(reopen)showReference(null);applyReading(result,reopen?'reset':'stay',origin);
-      setMessage(reopen?'Original workspace reopened. No sources queried; layout and molecular model are separate.':'Workspace saved: original readings, Card/Deck navigation and source-query history. Pending queries, layout and molecular scene are not included.');}
+  async function saveWorkspace(){if(busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setMessage('Saving the current readings and source-query history…');
+    try{const result=await api('/api/workspace-save',{revision:panel?.revision??'',resolution_revision:resolution?.revision??''});applyReading(result,'stay',origin);
+      setMessage('Workspace saved: original readings, Card/Deck navigation and source-query history. Pending queries, layout and molecular scene are not included.');}
     catch(error){setMessage(String(error));}finally{setBusy(false);}}
   async function saveLayout(workspace:SerializedDockview){if(busy)return;setBusy(true);try{const result=await api('/api/layout',{format:'sabueso.presentation_layout@1',renderer:'dockview@8.9.0',workspace});setPresentation(result);setMessage('Presentation layout saved. This does not save Knowledge, query history or the molecular scene.');}catch(error){setMessage(String(error));}finally{setBusy(false);}}
   async function actReference(name:string,extra:Record<string,unknown>={}){
@@ -248,7 +248,7 @@ function App(){
     }catch(error){setMessage(String(error));}finally{setBusy(false);}
   }
   async function act(name:string,extra:Record<string,unknown>={}){if(!panel||busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setMessage('Opening the requested reading…');
-    try{const result=await api('/api/action',{name,revision:panel.revision,...extra});if(name==='reopen')showReference(null);showPanel(result.panel,['back','back_to','deck'].includes(name)?'return':name==='save'?'stay':'visit',origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setMessage(name==='save'?(panel.workspace==='deck'?'Deck reading saved: original members, metadata, selection and Back history. Layout, source queries and molecular scene are not included.':panel.deck_context!==undefined?'Card reading and captured Cards saved. Deck membership, selection and layout are not saved in this file.':'Reading saved. Reopen it to inspect the original capture.'):'Ready.');}
+    try{const result=await api('/api/action',{name,revision:panel.revision,...extra});showPanel(result.panel,['back','back_to','deck'].includes(name)?'return':name==='save'?'stay':'visit',origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setMessage(name==='save'?(panel.workspace==='deck'?'Deck reading saved: original members, metadata, selection and Back history. Layout, source queries and molecular scene are not included.':panel.deck_context!==undefined?'Card reading and captured Cards saved. Deck membership, selection and layout are not saved in this file.':'Reading saved. Reopen it to inspect the original capture.'):'Ready.');}
     catch(error){setMessage(String(error));try{const current=await api('/api/panel');showPanel(current.panel,'stay');setResolution(current.resolution??null);setCanReturnQuery(current.can_return_query??false);}catch{setMessage('The reading service is unavailable. Reopen the application to continue.');}}
     finally{setBusy(false);}}
   function chooseFile(mode:FileMode,origin:HTMLElement){
@@ -258,39 +258,56 @@ function App(){
     input.accept=fileFilters[mode];
     input.click();
   }
-  async function openFile(selected:File){
-    if(openingFile.current)return;
-    const {mode,origin}=fileSelection.current;
-    openingFile.current=true;position.captureCurrent();setBusy(true);
+  async function replaceReading(origin:HTMLElement|null,receive:(state:WorkspaceState)=>Promise<any>,opening:string,success:string,{reopening=false,intent='reset'}:{reopening?:boolean;intent?:ReadingIntent}={}){
+    if(replacingReading.current)return;
+    replacingReading.current=true;position.captureCurrent();setBusy(true);
     let opened=false;
     try{
-      const limit=fileOpenLimits.current?.[mode];
-      if(limit!==undefined&&selected.size>limit)throw new Error(`This input exceeds the ${limit/1024**2} MiB opening limit.`);
-      const state=await guard.confirmReplacement();
-      if(!state){setMessage('Opening cancelled. Your current reading remains available.');return;}
-      const label=mode==='deck'?'Deck':mode==='reading'?'Original reading':'Card';
-      setMessage(`Opening ${label.toLowerCase()}…`);
-      const result=await workspaceOperation(async()=>{
-        const response=await fetch(`/api/${mode}`,{
-          method:'POST',credentials:'same-origin',
-          headers:{
-            'Content-Type':'application/json',
-            'X-Sabueso-Revision':state.reading_revision,
-            'X-Sabueso-Resolution':state.resolution_revision,
-          },
-          body:selected,
-        });
-        return readResponse(response);
-      });
-      opened=true;showReference(null);applyReading(result,'reset',origin);
-      setMessage(`${label} opened. Choose where to explore.`);
+      const state=await guard.confirmReplacement(reopening);
+      if(!state){setMessage(`${reopening?'Reopening':'Opening'} cancelled. Your current reading remains available.`);return;}
+      setMessage(opening);
+      const result=await receive(state);
+      opened=true;showReference(null);applyReading(result,intent,origin);setMessage(success);
     }catch(error){setMessage(String(error));}
     finally{
-      openingFile.current=false;setBusy(false);
+      replacingReading.current=false;setBusy(false);
       if(!opened&&origin?.isConnected)requestAnimationFrame(()=>{
         if(document.activeElement===document.body||document.activeElement===origin)origin.focus({preventScroll:true});
       });
     }
+  }
+  function openFile(selected:File){
+    const {mode,origin}=fileSelection.current;
+    const limit=fileOpenLimits.current?.[mode];
+    if(limit!==undefined&&selected.size>limit){setMessage(`Error: This input exceeds the ${limit/1024**2} MiB opening limit.`);return;}
+    const label=mode==='deck'?'Deck':mode==='reading'?'Original reading':'Card';
+    return replaceReading(origin,state=>workspaceOperation(async()=>{
+      const response=await fetch(`/api/${mode}`,{
+        method:'POST',credentials:'same-origin',
+        headers:{
+          'Content-Type':'application/json',
+          'X-Sabueso-Revision':state.reading_revision,
+          'X-Sabueso-Resolution':state.resolution_revision,
+        },
+        body:selected,
+      });
+      return readResponse(response);
+    }),`Opening ${label.toLowerCase()}…`,`${label} opened. Choose where to explore.`);
+  }
+  function reopenWorkspace(origin:HTMLElement){
+    const savedFile=workspaceSaved;
+    if(!savedFile)return;
+    return replaceReading(origin,state=>api('/api/workspace-reopen',{
+      revision:state.reading_revision,resolution_revision:state.resolution_revision,saved_file:savedFile,
+    }),'Reopening the original workspace…','Original workspace reopened. No sources queried; layout and molecular model are separate.',{reopening:true});
+  }
+  function reopenSaved(origin:HTMLElement){
+    if(!panel?.saved_file)return;
+    const revision=panel.revision;
+    return replaceReading(origin,state=>{
+      if(state.reading_revision!==revision)throw new Error('The reading changed. Choose Reopen saved again.');
+      return api('/api/action',{name:'reopen',revision});
+    },'Reopening the saved reading…','Original saved reading reopened.',{reopening:true,intent:'visit'});
   }
   async function acquire(choice_ref?:string){if(!ready||busy||queryActive)return;setBusy(true);setMessage('Starting the requested public-source query…');
     try{const revisions={revision:panel?.revision??'',resolution_revision:resolution?.revision??''};
@@ -308,8 +325,23 @@ function App(){
     <button className="primary" disabled={!ready||busy||queryActive||!identifier.trim()}>Query public sources</button>
     <p className="quiet">{entryKind==='smiles'?'The entered SMILES is sent to PubChem for source-stated identity. UniChem expansion is disabled for this initial query.':entryKind==='disease'?'The disease identifier is sent to MONDO. Disease-name search is not offered yet.':entryKind==='pdb'?'The entry identifier is sent to RCSB PDB. Related proteins are offered for a separate query.':'The accession is sent to UniProt.'} Uses identity@1 with only the additional protein source explicitly selected above. Browsing never refreshes sources.</p>
   </form>;
-  return <><header><div className="brand"><span className="brand-mark">S</span><div><h1>Sabueso</h1><p>Molecular knowledge explorer</p></div></div>
-    {canReturnQuery&&<button disabled={busy} onClick={()=>void returnQuery()}>Return to previous query</button>}<button disabled={!ready||busy} aria-expanded={!!panel&&entryOpen} onClick={()=>setEntryOpen(!entryOpen)}>{panel&&entryOpen?'Hide source query':'New source query'}</button><button disabled={!ready||busy} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button><button disabled={!ready||busy} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button><button disabled={!ready||busy} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button><button disabled={!ready||busy||(!panel&&!resolution)} onClick={()=>void workspaceAction()}>Save workspace</button>{workspaceSaved&&<button disabled={busy} onClick={()=>void workspaceAction(true)}>Reopen workspace</button>}<input ref={file} type="file" hidden onChange={event=>{const selected=event.currentTarget.files?.[0];event.currentTarget.value='';if(selected)void openFile(selected);}}/></header>
+  return <><header>
+    <div className="brand"><span className="brand-mark">S</span><div><h1>Sabueso</h1><p>Molecular knowledge explorer</p></div></div>
+    {canReturnQuery&&<button disabled={busy} onClick={()=>void returnQuery()}>Return to previous query</button>}
+    <button disabled={!ready||busy} aria-expanded={!!panel&&entryOpen} onClick={()=>setEntryOpen(!entryOpen)}>
+      {panel&&entryOpen?'Hide source query':'New source query'}
+    </button>
+    <button disabled={!ready||busy} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
+    <button disabled={!ready||busy} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
+    <button disabled={!ready||busy} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
+    <button disabled={!ready||busy||(!panel&&!resolution)} onClick={()=>void saveWorkspace()}>Save workspace</button>
+    {workspaceSaved&&<button disabled={busy} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
+    <input ref={file} type="file" hidden onChange={event=>{
+      const selected=event.currentTarget.files?.[0];
+      event.currentTarget.value='';
+      if(selected)void openFile(selected);
+    }}/>
+  </header>
     <div role="status" className={message.startsWith('Error')?'status error':'status'} aria-live="polite">{message}</div>
     <WorkspaceSaveStatus state={workspaceState}/>{guard.dialog}
     {job&&job.state!=='opened'&&<section className="query-progress" aria-label="Source query progress"><div><strong>{job.state==='running'?'Querying public sources':job.state==='ready'?'Source result ready':job.state==='cancelled'?'Result discarded':'Source query failed'}</strong><span>{job.query}{job.protein_source&&job.protein_source!=='identity'?` · additional source: ${job.protein_source}`:''}</span><span>{job.worker_running?'A provider request is still running. Your current reading remains available.':job.state==='ready'?'Ready to open the retained answer.':job.error??'No pending result will replace your reading.'}</span></div>
@@ -323,7 +355,7 @@ function App(){
       <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
         <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>
       <section className="main-reading" aria-label="Knowledge workspace"><nav className="actions" aria-label="Reading navigation"><button disabled={busy||!panel.can_back} onClick={()=>void act('back')}>Back</button><button disabled={busy} onClick={()=>void act('overview')}>Overview</button><span/>{panel.deck_context!==undefined&&<button disabled={busy} onClick={()=>void act('deck')}>Return to Deck</button>}
-        <button disabled={busy||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!panel.saved_file} onClick={()=>void act('reopen')}>Reopen saved</button></nav>
+        <button disabled={busy||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
         <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord}
           reference={reference&&{panel:reference,busy,act:actReference,position:referencePosition,reference:true,queryBusy:queryActive,queryRecord}}
           manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section></main>}</>;

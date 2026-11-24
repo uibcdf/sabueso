@@ -9,7 +9,7 @@ import {connectNative} from './standalone_probe/cdp_driver.mjs';
 import {receiveDeckPosition} from './standalone_probe/receive_position.mjs';
 import {receiveReference} from './standalone_probe/receive_reference.mjs';
 import {receiveReadingUpload} from './standalone_probe/receive_reading_upload.mjs';
-import {replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
+import {reopenExplorerReading,replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
 const readingUpload=option('--reading-upload');
 const output=path.resolve(option('--output')),card=path.resolve(readingUpload??option('--deck'));
@@ -94,7 +94,7 @@ try{
     await page.getByRole('button',{name:'Save Deck reading'}).click();await page.waitForFunction(()=>document.querySelector('[role="status"]').textContent.includes('Deck reading saved:'));
     const saved=await state(),file=path.join(output,'readings',saved.panel.saved_file);result.saved_file=file;result.saved_sha256=hash(file);
     result.checks.saved_scope_explicit=await page.evaluate(()=>document.querySelector('[role="status"]').textContent.includes('molecular scene are not included'));
-    await page.getByRole('button',{name:'Reopen saved'}).click();await page.waitForFunction(()=>document.querySelector('[data-view-ref] .eyebrow').textContent==='Original saved reading');
+    await reopenExplorerReading(page);await page.waitForFunction(()=>document.querySelector('[data-view-ref] .eyebrow').textContent==='Original saved reading');
     result.checks.in_place_reopening_preserves_metadata=(await state()).panel.text===metadata.panel.text;
     const before=await replaceExplorerFile(page,'Open reading…',file);
     await page.waitForFunction(async revision=>(await(await fetch('/api/panel')).json()).panel.revision!==revision,before.reading_revision);
@@ -127,7 +127,7 @@ try{
     await page.getByRole('button',{name:'Back'}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,sources.panel.view_ref);await page.getByRole('button',{name:'Back'}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,destination.panel.view_ref);
     result.checks.exact_destination_source_return=true;
     await page.getByRole('button',{name:'Save reading'}).click();await page.waitForFunction(()=>document.querySelector('[role="status"]').textContent.includes('captured Cards saved'));result.checks.saved_scope_is_explicit=true;
-    await page.getByRole('button',{name:'Reopen saved'}).click();await page.waitForFunction(()=>document.querySelector('[data-view-ref] .eyebrow').textContent==='Original saved reading');
+    await reopenExplorerReading(page);await page.waitForFunction(()=>document.querySelector('[data-view-ref] .eyebrow').textContent==='Original saved reading');
     result.checks.original_related_reading_reopens=(await state()).panel.deck_context.current_card.card_ref===parentPin&&(await state()).panel.deck_context.entry_position===2;
     await page.getByRole('button',{name:'Back'}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,destination.panel.view_ref);await page.getByRole('button',{name:'Back'}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,route.links.panel.view_ref);
     result.checks.exact_cross_card_back=true;

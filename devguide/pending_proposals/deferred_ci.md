@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Protect both in-place reopening commands (2026-11-24)
+
+From `7619de8c`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the in-place workspace and native reading guards. The
+[receipt](../evidence/interactive_workspace_reopen_guard_checkpoint_20261124.json)
+records local tests and actual Qt checks. Apply exact-final-source CI, governance
+and installed-candidate checks through
+[the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Protect unsaved work before file-picker replacement (2026-11-24)
 
 From `553ba665`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
