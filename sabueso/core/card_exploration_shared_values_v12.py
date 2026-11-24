@@ -6,6 +6,7 @@ Original exploration verifiers receive the complete logical views unchanged.
 """
 
 import math
+from json.encoder import encode_basestring
 
 from .errors import ArgumentError, StorageError
 from .snapshot import canonical_json, digest
@@ -72,6 +73,8 @@ def _check_size(size, limit):
 
 
 def _scalar_size(value):
+    if type(value) is str:
+        return len(encode_basestring(value).encode("utf-8"))
     if isinstance(value, float):
         _require(math.isfinite(value), "Nonfinite shared exploration value.")
     _require(
@@ -392,11 +395,10 @@ def unpack(
             raise StorageError("Unsupported shared value kind.")
         refs = []
         for token in tokens:
-            ref = reference(token)
-            if ref is None:
-                size += _scalar_size(token)
+            if type(token) is dict:
+                refs.append(reference(token))
             else:
-                refs.append(ref)
+                size += _scalar_size(token)
         children[key], local_size[key] = refs, size
 
     # Iterative traversal rejects cycles and computes logical bytes with repeated

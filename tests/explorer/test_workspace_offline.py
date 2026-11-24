@@ -145,6 +145,28 @@ def test_original_card_pages_and_history_restore_independently(
     assert act(restored, "back")["offset"] == 40
     assert act(restored, "back")["view_ref"] == s.history[-2][0].view_ref
     assert act(restored, "back_to", history_index=0)["view_ref"] == initial["view_ref"]
+
+    from sabueso.core import exploration_transport as transport
+
+    read = transport.read
+    reads = []
+
+    def record_read(stream, **limits):
+        reads.append(limits)
+        return read(stream, **limits)
+
+    monkeypatch.setattr(transport, "read", record_read)
+    opened = service.load_reading(raw)
+    assert service.session.current.native_payload == prior
+    assert opened["mode"] == "saved"
+    assert act(service.session, "back")["offset"] == 40
+    assert reads == [
+        {
+            "encoded_limit": transport.BYTE_LIMIT,
+            "decoded_limit": transport.BYTE_LIMIT,
+            "window_limit": transport.WINDOW_LIMIT,
+        }
+    ]
     assert path.read_bytes() == raw
 
 

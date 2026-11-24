@@ -1,5 +1,5 @@
 ---
-summary: Reproducible workspace costs and guarded in-memory composition of unchanged original native packets.
+summary: Measured workspace save and reopen costs with complete original verification.
 issue: uibcdf/sabueso#153
 status: open
 opened: 2026-11-15
@@ -8,6 +8,37 @@ area: [human-exploration, persistence, performance]
 ---
 
 # Original workspace cost and guarded composition
+
+## Reopening the public BTS workspace (2026-11-23)
+
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) tracks the public
+five-occurrence BTS workspace used in the researcher walkthrough. The explorer
+had decompressed and parsed the full 18.7 MiB file to identify its format, then
+written the input to a temporary file for a second decoding and parse. The
+picker now passes the parsed workspace to the same native verifier that checks
+explicit file-path reopening. Duplicate JSON members still cause refusal, and
+the reader of the shared-value representation counts each scalar's canonical
+bytes once per token. Original hashes, content verification and file limits
+apply before the active reading is replaced.
+
+The [reopening receipt](../evidence/interactive_workspace_reopening_checkpoint_20261123.json)
+binds the same saved bytes, the backend comparison, actual fresh Qt receiving
+and the native-reader and application regressions. The backend measurement
+goes from 46.6 to 41.2 s. The file-picker observations in fresh Linux/Xvfb
+sessions go from 50.9 to 41.2 s. Each timing is a single observation on the
+same host and file. The original profile found 4,120 version-35 view state
+checks. After removing the duplicate opening work, repeated reads of immutable
+captured locations and canonical comparisons are the next candidates for
+measurement inside the verifier. Start with the selection target resolved for
+each entry of the same saved view, and compare reuse within that view. Verify
+every entry's own location and provenance. Each saved view still requires its
+own content, source and navigation checks, and logical budgets count repeated
+occurrences.
+
+The full historical comparison test selection reached its elapsed ceiling
+on the archived public cases. The selected transport, shared-value, historical
+reader and application checks have separate complete receipts. Keep the full
+historical comparison matrix pending for a longer dedicated run.
 
 ## In-memory composition increment (2026-11-15)
 

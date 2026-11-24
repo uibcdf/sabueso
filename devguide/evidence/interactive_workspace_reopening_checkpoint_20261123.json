@@ -1,0 +1,202 @@
+{
+  "format": "sabueso.explorer_workspace_reopening_observation@1",
+  "date_local": "2026-11-23",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_parent": "5682db7ea79943ee92e80d0a5289750c9fc05f55",
+  "code_sha256": {
+    "sabueso/core/card_exploration_shared_values_v12.py": "d446ffb32fd3f7d0afdb26b10071285d6bef3a4390b58b89bbb90b1ec8cd4425",
+    "sabueso/core/card_exploration_storage.py": "6f1656a52d205ea338053e8cb8b2bc86e008cd6fad2cb33d848c89a583eb4235",
+    "sabueso/explorer/_service.py": "3e0a566efb25a1431e248584cca0eef27ee2a0aae8293402f2afb239f03ee2ca",
+    "sabueso/explorer/_workspace.py": "508452d246e24ee76f20d744df76d45634c31b66d88996bd5747454d127325d6",
+    "tests/explorer/test_workspace_offline.py": "39c966549a91b0ba700473e8664c90234f199fa98ceedb113d5d9caef908d974"
+  },
+  "environment": "MolI_dev@3.14; Python 3.14.10, editable Sabueso, PySide6 6.11.2, aiohttp 3.14.5",
+  "input": {
+    "encoded_bytes": 19590793,
+    "sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b"
+  },
+  "baseline_profile": {
+    "scope": "cProfile source diagnosis, instrumentation overhead. Cumulative times overlap.",
+    "transport_reads": 2,
+    "v35_view_state_checks": 4120,
+    "elapsed_s": 80.33555947500281,
+    "profile_sha256": "2791b99fbcdc436d33b9562d7131484e2e3dc9127b669d6a7583538978c08095",
+    "resources": {
+      "elapsed_s": 83.131,
+      "peak_owned_rss_bytes": 685330432,
+      "minimum_host_available_bytes": 53787463680,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "backend_comparison": {
+    "scope": "Fresh service, complete load_reading, same five original item descriptors. Excludes file read into the service input, Qt, and import.",
+    "baseline_elapsed_s": 46.59744259598665,
+    "optimized_elapsed_s": 41.16022630990483,
+    "baseline_resources": {
+      "elapsed_s": 49.382,
+      "peak_owned_rss_bytes": 709488640,
+      "minimum_host_available_bytes": 53787209728,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "optimized_resources": {
+      "elapsed_s": 44.101,
+      "peak_owned_rss_bytes": 600788992,
+      "minimum_host_available_bytes": 53797117952,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "fresh_qt": {
+    "scope": "Same original through Open reading; two isolated Linux/Xvfb measurements on the same machine.",
+    "baseline_receipt": "devguide/evidence/interactive_reading_upload_checkpoint_20261123.json",
+    "baseline_elapsed_s": 50.855408175,
+    "optimized_elapsed_s": 41.226669290000004,
+    "checks": {
+      "fresh_picker_has_no_reading": true,
+      "input_exceeds_card_and_deck_limit": true,
+      "original_workspace_is_saved_and_has_five_occurrences": true,
+      "repeated_protein_occurrences_are_distinct": true,
+      "malformed_input_preserves_both_readings": true,
+      "oversized_reading_preserves_both_readings": true,
+      "card_picker_keeps_its_smaller_limit": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "receipt_sha256": "2494df4324e31afbbebffab27378520ac5035685e4261b70bfe873ea57cd28c7",
+    "resources": {
+      "elapsed_s": 62.004,
+      "peak_owned_rss_bytes": 1479426048,
+      "minimum_host_available_bytes": 53627248640,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "verification": {
+    "native-focused": {
+      "counts": {
+        "collected": 285,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 285,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 285,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "sha256": "3daee2b9805abcdc5ecc99a3ce392297164e5fd0f8ce7d002ea7372bf1903256",
+      "resources": {
+        "elapsed_s": 189.777,
+        "peak_owned_rss_bytes": 434364416,
+        "minimum_host_available_bytes": 53859602432,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "application-retention": {
+      "counts": {
+        "collected": 49,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 49,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 49,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "sha256": "c061d70506239311a5de24b6d1cc6fd9bfa1bfaed03269e3635eff88ba70140e",
+      "resources": {
+        "elapsed_s": 92.82,
+        "peak_owned_rss_bytes": 277405696,
+        "minimum_host_available_bytes": 53862010880,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "incomplete_native_attempts": [
+    {
+      "state": "incomplete",
+      "selection": [
+        "tests/core/test_exploration_transport_offline.py",
+        "tests/core/test_exploration_shared_values_offline.py",
+        "tests/core/test_card_saved_knowledge_comparison_offline.py",
+        "tests/core/test_deck_saved_exploration_offline.py"
+      ],
+      "elapsed_s": 420.196,
+      "stop_reason": "elapsed ceiling",
+      "stream_sha256": "d113068df47cbeb4e758c048744a9354e4f8d7e7b999e46960a8ac39b6db39ca"
+    },
+    {
+      "state": "incomplete",
+      "selection": [
+        "tests/core/test_exploration_transport_offline.py",
+        "tests/core/test_exploration_shared_values_offline.py",
+        "tests/core/test_card_saved_knowledge_comparison_offline.py",
+        "tests/core/test_deck_saved_exploration_offline.py",
+        "-k",
+        "not public-supplied-map and not public-unmapped-human-first"
+      ],
+      "elapsed_s": 51.881,
+      "stop_reason": "observer received signal 15",
+      "stream_sha256": "a37099f5f874b4b257e9dc3a112b7880a16b7962446fedd8609a336615fecdd4"
+    }
+  ],
+  "pending": "Full native comparison matrix including the large archived public map variants.",
+  "scope": "Bounded public case observations. Historical formats, verification predicates, and resource limits retain their contracts. No installed-platform benchmark, distribution, or acceptance budget.",
+  "local_evidence": "recovered_work/explorer-reopen-speed-20261123-1"
+}

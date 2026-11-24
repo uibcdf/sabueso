@@ -468,6 +468,24 @@ def _restore(bundle, output_directory, expected_digest=None):
     return session, resolution, history
 
 
+def _restore_reading(bundle, output_directory, expected_digest=None):
+    """Validate the decoded original using the same verifier for both entry points."""
+    try:
+        return _restore(bundle, output_directory, expected_digest)
+    except (StorageError, ArgumentError):
+        raise
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        AttributeError,
+        RecursionError,
+    ) as error:
+        raise StorageError(f"Cannot read original workspace: {error}") from error
+
+
 def read_workspace(path, output_directory, expected_digest=None):
     """Inert internal reopening; no GUI or provider runtime is imported."""
     if not isinstance(path, (str, os.PathLike)) or not str(path):
@@ -489,16 +507,9 @@ def read_workspace(path, output_directory, expected_digest=None):
                 window_limit=transport.WINDOW_LIMIT,
             )
         bundle = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique)
-        return _restore(bundle, output_directory, expected_digest)
     except (StorageError, ArgumentError):
         raise
-    except (
-        OSError,
-        ValueError,
-        TypeError,
-        KeyError,
-        IndexError,
-        AttributeError,
-        RecursionError,
-    ) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise StorageError(f"Cannot read original workspace: {error}") from error
+    del raw
+    return _restore_reading(bundle, output_directory, expected_digest)

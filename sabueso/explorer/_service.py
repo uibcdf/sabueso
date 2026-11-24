@@ -348,7 +348,7 @@ class _Service:
         from sabueso.core.deck_exploration_storage import FORMAT as DECK_FORMAT
 
         from ._workspace import FORMAT as WORKSPACE_FORMAT
-        from ._workspace import read_workspace
+        from ._workspace import _restore_reading
 
         decoded, _ = transport.read(
             io.BytesIO(raw),
@@ -362,18 +362,19 @@ class _Service:
             raise StorageError("Cannot read this original saved reading.") from exc
         deck_reading = isinstance(data, dict) and data.get("format") == DECK_FORMAT
         workspace = isinstance(data, dict) and data.get("format") == WORKSPACE_FORMAT
-        del decoded, data
-        with tempfile.TemporaryDirectory(prefix="sabueso-reading-input-") as directory:
-            path = Path(directory) / "original.json"
-            path.write_bytes(raw)
-            if workspace:
-                session, resolution, history = read_workspace(
-                    path, self.output_directory
-                )
-            else:
+        del decoded
+        if workspace:
+            session, resolution, history = _restore_reading(data, self.output_directory)
+        else:
+            del data
+            with tempfile.TemporaryDirectory(
+                prefix="sabueso-reading-input-"
+            ) as directory:
+                path = Path(directory) / "original.json"
+                path.write_bytes(raw)
                 reader = _DeckSession if deck_reading else _Session
                 session = reader.from_saved(path, self.output_directory)
-                resolution, history = None, []
+            resolution, history = None, []
         panel = session.panel() if session else None
         self.session = session
         self.reference = None

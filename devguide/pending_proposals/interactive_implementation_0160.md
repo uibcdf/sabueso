@@ -348,6 +348,12 @@ preparation removes repeated nested admission; every final publisher still runs
 its complete original verifiers. Exact scientific/native content, source scope
 and navigation are unchanged. This bounded improvement does not close S6.2.
 
+The [workspace reopening increment](interactive_workspace_cost_0160.md#reopening-the-public-bts-workspace-2026-11-23)
+removes a second decode and parse on the same 18.7 MiB BTS workspace. The
+existing original verifier still admits the complete workspace before display.
+The baseline profile points to repeated work inside original view validation
+for the next measured increment.
+
 ## Current closeout ledger
 
 The 33 microstages currently contain **20 done, 11 partial and 2 todo**. This is

@@ -1139,10 +1139,8 @@ def save_exploration(
 
 
 def _unique(pairs):
-    result = {}
-    for key, value in pairs:
-        _require(key not in result, "Duplicate JSON member in exploration bundle.")
-        result[key] = value
+    result = dict(pairs)
+    _require(len(result) == len(pairs), "Duplicate JSON member in exploration bundle.")
     return result
 
 

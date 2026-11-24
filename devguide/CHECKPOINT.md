@@ -34,6 +34,11 @@ uploads use the native 64 MiB encoded ceiling, with the existing separate
 decoded limit. Card and Deck inputs use 16 MiB. Malformed and oversized inputs
 preserve the current reading and temporary reference.
 
+The [workspace reopening follow-up](pending_proposals/interactive_workspace_cost_0160.md#reopening-the-public-bts-workspace-2026-11-23)
+reduces that fresh Qt opening observation from 50.9 to 41.2 s. The shared
+original verifier now receives the input after one decode and parse. The
+next performance target is repeated work inside view and source validation.
+
 The [interim issue recovery plan](ISSUE_RECOVERY_PLAN.md) is complete at local
 scope. The [local issue review](ISSUE_RECOVERY_INVENTORY.md) records the
 disposition of the 53 identified references and the 17 partial comment threads.

@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Remove repeated workspace decoding and scalar measurement (2026-11-23)
+
+From `5682db7e`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the faster public BTS reopening. The
+[receipt](../evidence/interactive_workspace_reopening_checkpoint_20261123.json)
+binds the selected native and application checks and the actual Qt observation.
+Apply exact-final-source CI, governance and installed-candidate checks through
+[the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Align saved-reading picker admission with the native reader (2026-11-23)
 
 From `08865206`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
