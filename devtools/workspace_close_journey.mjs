@@ -8,11 +8,14 @@ import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
+import {selectExplorerFile} from './standalone_probe/select_explorer_file.mjs';
+import {receiveWorkspaceReplacement} from './standalone_probe/receive_workspace_replacement.mjs';
 const args=process.argv.slice(2),option=name=>args[args.indexOf(name)+1];
 const output=path.resolve(option('--output')),card=path.resolve(option('--card')),python=path.resolve(option('--python'));
+const replacementDeck=args.includes('--replacement-deck')?path.resolve(option('--replacement-deck')):null;
 fs.mkdirSync(output,{recursive:false});
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const inputHash=hash(card),children=[],logs=[],ownedProcesses=new Map();
+const inputHash=hash(card),deckHash=replacementDeck?hash(replacementDeck):null,children=[],logs=[],ownedProcesses=new Map();
 const result={format:'sabueso.workspace_close_journey@1',scope:'Owned Linux Qt/software-rendered normal-close, save and failure controls; no crash recovery or native Windows/macOS acceptance',checks:{},errors:[]};
 let browser,page;
 async function until(fn,label,seconds=30){const end=Date.now()+seconds*1000;while(Date.now()<end){if(await fn())return;await delay(100);}throw new Error(`Timed out: ${label}`);}
@@ -98,6 +101,12 @@ try{
   result.checks.explicit_close_after_service_loss=fifth.child.exitCode===0;
   const sixth=await start('forced',['--card',card]);sixth.close();await prompt();const stopped=performance.now();sixth.child.kill('SIGTERM');await until(()=>exited(sixth.child),'bounded forced shutdown',12);
   result.forced_shutdown_seconds=(performance.now()-stopped)/1000;result.checks.signal_does_not_wait_for_dialog=result.forced_shutdown_seconds<10&&sixth.child.exitCode===0;
+  if(replacementDeck){
+    result.scope='Owned Linux Qt/software-rendered window close and file-picker workspace replacement';
+    const replacement=await start('replacement',['--card',card]);
+    await receiveWorkspaceReplacement(page,result,replacement.directory,card,replacementDeck);
+    replacement.child.kill('SIGTERM');await until(()=>exited(replacement.child),'replacement control shutdown',12);
+  }
   if(args.includes('--fixtures')){
     const pending=await start('pending-query',[],true),readings=path.join(pending.directory,'readings');
     const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[card]});
@@ -119,7 +128,33 @@ try{
     fs.writeFileSync(path.join(readings,'release-query'),'Release owned frozen-client worker\n');
     pending.service.kill('SIGTERM');await until(()=>exited(pending.service),'owned pending fixture service exit',12);
   }
-  result.checks.input_unchanged=hash(card)===inputHash;result.checks.no_script_errors=result.errors.length===0;
+  if(replacementDeck&&args.includes('--fixtures')){
+    const pending=await start('replacement-pending',[],true),readings=path.join(pending.directory,'readings');
+    await selectExplorerFile(page,'Open Card…',card);
+    await page.waitForFunction(()=>!!document.querySelector('[data-view-ref]'));
+    const retained=(await current()).panel;
+    await page.getByRole('button',{name:'New source query',exact:true}).click();
+    await page.locator('#entry-query').focus();await page.send('Input.insertText',{text:'P52270'});
+    fs.writeFileSync(path.join(readings,'pause-next-query'),'Owned synthetic latency fence\n');
+    await page.getByRole('button',{name:'Query public sources',exact:true}).click();
+    await until(()=>fs.existsSync(path.join(readings,'query-waiting')),'paused replacement fixture query');
+    await selectExplorerFile(page,'Open Deck…',replacementDeck);
+    await page.waitForFunction(()=>document.querySelector('dialog[open] h2')?.textContent==='Replace the current workspace?');
+    fs.writeFileSync(path.join(readings,'release-query'),'Release owned frozen-client worker\n');
+    await page.waitForFunction(()=>document.querySelector('[aria-label="Source query progress"] strong')?.textContent==='Source result ready');
+    result.checks.ready_query_does_not_replace_reading_during_prompt=(await current()).panel.revision===retained.revision;
+    await page.getByRole('button',{name:'Open without saving',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('Deck opened.'));
+    const opened=await current();
+    result.checks.ready_query_remains_separate_after_replacement=opened.panel.workspace==='deck'&&opened.query_job.state==='ready';
+    await page.getByRole('button',{name:'Open result',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('Opened the retained source result.'));
+    const adopted=await current();
+    result.checks.retained_query_can_be_opened_explicitly=adopted.query_job.state==='opened'&&
+      adopted.resolution.entity_ref==='sabueso:protein:uniprot:P52270'&&
+      adopted.resolution.status==='resolved'&&adopted.resolution.has_card;
+  }
+  result.checks.input_unchanged=hash(card)===inputHash&&(!replacementDeck||hash(replacementDeck)===deckHash);result.checks.no_script_errors=result.errors.length===0;
   if(!Object.values(result.checks).every(Boolean))throw new Error('A selected close-protection check failed');
   result.state='passed';
 }catch(error){result.state='failed';result.errors.push(String(error));try{result.failure=await page.evaluate(()=>({body:document.body.innerText,dialog:document.querySelector('dialog')?.outerHTML}));await page.screenshot({path:path.join(output,'failure.png')});}catch{}}

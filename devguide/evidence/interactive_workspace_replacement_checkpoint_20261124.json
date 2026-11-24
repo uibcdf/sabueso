@@ -1,0 +1,205 @@
+{
+  "format": "sabueso.workspace_replacement_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_parent": "553ba6650264e6de562935f5f70aaf9d1c4ca89d",
+  "code_sha256": {
+    "frontend/explorer/src/app.tsx": "987457cc6d6f46453b77e82c45efb63ffea3409b095d58a6416cf15bf02680d3",
+    "frontend/explorer/src/workspace_close.tsx": "c76ada96d86d326391ada87f2e5a2fd863d40d173f4e1a3eff737b5d66118718",
+    "sabueso/explorer/_assets/app.js": "fadeca7a949eebbef941d71398bcb8dea71dac8e38719a77a1104db24dcdfc09",
+    "devtools/workspace_close_journey.mjs": "5186e7a64dff452dca75ea25163e003c28263006a9f977b4c40f2d2e56712a6c",
+    "devtools/standalone_probe/select_explorer_file.mjs": "a42e4d3b04ed8b59e8bf108f0833b37e913928f9072694780ff59f112e6d571d",
+    "devtools/standalone_probe/receive_workspace_replacement.mjs": "3b6a8761282373219bd2936c31c3c3b06895e4099a1039fe562b99ea751df03d",
+    "devtools/explorer_journey.mjs": "84062e86ce0bebbff2a8d5c482217691da6f742f711943d74ea7efea4264684d",
+    "devtools/deck_explorer_journey.mjs": "5954f4c4827cd758f8d989183ec3f327f63937695f86997176538e57cc34d439",
+    "devtools/disease_explorer_journey.mjs": "f780abe8bbe9e93c2ce468508564b2347df52ee9253a56a6707b82f41c9dd5f5",
+    "devtools/resolution_explorer_journey.mjs": "e191e396e6b425893ceb932e23ba551e4810c91f6f1f1aeea16da501ccc0b400"
+  },
+  "synthetic_input_sha256": {
+    "card.json": "81f6cbf6915b665e40dcd3d07afb3a51b57254dd357b92fc18ff40918c2a295e",
+    "replacement.jsonl": "aa7b02bd66fd91badfc21a82cd79d7806a3c9543834b9c386444872dd3636e65"
+  },
+  "frontend_typecheck_and_build": "passed",
+  "offline": {
+    "passed": 36,
+    "stream_sha256": "e9be53413909fd4e8879e6874e811efa5d5b20e8625cd147570df75dd6e32219",
+    "resources": {
+      "elapsed_s": 75.956,
+      "peak_owned_rss_bytes": 272777216,
+      "minimum_host_available_bytes": 52963430400,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "package_data": {
+    "passed": 2,
+    "stream_sha256": "6262c0fd485da60c113e49f282e441b5eaae5d3e64f06d66b2690cc7cbd5cffb",
+    "resources": {
+      "elapsed_s": 0.755,
+      "peak_owned_rss_bytes": 50442240,
+      "minimum_host_available_bytes": 53429198848,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "qt-pickers": {
+      "scope": "Owned Linux Qt/software-rendered window close and file-picker workspace replacement",
+      "checks": {
+        "new_capture_unsaved": true,
+        "native_close_offers_three_actions": true,
+        "cancel_keeps_original_reading": true,
+        "cancel_restores_keyboard_control": true,
+        "full_save_clears_unsaved": true,
+        "layout_and_scroll_leave_saved_state": true,
+        "navigation_marks_workspace_unsaved": true,
+        "reading_only_does_not_save_workspace": true,
+        "failed_save_keeps_window_and_unsaved_state": true,
+        "previous_workspace_not_overwritten": true,
+        "retry_saves_then_closes": true,
+        "original_workspace_opens_clean": true,
+        "unchanged_original_closes_without_choice": true,
+        "reopening_does_not_change_original": true,
+        "discard_closes_without_new_file": true,
+        "empty_window_closes_without_choice": true,
+        "service_loss_does_not_silently_close": true,
+        "save_disabled_without_service": true,
+        "cancel_after_service_loss_keeps_window": true,
+        "explicit_close_after_service_loss": true,
+        "signal_does_not_wait_for_dialog": true,
+        "replacement_starts_with_history_and_reference": true,
+        "cancel_card_keeps_reading_history_reference_and_focus": true,
+        "escape_cancels_deck_with_exact_state": true,
+        "malformed_reading_keeps_reading_history_reference": true,
+        "failed_save_keeps_original_and_offers_retry": true,
+        "save_then_open_keeps_original_history_on_disk": true,
+        "successful_replacement_clears_reference": true,
+        "discard_opens_exact_saved_reading_without_another_save": true,
+        "clean_workspace_can_be_replaced_without_a_prompt": true,
+        "file_types_are_set_before_the_native_picker_opens": true,
+        "pending_query_warning": true,
+        "cancel_keeps_pending_query": true,
+        "pending_result_not_adopted_into_save": true,
+        "original_reading_saved_during_pending": true,
+        "pending_window_closes_cleanly": true,
+        "ready_query_does_not_replace_reading_during_prompt": true,
+        "ready_query_remains_separate_after_replacement": true,
+        "retained_query_can_be_opened_explicitly": true,
+        "input_unchanged": true,
+        "no_script_errors": true,
+        "owned_descendants_retired": true
+      },
+      "sha256": "32396d74513b3ec32bc9010de7c859b4aad3fe3ffda432e89df42f800eaee086",
+      "resources": {
+        "elapsed_s": 55.334,
+        "peak_owned_rss_bytes": 1020149760,
+        "minimum_host_available_bytes": 52576264192,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-public-reading": {
+      "scope": "Fresh Qt Open reading file picker with an original public Deck workspace",
+      "checks": {
+        "fresh_picker_has_no_reading": true,
+        "input_exceeds_card_and_deck_limit": true,
+        "original_workspace_is_saved_and_has_five_occurrences": true,
+        "repeated_protein_occurrences_are_distinct": true,
+        "malformed_input_preserves_both_readings": true,
+        "oversized_reading_preserves_both_readings": true,
+        "card_picker_keeps_its_smaller_limit": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "sha256": "535fbdf11d0cc764703d4df733ff1631ea245f488b4964df54791dd1939c1ab0",
+      "resources": {
+        "elapsed_s": 66.404,
+        "peak_owned_rss_bytes": 1478246400,
+        "minimum_host_available_bytes": 52576788480,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-public-deck": {
+      "scope": "Actual Qt original Deck save/reopen and independent file upload/startup; exact metadata, repeated occurrences, source and Back; Linux/Xvfb software only",
+      "checks": {
+        "three_original_occurrences": true,
+        "saved_scope_explicit": true,
+        "in_place_reopening_preserves_metadata": true,
+        "independent_upload_is_original": true,
+        "exact_saved_selection": true,
+        "original_member_occurrence": true,
+        "original_source_readable": true,
+        "exact_saved_deck_return": true,
+        "original_ordered_back": true,
+        "original_root_back": true,
+        "saved_file_unchanged": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "sha256": "cd00b488810afbb327d5bb390902d2e2a3099fbbc14166379640fcf4287141bb",
+      "resources": {
+        "elapsed_s": 18.162,
+        "peak_owned_rss_bytes": 991047680,
+        "minimum_host_available_bytes": 53347950592,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "earlier_qt_attempts": {
+    "qt-close-and-replace": {
+      "sha256": "e3caacf9b635fd581d19b8c49a5c4c7a6ea2d3cf38c89ff504d4f3192ea26570",
+      "failed_checks": [
+        "replacement_starts_with_history_and_reference",
+        "retained_query_can_be_opened_explicitly"
+      ],
+      "finding": "Corrected test expectations for the number of previous trail points and the actual canonical resolved protein identifier."
+    },
+    "qt-final": {
+      "sha256": "96d63872c8ff36173faf284f8b82c009e6253d81e4d0a3f118d7185de39de58c",
+      "failed_checks": [
+        "retained_query_can_be_opened_explicitly"
+      ],
+      "finding": "Corrected test expectations for the number of previous trail points and the actual canonical resolved protein identifier."
+    }
+  },
+  "scope": "Local Linux/Xvfb file-picker protection for Card, Deck and saved reading, plus ordinary native close. The two in-place Reopen commands retain a separate implementation scope.",
+  "local_evidence": "recovered_work/explorer-replacement-20261124-1"
+}

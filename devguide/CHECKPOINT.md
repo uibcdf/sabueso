@@ -1,9 +1,20 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-23 (local)**. Start with
+Current working-state checkpoint: **2026-11-24 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
+
+## File-picker replacement — 2026-11-24
+
+The [workspace guard](pending_proposals/interactive_workspace_close_0160.md#protect-file-picker-replacements)
+now prompts before **Open Card**, **Open Deck** or **Open reading** replaces
+unsaved work. Cancel and refused input preserve the reading, history and
+temporary reference. Pending query results remain available for explicit
+opening. The [receiving record](evidence/interactive_workspace_replacement_checkpoint_20261124.json)
+checks both normal close and replacement in Qt. Independent product follow-up
+includes the remaining BTS usability observations and the in-place reopen
+commands. S5.3 remains partial.
 
 ## Development resumption — 2026-11-23
 

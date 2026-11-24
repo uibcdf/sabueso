@@ -1673,6 +1673,14 @@ inspection already received in the source gate. Bind source/wheel/sdist/install
 payloads and complete receptor integrity; interrupted or cleanup-failed runs are
 not passes. See the [close scope](pending_proposals/interactive_workspace_close_0160.md).
 
+Add `--replacement-deck <small native Deck JSONL>` to the same receiver for
+file-picker replacement. Use a small Card with a navigable content topic and
+the existing `--fixtures temp_data` option to cover a pending query ready
+during the prompt. Require exact reading/history/reference retention on cancel
+and invalid input, keyboard focus return, failure and retry before upload,
+save before replacement, discard, a clean direct open and explicit adoption
+of the late source result.
+
 ## Quality rules for knowledge
 
 - Every selected value retains supporting SourceAssertions; selection preserves

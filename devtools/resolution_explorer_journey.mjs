@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
+import {replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
 const output=path.resolve(option('--output')),fixtures=path.resolve(option('--fixtures'));
 fs.mkdirSync(output,{recursive:false});
@@ -98,7 +99,7 @@ try{
     const reopened=await state();result.checks.workspace_exact_reading=reopened.panel.view_ref===beforeWorkspace.panel.view_ref&&reopened.panel.mode==='saved';
     result.checks.workspace_original_query_report=reopened.resolution.original_text===beforeWorkspace.resolution.original_text&&reopened.resolution.mode==='saved';
     result.checks.workspace_source_history_retained=reopened.can_return_query===true;
-    await page.getByRole('button',{name:'Open reading…'}).click();const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[file]});await page.waitForFunction(()=>document.querySelector('[role=status]').textContent.includes('Original reading opened'));
+    await replaceExplorerFile(page,'Open reading…',file);await page.waitForFunction(()=>document.querySelector('[role=status]').textContent.includes('Original reading opened'));
     result.checks.workspace_independent_upload=(await state()).panel.view_ref===beforeWorkspace.panel.view_ref;
     result.checks.workspace_reopening_does_not_query_sources=fs.readFileSync(path.join(output,'readings','source-calls.jsonl'),'utf8')===beforeCalls;
   }
@@ -139,7 +140,7 @@ try{
   if(args.includes('--receive-record-links')){
     const inputs=path.resolve(option('--record-inputs')),hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
     const manifest=JSON.parse(fs.readFileSync(path.join(inputs,'inputs.json'))),beforeInputs=Object.fromEntries(Object.keys(manifest.files).map(name=>[name,hash(path.join(inputs,name))]));
-    async function upload(mode,name){await page.getByRole('button',{name:mode==='deck'?'Open Deck…':'Open Card…',exact:true}).click();const {root}=await page.send('DOM.getDocument'),{nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'}),before=(await state()).panel?.revision;await page.send('DOM.setFileInputFiles',{nodeId,files:[path.join(inputs,name)]});await page.waitForFunction(async ref=>(await(await fetch('/api/panel')).json()).panel?.revision!==ref,before);return await state();}
+    async function upload(mode,name){const before=await replaceExplorerFile(page,mode==='deck'?'Open Deck…':'Open Card…',path.join(inputs,name));await page.waitForFunction(async ref=>(await(await fetch('/api/panel')).json()).panel?.revision!==ref,before.reading_revision);return await state();}
     async function openItem(item,related=false){if(!item)throw new Error('Missing retained item for referenced-record journey');const ref=(await state()).panel.view_ref;await page.locator('[data-item-ref="'+item.ref+'"] .item-actions button:nth-child('+(related?2:1)+')').click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,ref);return await state();}
     async function searchRetained(text){const before=(await state()).panel.view_ref;await page.locator('#search').click();await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});await page.send('Input.insertText',{text});await page.getByRole('button',{name:'Search',exact:true}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,before);}
     async function queryLink(reference){const previous=await state(),item=previous.panel.items.find(row=>row.query_record?.reference===reference);if(!item)throw new Error('No admitted current-page record query for '+reference);const prior=previous.resolution?.revision;

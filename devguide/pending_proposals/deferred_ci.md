@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Protect unsaved work before file-picker replacement (2026-11-24)
+
+From `553ba665`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the shared close and file-picker guard. The
+[receipt](../evidence/interactive_workspace_replacement_checkpoint_20261124.json)
+records local tests and actual Qt close, replacement and pending-query checks.
+Apply exact-final-source CI, governance and installed-candidate checks through
+[the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Reuse the original view selection target (2026-11-23)
 
 From `eaf22aaa`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

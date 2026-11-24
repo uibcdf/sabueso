@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
+import {replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 const args=process.argv.slice(2),option=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
 const output=path.resolve(option('--output')),inputs=path.resolve(option('--inputs')),fixtures=path.resolve(option('--fixtures'));
 fs.mkdirSync(output,{recursive:false});
@@ -30,7 +31,7 @@ try{
   async function topic(name){const ref=(await state()).panel.view_ref;await page.locator('[data-topic="'+name+'"]').click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,ref);return await state();}
   async function back(ref){await page.getByRole('button',{name:'Back',exact:true}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,ref);return await state();}
   async function search(text){const ref=(await state()).panel.view_ref;await page.locator('#search').click();await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});await page.send('Input.insertText',{text});await page.getByRole('button',{name:'Search',exact:true}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,ref);return await state();}
-  async function upload(mode,name){await page.getByRole('button',{name:mode==='deck'?'Open Deck…':'Open Card…',exact:true}).click();const {root}=await page.send('DOM.getDocument'),{nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'}),revision=(await state()).panel.revision;await page.send('DOM.setFileInputFiles',{nodeId,files:[path.join(inputs,name)]});await page.waitForFunction(async ref=>(await(await fetch('/api/panel')).json()).panel?.revision!==ref,revision);return await state();}
+  async function upload(mode,name){const before=await replaceExplorerFile(page,mode==='deck'?'Open Deck…':'Open Card…',path.join(inputs,name));await page.waitForFunction(async ref=>(await(await fetch('/api/panel')).json()).panel?.revision!==ref,before.reading_revision);return await state();}
   const root=await state();result.checks.original_five_occurrences=root.panel.items.length===5;
   result.checks.compact_labels_keep_complete_refs=root.panel.items.every(row=>row.display_label&&!row.display_label.includes('@sha256:')&&row.label.includes('@sha256:'));
   await page.locator('.membership-preview summary').first().click();result.checks.membership_scope_is_visible=await page.evaluate(()=>document.querySelector('.membership-preview').textContent.includes('no occurrence-specific support inferred'));

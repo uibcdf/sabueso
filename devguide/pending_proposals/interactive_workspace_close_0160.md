@@ -31,6 +31,27 @@ adoption pauses while close confirmation is active. Canceling closing permits
 ordinary query handling again. With no service available, save is disabled and
 the user can keep the visible reading or explicitly close without saving.
 
+## Protect file-picker replacements
+
+**Open Card**, **Open Deck** and **Open reading** check the current workspace
+after file selection. A dirty workspace offers **Save workspace and open**,
+**Open without saving** and **Cancel opening**. Cancel returns keyboard focus
+to the picker button. Discard is permission to replace the current workspace
+once the selected file passes validation. A rejected upload leaves the reading,
+its navigation history and the temporary reference visible. A failed save
+allows retry or cancellation before the upload starts.
+
+Empty and saved workspaces proceed directly. The guard reads current service
+revisions after issued operations finish. The file routes still check those
+revisions at admission. Pending source results stay available separately, with
+automatic adoption paused while the decision or upload is active. A ready
+result from the previous reading can be opened explicitly after replacement.
+A complete save retains its original readings and history on disk. A pinned
+reference stays temporary and clears after successful file replacement.
+
+The [local receiving record](../evidence/interactive_workspace_replacement_checkpoint_20261124.json)
+binds the Qt close and replacement controls and selected native regressions.
+
 ## Operational boundary
 
 One private service generation tracks accepted Card/Deck/original-file changes,
@@ -81,10 +102,10 @@ leaving an owned child. Those executions are not passes. Callback invalidation
 and the base close handler correction receive subsequent clean process retirement;
 their individual contributions to that abort were not separately isolated.
 
-This protects normal application close. It does not implement crash/autosave
-recovery, warn before every file replacement/reopen, monitor external deletion of
-saved files, or persist layout, model scene/camera or pending jobs in Knowledge.
-General provider lifetime, native-platform receiving and human acceptance keep
-S5.3 partial. The main 33-row ledger remains 20 done / 11 partial / 2 todo; the
-next independent increment adds a [separate reference reading](interactive_reference_reading_0160.md). Supported
-2D/3D integration stays with the existing provider handoffs.
+The close and file-picker guards cover user-confirmed replacement and ordinary
+window close. The in-place **Reopen saved** and **Reopen workspace** commands
+have their own destination and require separate protection. Crash recovery,
+external file deletion, general provider lifetime, native-platform receiving and
+human acceptance keep S5.3 partial. The main 33-row ledger remains
+20 done / 11 partial / 2 todo. Supported 2D/3D integration stays with the
+existing provider handoffs.

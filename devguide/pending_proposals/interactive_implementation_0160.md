@@ -399,6 +399,12 @@ state and original context.
 Historical #154 records the original proposal. Current continuation is in
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
 
+The [file-picker replacement guard](interactive_workspace_close_0160.md#protect-file-picker-replacements)
+protects unsaved session state when selecting a Card, Deck or saved reading.
+S5.3 still covers separate in-place reopening and crash recovery work. The
+[BTS observations](interactive_researcher_review_0160.md#internal-bts-walkthrough)
+own the next navigation and reading-presentation follow-ups.
+
 Provider readiness is capability-based: a supported attributed preparation/module
 surface, exact mappings and owned lifecycle must be received in the actual Card
 workspace. The experimental Qt Sketcher probe does not supply these product

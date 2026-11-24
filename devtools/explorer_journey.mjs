@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
+import {replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 import {receiveNavigation} from './standalone_probe/receive_navigation.mjs';
 import {receivePosition} from './standalone_probe/receive_position.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
@@ -90,7 +91,7 @@ try{
   result.checks.reading_survives_reset=(await current()).ref===saved.ref;
   if(args.includes('--receive-uploaded-reading')){
     const directory=path.join(output,'readings'),name=fs.readdirSync(directory).find(n=>n.endsWith('.json.gz'));if(!name)throw new Error('No original saved file to receive');
-    await page.getByRole('button',{name:'Open reading…',exact:true}).click();const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[path.join(directory,name)]});
+    await replaceExplorerFile(page,'Open reading…',path.join(directory,name));
     await page.waitForFunction(()=>document.querySelector('[role="status"]').textContent.includes('Original reading opened'));
     const received=await current();result.checks.external_original_file_opened=received.result===saved.result&&received.text.includes('Saved exploration');
     result.checks.original_does_not_require_session_save_state=await page.evaluate(()=>[...document.querySelectorAll('.actions button')].find(b=>b.textContent==='Reopen saved').disabled);

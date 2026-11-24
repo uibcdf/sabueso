@@ -45,8 +45,10 @@ save/discard/cancel for unsaved readings/navigation or a pending source result.
 An individual reading save does not save the complete workspace. A failed save
 keeps the reading open; saving before close excludes unopened query results,
 layout and molecular scene. SIGTERM/SIGINT retain bounded owned shutdown.
-See [close receiving and limits](../../devguide/pending_proposals/interactive_workspace_close_0160.md);
-crash recovery and replacement/reopen guards are not implemented by this increment.
+The file picker offers save, discard or cancel before replacing unsaved work
+with a Card, Deck or saved reading. Cancel and a rejected file keep the current
+reading, navigation and pinned reference. Crash recovery and in-place reopening
+remain separate work. See the [workspace guard](../../devguide/pending_proposals/interactive_workspace_close_0160.md).
 The Deck workspace preserves repeated occurrences, original metadata, literal
 filters/order and exact Card/source/Deck return. Saving a Card reading does not
 save the surrounding Deck workspace or its membership metadata. The Card file

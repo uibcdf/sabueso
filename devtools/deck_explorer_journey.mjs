@@ -9,6 +9,7 @@ import {connectNative} from './standalone_probe/cdp_driver.mjs';
 import {receiveDeckPosition} from './standalone_probe/receive_position.mjs';
 import {receiveReference} from './standalone_probe/receive_reference.mjs';
 import {receiveReadingUpload} from './standalone_probe/receive_reading_upload.mjs';
+import {replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
 const readingUpload=option('--reading-upload');
 const output=path.resolve(option('--output')),card=path.resolve(readingUpload??option('--deck'));
@@ -95,8 +96,8 @@ try{
     result.checks.saved_scope_explicit=await page.evaluate(()=>document.querySelector('[role="status"]').textContent.includes('molecular scene are not included'));
     await page.getByRole('button',{name:'Reopen saved'}).click();await page.waitForFunction(()=>document.querySelector('[data-view-ref] .eyebrow').textContent==='Original saved reading');
     result.checks.in_place_reopening_preserves_metadata=(await state()).panel.text===metadata.panel.text;
-    await page.getByRole('button',{name:'Open reading…'}).click();const {root:dom}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:dom.nodeId,selector:'input[type=file]'});const before=(await state()).panel.revision;
-    await page.send('DOM.setFileInputFiles',{nodeId,files:[file]});await page.waitForFunction(async revision=>(await(await fetch('/api/panel')).json()).panel.revision!==revision,before);
+    const before=await replaceExplorerFile(page,'Open reading…',file);
+    await page.waitForFunction(async revision=>(await(await fetch('/api/panel')).json()).panel.revision!==revision,before.reading_revision);
     const uploaded=await state();result.checks.independent_upload_is_original=uploaded.panel.mode==='saved'&&uploaded.panel.view_ref===metadata.panel.view_ref&&uploaded.panel.text===metadata.panel.text;
     await page.getByRole('button',{name:'Back'}).click();await page.waitForFunction(()=>document.querySelectorAll('.items .item').length===2);
     result.checks.exact_saved_selection=JSON.stringify((await state()).panel.items)===JSON.stringify(selected.panel.items);
