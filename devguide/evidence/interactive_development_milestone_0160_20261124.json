@@ -1,0 +1,286 @@
+{
+  "format": "sabueso.interactive_development_milestone@1",
+  "date": "2026-11-24",
+  "tag": "0.16.0",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source": "6e504683a91d60ffa44ea65b7bcac61cfc1eccb5",
+  "scope": "Private Forgejo development milestone. Linux Qt, Python 3.14.10, fresh runtime export and retained public fixtures. Public release qualification and installed delivery remain separate.",
+  "test_host": "Qt 6.11.2, Linux/Xvfb, software rendering",
+  "qt_bts_handoff": {
+    "provider_source": "81520178b63dc035e4c515e43ba6b9733dc90476",
+    "zip_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "deck_sha256": "92043b3868083e82333c451872cb81e3c843fc32f6095a8c3e63c4de478084e7",
+    "scope": "Actual Sabueso Qt Deck with pinned protein and local source-linked BTS drawing",
+    "passed": 16,
+    "checks": {
+      "protein_receives_no_ligand_drawing": true,
+      "exact_original_card_and_deck_occurrence": true,
+      "provider_renders_declared_bonds": true,
+      "module_uses_existing_authenticated_service": true,
+      "pointer_selects_exact_bond": true,
+      "keyboard_selects_atom": true,
+      "source_is_native_retained_statement": true,
+      "source_navigation_keeps_pinned_reference": true,
+      "old_drawing_action_is_refused": true,
+      "back_keeps_exact_reading": true,
+      "back_keeps_drawing_selection_and_camera": true,
+      "reopened_exact_bts_with_fresh_drawing": true,
+      "leaving_occurrence_retires_drawing": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "sha256": "30a8fc9e6449872cbe8138397888c3e90a95823a70020b72ceae59e900b2aae0",
+    "resources": {
+      "elapsed_s": 34.19,
+      "peak_owned_rss_bytes": 1138102272,
+      "minimum_host_available_bytes": 53167374336,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt_close_and_recovery": {
+    "input_card_sha256": "81f6cbf6915b665e40dcd3d07afb3a51b57254dd357b92fc18ff40918c2a295e",
+    "replacement_deck_sha256": "aa7b02bd66fd91badfc21a82cd79d7806a3c9543834b9c386444872dd3636e65",
+    "scope": "Owned Linux Qt/software-rendered window close and protected file-picker and in-place replacements",
+    "passed": 49,
+    "checks": {
+      "new_capture_unsaved": true,
+      "native_close_offers_three_actions": true,
+      "cancel_keeps_original_reading": true,
+      "cancel_restores_keyboard_control": true,
+      "full_save_clears_unsaved": true,
+      "layout_and_scroll_leave_saved_state": true,
+      "navigation_marks_workspace_unsaved": true,
+      "reading_only_does_not_save_workspace": true,
+      "failed_save_keeps_window_and_unsaved_state": true,
+      "previous_workspace_not_overwritten": true,
+      "retry_saves_then_closes": true,
+      "original_workspace_opens_clean": true,
+      "unchanged_original_closes_without_choice": true,
+      "reopening_does_not_change_original": true,
+      "discard_closes_without_new_file": true,
+      "empty_window_closes_without_choice": true,
+      "service_loss_does_not_silently_close": true,
+      "save_disabled_without_service": true,
+      "cancel_after_service_loss_keeps_window": true,
+      "explicit_close_after_service_loss": true,
+      "signal_does_not_wait_for_dialog": true,
+      "replacement_starts_with_history_and_reference": true,
+      "cancel_card_keeps_reading_history_reference_and_focus": true,
+      "escape_cancels_deck_with_exact_state": true,
+      "malformed_reading_keeps_reading_history_reference": true,
+      "failed_save_keeps_original_and_offers_retry": true,
+      "save_then_open_keeps_original_history_on_disk": true,
+      "successful_replacement_clears_reference": true,
+      "discard_opens_exact_saved_reading_without_another_save": true,
+      "clean_workspace_can_be_replaced_without_a_prompt": true,
+      "file_types_are_set_before_the_native_picker_opens": true,
+      "cancel_native_reopen_retains_exact_state_and_focus": true,
+      "missing_native_reading_preserves_history_and_reference": true,
+      "saving_before_native_reopen_keeps_both_readings": true,
+      "cancel_workspace_reopen_retains_exact_state_and_focus": true,
+      "missing_workspace_preserves_history_and_reference": true,
+      "save_and_reopen_uses_the_workspace_selected_before_saving": true,
+      "new_save_is_accessible_from_clean_reopen_without_prompt": true,
+      "pending_query_warning": true,
+      "cancel_keeps_pending_query": true,
+      "pending_result_not_adopted_into_save": true,
+      "original_reading_saved_during_pending": true,
+      "pending_window_closes_cleanly": true,
+      "ready_query_does_not_replace_reading_during_prompt": true,
+      "ready_query_remains_separate_after_replacement": true,
+      "retained_query_can_be_opened_explicitly": true,
+      "input_unchanged": true,
+      "no_script_errors": true,
+      "owned_descendants_retired": true
+    },
+    "sha256": "4bf3d04fa296d6e8ea813f9c6b70a6b33354a2322043c77ed460c7ba43ecdf06",
+    "resources": {
+      "elapsed_s": 75.195,
+      "peak_owned_rss_bytes": 1046786048,
+      "minimum_host_available_bytes": 51762188288,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "tests": [
+      "tests/explorer",
+      "tests/core/test_package_data_offline.py"
+    ],
+    "counts": {
+      "collected": 225,
+      "deselected": 0,
+      "errors": 0,
+      "executed": 225,
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 225,
+      "reruns": 0,
+      "skipped": 0,
+      "subtests": {},
+      "warnings": 4,
+      "xfailed": 0,
+      "xpassed": 0
+    },
+    "stream_sha256": "0423799fba4bca1e24aa5f2ebed063912715bff6aadd2578c495de2771064356",
+    "resources": {
+      "elapsed_s": 209.491,
+      "peak_owned_rss_bytes": 323170304,
+      "minimum_host_available_bytes": 52718858240,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "initial_setup_attempt": {
+      "counts": {
+        "collected": 225,
+        "deselected": 0,
+        "errors": 10,
+        "executed": 225,
+        "failed": 10,
+        "not_executed": 0,
+        "passed": 205,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 2,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "stream_sha256": "4c3cca4762cf49bd4414e573902450dc6eb0f53c993ca1a862fb1ed95be6ac5c",
+      "reason": "The package-only export lacked the repository-relative fixtures and devtools on its working path. The final run uses the normal repository test working directory and explicitly imports the exact application export."
+    }
+  },
+  "local_checks": {
+    "fixture_delivery": "passed",
+    "moli_governance": "passed"
+  },
+  "workspace": {
+    "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "input_bytes": 8341212,
+    "new_save_bytes": 8366689,
+    "initial_load_s": 29.591,
+    "resave_s": 45.661,
+    "reopen_resaved_s": 35.057,
+    "exact_restoration": true,
+    "phase_times": {
+      "initial_open": {
+        "decode_transport": {
+          "calls": 1,
+          "seconds": 0.299
+        },
+        "validate_components": {
+          "calls": 1,
+          "seconds": 27.848
+        },
+        "bind_session_and_history": {
+          "calls": 1,
+          "seconds": 0.041
+        },
+        "validate_and_restore": {
+          "calls": 1,
+          "seconds": 28.453
+        },
+        "total": {
+          "calls": 1,
+          "seconds": 29.591
+        }
+      },
+      "resave": {
+        "compose_native_components": {
+          "calls": 1,
+          "seconds": 13.277
+        },
+        "seal_outer_envelope": {
+          "calls": 1,
+          "seconds": 0.576
+        },
+        "validate_components": {
+          "calls": 1,
+          "seconds": 29.339
+        },
+        "bind_session_and_history": {
+          "calls": 1,
+          "seconds": 0.047
+        },
+        "validate_and_restore": {
+          "calls": 1,
+          "seconds": 29.962
+        },
+        "encode_transport": {
+          "calls": 1,
+          "seconds": 1.214
+        },
+        "total": {
+          "calls": 1,
+          "seconds": 45.661
+        }
+      },
+      "reopen": {
+        "decode_transport": {
+          "calls": 1,
+          "seconds": 0.324
+        },
+        "validate_components": {
+          "calls": 1,
+          "seconds": 31.834
+        },
+        "bind_session_and_history": {
+          "calls": 1,
+          "seconds": 0.045
+        },
+        "validate_and_restore": {
+          "calls": 1,
+          "seconds": 32.567
+        },
+        "total": {
+          "calls": 1,
+          "seconds": 35.057
+        }
+      }
+    },
+    "scope": "One backend-only replay; component and session tests are nested within validate_and_restore.",
+    "resources": {
+      "elapsed_s": 113.376,
+      "peak_owned_rss_bytes": 536281088,
+      "minimum_host_available_bytes": 51758460928,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "known_limits": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/125",
+    "https://git.uibcdf.org/MolI/sabueso/issues/126",
+    "https://git.uibcdf.org/MolI/molsysviewer/issues/358"
+  ],
+  "local_evidence": "recovered_work/0160-inspectable-20261124-1"
+}

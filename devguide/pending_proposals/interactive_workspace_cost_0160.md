@@ -9,6 +9,21 @@ area: [human-exploration, persistence, performance]
 
 # Original workspace cost and guarded composition
 
+## Phases on the first researcher workspace (2026-11-24)
+
+The [internal milestone receipt](../evidence/interactive_development_milestone_0160_20261124.json)
+records a single offline backend replay of the researcher session's 8.34 MB
+original. Saving again took 45.7 s. Composition took 13.3 s, verification and
+restoration took 30.0 s, and the compressed write took 1.2 s. Reopening took
+35.1 s, with 32.6 s for verification and restoration and 0.32 s to decode the
+transport. The exact reading, Deck context, page and trail were restored. The
+original input hash matched after the run.
+
+Most of the measured verification time was in validating the retained Card
+and Deck components. Measure those component verifiers next and preserve their
+existing checks. Use this same workspace and original identity controls when
+comparing changes. This observation describes one instrumented backend replay.
+
 ## Reopening the public BTS workspace (2026-11-23)
 
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) tracks the public

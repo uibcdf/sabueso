@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Use 0.16.0 as the internal inspection milestone (2026-11-24)
+
+Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use the
+first inspectable Card and Deck explorer as the development milestone. The
+private Forgejo tag `0.16.0` selects
+`6e504683a91d60ffa44ea65b7bcac61cfc1eccb5`. The received scope is Linux Qt in
+`MolI_dev@3.14`, retained knowledge and exact navigation, the pinned BTS drawing
+handoff, and workspace save, reopen and controlled close.
+See the [guided walkthrough](pending_proposals/interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24)
+and the [exact-source receipt](evidence/interactive_development_milestone_0160_20261124.json).
+
+[Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125) remains an explicit
+limitation of the inspected scope. The grouped ligand investigation flag can
+depend on occurrence order. [Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126)
+retains platform requalification and support review. The development checks
+cover the tested Linux desktop path. Public release and distribution retain
+their own exact-source, platform and artifact gates under S6.4. The accepted
+functional 0.15.0 milestone still has its separate delivery record.
+
+Continue startup, persistence and recovery work from this baseline. The saved
+component verification phase is the first performance target. Further interface
+work will use concrete observations from later researcher exercises.
+
 ## Include source-linked ligand 2D in the independent review (2026-11-23)
 
 Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), rehearse

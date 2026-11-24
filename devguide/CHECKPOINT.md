@@ -5,6 +5,15 @@ Current working-state checkpoint: **2026-11-24 (local)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Internal 0.16.0 inspection milestone — 2026-11-24
+
+The [milestone decision](DECISIONS.md#use-0160-as-the-internal-inspection-milestone-2026-11-24)
+selects `6e504683` for the private Forgejo `0.16.0` tag. The
+[receipt](evidence/interactive_development_milestone_0160_20261124.json) binds
+fresh Linux Qt receiving, normal close and recovery, and the selected offline
+gates to that source. The next operational work targets saved component
+verification, the largest measured phase of the workspace wait.
+
 ## First guided researcher walkthrough — 2026-11-24
 
 The [walkthrough](pending_proposals/interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24)

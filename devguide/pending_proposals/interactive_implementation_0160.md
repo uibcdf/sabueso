@@ -18,6 +18,9 @@ supports independent navigation beside the main reading. The
 used the local source-linked BTS drawing. Current work prioritizes reliable
 startup, persistence, and recovery. Later use exercises will inform interface
 changes.
+The [internal 0.16.0 milestone](../DECISIONS.md#use-0160-as-the-internal-inspection-milestone-2026-11-24)
+fixes the inspected Linux Qt baseline. The full S6.4 delivery row still
+tracks the formal release and its applicable qualification.
 For the recovered workspace, read the
 [November 20 handoff](../PAUSE_HANDOFF_20261120.md), the
 [migration handoff](../FORGEJO_HANDOFF_20261119.md) and the
