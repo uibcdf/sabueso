@@ -14,9 +14,10 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 **Development resumes on 2026-11-23** through Forgejo and `MolI_dev@3.14`.
 The [temporary reference reading](interactive_reference_reading_0160.md) now
 supports independent navigation beside the main reading. The
-[internal BTS walkthrough](interactive_researcher_review_0160.md#internal-bts-walkthrough)
-records the current Qt experience. The independent researcher session will
-include source-linked ligand 2D when the provider integration is ready.
+[first guided researcher walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24)
+used the local source-linked BTS drawing. Current work prioritizes reliable
+startup, persistence, and recovery. Later use exercises will inform interface
+changes.
 For the recovered workspace, read the
 [November 20 handoff](../PAUSE_HANDOFF_20261120.md), the
 [migration handoff](../FORGEJO_HANDOFF_20261119.md) and the
@@ -336,7 +337,7 @@ delivers. Start feedback when the first useful slice exists, not only at the end
 
 | ID | State | Deliverable and completion check |
 | --- | --- | --- |
-| S6.1 | `partial` | [Public input preparation, uncoached tasks and worksheet](interactive_researcher_review_0160.md) are prepared and preparation runs without network. The developer walkthrough records navigation and presentation observations. Maintainer and independent researcher observations remain `not_reviewed`; the independent session includes the source-linked ligand 2D route when ready |
+| S6.1 | `partial` | The [first guided researcher walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24) receives the protein fact, source-linked BTS drawing, and same reading on reopen. The structural instance-to-Card route required guidance. Further task-based and unaided review remains open |
 | S6.2 | `partial` | Guarded composition reduces the matched backend save from 94.28 to 57.93 s, with read/verify about 29.7 s and native original/refusal/Deck receiving. Separate installed model profiles receive eight cycles on two public inputs and twelve cycles over 611.49 s on 1TCD, with bounded OS-memory attribution. The #763/#766 correction now receives both larger originals and actual installed Qt on isolated fixed source. Agree workload/session targets, arrange controlled provider adoption and complete broader scaling/native/human observations; no workload budget or general scaling claim is established |
 | S6.3 | `partial` | The [twenty-journey inventory](functional_inventory_review_0160.md) maps accepted behavior to implementation, regressions, original saved compatibility and explicit remainders. Complete mapped 3D/2D receiving and actual human observations, reconsider #192 aggregation and #194 macOS scope, then receive the version decision; no 0.15.0 deferral silently extends |
 | S6.4 | `todo` | Record functional-milestone acceptance separately from exact-source CI, installed artifacts, supported platforms and publication. Complete the applicable existing release route only for the authorized candidate and actual claimed GUI/core scope |
@@ -367,7 +368,7 @@ checks alone.
 | Molecular correspondence and supported embedding (S2) | Versioned current-model/occurrence identity and supported selection/lifetime route, then actual annotation → selection → source → Back | Viewer #368; Sabueso #154; initial input hash cannot establish active identity | Consumer refusal/lifetime/resource work can continue; exact mapped product journey awaits the provider contract |
 | Chemical depiction and nature-specific presentation (S4) | Source-bound 2D representation through a provider-owned supported surface; broader visual polish and user receiving | Separate MolSysSketcher team; [Sketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4), [Sabueso Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) and [MolSysSuite #199](https://github.com/uibcdf/molsyssuite/issues/199) | Local BTS integration passes in the actual Card/Deck Qt workspace. Broader supported preparation and delivery remain open |
 | Resource and recovery breadth (S5/S6.2) | Varied public model idle/active observations, repeated product/provider lifetime and native-platform receiving; agreed workload targets | #154/#153/#112 | Bounded local measurements can continue; measurements do not themselves establish budgets |
-| Human review (S6.1) | Maintainer and independent researcher complete the prepared tasks/worksheet | Maintainer/researcher, #154/#153 | Materials are prepared; human observations cannot be supplied by an agent |
+| Human review (S6.1) | Maintainer and independent researcher complete the prepared tasks/worksheet | Maintainer/researcher, #154/#153 | First guided observations recorded. Further focused exercises will inform interface changes |
 | Scientific/platform decisions (S6.3) | Decide #192 aggregation semantics and reconsider #194's macOS exception for this version | Maintainer, #192/#194 | Preserve the explicit current limitations while decisions are pending |
 | Version decision and delivery (S6.4) | Functional scope acceptance followed by the authorized exact-source CI/candidate/platform/publication route | Maintainer, #154/#112 | No release/tag/CI dispatch is implied by implementation authority |
 
@@ -390,7 +391,7 @@ researcher's working session within the current 33-row plan.
 | 2 — Keep a reference reading visible | `done` at temporary-panel scope | [Reference reading slice](interactive_reference_reading_0160.md): independent source/Back and exact Deck occurrence, with Qt float/reset, replacement and closure. Workspace and layout saves restore the primary context |
 | 3 — Inspect the available scientific experience | Internal walkthrough recorded | The [BTS walkthrough](interactive_researcher_review_0160.md#internal-bts-walkthrough) uses a pinned protein source during the ligand activity route and records interface and reopening follow-up |
 | 4 — Receive a meaningful visual-provider milestone | Local BTS molecular route `received` | [Sketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4) delivers molecular selection → original source → Back for BTS. Interaction View has its own domain-owned inputs. Viewer #368 still owns exact current-model correspondence and nonempty bidirectional selection |
-| 5 — Review the scientific experience with a researcher | Materials `prepared`; human observations `not_reviewed` | Use the local BTS drawing in the [participant tasks](interactive_researcher_review_0160.md) and observe how the researcher moves between the drawing, activity and original source |
+| 5 — Review the scientific experience with a researcher | First guided walkthrough complete | [Observed outcomes](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24) inform later focused exercises. Current development prioritizes startup, persistence, and recovery |
 
 Historical code inspection at `be001b1` found one live Knowledge panel and a
 plain Qt `QWebEngineView` without a normal-close guard. The close increment

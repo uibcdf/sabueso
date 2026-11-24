@@ -1,21 +1,54 @@
 ---
-summary: Prepared public researcher tasks and worksheet for actual 0.16.0 interactive acceptance.
+summary: First guided public BTS walkthrough and prepared researcher tasks for 0.16.0.
 issue: https://git.uibcdf.org/MolI/sabueso/issues/124
 status: open
 opened: 2026-11-13
-verification: acceptance_material_prepared
+verification: guided_researcher_walkthrough
 area: [human-exploration, acceptance, standalone]
 ---
 
 # Interactive 0.16.0 researcher review
 
-Status: **internal walkthrough complete. Human review pending.** The independent
-session can include the [local source-linked BTS drawing](interactive_2d_component_0160.md#local-bts-integration-2026-11-24).
-The walkthrough below records a developer-driven inspection of the Qt interface.
+Status: **first guided researcher walkthrough complete.** Further task-based
+researcher exercises will provide concrete interaction and design proposals.
 The review covers usability and Deck semantics from historical #154 and #153. Use
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) for current
 observations and the [implementation plan](interactive_implementation_0160.md)
 for S6 status.
+
+## First guided researcher walkthrough — 2026-11-24
+
+The participant operated Sabueso `94a90c84` over SSH/X11 with the public Deck
+and the verified MolSysSketcher `81520178` development handoff. After correcting
+the login account and using explicit paths, the Qt window opened on the
+participant's workstation.
+
+| Task | Observation |
+| --- | --- |
+| Read the Deck | The first impression was two proteins, two small molecules and a disease. The two protein entries are occurrences of the same P52270 capture. Check how clearly the Deck communicates that distinction in a later exercise. |
+| Find an original fact and its source | The participant found *Trypanosoma cruzi*, identified UniProt and inspected the value and source. The detail view exposed technical labels including `Literal` and `source_assertion_ids`. |
+| Go from a structural ligand instance to its Card | The participant found BTS in the structural instance list and needed guidance to open the Card via retained-content search. Replaying that path confirmed the instance actions lead to its fields and structural support. A direct action from an instance with an exact retained Card destination is a candidate for a later design exercise. |
+| Inspect the ligand drawing | The BTS drawing was visible alongside the Card's molecular fields. The participant confirmed that selection and zoom survived returning to the drawing. |
+| Save and reopen | The participant noticed the wait, and confirmed that the workspace reopened in the same reading. The session produced an 8,341,212-byte workspace. The participant's report gives a perceived delay. A timed run is still needed. |
+
+The participant saw potential in the explorer and found parts of the workflow
+confusing. They want a clearer, more intuitive and calmer interface. They prefer
+to bring concrete proposals from later use exercises. Activity and assay task
+outcomes, exact Back after reopening, and temporary reference behavior still
+need participant observations. This guided session contributes to S6.1.
+
+The next development block prioritizes reliable launch, persistence and
+recovery. A single offline backend replay of the retained 8.34 MB workspace
+took 29.2 s for the initial open, 42.5 s to save again, and 30.2 s to reopen
+the new file. The original reading, Deck context, offset and trail matched.
+The replay used two CPUs, peaked at 512 MiB of sampled process-tree RSS,
+and preserved the original file hash. These timings describe the backend
+replay. The participant's wait was reported without a stopwatch.
+
+Profile the phases of save and reopen against this workspace and continue to
+verify exact restoration. Check what launch and recovery diagnostics an
+operator needs. The raw notes, original workspace and replay logs stay in the
+owned local inspection folder through the operational follow-up.
 
 ## Internal BTS walkthrough
 
@@ -42,8 +75,7 @@ used the actual saved file and the normal file-input handler.
 | The same **Sources / questions** label opens the route to the captured ligand and the route to assay/publication context. **Open** and **Support** sit beside it. | The [BTS navigation update](#bts-navigation-and-measurement) gives these retained routes specific names. |
 | The measurement appears below several technical fields in the default card. The context panel also occupies a third of the workspace after pinning, and compact headings split technical role names in the remaining reading columns. | The [BTS navigation update](#bts-navigation-and-measurement) brings the original measurement forward. Reading widths and compact titles remain topics for participant observation. |
 
-Record these as interface observations. Their effect on unaided task completion
-still needs a participant. Track the follow-up in
+These developer observations inform later unaided tasks. Track the follow-up in
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124). Local captures,
 logs and the generated workspace are retained under
 `recovered_work/interactive-internal-walkthrough-20261123-1/` on the development
@@ -69,8 +101,8 @@ order and the original item remains available for complete detail.
 The [Qt receiving record](../evidence/interactive_bts_navigation_checkpoint_20261124.json)
 binds the original activity `24815542`, the `= 33000.0 nanomolar` display,
 assay `CHEMBL5138431`, publication `35189560`, exact Back and the separate
-pinned reference. The local source-linked drawing now completes the prepared BTS
-route for the independent walkthrough.
+pinned reference. The local source-linked drawing was also used in the first
+guided walkthrough.
 
 ## Saved-reading picker correction
 
@@ -91,13 +123,12 @@ shared the two allowed CPUs. These are observations for this file and host.
 
 ## Maintainer preparation
 
-Use the editable `MolI_dev@3.14` environment with the received Qt/aiohttp
-cohort. Prepare these inputs from the existing declared public fixture responses:
-
-```bash
-conda run --no-capture-output -n MolI_dev@3.14 python devtools/prepare_explorer_walkthrough.py --output-directory /tmp/sabueso-review-inputs
-conda run --no-capture-output -n MolI_dev@3.14 python -m sabueso.explorer --deck /tmp/sabueso-review-inputs/public-mixed-deck.jsonl --output-directory /tmp/sabueso-review-readings
-```
+Use the editable `MolI_dev@3.14` environment and the
+[local BTS launch instructions](interactive_2d_component_0160.md#local-bts-integration-2026-11-24).
+For an SSH session, verify that the intended login account resolves the
+checkout, that **--help** lists **--sketcher-handoff**, and that the forwarded
+display accepts X11 clients. Use explicit paths for inputs and outputs when
+launching outside the checkout.
 
 Choose new owned paths; do not reuse or overwrite another session's directories.
 Record source SHA, dependency cohort, screen/input accessibility needs and the
@@ -138,7 +169,8 @@ Record one row per participant/task:
 
 | Participant role | Task | Completed unaided / assisted / not completed | Time | Expected versus understood meaning | Navigation/accessibility obstacle | Follow-up owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| Not yet assigned | Pending | Not reviewed | Not measured | Not reviewed | Not reviewed | Forgejo #124 |
+| Researcher | First guided BTS walkthrough | Reported in the [session summary](#first-guided-researcher-walkthrough--2026-11-24) | Perceived delay on save | Same reading recovered | Technical source labels and indirect route from structural instance to Card | Forgejo #124 |
+| Future participant | Further task-based review | Pending | Pending | Pending | Pending | Forgejo #124 |
 
 Use public or sanitized observations. Collect task success and understanding,
 including keyboard focus, scroll/panel discoverability and confusion between

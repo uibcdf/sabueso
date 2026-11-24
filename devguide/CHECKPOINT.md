@@ -5,6 +5,15 @@ Current working-state checkpoint: **2026-11-24 (local)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## First guided researcher walkthrough — 2026-11-24
+
+The [walkthrough](pending_proposals/interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24)
+reached the original protein fact, the BTS drawing, and the same workspace
+reading after reopening. Moving from the structural ligand instance to its
+Card needed a hint. The maintainer prioritizes reliable startup, persistence,
+and recovery for the next block. Later use exercises will supply concrete
+interface proposals. S6.1 remains partial.
+
 ## Source-linked BTS drawing in the Card — 2026-11-24
 
 The [local MolSysSketcher handoff](pending_proposals/interactive_2d_component_0160.md#local-bts-integration-2026-11-24)
@@ -12,8 +21,8 @@ now displays the exact public BTS capture in the real Qt Card workspace.
 Selection leads to its original PDB CCD assertion and Back retains the drawing.
 The [receiving record](evidence/interactive_bts_sketcher_checkpoint_20261124.json)
 documents the Deck occurrence, pinned reference and save/reopen checks. The
-bounded BTS route is ready for independent researcher receiving. General
-provider admission remains open.
+guided researcher walkthrough used this bounded BTS route. General provider
+admission remains open.
 
 ## Compare retained readings — 2026-11-24
 
@@ -30,8 +39,8 @@ labels the retained ligand, assay and publication actions and surfaces the
 original activity measurement with its relation and unit. The
 [receiving record](evidence/interactive_bts_navigation_checkpoint_20261124.json)
 checks the public Qt journey with a pinned protein source, including keyboard
-navigation and exact Back. Independent researcher review and source-linked 2D
-remain open.
+navigation and exact Back. See the later BTS drawing and researcher checkpoints
+above.
 
 ## Reopening in place — 2026-11-24
 
@@ -68,8 +77,8 @@ for the offline and Qt checks and the existing native save-size limit observed
 on the deeper activity trail. The
 [internal BTS walkthrough](pending_proposals/interactive_researcher_review_0160.md#internal-bts-walkthrough)
 records the activity and original source experience and usability follow-up.
-The independent researcher session now has the local BTS drawing route linked
-above. [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
+The first guided walkthrough used the local BTS drawing route linked above.
+[MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
 tracks the provider handoff and feedback.
 The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
