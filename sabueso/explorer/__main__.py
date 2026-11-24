@@ -23,6 +23,11 @@ def main():
         help="Development MolSysViewer preview of a supplied local model; no Card correspondence is inferred",
     )
     parser.add_argument(
+        "--sketcher-handoff",
+        type=Path,
+        help="Verified local MolSysSketcher BTS development ZIP for exact public captures",
+    )
+    parser.add_argument(
         "--output-directory",
         type=Path,
         required=True,
@@ -48,7 +53,13 @@ def main():
             "--output-directory",
             str(args.output_directory.resolve()),
         ]
-        for key in ("card", "reading", "deck", "experimental_model"):
+        for key in (
+            "card",
+            "reading",
+            "deck",
+            "experimental_model",
+            "sketcher_handoff",
+        ):
             path = getattr(args, key)
             if path:
                 command.extend([f"--{key.replace('_', '-')}", str(path.resolve())])

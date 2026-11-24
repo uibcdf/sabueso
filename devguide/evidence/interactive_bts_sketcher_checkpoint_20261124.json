@@ -1,0 +1,116 @@
+{
+  "format": "sabueso.bts_sketcher_development_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "provider_handoff": "https://git.uibcdf.org/MolI/molsyssketcher/issues/4#issuecomment-11127",
+  "provider_source_commit": "81520178b63dc035e4c515e43ba6b9733dc90476",
+  "provider_zip_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+  "source_parent": "a3c3bc0239b62716574bbcd571f2c60be16d8743",
+  "code_sha256": {
+    "sabueso/explorer/_sketcher.py": "dc53d627f0f198df46ec7ef960d5d9ce56e6d8971c73cda68f918eab2a7a9227",
+    "sabueso/explorer/_service.py": "7c07a5e9b4c94b7c8435611603ca791133bb1969f7a648606c5b53ae0710badb",
+    "sabueso/explorer/_session.py": "e7b4bf293fb8c953815554b9a2050345c0f7efcbf436fc9c59dda53886708e6b",
+    "sabueso/explorer/_deck_session.py": "952e66b42195bb3e281daeb5a291cfacad4b5c2a21c81752cf3b531ddca8493c",
+    "sabueso/explorer/__main__.py": "70b2372fd74b47958603a18b9156454778a5b0099fc95f8b40cf1ac112bf632f",
+    "frontend/explorer/src/ligand_drawing.tsx": "91ef36026fb1f8ddf1d246678ed926d34de519ed55b123ac82b0af870385dc20",
+    "frontend/explorer/src/app.tsx": "2ea71aec88bb2473ce4ce2deee8c34851c50866048ee55a384113560522e94e7",
+    "frontend/explorer/src/style.css": "44c284fd0d1a994a8fc7c671f49c182ca6e69838af0b1e8e0bca3d5511493002",
+    "sabueso/explorer/_assets/app.js": "cb56b9fb8c07b3a0a3817787f4b1958d7359550a674376eb1afb42f2af6a2b5f",
+    "sabueso/explorer/_assets/app.css": "6ab082cc0cb94396cdbf74ffdb86dd06f7d0b42ec66d45fdd5aa262f55f00254",
+    "devtools/deck_explorer_journey.mjs": "87afdcf690e5f695cfb185ffb3c1d6dcb865845242246f264d72a452441417f5",
+    "devtools/standalone_probe/receive_sketcher.mjs": "40465c6858ae48229586676a3a6bd36fdb361276ddaf165e166038a334117211"
+  },
+  "public_deck_sha256": "290d722ae0f224158a6bf9c66f5079eefb49cd7be2d6daf98eec5726d57517b5",
+  "source_sha256": "12ec33e38ebf5a0fbfaf0d960610807228a279b7d3bca531cd035fe4afb3a5c8",
+  "fresh_provider_preparation": {
+    "document_exact_match": true,
+    "atoms": 17,
+    "bonds": 18,
+    "sha256": "70c8ba5bc2f221923e595eba11baddf066fbe3740d39cc0a5c3ab4aeb9c70376"
+  },
+  "frontend_typecheck_and_build": "passed",
+  "native_controls": {
+    "opt_in_default_off": true,
+    "exact_standalone_card": true,
+    "same_assertion_foreign_snapshot_refused": true,
+    "foreign_snapshot_action_refused": true,
+    "changed_zip_refused": true
+  },
+  "offline": {
+    "counts": {
+      "collected": 75,
+      "deselected": 0,
+      "errors": 0,
+      "executed": 75,
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 75,
+      "reruns": 0,
+      "skipped": 0,
+      "subtests": {},
+      "warnings": 0,
+      "xfailed": 0,
+      "xpassed": 0
+    },
+    "sha256": "2d30da1c671a728c3def8e2b733aea76cf8089aefc2a4c42b4100d33d853bb60",
+    "resources": {
+      "elapsed_s": 76.052,
+      "peak_owned_rss_bytes": 274186240,
+      "minimum_host_available_bytes": 52249661440,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "binding": {
+      "card": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:73c5c059a128de3a40acd6835731cd4e62dcd0d5c1d90b0bf2427b4a4b29895e",
+      "view": "XV_1b36a94dda0dee66c0dba85a6ca7f9ca860d1f8d0ce5c9932eecde1a36a08b01",
+      "member": "DM_40da77dccee5c7c0e53ab8bac27374aafbc29357a6b84b5ea915260f9d254479",
+      "source": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+      "source_sha256": "12ec33e38ebf5a0fbfaf0d960610807228a279b7d3bca531cd035fe4afb3a5c8"
+    },
+    "checks": {
+      "protein_receives_no_ligand_drawing": true,
+      "exact_original_card_and_deck_occurrence": true,
+      "provider_renders_declared_bonds": true,
+      "module_uses_existing_authenticated_service": true,
+      "pointer_selects_exact_bond": true,
+      "keyboard_selects_atom": true,
+      "source_is_native_retained_statement": true,
+      "source_navigation_keeps_pinned_reference": true,
+      "old_drawing_action_is_refused": true,
+      "back_keeps_exact_reading": true,
+      "back_keeps_drawing_selection_and_camera": true,
+      "reopened_exact_bts_with_fresh_drawing": true,
+      "leaving_occurrence_retires_drawing": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "sha256": "e6d302ab0cffe10f09ada96ef79891fcd2779e2e2693aaab33a717aa9aa9cb60",
+    "screenshot_sha256": "ddde9d4e3365658795895fa358aa166423a3d41618960d6f581cc4d41b6465ab",
+    "resources": {
+      "elapsed_s": 33.643,
+      "peak_owned_rss_bytes": 1134796800,
+      "minimum_host_available_bytes": 52248371200,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "scope": "Local Python 3.14.10, Linux/Xvfb QWebEngine 6.11.2 and one public BTS drawing. Researcher, general provider delivery and 2D/3D coordination remain separate.",
+  "local_evidence": "recovered_work/explorer-sketcher-20261124-1"
+}

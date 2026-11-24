@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Receive the local BTS drawing in the Card (2026-11-24)
+
+From `a3c3bc02`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the opt-in MolSysSketcher development handoff through the actual Qt
+Card and Deck workspace. The [record](../evidence/interactive_bts_sketcher_checkpoint_20261124.json)
+binds the provider bytes, native source and selected receiving checks. Recover
+exact-final-source CI and governance through
+[the existing route](../TESTS.md#recovering-deferred-ci). The separate provider
+artifact and installed-candidate gates remain open.
+
 ### Compare retained readings side by side (2026-11-24)
 
 From `dddd54ff`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

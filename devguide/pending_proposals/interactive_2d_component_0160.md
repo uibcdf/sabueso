@@ -3,12 +3,47 @@ summary: Track the separately developed MolSysSketcher dependency and Sabueso's 
 issue: https://git.uibcdf.org/MolI/sabueso/issues/124
 status: open
 opened: 2026-11-14
-verification: consumer_design_handoff
+verification: local_bts_card_deck_qt
 area: [human-exploration, visualization, interoperability, architecture]
 blocked_by: [https://git.uibcdf.org/MolI/molsyssketcher/issues/4, uibcdf/molsyssuite#199]
 ---
 
 # Reusable molecular 2D component: MolSysSketcher consumer handoff
+
+## Local BTS integration (2026-11-24)
+
+MolSysSketcher [delivered the development handoff](https://git.uibcdf.org/MolI/molsyssketcher/issues/4#issuecomment-11127)
+at `81520178b63dc035e4c515e43ba6b9733dc90476`. Sabueso mounts the verified
+ESM module within the Card overview in QWebEngine. The authenticated Sabueso
+service serves the module and its imports from the exact ZIP. MolSysSketcher
+currently ships this drawing API as JavaScript. `MolI_dev@3.14` supplies the
+editable Sabueso workspace and the native tools for reproducing the provider
+preparation from its own checkout.
+
+Run from Sabueso with `MolI_dev@3.14` active and fresh output paths.
+
+```bash
+python devtools/prepare_explorer_walkthrough.py --output-directory /tmp/sabueso-bts-inputs
+python -m sabueso.explorer \
+  --deck /tmp/sabueso-bts-inputs/public-mixed-deck.jsonl \
+  --sketcher-handoff ../molsyssketcher/devguide/evidence/bts_handoff_20261124.zip \
+  --output-directory /tmp/sabueso-bts-readings
+```
+
+Open the public BTS Card (Deck occurrence 2). The optional route admits the
+exact fixture-derived BTS Card pins and checks their retained PDB CCD assertion
+and the complete captured `chem_comp` and descriptor groups. The provider's
+raw source SHA256 identifies its 511-byte fixture. The Card stores the mapped
+assertion, and Sabueso binds it to the current Card snapshot and Deck occurrence.
+Equal SMILES in another capture does not enable the drawing. Selecting an atom
+or bond enables **Open original drawing source**, which opens that exact native
+assertion. Back retains the drawing, camera and selection. A reopened workspace
+restores original knowledge and starts a fresh depiction. A pinned reference
+continues to have its own history. See the [local receiving record](../evidence/interactive_bts_sketcher_checkpoint_20261124.json).
+
+This route covers one public ligand for development and researcher receiving.
+General preparation and artifact qualification, mapped 2D/3D coordination and
+interaction diagrams have their own acceptance gates.
 
 ## Internal readiness tracking (2026-11-23)
 

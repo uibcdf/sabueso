@@ -5,14 +5,23 @@ Current working-state checkpoint: **2026-11-24 (local)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Source-linked BTS drawing in the Card — 2026-11-24
+
+The [local MolSysSketcher handoff](pending_proposals/interactive_2d_component_0160.md#local-bts-integration-2026-11-24)
+now displays the exact public BTS capture in the real Qt Card workspace.
+Selection leads to its original PDB CCD assertion and Back retains the drawing.
+The [receiving record](evidence/interactive_bts_sketcher_checkpoint_20261124.json)
+documents the Deck occurrence, pinned reference and save/reopen checks. The
+bounded BTS route is ready for independent researcher receiving. General
+provider admission remains open.
+
 ## Compare retained readings — 2026-11-24
 
 With a reference pinned, [Compare readings](pending_proposals/interactive_reference_reading_0160.md#compare-readings)
 gives both readings equal space and keeps Context available as a tab. Exiting
 restores the usual workspace arrangement. The
 [receiving record](evidence/interactive_comparison_checkpoint_20261124.json)
-documents local Qt checks. The next product milestone is still the receipt of
-the source-linked 2D path for the independent researcher review.
+documents local Qt checks. The later BTS drawing also receives with this layout.
 
 ## Public BTS navigation — 2026-11-24
 
@@ -59,9 +68,9 @@ for the offline and Qt checks and the existing native save-size limit observed
 on the deeper activity trail. The
 [internal BTS walkthrough](pending_proposals/interactive_researcher_review_0160.md#internal-bts-walkthrough)
 records the activity and original source experience and usability follow-up.
-The independent researcher session waits for source-linked ligand 2D through
-MolSysSketcher. [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
-requests a readiness notice with an exact development revision or artifact.
+The independent researcher session now has the local BTS drawing route linked
+above. [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)
+tracks the provider handoff and feedback.
 The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 

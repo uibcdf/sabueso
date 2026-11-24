@@ -101,6 +101,7 @@ class _Service:
         self.resolver = resolver
         self.resolution_history = []
         self.molecular = None
+        self.sketcher = None
         self.molecular_lock = asyncio.Lock()
         self.layout = _Layout(output_directory)
         self.queries = _Queries(self)
@@ -132,7 +133,16 @@ class _Service:
     def action(self, body):
         if self.session is None:
             raise ArgumentError("Open a Card before exploring it.")
-        panel = self.session.dispatch(body)
+        drawing_source = None
+        if isinstance(body, dict) and body.get("name") == "drawing_source":
+            if (
+                self.sketcher is not None
+                and body.get("revision") == self.session.revision
+            ):
+                drawing_source = self.sketcher.location(self.session)
+            if drawing_source is None:
+                raise ArgumentError("Open a drawing from the current retained reading.")
+        panel = self.session.dispatch(body, drawing_source=drawing_source)
         if body["name"] == "reopen":
             self.reference = None
         if body["name"] != "save":
@@ -181,6 +191,11 @@ class _Service:
         from ._source_choices import choice_details
 
         resolution = self.resolution.panel() if self.resolution else None
+        if panel is not None and self.sketcher is not None and self.session is not None:
+            if panel["revision"] == self.session.revision:
+                drawing = self.sketcher.describe(self.session, panel)
+                if drawing is not None:
+                    panel = {**panel, "drawing": drawing}
         if resolution is not None:
             # Presentation-only descriptions never enter the original query wire.
             resolution["choice_details"] = choice_details(self.resolution)
@@ -504,6 +519,14 @@ class _Service:
             response.set_cookie(COOKIE, self.token, httponly=True, samesite="Strict")
             return response
 
+        async def sketcher_module(request):
+            name = request.match_info["name"]
+            if self.sketcher is None or name not in self.sketcher.modules:
+                raise web.HTTPNotFound()
+            return web.Response(
+                body=self.sketcher.modules[name], content_type="text/javascript"
+            )
+
         async def panel(request):
             async with self.lock:
                 result = await asyncio.to_thread(self.panel)
@@ -693,6 +716,7 @@ class _Service:
                 web.post("/api/molecular-close", molecular_action),
                 web.post("/api/molecular-reopen", molecular_action),
                 web.post("/api/layout", layout),
+                web.get("/api/sketcher/module/{name}", sketcher_module),
             ]
         )
         return app
@@ -706,6 +730,11 @@ async def _run(args, resolver=None):
     service = _Service(args.output_directory, resolver=resolver)
     runner, bootstrap_owned = None, None
     try:
+        sketcher = getattr(args, "sketcher_handoff", None)
+        if sketcher:
+            from ._sketcher import _Sketcher
+
+            service.sketcher = _Sketcher(sketcher)
         if args.card:
             if args.card.stat().st_size > FILE_OPEN_LIMITS["card"]:
                 raise ArgumentError("This Card exceeds the 16 MiB opening limit.")
@@ -774,6 +803,7 @@ def _main():
     inputs.add_argument("--reading", type=Path)
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
+    parser.add_argument("--sketcher-handoff", type=Path)
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--bootstrap", type=Path, required=True)
     asyncio.run(_run(parser.parse_args()))

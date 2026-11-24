@@ -1177,6 +1177,18 @@ unit to be visible before the technical fields. Compact cards retain the
 measurement, while Table retains the native preview order. The presentation
 gate covers the ligand-like literal key control.
 
+For the opt-in local MolSysSketcher handoff, build and typecheck the frontend
+and select the service, bootstrap, Card/Deck session, reference, workspace,
+presentation layout and package data modules. Run
+`devtools/deck_explorer_journey.mjs --receive-sketcher --sketcher-handoff <verified-zip>`
+with the public walkthrough Deck. Check exact Card/member and CCD assertion
+binding, pointer bond and keyboard atom selection, authenticated module serving,
+stale revision refusal, and Back with the same drawing, focus, selection and
+camera. Save/reopen must retain the original reading with a fresh drawing and
+session-only reference cleared. Qualify refusal for a changed ZIP and for the
+same original assertion in a different Card capture. Reproduce provider
+preparation through the sibling source tooling in the shared development env.
+
 For heading/history presentation changes, select the complete application and
 package-data gate, frontend typecheck/build and actual Qt nature-specific source
 navigation. `explorer_journey.mjs --receive-navigation` and the same flag on

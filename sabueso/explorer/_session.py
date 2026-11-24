@@ -113,7 +113,7 @@ class _Session:
         result.history = list(self.history)
         return result
 
-    def dispatch(self, request):
+    def dispatch(self, request, *, drawing_source=None):
         """Admit only finite, exact-current-context application actions."""
         if not isinstance(request, dict):
             raise ArgumentError("An exploration action must be an object.")
@@ -134,6 +134,8 @@ class _Session:
             "back_to": {"history_index"},
             "orientation_field": {"path"},
         }
+        if drawing_source is not None:
+            fields["drawing_source"] = set()
         if not isinstance(name, str) or name not in fields:
             raise ArgumentError("Unknown exploration action.")
         if set(request) != {"name", "revision", *fields[name]}:
@@ -218,6 +220,8 @@ class _Session:
                     if name == "explain"
                     else item.related()
                 )
+        elif name == "drawing_source":
+            destination = self.explorer.inspect(locator=drawing_source)
         elif name == "orientation_field":
             from sabueso.core.card_orientation_v1 import reading
 

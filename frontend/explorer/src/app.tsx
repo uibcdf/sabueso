@@ -8,13 +8,14 @@ import {ReadingPositionMemory,useReadingPosition,type ReadingIntent} from './rea
 import {useWorkspaceGuard,WorkspaceSaveStatus,workspaceOperation,type WorkspaceState} from './workspace_close';
 import {withoutReference} from './reference_layout';
 import {comparisonLayout} from './comparison_layout';
+import {LigandDrawing, type Drawing} from './ligand_drawing';
 
 type PreviewCell={column:string;text:string;state:string;reason:string|null;filterable:boolean;quantity:null|{field:string;unit:string;record:unknown}};
 type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement_relation?:string};
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
-type Panel={workspace?:'deck';deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;
+type Panel={workspace?:'deck';deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
   topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
@@ -79,6 +80,8 @@ function Reading(){
     <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
     <ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy} select={index=>void act('back_to',{history_index:index})}/>
     <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}/>
+    {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
+      drawing={panel.drawing} visible={!!panel.orientation} busy={busy} openSource={()=>void act('drawing_source')}/>}
     {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
     {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
     {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
@@ -265,7 +268,12 @@ function App(){
   const [reference,setReference]=useState<Panel|null>(null);
   const [referencePosition]=useState(()=>new ReadingPositionMemory());
   const referenceUpdate=useRef(0);
-  function showPanel(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){position.prepare(next,intent,origin);setPanel(next);}
+  const drawingEpoch=useRef(0);
+  function showPanel(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){
+    if(intent==='reset')drawingEpoch.current++;
+    position.prepare(next,intent,origin);
+    setPanel(next?.drawing ? {...next,drawingEpoch:drawingEpoch.current} : next);
+  }
   function showReference(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){
     referenceUpdate.current++;
     referencePosition.prepare(next,intent,origin);
@@ -342,7 +350,9 @@ function App(){
       if(!state){setMessage(`${reopening?'Reopening':'Opening'} cancelled. Your current reading remains available.`);return;}
       setMessage(opening);
       const result=await receive(state);
-      opened=true;showReference(null);applyReading(result,intent,origin);setMessage(success);
+      opened=true;
+      if(intent!=='reset')drawingEpoch.current++;
+      showReference(null);applyReading(result,intent,origin);setMessage(success);
     }catch(error){setMessage(String(error));}
     finally{
       replacingReading.current=false;setBusy(false);

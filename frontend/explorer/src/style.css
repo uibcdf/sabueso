@@ -27,6 +27,13 @@ dialog.close-workspace::backdrop{background:#17324d66}
 .workspace-tools{flex-wrap:wrap}
 .reference-panel{display:flex;flex-direction:column;height:100%;min-width:0;background:#f9fbfa}
 .reference-panel .reading{flex:1;min-height:0}
+
+.ligand-drawing{margin:16px 0;padding:14px;border:1px solid #dce8e0;border-radius:9px}
+.ligand-drawing h3{margin:0;font-size:14px}
+.drawing-canvas{height:clamp(180px,28vh,300px);overflow:hidden;border:1px solid #e4ebe7;border-radius:6px}
+.drawing-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.drawing-actions button{padding:5px 8px;font-size:11px}
+.drawing-selection{margin-bottom:0}
 .reference-actions{display:flex;gap:6px;flex-wrap:wrap;padding:7px 9px;border-bottom:1px solid #e0e8e6}
 .reference-actions button{font-size:11px;padding:5px 8px}
 .reference-tab{padding:0 8px}

@@ -9,8 +9,8 @@ area: [human-exploration, acceptance, standalone]
 
 # Interactive 0.16.0 researcher review
 
-Status: **internal walkthrough complete; human review pending**. The independent
-session will include the source-linked 2D ligand view once it is integrated.
+Status: **internal walkthrough complete. Human review pending.** The independent
+session can include the [local source-linked BTS drawing](interactive_2d_component_0160.md#local-bts-integration-2026-11-24).
 The walkthrough below records a developer-driven inspection of the Qt interface.
 The review covers usability and Deck semantics from historical #154 and #153. Use
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) for current
@@ -69,8 +69,8 @@ order and the original item remains available for complete detail.
 The [Qt receiving record](../evidence/interactive_bts_navigation_checkpoint_20261124.json)
 binds the original activity `24815542`, the `= 33000.0 nanomolar` display,
 assay `CHEMBL5138431`, publication `35189560`, exact Back and the separate
-pinned reference. The material is ready for the independent walkthrough once
-the source-linked 2D path is received.
+pinned reference. The local source-linked drawing now completes the prepared BTS
+route for the independent walkthrough.
 
 ## Saved-reading picker correction
 
@@ -118,7 +118,7 @@ the experimental panel as mapped annotation navigation.
 | Orient in the Deck | Can the participant explain the repeated protein occurrence, original membership and the selected versus complete Deck? |
 | Explore P52270 | Can they find organism/sequence/annotations and their original source, and distinguish text positions from structural coordinates? |
 | Follow BTS | Search retained content for BTS, inspect its original related Entity, open the supplied small-molecule Card and explain why a matching label would not suffice |
-| Explore the ligand in 2D | Once the source-linked view is integrated, select part of the drawing, follow its original structure source, and return to the same ligand reading |
+| Explore the ligand in 2D | Launch the [local BTS development route](interactive_2d_component_0160.md#local-bts-integration-2026-11-24). Ask the participant to select an atom or bond, follow its original declaration and return to the same ligand reading. |
 | Inspect activity | Open Targets, measurements and assay context, the supplied target, native group and record; read value/unit and original assay/full publication |
 | Consult a reference while reading activity | Keep an original protein source visible while following BTS activity. Observe whether the participant finds the pin and [comparison](interactive_reference_reading_0160.md#compare-readings) controls, reads both panels with the keyboard, finds Context and returns to their previous arrangement. Ask what they expect to find after reopening the workspace. |
 | Return exactly | Return to the original Deck selection and repeated occurrence without silently querying a source or changing the original revision |
