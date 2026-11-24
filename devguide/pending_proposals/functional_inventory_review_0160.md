@@ -14,7 +14,8 @@ increment linked below. This is the first S6.3 reconciliation, not functional
 acceptance, a release checklist completed by an agent or a change to the accepted
 scope. The [living plan](interactive_implementation_0160.md) owns its 33 microstages;
 the [experience requirements](interactive_exploration_0160.md) own the product
-objective. The accepted 0.15.0 milestone remains separate.
+objective. The accepted 0.15.0 milestone remains separate. The BTS handoff and
+first guided researcher walkthrough update the relevant rows on 2026-11-24.
 
 Here `implemented` means the named bounded behavior exists with applicable
 receiving; `partial` identifies a working part and a material remainder; `pending`
@@ -39,20 +40,21 @@ provider, artifact and platform epochs, not every later commit.
 | F12 — Follow a scientific Knowledge journey | `implemented`: public protein → source-bound BTS → activity quantity → original assay/full publication → exact repeated Deck return, including workspace saving/reopening | [Rich workspace receipt](../evidence/interactive_rich_workspace_checkpoint_20261113.json), [guarded composition receipt](../evidence/interactive_workspace_composition_checkpoint_20261115.json). This closes the bounded Knowledge route, not S4.5's separate mapped structural route |
 | F13 — Use a live molecular workspace | `partial`: experimental Viewer drawing, rotation, retained float/reset viewport and explicit owned close/reopen from the initial copy | [Molecular receipt](../evidence/interactive_molecular_checkpoint_20261113.json), [lifetime receipt](../evidence/interactive_model_lifetime_checkpoint_20261114.json), [longer-session receipt](../evidence/interactive_model_scale_checkpoint_20261115.json). Models remain correspondence-not-established; supported lifecycle/background/shared-session contracts and scene recovery remain open |
 | F14 — Follow annotation ↔ molecular selection | `pending`: no supported source-bound nonempty annotation selection/picking journey is claimed | [Concrete Viewer handoff](interactive_viewer_receiving_0160.md), [Viewer #368](https://github.com/uibcdf/molsysviewer/issues/368). Receive current model/index/occurrence and event identity, exact mapping, stale-domain refusal and actual bidirectional picking in Qt |
-| F15 — Explore chemical 2D and interaction views | `pending` in the product: the experimental molecular surface has bounded Qt host receiving | [Consumer handoff and 27-check probe](interactive_2d_component_0160.md#first-actual-qt-molecular-surface-receiving), [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4), [MolSysSuite #199](https://github.com/uibcdf/molsyssuite/issues/199). Receive supported source-Card input/atom/bond/support mappings, actual workspace lifecycle and chemical-provider authority; Interaction View has its own milestone |
+| F15 — Explore chemical 2D and interaction views | `partial`: the local development handoff renders the exact public BTS capture in the actual Card/Deck workspace, with atom and bond selection, original source and Back | [Local BTS integration](interactive_2d_component_0160.md#local-bts-integration-2026-11-24), [closed provider handoff](https://git.uibcdf.org/MolI/molsyssketcher/issues/4#issuecomment-11167). General ligand preparation, installed delivery and Interaction View remain open |
 | F16 — Save and independently reopen | `implemented`: original Card/Deck/whole-workspace readings, exact inner trails, query history and independent layout persistence | [Whole-workspace contract](interactive_workspace_persistence_0160.md), [composition receipt](../evidence/interactive_workspace_composition_checkpoint_20261115.json), [navigation artifact/original receiving](../evidence/interactive_reading_navigation_checkpoint_20261115.json). Pending jobs, model scene/camera and provider capabilities are separate; original verifiers stay mandatory |
 | F17 — Recover and stay responsive | `partial`: owned service-loss/restart, pending-query shutdown, original saved recovery, bounded workload/model lifetime and isolated larger-model correction receiving exist | [Researcher/workspace receipt](../evidence/interactive_rich_workspace_checkpoint_20261113.json), [received #763/#766 correction](interactive_model_scale_0160.md#received-provider-correction-2026-11-16-utc). Both unchanged originals now draw with 38 installed Qt checks each on exact fixed source; shared adoption, agreed workload/session targets and expanded native platforms remain open. Finite RSS/USS/PSS changes do not establish or exclude a leak |
 | F18 — Deliver the optional application | `partial`: compiled frontend/resources, headless separation and noneditable diagnostic wheel/source closure receive | [Application receipt](../evidence/interactive_card_app_checkpoint_20261113.json), [navigation artifact receipt](../evidence/interactive_reading_navigation_checkpoint_20261115.json). Exact-final-source full/hosted/candidate, claimed installed platforms and public distribution remain separate uncompleted gates |
-| F19 — Obtain actual researcher feedback | `pending`: public uncoached tasks, input preparation and worksheet are ready; human fields remain `not_reviewed` | [Researcher review kit](interactive_researcher_review_0160.md). A maintainer and independent researcher must supply actual observations of understanding, navigation, uncertainty and accessibility; automated screenshots cannot supply them |
+| F19 — Obtain actual researcher feedback | `partial`: the guided walkthrough exercised source inspection, the BTS drawing and reopening the same reading. Finding the route from a structural ligand instance to the Card required a hint | [First guided walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24). Later exercises will gather concrete design feedback and address the remaining unaided tasks |
 | F20 — Accept the version's scope | `pending`: this inventory begins S6.3; it neither accepts 0.16.0 nor authorizes delivery | Reconsider [#192](https://github.com/uibcdf/sabueso/issues/192) aggregation semantics and [#194](https://github.com/uibcdf/sabueso/issues/194) macOS scope, record workload/human decisions, then actual functional acceptance separately from S6.4's exact-candidate/publication route. No 0.15.0 exception silently closes a 0.16.0 decision |
 
 ## Immediate order and completion boundary
 
 The [normal-close increment](interactive_workspace_close_0160.md) extends F16/F17
 with complete-workspace save status, save/discard/cancel, failed-save retention,
-pending-query exclusion and owned signal shutdown. It does not change their
-original format or close crash/native-platform/human remainders. The independent
-reference-reading proposal is now next in the implementation queue.
+pending-query exclusion and owned signal shutdown. The [reference reading](interactive_reference_reading_0160.md)
+and the guided walkthrough later supplied their own observations. The next
+block prioritizes startup, persistence and recovery. Crash and native platform
+receiving retain their existing scope.
 
 The navigation increment completes the concrete long-heading/older-trail polish
 item, with original-reference and keyboard receiving. The later
@@ -67,13 +69,12 @@ The reviewed MolSysMT #763/#766 correction now has independent native/original
 and two larger-model installed Qt receiving on isolated source `b8c798474`.
 Preserve that cohort and arrange its controlled development/adoption route;
 the shared prefix is unchanged. Receive the supported Viewer #368 surface in
-its actual cohort; receive MolSysSketcher's supported preparation/product surface
-from its team. Revisit each affected row when its code/contract exists, rather
-than treating issue closure or a design document as usable provider qualification.
+its actual cohort. The verified BTS ZIP covers the current development route.
+Broader MolSysSketcher preparation and installed artifact qualification still
+require provider and consumer receiving.
 
-S6.3 becomes **partial** because this inspectable inventory exists. F14/F15/F19/F20
-and the stated remainders stay open; no entire-version reconciliation/acceptance
-or release is complete. The main microstage ledger becomes **20 done, 11 partial
-and 2 todo**, a status count rather than a completion percentage. At the next
-version review, identify exact source/artifacts, repeat the applicable final
-qualification and record the maintainer's explicit decisions against these rows.
+S6.3 remains **partial**. F14 and F20 are pending. F15 and F19 now have bounded
+product and researcher observations. The main microstage ledger remains
+**20 done, 11 partial and 2 todo**. At version review, identify the exact source
+and artifacts, repeat the applicable final qualification, and record the
+maintainer's scope decisions against these rows.

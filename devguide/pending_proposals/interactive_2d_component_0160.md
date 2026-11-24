@@ -5,7 +5,7 @@ status: open
 opened: 2026-11-14
 verification: local_bts_card_deck_qt
 area: [human-exploration, visualization, interoperability, architecture]
-blocked_by: [https://git.uibcdf.org/MolI/molsyssketcher/issues/4, uibcdf/molsyssuite#199]
+blocked_by: [uibcdf/molsyssuite#199]
 ---
 
 # Reusable molecular 2D component: MolSysSketcher consumer handoff
@@ -44,6 +44,9 @@ continues to have its own history. See the [local receiving record](../evidence/
 This route covers one public ligand for development and researcher receiving.
 General preparation and artifact qualification, mapped 2D/3D coordination and
 interaction diagrams have their own acceptance gates.
+The provider [closed the bounded handoff](https://git.uibcdf.org/MolI/molsyssketcher/issues/4#issuecomment-11167)
+after reviewing the consumer receipt. The accepted development ZIP stays pinned
+to `81520178`.
 
 ## Internal readiness tracking (2026-11-23)
 
