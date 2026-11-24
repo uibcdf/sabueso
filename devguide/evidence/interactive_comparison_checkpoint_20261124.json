@@ -1,0 +1,242 @@
+{
+  "format": "sabueso.comparison_reading_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_parent": "dddd54ff3c690c76b2b2620ff6606e1056a43fe6",
+  "code_sha256": {
+    "devtools/standalone_probe/receive_reference.mjs": "40c64f4d8fd8648d3288e492897e26ef5674062871a765613033e893434b5c2e",
+    "frontend/explorer/src/app.tsx": "8289d3231fa939f696e396860efcdef84c8db2df2945694c14c3755c1bfab6a5",
+    "frontend/explorer/src/comparison_layout.ts": "6687198072ce1d2a479ea167f0c861d24465a5c0f58e317219330421ed1940b6",
+    "sabueso/explorer/_assets/app.js": "a7ab805cb01b74baf01168dd1ebbff7f9e495a8d49d898010ce6f5ed6c07518c",
+    "sabueso/explorer/_assets/app.css": "ed9580d1475e9e67aa6d6884c664c43e500f978b40fe68d0603182d8f24b7e6d"
+  },
+  "input_deck_sha256": "290d722ae0f224158a6bf9c66f5079eefb49cd7be2d6daf98eec5726d57517b5",
+  "input_1tcd_sha256": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125",
+  "frontend_typecheck_and_build": "passed",
+  "offline": {
+    "passed": 41,
+    "warnings": 0,
+    "stream_sha256": "2e6c1db88bde36dc2b46d2cc8399a12ddba55d4c152faa6d85ded9ca08da786f",
+    "resources": {
+      "elapsed_s": 9.243,
+      "peak_owned_rss_bytes": 136925184,
+      "minimum_host_available_bytes": 51480408064,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "comparison_geometry": {
+      "before": [
+        {
+          "x": 306,
+          "y": 289.1875,
+          "width": 317,
+          "height": 592,
+          "top": 80
+        },
+        {
+          "x": 623,
+          "y": 360.1875,
+          "width": 317,
+          "height": 521,
+          "top": 80
+        }
+      ],
+      "compared": [
+        {
+          "x": 306,
+          "y": 289.1875,
+          "width": 477,
+          "height": 592,
+          "top": 80
+        },
+        {
+          "x": 783,
+          "y": 329.1875,
+          "width": 476,
+          "height": 552,
+          "top": 80
+        }
+      ],
+      "after": [
+        {
+          "x": 306,
+          "y": 289.1875,
+          "width": 317,
+          "height": 592,
+          "top": 80
+        },
+        {
+          "x": 623,
+          "y": 360.1875,
+          "width": 317,
+          "height": 521,
+          "top": 80
+        }
+      ]
+    },
+    "checks": {
+      "repeated_occurrences_are_distinct": true,
+      "reference_opens_original_source": true,
+      "reference_navigation_keeps_primary": true,
+      "reference_restores_scroll_and_item_focus": true,
+      "named_ligand_actions_keep_exact_occurrence": true,
+      "primary_ligand_activity_with_reference_visible": true,
+      "activity_quantity_unit_and_relation_visible_above_details": true,
+      "compact_cards_keep_measurement": true,
+      "table_keeps_original_measurement_and_columns": true,
+      "comparison_gives_both_readings_space": true,
+      "comparison_keeps_exact_reading_instances": true,
+      "comparison_saves_usual_layout_and_keeps_readings": true,
+      "comparison_restores_geometry_scroll_and_keyboard_focus": true,
+      "named_assay_action_opens_exact_original": true,
+      "named_publication_action_opens_exact_original": true,
+      "named_actions_return_to_exact_activity_and_reference": true,
+      "comparison_restores_floating_reference": true,
+      "floating_reference_excluded_from_saved_layout": true,
+      "reset_keeps_both_readings": true,
+      "docked_reference_excluded_from_saved_layout": true,
+      "reference_returns_to_exact_deck": true,
+      "closing_reference_exits_comparison": true,
+      "close_releases_reference": true,
+      "saved_layout_restores_in_fresh_renderer": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "receipt_sha256": "f06d1af109f866b928e5d0fae84db21f45243eee84fb244d898d349955c897b3",
+    "screenshot_sha256": "ec800c6fe1ec54912abc097884669b378ee9bb0f4770ef96df789bcc5af8f7a7",
+    "resources": {
+      "elapsed_s": 37.022,
+      "peak_owned_rss_bytes": 1175670784,
+      "minimum_host_available_bytes": 51704422400,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt_with_live_viewer": {
+    "comparison_geometry": {
+      "before": [
+        {
+          "x": 776,
+          "y": 319.1875,
+          "width": 241,
+          "height": 362,
+          "top": 80
+        },
+        {
+          "x": 1017,
+          "y": 421.1875,
+          "width": 242,
+          "height": 260,
+          "top": 80
+        }
+      ],
+      "compared": [
+        {
+          "x": 306,
+          "y": 319.1875,
+          "width": 477,
+          "height": 562,
+          "top": 80
+        },
+        {
+          "x": 783,
+          "y": 359.1875,
+          "width": 476,
+          "height": 522,
+          "top": 80
+        }
+      ],
+      "after": [
+        {
+          "x": 776,
+          "y": 319.1875,
+          "width": 241,
+          "height": 362,
+          "top": 80
+        },
+        {
+          "x": 1017,
+          "y": 421.1875,
+          "width": 242,
+          "height": 260,
+          "top": 80
+        }
+      ]
+    },
+    "checks": {
+      "repeated_occurrences_are_distinct": true,
+      "reference_opens_original_source": true,
+      "reference_navigation_keeps_primary": true,
+      "reference_restores_scroll_and_item_focus": true,
+      "named_ligand_actions_keep_exact_occurrence": true,
+      "primary_ligand_activity_with_reference_visible": true,
+      "compact_cards_keep_measurement": true,
+      "table_keeps_original_measurement_and_columns": true,
+      "activity_quantity_unit_and_relation_visible_in_comparison": true,
+      "comparison_gives_both_readings_space": true,
+      "comparison_keeps_exact_reading_instances": true,
+      "comparison_saves_usual_layout_and_keeps_readings": true,
+      "comparison_restores_geometry_scroll_and_keyboard_focus": true,
+      "comparison_preserves_live_molecular_frame": true,
+      "named_assay_action_opens_exact_original": true,
+      "named_publication_action_opens_exact_original": true,
+      "named_actions_return_to_exact_activity_and_reference": true,
+      "comparison_restores_floating_reference": true,
+      "floating_reference_excluded_from_saved_layout": true,
+      "reset_keeps_both_readings": true,
+      "docked_reference_excluded_from_saved_layout": true,
+      "reference_returns_to_exact_deck": true,
+      "closing_reference_exits_comparison": true,
+      "close_releases_reference": true,
+      "workspace_save_keeps_temporary_reference": true,
+      "reopen_clears_reference_and_restores_original_primary": true,
+      "live_molecular_view_survives_reference_and_layout_changes": true,
+      "provider_registration_unchanged": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "receipt_sha256": "ad2c816d3701d61546baeb533cc015bd158e1f763f9573f67f7cc8d63a8b27ec",
+    "screenshot_sha256": "faa56e39613e81b7a20a6268cdf40a679f26bc34f634181a2b6b6807c54d67f9",
+    "resources": {
+      "elapsed_s": 197.531,
+      "peak_owned_rss_bytes": 2734833664,
+      "minimum_host_available_bytes": 51037945856,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "early_live_viewer_baseline": {
+    "receipt_sha256": "224b4a3b97f95980685ecfbd2e2721a51e0180929258ae13988b9b92bbd39335",
+    "finding": "The initial comparison checks passed. The standard tiled workspace with a model reduced Knowledge to 241 px. The original quantity remained above technical details and required scrolling. The final model receiver checks initial quantity visibility in the wider comparison presentation."
+  },
+  "provider_notice": "https://git.uibcdf.org/MolI/molsysviewer/issues/360",
+  "scope": "Linux, QWebEngine 6.11.2, Xvfb software rendering, original public Deck and optional 1TCD. Actual Qt checks are separate from installed-package, platform and independent researcher receiving.",
+  "local_evidence": "recovered_work/explorer-compare-20261124-1"
+}

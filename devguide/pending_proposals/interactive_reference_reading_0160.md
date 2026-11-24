@@ -51,6 +51,21 @@ and layout changes preserve the primary workspace's save status. **Save layout**
 stores the primary presentation while both panels stay open.
 Existing saved workspace and layout files use their current formats.
 
+## Compare readings
+
+With a reference pinned, use **Compare readings** to give Knowledge and
+Reference equal space. Open **Context** as a tab beside Reference and use the
+Reference tab to return. **Exit comparison** restores the previous dock and
+floating layout. Closing the reference also exits comparison. The two readings
+keep their own navigation and scroll positions, subject to the visible space.
+An open molecular preview stays available under **Molecular model** beside
+Knowledge and retains its live session.
+**Save layout** during comparison saves the usual arrangement without the
+temporary reference. The [receiving record](../evidence/interactive_comparison_checkpoint_20261124.json)
+documents actual Qt behavior.
+
+## Reference and workspace limits
+
 The service retains one reference and copies its navigation state with current
 page and history limits. Replacement and closure release the old reference.
 The feature uses the existing service and renderer. The Qt receipt records

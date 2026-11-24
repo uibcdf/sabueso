@@ -7,6 +7,7 @@ import {ReadingHeading,ReadingTrail} from './reading_navigation';
 import {ReadingPositionMemory,useReadingPosition,type ReadingIntent} from './reading_position';
 import {useWorkspaceGuard,WorkspaceSaveStatus,workspaceOperation,type WorkspaceState} from './workspace_close';
 import {withoutReference} from './reference_layout';
+import {comparisonLayout} from './comparison_layout';
 
 type PreviewCell={column:string;text:string;state:string;reason:string|null;filterable:boolean;quantity:null|{field:string;unit:string;record:unknown}};
 type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement_relation?:string};
@@ -146,16 +147,58 @@ function addReference(api:DockviewApi){
 }
 function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,manageReference,molecular,molecularBusy,molecularAction,presentation,saveLayout,notice}:{panel:Panel;busy:boolean;act:Session['act'];queryBusy:boolean;queryRecord:Session['queryRecord'];position:ReadingPositionMemory;reference:Session|null;manageReference:(name:'pin'|'close')=>Promise<void>;molecular:Molecular|null;molecularBusy:boolean;molecularAction:(reopen?:boolean)=>Promise<void>;presentation:Presentation;saveLayout:(layout:SerializedDockview)=>Promise<void>;notice:(message:string)=>void}){
   const dock=useRef<DockviewApi|null>(null);
+  const dockElement=useRef<HTMLDivElement>(null);
+  const layoutFrame=useRef(0);
+  const [normalLayout,setNormalLayout]=useState<SerializedDockview|null>(null);
+  const comparing=normalLayout!==null;
   const hasReference=!!reference;
   useEffect(()=>{
     const api=dock.current;
     if(!api)return;
     if(hasReference)addReference(api);
-    else{
+    else if(normalLayout){
+      switchLayout(api,withoutReference(normalLayout));
+      setNormalLayout(null);
+    }else{
       const view=api.getPanel('reference');
       if(view)api.removePanel(view);
     }
-  },[hasReference]);
+  },[hasReference,normalLayout]);
+  useEffect(()=>()=>cancelAnimationFrame(layoutFrame.current),[]);
+
+  function switchLayout(api:DockviewApi,layout:SerializedDockview){
+    const focus=document.activeElement;
+    const panes=Array.from(dockElement.current!.querySelectorAll<HTMLElement>('[data-reading-pane]'), element=>({
+      element, top:element.scrollTop, left:element.scrollLeft, view:element.dataset.viewRef,
+    }));
+    cancelAnimationFrame(layoutFrame.current);
+    api.fromJSON(layout,{reuseExistingPanels:true});
+    // Let the retained panels resize before restoring their scroll offsets.
+    layoutFrame.current=requestAnimationFrame(()=>{
+      for(const {element,top,left,view} of panes){
+        if(element.isConnected&&element.dataset.viewRef===view)element.scrollTo(left,top);
+      }
+      if(document.activeElement===document.body&&focus instanceof HTMLElement&&focus.isConnected&&focus.getClientRects().length){
+        focus.focus({preventScroll:true});
+      }
+    });
+  }
+  function toggleComparison(){
+    const api=dock.current;
+    if(!api)return;
+    if(normalLayout){
+      switchLayout(api,normalLayout);
+      setNormalLayout(null);
+      return;
+    }
+    if(!api.getPanel('reading')||!api.getPanel('reference')){
+      notice('Reset layout to show Knowledge and Reference before comparing.');
+      return;
+    }
+    const current=api.toJSON();
+    switchLayout(api,comparisonLayout(current));
+    setNormalLayout(current);
+  }
   function ready(event:DockviewReadyEvent,restore=true){dock.current=event.api;
     if(restore&&presentation.layout){const state=presentation.layout.workspace;
       if(state.panels.molecular&&!molecular?.client_url)notice('The saved layout needs a molecular panel that is unavailable. Opened the default reading layout; no model was loaded.');
@@ -173,11 +216,26 @@ function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,mana
   function reset(){const a=dock.current;if(!a)return;const m=a.getPanel('molecular');if(m){const root=a.addGroup({direction:'left'});m.api.moveTo({group:root,position:'center'});const r=a.getPanel('reading')??a.addPanel({id:'reading',component:'reading',title:'Knowledge',renderer:'always'});r.api.moveTo({group:m.api.group,position:'right'});const c=a.getPanel('orientation')??a.addPanel({id:'orientation',component:'orientation',title:'Context'});c.api.moveTo({group:r.api.group,position:'bottom'});a.getPanel('reference')?.api.moveTo({group:r.api.group,position:'right'});}else{a.clear();ready({api:a} as DockviewReadyEvent,false);}}
 
   return <MolecularContext.Provider value={molecular}><Context.Provider value={{panel,busy,act,queryBusy,queryRecord,position}}><ReferenceContext.Provider value={reference}>
-    <div className="workspace-tools"><span>Arrange your workspace</span><button disabled={busy} onClick={()=>{if(dock.current)void saveLayout(withoutReference(dock.current.toJSON()));}}>Save layout</button>{molecular?.client_url&&<><button onClick={showModel}>Show model</button><button disabled={molecularBusy} onClick={floatModel}>Float model</button></>}{molecular?.can_close&&<button disabled={molecularBusy} onClick={()=>void molecularAction()}>Close model</button>}{molecular?.can_reopen&&<button disabled={molecularBusy} title="Start a fresh view of the captured initial input; no camera, selection or scene recovery" onClick={()=>void molecularAction(true)}>Reopen initial model</button>}<button onClick={floating}>Float reading</button><button onClick={reset}>Reset layout</button>
+    <div className="workspace-tools">
+      <span>{comparing?'Side-by-side readings':'Arrange your workspace'}</span>
+      <button disabled={busy} title={comparing?'Save the usual workspace arrangement':'Save the workspace arrangement'}
+        onClick={()=>{if(dock.current)void saveLayout(withoutReference(normalLayout??dock.current.toJSON()));}}>Save layout</button>
+      {molecular?.client_url&&<>
+        <button disabled={comparing} onClick={showModel}>Show model</button>
+        <button disabled={comparing||molecularBusy} onClick={floatModel}>Float model</button>
+      </>}
+      {molecular?.can_close&&<button disabled={molecularBusy} onClick={()=>void molecularAction()}>Close model</button>}
+      {molecular?.can_reopen&&<button disabled={molecularBusy} title="Start a fresh view of the captured initial input; no camera, selection or scene recovery" onClick={()=>void molecularAction(true)}>Reopen initial model</button>}
+      <button disabled={comparing} onClick={floating}>Float reading</button>
+      <button disabled={comparing} onClick={reset}>Reset layout</button>
       <button disabled={busy} title="Keep a reference for this session" onClick={()=>void manageReference('pin')}>{reference?'Replace reference with current reading':'Pin as reference'}</button>
-      {reference&&<><button onClick={floatReference}>Float reference</button><button disabled={busy} onClick={()=>void manageReference('close')}>Close reference</button></>}
+      {reference&&<>
+        <button onClick={toggleComparison}>{comparing?'Exit comparison':'Compare readings'}</button>
+        <button disabled={comparing} onClick={floatReference}>Float reference</button>
+        <button disabled={busy} onClick={()=>void manageReference('close')}>Close reference</button>
+      </>}
     </div>
-    <div className="dockview-theme-light dock"><DockviewReact theme={themeLight} components={components} tabComponents={tabComponents} onReady={ready}/></div>
+    <div ref={dockElement} className="dockview-theme-light dock"><DockviewReact theme={themeLight} components={components} tabComponents={tabComponents} disableDnd={comparing} onReady={ready}/></div>
   </ReferenceContext.Provider></Context.Provider></MolecularContext.Provider>;
 }
 function ResolutionReport({result,busy,choose}:{result:Resolution;busy:boolean;choose:(ref:string)=>Promise<void>}){

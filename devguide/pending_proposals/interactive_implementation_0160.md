@@ -406,8 +406,10 @@ covers **Reopen saved** and **Reopen workspace**, including the exact original
 destination when a new save occurs before reopening. Crash recovery remains
 open in S5.3. The [BTS navigation and measurement increment](interactive_researcher_review_0160.md#bts-navigation-and-measurement)
 receives named original ligand/assay/publication actions, a visible retained
-quantity and exact return with the reference pinned. The prepared human review
-still awaits source-linked 2D.
+quantity and exact return with the reference pinned.
+[Compare readings](interactive_reference_reading_0160.md#compare-readings)
+adds the reversible side-by-side presentation to the same worksheet task.
+The prepared human review still awaits source-linked 2D.
 
 Provider readiness is capability-based: a supported attributed preparation/module
 surface, exact mappings and owned lifecycle must be received in the actual Card

@@ -5,6 +5,15 @@ Current working-state checkpoint: **2026-11-24 (local)**. Start with
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
 
+## Compare retained readings — 2026-11-24
+
+With a reference pinned, [Compare readings](pending_proposals/interactive_reference_reading_0160.md#compare-readings)
+gives both readings equal space and keeps Context available as a tab. Exiting
+restores the usual workspace arrangement. The
+[receiving record](evidence/interactive_comparison_checkpoint_20261124.json)
+documents local Qt checks. The next product milestone is still the receipt of
+the source-linked 2D path for the independent researcher review.
+
 ## Public BTS navigation — 2026-11-24
 
 The [BTS navigation update](pending_proposals/interactive_researcher_review_0160.md#bts-navigation-and-measurement)

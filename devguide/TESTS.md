@@ -1163,6 +1163,12 @@ closure and reopening the primary workspace. Check locally sampled elapsed
 time and process-tree RSS before pinning, after pinning, across replacements
 and after closure. Human observations use the
 [researcher review](pending_proposals/interactive_researcher_review_0160.md).
+The same receiver toggles **Compare readings** with the keyboard, checks both
+panes at 1280 × 900, switches through Context and checks the prior layout,
+scroll and keyboard focus on exit. Saving during comparison keeps the previous
+layout. Check comparison from a floating reference and closure while comparing.
+With the model present, require the activity value in the wider comparison and
+the same live iframe, with no reload across entering and exiting comparison.
 
 The same public receiver checks the named BTS ligand, activity sources, assay
 and publication actions, including keyboard selection and exact Back with the

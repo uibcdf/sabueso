@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Compare retained readings side by side (2026-11-24)
+
+From `dddd54ff`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the reversible comparison layout. The
+[receipt](../evidence/interactive_comparison_checkpoint_20261124.json)
+records the local frontend, selected offline and Qt checks. Apply exact-final-
+source CI, governance and installed-candidate checks through
+[the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Make the original BTS reading easier to navigate (2026-11-24)
 
 From `d8ade18d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

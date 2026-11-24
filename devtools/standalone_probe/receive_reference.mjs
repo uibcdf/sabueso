@@ -36,6 +36,14 @@ export async function receiveReference(page, result, output, model) {
     await delay(1500);
     result.resource_phases.push({name, start_wall_s: start, end_wall_s: Date.now() / 1000});
   }
+  const comparison = page.getByRole('button', {name:'Compare readings', exact:true});
+  const leaveComparison = page.getByRole('button', {name:'Exit comparison', exact:true});
+  const frameSelector = '[data-testid="molecular-frame"]';
+  const paneGeometry = () => page.evaluate(selectors => selectors.map(selector => {
+    const pane = document.querySelector(selector);
+    const {x,y,width,height} = pane.getBoundingClientRect();
+    return {x,y,width,height,top:pane.scrollTop};
+  }), [primary, reference]);
   if (model) {
     await page.waitForFunction(async () => {
       const {molecular} = await (await fetch('/api/molecular')).json();
@@ -108,7 +116,7 @@ export async function receiveReference(page, result, output, model) {
   const record = records.panel.items.find(item => item.label === 'Activity 24815542');
   const originalValue = record.preview.cells.find(cell => cell.column === 'measurement');
   const itemSelector = `${primary} .item[data-item-ref="${record.ref}"]`;
-  result.checks.activity_quantity_unit_and_relation_visible_above_details = await page.evaluate(
+  const measurementIsVisible = () => page.evaluate(
     ({primary, itemSelector, expected}) => {
       const pane = document.querySelector(primary);
       const item = document.querySelector(itemSelector);
@@ -122,6 +130,7 @@ export async function receiveReference(page, result, output, model) {
         box.top < details.getBoundingClientRect().top;
     }, {primary, itemSelector, expected: `${record.preview.measurement_relation} ${originalValue.text}`}
   );
+  if (!model) result.checks.activity_quantity_unit_and_relation_visible_above_details = await measurementIsVisible();
   const compact = page.locator(`${primary} [data-reading-control="values"]`);
   await compact.click();
   result.checks.compact_cards_keep_measurement = await page.evaluate(
@@ -137,6 +146,62 @@ export async function receiveReference(page, result, output, model) {
   await page.locator(`${primary} [data-reading-control="cards"]`).click();
   await compact.click();
   await page.screenshot({path: path.join(output, 'parallel-readings.png')});
+
+  await click('Save layout');
+  await page.waitForFunction(() => document.querySelector('[role="status"]').textContent.includes('Presentation layout saved.'));
+  const normal = await state();
+  await page.evaluate(({primary,reference,frameSelector}) => {
+    for (const selector of [primary, reference]) {
+      const pane = document.querySelector(selector);
+      pane.dataset.compareReception = 'retained';
+      pane.scrollTop = 80;
+    }
+    const frame = document.querySelector(frameSelector);
+    if (frame) {
+      frame.compareWindow = frame.contentWindow;
+      frame.addEventListener('load', () => { frame.dataset.comparisonReloaded = 'true'; });
+    }
+  }, {primary, reference, frameSelector});
+  const before = await paneGeometry();
+  await comparison.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(primary => document.querySelector(primary)?.getBoundingClientRect().width > 400, primary);
+  await page.screenshot({path: path.join(output, 'compare-readings.png')});
+  const compared = await paneGeometry();
+  if (model) result.checks.activity_quantity_unit_and_relation_visible_in_comparison = await measurementIsVisible();
+  result.comparison_geometry = {before, compared};
+  result.checks.comparison_gives_both_readings_space = compared.every(pane => pane.width > 400) &&
+    Math.abs(compared[0].width - compared[1].width) < 6 &&
+    compared[0].x + compared[0].width <= compared[1].x + 2;
+  result.checks.comparison_keeps_exact_reading_instances = await page.evaluate(() =>
+    document.querySelectorAll('[data-reading-pane][data-compare-reception="retained"]').length === 2 &&
+    document.activeElement.textContent === 'Exit comparison');
+
+  await page.locator('[role="tab"][data-tab-panel-id="orientation"]').click();
+  await page.waitForFunction(() => document.querySelector('.orientation')?.getBoundingClientRect().width > 400);
+  await page.locator('[role="tab"][data-tab-panel-id="reference"]').click();
+  await click('Save layout');
+  await page.waitForFunction(() => document.querySelector('[role="status"]').textContent.includes('Presentation layout saved.'));
+  const savedDuringComparison = await state();
+  result.checks.comparison_saves_usual_layout_and_keeps_readings =
+    JSON.stringify(savedDuringComparison.presentation.layout) === JSON.stringify(normal.presentation.layout) &&
+    savedDuringComparison.panel.revision === normal.panel.revision &&
+    savedDuringComparison.reference.revision === normal.reference.revision;
+  await leaveComparison.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(({primary,width}) => Math.abs(document.querySelector(primary)?.getBoundingClientRect().width - width) <= 2,
+    {primary,width:before[0].width});
+  const after = await paneGeometry();
+  result.comparison_geometry.after = after;
+  result.checks.comparison_restores_geometry_scroll_and_keyboard_focus =
+    before.every((pane,index) => pane.top > 0 && Object.keys(pane).every(key => Math.abs(pane[key]-after[index][key]) <= 2)) &&
+    await page.evaluate(() => document.activeElement.textContent === 'Compare readings');
+  if (model) {
+    result.checks.comparison_preserves_live_molecular_frame = await page.evaluate(selector => {
+      const frame = document.querySelector(selector);
+      return frame?.compareWindow === frame?.contentWindow && !frame?.dataset.comparisonReloaded;
+    }, frameSelector);
+  }
 
   const context = await openItem(primary, record, records.panel.view_ref, 'related', 'Activity sources');
   const assay = context.panel.items.find(item => item.label === 'Retained original target assay context');
@@ -160,6 +225,11 @@ export async function receiveReference(page, result, output, model) {
 
   await click('Float reference');
   await page.waitForFunction(() => !!document.querySelector('.dv-groupview-floating .reference-tab'));
+  await comparison.click();
+  await page.waitForFunction(() => !document.querySelector('.dv-groupview-floating'));
+  await leaveComparison.click();
+  await page.waitForFunction(() => !!document.querySelector('.dv-groupview-floating .reference-tab'));
+  result.checks.comparison_restores_floating_reference = true;
   await click('Save layout');
   await page.waitForFunction(() => document.querySelector('[role="status"]').textContent.includes('Presentation layout saved.'));
   const layout = (await state()).presentation.layout.workspace;
@@ -187,8 +257,12 @@ export async function receiveReference(page, result, output, model) {
     await viewIs(reference, records.panel.view_ref);
   }
   await observe('after_repeated_replacements');
+  await comparison.click();
   await click('Close reference');
   await page.waitForFunction(() => !document.querySelector('[data-reading-pane="reference"]'));
+  result.checks.closing_reference_exits_comparison = await page.evaluate(() =>
+    document.querySelector('.workspace-tools button')?.title === 'Save the workspace arrangement' &&
+    !!document.querySelector('[data-reading-pane="primary"]'));
   await observe('closed');
   result.checks.close_releases_reference = (await state()).reference === null && (await state()).panel.revision === returned.panel.revision;
 
