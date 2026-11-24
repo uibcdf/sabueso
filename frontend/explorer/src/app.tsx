@@ -21,17 +21,22 @@ type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'fail
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
 type Molecular={status:string;lifecycle_revision:string;can_close:boolean;can_reopen:boolean;error:string|null;initial_file_name:string;initial_input_digest:string;client_url:string|null;correspondence:'not_established';initial_renderer_ready:boolean|null;initial_structure_received:boolean|null;active_selection_indices:number[]|null};
 type Presentation={layout:null|{format:string;renderer:string;workspace:SerializedDockview};error:string|null};
+type FileMode='card'|'deck'|'reading';
+type FileOpenLimits=Record<FileMode,number>;
 const MolecularContext=createContext<Molecular|null>(null);
 type Session={panel:Panel;busy:boolean;act:(name:string,extra?:Record<string,unknown>)=>Promise<void>;queryBusy:boolean;queryRecord:(ref:string)=>Promise<void>;position:ReadingPositionMemory;reference?:boolean};
 const Context=createContext<Session|null>(null);
 const ReferenceContext=createContext<Session|null>(null);
 function useSession(){return useContext(Context)!;}
+async function readResponse(response:Response){
+  if(!response.ok){let message=await response.text();try{message=JSON.parse(message).error??message;}catch{}throw new Error(message);}
+  return response.json();
+}
 async function request(path:string,body?:unknown){
   const send=async()=>{
   const response=await fetch(path,{credentials:'same-origin',cache:'no-store',
     ...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
-  if(!response.ok){let message=await response.text();try{message=JSON.parse(message).error??message;}catch{}throw new Error(message);}
-  return response.json();};
+  return readResponse(response);};
   return body===undefined?send():workspaceOperation(send);
 }
 function preview(text:string){
@@ -171,8 +176,9 @@ function ResolutionReport({result,busy,choose}:{result:Resolution;busy:boolean;c
   </section>;
 }
 function App(){
-  const [panel,setPanel]=useState<Panel|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Opening your workspace…'),[query,setQuery]=useState(''),[fileMode,setFileMode]=useState<'card'|'deck'|'reading'>('card');
+  const [panel,setPanel]=useState<Panel|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Opening your workspace…'),[query,setQuery]=useState(''),[fileMode,setFileMode]=useState<FileMode>('card');
   const file=useRef<HTMLInputElement>(null);
+  const fileOpenLimits=useRef<FileOpenLimits|null>(null);
   const [position]=useState(()=>new ReadingPositionMemory());
   const [reference,setReference]=useState<Panel|null>(null);
   const [referencePosition]=useState(()=>new ReadingPositionMemory());
@@ -196,7 +202,7 @@ function App(){
   useEffect(()=>{let active=true;async function start(){try{
     const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);
     if(token)await api('/auth',{token});
-    const result=await api('/api/panel');if(active){setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);setWorkspaceSaved(result.workspace_saved_file??null);showPanel(result.panel);showReference(result.reference??null);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setReady(true);setMessage('Ready to explore retained knowledge.');}
+    const result=await api('/api/panel');if(active){fileOpenLimits.current=result.file_open_limits;setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);setWorkspaceSaved(result.workspace_saved_file??null);showPanel(result.panel);showReference(result.reference??null);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setReady(true);setMessage('Ready to explore retained knowledge.');}
   }catch(error){if(active)setMessage(String(error));}}void start();return()=>{active=false;};},[]);
   useEffect(()=>{if(!molecular||molecularBusy)return;let stopped=false,pending=false;const poll=async()=>{if(pending||stopped)return;pending=true;try{const result=await api('/api/molecular');if(!stopped)setMolecular(result.molecular);}catch{}finally{pending=false;}};const timer=setInterval(()=>void poll(),1000);return()=>{stopped=true;clearInterval(timer);};},[!!molecular,molecularBusy]);
   async function molecularAction(reopen=false){if(!molecular||molecularBusy)return;setMolecularBusy(true);try{const result=await api(reopen?'/api/molecular-reopen':'/api/molecular-close',{lifecycle_revision:molecular.lifecycle_revision});setMolecular(result.molecular);setMessage(result.molecular.error??(reopen?'Initial model reopened as a fresh view. Camera, selection and scene were not restored.':'Model runtime closed. Your retained Knowledge remains available.'));}catch(error){setMessage(String(error));}finally{setMolecularBusy(false);}}
@@ -239,8 +245,12 @@ function App(){
     catch(error){setMessage(String(error));try{const current=await api('/api/panel');showPanel(current.panel,'stay');setResolution(current.resolution??null);setCanReturnQuery(current.can_return_query??false);}catch{setMessage('The reading service is unavailable. Reopen the application to continue.');}}
     finally{setBusy(false);}}
   async function openFile(selected:File){return workspaceOperation(async()=>{const origin=document.activeElement;position.captureCurrent();setBusy(true);try{
-    if(selected.size>16*1024**2)throw new Error('This input exceeds the 16 MiB opening limit.');
-    const response=await fetch(`/api/${fileMode}`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Sabueso-Revision':panel?.revision??'','X-Sabueso-Resolution':resolution?.revision??''},body:selected});if(!response.ok){const error=await response.json();throw new Error(error.error??'Could not open the Card.');}const result=await response.json();showReference(null);applyReading(result,'reset',origin);setMessage(`${fileMode==='deck'?'Deck':fileMode==='reading'?'Original reading':'Card'} opened. Choose where to explore.`);
+    const limit=fileOpenLimits.current?.[fileMode];
+    if(limit!==undefined&&selected.size>limit)throw new Error(`This input exceeds the ${limit/1024**2} MiB opening limit.`);
+    const label=fileMode==='deck'?'Deck':fileMode==='reading'?'Original reading':'Card';
+    setMessage(`Opening ${label.toLowerCase()}…`);
+    const response=await fetch(`/api/${fileMode}`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Sabueso-Revision':panel?.revision??'','X-Sabueso-Resolution':resolution?.revision??''},body:selected});
+    const result=await readResponse(response);showReference(null);applyReading(result,'reset',origin);setMessage(`${label} opened. Choose where to explore.`);
     }catch(error){setMessage(String(error));}finally{setBusy(false);if(file.current)file.current.value='';}});}
   async function acquire(choice_ref?:string){if(!ready||busy||queryActive)return;setBusy(true);setMessage('Starting the requested public-source query…');
     try{const revisions={revision:panel?.revision??'',resolution_revision:resolution?.revision??''};

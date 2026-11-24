@@ -6,6 +6,8 @@ import pytest
 
 from sabueso.core.card import Card
 from sabueso.core.errors import StorageError
+from sabueso.core.exploration_transport import BYTE_LIMIT
+from sabueso.explorer import _service
 from sabueso.explorer._service import _Service
 
 
@@ -64,6 +66,12 @@ def test_actual_file_body_upload_and_stale_refusal(tmp_path):
             service.origin = str(client.make_url("/")).rstrip("/")
             headers = {"Origin": service.origin, "X-Sabueso-Revision": ""}
             await client.post("/auth", json={"token": service.token}, headers=headers)
+            response = await client.get("/api/panel")
+            assert (await response.json())["file_open_limits"] == {
+                "card": 16 * 1024**2,
+                "deck": 16 * 1024**2,
+                "reading": BYTE_LIMIT,
+            }
             response = await client.post(
                 "/api/reading", data=path.read_bytes(), headers=headers
             )
@@ -74,5 +82,60 @@ def test_actual_file_body_upload_and_stale_refusal(tmp_path):
                 "/api/reading", data=path.read_bytes(), headers=headers
             )
             assert response.status == 400
+            headers["X-Sabueso-Revision"] = panel["revision"]
+            invalid = await client.post("/api/reading", data=b"{", headers=headers)
+            assert invalid.status == 400
+            response = await client.get("/api/panel")
+            assert (await response.json())["panel"] == panel
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("chunked", [False, True])
+def test_reading_upload_limit_is_inclusive_and_route_specific(
+    tmp_path, monkeypatch, chunked
+):
+    pytest.importorskip("aiohttp")
+    limits = {"card": 512, "deck": 512, "reading": 1024}
+    monkeypatch.setattr(_service, "FILE_OPEN_LIMITS", limits)
+
+    async def run():
+        from aiohttp import CookieJar
+        from aiohttp.test_utils import TestClient, TestServer
+
+        service = _Service(tmp_path)
+        accepted = []
+        service.load_reading = accepted.append
+        service.load_deck = lambda _: pytest.fail("Oversized Deck reached its loader")
+        service.load_card = lambda _: pytest.fail("Oversized Card reached its loader")
+
+        async with TestClient(
+            TestServer(service.application()), cookie_jar=CookieJar(unsafe=True)
+        ) as client:
+            service.origin = str(client.make_url("/")).rstrip("/")
+            headers = {"Origin": service.origin, "X-Sabueso-Revision": ""}
+            await client.post("/auth", json={"token": service.token}, headers=headers)
+
+            async def chunks(payload):
+                yield payload[:503]
+                yield payload[503:]
+
+            async def upload(kind, payload):
+                return await client.post(
+                    f"/api/{kind}",
+                    data=chunks(payload) if chunked else payload,
+                    headers=headers,
+                )
+
+            payload = b"x" * limits["reading"]
+            assert (await upload("reading", payload)).status == 200
+            oversized = await upload("reading", payload + b"x")
+            assert (
+                oversized.status == 413
+                and "opening limit" in (await oversized.json())["error"]
+            )
+            assert (await upload("deck", payload)).status == 413
+            assert (await upload("card", payload)).status == 413
+            assert accepted == [payload]
 
     asyncio.run(run())

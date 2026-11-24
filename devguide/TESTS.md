@@ -1141,6 +1141,15 @@ See the [S1 receipt](evidence/interactive_card_app_checkpoint_20261113.json) for
 the exact current scope and [implementation plan](pending_proposals/interactive_implementation_0160.md)
 for remaining work and the provider boundary.
 
+For saved-reading admission, select `tests/explorer/test_reading_upload_offline.py`
+with the explorer/workspace and package-data gates. Check per-route budgets,
+inclusive exact length, oversized declared and chunked input, inert native
+decoding, malformed input and stale revisions. Build and typecheck, then run
+`devtools/deck_explorer_journey.mjs --reading-upload <original-workspace>` on the
+retained public BTS workspace that exceeded the earlier 16 MiB picker limit.
+Check the fresh **Open reading** route and both retained panes after a refused
+selection. Use the [receiving record](evidence/interactive_reading_upload_checkpoint_20261123.json).
+
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package
 data gates. Check repeated Deck occurrences, exact source/Back, both revision

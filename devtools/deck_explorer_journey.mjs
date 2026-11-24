@@ -8,8 +8,10 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
 import {receiveDeckPosition} from './standalone_probe/receive_position.mjs';
 import {receiveReference} from './standalone_probe/receive_reference.mjs';
+import {receiveReadingUpload} from './standalone_probe/receive_reading_upload.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
-const output=path.resolve(option('--output')),card=path.resolve(option('--deck'));
+const readingUpload=option('--reading-upload');
+const output=path.resolve(option('--output')),card=path.resolve(readingUpload??option('--deck'));
 fs.mkdirSync(output,{recursive:false});
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const before=hash(card), children=[],logs=[];
@@ -26,13 +28,15 @@ try{
   const server=net.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const port=server.address().port;await new Promise(resolve=>server.close(resolve));
   const model=option('--model');
-  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
+  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')||readingUpload?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
   await until(async()=>{try{browser=await connectNative(`http://127.0.0.1:${port}`);return true;}catch{return false;}},'actual Qt application');
   const page=browser.contexts()[0].pages()[0];page.on('pageerror',error=>result.errors.push(String(error)));
   if(args.includes('--empty')){await page.waitForFunction(()=>!!document.querySelector('.welcome button:not(:disabled)'));result.checks.empty_entry_visible=true;const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[card]});}
-  await page.waitForFunction(()=>!!document.querySelector('[data-view-ref]'),null,{timeout:60000});
+  if(!readingUpload)await page.waitForFunction(()=>!!document.querySelector('[data-view-ref]'),null,{timeout:60000});
   const current=()=>page.evaluate(()=>({ref:document.querySelector('[data-view-ref]').dataset.viewRef,result:document.querySelector('[data-view-ref]').dataset.resultRef,text:document.querySelector('[data-testid="reading-text"]').textContent}));
-  if(args.includes('--receive-reference')){
+  if(readingUpload){
+    await receiveReadingUpload(page,result,output,card);
+  }else if(args.includes('--receive-reference')){
     await receiveReference(page,result,output,Boolean(model));
   }else if(args.includes('--resume-scientific')){
     const state=()=>page.evaluate(async()=>await(await fetch('/api/panel')).json());

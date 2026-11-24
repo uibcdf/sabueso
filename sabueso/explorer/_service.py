@@ -20,6 +20,7 @@ from depdigest import dep_digest
 
 from sabueso.core.card import Card
 from sabueso.core.errors import ArgumentError, SabuesoError, StorageError
+from sabueso.core.exploration_transport import BYTE_LIMIT as READING_BYTE_LIMIT
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._layout import LIMIT as LAYOUT_LIMIT
 from sabueso.explorer._layout import _Layout
@@ -29,6 +30,12 @@ from sabueso.explorer._session import _Session
 
 ASSETS = Path(__file__).parent / "_assets"
 COOKIE = "sabueso_explorer"
+CARD_DECK_BYTE_LIMIT = 16 * 1024**2
+FILE_OPEN_LIMITS = {
+    "card": CARD_DECK_BYTE_LIMIT,
+    "deck": CARD_DECK_BYTE_LIMIT,
+    "reading": READING_BYTE_LIMIT,
+}
 REFERENCE_ACTIONS = {
     "back",
     "back_to",
@@ -460,7 +467,9 @@ class _Service:
                 )
             return response
 
-        app = web.Application(middlewares=[boundary], client_max_size=16 * 1024**2)
+        app = web.Application(
+            middlewares=[boundary], client_max_size=FILE_OPEN_LIMITS["card"]
+        )
 
         async def asset(request):
             name = request.match_info.get("name", "index.html")
@@ -486,7 +495,11 @@ class _Service:
                     else None
                 )
                 return web.json_response(
-                    {**self.response(result), "reference": reference}
+                    {
+                        **self.response(result),
+                        "reference": reference,
+                        "file_open_limits": FILE_OPEN_LIMITS,
+                    }
                 )
 
         async def action(request):
@@ -521,8 +534,9 @@ class _Service:
                 result = await asyncio.to_thread(self.load_card, body)
             return web.json_response(self.response(result))
 
-        async def load_deck(request):
-            raw = await request.read()
+        async def load_file(request):
+            kind = request.path.rsplit("/", 1)[-1]
+            limit = FILE_OPEN_LIMITS[kind]
             async with self.lock:
                 revision = self.session.revision if self.session else ""
                 resolution = self.resolution.revision if self.resolution else ""
@@ -533,11 +547,23 @@ class _Service:
                     raise ArgumentError(
                         "The reading changed; reload before opening this file."
                     )
-                loader = (
-                    self.load_reading
-                    if request.path.endswith("/reading")
-                    else self.load_deck
-                )
+                try:
+                    if (
+                        request.content_length is not None
+                        and request.content_length > limit
+                    ):
+                        raise web.HTTPRequestEntityTooLarge(limit)
+                    raw = await request.clone(client_max_size=limit).read()
+                except web.HTTPRequestEntityTooLarge:
+                    error = web.json_response(
+                        {
+                            "error": f"This input exceeds the {limit // 1024**2} MiB opening limit."
+                        },
+                        status=413,
+                    )
+                    error.force_close()
+                    return error
+                loader = self.load_reading if kind == "reading" else self.load_deck
                 result = await asyncio.to_thread(loader, raw)
             return web.json_response(self.response(result))
 
@@ -631,8 +657,8 @@ class _Service:
                 web.post("/api/action", action),
                 web.post("/api/reference", reference_action),
                 web.post("/api/card", load),
-                web.post("/api/deck", load_deck),
-                web.post("/api/reading", load_deck),
+                web.post("/api/deck", load_file),
+                web.post("/api/reading", load_file),
                 web.post("/api/resolve", resolve),
                 web.post("/api/resolve-choice", resolve),
                 web.post("/api/resolve-back", resolve),
@@ -663,18 +689,18 @@ async def _run(args, resolver=None):
     runner, bootstrap_owned = None, None
     try:
         if args.card:
-            if args.card.stat().st_size > 16 * 1024**2:
+            if args.card.stat().st_size > FILE_OPEN_LIMITS["card"]:
                 raise ArgumentError("This Card exceeds the 16 MiB opening limit.")
             data = await asyncio.to_thread(
                 lambda: json.loads(args.card.read_text(encoding="utf-8"))
             )
             await asyncio.to_thread(service.load_card, data)
         elif args.reading:
-            if args.reading.stat().st_size > 64 * 1024**2:
+            if args.reading.stat().st_size > FILE_OPEN_LIMITS["reading"]:
                 raise ArgumentError("This reading exceeds the 64 MiB opening limit.")
             await asyncio.to_thread(service.load_reading, args.reading.read_bytes())
         elif args.deck:
-            if args.deck.stat().st_size > 16 * 1024**2:
+            if args.deck.stat().st_size > FILE_OPEN_LIMITS["deck"]:
                 raise ArgumentError("This Deck exceeds the 16 MiB opening limit.")
             await asyncio.to_thread(service.load_deck, args.deck.read_bytes())
         model = getattr(args, "experimental_model", None)

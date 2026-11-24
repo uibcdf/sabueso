@@ -245,7 +245,8 @@ unvisited science remains `not_saved`.
 Pending queries, layout, model/camera/scene and provider tokens are not saved.
 Use a separately saved layout and explicitly supplied model when needed.
 Workspace admission is bounded to 64 MiB encoded/decoded and 256 MiB logical
-receiving; the file chooser currently limits inputs to 16 MiB. Distinct native
+receiving. **Open reading** accepts saved files up to the 64 MiB encoded reading
+limit. **Open Card** and **Open Deck** retain their 16 MiB input budgets. Distinct native
 Deck components can repeat captured data, so larger scientific workspaces may
 spend substantial time in original verification. This is explicit saving, not
 automatic crash recovery. The [format/scope guide](../../devguide/pending_proposals/interactive_workspace_persistence_0160.md)

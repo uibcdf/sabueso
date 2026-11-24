@@ -38,7 +38,7 @@ used the actual saved file and the normal file-input handler.
 
 | Observed on screen | Follow-up to evaluate |
 | --- | --- |
-| **Open reading** refused a workspace emitted by **Save workspace**. | Align the workspace save and open contracts, keeping bounded input validation. Exercise the complete route through the file picker in a fresh session. |
+| **Open reading** refused a workspace emitted by **Save workspace**. | The [picker correction](#saved-reading-picker-correction) aligns save and reopen admission and receives the same file in a fresh Qt session. |
 | The same **Sources / questions** label opens the route to the captured ligand and the route to assay/publication context. **Open** and **Support** sit beside it. | Give the next action a more specific label when a retained destination is known. Verify that the wording leads to the original record. |
 | The measurement appears below several technical fields in the default card. The context panel also occupies a third of the workspace after pinning, and compact headings split technical role names in the remaining reading columns. | Bring the original quantity and unit forward and give more space to the two readings when comparing. Keep the full field details and original titles accessible. |
 
@@ -49,6 +49,23 @@ logs and the generated workspace are retained under
 `recovered_work/interactive-internal-walkthrough-20261123-1/` on the development
 machine. The walkthrough used source `93d212349ae8f0ba81e212ef65fea21e7050f5fa`
 with editable Sabueso, Python 3.14.10, PySide6 6.11.2 and aiohttp 3.14.5.
+
+## Saved-reading picker correction
+
+The loopback service supplies per-file opening limits to the renderer.
+**Open reading** uses the native 64 MiB encoded ceiling. Native decoding keeps
+its separate 64 MiB byte ceiling and existing complete original validation.
+**Open Card** and **Open Deck** use a 16 MiB input budget. The service checks the
+active revision before admitting a saved upload. Oversized or invalid input
+leaves the current workspace and temporary reference available.
+
+The [local checkpoint](../evidence/interactive_reading_upload_checkpoint_20261123.json)
+binds the fresh Qt checks on the original 19,590,793-byte workspace and the
+small controls for exact, oversized, malformed and chunked requests. The
+picker restored all five Deck occurrences in 50.9 s in a fresh Linux/Xvfb
+session after the other Sabueso test gates finished. Peak summed RSS across
+the complete UI check was 1.46 GiB. The same picker took 98.1 s while pytest
+shared the two allowed CPUs. These are observations for this file and host.
 
 ## Maintainer preparation
 
@@ -65,10 +82,9 @@ Record source SHA, dependency cohort, screen/input accessibility needs and the
 prepared `inputs.json`. Prepare the save/restart task from the returned Deck or
 a bounded reading. The full deep BTS activity trail can reach the decoded
 workspace limit. Note any refusal and whether the participant recovers.
-Use a saved reading within 16 MiB for the **Open reading** task. For a larger
-workspace saved by the application, relaunch with
-`python -m sabueso.explorer --reading <saved-workspace> --output-directory <new-owned-directory>`
-in the same Conda environment. The supplied Card/Deck tasks run offline.
+Open the saved workspace from **Open reading** in a fresh session. The launcher
+also accepts `--reading <saved-workspace>` with a new output directory. The
+supplied Card/Deck tasks run offline.
 Molecular tasks require a separately supplied public model and the experimental
 provider cohort; keep their unestablished correspondence visible. Do not present
 the experimental panel as mapped annotation navigation.

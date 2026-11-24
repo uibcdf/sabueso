@@ -28,6 +28,12 @@ requests a readiness notice with an exact development revision or artifact.
 The plan ledger stands at 20 done / 11 partial / 2 todo.
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns this work.
 
+The [saved-reading picker correction](evidence/interactive_reading_upload_checkpoint_20261123.json)
+opens the public 18.7 MiB BTS workspace in a fresh Qt session. Saved-reading
+uploads use the native 64 MiB encoded ceiling, with the existing separate
+decoded limit. Card and Deck inputs use 16 MiB. Malformed and oversized inputs
+preserve the current reading and temporary reference.
+
 The [interim issue recovery plan](ISSUE_RECOVERY_PLAN.md) is complete at local
 scope. The [local issue review](ISSUE_RECOVERY_INVENTORY.md) records the
 disposition of the 53 identified references and the 17 partial comment threads.

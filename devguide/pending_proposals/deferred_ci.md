@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Align saved-reading picker admission with the native reader (2026-11-23)
+
+From `08865206`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the public BTS workspace through **Open reading** in fresh Qt.
+The [receipt](../evidence/interactive_reading_upload_checkpoint_20261123.json)
+records 222 offline explorer/workspace cases, two package-data cases and the
+actual picker and refusal checks. Apply exact-final-source CI and governance
+and applicable installed-candidate checks through [the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Temporary independent reference reading (2026-11-23)
 
 From `b7d80454`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

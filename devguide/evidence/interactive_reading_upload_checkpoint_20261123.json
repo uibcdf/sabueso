@@ -1,0 +1,107 @@
+{
+  "format": "sabueso.reading_upload_receipt@1",
+  "date_local": "2026-11-23",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "environment": "MolI_dev@3.14; editable Sabueso, aiohttp 3.14.5 and PySide6 6.11.2",
+  "source_parent": "08865206ef6afe779dee8c7328790994a13a3d39",
+  "code_sha256": {
+    "devtools/deck_explorer_journey.mjs": "9824f821ca56ecfde9fcc3efc63fe83ddb46e745e65891cef1436692547d94a1",
+    "devtools/standalone_probe/receive_reading_upload.mjs": "423ce23241661f4d7b0514d0b5ba703d670be3476bd7ee1466dcbf4d88a952d0",
+    "frontend/explorer/src/app.tsx": "fc3764c1cd50cf464b042e35a26996db6965cfed3f63bdd86a6ed15a40b0067d",
+    "sabueso/explorer/_assets/app.js": "6f5b521f6eab6641cdb10498737cc7991df7a1164e6318c652c4f59374406a1e",
+    "sabueso/explorer/_service.py": "044d72a6936611d60c2e04560b4cfb977389d02e2b690b2742409eb36cd6555f",
+    "tests/explorer/test_reading_upload_offline.py": "78931ae50a0b779314c204955ba97f47979196bafa579786ac4ca56972a4fbba"
+  },
+  "encoded_open_limits_bytes": {
+    "card": 16777216,
+    "deck": 16777216,
+    "reading": 67108864
+  },
+  "native_reading_decoded_ceiling_bytes": 67108864,
+  "verification": {
+    "focused_upload": {
+      "passed": 6,
+      "warnings": 0,
+      "stream_sha256": "3255c494c6d8e15508fde203fdf76ff7d5122cd53125fc0c4f5aa72d7da6a5d0"
+    },
+    "explorer_and_workspace_offline": {
+      "passed": 222,
+      "warnings": 4,
+      "stream_sha256": "281ebc8474db1bf1d338ca73a9d155f708519aecca9678c8c3cb12d6efb756d2"
+    },
+    "package_data": {
+      "passed": 2,
+      "warnings": 0,
+      "stream_sha256": "530376ae6a751e70937ffe77f761f0953e443b9e89ca43cd3e0728bd0681b26d"
+    },
+    "frontend_typecheck_and_build": "passed",
+    "fresh_qt_picker": {
+      "scope": "Linux/Xvfb, actual Open reading action and product verifier with the original retained five-occurrence public Deck. Other Sabueso test gates had finished.",
+      "checks": {
+        "fresh_picker_has_no_reading": true,
+        "input_exceeds_card_and_deck_limit": true,
+        "original_workspace_is_saved_and_has_five_occurrences": true,
+        "repeated_protein_occurrences_are_distinct": true,
+        "malformed_input_preserves_both_readings": true,
+        "oversized_reading_preserves_both_readings": true,
+        "card_picker_keeps_its_smaller_limit": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "encoded_bytes": 19590793,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "open_elapsed_s": 50.855408175,
+      "peak_and_limits": {
+        "elapsed_s": 71.924,
+        "peak_owned_rss_bytes": 1565323264,
+        "minimum_host_available_bytes": 51017822208,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      },
+      "receipt_sha256": "8eeeef0aa00cc007dc92cdf3057a62b5db6fdf07d6f6e05ac7b4a316fd6edf07"
+    },
+    "picker_with_parallel_pytest": {
+      "scope": "The same public Deck and Qt action while the offline explorer pytest gate shared the two allowed CPUs.",
+      "checks": {
+        "fresh_picker_has_no_reading": true,
+        "input_exceeds_card_and_deck_limit": true,
+        "original_workspace_is_saved_and_has_five_occurrences": true,
+        "repeated_protein_occurrences_are_distinct": true,
+        "malformed_input_preserves_both_readings": true,
+        "oversized_reading_preserves_both_readings": true,
+        "card_picker_keeps_its_smaller_limit": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "encoded_bytes": 19590793,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "open_elapsed_s": 98.11457698099998,
+      "peak_and_limits": {
+        "elapsed_s": 129.97,
+        "peak_owned_rss_bytes": 1536577536,
+        "minimum_host_available_bytes": 51880394752,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      },
+      "receipt_sha256": "b51f1278c7f8c416b6efcd24344b72d3beba3a95fb1e91044e6d5eb2ffbf5621"
+    }
+  },
+  "scope": "Saved-reading picker admission and retained state on refusal. Native saved formats, integrity verification and decoded ceilings are the existing contracts. Human review and installed-platform qualification remain pending.",
+  "local_evidence": "recovered_work/explorer-upload-20261123-1"
+}

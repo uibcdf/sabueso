@@ -65,9 +65,10 @@ refusal, both readings remained available and the workspace stayed unsaved.
 The successful save/reopen check saves the original Deck at its return point
 while the reference still shows the activity reading. Forgejo #124 tracks
 the deeper save limit for the workload and recovery review.
-That successful workspace also exceeds the 16 MiB file picker limit. Open
-such a workspace with the [launcher's `--reading` option](interactive_researcher_review_0160.md).
-The fresh service run through that route restored the original Deck.
+That successful workspace exceeded the former 16 MiB file picker limit.
+The fresh service run through `--reading` restored the original Deck. The
+[subsequent picker correction](interactive_researcher_review_0160.md#saved-reading-picker-correction)
+aligns **Open reading** with the native encoded admission limit.
 
 ## Acceptance checks
 
