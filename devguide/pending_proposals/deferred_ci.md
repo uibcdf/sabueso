@@ -9,6 +9,17 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse the original view selection target (2026-11-23)
+
+From `eaf22aaa`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the local optimization in the format-35 verifier and historical literal
+comparison reader. The
+[receipt](../evidence/interactive_saved_view_target_checkpoint_20261123.json)
+records the selected native, workspace and real Qt checks. Apply exact-final-
+source CI, governance and installed-candidate checks through
+[the existing recovery route](../TESTS.md#recovering-deferred-ci).
+Git and #124 record the tested intermediate `[skip ci]` checkpoint.
+
 ### Remove repeated workspace decoding and scalar measurement (2026-11-23)
 
 From `5682db7e`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

@@ -28,17 +28,32 @@ goes from 46.6 to 41.2 s. The file-picker observations in fresh Linux/Xvfb
 sessions go from 50.9 to 41.2 s. Each timing is a single observation on the
 same host and file. The original profile found 4,120 version-35 view state
 checks. After removing the duplicate opening work, repeated reads of immutable
-captured locations and canonical comparisons are the next candidates for
-measurement inside the verifier. Start with the selection target resolved for
-each entry of the same saved view, and compare reuse within that view. Verify
-every entry's own location and provenance. Each saved view still requires its
-own content, source and navigation checks, and logical budgets count repeated
-occurrences.
+captured locations and canonical comparisons were the next candidates for
+measurement inside the verifier. The
+[selection-target result](#reuse-the-selection-target-within-each-saved-view)
+records the first of those changes.
 
 The full historical comparison test selection reached its elapsed ceiling
 on the archived public cases. The selected transport, shared-value, historical
 reader and application checks have separate complete receipts. Keep the full
 historical comparison matrix pending for a longer dedicated run.
+
+### Reuse the selection target within each saved view
+
+The format-35 verifier now passes the resolved selection target through request,
+state and profile checks. The historical comparison reader does the same for
+its replayed literal views. Each entry still resolves its own typed location
+and verifies its focal capture, value, key, ordinal, support and cells.
+Delegated historical predicates still run.
+
+On the same public BTS workspace, the fresh service observations were
+40.0 and 39.0 s before and after the change. The fresh Linux/Xvfb file picker
+observed 41.2 and 40.8 s. The file-picker difference is small for a single
+observation per version. An instrumented comparison counted 146,347 and
+120,815 location resolutions across the complete service opening. The
+[selection-target receipt](../evidence/interactive_saved_view_target_checkpoint_20261123.json)
+records the instrumented resolution counts, exact restored members and selected
+original-verifier and workspace tests.
 
 ## In-memory composition increment (2026-11-15)
 

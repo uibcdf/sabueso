@@ -441,9 +441,12 @@ def verify_literal_view(view, record):
     require(mode in ("live", "saved"), "Unknown original literal request mode.")
     replay.access._mode = mode
     shadow = replay.shadow(view)
-    _verify_request(shadow, replay.access)
-    _verify_profile(shadow, record["native_payload"], replay.access)
-    _verify_state(shadow, record, record["native_payload"], replay.access)
+    resolved_target = replay.access._resolve(shadow._selection._target["location"])
+    _verify_request(shadow, replay.access, resolved_target)
+    _verify_profile(shadow, record["native_payload"], replay.access, resolved_target[1])
+    _verify_state(
+        shadow, record, record["native_payload"], replay.access, resolved_target[1]
+    )
 
 
 def register_bundle(

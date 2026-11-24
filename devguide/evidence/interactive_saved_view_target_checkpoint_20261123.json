@@ -1,0 +1,162 @@
+{
+  "format": "sabueso.saved_view_target_reuse_observation@1",
+  "date_local": "2026-11-23",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_parent": "eaf22aaabbb767f2a8092e9379a9eba138b25d48",
+  "code_sha256": {
+    "sabueso/core/card_exploration_verification_v35.py": "cf9000170d57fa08c8dfc366f9df43e78561379d5c6952a0687f69378d3de1c4",
+    "sabueso/core/card_exploration_knowledge_comparison.py": "e058da2e9edf42c7abebad69284f162e8281e31b5e26719e6968c8eae975459c"
+  },
+  "input": {
+    "encoded_bytes": 19590793,
+    "sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b"
+  },
+  "fresh_backend": {
+    "scope": "One isolated elapsed observation per variant, same file and five exact restored item descriptors.",
+    "baseline": {
+      "seconds": 40.02823753305711,
+      "resources": {
+        "elapsed_s": 42.321,
+        "peak_owned_rss_bytes": 623345664,
+        "minimum_host_available_bytes": 53190082560,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate": {
+      "seconds": 39.043218368897215,
+      "resources": {
+        "elapsed_s": 41.318,
+        "peak_owned_rss_bytes": 606822400,
+        "minimum_host_available_bytes": 53800710144,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "resolution_counts": {
+    "scope": "CardAccess._resolve calls in an instrumented backend run per variant. The counters cover the complete service reading.",
+    "parent": {
+      "calls": 146347,
+      "result_sha256": "c9c5b694e1944a9f88f35d3081009bb40946486bd4ec01f93c79e59278fa4e51",
+      "resources": {
+        "elapsed_s": 47.618,
+        "peak_owned_rss_bytes": 633679872,
+        "minimum_host_available_bytes": 52966940672,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate": {
+      "calls": 120815,
+      "result_sha256": "05c046d2ca4eba7d6306245bc4f47362ff601c5f566e50fdf179a716cb9e71cb",
+      "resources": {
+        "elapsed_s": 44.316,
+        "peak_owned_rss_bytes": 599920640,
+        "minimum_host_available_bytes": 52697968640,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "fresh_qt": {
+    "scope": "Same Linux/Xvfb host and Open reading action. One observation per source checkpoint.",
+    "baseline_receipt": "devguide/evidence/interactive_workspace_reopening_checkpoint_20261123.json",
+    "baseline_seconds": 41.226669290000004,
+    "candidate_seconds": 40.755605100000004,
+    "checks": {
+      "fresh_picker_has_no_reading": true,
+      "input_exceeds_card_and_deck_limit": true,
+      "original_workspace_is_saved_and_has_five_occurrences": true,
+      "repeated_protein_occurrences_are_distinct": true,
+      "malformed_input_preserves_both_readings": true,
+      "oversized_reading_preserves_both_readings": true,
+      "card_picker_keeps_its_smaller_limit": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "qt_receipt_sha256": "5666a686ee7476dec1a6b886885777eaf7d8ad847d049a8a7a042fb096c6e0db",
+    "resources": {
+      "elapsed_s": 61.569,
+      "peak_owned_rss_bytes": 1472720896,
+      "minimum_host_available_bytes": 53470486528,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "verification": {
+    "native-verification": {
+      "passed": 77,
+      "stream_sha256": "dd6a4ac272c99895954a273fcbd94f36160974b395a25c5249c3718dcd0eabcb",
+      "resources": {
+        "elapsed_s": 150.288,
+        "peak_owned_rss_bytes": 266534912,
+        "minimum_host_available_bytes": 52697968640,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "workspace": {
+      "passed": 27,
+      "stream_sha256": "6dfa0b85221b7bd3e82654397f71c78dac0cb035cbdb36ab776ec945fe5b2d1b",
+      "resources": {
+        "elapsed_s": 66.075,
+        "peak_owned_rss_bytes": 280522752,
+        "minimum_host_available_bytes": 53727322112,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "local_evidence": "recovered_work/explorer-view-target-20261123-1"
+}

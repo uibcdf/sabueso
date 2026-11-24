@@ -351,8 +351,8 @@ and navigation are unchanged. This bounded improvement does not close S6.2.
 The [workspace reopening increment](interactive_workspace_cost_0160.md#reopening-the-public-bts-workspace-2026-11-23)
 removes a second decode and parse on the same 18.7 MiB BTS workspace. The
 existing original verifier still admits the complete workspace before display.
-The baseline profile points to repeated work inside original view validation
-for the next measured increment.
+The [selection-target follow-up](interactive_workspace_cost_0160.md#reuse-the-selection-target-within-each-saved-view)
+also reuses each view's resolved target across its common verification checks.
 
 ## Current closeout ledger
 

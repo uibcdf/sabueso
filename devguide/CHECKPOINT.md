@@ -36,8 +36,10 @@ preserve the current reading and temporary reference.
 
 The [workspace reopening follow-up](pending_proposals/interactive_workspace_cost_0160.md#reopening-the-public-bts-workspace-2026-11-23)
 reduces that fresh Qt opening observation from 50.9 to 41.2 s. The shared
-original verifier now receives the input after one decode and parse. The
-next performance target is repeated work inside view and source validation.
+original verifier now receives the input after one decode and parse.
+The [selection-target follow-up](pending_proposals/interactive_workspace_cost_0160.md#reuse-the-selection-target-within-each-saved-view)
+removes repeated resolution of the same target within a saved view. Qt opened
+the same workspace in 40.8 s in a single fresh observation.
 
 The [interim issue recovery plan](ISSUE_RECOVERY_PLAN.md) is complete at local
 scope. The [local issue review](ISSUE_RECOVERY_INVENTORY.md) records the

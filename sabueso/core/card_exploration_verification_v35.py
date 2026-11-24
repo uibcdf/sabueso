@@ -41,10 +41,13 @@ from .errors import StorageError
 from .snapshot import canonical_json, digest
 
 
-def _verify_request(view, access):
-    _, full = access._resolve(view._selection._target["location"])
-    if full["kind"] == "result" and full["result_ref"] in access._metadata_refs:
-        return _verify_literal_metadata_request(view, access)
+def _verify_request(view, access, resolved_target):
+    _, target_location = resolved_target
+    if (
+        target_location["kind"] == "result"
+        and target_location["result_ref"] in access._metadata_refs
+    ):
+        return _verify_literal_metadata_request(view, access, resolved_target)
     from .card_exploration_bioactivity_v2 import (
         is_explanation as is_bioactivity_explanation,
     )
@@ -628,14 +631,16 @@ def _verify_links(view):
         )
 
 
-def _verify_state(view, record, native, access):
+def _verify_state(view, record, native, access, target_location):
     from .card_exploration import CardItem
     from .card_exploration_quaternary import is_explanation as is_quaternary_explanation
     from .card_exploration_sites import is_explanation as is_site_explanation
 
-    def is_explanation(value):
-        _, full = access._resolve(value._selection._target["location"])
-        if full["kind"] == "result" and full["result_ref"] in access._metadata_refs:
+    def is_explanation():
+        if (
+            target_location["kind"] == "result"
+            and target_location["result_ref"] in access._metadata_refs
+        ):
             return False
         from .card_exploration_bioactivity_v2 import (
             is_explanation as is_bioactivity_explanation,
@@ -643,11 +648,11 @@ def _verify_state(view, record, native, access):
         from .card_exploration_chemical import is_explanation as is_chemical_explanation
 
         return (
-            is_bioactivity_explanation(value)
-            or is_chemical_explanation(value)
-            or is_site_explanation(value)
-            or is_quaternary_explanation(value)
-            or is_assembly_explanation(value)
+            is_bioactivity_explanation(view)
+            or is_chemical_explanation(view)
+            or is_site_explanation(view)
+            or is_quaternary_explanation(view)
+            or is_assembly_explanation(view)
         )
 
     from .card_exploration_storage import _cell_record
@@ -762,9 +767,7 @@ def _verify_state(view, record, native, access):
         segments = owned["segments"]
         if view._selection._scientific is not None:
             expected_key, expected_ordinal = segments[-1]["value"], None
-        elif owned == access._resolve(view._selection._target["location"])[
-            1
-        ] and not isinstance(original, (dict, list)):
+        elif not isinstance(original, (dict, list)) and owned == target_location:
             expected_key, expected_ordinal = None, None
         elif view._field_panel == "annotated_regions":
             from ._sequence_change_history_v1.annotations import annotation_path
@@ -834,7 +837,7 @@ def _verify_state(view, record, native, access):
                 and (
                     native.get("basis") == "stored_literal"
                     or structural_explanation(view) is not None
-                    or is_explanation(view)
+                    or is_explanation()
                 )
                 and segments[0]["value"] == "source_assertion_store"
             )
@@ -887,7 +890,7 @@ def _verify_state(view, record, native, access):
             _verify_cell(actual, expected)
 
 
-def _verify_profile(view, native, access):
+def _verify_profile(view, native, access, target_location):
     from .card_exploration_adapter_v1 import _v1_region_request
 
     if (
@@ -988,7 +991,7 @@ def _verify_profile(view, native, access):
     if (
         isinstance(native, dict)
         and native.get("question") == "region_coverage"
-        and access._resolve(view._selection._target["location"])[1]["kind"] == "result"
+        and target_location["kind"] == "result"
     ):
         effective, status, reason = _v1_region_request(
             view._explorer, native["options"]
@@ -1466,17 +1469,18 @@ def _verify_views(bundle, nodes):
             and view._record_panel in (None, "classification", "coverage"),
             "Unsupported saved profile adapter.",
         )
-        native = _verify_request(view, access)
-        _verify_state(view, record, native, access)
+        resolved_target = access._resolve(view._selection._target["location"])
+        native = _verify_request(view, access, resolved_target)
+        _verify_state(view, record, native, access, resolved_target[1])
         _verify_display(view, record)
-        _verify_profile(view, native, access)
+        _verify_profile(view, native, access, resolved_target[1])
     _verify_support(bundle, nodes)
     from .card_exploration_molecule_activity_v2 import verify_roots
 
     verify_roots(bundle, nodes)
 
 
-def _verify_literal_metadata_request(view, access):
+def _verify_literal_metadata_request(view, access, resolved_target):
     """Original literal predicates after explicit metadata ownership routing.
 
     Opaque context/native_payload/explanations keys never select scientific
@@ -1484,7 +1488,7 @@ def _verify_literal_metadata_request(view, access):
     """
     from .card_exploration_science import _encode, _encoding
 
-    native, full = access._resolve(view._selection._target["location"])
+    native, full = resolved_target
     require(
         equal(
             native.get("native_payload", native)
