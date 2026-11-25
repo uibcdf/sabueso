@@ -457,3 +457,182 @@ print('inert original workspace received')
         timeout=60,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_indexed_deck_reads_only_the_entered_card_and_preserves_occurrences(tmp_path):
+    from sabueso.core.errors import ArgumentError
+    from sabueso.explorer._workspace_index import build_index, open_index
+
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    source = tmp_path / "original.json.gz"
+    service = _Service(tmp_path, _DeckSession(Deck([card, card]), tmp_path))
+    save_workspace(service, source)
+    original = source.read_bytes()
+    index = tmp_path / "derived.sqlite"
+    build_index(source, index)
+    full = read_workspace(source, tmp_path)[0]
+    deferred = open_index(source, index, tmp_path)
+    assert semantic(deferred.panel()) == semantic(full.panel())
+    assert len(deferred.reader.reads) == 1
+    assert not deferred.reader.verifications
+    refs = [item["ref"] for item in full.panel()["items"]]
+    assert len(set(refs)) == 2
+    for position, ref in enumerate(refs):
+        panel = act(deferred, "open", item_ref=ref)
+        assert panel["deck_context"]["entry_position"] == position
+        assert semantic(panel) == semantic(act(full, "open", item_ref=ref))
+        assert semantic(act(deferred, "back")) == semantic(act(full, "back"))
+    assert len(deferred.reader.verifications) == 1
+    with pytest.raises(ArgumentError, match="read-only"):
+        act(deferred, "save")
+    with pytest.raises(ArgumentError, match="complete reader"):
+        save_workspace(_Service(tmp_path, deferred), tmp_path / "refused.json")
+    assert source.read_bytes() == original
+    source.write_bytes(original + b"x")
+    with pytest.raises(StorageError, match="original workspace changed"):
+        open_index(source, index, tmp_path)
+
+
+def test_index_defers_saved_sites_and_contains_a_damaged_section(tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    from sabueso.core.card_exploration_shared_values_v12 import pack, unpack
+    from sabueso.core.card_exploration_storage import _seal
+    from sabueso.explorer._workspace_index import (
+        _receipt,
+        _store,
+        build_index,
+        check_index,
+        open_index,
+    )
+
+    card = Card.from_dict(
+        json.loads((DATA / "frozen_cards/schema_0.3.9__P52270.json").read_text())
+    )
+    explorer = card.explore()
+    overview = explorer.overview()
+    site = explorer.view("ligand_site_comparisons")
+    assert site.outcome["status"] == "ok" and site.items()
+    site.items()[0].related()
+    source = tmp_path / "sites.json.gz"
+    save_workspace(_Service(tmp_path, _Session(overview, tmp_path)), source)
+    index = tmp_path / "derived.sqlite"
+    build_index(source, index)
+    deferred = open_index(source, index, tmp_path)
+    full = read_workspace(source, tmp_path)[0]
+    assert full.current.view_ref == overview.view_ref
+    before = deferred.panel()
+    assert before["view_ref"] == full.panel()["view_ref"]
+    assert len(deferred.reader.reads) == 1 and not deferred.reader.verifications
+    actual = act(deferred, "topic", topic="ligand_site_comparisons")
+    assert (
+        actual["view_ref"]
+        == act(full, "topic", topic="ligand_site_comparisons")["view_ref"]
+    )
+    assert canonical_json(deferred.session.current.native_payload) == canonical_json(
+        full.current.native_payload
+    )
+    assert len(deferred.reader.verifications) == 1
+    assert act(deferred, "back")["view_ref"] == before["view_ref"]
+
+    address = next(iter(deferred.manifest["cards"].values()))
+    original_wire = deferred.reader.fetch(address)
+    with closing(sqlite3.connect(index)) as connection, connection:
+        connection.execute("UPDATE blocks SET body = ? WHERE ref = ?", (b"{}", address))
+    second = open_index(source, index, tmp_path)
+    preserved = second.panel()
+    with pytest.raises(StorageError, match="missing or changed"):
+        act(second, "topic", topic="ligand_site_comparisons")
+    assert second.panel() == preserved
+    assert not second.reader.verifications
+    with pytest.raises(StorageError, match="missing or changed"):
+        check_index(source, index)
+
+    # Exercise the native predicates with coherent block and envelope hashes.
+    # Only the test issuer recreates the receipt after changing archived meaning.
+    logical, _ = unpack(original_wire)
+    result = logical["objects"][
+        full.explorer.view("ligand_site_comparisons").result_ref
+    ]
+    result["native_payload"]["items"][0]["comparison"]["status"] = (
+        "synthetic alteration"
+    )
+    with closing(sqlite3.connect(index)) as connection, connection:
+        changed_address = _store(connection, _seal(pack(logical)))
+        manifest = {
+            **deferred.manifest,
+            "cards": dict.fromkeys(deferred.manifest["cards"], changed_address),
+        }
+        changed_manifest = _store(connection, manifest)
+    receipt = _receipt(index)
+    current = json.loads(receipt.read_text())
+    receipt.write_text(canonical_json({**current, "manifest": changed_manifest}))
+    resealed = open_index(source, index, tmp_path)
+    with pytest.raises(StorageError, match="site|field|result|native"):
+        act(resealed, "topic", topic="ligand_site_comparisons")
+    assert len(resealed.reader.reads) == 2
+    assert resealed.panel()["view_ref"] == before["view_ref"]
+
+
+def test_indexed_late_response_cannot_replace_a_new_reading(tmp_path, monkeypatch):
+    import asyncio
+
+    class Reading:
+        read_only = True
+        revision = "indexed"
+
+        def fork(self):
+            return Reading()
+
+        def panel(self):
+            return {"revision": self.revision}
+
+        def dispatch(self, request):
+            raise AssertionError("The test controls when the worker completes")
+
+    async def exercise(service, replacement):
+        worker = asyncio.get_running_loop().create_future()
+        monkeypatch.setattr(
+            asyncio.get_running_loop(), "run_in_executor", lambda *args: worker
+        )
+        pending = asyncio.create_task(
+            service.indexed_action({"revision": "indexed", "name": "overview"})
+        )
+        await asyncio.sleep(0)
+        assert service.panel() == {"revision": "indexed"}
+        service.session = replacement
+        service._workspace_changed()
+        worker.set_result({"revision": "late"})
+        result = await pending
+        assert result["indexed_cancelled"]
+        assert service.session is replacement
+        assert result["panel"]["revision"] == replacement.revision
+        assert service._indexed_pending is None
+
+    service = _Service(tmp_path, Reading())
+    asyncio.run(exercise(service, synthetic_session(tmp_path)))
+
+
+def test_index_retains_deck_entry_context_when_active_card_differs(tmp_path):
+    from sabueso.explorer._workspace_index import build_index, open_index
+
+    left = Card(meta={"card_id": "sabueso:protein:test:left", "entity_type": "protein"})
+    right = Card(
+        meta={"card_id": "sabueso:protein:test:right", "entity_type": "protein"}
+    )
+    session = _DeckSession(Deck([left, right]), tmp_path)
+    first, second = session.current.items()
+    act(session, "open", item_ref=first.member_ref)
+    session.card_session = _Session(second.open().overview(), tmp_path)
+    original = tmp_path / "cross-member.json.gz"
+    save_workspace(_Service(tmp_path, session), original)
+    index = tmp_path / "derived.sqlite"
+    build_index(original, index)
+    full = read_workspace(original, tmp_path)[0]
+    indexed = open_index(original, index, tmp_path)
+    assert semantic(full.panel()) == semantic(indexed.panel())
+    context = indexed.panel()["deck_context"]
+    assert context["entry_position"] == 0
+    assert context["card"]["card_ref"] != context["current_card"]["card_ref"]
+    assert semantic(act(full, "back")) == semantic(act(indexed, "back"))

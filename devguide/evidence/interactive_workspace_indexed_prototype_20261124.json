@@ -1,0 +1,348 @@
+{
+  "format": "sabueso.workspace_indexed_prototype_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "ac3f30f74e5afa15a3b8fab1e310ca29945422a2",
+  "verified_source_sha256": {
+    "sabueso/explorer/_workspace_index.py": "24a745d3a7d40a2d63b095ce4d9a8f0b18eeb2661c7d162d716d174a5bf809e8",
+    "sabueso/explorer/_workspace.py": "64bc9da6cc523b97aaa1adb351791c97a3e7fa592cbaf141115232a364a3d711",
+    "sabueso/explorer/_service.py": "8fbc7d0e24e2af818d0d66030d3bc0a9fcd9a1b59b0aa175c5b04a5661e4fbf8",
+    "sabueso/explorer/_session.py": "8d415b19a2af28ae54adaf9dd7f32d9af2a7e9745c30764b57b269cb1448d95b",
+    "sabueso/explorer/_deck_session.py": "8d159cc06da68d6b07571d5d2cfd191cb61ec564ad74ad65645ccb4359ddba78",
+    "sabueso/explorer/__main__.py": "990f51fac675c88ba8adb47549c3fc9c6bb76f46965dca0ee7bf836642c39704",
+    "sabueso/core/deck_exploration_storage.py": "b922fff146274972b2ac7129288332258b3eb1f4957edf39ab2582487bbadadf",
+    "frontend/explorer/src/app.tsx": "3498bfd1f2b06653bec194174a02b44c4db50a19a87f25533db53cbc3962aaa1",
+    "sabueso/explorer/_assets/app.js": "858b442d9d1496c08f5983178ef075c8fdfd5ef7eda9bbc4ac19abf967b27cd1",
+    "tests/explorer/test_workspace_offline.py": "2a409f721e9eedcae25aa8bcea955e81630fd054579141a5b10afc588550f245"
+  },
+  "runtime": "Python 3.14 / MolI_dev@3.14 / Linux, Xvfb software Qt for paired desktop journeys.",
+  "method": "Initial source decode/verification and derived-index construction happen once. Backend reopens alternate order in three pairs, using independent service objects and warm OS cache. Native comparison uses canonical JSON with volatile revisions and read-only capability fields removed. Qt timings are one process per mode and include startup to first rendered reading.",
+  "originals_sha256": {
+    "bts": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "deferred_sites": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+    "genuine_historical_sites": "4acb555503c9f1d1e1b26635c11ead3a1423dc5f183cd720e343f96b748d2719",
+    "researcher": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e"
+  },
+  "first_import": {
+    "bts_process_seconds": 39.288,
+    "sites_backend_seconds": 4.312188128940761,
+    "researcher_backend_seconds": 27.75041007087566,
+    "index_bytes": {
+      "bts": 64638976,
+      "sites": 4845568,
+      "researcher": 31858688
+    }
+  },
+  "paired_backend": {
+    "bts": {
+      "semantic_sha256": "92d1924c74c81fcd1d692bff46c20729d2c72cfec4637eda15bde97242302db1",
+      "complete": {
+        "median_action_seconds": {
+          "open": 37.181053,
+          "occurrence_0": 0.01542,
+          "sources_0": 0.225124,
+          "back_0": 0.029116,
+          "deck_0": 0.000629,
+          "occurrence_1": 0.014582,
+          "sources_1": 0.23279,
+          "back_1": 0.028575,
+          "deck_1": 0.000609
+        },
+        "total_seconds": [
+          37.733213,
+          37.253407,
+          38.759415
+        ]
+      },
+      "indexed": {
+        "median_action_seconds": {
+          "open": 0.071528,
+          "occurrence_0": 29.729965,
+          "sources_0": 0.211562,
+          "back_0": 0.028347,
+          "deck_0": 0.00059,
+          "occurrence_1": 0.014073,
+          "sources_1": 0.212028,
+          "back_1": 0.029582,
+          "deck_1": 0.000665
+        },
+        "total_seconds": [
+          30.514955,
+          30.346176,
+          29.294175
+        ]
+      },
+      "indexed_block_bytes": [
+        4475,
+        58213321
+      ],
+      "indexed_native_verification_median_seconds": 25.762551
+    },
+    "sites": {
+      "semantic_sha256": "e82850aaf0085b4a0495d4cc5dd136819c716933e5b95aa018fd252829dd7948",
+      "complete": {
+        "median_action_seconds": {
+          "open": 4.059557,
+          "sites": 0.005682,
+          "links": 0.009385,
+          "source": 0.008106,
+          "back": 0.009068,
+          "overview": 0.006419,
+          "revisit": 0.005412
+        },
+        "total_seconds": [
+          4.255362,
+          3.944935,
+          4.104269
+        ]
+      },
+      "indexed": {
+        "median_action_seconds": {
+          "open": 0.009303,
+          "sites": 3.835776,
+          "links": 0.018201,
+          "source": 0.01291,
+          "back": 0.017711,
+          "overview": 0.012113,
+          "revisit": 0.009275
+        },
+        "total_seconds": [
+          3.921272,
+          3.972485,
+          3.880387
+        ]
+      },
+      "indexed_block_bytes": [
+        14355,
+        4816853
+      ],
+      "indexed_native_verification_median_seconds": 3.667712
+    }
+  },
+  "already_active_researcher": {
+    "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "first_import": 27.75041007087566,
+    "observations": {
+      "complete": {
+        "open": 26.43704700889066,
+        "back": 0.011444987962022424
+      },
+      "indexed": {
+        "open": 13.684669769136235,
+        "back": 0.011764243012294173
+      }
+    },
+    "exact_open_and_back": true
+  },
+  "qt": {
+    "qt-final-sites": {
+      "scenario": "sites",
+      "timings": {
+        "open": 3.246348932,
+        "sites": 4.27373107,
+        "links": 0.19063735300000006,
+        "source": 0.2770015509999994,
+        "back_sources": 0.2926587789999994,
+        "back_sites": 0.21041052599999965,
+        "back_overview": 0.24325693699999829,
+        "revisit": 0.19697471199999927
+      },
+      "read_only": true,
+      "exact_back": true,
+      "cancelled": true,
+      "resources": {
+        "elapsed_s": 17.952,
+        "peak_owned_rss_bytes": 1080590336,
+        "minimum_host_available_bytes": 47672233984,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-final-bts": {
+      "scenario": "bts",
+      "timings": {
+        "open": 3.3958986610000004,
+        "member0": 31.982701367999994,
+        "sources0": 0.6975110970000024,
+        "back0": 0.45083653899999626,
+        "deck0": 0.286524768999996,
+        "member1": 0.17402293099999952,
+        "sources1": 0.8208595559999958,
+        "back1": 0.4182504390000031,
+        "deck1": 0.23155339200000163
+      },
+      "read_only": true,
+      "exact_back": true,
+      "cancelled": false,
+      "resources": {
+        "elapsed_s": 40.642,
+        "peak_owned_rss_bytes": 1407447040,
+        "minimum_host_available_bytes": 44870221824,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-complete-sites": {
+      "scenario": "sites",
+      "timings": {
+        "open": 8.184753834999999,
+        "sites": 0.25118791699999926,
+        "links": 0.21110511399999995,
+        "source": 0.16280906000000142,
+        "back_sources": 0.22406165800000052,
+        "back_sites": 0.10206165499999952,
+        "back_overview": 0.19130740000000152,
+        "revisit": 0.14752157499999885
+      },
+      "read_only": false,
+      "exact_back": true,
+      "cancelled": false,
+      "resources": {
+        "elapsed_s": 11.036,
+        "peak_owned_rss_bytes": 1032507392,
+        "minimum_host_available_bytes": 48524750848,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "qt-complete-bts": {
+      "scenario": "bts",
+      "timings": {
+        "open": 41.037355157,
+        "member0": 0.15980404000000273,
+        "sources0": 0.48189980699999435,
+        "back0": 0.14976227700000164,
+        "deck0": 0.10725777899999957,
+        "member1": 0.2147374940000009,
+        "sources1": 0.48932154099999753,
+        "back1": 0.17968439099999522,
+        "deck1": 0.043727135000001
+      },
+      "read_only": false,
+      "exact_back": true,
+      "cancelled": false,
+      "resources": {
+        "elapsed_s": 47.716,
+        "peak_owned_rss_bytes": 1457315840,
+        "minimum_host_available_bytes": 48629755904,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "selected_offline_gate": {
+    "counts": {
+      "collected": 132,
+      "deselected": 0,
+      "errors": 0,
+      "executed": 132,
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 132,
+      "reruns": 0,
+      "skipped": 0,
+      "subtests": {},
+      "warnings": 0,
+      "xfailed": 0,
+      "xpassed": 0
+    },
+    "session_integrity_sha256": "bebabb50d6b24216f36dea2d32665ad914426b7cf97ea0be4d1d1b856e88897c",
+    "resources": {
+      "elapsed_s": 132.01,
+      "peak_owned_rss_bytes": 317321216,
+      "minimum_host_available_bytes": 49436639232,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "resources": {
+    "bts-build": {
+      "elapsed_s": 39.288,
+      "peak_owned_rss_bytes": 687284224,
+      "minimum_host_available_bytes": 51579326464,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "comparison": {
+      "elapsed_s": 243.073,
+      "peak_owned_rss_bytes": 744566784,
+      "minimum_host_available_bytes": 48284909568,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "researcher-final": {
+      "elapsed_s": 69.504,
+      "peak_owned_rss_bytes": 406986752,
+      "minimum_host_available_bytes": 49260670976,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "operational_notes": "The source was admitted in full before index construction. The indexed reader defers native Card packets as a whole and may admit other sections on the first action inside a Card. Opt-in read-only only. The runtime uses the current full reader for an explicit original save. The legacy active researcher check preserves the original entry context as well as the current focal Card.",
+  "local_artifacts": {
+    "directory": "recovered_work/workspace-lazy-implementation-20261124",
+    "retained_fixture": "sites.json.gz",
+    "script_sha256": {
+      "compare.py": "fc7bb5a374e17921469dafa3a8f91de81e62120ef5d0bee7952d9b8a8f4ed779",
+      "qt.mjs": "48657cf363dd999d46fe598405f9836edb49446932dc6035e404195bd39ee453",
+      "researcher-final.py": "44e4eb33e59fadd647667ee88aa01cf3391af2c5050d9a1d5e895804ccbf411d"
+    },
+    "review_trigger": "Review when the next narrower verification variant is compared with the full native-Card fallback."
+  }
+}

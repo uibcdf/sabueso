@@ -363,6 +363,12 @@ def _restore(
     owner.mode, owner._readers = "saved", readers
     owner._saved_overviews = overviews
     owner._saved_bundles = bundle["cards"]
+    owner._logical_receiving_bytes = logical
+    return _restore_views(owner, bundle)
+
+
+def _restore_views(owner, bundle):
+    """Receive the original Deck navigation against an admitted capture pool."""
     _require(
         isinstance(bundle["views"], list) and 1 <= len(bundle["views"]) <= VIEW_LIMIT,
         "Invalid original Deck view collection.",
@@ -406,7 +412,6 @@ def _restore(
             "Application root differs from the saved selection.",
         )
     owner._saved_application, owner._saved_views = bundle["application"], views
-    owner._logical_receiving_bytes = logical
     return views[bundle["root_view_ref"]]
 
 

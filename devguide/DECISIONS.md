@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Keep indexed workspace reading opt-in (2026-11-24)
+
+Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use the
+read-only derived index to measure on-demand navigation. The current complete
+reader remains the ordinary opening and saving route. The indexed Deck opens
+quickly, and the first large Card still requires around 30 s of whole-packet
+verification. Advance smaller independently verifiable scopes before selecting
+default use or a portable writer. Preserve the exact original format as the
+compatibility reference. [Prototype results](pending_proposals/interactive_workspace_lazy_loading_20261124.md#received-scopes-and-timings)
+
 ## Use 0.16.0 as the internal inspection milestone (2026-11-24)
 
 Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use the

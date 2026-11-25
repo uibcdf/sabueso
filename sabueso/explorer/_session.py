@@ -118,6 +118,8 @@ class _Session:
         if not isinstance(request, dict):
             raise ArgumentError("An exploration action must be an object.")
         name = request.get("name")
+        if getattr(self, "read_only", False) and name in ("save", "reopen"):
+            raise ArgumentError("The indexed prototype is read-only.")
         fields = {
             "topic": {"topic"},
             "open": {"item_ref"},

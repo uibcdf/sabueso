@@ -18,6 +18,11 @@ def main():
     )
     inputs.add_argument("--deck", type=Path, help="Open a stored Deck JSONL file")
     parser.add_argument(
+        "--experimental-index",
+        type=Path,
+        help="Open --reading through its derived, read-only index",
+    )
+    parser.add_argument(
         "--experimental-model",
         type=Path,
         help="Development MolSysViewer preview of a supplied local model; no Card correspondence is inferred",
@@ -36,6 +41,12 @@ def main():
     parser.add_argument("--debug-port", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--capture-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.experimental_index and (
+        not args.reading or args.experimental_model or args.sketcher_handoff
+    ):
+        parser.error(
+            "The indexed prototype requires --reading alone, without model or drawing providers."
+        )
     if args.experimental_model and not any((args.card, args.deck, args.reading)):
         parser.error(
             "The bounded molecular preview requires --card, --deck or --reading."
@@ -59,6 +70,7 @@ def main():
             "deck",
             "experimental_model",
             "sketcher_handoff",
+            "experimental_index",
         ):
             path = getattr(args, key)
             if path:

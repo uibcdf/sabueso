@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Receive opt-in indexed workspace reading (2026-11-24)
+
+From `ac3f30f7`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives a derived, read-only index after complete original admission. The
+[receipt](../evidence/interactive_workspace_indexed_prototype_20261124.json)
+binds local historical, exact navigation, refusal and Linux Qt controls to
+the tested source. The complete reader remains the ordinary saved route.
+Recover exact-final-source CI and governance through
+[the existing route](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse identical literal item checks within one restore (2026-11-24)
 
 From `41b55ccf`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

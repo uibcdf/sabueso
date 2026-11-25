@@ -111,6 +111,12 @@ class _Service:
         self._recent_workspace = None
         self._workspace_revision = secrets.token_hex(16)
         self._saved_workspace_revision = None
+        self._indexed_executor = None
+        self._indexed_pending = None
+
+    @property
+    def _indexed(self):
+        return getattr(self.session, "read_only", False)
 
     def _workspace_changed(self):
         self._workspace_revision = secrets.token_hex(16)
@@ -124,9 +130,10 @@ class _Service:
             "status": "empty"
             if not present
             else "saved"
-            if self._workspace_revision == self._saved_workspace_revision
+            if self._indexed
+            or self._workspace_revision == self._saved_workspace_revision
             else "unsaved",
-            "can_save": present,
+            "can_save": present and not self._indexed,
             "pending_query": bool(job and job["state"] in {"running", "ready"}),
             "reading_revision": self.session.revision if self.session else "",
             "resolution_revision": self.resolution.revision if self.resolution else "",
@@ -135,6 +142,12 @@ class _Service:
     def action(self, body):
         if self.session is None:
             raise ArgumentError("Open a Card before exploring it.")
+        if (
+            self._indexed
+            and isinstance(body, dict)
+            and body.get("name") in ("save", "reopen")
+        ):
+            raise ArgumentError("The indexed prototype is read-only.")
         drawing_source = None
         if isinstance(body, dict) and body.get("name") == "drawing_source":
             if (
@@ -153,6 +166,8 @@ class _Service:
 
     def reference_action(self, body):
         """Navigate a temporary reading using revisions private to that pane."""
+        if self._indexed:
+            raise ArgumentError("References require the complete workspace reader.")
         if not isinstance(body, dict) or not isinstance(body.get("name"), str):
             raise ArgumentError("Invalid reference reading action.")
         name = body["name"]
@@ -193,6 +208,8 @@ class _Service:
         from ._source_choices import choice_details
 
         resolution = self.resolution.panel() if self.resolution else None
+        if panel is not None and self._indexed:
+            panel = {**panel, "can_save": False, "indexed": True}
         if panel is not None and self.sketcher is not None and self.session is not None:
             if panel["revision"] == self.session.revision:
                 drawing = self.sketcher.describe(self.session, panel)
@@ -327,7 +344,62 @@ class _Service:
         return self.response(self.panel())
 
     def panel(self):
+        if self._indexed_pending:
+            _, _, source, panel = self._indexed_pending
+            if self.session is source:
+                return panel
         return self.session.panel() if self.session else None
+
+    async def indexed_action(self, body):
+        async with self.lock:
+            source = self.session
+            if (
+                not self._indexed
+                or not isinstance(body, dict)
+                or body.get("revision") != source.revision
+            ):
+                raise ArgumentError("The indexed reading changed.")
+            if body.get("name") in ("save", "reopen"):
+                raise ArgumentError("The indexed prototype is read-only.")
+            if self._indexed_pending:
+                previous, cancelled, _, _ = self._indexed_pending
+                if not (previous.done() and cancelled.is_set()):
+                    raise ArgumentError(
+                        "The previous indexed request is still finishing."
+                    )
+            candidate = source.fork()
+            before = source.panel()
+            revision = self._workspace_revision
+            cancel = asyncio.Event()
+            worker = asyncio.get_running_loop().run_in_executor(
+                self._indexed_executor, candidate.dispatch, body
+            )
+            worker.add_done_callback(
+                lambda future: future.exception() if not future.cancelled() else None
+            )
+            pending = self._indexed_pending = worker, cancel, source, before
+        wait_cancel = asyncio.create_task(cancel.wait())
+        try:
+            await asyncio.wait(
+                (worker, wait_cancel), return_when=asyncio.FIRST_COMPLETED
+            )
+            async with self.lock:
+                if (
+                    cancel.is_set()
+                    or self.session is not source
+                    or revision != self._workspace_revision
+                ):
+                    return {**self.response(self.panel()), "indexed_cancelled": True}
+                panel = worker.result()
+                self.session = candidate
+                self._workspace_changed()
+                return self.response(panel)
+        finally:
+            wait_cancel.cancel()
+            if worker.done() and self._indexed_pending is pending:
+                self._indexed_pending = None
+            elif not worker.done():
+                cancel.set()
 
     def load_card(self, data):
         if (
@@ -408,6 +480,10 @@ class _Service:
         return panel
 
     def workspace(self, body, *, reopen=False):
+        if self._indexed:
+            raise ArgumentError(
+                "Open the original with the complete reader before saving."
+            )
         revisions = {"revision", "resolution_revision"}
         fields = (revisions, revisions | {"saved_file"}) if reopen else (revisions,)
         if not isinstance(body, dict) or set(body) not in fields:
@@ -555,9 +631,21 @@ class _Service:
 
         async def action(request):
             body = await request.json()
+            if self._indexed and self._indexed_executor is not None:
+                return web.json_response(await self.indexed_action(body))
             async with self.lock:
                 result = await asyncio.to_thread(self.action, body)
             return web.json_response(self.response(result))
+
+        async def cancel_indexed(request):
+            body = await request.json()
+            async with self.lock:
+                if self._indexed_pending is None or body != {
+                    "revision": self.session.revision if self.session else ""
+                }:
+                    raise ArgumentError("The indexed request changed.")
+                self._indexed_pending[1].set()
+                return web.json_response({"indexed_cancelled": True})
 
         async def reference_action(request):
             body = await request.json()
@@ -728,6 +816,7 @@ class _Service:
                 web.post("/auth", auth),
                 web.get("/api/panel", panel),
                 web.post("/api/action", action),
+                web.post("/api/cancel-indexed", cancel_indexed),
                 web.post("/api/reference", reference_action),
                 web.post("/api/card", load),
                 web.post("/api/deck", load_file),
@@ -777,7 +866,20 @@ async def _run(args, resolver=None):
         elif args.reading:
             if args.reading.stat().st_size > FILE_OPEN_LIMITS["reading"]:
                 raise ArgumentError("This reading exceeds the 64 MiB opening limit.")
-            await asyncio.to_thread(service.load_reading, args.reading.read_bytes())
+            if getattr(args, "experimental_index", None):
+                from ._workspace_index import open_index
+
+                service.session = await asyncio.to_thread(
+                    open_index,
+                    args.reading,
+                    args.experimental_index,
+                    service.output_directory,
+                )
+                service._indexed_executor = ThreadPoolExecutor(
+                    max_workers=1, thread_name_prefix="sabueso-indexed"
+                )
+            else:
+                await asyncio.to_thread(service.load_reading, args.reading.read_bytes())
         elif args.deck:
             if args.deck.stat().st_size > FILE_OPEN_LIMITS["deck"]:
                 raise ArgumentError("This Deck exceeds the 16 MiB opening limit.")
@@ -816,6 +918,8 @@ async def _run(args, resolver=None):
             loop.add_signal_handler(signum, stop.set)
         await stop.wait()
     finally:
+        if service._indexed_pending is not None:
+            service._indexed_pending[1].set()
         try:
             if runner:
                 await runner.cleanup()
@@ -825,6 +929,8 @@ async def _run(args, resolver=None):
                     await service.molecular.close()
             finally:
                 _remove_bootstrap(args.bootstrap, bootstrap_owned)
+                if service._indexed_executor is not None:
+                    service._indexed_executor.shutdown(wait=True)
                 executor.shutdown(wait=True)
 
 
@@ -833,6 +939,7 @@ def _main():
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--card", type=Path)
     inputs.add_argument("--reading", type=Path)
+    parser.add_argument("--experimental-index", type=Path)
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
     parser.add_argument("--sketcher-handoff", type=Path)

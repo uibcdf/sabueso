@@ -204,6 +204,8 @@ class _DeckSession:
         if not isinstance(request, dict) or request.get("revision") != self.revision:
             raise ArgumentError("The Deck reading changed; reload before acting again.")
         name = request.get("name")
+        if getattr(self, "read_only", False) and name in ("save", "reopen"):
+            raise ArgumentError("The indexed prototype is read-only.")
         if self.card_session is not None:
             if name == "deck" or name == "back" and not self.card_session.history:
                 if set(request) != {"name", "revision"}:

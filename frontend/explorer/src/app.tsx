@@ -15,7 +15,7 @@ type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
-type Panel={workspace?:'deck';deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
+type Panel={workspace?:'deck';indexed?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
   topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
@@ -231,7 +231,7 @@ function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,mana
       {molecular?.can_reopen&&<button disabled={molecularBusy} title="Start a fresh view of the captured initial input; no camera, selection or scene recovery" onClick={()=>void molecularAction(true)}>Reopen initial model</button>}
       <button disabled={comparing} onClick={floating}>Float reading</button>
       <button disabled={comparing} onClick={reset}>Reset layout</button>
-      <button disabled={busy} title="Keep a reference for this session" onClick={()=>void manageReference('pin')}>{reference?'Replace reference with current reading':'Pin as reference'}</button>
+      <button disabled={busy||!!panel.indexed} title="Keep a reference for this session" onClick={()=>void manageReference('pin')}>{reference?'Replace reference with current reading':'Pin as reference'}</button>
       {reference&&<>
         <button onClick={toggleComparison}>{comparing?'Exit comparison':'Compare readings'}</button>
         <button disabled={comparing} onClick={floatReference}>Float reference</button>
@@ -330,10 +330,12 @@ function App(){
       else if(name==='close')setMessage('Reference closed.');
     }catch(error){setMessage(String(error));}finally{setBusy(false);}
   }
-  async function act(name:string,extra:Record<string,unknown>={}){if(!panel||busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setMessage('Opening the requested reading…');
-    try{const result=await api('/api/action',{name,revision:panel.revision,...extra});showPanel(result.panel,['back','back_to','deck'].includes(name)?'return':name==='save'?'stay':'visit',origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setMessage(name==='save'?(panel.workspace==='deck'?'Deck reading saved: original members, metadata, selection and Back history. Layout, source queries and molecular scene are not included.':panel.deck_context!==undefined?'Card reading and captured Cards saved. Deck membership, selection and layout are not saved in this file.':'Reading saved. Reopen it to inspect the original capture.'):'Ready.');}
+  const [indexedPending,setIndexedPending]=useState(false);
+  async function cancelIndexed(){if(!panel||!indexedPending)return;try{await api('/api/cancel-indexed',{revision:panel.revision});}catch(error){setMessage(String(error));}}
+  async function act(name:string,extra:Record<string,unknown>={}){if(!panel||busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setIndexedPending(!!panel.indexed);setMessage(panel.indexed?'Verifying the requested reading…':'Opening the requested reading…');
+    try{const result=await api('/api/action',{name,revision:panel.revision,...extra});if(result.indexed_cancelled){setMessage('Indexed navigation cancelled.');return;}showPanel(result.panel,['back','back_to','deck'].includes(name)?'return':name==='save'?'stay':'visit',origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setMessage(name==='save'?(panel.workspace==='deck'?'Deck reading saved: original members, metadata, selection and Back history. Layout, source queries and molecular scene are not included.':panel.deck_context!==undefined?'Card reading and captured Cards saved. Deck membership, selection and layout are not saved in this file.':'Reading saved. Reopen it to inspect the original capture.'):'Ready.');}
     catch(error){setMessage(String(error));try{const current=await api('/api/panel');showPanel(current.panel,'stay');setResolution(current.resolution??null);setCanReturnQuery(current.can_return_query??false);}catch{setMessage('The reading service is unavailable. Reopen the application to continue.');}}
-    finally{setBusy(false);}}
+    finally{setIndexedPending(false);setBusy(false);}}
   function chooseFile(mode:FileMode,origin:HTMLElement){
     const input=file.current;
     if(!input)return;
@@ -419,13 +421,14 @@ function App(){
     <button disabled={!ready||busy} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
     <button disabled={!ready||busy} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
     <button disabled={!ready||busy} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
-    <button disabled={!ready||busy||(!panel&&!resolution)} onClick={()=>void saveWorkspace()}>Save workspace</button>
+    <button disabled={!ready||busy||(!panel&&!resolution)||!!panel?.indexed} onClick={()=>void saveWorkspace()}>Save workspace</button>
     {workspaceSaved&&<button disabled={busy} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
     <input ref={file} type="file" hidden onChange={event=>{
       const selected=event.currentTarget.files?.[0];
       event.currentTarget.value='';
       if(selected)void openFile(selected);
     }}/>
+    {indexedPending&&<button onClick={()=>void cancelIndexed()}>Cancel indexed navigation</button>}
   </header>
     <div role="status" className={message.startsWith('Error')?'status error':'status'} aria-live="polite">{message}</div>
     <WorkspaceSaveStatus state={workspaceState}/>{guard.dialog}

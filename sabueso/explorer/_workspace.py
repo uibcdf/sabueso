@@ -274,6 +274,8 @@ def save_workspace(
     service, path, *, overwrite=False, compression="gzip", _retain_for_reopen=False
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
+    if getattr(service.session, "read_only", False):
+        raise ArgumentError("Open the original with the complete reader before saving.")
     if (
         not isinstance(path, (str, os.PathLike))
         or not str(path)
