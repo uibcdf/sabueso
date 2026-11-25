@@ -48,10 +48,11 @@ def main() -> int:
     guide = ROOT / "MOLI_GUIDE.md"
     if guide.is_file():
         text = guide.read_text(encoding="utf-8")
-        if (
-            "Canonical source: https://github.com/uibcdf/moli/blob/main/MOLI_GUIDE.md"
-            not in text
-        ):
+        marker = (
+            "Canonical source: https://git.uibcdf.org/MolI/MolI/"
+            "src/branch/main/MOLI_GUIDE.md"
+        )
+        if marker not in text.splitlines():
             errors.append("MOLI_GUIDE.md: canonical-source marker missing")
     if errors:
         for error in errors:
