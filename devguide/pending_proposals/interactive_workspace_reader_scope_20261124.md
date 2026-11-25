@@ -230,8 +230,10 @@ reader. Automatic repair, eviction and accounting across simultaneous
 processes remain adoption work.
 
 The native scope uses the original Card capture, view membership and typed
-locations. A single-capture site scope also carries its recorded Related and
-Support views. For active trails outside that scope, the cache stores up to
+locations. An optional single-capture site scope carries its recorded Related
+and Support views in a separate checked block that loads on first access.
+Reopening a saved active site view retrieves its scientific scope directly.
+For active trails outside that scope, the cache stores up to
 16 admitted application positions and their native identity. Back reopens
 those exact positions. A new action that needs additional data resumes the
 complete original at the recorded position before applying the action.
@@ -266,12 +268,56 @@ Across three backend trials on each input, the scoped journey matched the
 fully admitted reader without needing fallback. The BTS cache occupied
 1.70 MiB, down from 61.64 MiB for the whole-Card index. The single-capture
 site cache occupied 14.28 MiB, up from 4.62 MiB for the whole-Card index.
-Its retained result, Related and Support records make that cache larger.
-Measure finer site storage or deferred loading before broader adoption.
+Its retained result, Related and Support records made that initial cache
+larger. The later [deferred site scope](#deferred-site-scope) measures a
+smaller representation and the cost of the first site action.
 First complete opening plus preparation took 31.50 s for BTS, 21.66 s for
 the active researcher archive and 4.80 s for sites. These are individual
 observations, without a paired estimate of cache preparation overhead.
 [Product receipt](../evidence/interactive_workspace_scope_product_20261124.json)
+
+### Deferred site scope
+
+The local cache version 2 stores the overview and literal source scope
+separately from the compressed site scope. The original stays the same.
+The private receipt binds each stored block, its application metadata and
+the independently admitted original. The index checks the stored bytes
+before decoding and bounds both the encoded and decoded size. A missing
+site block leaves literal reading available and uses the same complete
+original when the researcher requests the site.
+
+| Public single-capture site fixture | Prior eager site scope | Deferred site scope |
+| --- | ---: | ---: |
+| SQLite cache | 14.28 MiB | 1.20 MiB |
+| Backend opening, median | 0.588 s | 0.021 s |
+| First site action, median | 0.004 s | 0.379 s |
+| Open, literal sources and assertion, Back, then sites, median | 0.639 s | 0.451 s |
+
+Five alternating backend pairs used the same fully admitted original. All
+visible frames and source returns matched. The new reader fetched 383,340
+bytes at opening and 862,839 on first opening sites. Revisits reused the site
+scope in the same Card session. Preparation took 0.45 s and 0.42 s in the
+individual eager and deferred observations, after complete admission.
+
+Four fresh Linux Qt processes opened the fixture from the file picker in
+eager, deferred, deferred and eager order. All seven panels through the
+result, its source and Back matched. Opening fell from 0.81–0.89 s to
+0.31–0.50 s. The first site action took about 0.75 s with deferred data
+and 0.17–0.19 s with eager data. The direct route from file selection through
+the first site took 1.06–1.25 s deferred and 1.00–1.06 s eager. The benefit
+applies to opening and reading the literal content. Direct site access
+absorbs the cost of the first materialization.
+[Deferred site receipt](../evidence/interactive_workspace_deferred_sites_20261124.json)
+
+### Pending human inspection
+
+The maintainer deferred the opt-in reader walkthrough on 2026-11-24.
+Automated receiving and cache work can continue. When the walkthrough
+resumes, use the same original and output directory for the initial
+preparation and the later reopen. Follow an occurrence into P52270, open
+one literal assertion and return to the same Deck position. Also reopen
+the saved active researcher reading and observe its retained view and
+Back. Record the human observations alongside the automated timings.
 
 ## Make first import faster in its own right
 

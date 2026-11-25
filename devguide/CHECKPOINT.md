@@ -51,6 +51,10 @@ and the single-capture site result. The full portable reader now avoids the
 generated format-36 projection seal and retains independent verification.
 Cache lifecycle, saved workflow and provider parity, shared first-import
 record reuse and default adoption remain open under S6.2.
+The [deferred site scope](pending_proposals/interactive_workspace_reader_scope_20261124.md#deferred-site-scope)
+reduces the public site cache from 14.28 to 1.20 MiB. Literal reading stays
+available before loading the first site. The [manual follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#pending-human-inspection)
+is deferred until the maintainer is available.
 
 ## First guided researcher walkthrough — 2026-11-24
 

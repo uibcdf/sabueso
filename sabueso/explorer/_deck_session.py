@@ -200,7 +200,7 @@ class _DeckSession:
             },
         }
 
-    def dispatch(self, request, *, drawing_source=None):
+    def dispatch(self, request, *, drawing_source=None, topic_reader=None):
         if not isinstance(request, dict) or request.get("revision") != self.revision:
             raise ArgumentError("The Deck reading changed; reload before acting again.")
         name = request.get("name")
@@ -216,6 +216,7 @@ class _DeckSession:
                 self.card_session.dispatch(
                     {**request, "revision": self.card_session.revision},
                     drawing_source=drawing_source,
+                    topic_reader=topic_reader,
                 )
             self.revision = secrets.token_hex(16)
             return self.panel()

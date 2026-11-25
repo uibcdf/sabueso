@@ -7,8 +7,11 @@ from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
+from sabueso.core.errors import StorageError
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._service import _Service
 from sabueso.explorer._session import _Session
@@ -189,6 +192,9 @@ def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
     service.load_reading(raw)
     cached = service.session
     assert service._indexed
+    reader, site_block = cached.reading.explorer._session["_deferred_sites"]
+    initial_blocks = [key for key, _, _ in reader.reads]
+    assert len(initial_blocks) == 2 and site_block not in initial_blocks
 
     def compare(name, **options):
         panel = act(cached, name, **options)
@@ -200,8 +206,10 @@ def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
     compare("open", item_ref=panel["items"][0]["ref"])
     compare("back")
     compare("back")
+    assert [key for key, _, _ in reader.reads] == initial_blocks
     panel = compare("topic", topic="ligand_site_comparisons")
     assert panel["outcome"]["status"] == "ok"
+    assert [key for key, _, _ in reader.reads] == [*initial_blocks, site_block]
     panel = compare("related", item_ref=panel["items"][0]["ref"])
     ref = next(
         row["ref"] for row in panel["items"] if row["label"].startswith("Source")
@@ -210,6 +218,21 @@ def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
     compare("back")
     compare("back")
     compare("back")
+    compare("topic", topic="ligand_site_comparisons")
+    assert [key for key, _, _ in reader.reads] == [*initial_blocks, site_block]
+    overview_panel = compare("back")
+
+    # The literal scope can still open when only the deferred block is damaged.
+    with closing(sqlite3.connect(reader.path)) as db, db:
+        db.execute("DELETE FROM blocks WHERE ref = ?", (site_block,))
+    restored = service.load_reading(raw)
+    assert service._indexed and semantic(restored) == semantic(overview_panel)
+    recovered = act(service.session, "topic", topic="ligand_site_comparisons")
+    assert service.session.original is None
+    assert semantic(recovered) == semantic(
+        act(complete, "topic", topic="ligand_site_comparisons")
+    )
+    assert semantic(act(service.session, "back")) == semantic(overview_panel)
 
 
 def test_cached_active_trail_keeps_exact_order_and_falls_back(tmp_path):
@@ -234,3 +257,17 @@ def test_cached_active_trail_keeps_exact_order_and_falls_back(tmp_path):
         act(full, "topic", topic="quality")
     )
     assert cached.original is None
+
+
+def test_packed_block_checks_decoded_limit(tmp_path, monkeypatch):
+    from sabueso.explorer import _workspace_index as indexed
+
+    database = tmp_path / "scope.sqlite"
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("CREATE TABLE blocks (ref TEXT PRIMARY KEY, body BLOB NOT NULL)")
+        address = indexed._store(db, "x" * 4096, packed=True)
+    reader = indexed._Index(database)
+    assert reader.fetch(address, packed=True) == "x" * 4096
+    monkeypatch.setattr(indexed, "LIMIT", 256)
+    with pytest.raises(StorageError, match="Invalid packed index block"):
+        reader.fetch(address, packed=True)

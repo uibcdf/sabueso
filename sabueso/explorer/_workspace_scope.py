@@ -25,7 +25,7 @@ from ._session import _Session
 from ._workspace import LIMIT, _decode, _restore_reading
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@1"
+FORMAT = "sabueso.verified_workspace_scope@2"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
@@ -64,13 +64,31 @@ def _application_scope(connection, session):
     if not isinstance(session, _Session):
         return None
     trail = [*session.history, (session.current, session.offset, session.text_offset)]
-    frozen = _literal_scope.freeze([view for view, _, _ in trail])
-    if frozen is None:
+    scope = _store_scope(connection, [view for view, _, _ in trail])
+    if scope is None:
         return None
-    return {
-        "block": _store(connection, frozen),
-        "pages": [[offset, text] for _, offset, text in trail],
-    }
+    return {**scope, "pages": [[offset, text] for _, offset, text in trail]}
+
+
+def _store_scope(connection, views):
+    eager_sites = any(
+        _literal_scope.site_view(view) or _literal_scope.site_links(view)
+        for view in views
+    )
+    literal = _literal_scope.freeze(views, include_sites=eager_sites)
+    if literal is None:
+        return None
+    scope = {"block": _store(connection, literal, packed=eager_sites)}
+    if eager_sites:
+        scope["packed"] = True
+    elif (
+        len(literal["captures"]) == 1
+        and _literal_scope.SITE_TOPIC in literal["capabilities"]["scientific_topics"]
+    ):
+        scientific = _literal_scope.freeze(views, include_sites=True)
+        if scientific is not None and len(scientific["views"]) > len(views):
+            scope["sites"] = _store(connection, scientific, packed=True)
+    return scope
 
 
 def _retained_trail(connection, reading):
@@ -104,9 +122,9 @@ def _manifest(connection, bundle, reading):
     owner = session.explorer
     members = {}
     for key, view in owner._saved_overviews.items():
-        scope = _literal_scope.freeze([view])
+        scope = _store_scope(connection, [view])
         if scope is not None:
-            members[key] = _store(connection, scope)
+            members[key] = scope
     result = {
         "kind": "deck",
         "deck": {key: value for key, value in deck.items() if key != "cards"},
@@ -139,10 +157,10 @@ class _ScopedDeck(DeckExplorer):
     def _open(self, position, origin):
         key = self._inputs[position]
         if key not in self._readers:
-            block = self._members.get(key)
-            if block is None:
+            scope = self._members.get(key)
+            if scope is None:
                 raise _NeedsCompleteReading
-            view = _literal_scope.restore(self._index.fetch(block))[0]
+            view = _restore_views_in_scope(self._index, scope)[0]
             access = view.explorer.access
             if access._focal_key != key or access._inputs != self._inputs:
                 raise StorageError("The scoped Card differs from its Deck capture.")
@@ -151,8 +169,17 @@ class _ScopedDeck(DeckExplorer):
         return super()._open(position, origin)
 
 
+def _restore_views_in_scope(reader, state):
+    views = _literal_scope.restore(
+        reader.fetch(state["block"], packed=state.get("packed", False))
+    )
+    if "sites" in state:
+        views[0].explorer._session["_deferred_sites"] = (reader, state["sites"])
+    return views
+
+
 def _restore_application(reader, state, output):
-    views = _literal_scope.restore(reader.fetch(state["block"]))
+    views = _restore_views_in_scope(reader, state)
     trail = [
         (view, offset, text)
         for view, (offset, text) in zip(
@@ -225,6 +252,23 @@ def _point(session):
         else ()
     )
     return _digest(canonical_json([deck, entry, trail]).encode())
+
+
+def _deferred_sites(card):
+    if card.explorer is None:
+        return None
+    return card.explorer._session.get("_deferred_sites")
+
+
+def _read_sites(card, topic):
+    explorer = getattr(card, "_loaded_site_explorer", None)
+    if explorer is None:
+        reader, block = _deferred_sites(card)
+        explorer = _literal_scope.restore(reader.fetch(block, packed=True))[0].explorer
+        if explorer.context != card.explorer.context:
+            raise StorageError("The site scope belongs to another Card capture.")
+        card._loaded_site_explorer = explorer
+    return explorer.view(topic)
 
 
 class _RetainedTrail:
@@ -324,9 +368,13 @@ class _ScopedReading:
             and body.get("topic") == "sources"
             or name == "topic"
             and body.get("topic") == _literal_scope.SITE_TOPIC
-            and any(
-                _literal_scope.site_view(view)
-                for view in card.explorer._session["views"].values()
+            and card.explorer is not None
+            and (
+                _deferred_sites(card) is not None
+                or any(
+                    _literal_scope.site_view(view)
+                    for view in card.explorer._session["views"].values()
+                )
             )
             or name == "open"
             and _literal_scope.source_view(card.current)
@@ -350,7 +398,22 @@ class _ScopedReading:
         candidate = self.reading.fork()
         if len(self.journal) < TRAIL_LIMIT and self._supported(request):
             try:
-                panel = candidate.dispatch(request, **kwargs)
+                scoped_kwargs = kwargs
+                if (
+                    name == "topic"
+                    and request.get("topic") == _literal_scope.SITE_TOPIC
+                ):
+                    card = (
+                        candidate.card_session
+                        if isinstance(candidate, _DeckSession)
+                        else candidate
+                    )
+                    if card is not None and _deferred_sites(card) is not None:
+                        scoped_kwargs = {
+                            **kwargs,
+                            "topic_reader": lambda topic: _read_sites(card, topic),
+                        }
+                panel = candidate.dispatch(request, **scoped_kwargs)
             except (_NeedsCompleteReading, StorageError):
                 pass
             else:

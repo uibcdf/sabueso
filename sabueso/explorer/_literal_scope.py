@@ -59,7 +59,11 @@ def source_view(view):
 
 
 def site_view(view):
-    if view._record_panel != SITE_TOPIC or len(view.explorer.access._captures) != 1:
+    if (
+        view._record_panel != SITE_TOPIC
+        or view.explorer is None
+        or len(view.explorer.access._captures) != 1
+    ):
         return False
     result = view._selection._scientific
     if result is not None:
@@ -76,7 +80,7 @@ def site_links(view):
     return isinstance(value, dict) and value.get("rule") == SITE_LINKS
 
 
-def freeze(views):
+def freeze(views, *, include_sites=False):
     """Carry the exact original view, rather than regenerating its route catalog."""
     access = views[0].explorer.access if _supported_selection(views[0]) else None
     if access is None or any(
@@ -94,8 +98,12 @@ def freeze(views):
         return None
     owner = views[0].explorer
     operations = {name: {} for name in ("links", "explanations")}
-    scientific_topics = owner.capabilities["scientific_topics"]
-    if SITE_TOPIC in scientific_topics and len(access._captures) == 1:
+    capabilities = owner.capabilities
+    if (
+        include_sites
+        and SITE_TOPIC in capabilities["scientific_topics"]
+        and len(access._captures) == 1
+    ):
         site = owner.view(SITE_TOPIC)
         if site_view(site):
             views = [*views, site]
@@ -163,7 +171,7 @@ def freeze(views):
         "inputs": access._inputs,
         "format": owner._session["format"],
         "presentation_metadata": owner._session["presentation_metadata"],
-        "capabilities": owner.capabilities,
+        "capabilities": capabilities,
         "operations": {
             name: {
                 key: rows.get(key)

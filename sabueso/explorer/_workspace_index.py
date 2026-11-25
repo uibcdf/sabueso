@@ -7,6 +7,7 @@ import os
 import secrets
 import sqlite3
 import tempfile
+import zlib
 from contextlib import closing
 from copy import copy, deepcopy
 from pathlib import Path
@@ -61,9 +62,12 @@ def _receipt(path):
     return path.with_name(path.name + ".receipt.json")
 
 
-def _store(connection, value):
+def _store(connection, value, *, packed=False):
     raw = canonical_json(value).encode()
     _require(len(raw) <= LIMIT, "Indexed block exceeds the decoded limit.")
+    if packed:
+        raw = zlib.compress(raw, level=1)
+        _require(len(raw) <= LIMIT, "Packed index block exceeds the encoded limit.")
     key = _digest(raw)
     connection.execute("INSERT OR IGNORE INTO blocks VALUES (?, ?)", (key, raw))
     return key
@@ -150,7 +154,7 @@ class _Index:
         self.reads = []
         self.verifications = []
 
-    def fetch(self, key):
+    def fetch(self, key, *, packed=False):
         started = perf_counter()
         try:
             with closing(
@@ -168,8 +172,16 @@ class _Index:
                 and _digest(row[0]) == key,
                 "Indexed record is missing or changed.",
             )
-            value = json.loads(row[0], object_pairs_hook=_unique)
-        except (sqlite3.Error, ValueError, RecursionError) as error:
+            raw = row[0]
+            if packed:
+                decoder = zlib.decompressobj()
+                raw = decoder.decompress(raw, LIMIT + 1)
+                _require(
+                    len(raw) <= LIMIT and decoder.eof and not decoder.unused_data,
+                    "Invalid packed index block.",
+                )
+            value = json.loads(raw, object_pairs_hook=_unique)
+        except (sqlite3.Error, zlib.error, ValueError, RecursionError) as error:
             raise StorageError("Cannot read the verified workspace index.") from error
         self.reads.append((key, len(row[0]), perf_counter() - started))
         del self.reads[:-256]

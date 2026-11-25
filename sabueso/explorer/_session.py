@@ -114,7 +114,7 @@ class _Session:
         result.history = list(self.history)
         return result
 
-    def dispatch(self, request, *, drawing_source=None):
+    def dispatch(self, request, *, drawing_source=None, topic_reader=None):
         """Admit only finite, exact-current-context application actions."""
         if not isinstance(request, dict):
             raise ArgumentError("An exploration action must be an object.")
@@ -252,7 +252,8 @@ class _Session:
                     or topic not in self.explorer.topics().native_payload
                 ):
                     raise ArgumentError("Choose a topic from this captured Card.")
-                destination = self.explorer.view(topic)
+                read = self.explorer.view if topic_reader is None else topic_reader
+                destination = read(topic)
             elif name == "search":
                 text = request["text"]
                 if not isinstance(text, str) or not text.strip() or len(text) > 512:

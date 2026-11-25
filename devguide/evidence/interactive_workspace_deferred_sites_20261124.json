@@ -1,0 +1,337 @@
+{
+  "format": "sabueso.workspace_deferred_sites_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "7e25694e736df233b637f94ea45e394ffba16712",
+  "verified_source_sha256": {
+    "sabueso/explorer/_deck_session.py": "771a2d4b39cb348fe6f14b40babcaa216306839533cea2c3ead7768d878def0b",
+    "sabueso/explorer/_literal_scope.py": "a672511fa63cc6bff56c126879d8e3964cdc1fc888429d3cbf25f69871d8f7be",
+    "sabueso/explorer/_session.py": "3e2256351272700323076aa66cc52450cecac7be629f7adc38e316757dbbfa32",
+    "sabueso/explorer/_workspace_index.py": "b86d6fb91c6dbedb624399dfae00e061fff3f614791f64d76a627e2ca701a146",
+    "sabueso/explorer/_workspace_scope.py": "1252089d56987be75ce8b08f8f8af9e6c1086c6cf83ebda75a0dd56a89a1a0fc",
+    "tests/explorer/test_workspace_scope_offline.py": "886037e10459df2d3cef8af5c808000af510851caa79cd81d4445ff0fe025715"
+  },
+  "runtime": "Linux, Python 3.14 MolI_dev@3.14, warm filesystem, actual Qt QWebEngine under Xvfb software rendering.",
+  "method": "The same independently admitted original prepared both layouts. The comparison builds the previous uncompressed eager layout through the same verified native projection. Five alternating backend pairs compare the exact panels against complete admission, with no source connections and no full fallback. Four fresh Qt processes compare the file-picker, first site, original assertion and Back. Times are seconds.",
+  "source_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+  "preparation": {
+    "eager": {
+      "seconds": 0.45062909205444157,
+      "sqlite_bytes": 14970880
+    },
+    "deferred": {
+      "seconds": 0.42113624000921845,
+      "sqlite_bytes": 1257472
+    }
+  },
+  "backend_medians": {
+    "eager": {
+      "open": 0.5882275011390448,
+      "first_site": 0.00380509695969522,
+      "revisit": 0.003325102152302861,
+      "open_through_literal_and_sites": 0.6385222251992673
+    },
+    "deferred": {
+      "open": 0.02064159093424678,
+      "first_site": 0.3792752849403769,
+      "revisit": 0.003765710163861513,
+      "open_through_literal_and_sites": 0.45144119509495795
+    }
+  },
+  "backend_trials": [
+    {
+      "pair": 0,
+      "mode": "eager",
+      "open": 0.46651301509700716,
+      "sources": 0.017680208198726177,
+      "literal_assertion": 0.0027564449701458216,
+      "back_sources": 0.01588896499015391,
+      "back_overview": 0.0032374849542975426,
+      "first_site": 0.003314462024718523,
+      "related": 0.008860444882884622,
+      "site_assertion": 0.005828357068821788,
+      "back_links": 0.008190724067389965,
+      "back_result": 0.0025847158394753933,
+      "back_home": 0.0031424129847437143,
+      "revisit": 0.0029435150790959597
+    },
+    {
+      "pair": 0,
+      "mode": "deferred",
+      "open": 0.02064159093424678,
+      "sources": 0.017708166036754847,
+      "literal_assertion": 0.0026596649549901485,
+      "back_sources": 0.01598617318086326,
+      "back_overview": 0.0037590009160339832,
+      "first_site": 0.34823536896146834,
+      "related": 0.010260967072099447,
+      "site_assertion": 0.006346304900944233,
+      "back_links": 0.008411841932684183,
+      "back_result": 0.002813850063830614,
+      "back_home": 0.003649311838671565,
+      "revisit": 0.00396583997644484,
+      "opening_bytes": 383340,
+      "site_bytes": 862839
+    },
+    {
+      "pair": 1,
+      "mode": "deferred",
+      "open": 0.020068142097443342,
+      "sources": 0.01738162199035287,
+      "literal_assertion": 0.0023361649364233017,
+      "back_sources": 0.016038079047575593,
+      "back_overview": 0.0037438811268657446,
+      "first_site": 0.7025877318810672,
+      "related": 0.009587100008502603,
+      "site_assertion": 0.006951189134269953,
+      "back_links": 0.009520681807771325,
+      "back_result": 0.002841888926923275,
+      "back_home": 0.003918518079444766,
+      "revisit": 0.0032623340375721455,
+      "opening_bytes": 383340,
+      "site_bytes": 862839
+    },
+    {
+      "pair": 1,
+      "mode": "eager",
+      "open": 0.5882275011390448,
+      "sources": 0.02326733316294849,
+      "literal_assertion": 0.0028003931511193514,
+      "back_sources": 0.017220818903297186,
+      "back_overview": 0.0036206368822604418,
+      "first_site": 0.0033855419605970383,
+      "related": 0.009171252837404609,
+      "site_assertion": 0.006260414142161608,
+      "back_links": 0.008496129885315895,
+      "back_result": 0.003102842951193452,
+      "back_home": 0.0036403171252459288,
+      "revisit": 0.003325102152302861
+    },
+    {
+      "pair": 2,
+      "mode": "eager",
+      "open": 0.5829727209638804,
+      "sources": 0.021337624872103333,
+      "literal_assertion": 0.003199436003342271,
+      "back_sources": 0.02248321706429124,
+      "back_overview": 0.003759901039302349,
+      "first_site": 0.00380509695969522,
+      "related": 0.010192185873165727,
+      "site_assertion": 0.005870460998266935,
+      "back_links": 0.008305477211251855,
+      "back_result": 0.0027849399484694004,
+      "back_home": 0.003501205937936902,
+      "revisit": 0.0033169900998473167
+    },
+    {
+      "pair": 2,
+      "mode": "deferred",
+      "open": 0.01988436607643962,
+      "sources": 0.01903831702657044,
+      "literal_assertion": 0.0026788159739226103,
+      "back_sources": 0.016809077002108097,
+      "back_overview": 0.0035806831438094378,
+      "first_site": 0.3279251141939312,
+      "related": 0.010101485066115856,
+      "site_assertion": 0.006335835205391049,
+      "back_links": 0.008427750784903765,
+      "back_result": 0.002861431799829006,
+      "back_home": 0.003892878070473671,
+      "revisit": 0.003315272042527795,
+      "opening_bytes": 383340,
+      "site_bytes": 862839
+    },
+    {
+      "pair": 3,
+      "mode": "deferred",
+      "open": 0.021205442026257515,
+      "sources": 0.01877819886431098,
+      "literal_assertion": 0.0028226340655237436,
+      "back_sources": 0.01699716318398714,
+      "back_overview": 0.0036376621574163437,
+      "first_site": 0.7524723960086703,
+      "related": 0.011568207060918212,
+      "site_assertion": 0.007424619048833847,
+      "back_links": 0.010433801915496588,
+      "back_result": 0.0033548700157552958,
+      "back_home": 0.004489928018301725,
+      "revisit": 0.004201325122267008,
+      "opening_bytes": 383340,
+      "site_bytes": 862839
+    },
+    {
+      "pair": 3,
+      "mode": "eager",
+      "open": 0.6110223759897053,
+      "sources": 0.021992896916344762,
+      "literal_assertion": 0.0031099719926714897,
+      "back_sources": 0.019838337088003755,
+      "back_overview": 0.004335511941462755,
+      "first_site": 0.004115880932658911,
+      "related": 0.011245728004723787,
+      "site_assertion": 0.007293386850506067,
+      "back_links": 0.009849053109064698,
+      "back_result": 0.003313706023618579,
+      "back_home": 0.00412492617033422,
+      "revisit": 0.003877992043271661
+    },
+    {
+      "pair": 4,
+      "mode": "eager",
+      "open": 0.6130420330446213,
+      "sources": 0.02193304500542581,
+      "literal_assertion": 0.0032682460732758045,
+      "back_sources": 0.01979859103448689,
+      "back_overview": 0.004500228213146329,
+      "first_site": 0.004134422168135643,
+      "related": 0.0111630589235574,
+      "site_assertion": 0.006884256144985557,
+      "back_links": 0.010221555130556226,
+      "back_result": 0.0034043299965560436,
+      "back_home": 0.004230271093547344,
+      "revisit": 0.0038840831257402897
+    },
+    {
+      "pair": 4,
+      "mode": "deferred",
+      "open": 0.022856083000078797,
+      "sources": 0.02186980191618204,
+      "literal_assertion": 0.002967596985399723,
+      "back_sources": 0.019987659063190222,
+      "back_overview": 0.004484769189730287,
+      "first_site": 0.3792752849403769,
+      "related": 0.011298040160909295,
+      "site_assertion": 0.007186480099335313,
+      "back_links": 0.009927459061145782,
+      "back_result": 0.003275213995948434,
+      "back_home": 0.004149639047682285,
+      "revisit": 0.003765710163861513,
+      "opening_bytes": 383340,
+      "site_bytes": 862839
+    }
+  ],
+  "qt": [
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.065895614,
+        "open": 0.8057842609999998,
+        "sites": 0.1932820759999995,
+        "links": 0.39372732600000016,
+        "original_source": 0.12093509700000049,
+        "back_source": 0.2369925320000002,
+        "back_site": 0.19879212200000074,
+        "back_overview": 0.23013620899999931
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "eager",
+      "open_through_sites": 0.9990663369999992
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 2.7937718730000003,
+        "open": 0.502515159,
+        "sites": 0.7459029,
+        "links": 0.37639353699999994,
+        "original_source": 0.16608277100000032,
+        "back_source": 0.2686020929999995,
+        "back_site": 0.17611884000000008,
+        "back_overview": 0.23029930700000023
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "deferred",
+      "open_through_sites": 1.248418059
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.052463029,
+        "open": 0.31291045499999975,
+        "sites": 0.7478489250000002,
+        "links": 0.2268664580000004,
+        "original_source": 0.19627728099999966,
+        "back_source": 0.31019659700000013,
+        "back_site": 0.1983171140000004,
+        "back_overview": 0.1881994590000004
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "deferred",
+      "open_through_sites": 1.06075938
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 2.9250535540000002,
+        "open": 0.8852636840000004,
+        "sites": 0.17045795400000044,
+        "links": 0.46265105499999937,
+        "original_source": 0.17022402299999975,
+        "back_source": 0.29390015099999983,
+        "back_site": 0.1557991750000001,
+        "back_overview": 0.21213906099999985
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "eager",
+      "open_through_sites": 1.055721638000001
+    }
+  ],
+  "selected_offline": "13 passed through pytest-receptor, including packed read limit, missing site cache fallback, exact deferred read count and the historical site original.",
+  "manual_followup": "Deferred at the maintainer's request. See the reader plan.",
+  "resources": {
+    "paired-backend": {
+      "elapsed_s": 12.338,
+      "peak_owned_rss_bytes": 300630016,
+      "minimum_host_available_bytes": 49101242368,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "paired-qt": {
+      "elapsed_s": 26.134,
+      "peak_owned_rss_bytes": 1076809728,
+      "minimum_host_available_bytes": 48757256192,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "final-site-controls": {
+      "elapsed_s": 54.678,
+      "peak_owned_rss_bytes": 268455936,
+      "minimum_host_available_bytes": 48757256192,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "probe_sha256": {
+    "backend": "ed7996159f17210c75fea404701311cab2e5c97625fc57dc12306d4cc373da62",
+    "qt": "784322fb1215c13c40998d41563e2f49f5193c389f4b4ffabaf378818ca6b994"
+  }
+}
