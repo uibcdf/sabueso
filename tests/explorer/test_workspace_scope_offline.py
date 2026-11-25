@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from sabueso.core.card import Card
+from sabueso.core.card_exploration_storage import operation_key
 from sabueso.core.deck import Deck
 from sabueso.core.errors import StorageError
 from sabueso.explorer._deck_session import _DeckSession
@@ -182,6 +183,7 @@ def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
     overview = explorer.overview()
     site = explorer.view("ligand_site_comparisons")
     site.items()[0].related()
+    site.items()[0].explain()
     source = tmp_path / "sites.json.gz"
     save_workspace(_Service(tmp_path, _Session(overview, tmp_path)), source)
     raw = source.read_bytes()
@@ -210,28 +212,53 @@ def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
     panel = compare("topic", topic="ligand_site_comparisons")
     assert panel["outcome"]["status"] == "ok"
     assert [key for key, _, _ in reader.reads] == [*initial_blocks, site_block]
-    panel = compare("related", item_ref=panel["items"][0]["ref"])
+    site_ref = panel["items"][0]["ref"]
+    key = operation_key(cached.reading.current.item(site_ref))
+    links_block = cached.reading.explorer._session["links"].blocks[key]
+    support_block = cached.reading.explorer._session["explanations"].blocks[key]
+    assert links_block != support_block
+    panel = compare("related", item_ref=site_ref)
+    assert [key for key, _, _ in reader.reads] == [
+        *initial_blocks,
+        site_block,
+        links_block,
+    ]
     ref = next(
         row["ref"] for row in panel["items"] if row["label"].startswith("Source")
     )
     compare("open", item_ref=ref)
     compare("back")
     compare("back")
+    compare("related", item_ref=site_ref)
     compare("back")
-    compare("topic", topic="ligand_site_comparisons")
-    assert [key for key, _, _ in reader.reads] == [*initial_blocks, site_block]
+    assert [key for key, _, _ in reader.reads] == [
+        *initial_blocks,
+        site_block,
+        links_block,
+    ]
+    compare("explain", item_ref=site_ref)
+    assert [key for key, _, _ in reader.reads] == [
+        *initial_blocks,
+        site_block,
+        links_block,
+        support_block,
+    ]
+    site_panel = compare("back")
     overview_panel = compare("back")
 
-    # The literal scope can still open when only the deferred block is damaged.
+    # An unavailable operation does not make the Card or site unavailable.
     with closing(sqlite3.connect(reader.path)) as db, db:
-        db.execute("DELETE FROM blocks WHERE ref = ?", (site_block,))
+        db.execute("DELETE FROM blocks WHERE ref = ?", (links_block,))
     restored = service.load_reading(raw)
     assert service._indexed and semantic(restored) == semantic(overview_panel)
-    recovered = act(service.session, "topic", topic="ligand_site_comparisons")
+    assert semantic(
+        act(service.session, "topic", topic="ligand_site_comparisons")
+    ) == semantic(site_panel)
+    act(complete, "topic", topic="ligand_site_comparisons")
+    recovered = act(service.session, "related", item_ref=site_ref)
     assert service.session.original is None
-    assert semantic(recovered) == semantic(
-        act(complete, "topic", topic="ligand_site_comparisons")
-    )
+    assert semantic(recovered) == semantic(act(complete, "related", item_ref=site_ref))
+    assert semantic(act(service.session, "back")) == semantic(site_panel)
     assert semantic(act(service.session, "back")) == semantic(overview_panel)
 
 

@@ -13,6 +13,7 @@ from sabueso.core.card_exploration_storage import (
     operation_key,
 )
 from sabueso.core.card_ligand_site_history_v1 import restore_result
+from sabueso.core.errors import StorageError
 from sabueso.core.snapshot import canonical_json
 
 SITE_TOPIC = "ligand_site_comparisons"
@@ -80,7 +81,60 @@ def site_links(view):
     return isinstance(value, dict) and value.get("rule") == SITE_LINKS
 
 
-def freeze(views, *, include_sites=False):
+def _freeze_view(view, origin, objects, locations, scientific):
+    selection = view._selection
+    result = selection._scientific
+    if result is not None:
+        scientific[selection.result_ref] = result.wire
+        objects[selection.result_ref] = result.wire
+    for lookup in (selection._target["location"], selection._context_location):
+        value, address = view.explorer.access._resolve(lookup)
+        if address["kind"] == "result":
+            objects[address["result_ref"]] = (
+                view.explorer.access._objects[address["result_ref"]]
+                if address["segments"]
+                else value
+            )
+        if lookup["kind"] == "lookup":
+            locations[lookup["location_ref"]] = address
+    entry_positions = {
+        id(entry): index for index, entry in enumerate(selection._entries)
+    }
+    return {
+        "selection": {
+            field.name: getattr(selection, field.name)
+            for field in fields(selection)
+            if field.name not in {"_access", "_entries", "_scientific"}
+        },
+        "entries": [asdict(entry) for entry in selection._entries],
+        "selected": [entry_positions[id(entry)] for entry in view._selected],
+        "origin": origin,
+        "flags": {
+            name: getattr(view, name)
+            for name in (*_FLAGS, "_saved_state", "_native_override")
+        },
+        "scientific": selection.result_ref if result is not None else None,
+    }
+
+
+def _freeze_operation(view, shared):
+    dependencies = {name: {} for name in shared}
+    # The native saved operation supplies the exact current origin on use.
+    state = _freeze_view(view, None, **dependencies)
+    return {
+        "view": state,
+        **{
+            name: {
+                ref: value
+                for ref, value in records.items()
+                if ref not in shared[name] or shared[name][ref] is not value
+            }
+            for name, records in dependencies.items()
+        },
+    }
+
+
+def freeze(views, *, include_sites=False, store_operation=None):
     """Carry the exact original view, rather than regenerating its route catalog."""
     access = views[0].explorer.access if _supported_selection(views[0]) else None
     if access is None or any(
@@ -98,6 +152,7 @@ def freeze(views, *, include_sites=False):
         return None
     owner = views[0].explorer
     operations = {name: {} for name in ("links", "explanations")}
+    pending = {name: {} for name in operations}
     capabilities = owner.capabilities
     if (
         include_sites
@@ -112,52 +167,21 @@ def freeze(views, *, include_sites=False):
                 for kind, retained in operations.items():
                     member = owner._session[kind].get(key)
                     if member is not None:
-                        retained[key] = len(views)
-                        views.append(replace(member, _origin=site))
-    locations, objects, scientific, states = {}, {}, {}, []
+                        if store_operation is None:
+                            retained[key] = len(views)
+                            views.append(replace(member, _origin=site))
+                        else:
+                            pending[kind][key] = member
+    dependencies = {"objects": {}, "locations": {}, "scientific": {}}
     positions = {id(view): position for position, view in enumerate(views)}
     if any(
         view._origin is not None and id(view._origin) not in positions for view in views
     ):
         return None
-    for view in views:
-        selection = view._selection
-        result = selection._scientific
-        if result is not None:
-            scientific[selection.result_ref] = result.wire
-            objects[selection.result_ref] = result.wire
-        for lookup in (selection._target["location"], selection._context_location):
-            value, address = view.explorer.access._resolve(lookup)
-            if address["kind"] == "result":
-                objects[address["result_ref"]] = (
-                    view.explorer.access._objects[address["result_ref"]]
-                    if address["segments"]
-                    else value
-                )
-            if lookup["kind"] == "lookup":
-                locations[lookup["location_ref"]] = address
-        entry_positions = {
-            id(entry): index for index, entry in enumerate(selection._entries)
-        }
-        states.append(
-            {
-                "selection": {
-                    field.name: getattr(selection, field.name)
-                    for field in fields(selection)
-                    if field.name not in {"_access", "_entries", "_scientific"}
-                },
-                "entries": [asdict(entry) for entry in selection._entries],
-                "selected": [entry_positions[id(entry)] for entry in view._selected],
-                "origin": positions[id(view._origin)]
-                if view._origin is not None
-                else None,
-                "flags": {
-                    name: getattr(view, name)
-                    for name in (*_FLAGS, "_saved_state", "_native_override")
-                },
-                "scientific": selection.result_ref if result is not None else None,
-            }
-        )
+    states = [
+        _freeze_view(view, positions.get(id(view._origin)), **dependencies)
+        for view in views
+    ]
     # Original capability predicates also run on a newly opened literal detail.
     # Keep all retained operation keys for the focal capture, and load unscoped
     # operation payloads only through the complete reader.
@@ -180,14 +204,79 @@ def freeze(views, *, include_sites=False):
             }
             for name, rows in operations.items()
         },
-        "objects": objects,
-        "scientific": scientific,
-        "locations": locations,
+        **dependencies,
+        "deferred_operations": {
+            kind: {
+                key: store_operation(_freeze_operation(member, dependencies))
+                for key, member in members.items()
+            }
+            for kind, members in pending.items()
+            if members
+        },
         "views": states,
     }
 
 
-def restore(wire):
+def _restore_view(state, origin, explorer, results):
+    entries = tuple(_Entry(**record) for record in state["entries"])
+    spec = {**state["selection"], "_fields": tuple(state["selection"]["_fields"])}
+    selection = AccessSelection(
+        _access=explorer.access,
+        _entries=entries,
+        _scientific=results.get(state["scientific"]),
+        **spec,
+    )
+    return CardView(
+        explorer,
+        selection,
+        tuple(entries[i] for i in state["selected"]),
+        _origin=origin,
+        **state["flags"],
+    )
+
+
+def _restore_operation(wire, explorer, results):
+    access = explorer.access
+    # An operation may reuse the site's exact addresses. Check for collisions
+    # before adding any immutable records to the shared saved explorer.
+    registries = (
+        (access._objects, wire["objects"]),
+        (access._locations, wire["locations"]),
+    )
+    for retained, incoming in registries:
+        if any(
+            canonical_json(retained[key]) != canonical_json(incoming[key])
+            for key in retained.keys() & incoming.keys()
+        ):
+            raise StorageError("The retained site operation changes a saved address.")
+    scientific = {
+        ref: restore_result(ref, value) for ref, value in wire["scientific"].items()
+    }
+    for retained, incoming in registries:
+        retained.update(
+            {key: incoming[key] for key in incoming.keys() - retained.keys()}
+        )
+    access._metadata_refs.update(
+        wire["objects"].keys() - (results.keys() | scientific.keys())
+    )
+    return _restore_view(wire["view"], None, explorer, {**results, **scientific})
+
+
+class _OperationViews(dict):
+    def __init__(self, views, blocks, fetch, explorer, results):
+        super().__init__(views)
+        self.blocks, self.fetch = blocks, fetch
+        self.explorer, self.results = explorer, results
+
+    def get(self, key, default=None):
+        view = super().get(key, default)
+        if view is None and key in self.blocks:
+            wire = self.fetch(self.blocks[key], packed=True)
+            view = self[key] = _restore_operation(wire, self.explorer, self.results)
+        return view
+
+
+def restore(wire, *, fetch=None):
     data = wire["data"]
     positions = {
         name: {item["id"]: i for i, item in enumerate(data[name])}
@@ -224,31 +313,25 @@ def restore(wire):
             return views[index]
         state = wire["views"][index]
         origin = materialize(state["origin"]) if state["origin"] is not None else None
-        entries = tuple(_Entry(**record) for record in state["entries"])
-        spec = {**state["selection"], "_fields": tuple(state["selection"]["_fields"])}
-        selection = AccessSelection(
-            _access=access,
-            _entries=entries,
-            _scientific=results.get(state["scientific"]),
-            **spec,
-        )
-        view = CardView(
-            explorer,
-            selection,
-            tuple(entries[i] for i in state["selected"]),
-            _origin=origin,
-            **state["flags"],
-        )
+        view = _restore_view(state, origin, explorer, results)
         views[index] = view
         return view
 
     result = [materialize(index) for index in range(len(wire["views"]))]
     for kind, rows in wire["operations"].items():
-        explorer._session[kind].update(
-            {
-                key: result[index] if index is not None else None
-                for key, index in rows.items()
-            }
+        members = {
+            key: result[index] if index is not None else None
+            for key, index in rows.items()
+        }
+        deferred = wire.get("deferred_operations", {}).get(kind)
+        if deferred and fetch is None:
+            raise StorageError(
+                "The retained site operations need their original cache."
+            )
+        explorer._session[kind] = (
+            _OperationViews(members, deferred, fetch, explorer, results)
+            if deferred
+            else members
         )
     return result
 
@@ -257,9 +340,8 @@ def site_operation(view, request):
     if not site_view(view):
         return False
     kind = "links" if request["name"] == "related" else "explanations"
-    return (
-        view.explorer._session[kind].get(
-            operation_key(view.item(request.get("item_ref")))
-        )
-        is not None
+    operations = view.explorer._session[kind]
+    key = operation_key(view.item(request.get("item_ref")))
+    return dict.get(operations, key) is not None or (
+        isinstance(operations, _OperationViews) and key in operations.blocks
     )

@@ -230,8 +230,8 @@ reader. Automatic repair, eviction and accounting across simultaneous
 processes remain adoption work.
 
 The native scope uses the original Card capture, view membership and typed
-locations. An optional single-capture site scope carries its recorded Related
-and Support views in a separate checked block that loads on first access.
+locations. An optional single-capture site scope retrieves its result on first
+access. Its Related and Support actions also fetch their own checked blocks.
 Reopening a saved active site view retrieves its scientific scope directly.
 For active trails outside that scope, the cache stores up to
 16 admitted application positions and their native identity. Back reopens
@@ -308,6 +308,37 @@ the first site took 1.06–1.25 s deferred and 1.00–1.06 s eager. The benefit
 applies to opening and reading the literal content. Direct site access
 absorbs the cost of the first materialization.
 [Deferred site receipt](../evidence/interactive_workspace_deferred_sites_20261124.json)
+
+### Retained site views by action
+
+The cache version 3 separates each retained Related or Support view for an
+unvisited site result. On the public fixture, the previous site block
+reconstructed six Related views and six Support views while opening the
+result. The product now loads the result, then the selected operation when
+requested. It reuses an operation when visited again. Availability stays
+bound to the independently admitted original. If a selected operation block
+is unavailable, the same complete original supplies that view and its return
+context.
+
+| Public site fixture, backend median | Bundled site scope | Site views by action |
+| --- | ---: | ---: |
+| First site result | 0.547 s | 0.070 s |
+| First Related view | 0.009 s | 0.037 s |
+| First Support view | 0.011 s | 0.020 s |
+| From opening through the first original source | 0.580 s | 0.130 s |
+
+Five alternating pairs used the same admitted original and matched the
+complete reader through the site, original source, support and Back.
+The first site action fetched 249,476 bytes versus 862,847 bytes before.
+The selected Related and Support views fetched 56,869 and 37,343 bytes.
+Revisited views required no further fetch. Total SQLite storage rose from
+1,257,472 to 1,273,856 bytes.
+
+Six fresh Linux Qt runs used the same file picker and matched all seven
+panels. The median first site action moved from 0.75 to 0.39 s. The first
+Related action moved from 0.35 to 0.39 s. The journey from selecting the file
+through the original assertion moved from 1.62 to 1.35 s.
+[Site operations receipt](../evidence/interactive_workspace_site_operations_20261125.json)
 
 ### Pending human inspection
 

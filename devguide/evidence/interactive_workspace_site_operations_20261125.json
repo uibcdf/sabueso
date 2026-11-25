@@ -1,0 +1,450 @@
+{
+  "format": "sabueso.workspace_site_operations_checkpoint@1",
+  "date_local": "2026-11-25",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "e620c281011546bd6dd0b5e21a7bfdb32387a5bd",
+  "verified_source_sha256": {
+    "sabueso/explorer/_literal_scope.py": "b503d9c7b16935460bbb91c004da9e5da546ca2719ca96ed5b8d8728014ae12c",
+    "sabueso/explorer/_workspace_scope.py": "6cc5b820cdec68d88b7864299b43df1c8cefdbe58586586fa82d48f1c934d1fa",
+    "tests/explorer/test_workspace_scope_offline.py": "f07ff02e58445252f3a061337ec1feaeac03c3f3aa9a2995ef1c9cd04330b063"
+  },
+  "runtime": "Linux, Python 3.14 MolI_dev@3.14, warm filesystem, actual Qt QWebEngine under Xvfb with software rendering.",
+  "method": "One independently admitted original prepared both compressed cache layouts. The bundled layout stores all site operations in one site block. Five alternating backend pairs compare the full panel sequence with complete admission, including Related, the original source, Support and Back, with no fallback or source connections. Six fresh Qt processes use the real file picker and compare seven panels. Times are seconds.",
+  "source_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+  "preparation": {
+    "bundled": {
+      "seconds": 0.381940248189494,
+      "sqlite_bytes": 1257472
+    },
+    "actions": {
+      "seconds": 0.3285283800214529,
+      "sqlite_bytes": 1273856
+    }
+  },
+  "medians": {
+    "bundled": {
+      "backend": {
+        "open": 0.018551124958321452,
+        "first_site": 0.5467641961295158,
+        "related": 0.009485304122790694,
+        "support": 0.010971369920298457,
+        "revisit_related": 0.008560241898521781,
+        "through_original_source": 0.5796529001090676
+      },
+      "qt": {
+        "open": 0.347325296,
+        "sites": 0.7538200819999997,
+        "links": 0.35066386600000077,
+        "through_original_source": 1.6231737560000006
+      }
+    },
+    "actions": {
+      "backend": {
+        "open": 0.019514302955940366,
+        "first_site": 0.0699408610817045,
+        "related": 0.03707053908146918,
+        "support": 0.020442801993340254,
+        "revisit_related": 0.00915749091655016,
+        "through_original_source": 0.13047433900646865
+      },
+      "qt": {
+        "open": 0.373030291,
+        "sites": 0.3908297249999996,
+        "links": 0.39363864199999987,
+        "through_original_source": 1.3504894449999982
+      }
+    }
+  },
+  "backend": [
+    {
+      "pair": 0,
+      "mode": "bundled",
+      "open": 0.019643941894173622,
+      "first_site": 0.437929246108979,
+      "related": 0.009440758032724261,
+      "source": 0.006269314093515277,
+      "back_related": 0.008229276165366173,
+      "back_result": 0.0026094759814441204,
+      "support": 0.010971369920298457,
+      "back_support": 0.0026410180144011974,
+      "revisit_related": 0.008560241898521781,
+      "back_related_revisit": 0.0027520940639078617,
+      "back_home": 0.0034791280049830675,
+      "revisit_site": 0.0030434411019086838,
+      "site_bytes": 862847,
+      "read_bytes": [
+        282,
+        383083,
+        862847
+      ]
+    },
+    {
+      "pair": 0,
+      "mode": "actions",
+      "open": 0.019514302955940366,
+      "first_site": 0.07086012489162385,
+      "related": 0.0366971711628139,
+      "source": 0.005824934225529432,
+      "back_related": 0.00889552803710103,
+      "back_result": 0.0027220328338444233,
+      "support": 0.02003408083692193,
+      "back_support": 0.003143961075693369,
+      "revisit_related": 0.010253827087581158,
+      "back_related_revisit": 0.002619817852973938,
+      "back_home": 0.0033865191508084536,
+      "revisit_site": 0.003081327071413398,
+      "site_bytes": 249476,
+      "read_bytes": [
+        282,
+        383083,
+        249476,
+        56869,
+        37343
+      ]
+    },
+    {
+      "pair": 1,
+      "mode": "actions",
+      "open": 0.018081107875332236,
+      "first_site": 0.06586984009481966,
+      "related": 0.03725325595587492,
+      "source": 0.0059641581028699875,
+      "back_related": 0.007818181999027729,
+      "back_result": 0.0025177430361509323,
+      "support": 0.021325334906578064,
+      "back_support": 0.0030817019287496805,
+      "revisit_related": 0.008265809156000614,
+      "back_related_revisit": 0.002624533139169216,
+      "back_home": 0.0035049139987677336,
+      "revisit_site": 0.0031032010447233915,
+      "site_bytes": 249476,
+      "read_bytes": [
+        282,
+        383083,
+        249476,
+        56869,
+        37343
+      ]
+    },
+    {
+      "pair": 1,
+      "mode": "bundled",
+      "open": 0.019051751820370555,
+      "first_site": 0.634869267931208,
+      "related": 0.00894530420191586,
+      "source": 0.005701896967366338,
+      "back_related": 0.007971807848662138,
+      "back_result": 0.002835348015651107,
+      "support": 0.010547091951593757,
+      "back_support": 0.002916719065979123,
+      "revisit_related": 0.008740627905353904,
+      "back_related_revisit": 0.002805143827572465,
+      "back_home": 0.003925398923456669,
+      "revisit_site": 0.0031576459296047688,
+      "site_bytes": 862847,
+      "read_bytes": [
+        282,
+        383083,
+        862847
+      ]
+    },
+    {
+      "pair": 2,
+      "mode": "bundled",
+      "open": 0.01791721093468368,
+      "first_site": 0.5467641961295158,
+      "related": 0.009485304122790694,
+      "source": 0.005486188922077417,
+      "back_related": 0.009432954946532845,
+      "back_result": 0.0032847500406205654,
+      "support": 0.01254345616325736,
+      "back_support": 0.002895583165809512,
+      "revisit_related": 0.008722154889255762,
+      "back_related_revisit": 0.0027385400608181953,
+      "back_home": 0.003900528885424137,
+      "revisit_site": 0.003922119969502091,
+      "site_bytes": 862847,
+      "read_bytes": [
+        282,
+        383083,
+        862847
+      ]
+    },
+    {
+      "pair": 2,
+      "mode": "actions",
+      "open": 0.02172360895201564,
+      "first_site": 0.07616702397353947,
+      "related": 0.03781355218961835,
+      "source": 0.006791288033127785,
+      "back_related": 0.009651551954448223,
+      "back_result": 0.0028886280488222837,
+      "support": 0.020442801993340254,
+      "back_support": 0.0030515410471707582,
+      "revisit_related": 0.00915749091655016,
+      "back_related_revisit": 0.00269297999329865,
+      "back_home": 0.0033517510164529085,
+      "revisit_site": 0.0029695250559598207,
+      "site_bytes": 249476,
+      "read_bytes": [
+        282,
+        383083,
+        249476,
+        56869,
+        37343
+      ]
+    },
+    {
+      "pair": 3,
+      "mode": "actions",
+      "open": 0.021745298989117146,
+      "first_site": 0.06519057392142713,
+      "related": 0.03707053908146918,
+      "source": 0.006467927014455199,
+      "back_related": 0.008954802062362432,
+      "back_result": 0.0032959089148789644,
+      "support": 0.02108891890384257,
+      "back_support": 0.002808094024658203,
+      "revisit_related": 0.010922441026195884,
+      "back_related_revisit": 0.002661696868017316,
+      "back_home": 0.0033306700643152,
+      "revisit_site": 0.0031093319412320852,
+      "site_bytes": 249476,
+      "read_bytes": [
+        282,
+        383083,
+        249476,
+        56869,
+        37343
+      ]
+    },
+    {
+      "pair": 3,
+      "mode": "bundled",
+      "open": 0.018551124958321452,
+      "first_site": 0.6412562031764537,
+      "related": 0.009581709979102015,
+      "source": 0.005863983882591128,
+      "back_related": 0.011333290953189135,
+      "back_result": 0.0026027860585600138,
+      "support": 0.010979062179103494,
+      "back_support": 0.0026529990136623383,
+      "revisit_related": 0.008194358088076115,
+      "back_related_revisit": 0.002571546006947756,
+      "back_home": 0.0035234768874943256,
+      "revisit_site": 0.003404017072170973,
+      "site_bytes": 862847,
+      "read_bytes": [
+        282,
+        383083,
+        862847
+      ]
+    },
+    {
+      "pair": 4,
+      "mode": "bundled",
+      "open": 0.017978519201278687,
+      "first_site": 0.5241861378308386,
+      "related": 0.010127719957381487,
+      "source": 0.005829822039231658,
+      "back_related": 0.00817883014678955,
+      "back_result": 0.00297719519585371,
+      "support": 0.010892146965488791,
+      "back_support": 0.0028266781009733677,
+      "revisit_related": 0.008430799003690481,
+      "back_related_revisit": 0.002556605963036418,
+      "back_home": 0.0036931561771780252,
+      "revisit_site": 0.0030438099056482315,
+      "site_bytes": 862847,
+      "read_bytes": [
+        282,
+        383083,
+        862847
+      ]
+    },
+    {
+      "pair": 4,
+      "mode": "actions",
+      "open": 0.01836230093613267,
+      "first_site": 0.0699408610817045,
+      "related": 0.03478855802677572,
+      "source": 0.006171433022245765,
+      "back_related": 0.00797970499843359,
+      "back_result": 0.0028746488969773054,
+      "support": 0.01861717109568417,
+      "back_support": 0.003000773023813963,
+      "revisit_related": 0.008668356109410524,
+      "back_related_revisit": 0.002716880990192294,
+      "back_home": 0.003480351995676756,
+      "revisit_site": 0.003054032102227211,
+      "site_bytes": 249476,
+      "read_bytes": [
+        282,
+        383083,
+        249476,
+        56869,
+        37343
+      ]
+    }
+  ],
+  "qt": [
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.0547068580000003,
+        "open": 0.43600861699999993,
+        "sites": 0.7943933349999998,
+        "links": 0.3550874479999993,
+        "original_source": 0.17022904800000016,
+        "back_source": 0.30570434999999996,
+        "back_site": 0.19439051000000018,
+        "back_overview": 0.16077370100000007
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "bundled",
+      "through_original_source": 1.7557184479999992
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.0884988569999994,
+        "open": 0.373030291,
+        "sites": 0.3908297249999996,
+        "links": 0.3899112079999995,
+        "original_source": 0.19671822099999917,
+        "back_source": 0.3086017300000003,
+        "back_site": 0.19328743699999995,
+        "back_overview": 0.14804524500000024
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "actions",
+      "through_original_source": 1.3504894449999982
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 2.932627857,
+        "open": 0.3404037469999998,
+        "sites": 0.4157060919999999,
+        "links": 0.4102822450000003,
+        "original_source": 0.17134011700000065,
+        "back_source": 0.2472337259999995,
+        "back_site": 0.23837301500000013,
+        "back_overview": 0.1791866600000003
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "actions",
+      "through_original_source": 1.3377322010000008
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 2.983808381,
+        "open": 0.33446395500000015,
+        "sites": 0.7538200819999997,
+        "links": 0.1939266779999998,
+        "original_source": 0.19859100399999988,
+        "back_source": 0.24706990500000028,
+        "back_site": 0.18900849799999925,
+        "back_overview": 0.21731094400000076
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "bundled",
+      "through_original_source": 1.4808017189999996
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.0311551150000002,
+        "open": 0.347325296,
+        "sites": 0.7351723539999998,
+        "links": 0.35066386600000077,
+        "original_source": 0.19001224000000003,
+        "back_source": 0.21842706699999961,
+        "back_site": 0.20158168099999965,
+        "back_overview": 0.27870730100000035
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "bundled",
+      "through_original_source": 1.6231737560000006
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.1726323040000004,
+        "open": 0.4111456049999997,
+        "sites": 0.3641775299999999,
+        "links": 0.39363864199999987,
+        "original_source": 0.1880624029999999,
+        "back_source": 0.22379685700000027,
+        "back_site": 0.23981086099999993,
+        "back_overview": 0.1799990630000002
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "layout": "actions",
+      "through_original_source": 1.3570241799999994
+    }
+  ],
+  "selected_offline": "13 passed through pytest-receptor. Tests verify per-operation reads, cached repeats, same-original fallback from a missing Related block and the independent historical site original.",
+  "manual_followup": "Remains deferred.",
+  "resources": {
+    "exact-backend": {
+      "elapsed_s": 9.568,
+      "peak_owned_rss_bytes": 265945088,
+      "minimum_host_available_bytes": 49184657408,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "exact-qt": {
+      "elapsed_s": 38.426,
+      "peak_owned_rss_bytes": 1059639296,
+      "minimum_host_available_bytes": 48376934400,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "exact-controls": {
+      "elapsed_s": 56.447,
+      "peak_owned_rss_bytes": 219918336,
+      "minimum_host_available_bytes": 48367800320,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "probe_sha256": {
+    "backend": "b05faf3fb124a8a20fa94e7b65d2386791f1965b7336111ed5363e5377499a9d",
+    "qt": "784322fb1215c13c40998d41563e2f49f5193c389f4b4ffabaf378818ca6b994"
+  }
+}

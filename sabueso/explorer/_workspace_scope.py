@@ -25,7 +25,7 @@ from ._session import _Session
 from ._workspace import LIMIT, _decode, _restore_reading
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@2"
+FORMAT = "sabueso.verified_workspace_scope@3"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
@@ -85,7 +85,11 @@ def _store_scope(connection, views):
         len(literal["captures"]) == 1
         and _literal_scope.SITE_TOPIC in literal["capabilities"]["scientific_topics"]
     ):
-        scientific = _literal_scope.freeze(views, include_sites=True)
+        scientific = _literal_scope.freeze(
+            views,
+            include_sites=True,
+            store_operation=lambda wire: _store(connection, wire, packed=True),
+        )
         if scientific is not None and len(scientific["views"]) > len(views):
             scope["sites"] = _store(connection, scientific, packed=True)
     return scope
@@ -264,7 +268,10 @@ def _read_sites(card, topic):
     explorer = getattr(card, "_loaded_site_explorer", None)
     if explorer is None:
         reader, block = _deferred_sites(card)
-        explorer = _literal_scope.restore(reader.fetch(block, packed=True))[0].explorer
+        views = _literal_scope.restore(
+            reader.fetch(block, packed=True), fetch=reader.fetch
+        )
+        explorer = views[0].explorer
         if explorer.context != card.explorer.context:
             raise StorageError("The site scope belongs to another Card capture.")
         card._loaded_site_explorer = explorer

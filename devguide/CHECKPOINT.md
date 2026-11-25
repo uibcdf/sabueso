@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-24 (local)**. Start with
+Current working-state checkpoint: **2026-11-25 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
@@ -55,6 +55,10 @@ The [deferred site scope](pending_proposals/interactive_workspace_reader_scope_2
 reduces the public site cache from 14.28 to 1.20 MiB. Literal reading stays
 available before loading the first site. The [manual follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#pending-human-inspection)
 is deferred until the maintainer is available.
+The [site views by action](pending_proposals/interactive_workspace_reader_scope_20261124.md#retained-site-views-by-action)
+load the selected Related or Support view when requested. On the retained
+public fixture, the backend median to the first site fell from 0.55 to 0.07 s,
+with exact sources and Back.
 
 ## First guided researcher walkthrough — 2026-11-24
 
