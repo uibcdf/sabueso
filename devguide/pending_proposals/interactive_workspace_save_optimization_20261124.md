@@ -9,10 +9,15 @@ area: [human-exploration, persistence, performance]
 
 # Make original workspace opening and saving faster
 
+The [November 25 save plan](interactive_workspace_save_plan_20261125.md)
+prioritizes direct reuse of the retained Deck in the scoped @2 route,
+with measured phase costs. The component and receiving measurements below
+retain their original workloads and supply follow-up experiments.
+
 The format-36 reader now checks the projected semantic header directly after
 physical verification. The largest common cost is original verification.
-The next write-specific experiment should reuse canonical component
-bytes during workspace assembly. These are independent changes within the current
+Canonical component reuse remains a write-specific experiment during
+workspace assembly. These are independent changes within the current
 format. An [indexed on-demand reading](interactive_workspace_lazy_loading_20261124.md)
 is a separate architectural prototype for time to the first usable panel.
 Deeper graph reuse and smaller storage warrant separate experiments.

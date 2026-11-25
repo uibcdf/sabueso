@@ -68,8 +68,11 @@ navigation visible to the workspace guard. Qt receiving covers a public site
 assertion and the second occurrence in a bounded public Deck. The
 [large BTS save](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-large-deck-source-pages)
 reuses the retained Deck member for its sources page in workspace @2, within
-the 64 MiB decoded limit. Resume with
-[save latency and provider parity](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
+the 64 MiB decoded limit. The [save optimization plan](pending_proposals/interactive_workspace_save_plan_20261125.md)
+records a local composition probe that produced the same portable file in
+37.00 s against 72.16 s for the current scoped writer. Resume with the
+bounded product implementation and its matched Qt qualification.
+Provider and reference-pane parity remain separate work under S6.2.
 
 ## First guided researcher walkthrough — 2026-11-24
 

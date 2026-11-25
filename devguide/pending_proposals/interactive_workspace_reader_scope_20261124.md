@@ -456,11 +456,10 @@ in 0.20 s and preserved the exact current reading and save state.
 
 ### Next increment for the reader
 
-Measure the complete replay on the scoped save path for the retained sources
-case. The updated envelope gives an independent receiver enough information
-to verify this narrow route against its complete Deck. Test whether the
-writer can compose it from the retained original bytes and exact scoped
-position while keeping independent verification of the generated workspace.
+The [save optimization plan](interactive_workspace_save_plan_20261125.md)
+measures a narrow composition from retained bytes and exact scoped position
+with independent output verification. Implement and qualify this route
+before extending save reuse to further trails.
 
 Extend measured coverage of the native actions and provider workflows. Start
 by checking the reference pane and the source-bound molecular panels through

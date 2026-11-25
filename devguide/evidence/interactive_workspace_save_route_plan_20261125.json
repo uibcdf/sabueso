@@ -1,0 +1,136 @@
+{
+  "format": "sabueso.workspace_save_route_plan@1",
+  "date_local": "2026-11-25",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source": "c2eebdf349183ed4f1da32b528a756f4234ae8a8",
+  "source_sha256": {
+    "sabueso/explorer/_workspace.py": "b91697277959063d6477066e0e90c5af876b022b31250f28465f8eda57e29b26",
+    "sabueso/explorer/_workspace_scope.py": "2bca772128737d399c5995e219dd270b42ce24785f9ab1a35603d6c2467cba18",
+    "sabueso/explorer/_service.py": "abd51999b229bbaf9920e0232ccae9df282ba9b53e085c9724924dc537a24e0e",
+    "sabueso/core/exploration_transport.py": "667c3e7e5927b89353977a2650be0f72cb4c37e1984ff29b542bee49586ef19d"
+  },
+  "probe_sha256": "3118b5223e9dcca5767d1b85d08fc2a038dcf0df15620210691d3ce773551cb8",
+  "runtime": "Linux local filesystem, Python 3.14 editable MolI_dev@3.14, warm backend input.",
+  "method": [
+    "Retain the original encoded reading and reach the same BTS source page.",
+    "Run the current service save and then the one-fixture composition probe in the same process.",
+    "Build the probe candidate from the unchanged input Deck packet and the exact scoped position. Run the same complete verifier and compare the independently restored position before writing.",
+    "Use gzip, temporary files, file sync, atomic no-clobber publication and separate cache directories. The probe also checks its new cache inside its timed region.",
+    "Run the scoped site case and the mixed Deck first save as current-writer observations."
+  ],
+  "limits_of_observation": [
+    "A single sequential backend comparison estimates the scale of the improvement. It gives no Qt result for the candidate and no production implementation.",
+    "The one-fixture probe uses explicit eligibility assertions. It does not implement production eligibility or fallback.",
+    "The full original opening and cache seeding precede the save clock. Scope construction after saving is included.",
+    "The phase timers nest. The handoff includes input decoding and admission. Current composition includes the handoff. Probe encode and sync includes its gzip encode.",
+    "Resource peaks cover each observer run. They do not establish per-arm memory savings."
+  ],
+  "measurements": [
+    {
+      "case": "bts",
+      "mode": "current_scoped",
+      "original_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "encoded_bytes": 19590956,
+      "encoded_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+      "seconds": {
+        "input_decode": 3.0164908810984343,
+        "input_admission": 28.347639423795044,
+        "handoff": 31.621021578088403,
+        "composition_including_handoff": 38.003626852994785,
+        "workspace_seal": 1.2063683308660984,
+        "final_admission": 29.445527284871787,
+        "encode": 2.2475461869034916,
+        "prepare_scope": 0.17897068103775382,
+        "total": 72.16498458012938
+      }
+    },
+    {
+      "case": "bts",
+      "mode": "reuse_probe",
+      "original_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "encoded_bytes": 19590956,
+      "encoded_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+      "seconds": {
+        "input_decode": 3.5787579140160233,
+        "workspace_seal": 1.2056307059247047,
+        "canonical_encoding": 1.0256295672152191,
+        "final_admission": 28.31031633191742,
+        "encode": 2.5050741569139063,
+        "encode_and_sync": 2.5467809070833027,
+        "prepare_scope": 0.1902662729844451,
+        "total": 36.99833417008631
+      }
+    },
+    {
+      "case": "sites",
+      "mode": "current_scoped",
+      "original_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+      "encoded_bytes": 1700541,
+      "encoded_sha256": "1e99a331528f96666e907a1f73c37e2ac93eee66d7d9762028068eb8a6147a27",
+      "seconds": {
+        "input_decode": 0.14039347390644252,
+        "input_admission": 3.275313800899312,
+        "handoff": 3.446154138073325,
+        "composition_including_handoff": 6.133889436954632,
+        "workspace_seal": 0.10663931188173592,
+        "final_admission": 3.6036113598383963,
+        "encode": 0.20133949513547122,
+        "prepare_scope": 0.0652617709711194,
+        "total": 10.218216595007107
+      }
+    },
+    {
+      "case": "mixed",
+      "mode": "current_first_save",
+      "original_sha256": "92043b3868083e82333c451872cb81e3c843fc32f6095a8c3e63c4de478084e7",
+      "encoded_bytes": 542228,
+      "encoded_sha256": "a54cfd6dbd7bcf856ff2266713c8f6eb2a9f584638aabb9a1d7c4b5d9c2b3991",
+      "seconds": {
+        "composition_including_handoff": 2.753982729976997,
+        "workspace_seal": 0.17876266106031835,
+        "final_admission": 2.940448738168925,
+        "encode": 0.1422292161732912,
+        "total": 6.1726726370397955
+      }
+    }
+  ],
+  "bts_comparison": {
+    "decoded_output_bytes": 64562735,
+    "matched_current_writer_bytes": true,
+    "matched_previous_qt_qualified_output_bytes": true,
+    "matched_exact_independently_restored_position": true,
+    "candidate_seconds_saved": 35.166650410043076,
+    "candidate_fraction_saved": 0.48730905458720497,
+    "candidate_fraction_in_final_admission": 0.7651781348255058
+  },
+  "resource_observations": {
+    "bts-comparison": {
+      "elapsed_s": 144.064,
+      "peak_owned_rss_bytes": 975028224,
+      "minimum_host_available_bytes": 46912516096,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "smaller-journeys": {
+      "elapsed_s": 23.456,
+      "peak_owned_rss_bytes": 187654144,
+      "minimum_host_available_bytes": 47342456832,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}
