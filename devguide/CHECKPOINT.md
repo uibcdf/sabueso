@@ -59,6 +59,9 @@ The [site views by action](pending_proposals/interactive_workspace_reader_scope_
 load the selected Related or Support view when requested. On the retained
 public fixture, the backend median to the first site fell from 0.55 to 0.07 s,
 with exact sources and Back.
+Resume with [cache repair and retirement](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
+A synthetic Deck confirms persistent misses after manifest damage and quota
+pressure from an obsolete cache generation.
 
 ## First guided researcher walkthrough — 2026-11-24
 

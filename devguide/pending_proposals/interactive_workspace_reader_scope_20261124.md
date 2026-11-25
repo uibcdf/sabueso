@@ -350,6 +350,32 @@ one literal assertion and return to the same Deck position. Also reopen
 the saved active researcher reading and observe its retained view and
 Back. Record the human observations alongside the automated timings.
 
+### Next increment for the reader
+
+Start with cache repair and retirement. A local synthetic Deck control
+confirmed that the complete reader opens the exact original after the cache
+manifest block is lost. The successful read currently leaves the damaged
+generation in place, so the next open still uses the complete reader.
+The same control, with the cache budget reduced to the size of one existing
+generation, confirmed that an obsolete revision can consume the available
+budget and prevent preparation of the current revision.
+
+1. Rebuild a rejected local generation after complete admission of the exact
+   original. Publish the checked replacement as a unit. Extend the recovery
+   control from the opening manifest to a missing operation discovered while
+   browsing. Check that a fresh open can use the repaired cache.
+2. Retire obsolete derived data within the cache budget. Protect generations
+   still in use by another session. Test concurrent opening, preparation and
+   retirement against the same cache directory. Preserve original workspaces
+   and the existing complete reader throughout the recovery.
+3. After that increment, qualify explicit saving and reopening from the fast
+   reader with the original writer in Qt. Follow with larger coverage, scope
+   and provider parity before default adoption.
+
+Exact shared-record reuse for the first portable admission remains a separate
+performance experiment. The deferred human walkthrough can resume alongside
+this work when the maintainer is available.
+
 ## Make first import faster in its own right
 
 An older portable workspace is a single compressed envelope with a shared
