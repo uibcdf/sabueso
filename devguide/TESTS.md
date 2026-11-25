@@ -1150,6 +1150,14 @@ retained public BTS workspace that exceeded the earlier 16 MiB picker limit.
 Check the fresh **Open reading** route and both retained panes after a refused
 selection. Use the [receiving record](evidence/interactive_reading_upload_checkpoint_20261123.json).
 
+For workspace saving from the opt-in scoped reader, include
+`tests/explorer/test_workspace_scope_offline.py` and
+`tests/explorer/test_workspace_status_offline.py`. Verify the exact saved
+source and Back trail with the complete reader, including repeated Deck
+occurrences and a scoped reading in opened query history. In Qt exercise
+dirty-state cancellation, Save workspace and reopen, and cached reopening
+through the file picker. Check that the files previously saved remain intact.
+
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package
 data gates. Check repeated Deck occurrences, exact source/Back, both revision

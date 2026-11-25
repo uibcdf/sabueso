@@ -126,6 +126,14 @@ class _Service:
     def workspace_state(self):
         """Cheap operational status; never serialize or acquire knowledge to check it."""
         present = bool(self.session or self.resolution or self.resolution_history)
+        can_save = present and all(
+            not getattr(session, "read_only", False)
+            or hasattr(session, "complete_for_save")
+            for session in (
+                self.session,
+                *(reading for reading, _ in self.resolution_history),
+            )
+        )
         job = self.queries.descriptor()
         return {
             "state_ref": self._workspace_revision,
@@ -133,9 +141,10 @@ class _Service:
             if not present
             else "saved"
             if self._indexed
+            and not can_save
             or self._workspace_revision == self._saved_workspace_revision
             else "unsaved",
-            "can_save": present and not self._indexed,
+            "can_save": can_save,
             "pending_query": bool(job and job["state"] in {"running", "ready"}),
             "reading_revision": self.session.revision if self.session else "",
             "resolution_revision": self.resolution.revision if self.resolution else "",
@@ -502,7 +511,7 @@ class _Service:
         return panel
 
     def workspace(self, body, *, reopen=False):
-        if self._indexed and (not reopen or self.scope_cache is None):
+        if self._indexed and self.scope_cache is None:
             raise ArgumentError(
                 "Open the original with the complete reader before saving."
             )

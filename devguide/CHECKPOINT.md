@@ -61,8 +61,13 @@ public fixture, the backend median to the first site fell from 0.55 to 0.07 s,
 with exact sources and Back.
 The [cache recovery increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#cache-repair-and-retirement)
 replaces damaged local generations after complete admission and retires
-obsolete generations once independent sessions release them. Resume with
-[explicit Save and Reopen from the fast reader](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
+obsolete generations once independent sessions release them. The
+[scoped save and reopen increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-and-reopen-from-the-scoped-reader)
+hands the exact complete reading to the original writer and keeps dirty
+navigation visible to the workspace guard. Qt receiving covers a public site
+assertion and the second occurrence in a bounded public Deck. Saving from the
+larger BTS workspace can reach the writer's decoded-size limit. Resume with
+[large-save composition and provider parity](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
 
 ## First guided researcher walkthrough — 2026-11-24
 

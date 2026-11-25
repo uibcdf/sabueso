@@ -1,0 +1,176 @@
+{
+  "format": "sabueso.workspace_scope_save_checkpoint@1",
+  "date_local": "2026-11-25",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "4419e66412c17da3cf629aaa38a154c236101970",
+  "verified_source_sha256": {
+    "frontend/explorer/src/app.tsx": "afac86346c5feae4fe40938af98034155c6046d825ed35b039ebcf7c326954e0",
+    "sabueso/explorer/_assets/app.js": "01fafac2da1c0554b4be0dfe398895949814c0b9e061933f5807ace112c45965",
+    "sabueso/explorer/_service.py": "a1a024b71901346cca75a9eab1935d80b2425bca8691b3b78990e2521146eab0",
+    "sabueso/explorer/_session.py": "a545dd82a7f1f0f8f759c03867393943fc118763594aea86562df84d524ed9de",
+    "sabueso/explorer/_workspace.py": "54a850845bd2686f47acc8abc82dd654e99a3e53465bcc0e76c72e942365ffe7",
+    "sabueso/explorer/_workspace_scope.py": "b885fcaf8b33a31a247cb2cf20bd5e3eb7160b1a3462bc02099da0c0d05bf6a7",
+    "tests/explorer/test_workspace_scope_offline.py": "e8ef4ea196ab668c7da731ea8a3f25ec2d3f5106618bda2afbe02a5cb6a66d06"
+  },
+  "runtime": "Linux, editable MolI_dev@3.14, fresh Qt QWebEngine under Xvfb with software rendering, warm filesystem.",
+  "method": "Prepare a local scope from each unchanged public original. Open the original in Qt via the file picker, follow the retained source, save with the normal workspace writer, cancel a dirty reopen, and verify guarded reopening and Back. Save before reopening the previous file on the sites workspace. Reopen the portable output from its checked scope and compare it again through the independent complete reader. Compare rendered panel contents, topic order, identity and Back, excluding the session revision and saving or indexing flags.",
+  "public_qt": [
+    {
+      "scenario": "sites",
+      "timings": {
+        "shell": 2.953090898,
+        "open": 0.43002064399999973,
+        "save": 11.258032049,
+        "guarded_reopen": 11.272990547000001,
+        "picker_reopen": 1.0450741579999994
+      },
+      "original_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+      "saved_files": [
+        {
+          "encoded_sha256": "1d06ef2705ac40dd9de4c425617fd1b39aa483dac5f72c7add643e2046865e42",
+          "panels": 4
+        },
+        {
+          "encoded_sha256": "b4f369ddbf8d4adef300d6c8da71ebdd569eb7f1c203c72a9f9394a2b61ccc92",
+          "panels": 3
+        }
+      ],
+      "second_occurrence": null
+    },
+    {
+      "scenario": "deck",
+      "timings": {
+        "shell": 3.115751088,
+        "open": 0.4154333120000001,
+        "save": 28.593972047,
+        "guarded_reopen": 0.22793185000000085,
+        "picker_reopen": 0.518378979000001
+      },
+      "original_sha256": "6a8186f3e9bcf93b8fbe65dfa909c4e77af6e32771763c487a80e0bdfa41356b",
+      "saved_files": [
+        {
+          "encoded_sha256": "1cd805a261523f761e35ba6a848456e7b62bd0556c8d122014df3658fd9dde20",
+          "panels": 3
+        }
+      ],
+      "second_occurrence": 1,
+      "frozen_card_sha256": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b",
+      "public_occurrences": 2
+    }
+  ],
+  "large_public_bts": {
+    "original_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "original_decoded_bytes": 64562385,
+    "source_detail": "Both scoped and complete admission reached the exact reference. The original writer refused the retained explanation/link closure.",
+    "source_page": "Both reader paths reach the decoded boundary (64 MiB) during saving. No file was published.",
+    "scope_complete_admission_before_detail_refusal_s": 31.0168724169489,
+    "scope_composition_including_admission_to_detail_refusal_s": 41.02974263881333,
+    "complete_composition_to_page_size_refusal_s": 44.16073347488418
+  },
+  "controls": [
+    {
+      "name": "scoped-writer-exact",
+      "offline_passed": 40,
+      "selection": [
+        "tests/explorer/test_workspace_scope_offline.py",
+        "tests/explorer/test_workspace_status_offline.py",
+        "tests/explorer/test_session_offline.py"
+      ]
+    },
+    {
+      "name": "workspace-regressions-final",
+      "offline_passed": 41,
+      "selection": [
+        "tests/explorer/test_workspace_offline.py",
+        "tests/explorer/test_reading_upload_offline.py",
+        "tests/explorer/test_reference_reading_offline.py",
+        "tests/core/test_package_data_offline.py"
+      ]
+    }
+  ],
+  "other_gates": [
+    "SQLite lifetime and pytest unraisable warnings promoted to errors",
+    "Frontend typecheck and reproducible build",
+    "Ruff check and format",
+    "Git whitespace check",
+    "Local MOLI governance",
+    "Sphinx HTML with warnings fatal"
+  ],
+  "resource_observations": {
+    "scoped-writer-exact": {
+      "elapsed_s": 72.551,
+      "peak_owned_rss_bytes": 229675008,
+      "minimum_host_available_bytes": 45951688704,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "workspace-regressions-final": {
+      "elapsed_s": 116.09,
+      "peak_owned_rss_bytes": 284807168,
+      "minimum_host_available_bytes": 45949022208,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-sites-final": {
+      "elapsed_s": 45.584,
+      "peak_owned_rss_bytes": 1172365312,
+      "minimum_host_available_bytes": 47194542080,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-repeat-qualified": {
+      "elapsed_s": 73.933,
+      "peak_owned_rss_bytes": 1360261120,
+      "minimum_host_available_bytes": 46824505344,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "sphinx": {
+      "elapsed_s": 37.543,
+      "peak_owned_rss_bytes": 283914240,
+      "minimum_host_available_bytes": 46540595200,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "remaining": [
+    "Complete verification still runs during saving; timing describes individual trials.",
+    "Scoped native Card or Deck export and temporary reference pinning remain outside this delivery.",
+    "Broader native and provider parity, human inspection, and exact integration qualification remain open."
+  ]
+}

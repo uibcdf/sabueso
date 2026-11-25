@@ -428,6 +428,21 @@ class _ScopedReading:
                 self.reading.read_only = True
                 self.journal = (*self.journal, action)
                 return panel
+        candidate = self._complete(repair=repair)
+        candidate.read_only = True
+        panel = candidate.dispatch({**action, "revision": candidate.revision}, **kwargs)
+        self.reading, self.original, self.journal = candidate, None, ()
+        self.lease = None
+        return panel
+
+    def complete_for_save(self):
+        if self.original is None:
+            candidate = self.reading.fork()
+            candidate.read_only = False
+            return candidate
+        return self._complete()
+
+    def _complete(self, *, repair=False):
         bundle = _decode(self.original)
         admitted = _restore_reading(bundle, self.reading.output_directory)
         if repair and self.cache is not None:
@@ -435,7 +450,6 @@ class _ScopedReading:
                 _digest(self.original), bundle, admitted, rejected=self.lease.path.name
             )
         candidate, _, _ = admitted
-        candidate.read_only = True
         for step in self.journal:
             candidate.dispatch({**step, "revision": candidate.revision})
         reading = self.reading
@@ -448,10 +462,7 @@ class _ScopedReading:
             raise StorageError(
                 "The complete reader did not recover the scoped return point."
             )
-        panel = candidate.dispatch({**action, "revision": candidate.revision}, **kwargs)
-        self.reading, self.original, self.journal = candidate, None, ()
-        self.lease = None
-        return panel
+        return candidate
 
 
 class WorkspaceScope:

@@ -216,9 +216,11 @@ python -m sabueso.explorer --experimental-scope --output-directory /path/to/loca
 ```
 
 Use **Open reading…** with a saved workspace. Repeat with the same input and
-output directory to use a previously prepared scope. The experimental session
-is read-only on a cache hit. The launcher accepts one independent reading
-session in this mode. Source queries are still explicit.
+output directory to use a previously prepared scope. **Save workspace**
+publishes a complete original from that session. **Save reading** still
+requires the complete reader for the separate native Card or Deck export.
+The launcher accepts one independent reading session in this mode. Source
+queries are still explicit.
 
 The app owns a private `.sabueso-reader-cache/managed` under the output directory.
 An exact encoded digest and receiving implementation revision select an
@@ -384,13 +386,60 @@ the source assertion and Back, matched. These are two observed openings on
 one fixture under software rendering.
 [Cache recovery receipt](../evidence/interactive_workspace_scope_recovery_20261125.json)
 
+### Save and reopen from the scoped reader
+
+Navigation in the scoped reader updates the workspace save state. When
+**Save workspace** runs, the ordinary writer reads the original portable
+bytes retained at opening, replays the accepted action journal, and checks
+the exact active position, Deck occurrence, page and Back trail. Scoped
+readings in opened query history use the same handoff. If an earlier action
+has already materialized the complete reading, the writer uses a detached
+copy of that session. The writer checks and publishes the complete workspace
+with the existing portable format and writer limits.
+
+Saving leaves the live scoped session in place. Failed replay or saving
+keeps the current reading and the previous saved file. The workspace guard
+uses the same save path when replacing a dirty reading. **Save workspace
+and reopen** retains the file selected before saving as the reopen target.
+The same-process recent-save shortcut still serves matching latest outputs.
+The saved file can also be reopened from a checked scope with the file picker
+or reopened by the complete reader on its own.
+
+The sidebar follows the original route catalog's order after reopening.
+Canonical mapping order in a saved file does not determine the button order.
+
+In actual Linux Qt, the public site workspace saved the active source
+assertion in 11.26 s. Cancelling a reopen preserved the changed panel and
+save state. **Save workspace and reopen** then retained the changes in a new
+file, reopened the previously selected original, and preserved the earlier
+file's bytes. The complete reader independently matched seven panels across
+the two portable outputs. A Deck made with two occurrences of the frozen
+public P52270 Card preserved the second occurrence and the second source
+page, including Back to the exact Card and Deck. In that Qt run saving took
+28.59 s and reopening from the prepared scope through the picker took 0.52 s.
+
+The public BTS original contains an assertion detail that can be opened
+from the second source page but lacks the writer's required retained
+explanation and link closure. Both reader paths reproduce the same
+publication refusal. In the scoped control, complete admission took
+31.02 s before composition reported the missing closure. The same original
+is 64,562,385 bytes after decoding. Saving from its second source page
+exceeds the 64 MiB limit in both modes when the composer counts the active
+Card alongside the Deck. The writer published no replacement in either
+control.
+
+[Scoped save and reopen receipt](../evidence/interactive_workspace_scope_save_20261125.json)
+
 ### Next increment for the reader
 
-Qualify explicit saving and reopening from the fast reader with the original
-writer in Qt. Recover the exact active reading before handing it to the
-writer, and verify Save, Reopen and cancellation with retained occurrences,
-assertions and Back. Follow with larger coverage and provider parity before
-default adoption.
+Extend measured coverage of the native actions and provider workflows. Start
+by checking the reference pane and the source-bound molecular panels through
+scoped reopening and return. Test actual available provider routes on the
+same originals and compare complete reading, scoped reading and fallback.
+Wider coverage and provider parity remain prerequisites for default adoption.
+Measure component reuse between the retained Deck member and the active Card
+and check whether the save guard can surface known closure and size failures
+before complete replay on large inputs.
 
 Exact shared-record reuse for the first portable admission remains a separate
 performance experiment. The deferred human walkthrough can resume alongside
@@ -447,6 +496,7 @@ wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md
 | 2. Receive the normal reopening paths | Implemented | Qt file picker with the public originals. Service controls reopen the latest save after expiry and the earlier selected save. Real active workspace restores its current view and original Deck context |
 | 3. Expand supported retained views | Implemented at bounded scope | Exact saved active trail and single-capture site result, Related, original source and Back. Complete reader for saved query history and actions outside the prepared scope |
 | Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
+| Save and reopen through the original writer | Implemented at bounded scope | Complete portable save from scoped navigation, guarded replacement and independent receiving of saved results |
 | Improve independent first import | Direct header verification implemented | Same logical header predicates and strict independent portable admission. Shared-record reuse remains a separate prospective increment |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |

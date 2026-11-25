@@ -253,17 +253,20 @@ def test_cached_lookup_remains_available_during_preparation(tmp_path):
     assert other.scope_cache.lookup(raw) is not None
 
 
-def test_scoped_reopens_active_reading_and_keeps_previous_save(tmp_path):
+def test_scoped_saves_active_reading_and_keeps_previous_save(tmp_path):
     source = original_deck(tmp_path)
+    raw = source.read_bytes()
     service = _Service(tmp_path)
     service.scope_cache = WorkspaceScope(tmp_path)
-    service.load_reading(source.read_bytes())
-    deck = service.session
-    root = deck.panel()
-    act(deck, "open", item_ref=root["items"][1]["ref"])
-    overview = deck.panel()
-    act(deck, "topic", topic="sources")
-    sources = deck.panel()
+    service.load_reading(raw)
+    root = service.load_reading(raw)
+    scoped = service.session
+    assert service._indexed and service.workspace_state()["status"] == "saved"
+
+    def navigate(name, **options):
+        return service.action(
+            {"name": name, "revision": service.session.revision, **options}
+        )
 
     def workspace(*, reopen=False, **fields):
         return service.workspace(
@@ -271,21 +274,102 @@ def test_scoped_reopens_active_reading_and_keeps_previous_save(tmp_path):
             reopen=reopen,
         )
 
-    workspace()
-    earlier = service.workspace_saved[0].name
-    act(deck, "back")
+    overview = navigate("open", item_ref=root["items"][1]["ref"])
+    assert overview["deck_context"]["entry_position"] == 1
+    sources = navigate("topic", topic="sources")
+    assert service.workspace_state()["status"] == "unsaved"
+    saved = workspace()
+    assert saved["workspace_state"]["status"] == "saved"
+    assert saved["workspace_state"]["can_save"] and not saved["panel"]["can_save"]
+    assert service.session is scoped and scoped.original == raw
+    earlier = service.workspace_saved[0]
+    earlier_bytes = earlier.read_bytes()
+    full, _, _ = read_workspace(earlier, tmp_path)
+    assert semantic(full.panel()) == semantic(sources)
+    assert semantic(act(full, "back")) == semantic(overview)
+    assert semantic(act(full, "back")) == semantic(root)
+
+    navigate("back")
+    assert service.workspace_state()["status"] == "unsaved"
     workspace()
     service._recent_workspace = replace(service._recent_workspace, expires=0)
     assert semantic(workspace(reopen=True)["panel"] | {"indexed": None}) == semantic(
         overview | {"indexed": None}
     )
     assert service._indexed
-    restored = workspace(reopen=True, saved_file=earlier)["panel"]
+    restored = workspace(reopen=True, saved_file=earlier.name)["panel"]
     assert semantic(restored | {"indexed": None}) == semantic(
         sources | {"indexed": None}
     )
     assert semantic(act(service.session, "back")) == semantic(overview)
     assert semantic(act(service.session, "back")) == semantic(root)
+    assert source.read_bytes() == raw and earlier.read_bytes() == earlier_bytes
+
+
+def test_failed_scoped_handoff_preserves_the_current_workspace(tmp_path, monkeypatch):
+    source = original_deck(tmp_path)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    root = service.load_reading(raw)
+    scoped = service.session
+    opened = service.action(
+        {
+            "name": "open",
+            "revision": scoped.revision,
+            "item_ref": root["items"][1]["ref"],
+        }
+    )
+    body = {"revision": scoped.revision, "resolution_revision": ""}
+    service.workspace(body)
+    previous = service.workspace_saved
+    previous_bytes = previous[0].read_bytes()
+    service.action({"name": "topic", "topic": "sources", "revision": scoped.revision})
+    body["revision"] = scoped.revision
+    before = service.workspace_state(), service.panel()
+    journal = scoped.journal
+
+    # With a lost action, full replay reaches the wrong point.
+    monkeypatch.setattr(scoped, "journal", journal[:-1])
+    with pytest.raises(StorageError, match="did not recover the scoped return point"):
+        service.workspace(body)
+    assert (service.workspace_state(), service.panel()) == before
+    assert service.session is scoped and service.workspace_saved == previous
+    assert list(tmp_path.glob("workspace-*.json.gz")) == [previous[0]]
+    assert previous[0].read_bytes() == previous_bytes and source.read_bytes() == raw
+
+    scoped.journal = journal
+    service.workspace(body)
+    assert service.workspace_state()["status"] == "saved"
+    assert semantic(act(scoped, "back")) == semantic(opened)
+
+
+def test_saving_keeps_a_scoped_reading_in_source_query_history(tmp_path):
+    source = original_deck(tmp_path)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    root = service.load_reading(raw)
+    original = service.session
+    occurrence = act(original, "open", item_ref=root["items"][1]["ref"])
+    service.resolution_history.append((original.fork(), None))
+    service.session = _Session.from_card(Card(), tmp_path)
+    service.workspace({"revision": service.session.revision, "resolution_revision": ""})
+    current, resolution, history = read_workspace(service.workspace_saved[0], tmp_path)
+    assert resolution is None and len(history) == 1
+    assert current.panel()["mode"] == "saved"
+    assert current.current.context == {
+        **service.session.current.context,
+        "mode": "saved",
+    }
+    assert current.current.rows() == service.session.current.rows()
+    assert history[0][1] is None and semantic(history[0][0].panel()) == semantic(
+        occurrence
+    )
+    assert semantic(act(history[0][0], "back")) == semantic(root)
+    assert service.resolution_history[0][0].original == raw
 
 
 def test_cancelled_scoped_action_leaves_cached_back_available(tmp_path, monkeypatch):

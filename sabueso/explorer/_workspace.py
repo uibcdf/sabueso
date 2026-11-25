@@ -245,6 +245,13 @@ class _Composer:
     def session(self, session):
         if session is None:
             return None
+        if getattr(session, "read_only", False):
+            complete = getattr(session, "complete_for_save", None)
+            if complete is None:
+                raise ArgumentError(
+                    "Open the original with the complete reader before saving."
+                )
+            session = complete()
         if isinstance(session, _Session):
             return self.card_session(session)
         _require(isinstance(session, _DeckSession), "Unsupported application context.")
@@ -280,11 +287,6 @@ def save_workspace(
     _scope_cache=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
-    if getattr(service.session, "read_only", False) or any(
-        getattr(session, "read_only", False)
-        for session, _ in service.resolution_history
-    ):
-        raise ArgumentError("Open the original with the complete reader before saving.")
     if (
         not isinstance(path, (str, os.PathLike))
         or not str(path)

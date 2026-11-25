@@ -51,7 +51,14 @@ class _Session:
         view = self.current
         items = view.items()
         visible = items[self.offset : self.offset + PAGE_SIZE]
-        topics = self.explorer.topics().native_payload if self.explorer else {}
+        topics = []
+        if self.explorer is not None:
+            catalog = self.explorer.topics()
+            descriptors = catalog.native_payload
+            topics = [
+                {"name": entry.key, **descriptors[entry.key]}
+                for entry in catalog._selected
+            ]
         native = view.native_payload
         capabilities = view.capabilities
         full_text = None
@@ -74,9 +81,7 @@ class _Session:
             "view_ref": view.view_ref,
             "mode": self.explorer.mode if self.explorer else "context",
             "profile": self.explorer.profile if self.explorer else "context",
-            "topics": [
-                {"name": key, **descriptor} for key, descriptor in topics.items()
-            ],
+            "topics": topics,
             "orientation": orientation(view),
             "graph": association_graph(view, visible) or relationship_graph(visible),
             "association_scope": association_scope(view, native),
