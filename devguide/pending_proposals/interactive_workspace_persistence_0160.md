@@ -98,8 +98,9 @@ Card, including a supplied related ligand or an unavailable destination.
 Version 1 admits at most 64 MiB encoded/decoded, an 8 MiB codec window, a
 256 MiB logical receiving budget, 1,024 components, 32 query return points and
 the existing finite Card trail/page limits. These are admission limits, not RSS
-guarantees. The GUI file chooser currently admits 16 MiB inputs; startup original
-reading admits 64 MiB. Distinct focal native Deck components can still repeat
+guarantees. The GUI file chooser admits 16 MiB for Card/Deck input and 64 MiB
+for saved readings, including workspaces. Startup original reading also admits
+64 MiB. Distinct focal native Deck components can still repeat
 the capture pool. Large-Deck scaling belongs to #153; a small page does not
 bound capture, archive or verifier work.
 

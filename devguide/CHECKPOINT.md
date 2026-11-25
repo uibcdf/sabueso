@@ -21,8 +21,10 @@ expectations for identical captured inputs and original result wires. The
 [two-workspace measurement](pending_proposals/interactive_workspace_cost_0160.md#measure-retained-views-and-actual-qt-opening)
 isolates view verification and receives both inputs through the fresh Qt file
 picker. Generic item state is the largest identified phase inside view
-verification. The next experiment measures repeated support construction
-while preserving exact item and cell checks. S6.2 remains partial.
+verification. The [optimization analysis](pending_proposals/interactive_workspace_cost_0160.md#optimization-analysis-for-opening-saving-and-reopening)
+also measures composition, complete admission and writing on both public
+workspaces. It defines the next verifier, save and application responsiveness
+experiments with separate original-integrity checks. S6.2 remains partial.
 
 ## First guided researcher walkthrough — 2026-11-24
 

@@ -80,6 +80,204 @@ ordering, and keep the defensive copies exposed by the public cell API.
 Use both workspaces again to see whether a view-specific change helps
 beyond the duplicated scientific calculation case.
 
+## Optimization analysis for opening, saving and reopening
+
+### Measure the current paths
+
+The [phase receipt](../evidence/interactive_workspace_phase_analysis_20261124.json)
+replays both original workspaces against `eb801393`. Each backend process
+opens the original, saves a new copy and reopens that copy offline. The
+reading, item and text pages, Deck occurrence and navigation trail match.
+Coarse timers wrap the real code paths. The earlier cProfile runs identify
+where those paths spend time. The two kinds of timing have different
+overheads.
+
+| Backend phase | Researcher workspace | Five-occurrence BTS |
+| --- | ---: | ---: |
+| Open original | 27.88 s | 39.80 s |
+| Verify and restore on open | 26.66 s | 37.17 s |
+| Format 35 views within open verification | 7.99 s | 14.22 s |
+| Decode and validate the shared-value graphs on open | 2.82 s | 6.56 s |
+| Shared header verification on open | 5.43 s | 2.91 s |
+| Historical scientific object verification on open | 4.56 s | 3.79 s |
+| Save again | 42.74 s | 51.18 s |
+| Compose the saved components | 13.94 s | 7.23 s |
+| Verify and restore the new envelope before writing | 25.84 s | 38.95 s |
+| Encode and write the gzip stream | 1.11 s | 2.50 s |
+| Reopen the new copy | 27.75 s | 44.24 s |
+
+The open verification rows include nested phases. The save totals also
+include sealing, serialization, file synchronization, publication and the
+application response. Each column is one consecutive run. The large
+workspace takes 39.80 s to load and 44.24 s to reopen despite identical
+file bytes, so compare timing distributions before attributing differences
+of this size to a code change.
+
+The researcher file contains two format-36 Card graphs, each with 647 views,
+29,973 stored value records and 76.68 MB logical content. Saving adds two
+nodes to the active Card graph and preserves 29,365 of its original value
+addresses. Preparing and packing that Card takes 11.14 s, including 6.83 s
+in packing. The large BTS file has one format-36 graph with 4,135 views,
+140,982 stored value records and 124.73 MB logical content. Its saved copy
+is byte-for-byte identical to the original. The decoded BTS envelope is
+61.57 MiB, leaving about 2.43 MiB under the existing 64 MiB decoded ceiling.
+Archive admission, logical verifier work and process memory each need
+their own accounting.
+
+Verification and restoration account for 93–96% of opening in these
+backend runs, and about 60% and 76% of saving. Even an instantaneous gzip
+write would save only about 3% and 5% of the respective save times. For
+changed workspaces the largest opportunity spans the verifier and producer,
+with a separate large opportunity when the entire saved envelope matches.
+
+### Reduce common verification work first
+
+1. **Build the expected item state once per item.** Start with the generic
+   format-35 state verifier and Card freeze path. Compute the exact item
+   reference and support once, then pass that support into cell construction
+   where the existing layout uses the same support for every cell. Carry an
+   already resolved item location into cell encoding when its context is
+   identical. Some scientific cells determine support per column and quantity
+   records have their own typed validation. Preserve those branches, the
+   original item and cell closure, and public defensive copies. Use the
+   original entry sequence for validation even when two entries have equal
+   handles. The profiled 2.62 and 2.64 s under support construction are
+   inclusive costs, including support that the verifier must still generate.
+   This is a small first change with a measurable call-count check.
+2. **Index admitted source and relationship records per capture.**
+   `CardAccess._resolve` scans a literal store to resolve a typed `Record`
+   segment. The state verifier scans for the record's original ordinal
+   again. On the large file `_resolve` runs 120,815 times and accounts for
+   9.89 s in the instrumented profile, including 5.48 s in its direct
+   defensive copies. Build an ID-to-record-and-ordinal index once for each
+   validated relevant store. A lookup remains bound to its exact capture
+   and typed path. An input occurrence list remains ordered even when
+   multiple positions select that capture. Keep mutable metadata and lookup
+   registries scoped to each access. Measure record scans and copies
+   separately. Scope an internal fast path to readers and call sites with
+   established ownership before generalizing it. The version-35 link
+   dispatcher also reads the same view's defensive `native_payload`
+   repeatedly to select a rule. Resolve the rule once inside the verifier
+   and keep the public payload getter's copy semantics.
+3. **Separate integrity checks from the original semantic header
+   predicates.** The format-36 decoder verifies the physical records,
+   references, member hashes and logical byte budgets. Its format-35 header
+   adapter builds a reduced logical view projection, seals it in memory and
+   asks the format-35 verifier to verify the generated seal. Extract a
+   private semantic header validator that both paths can call after their
+   own integrity check. Preserve the exact projection predicates, including
+   observed catalogs, origin witnesses and scientific manifests. Standalone
+   format 35 still compares its original seal and expected digest. Keep the
+   complete per-view semantic replay on both paths. Independently measure
+   bounded reuse of canonical lengths/digests within each layer and typed
+   scalar-size memoization in the shared decoder. The fields explicitly
+   counted by each existing byte limit must remain the same.
+
+These changes share verification work across opening, saving and reopening.
+Keep the historical expectation cache keyed to the full captured inputs,
+focal pin, original wire and verifier. The large BTS Deck has one shared
+scientific graph, so extending that cache alone targets the wrong part of
+its fresh-open wait. A faster exact JSON comparison must preserve booleans,
+integer/float kinds, signed zero, Unicode, ordered sequences and error
+semantics. Python container equality merges some of those values.
+
+### Reduce save-specific work next
+
+- **Compose exact wire data once.** Profile the active Card freeze and
+  pack separately from the Deck's already saved member packets. In the
+  large BTS resave, the producer reuses those native members and still
+  spends time serializing and parsing the containing component. Reuse
+  canonical bytes and measured lengths inside one private composition
+  where ownership makes this safe. Preserve the existing unique-member,
+  typed JSON and byte-budget boundaries. The researcher's nearly unchanged
+  active graph also makes incremental packing worth a separate experiment.
+  Retain identical verified records only after proving how the new view
+  manifests, origins, captured objects and IDs bind. Measure on a changed
+  save and a first live save as well as on the two saved originals.
+- **Prototype exact resave reuse as a separate design decision.** The BTS
+  copy repeats 38.95 s of admission for the same encoded and decoded
+  bytes. A process-local completed proof for exactly the same canonical
+  envelope and validation policy could avoid work in this case. Match the
+  prepared envelope's exact canonical content. The researcher replay adds
+  views while preserving the visible reading. Bound any completed proof by
+  lifetime and memory, require the
+  original successful semantic admission, and repeat the full path on a
+  mismatch. Keep the current independently verified admission contract
+  for a fresh process or input and preserve atomic final publication and
+  refusal semantics. Evaluate the proof path against the existing per-save
+  verification rule before adoption. For reopening, separately cost
+  building a fresh session from verified data. Active navigation, cursor,
+  source, query and reference registries have independent lifetimes.
+  An explicit copy of an already verified original is a narrower
+  alternative if saving continues to require independent revalidation
+  on every operation.
+- **Measure the remaining file boundary.** A workspace opened from the
+  file picker already passes its decoded form to its reader. Uploaded
+  standalone original Card and Deck readings still decode once for
+  dispatch and again through the native file path. Compare those formats
+  separately. A shared internal decoded admission path could preserve the
+  transport receipt and limits while removing the temporary-file round trip.
+  A codec change targets the measured transport part of the current wait,
+  which is 0.33–0.72 s on reading and 1.11–2.50 s on writing here.
+
+### Address responsiveness and format growth independently
+
+The HTTP handlers currently keep the service lock while their worker
+validates the file or saves the workspace. Qt can paint the current
+operation message, while application actions stay busy. For startup with
+`--reading`, the service opens the file before it publishes its bootstrap
+address and the launcher allows 60 s for bootstrap. Measure service
+readiness separately from original verification. A bounded, cancellable
+operation can eventually show verified phase progress and keep the prior
+reading available. Keep one such job per workspace. Adopt a completed
+replacement under the lock after rechecking the reading, resolution and
+workspace revisions. Save an explicitly frozen revision and acknowledge
+that revision only after successful publication. If the user has continued
+navigating, the newer workspace state still needs saving. Cancel safely
+before commit and keep the original reading, reference and saved artifacts
+until the new action succeeds.
+
+The format-1 workspace repeats Card capture values across component roles.
+If the unchanged-format changes leave substantial duplicate work or hit
+the decoded ceiling, prototype a versioned workspace pool of immutable
+records with separately bound Card, Deck and application roots. Share exact
+values at that layer while preserving original input occurrences, reference
+ownership, query history and distinct navigation instances. Keep the
+existing native readers as compatibility controls. A first-panel-first reader
+or a smaller export would change when and which meanings have been admitted.
+Evaluate that product contract separately from a faster complete read. If
+packing, canonical traversal or typed record indexing remains dominant after
+the Python changes, compare a bounded native helper on the same bytes and
+checks. Measurements of the Qt wait and codec work favor improving the
+Python reader before replacing the host, adding workers or porting science.
+
+### Verify each increment
+
+- Use the same immutable public inputs and include a small legacy reading,
+  a changed save with an active Card, a Deck with many distinct and repeated
+  focal members, and an input near the decoded ceiling. Compare a fresh
+  backend open, fresh Qt Open reading, save, and in-place reopen separately.
+  Alternate baseline and candidate, record host headroom and report median
+  and range for repeated runs. Carry forward the observed run-to-run spread
+  when judging a small result. Collect phase times, work counts and peak
+  process-tree RSS with the bounded local observer.
+- Check typed values and quantities, complete source support, distinctions
+  between unavailable and unknown results, exact request and result handles,
+  Card and Deck occurrences, pages, back trails, and original source-query
+  choices. Exercise copied original formats, plain/gzip/zstd, coherent
+  resealing of changed sources, membership or units, scalar edge cases,
+  duplicate JSON members, invalid record indices, cycles and over-budget
+  graphs. Test caller isolation and failures between preparation, verification
+  and final publication in the actual application.
+- Match each experiment to its claimed result. Measure call counts before
+  accepting a cache or index, then confirm wall-clock time and memory with
+  the same input. Check that an old and a new pane cannot mutate each other's
+  proof or cursor state. Measure against noise before accepting extra
+  complexity. In particular, verify that an exact-save proof misses when a
+  retained route changes behind the same visible panel, an owned file is
+  replaced, or the validation policy changes. Agree a workload budget for
+  S6.2 after these comparisons.
+
 ## Reopening the public BTS workspace (2026-11-23)
 
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) tracks the public

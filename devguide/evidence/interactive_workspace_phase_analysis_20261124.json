@@ -1,0 +1,227 @@
+{
+  "format": "sabueso.workspace_phase_analysis@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source": "eb801393796ae302d67d4fd3a08213e1d1df63bf",
+  "scope": "One consecutive offline backend open, save again and reopen per retained public input on Ixtlilton in MolI_dev@3.14. Application reading, items, text and trail checked after each action. Timed boundaries are inclusive.",
+  "prior_qt_and_profiles": "interactive_workspace_view_cost_20261124.json",
+  "runner_sha256": "7203d18f953ab6f4861a9fd3886d4603103e6f4ab6a2419c1370919645fd8253",
+  "wire_inspector_sha256": "bfc1b5e6d9cee338e8170a1b22952f9f4f39bd331451282fc12f6b9c729308fa",
+  "workloads": {
+    "researcher": {
+      "wire": {
+        "original": {
+          "encoded_bytes": 8341212,
+          "decoded_bytes": 31813408,
+          "encoded_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+          "decoded_sha256": "c091b031860d8be7bdc7c023a21ee9d1281c235d5e030b33c9b2fda0cbc3913b"
+        },
+        "copy": {
+          "encoded_bytes": 8368279,
+          "decoded_bytes": 31875178,
+          "encoded_sha256": "76cadab08c9ef4ef323e4908b220e824b74d9691f4ccd43efc346619c1684df2",
+          "decoded_sha256": "8258d4718934b9594207fc860eba03ed8ce59624cfabe267666885f100d432b8"
+        },
+        "active_original_addresses": 29973,
+        "active_copy_addresses": 30102,
+        "common_active_addresses": 29365
+      },
+      "initial_shape": {
+        "active_card_components": 1,
+        "deck_card_components": 4,
+        "deck_components": 1,
+        "shared_card_components": [
+          {
+            "logical_bytes": 76681580,
+            "value_records": 29973,
+            "view_nodes": 647,
+            "scientific_results": 6
+          },
+          {
+            "logical_bytes": 76681580,
+            "value_records": 29973,
+            "view_nodes": 647,
+            "scientific_results": 6
+          }
+        ]
+      },
+      "resave_shape": {
+        "active_card_components": 1,
+        "deck_card_components": 4,
+        "deck_components": 1,
+        "shared_card_components": [
+          {
+            "logical_bytes": 76725920,
+            "value_records": 30102,
+            "view_nodes": 649,
+            "scientific_results": 6
+          },
+          {
+            "logical_bytes": 76681580,
+            "value_records": 29973,
+            "view_nodes": 647,
+            "scientific_results": 6
+          }
+        ]
+      },
+      "matched_original_reading": true,
+      "phase_seconds": {
+        "initial_open": {
+          "total": 27.878,
+          "admission": 26.66,
+          "transport_read": 0.326,
+          "verify_v35_views": 7.994,
+          "unpack_shared": 2.817,
+          "verify_shared_header": 5.43,
+          "verify_v35_scientific_objects": 4.559,
+          "bind_application_state": 0.043
+        },
+        "save_again": {
+          "total": 42.741,
+          "admission": 25.839,
+          "composition": 13.941,
+          "prepare_card_packet": 11.135,
+          "pack_shared": 6.83,
+          "prepare_deck_packet": 0.376,
+          "transport_write": 1.113,
+          "verify_v35_views": 7.586,
+          "unpack_shared": 2.876,
+          "verify_shared_header": 4.956,
+          "verify_v35_scientific_objects": 4.788,
+          "bind_application_state": 0.05
+        },
+        "reopen_copy": {
+          "total": 27.753,
+          "admission": 25.597,
+          "transport_read": 0.285,
+          "verify_v35_views": 7.32,
+          "unpack_shared": 2.862,
+          "verify_shared_header": 4.901,
+          "verify_v35_scientific_objects": 4.736,
+          "bind_application_state": 0.042
+        }
+      },
+      "raw_phase_log_sha256": "ef39c7a65bb83693b06050277e0ae257d9b6a5d26256c6542d9b0d188fdbe747",
+      "resources": {
+        "elapsed_s": 101.023,
+        "peak_owned_rss_bytes": 553017344,
+        "minimum_host_available_bytes": 52410957824,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "bts": {
+      "wire": {
+        "original": {
+          "encoded_bytes": 19590793,
+          "decoded_bytes": 64562385,
+          "encoded_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+          "decoded_sha256": "e8cb415b703b71701780ac1847cf34168417d900b7de08d27906c5d814f435e2"
+        },
+        "copy": {
+          "encoded_bytes": 19590793,
+          "decoded_bytes": 64562385,
+          "encoded_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+          "decoded_sha256": "e8cb415b703b71701780ac1847cf34168417d900b7de08d27906c5d814f435e2"
+        }
+      },
+      "initial_shape": {
+        "active_card_components": 0,
+        "deck_card_components": 4,
+        "deck_components": 1,
+        "shared_card_components": [
+          {
+            "logical_bytes": 124728653,
+            "value_records": 140982,
+            "view_nodes": 4135,
+            "scientific_results": 6
+          }
+        ]
+      },
+      "resave_shape": {
+        "active_card_components": 0,
+        "deck_card_components": 4,
+        "deck_components": 1,
+        "shared_card_components": [
+          {
+            "logical_bytes": 124728653,
+            "value_records": 140982,
+            "view_nodes": 4135,
+            "scientific_results": 6
+          }
+        ]
+      },
+      "matched_original_reading": true,
+      "phase_seconds": {
+        "initial_open": {
+          "total": 39.797,
+          "admission": 37.173,
+          "transport_read": 0.654,
+          "verify_v35_views": 14.222,
+          "unpack_shared": 6.555,
+          "verify_shared_header": 2.912,
+          "verify_v35_scientific_objects": 3.787,
+          "bind_application_state": 0.001
+        },
+        "save_again": {
+          "total": 51.184,
+          "admission": 38.953,
+          "composition": 7.228,
+          "prepare_deck_packet": 1.261,
+          "transport_write": 2.501,
+          "verify_v35_views": 14.466,
+          "unpack_shared": 6.691,
+          "verify_shared_header": 3.053,
+          "verify_v35_scientific_objects": 4.769,
+          "bind_application_state": 0.001
+        },
+        "reopen_copy": {
+          "total": 44.238,
+          "admission": 40.112,
+          "transport_read": 0.719,
+          "verify_v35_views": 14.125,
+          "unpack_shared": 7.595,
+          "verify_shared_header": 3.2,
+          "verify_v35_scientific_objects": 4.858,
+          "bind_application_state": 0.0
+        }
+      },
+      "raw_phase_log_sha256": "a30fda22cf34470c7803fc3e5c0286acb7091e992870dd5aa9db704b8374d165",
+      "resources": {
+        "elapsed_s": 141.055,
+        "peak_owned_rss_bytes": 1010249728,
+        "minimum_host_available_bytes": 51345281024,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "wire_inspection_resources": {
+    "elapsed_s": 8.789,
+    "peak_owned_rss_bytes": 543158272,
+    "minimum_host_available_bytes": 53048983552,
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        2
+      ],
+      "native_threads": 1
+    }
+  },
+  "retention": "Retain raw logs and runner through the next saved-view comparison and exact-resave decision. The generated copies and per-run scratch are disposable."
+}
