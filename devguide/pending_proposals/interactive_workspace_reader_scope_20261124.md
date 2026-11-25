@@ -17,6 +17,14 @@ time and for explicit verification. Keep the principal metric at the first
 requested result and its source. An early Deck screen alone can conceal most
 of the remaining wait. [Owning issue](https://git.uibcdf.org/MolI/sabueso/issues/124)
 
+**Design review (2026-11-24).** Start with a narrow, opt-in reader using the
+existing Qt launcher. Make the normal **Open reading…** and **Reopen
+workspace** actions part of the next acceptance step. Measure reopening
+directly into the saved active reading before expanding the scientific
+catalog. The first experiment needs an application-owned cache and exact
+return and recovery. General cache adoption, portable format work and writer
+changes have separate decisions below.
+
 ## What the current prototype bought
 
 The local read-only index amortizes a full import. Its manifest makes the
@@ -108,16 +116,18 @@ experiment. [Diagnostic receipt](../evidence/interactive_workspace_reader_scope_
 
 ## Use a small verified local directory
 
-1. **Record verification once.** Have the full reader produce a bounded local
-   directory from a successful import, or reuse the verification of an
-   exact, successfully published save. Pin it to the encoded original digest,
-   workspace and manifest identities, receiving predicates and scope revision.
-   Publish the local directory and receipt only when their dependencies are
-   complete. Reopen uses the app-owned receipt and checks the addressed blocks
-   as needed. An index and adjacent receipt supplied together by an arbitrary
-   file are outside that authority. Keep the original file open or otherwise
-   bind the selected generation throughout each check. Detect changed, stale
-   or incomplete state and use normal receiving to rebuild it.
+1. **Record verification once.** After successful complete admission, prepare
+   a bounded directory from that verified result. After saving, reuse the
+   completed verification only when the native file has been successfully
+   published. Bind the receipt to the exact encoded bytes, original bundle
+   and derived manifest digests, version of the local scope, and version of
+   the receiving predicates. Include changed predicate implementations in
+   invalidation during editable development. Trust the receipt only from the
+   application's private cache. Verify each addressed block before exposing
+   its contents. Publish the receipt only after the complete cache generation
+   exists. A crash or concurrent preparation can leave a cache miss, and the
+   original remains independently usable. Use the same admission result to
+   build the index and return the original reading.
 2. **Share exact captures and preserve separate sessions.** Store original
    capture bytes and ordered sources by content. Key read scope by original
    component, record and required origin. Within that proof, share detached
@@ -128,19 +138,23 @@ experiment. [Diagnostic receipt](../evidence/interactive_workspace_reader_scope_
    offsets, Back and query generations distinct. Changing a rule, verifier or
    one of its inputs must invalidate the affected proof.
 3. **Reuse the native reader for the requested operation.** Materialize the
-   verified focal capture and overview first. Add literal source list and
-   detail and verify their exact return path. Preserve catalog semantics and
-   action validation. Use the full original receiving route for unsupported
-   options, reads and query histories during the prototype. Map a request
-   across the fallback using its stable original context. Never adopt a stale
-   action completion after cancellation or after the user changes scope.
+   verified focal capture and retained overview first. Open the literal source
+   list and detail with existing Card and Deck predicates. Keep capability
+   availability and action validation tied to the original view. Use the full
+   original reader for unsupported options, views and query histories during
+   the prototype. Preserve the exact current reading through the transition
+   described below.
 4. **Keep the cache small and optional.** SQLite is available and sufficient
    for the next experiment. Measure how many bytes are fetched and parsed,
    record reuse between scopes, and whether chunking unusually large stores
    is warranted. Start with one focal capture in a compact block and reuse
    the existing native formatter. Avoid materializing every rendered page
    during the import. The portable original remains sufficient to rebuild
-   the derived cache and all its supported fallbacks.
+   the derived cache and all its supported fallbacks. Start with a private
+   cache per exact original and keep it bounded by bytes. Evict disposable
+   generations outside active sessions and reuse one preparation result when
+   requests for the same generation overlap. A preparation failure leaves an
+   otherwise successful import or save usable through the complete reader.
 
 This approach can also benefit sessions that change the active view several
 times without rereading the original capture. Defer background work until
@@ -149,6 +163,50 @@ packet can spend substantial time and memory on a Card the user never opens.
 After a verified current view is visible, a cheap bounded prefetch of one
 likely dependency can be compared with demand-only access. It must yield to
 explicit requests and discard obsolete work.
+
+## Opening, return and recovery
+
+The existing `--experimental-index` is a startup-only read-only path. The Qt
+file picker sends the selected file's bytes to the service. **Reopen workspace**
+uses the service's recorded save target and already has a short-lived
+same-process shortcut. Preserve that shortcut. Qualify persisted cache hits
+in a fresh process and after that shortcut has expired. Keep the byte-based
+file-picker boundary and reuse the uploaded bytes for identity and reading.
+[Launcher](../../sabueso/explorer/__main__.py)
+[Reading service](../../sabueso/explorer/_service.py)
+[Existing reopen control](../../tests/explorer/test_workspace_offline.py)
+
+| Situation | Expected behavior |
+| --- | --- |
+| A private receipt matches the exact requested original | Open the recorded active view and its return context. When the saved state is a Deck, let the researcher enter the chosen occurrence. Verify opened blocks against the pinned cache generation |
+| First import, unavailable cache, incompatible receipt or changed bytes | Use the complete receiver on the exact selected input. A copied file with identical bytes may use the same valid receipt. A previously selected save must still match its recorded identity |
+| Retained action needs dependencies outside the implemented scope | Prepare a full candidate from the same original, reconstruct the visited typed actions and page positions, and verify the current view and return context. Apply the requested action once and adopt the candidate only on success |
+| Cache block fails during navigation | Keep the current reading usable. Attempt recovery from the same verified generation of the original. If the bytes are unavailable or have changed, give a recoverable diagnostic and let the user choose another input |
+| Explicitly verify a portable original | Apply complete independent admission to that original, including unopened data. A check of the derived cache serves a different purpose |
+
+Bind fallback to the verified bytes used at opening and try it once per
+action. When reading a path again, confirm the digest of the bytes actually
+passed to the receiver.
+Preserve the existing unsaved-replacement guard, previous save target and
+explicit save intent. Record the bounded trail of typed actions and positions
+required to reconstruct the current session. A view identifier alone can
+coincide across distinct navigation origins. Preserve the originating Deck
+occurrence, source or result binding, and current page or text offset as
+applicable. For the opt-in slice, keep saving disabled and preserve the exact
+availability of retained Related or Explain actions through the fallback.
+Before a default change, demonstrate existing save and reopen behavior from
+an indexed reading with the original writer and independent verification of
+the saved output. Exercise normal launching with the existing 2D and 3D
+components and preserve reference reading behavior.
+
+The current indexed action discards late results when cancelled. Until that
+worker finishes, it rejects a new indexed action. Keep already materialized
+Back and page operations usable after cancel. Validate new work with the
+current request and workspace generation, and publish the completed candidate
+together with its navigation state.
+Keep expensive work bounded to the existing small worker budget. Measure
+release of the UI separately from when a cancelled worker stops.
+[Indexed action and cancellation](../../sabueso/explorer/_service.py)
 
 ## Make first import faster in its own right
 
@@ -164,8 +222,9 @@ merging the two reading states. The isolated header probe identifies 2.71 s
 on BTS and 4.17 s on the researcher input for removal. End-to-end savings
 remain unmeasured. [Complete-reader optimization plan](interactive_workspace_save_optimization_20261124.md)
 
-Evaluate a new self-contained format only if first import remains a common
-pain point or the local prototype establishes the required independent scopes.
+Evaluate a new self-contained format if first import remains a common pain
+point after optimization or the existing storage limits affect real work.
+A successful local prototype supplies evidence about the required scopes.
 A future portable directory can declare bounded members and scope-specific
 closures with exact digests. An independent reader checks each requested
 closure and its global bindings before displaying it. It needs an explicit
@@ -193,26 +252,41 @@ wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md
 | --- | --- | --- |
 | Attribute delayed first access | Measured | Complete and indexed readers, first useful result and Qt launch timings on the same originals |
 | Demonstrate a narrow local scope | Measured for BTS | Exact detached overview, two source pages, original assertion and Back in six trials, within the diagnostic capabilities above |
-| Receive the first product slice | Proposed next | Exact Deck occurrence → overview → literal sources → original assertion → Deck in the real Qt app, with a full receiving fallback |
-| Expand to saved findings and active state | Proposed | Existing site result with exact options, units, source and Back, plus the active researcher workspace and query history |
-| Optimize first import | Proposed independently | Same originals and resealed negative controls after header and shared record changes, with paired elapsed time and memory |
-| Decide local default or portable format | Pending | Better researcher journeys, reliable recovery, supported platform receiving and cost measured for import, reopening, saving and full verification |
+| 1. Implement the opt-in literal slice | Ready to start | Publish and open an application-owned generation after complete admission. Use native actions for the two BTS Deck occurrences, overview, source pages, exact assertion and Back. Exercise one full-reader fallback mid-trail and recover from a missing block |
+| 2. Receive the normal reopening paths | Proposed | Open a known original from the Qt file picker. Reopen the latest save after the recent shortcut expires and an earlier selected save after an intervening save. Verify current view, page, entry Deck occurrence, Back and unsaved replacement on the active researcher reading |
+| 3. Expand supported retained views | Proposed | Qualify scoped reopening into the saved active view, then the site result with options, units, source and Back. Use the complete reader for query history until its dependencies and returns are verified |
+| Improve independent first import | Ready for a separate increment | Same originals and negative controls after the header seal change. Profile exact shared-record reuse as a separate change |
+| Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
+| Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |
 
-Use alternating fresh-service and actual Qt runs on the BTS mixed Deck, the
-retained site reading and the active researcher workspace. Record shell ready,
-initial useful reading, first unopened topic, the source and Back, plus
-end-to-end time, tail observations, fetched bytes, peak memory, cache growth and
-first import cost. Record natural cache state and warm repeats. The first
-product slice should demonstrate a Card overview and the first source page in
-under one second each after the Deck is visible on this machine. Treat that as
-a testable target for the bounded path, with native parity and a faster complete
-journey as acceptance criteria. Include small and genuine legacy originals so
-new caching overhead remains visible.
+Compare the current complete reader, the whole-Card index and the candidate on
+the same originals and actions. Use alternating fresh-service and Qt trials
+in the same launch configuration. Measure from user action to rendered,
+usable reading, as well as backend time. Record shell readiness, first
+requested result, source and Back, complete elapsed time, median and observed
+range, fetched bytes, peak working memory and retained cache bytes. Compare
+three conditions explicitly. A cache miss includes first admission and any
+extra preparation.
+A valid persistent hit starts in a fresh service without the recent-save
+shortcut. Repeated use measures the in-session and recent-save routes.
+Record the filesystem cache state separately. Include the five-occurrence
+BTS Deck, the active researcher workspace, the retained site reading and
+small and historical controls as the corresponding scopes are supported.
+Use matched trials to decide whether the cumulative savings justify creation
+and storage of the local index.
 
-Compare exact original values and quantities, topic availability, positions,
-source support and Back in every supported path. Include duplicate occurrences,
-stale receipts, tampered or missing blocks, damage outside the current scope,
-unsupported states, cancellation and changed source bytes. A failure to load
-must leave the prior reading and report the failure. Use the current full
-reader as the reference and keep the experiment opt-in until those controls
-and the real journey pass. S6.2 remains partial.
+The proposed target for the first slice is a median under one second for each
+of the overview and first source page after the Deck is visible in Qt on
+this machine. Retain the observed range and the 1.075 s diagnostic outlier
+when interpreting it. Require a faster complete journey and compare the small
+workspace and a genuine historical original for regressions. Assess extra
+work on import and save in successful and failed-cache cases. The benchmark
+target qualifies this experiment and can be revised from measurements.
+
+Compare original values and units, topic and action availability, positions,
+source support and Back. Exercise duplicate occurrences, cancellation with a
+subsequent cheap action, replaced inputs, missing blocks, an altered block,
+a stale receipt, an interrupted cache publication, unsupported state and
+explicit verification of unopened data. Use the existing Card, Deck and
+workspace receiving controls and keep the candidate opt-in during these
+checks. S6.2 remains partial. [Workspace tests](../TESTS.md)

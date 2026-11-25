@@ -18,14 +18,13 @@ supports independent navigation beside the main reading. The
 used the local source-linked BTS drawing. Current work prioritizes reliable
 startup, persistence, and recovery. Later use exercises will inform interface
 changes.
-Start the next local reader increment with the [reader scope analysis](interactive_workspace_reader_scope_20261124.md).
-Receive the original Card overview and literal sources through the verified
-local index, with exact occurrence and Back and a full-reader fallback. The
-[existing opt-in prototype](interactive_workspace_lazy_loading_20261124.md#implementation-plan-and-checkpoint)
-still admits the whole Card on first entry. The [measured opening and saving
-plan](interactive_workspace_save_optimization_20261124.md) owns first-import
-and writer work under S6.2. Decide on default adoption and portable format
-after the requested-reading measurements.
+Start the next local reader increment at the [reviewed reader checkpoint](interactive_workspace_reader_scope_20261124.md#receiving-checkpoint).
+Receive the original Card overview and literal sources in the opt-in index,
+with exact occurrence and Back, app-owned verification and full-reader
+fallback. Then qualify normal Qt reopening and the saved active reading.
+The [measured opening and saving plan](interactive_workspace_save_optimization_20261124.md)
+owns the separate first-import and writer work under S6.2. Decide on default
+adoption and portable format after the requested-reading measurements.
 The [internal 0.16.0 milestone](../DECISIONS.md#use-0160-as-the-internal-inspection-milestone-2026-11-24)
 fixes the inspected Linux Qt baseline. The full S6.4 delivery row still
 tracks the formal release and its applicable qualification.

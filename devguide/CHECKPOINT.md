@@ -43,10 +43,12 @@ sites, source and cancellation. The first heavy Card still takes around 30 s.
 The [reader scope analysis](pending_proposals/interactive_workspace_reader_scope_20261124.md)
 receives six narrow backend trials on the public BTS Card, with a 0.207 s
 median from verified block fetch through overview, literal sources and Back.
-The diagnostic excludes full workspace opening and Qt. Prototype this scope
-in the opt-in reader with exact Deck return and full-reader fallback. Improve
-independent first import in parallel.
-Portable receiving, saving and default adoption remain open under S6.2.
+The [reviewed checkpoint](pending_proposals/interactive_workspace_reader_scope_20261124.md#receiving-checkpoint)
+starts with the opt-in scope, app-owned verification, exact Deck return and
+recovery through the complete reader. The next step qualifies ordinary Qt
+opening, saved active state and recovery after cancellation. First import is
+a separate increment. Portable receiving, saving and default adoption remain
+open under S6.2.
 
 ## First guided researcher walkthrough — 2026-11-24
 
