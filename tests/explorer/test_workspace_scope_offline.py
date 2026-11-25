@@ -253,7 +253,7 @@ def test_cached_lookup_remains_available_during_preparation(tmp_path):
     assert other.scope_cache.lookup(raw) is not None
 
 
-def test_scoped_saves_active_reading_and_keeps_previous_save(tmp_path):
+def test_scoped_saves_active_reading_and_keeps_previous_save(tmp_path, monkeypatch):
     source = original_deck(tmp_path)
     raw = source.read_bytes()
     service = _Service(tmp_path)
@@ -278,7 +278,19 @@ def test_scoped_saves_active_reading_and_keeps_previous_save(tmp_path):
     assert overview["deck_context"]["entry_position"] == 1
     sources = navigate("topic", topic="sources")
     assert service.workspace_state()["status"] == "unsaved"
-    saved = workspace()
+    source.write_bytes(b"replaced original path")
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                scoped,
+                "_complete",
+                lambda: pytest.fail(
+                    "An eligible sources save must use the retained bytes"
+                ),
+            )
+            saved = workspace()
+    finally:
+        source.write_bytes(raw)
     assert saved["workspace_state"]["status"] == "saved"
     assert saved["workspace_state"]["can_save"] and not saved["panel"]["can_save"]
     assert service.session is scoped and scoped.original == raw
@@ -301,6 +313,16 @@ def test_scoped_saves_active_reading_and_keeps_previous_save(tmp_path):
     assert semantic(restored | {"indexed": None}) == semantic(
         sources | {"indexed": None}
     )
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            service.session,
+            "_complete",
+            lambda: pytest.fail(
+                "A reopened retained sources save must also reuse the Deck"
+            ),
+        )
+        assert workspace()["workspace_state"]["status"] == "saved"
+    assert service.workspace_saved[0].read_bytes() == earlier_bytes
     assert semantic(act(service.session, "back")) == semantic(overview)
     assert semantic(act(service.session, "back")) == semantic(root)
     assert source.read_bytes() == raw and earlier.read_bytes() == earlier_bytes
@@ -340,6 +362,17 @@ def test_failed_scoped_handoff_preserves_the_current_workspace(tmp_path, monkeyp
     assert previous[0].read_bytes() == previous_bytes and source.read_bytes() == raw
 
     scoped.journal = journal
+    body_for_file, _ = scoped.retained_save_candidate()
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            scoped, "retained_save_candidate", lambda: (body_for_file, "wrong point")
+        )
+        with pytest.raises(
+            StorageError, match="did not recover the scoped return point"
+        ):
+            service.workspace(body)
+    assert (service.workspace_state(), service.panel()) == before
+    assert list(tmp_path.glob("workspace-*.json.gz")) == [previous[0]]
     service.workspace(body)
     assert service.workspace_state()["status"] == "saved"
     assert semantic(act(scoped, "back")) == semantic(opened)

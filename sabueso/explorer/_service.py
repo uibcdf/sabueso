@@ -112,6 +112,7 @@ class _Service:
         self._recent_workspace = None
         self._workspace_revision = secrets.token_hex(16)
         self._saved_workspace_revision = None
+        self._save_phase = None
         self._indexed_executor = None
         self._indexed_pending = None
         self.scope_cache = None
@@ -509,7 +510,7 @@ class _Service:
             self._saved_workspace_revision = self._workspace_revision
         return panel
 
-    def workspace(self, body, *, reopen=False):
+    def workspace(self, body, *, reopen=False, _progress=None):
         if self._indexed and self.scope_cache is None:
             raise ArgumentError(
                 "Open the original with the complete reader before saving."
@@ -576,7 +577,11 @@ class _Service:
             path = output / f"workspace-{secrets.token_hex(12)}.json.gz"
             self._recent_workspace = None
             receipt = save_workspace(
-                self, path, _retain_for_reopen=True, _scope_cache=self.scope_cache
+                self,
+                path,
+                _retain_for_reopen=True,
+                _scope_cache=self.scope_cache,
+                _progress=_progress,
             )
             self._previous_workspace_saved = self.workspace_saved
             self.workspace_saved = (path, receipt["bundle_digest"])
@@ -813,7 +818,28 @@ class _Service:
             body = await request.json()
             reopen = request.path.endswith("-reopen")
             async with self.lock:
-                result = await asyncio.to_thread(self.workspace, body, reopen=reopen)
+
+                def progress(phase):
+                    self._save_phase = phase
+
+                if not reopen:
+                    progress("preparing")
+                worker = asyncio.create_task(
+                    asyncio.to_thread(
+                        self.workspace,
+                        body,
+                        reopen=reopen,
+                        _progress=None if reopen else progress,
+                    )
+                )
+                try:
+                    result = await asyncio.shield(worker)
+                except asyncio.CancelledError:
+                    # The worker still owns the serialized reading and output.
+                    await worker
+                    raise
+                finally:
+                    self._save_phase = None
                 if not reopen:
                     if expiry is not None:
                         expiry.cancel()
@@ -830,6 +856,9 @@ class _Service:
                             expire,
                         )
             return web.json_response(result)
+
+        async def save_progress(request):
+            return web.json_response({"phase": self._save_phase})
 
         async def layout(request):
             raw = await request.read()
@@ -867,6 +896,7 @@ class _Service:
                 web.post("/api/query-cancel", query_job),
                 web.post("/api/query-open", query_job),
                 web.post("/api/workspace-save", workspace),
+                web.get("/api/workspace-save-progress", save_progress),
                 web.get("/api/workspace-state", workspace_state),
                 web.post("/api/workspace-reopen", workspace),
                 web.get("/api/molecular", molecular),

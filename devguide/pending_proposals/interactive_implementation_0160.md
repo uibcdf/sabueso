@@ -22,9 +22,11 @@ The [reader checkpoint](interactive_workspace_reader_scope_20261124.md#receiving
 records the opt-in Card overview, native literal sources, exact active reopening,
 single-capture site reading, full-reader fallback, managed cache recovery and
 explicit Save and Reopen through the original writer. The large public BTS
-sources page now saves within the original limit. Next, implement the first
-stage of the [measured save plan](interactive_workspace_save_plan_20261125.md)
-and extend native-action and provider parity. The
+sources page now saves within the original limit. The
+[measured save plan](interactive_workspace_save_plan_20261125.md)
+receives direct composition, canonical reuse and save progress. Next,
+profile the remaining native admission and extend native-action and provider
+parity. The
 [measured opening and saving plan](interactive_workspace_save_optimization_20261124.md)
 records the direct header verification and the remaining first-import and
 writer performance work under S6.2. Default adoption depends on broader

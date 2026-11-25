@@ -2,6 +2,38 @@ import {useEffect,useRef,useState} from 'react';
 
 export type WorkspaceState={state_ref:string;status:'empty'|'saved'|'unsaved';can_save:boolean;pending_query:boolean;reading_revision:string;resolution_revision:string};
 type Api=(path:string,body?:unknown)=>Promise<any>;
+const saveMessages:Record<string,string>={
+  preparing:'Preparing the workspace…',
+  verifying:'Verifying the workspace…',
+  writing:'Writing the verified workspace…',
+  preparing_reopen:'Workspace written. Preparing faster reopening…',
+};
+
+export function useWorkspaceSaveProgress(saving:boolean,api:Api){
+  const [phase,setPhase]=useState<string|null>(null);
+  const read=useRef(api);
+  read.current=api;
+  useEffect(()=>{
+    setPhase(null);
+    if(!saving)return;
+    let active=true;
+    let timer:ReturnType<typeof setTimeout>;
+    async function poll(){
+      try{
+        const result=await read.current('/api/workspace-save-progress');
+        if(active)setPhase(result.phase);
+      }catch{
+        // Saving has its own response and error handling.
+      }finally{
+        if(active)timer=setTimeout(()=>void poll(),500);
+      }
+    }
+    void poll();
+    return()=>{active=false;clearTimeout(timer);};
+  },[saving]);
+  return saving?(phase&&saveMessages[phase])||saveMessages.preparing:null;
+}
+
 type Check={state:WorkspaceState|null;busy:boolean;error:string|null};
 type Attempt={kind:'close';origin:HTMLElement|null}
   |{kind:'replace';reopening:boolean;resolve:(state:WorkspaceState|null)=>void;reject:(error:unknown)=>void};
@@ -13,6 +45,7 @@ declare global{interface Window{sabuesoRequestClose?:()=>string;sabuesoCloseStat
 
 export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
   const [check,setCheck]=useState<Check|null>(null),[saving,setSaving]=useState(false);
+  const saveProgress=useWorkspaceSaveProgress(saving,api);
   const active=useRef<Attempt|null>(null),approved=useRef(false),inspecting=useRef(false),savingRef=useRef(false);
   const dialog=useRef<HTMLDialogElement|null>(null);
   const actions=useRef({api,accept});actions.current={api,accept};
@@ -91,7 +124,7 @@ export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
     {check.state?.pending_query&&<p>{replacing?'A source query or unopened result remains available separately. Saving includes only the readings already opened.':'A source query or unopened result is pending. Closing discards it; saving includes only the readings already opened.'}</p>}
     <p>Workspace saving includes original readings, navigation and source-query history. Layout and molecular camera, selection and scene are separate.</p>
     {check.error&&<p role="alert">{check.error}</p>}
-    {saving&&<p role="status">Saving the workspace…</p>}
+    {saveProgress&&<p role="status">{saveProgress}</p>}
     <div className="close-actions">
       <button autoFocus disabled={saving} onClick={cancel}>{action==='reopen'?'Cancel reopening':replacing?'Cancel opening':'Cancel closing'}</button>
       <button disabled={saving} onClick={()=>finish(check.state)}>{action==='reopen'?'Reopen':replacing?'Open':'Close'} without saving</button>

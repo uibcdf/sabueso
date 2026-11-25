@@ -5,7 +5,7 @@ import 'dockview-react/dist/styles/dockview.css';
 import './style.css';
 import {ReadingHeading,ReadingTrail} from './reading_navigation';
 import {ReadingPositionMemory,useReadingPosition,type ReadingIntent} from './reading_position';
-import {useWorkspaceGuard,WorkspaceSaveStatus,workspaceOperation,type WorkspaceState} from './workspace_close';
+import {useWorkspaceGuard,useWorkspaceSaveProgress,WorkspaceSaveStatus,workspaceOperation,type WorkspaceState} from './workspace_close';
 import {withoutReference} from './reference_layout';
 import {comparisonLayout} from './comparison_layout';
 import {LigandDrawing, type Drawing} from './ligand_drawing';
@@ -285,6 +285,8 @@ function App(){
   const [workspaceState,setWorkspaceState]=useState<WorkspaceState|null>(null);
   async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);return result;}
   const guard=useWorkspaceGuard(api,result=>applyReading(result,'stay'));
+  const [savingWorkspace,setSavingWorkspace]=useState(false);
+  const saveProgress=useWorkspaceSaveProgress(savingWorkspace,api);
   const queryActive=!!job?.worker_running||job?.state==='running';
   const queryWatch=!!job&&(job.worker_running||job.state==='running'||job.state==='ready');
   const [presentation,setPresentation]=useState<Presentation>({layout:null,error:null});
@@ -308,10 +310,10 @@ function App(){
   },[job?.ref,queryWatch]);
   async function cancelQuery(){if(!job)return;try{const result=await api('/api/query-cancel',{job_ref:job.ref});setJob(result.query_job);setMessage(result.query_job.worker_running?'Result discarded. An active source request may finish; browsing remains available.':'Query result discarded.');}catch(error){setMessage(String(error));}}
   async function openQueryResult(){if(!job||busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);try{const result=await api('/api/query-open',{job_ref:job.ref,revision:panel?.revision??'',resolution_revision:resolution?.revision??''});applyReading(result,'reset',origin);setJob(result.query_job);setEntryOpen(false);setMessage('Opened the retained source result. No new source query was made.');}catch(error){setMessage(String(error));}finally{setBusy(false);}}
-  async function saveWorkspace(){if(busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setMessage('Saving the current readings and source-query history…');
+  async function saveWorkspace(){if(busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setSavingWorkspace(true);
     try{const result=await api('/api/workspace-save',{revision:panel?.revision??'',resolution_revision:resolution?.revision??''});applyReading(result,'stay',origin);
       setMessage('Workspace saved: original readings, Card/Deck navigation and source-query history. Pending queries, layout and molecular scene are not included.');}
-    catch(error){setMessage(String(error));}finally{setBusy(false);}}
+    catch(error){setMessage(String(error));}finally{setSavingWorkspace(false);setBusy(false);}}
   async function saveLayout(workspace:SerializedDockview){if(busy)return;setBusy(true);try{const result=await api('/api/layout',{format:'sabueso.presentation_layout@1',renderer:'dockview@8.9.0',workspace});setPresentation(result);setMessage('Presentation layout saved. This does not save Knowledge, query history or the molecular scene.');}catch(error){setMessage(String(error));}finally{setBusy(false);}}
   async function actReference(name:string,extra:Record<string,unknown>={}){
     if(busy||!panel||(!reference&&name!=='pin'))return;
@@ -430,7 +432,7 @@ function App(){
     }}/>
     {indexedPending&&<button onClick={()=>void cancelIndexed()}>Cancel indexed navigation</button>}
   </header>
-    <div role="status" className={message.startsWith('Error')?'status error':'status'} aria-live="polite">{message}</div>
+    <div role="status" className={!saveProgress&&message.startsWith('Error')?'status error':'status'} aria-live="polite">{saveProgress??message}</div>
     <WorkspaceSaveStatus state={workspaceState}/>{guard.dialog}
     {job&&job.state!=='opened'&&<section className="query-progress" aria-label="Source query progress"><div><strong>{job.state==='running'?'Querying public sources':job.state==='ready'?'Source result ready':job.state==='cancelled'?'Result discarded':'Source query failed'}</strong><span>{job.query}{job.protein_source&&job.protein_source!=='identity'?` · additional source: ${job.protein_source}`:''}</span><span>{job.worker_running?'A provider request is still running. Your current reading remains available.':job.state==='ready'?'Ready to open the retained answer.':job.error??'No pending result will replace your reading.'}</span></div>
       {(job.state==='running'||job.state==='ready')&&<button onClick={()=>void cancelQuery()}>Cancel query</button>}{job.state==='ready'&&<button disabled={busy} onClick={()=>void openQueryResult()}>Open result</button>}</section>}

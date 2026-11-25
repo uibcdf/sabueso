@@ -20,10 +20,49 @@ The plan covers **Save workspace** and the same writer behind saving before
 reopening or closing. Native reading exports and layout saves have their own
 writers and performance baselines.
 
-## What a save does today
+## Implementation checkpoint
 
-The service checks the active reading and resolution revisions. On a scoped
-cache hit, the writer decodes the retained portable input, admits all its
+The scoped sources writer binds its retained input to the acquired cache
+receipt and live lease. It composes the existing @2 record against the
+original Deck, then compares the independently received position before
+publication. An unchanged reopened @2 trail can also save directly.
+Unrecognized states continue through full replay. Tests exercise replacement
+of the original file path, unchanged re-save and a mismatched candidate
+with the current reading and previous save intact.
+
+Workspace encoding now derives the digest and sealed bytes from one
+canonical serialization. The independent verifier also derives the
+exact envelope size from the representation it hashes. In three alternating
+component trials on BTS, encoding fell from 2.32 to 1.45 s and the outer
+verifier digest-and-length calculation from 2.25 to 1.34 s. The paired
+operations produced identical bytes and accounting. These timings isolate
+the two operations inside the complete writer and reader.
+
+Both save controls show preparation, verification, writing and cache
+preparation as the backend reaches them. A status read can respond while
+the operation owns the service lock. Workspace navigation and close retain
+their existing serialization and guard behavior.
+
+Three matched Linux Qt pairs reduced the median BTS save from 82.15 to
+38.76 s, about 53%. All six writers produced the same bytes. The file
+returned to the second P52270 occurrence and source offset 40, with exact
+Back. An independent complete reader admitted the same output under the
+64 MiB limit. A backend phase control took 37.95 s, including one complete
+verification of 30.61 s. The remaining native checks are the next measured
+cost rather than a reason to change portable capacity.
+
+The guarded Qt site case showed verification in the reopen dialog. The
+earlier output kept its bytes while the current position saved separately.
+The site, mixed Deck and researcher controls each completed a save and
+fresh complete reopen through both versions. Their single observations
+cover other routes and support no broad speed claim. Sixty-two selected
+offline cases passed through pytest-receptor.
+[Implementation receipt](../evidence/interactive_workspace_save_implementation_20261125.json)
+
+## What the baseline did
+
+The measured baseline checks the active reading and resolution revisions.
+On a scoped cache hit it decodes the retained portable input, admits its
 native content, replays the accepted navigation and compares the resulting
 position with the open reading. A complete session already has the original
 native components. A first save from a live Card or Deck prepares them.
@@ -114,10 +153,10 @@ reopens, with smaller retention budgets and an expiry.
 | Stage | State | Result that closes it |
 | --- | --- | --- |
 | 0. Attribute the waiting time | Measured locally | Current BTS and two smaller paths profiled. The direct composition probe produced the same file as the current writer for the public BTS route |
-| 1. Use the exact Deck packet for one scoped save route | Pending | Current position and portable bytes match the complete writer. Qt saves and reopens the real BTS fixture with one verified output and the normal safety controls |
-| 2. Reduce the remaining common verification and assembly costs | Pending | Changes target separately measured hotspots. Exact output, historical receiving and independently rejected corrupt records remain covered |
-| 3. Improve feedback while saving | Pending | Actual stage transitions and publication are visible. The current reading, chosen reopen target and unsaved revisions remain coherent through completion and failure |
-| 4. Review wider coverage and capacity | Pending | Measured evidence identifies the next repeat-save, large-trail, provider or storage problem worth extending |
+| 1. Use the exact Deck packet for one scoped save route | Implemented | Current position and portable bytes match the complete writer. Qt saves and reopens the public BTS fixture with one verified output and the existing guards |
+| 2. Reduce the remaining common verification and assembly costs | Implemented at measured scope | One canonical encoding supplies the output and seal. Independent verification reuses its own canonical representation for the envelope budget |
+| 3. Improve feedback while saving | Implemented | Qt shows verification and writing during the serialized save. The guarded site journey publishes changes and reopens the previously selected file |
+| 4. Review wider coverage and capacity | Reviewed | The final native verification is the next shared cost. Broader trail reuse and capacity changes remain conditional |
 
 ### 1. Save the retained Deck sources position with one complete verification
 

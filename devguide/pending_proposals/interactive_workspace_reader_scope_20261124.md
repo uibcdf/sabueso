@@ -457,9 +457,9 @@ in 0.20 s and preserved the exact current reading and save state.
 ### Next increment for the reader
 
 The [save optimization plan](interactive_workspace_save_plan_20261125.md)
-measures a narrow composition from retained bytes and exact scoped position
-with independent output verification. Implement and qualify this route
-before extending save reuse to further trails.
+receives a narrow composition from retained bytes and exact scoped position
+with independent output verification. The remaining native verifier cost is
+the next common optimization before extending reuse to more trails.
 
 Extend measured coverage of the native actions and provider workflows. Start
 by checking the reference pane and the source-bound molecular panels through

@@ -1,0 +1,352 @@
+{
+  "format": "sabueso.workspace_save_implementation@1",
+  "date_local": "2026-11-25",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "ca1ea60ad29fb4857c008891e0411eaa3ee328c2",
+  "verified_source_sha256": {
+    "sabueso/explorer/_literal_scope.py": "a0e1a1b1bb603835a56bba3b91846a075a6675418ad938d3d3b4e4eef87b3f1e",
+    "sabueso/explorer/_service.py": "18ab785e1b171c29d526ce880fbddd29c449043d5ad012a7bcc2e0976c729f89",
+    "sabueso/explorer/_workspace.py": "ab072d0b6e1e481a5b9004da7ecff257a744ddd3cc1c56f045dad854f81cb3ab",
+    "sabueso/explorer/_workspace_scope.py": "74bd2593f1a8ab59cd8ec485efb542d93187029aa269fd795c10909fe2406fe4",
+    "frontend/explorer/src/app.tsx": "baabbaa924cf854441812bbfa8c824512361ad3c15ecb5c46acf439c0b0c787e",
+    "frontend/explorer/src/workspace_close.tsx": "2b2d491b68c777f250605681be3bacc0ef14ceb1c0d5ccf32d30d6d12085bdb4",
+    "sabueso/explorer/_assets/app.js": "cdeb214a79af84b9e7e9aebc1465b9882cc22cce83f1155e20a681e6f7a74cee",
+    "tests/explorer/test_workspace_scope_offline.py": "f0a49b12977fcdbd878b24a2dd02fa407ea3dd23bfa14e3e80ca558c8318cd07"
+  },
+  "method": "Three paired fresh Linux Qt processes per revision on the same public BTS original. Each starts with a prepared, revision-bound original scope and a separate output directory. Within each pair both writers run on the same CPU affinity in alternating order. Pairs overlap on disjoint affinities. Baseline loads the archived prior source and bundled frontend. Candidate loads the editable source and its rebuilt frontend. Independent complete receiving verifies the candidate output.",
+  "bts": {
+    "original": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "pairs": [
+      {
+        "candidate": {
+          "shell": 2.969612358,
+          "open": 0.39759600899999986,
+          "refused_detail": 0.24566096199999993,
+          "save": 38.214089116000004,
+          "guarded_reopen": 0.24876636900000448,
+          "picker_reopen": 0.5962350700000024
+        },
+        "baseline": {
+          "shell": 3.7084117759999997,
+          "open": 0.4796968810000003,
+          "refused_detail": 0.061573261999999886,
+          "save": 82.15256399600001,
+          "guarded_reopen": 0.2373181579999946,
+          "picker_reopen": 0.8032026030000124
+        }
+      },
+      {
+        "baseline": {
+          "shell": 4.210136277,
+          "open": 0.5821685950000001,
+          "refused_detail": 0.23202826899999945,
+          "save": 82.90480780700001,
+          "guarded_reopen": 0.37648285499999473,
+          "picker_reopen": 0.5964758829999919
+        },
+        "candidate": {
+          "shell": 3.0942102640000004,
+          "open": 0.4245281810000001,
+          "refused_detail": 0.19251507099999982,
+          "save": 38.763371304,
+          "guarded_reopen": 0.22663622400000166,
+          "picker_reopen": 0.6261705929999952
+        }
+      },
+      {
+        "candidate": {
+          "shell": 3.2849449909999997,
+          "open": 0.6801969629999999,
+          "refused_detail": 0.08628987499999949,
+          "save": 40.03125292,
+          "guarded_reopen": 0.2757754320000022,
+          "picker_reopen": 0.8813595819999973
+        },
+        "baseline": {
+          "shell": 4.185052455,
+          "open": 0.5668461710000001,
+          "refused_detail": 0.2725692939999999,
+          "save": 81.034346495,
+          "guarded_reopen": 0.2504449370000075,
+          "picker_reopen": 0.5642107049999904
+        }
+      }
+    ],
+    "median_save_baseline_s": 82.15256399600001,
+    "median_save_candidate_s": 38.763371304,
+    "fraction_saved": 0.5281538467151508,
+    "all_writers_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+    "decoded_bytes": 64562735,
+    "complete_portable_matches": 3,
+    "guarded_cancel_and_exact_back": true,
+    "visible_verification_and_writing": true
+  },
+  "site_qt_guard": {
+    "scenario": "sites",
+    "timings": {
+      "shell": 3.00571444,
+      "open": 0.5290563979999997,
+      "save": 11.668348334000003,
+      "guarded_reopen": 11.661259923999998,
+      "picker_reopen": 1.1754143890000015
+    },
+    "original_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+    "saved_files": [
+      {
+        "file": "workspace-3086818acb3f1206cc9d1851.json.gz",
+        "encoded_sha256": "cd0155179a5e31ef22a626cac339db47372050c67ab94abce470706142010156",
+        "panels": 4
+      },
+      {
+        "file": "workspace-45f1ec60ba3ef2e35e313229.json.gz",
+        "encoded_sha256": "83f5eb715af76eca8e4f79f0eddcb8f1b6f29de113c2ee5d05d6e5efbb3efade",
+        "panels": 3
+      }
+    ],
+    "second_occurrence": null
+  },
+  "candidate_backend_phases": {
+    "save_s": 37.95061877090484,
+    "complete_verification_s": 30.608433871064335,
+    "complete_verifications": 1
+  },
+  "common_path": {
+    "measured_before_final_unchanged_retained_trail_guard": true,
+    "typed_outer_serialization_and_budget_checks_match": true,
+    "order": [
+      "canonical comparison",
+      "baseline sites",
+      "candidate sites",
+      "candidate mixed",
+      "baseline mixed",
+      "baseline researcher",
+      "candidate researcher"
+    ],
+    "observations": [
+      {
+        "experiment": "workspace encoding",
+        "pair": 1,
+        "times": {
+          "baseline": 2.2620400071609765,
+          "candidate": 1.4490813668817282
+        }
+      },
+      {
+        "experiment": "workspace encoding",
+        "pair": 2,
+        "times": {
+          "candidate": 1.4481523390859365,
+          "baseline": 2.3182681151665747
+        }
+      },
+      {
+        "experiment": "workspace encoding",
+        "pair": 3,
+        "times": {
+          "baseline": 2.31687179999426,
+          "candidate": 1.4519178001210093
+        }
+      },
+      {
+        "experiment": "outer verifier digest and length",
+        "pair": 1,
+        "times": {
+          "baseline": 2.25134968617931,
+          "candidate": 1.334585040109232
+        }
+      },
+      {
+        "experiment": "outer verifier digest and length",
+        "pair": 2,
+        "times": {
+          "candidate": 1.358314973069355,
+          "baseline": 2.2512007809709758
+        }
+      },
+      {
+        "experiment": "outer verifier digest and length",
+        "pair": 3,
+        "times": {
+          "baseline": 2.2470232248306274,
+          "candidate": 1.3384490287862718
+        }
+      },
+      {
+        "case": "sites",
+        "saving": 9.879311600001529,
+        "admissions": [
+          3.1379722531419247,
+          3.5023656580597162
+        ],
+        "fresh_reopen": 3.2887467690743506,
+        "encoded_sha256": "dcada5faf57bffb76245bdb6c580326a6b7d3eb719e1f8ab77c9c74eb9ee9f96"
+      },
+      {
+        "case": "sites",
+        "saving": 9.073502233950421,
+        "admissions": [
+          2.9007011619396508,
+          3.232704882044345
+        ],
+        "fresh_reopen": 3.248058056924492,
+        "encoded_sha256": "66c10f674a28229b0b82729001e490974083c058a51d07cecbbb2b053fa22868"
+      },
+      {
+        "case": "mixed",
+        "saving": 5.4318312120158225,
+        "admissions": [
+          2.5972270420752466
+        ],
+        "fresh_reopen": 2.7110692427959293,
+        "encoded_sha256": "d57258eb1d365fdc7f64618e3c743fb2c2e93216f4640db8b06a590106e489c5"
+      },
+      {
+        "case": "mixed",
+        "saving": 6.002420156961307,
+        "admissions": [
+          2.741157164098695
+        ],
+        "fresh_reopen": 2.8385780008975416,
+        "encoded_sha256": "c90bcead744c03d58931106de45d713b7d6cc89c95ef2388ac3f021b8697436a"
+      },
+      {
+        "case": "researcher",
+        "saving": 35.36159520992078,
+        "admissions": [
+          19.3198796720244
+        ],
+        "fresh_reopen": 21.829597567906603,
+        "encoded_sha256": "66647d5a2d515fe5f181c6bb2402990b9baac213718e4f1b14a5fdb099714616"
+      },
+      {
+        "case": "researcher",
+        "saving": 36.867879854049534,
+        "admissions": [
+          20.05775392591022
+        ],
+        "fresh_reopen": 21.80089166201651,
+        "encoded_sha256": "d198fe957a37bada71b126302298cc6b88bc33877d803e27befb08f54ffd35eb"
+      }
+    ],
+    "qualification_scope": "Isolated exact encoding, and one representative save and fresh reopen observation per revision on each non-BTS route."
+  },
+  "offline": {
+    "passed": 62,
+    "warnings_are_errors": [
+      "unclosed SQLite database",
+      "pytest unraisable exception"
+    ],
+    "gates": [
+      "workspace",
+      "workspace scope",
+      "workspace status",
+      "file upload",
+      "reference reading",
+      "package data"
+    ]
+  },
+  "resource_observations": {
+    "qualified-pair-one": {
+      "elapsed_s": 219.551,
+      "peak_owned_rss_bytes": 1887428608,
+      "minimum_host_available_bytes": 42517651456,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "qualified-pair-two": {
+      "elapsed_s": 147.014,
+      "peak_owned_rss_bytes": 1887813632,
+      "minimum_host_available_bytes": 42505347072,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    },
+    "qualified-pair-three": {
+      "elapsed_s": 147.895,
+      "peak_owned_rss_bytes": 1883353088,
+      "minimum_host_available_bytes": 42517749760,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-guard-final": {
+      "elapsed_s": 37.924,
+      "peak_owned_rss_bytes": 1187373056,
+      "minimum_host_available_bytes": 42557300736,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "common-profile": {
+      "elapsed_s": 243.554,
+      "peak_owned_rss_bytes": 688877568,
+      "minimum_host_available_bytes": 44408094720,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    },
+    "workspace-final": {
+      "elapsed_s": 169.367,
+      "peak_owned_rss_bytes": 328904704,
+      "minimum_host_available_bytes": 43177996288,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "bts-phases": {
+      "elapsed_s": 41.061,
+      "peak_owned_rss_bytes": 594333696,
+      "minimum_host_available_bytes": 43820494848,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "remaining": [
+    "Native final verification remains the largest measured save phase.",
+    "Other large trajectories retain the complete composer. Broader reuse and capacity remain conditional."
+  ]
+}

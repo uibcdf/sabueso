@@ -74,8 +74,16 @@ def _keys(value, keys):
     return isinstance(value, dict) and set(value) == set(keys)
 
 
-def _seal(bundle):
-    return {**bundle, "bundle_digest": digest(canonical_json(bundle))}
+def _seal_prefix(checksum):
+    # The workspace's closed set of top-level keys sorts after bundle_digest.
+    return b'{"bundle_digest":' + canonical_json(checksum).encode("utf-8") + b","
+
+
+def _encode_workspace(body):
+    canonical = canonical_json(body)
+    checksum = digest(canonical)
+    raw = _seal_prefix(checksum) + canonical[1:].encode("utf-8")
+    return {**body, "bundle_digest": checksum}, raw
 
 
 def _decode(raw):
@@ -232,7 +240,7 @@ def _retained_sources(session):
     ):
         return None
     member = _deck_member(session, session.entry_position)
-    overview, offset, text = card.history[0]
+    overview, _, _ = card.history[0]
     retained = member.open().overview()
     current, explorer = card.current, retained.explorer
     # Skip constructing a sources view when composing an unrelated reading.
@@ -251,16 +259,21 @@ def _retained_sources(session):
         or not sources._can_save()
     ):
         return None
+    return _retained_sources_record(card, member.member_ref)
+
+
+def _retained_sources_record(card, member_ref):
+    overview, offset, text = card.history[0]
     return {
         "kind": RETAINED_SOURCES,
-        "member_ref": member.member_ref,
+        "member_ref": member_ref,
         "overview": {
             "view_ref": overview.view_ref,
             "offset": offset,
             "text_offset": text,
         },
         "sources": {
-            "view_ref": sources.view_ref,
+            "view_ref": card.current.view_ref,
             "offset": card.offset,
             "text_offset": card.text_offset,
         },
@@ -396,6 +409,7 @@ def save_workspace(
     compression="gzip",
     _retain_for_reopen=False,
     _scope_cache=None,
+    _progress=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
     if (
@@ -405,38 +419,58 @@ def save_workspace(
     ):
         raise ArgumentError("Use a nonempty workspace path and boolean overwrite.")
     codec, backend = transport.encoder(compression)
-    composer = _Composer()
-    current = composer.context(service.session, service.resolution)
-    history = [
-        composer.context(session, resolution)
-        for session, resolution in service.resolution_history
-    ]
-    bundle = _seal(
-        {
+    candidate = getattr(service.session, "retained_save_candidate", None)
+    retained = (
+        candidate()
+        if candidate is not None
+        and service.resolution is None
+        and not service.resolution_history
+        else None
+    )
+    if retained is None:
+        composer = _Composer()
+        current = composer.context(service.session, service.resolution)
+        history = [
+            composer.context(session, resolution)
+            for session, resolution in service.resolution_history
+        ]
+        body = {
             "format": composer.format,
             "cards": composer.cards,
             "decks": composer.decks,
             "current": current,
             "history": history,
         }
-    )
-    raw = canonical_json(bundle).encode("utf-8")
+    else:
+        body, point = retained
+    bundle, raw = _encode_workspace(body)
     transport._check("max_decoded_bytes", len(raw), LIMIT)
     logical_usage = (
         [] if _retain_for_reopen and len(raw) <= _RECENT_DECODED_LIMIT else None
     )
+    if _progress is not None:
+        _progress("verifying")
     admitted = _restore(
         bundle,
         service.output_directory,
         bundle["bundle_digest"],
         _logical_usage=logical_usage,
     )
+    if retained is not None:
+        from ._workspace_scope import _point
+
+        _require(
+            _point(admitted[0]) == point,
+            "The complete reader did not recover the scoped return point.",
+        )
     retain_recent = (
         logical_usage is not None and logical_usage[0] <= _RECENT_LOGICAL_LIMIT
     )
     if not retain_recent and _scope_cache is None:
         admitted = None
     destination, temporary = Path(path), None
+    if _progress is not None:
+        _progress("writing")
     try:
         fd, temporary = tempfile.mkstemp(
             dir=destination.parent, prefix=".sabueso-workspace-"
@@ -460,6 +494,8 @@ def save_workspace(
         "transport": receipt,
     }
     if _scope_cache is not None:
+        if _progress is not None:
+            _progress("preparing_reopen")
         _scope_cache.remember(receipt["encoded_sha256"], bundle, admitted)
     if retain_recent:
         result["_recent"] = _RecentWorkspace(
@@ -473,18 +509,18 @@ def save_workspace(
 
 
 class _Receiver:
-    def __init__(self, bundle, output_directory):
+    def __init__(self, bundle, output_directory, logical):
         from sabueso.core._saved_result_replay import SavedResultReplay
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
 
         self.output_directory = output_directory
         self.retained_sources = bundle["format"] == RETAINED_SOURCES_FORMAT
         self.cards, self.decks = {}, {}
-        logical = len(canonical_json(bundle).encode("utf-8"))
         result_replay = SavedResultReplay()
         for key, component in bundle["cards"].items():
+            canonical = canonical_json(component)
             _require(
-                key == digest(canonical_json(component)),
+                key == digest(canonical),
                 "Workspace Card component changed.",
             )
             remaining = LOGICAL_LIMIT - logical
@@ -500,7 +536,8 @@ class _Receiver:
             self.cards[key] = nodes
             logical_bytes = root._explorer._session["validation"].get("logical_bytes")
             if logical_bytes is None:
-                logical_bytes = len(canonical_json(component).encode("utf-8"))
+                logical_bytes = len(canonical.encode("utf-8"))
+            del canonical
             logical += logical_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
 
@@ -624,9 +661,12 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
         and bundle["format"] in WORKSPACE_FORMATS,
         "Unknown or malformed original workspace format.",
     )
-    actual = digest(
-        canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
+    canonical = canonical_json(
+        {k: v for k, v in bundle.items() if k != "bundle_digest"}
     )
+    actual = digest(canonical)
+    logical = len(canonical.encode("utf-8")) + len(_seal_prefix(actual)) - 1
+    del canonical
     _require(
         bundle["bundle_digest"] == actual
         and (expected_digest is None or expected_digest == actual),
@@ -640,7 +680,7 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
         and len(bundle["history"]) <= 32,
         "Invalid workspace component/history collection.",
     )
-    receiver = _Receiver(bundle, output_directory)
+    receiver = _Receiver(bundle, output_directory, logical)
     session, resolution = receiver.context(bundle["current"])
     history = [receiver.context(context) for context in bundle["history"]]
     if _logical_usage is not None:

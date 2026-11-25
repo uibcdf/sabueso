@@ -21,7 +21,17 @@ from . import _literal_scope
 from ._deck_session import _DeckSession
 from ._scope_generations import GenerationLease, ScopeGenerations, _file
 from ._session import _Session
-from ._workspace import LIMIT, _decode, _restore_reading
+from ._workspace import (
+    FORMAT as ORIGINAL_FORMAT,
+)
+from ._workspace import (
+    LIMIT,
+    RETAINED_SOURCES,
+    RETAINED_SOURCES_FORMAT,
+    _decode,
+    _restore_reading,
+    _retained_sources_record,
+)
 from ._workspace_index import _digest, _Index, _store
 
 FORMAT = "sabueso.verified_workspace_scope@4"
@@ -307,9 +317,12 @@ class _RetainedTrail:
 class _ScopedReading:
     read_only = True
 
-    def __init__(self, reading, original, journal=(), *, cache=None, lease=None):
+    def __init__(
+        self, reading, original, journal=(), *, cache=None, lease=None, proof=None
+    ):
         self.reading, self.original, self.journal = reading, original, journal
         self.cache, self.lease = cache, lease
+        self.proof = proof
         self.reading.read_only = True
 
     @property
@@ -336,6 +349,7 @@ class _ScopedReading:
             self.journal,
             cache=self.cache,
             lease=self.lease,
+            proof=self.proof,
         )
 
     def cached_action(self, body):
@@ -455,6 +469,95 @@ class _ScopedReading:
             )
         return self._complete()
 
+    def retained_save_candidate(self):
+        reading = self.reading
+        if (
+            self.original is None
+            or self.lease is None
+            or not self.lease.close.alive
+            or self.proof is None
+        ):
+            return None
+        if isinstance(reading, _RetainedTrail):
+            if self.journal or reading.deck is None:
+                return None
+        else:
+            if (
+                not isinstance(reading, _DeckSession)
+                or reading.card_session is None
+                or reading.visit is None
+            ):
+                return None
+            card = reading.card_session
+            if (
+                len(card.history) != 1
+                or not _literal_scope.source_view(card.current, entire_store=True)
+                or not can_save(card.current)
+                or not can_save(card.history[0][0])
+            ):
+                return None
+        key, bundle_digest = self.proof
+        if self.cache._key(_digest(self.original)) != key:
+            return None
+        bundle = _decode(self.original)
+        context = bundle["current"]
+        deck = context["session"]
+        if (
+            bundle["bundle_digest"] != bundle_digest
+            or bundle["history"]
+            or bundle["cards"]
+            or context["resolution"] is not None
+            or deck["kind"] != "deck"
+            or set(bundle["decks"]) != {deck["component"]}
+            or not (
+                (bundle["format"] == ORIGINAL_FORMAT and deck["card"] is None)
+                or (
+                    bundle["format"] == RETAINED_SOURCES_FORMAT
+                    and deck["card"] is not None
+                    and deck["card"]["kind"] == RETAINED_SOURCES
+                )
+            )
+        ):
+            return None
+        if isinstance(reading, _RetainedTrail):
+            if bundle["format"] != RETAINED_SOURCES_FORMAT:
+                return None
+            return (
+                {
+                    name: value
+                    for name, value in bundle.items()
+                    if name != "bundle_digest"
+                },
+                reading.points[reading.position]["identity"],
+            )
+        if bundle["format"] == ORIGINAL_FORMAT and self.journal[:2] != (
+            {"name": "open", "item_ref": reading.visit.member_ref},
+            {"name": "topic", "topic": "sources"},
+        ):
+            return None
+        packet = bundle["decks"][deck["component"]]
+        if reading._application_state() != packet["application"]:
+            return None
+        return (
+            {
+                "format": RETAINED_SOURCES_FORMAT,
+                "cards": {},
+                "decks": bundle["decks"],
+                "current": {
+                    "session": {
+                        **deck,
+                        "entry_position": reading.entry_position,
+                        "card": _retained_sources_record(
+                            card, reading.visit.member_ref
+                        ),
+                    },
+                    "resolution": None,
+                },
+                "history": [],
+            },
+            _point(reading),
+        )
+
     def _complete(self, *, repair=False):
         bundle = _decode(self.original)
         admitted = _restore_reading(bundle, self.reading.output_directory)
@@ -511,7 +614,13 @@ class WorkspaceScope:
                 return None
             receipt, lease = leased
             reading = self._load(receipt, lease.path, expected_digest)
-            return _ScopedReading(reading, raw, cache=self, lease=lease)
+            return _ScopedReading(
+                reading,
+                raw,
+                cache=self,
+                lease=lease,
+                proof=(receipt["identity"], receipt["bundle_digest"]),
+            )
         except (
             OSError,
             sqlite3.Error,

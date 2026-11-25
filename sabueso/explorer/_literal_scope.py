@@ -46,7 +46,7 @@ def _supported_selection(view):
     )
 
 
-def source_view(view):
+def source_view(view, *, entire_store=False):
     if view._context_only or view._selection._scientific is not None:
         return False
     _, location = view.explorer.access._resolve(view._selection._target["location"])
@@ -55,6 +55,7 @@ def source_view(view):
         location["kind"] == "card"
         and location["snapshot_id"] == view.explorer.access._focal.snapshot
         and bool(segments)
+        and (not entire_store or len(segments) == 1)
         and segments[0] == {"type": "Key", "value": "source_assertion_store"}
     )
 
