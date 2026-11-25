@@ -353,6 +353,89 @@ def test_resealed_shared_representation_checks_original_meaning(
         )
 
 
+@pytest.mark.parametrize("defect", [None, "cell", "support", "ordinal"])
+def test_shared_literal_item_checks_exact_record_and_each_occurrence(
+    defect, monkeypatch
+):
+    from copy import deepcopy
+
+    from test_card_knowledge_comparison_offline import pair
+
+    from sabueso.core import card_exploration_storage as storage
+    from sabueso.core import card_exploration_verification_v35 as verifier
+    from sabueso.core.card_exploration_shared_values_v12 import pack
+    from sabueso.core.errors import StorageError
+
+    left, right = pair()
+    explorer = left.explore(related_cards=[right])
+    menu = explorer.questions()
+    location = explorer._location("sections", "annotations", "taxon_id")
+    first = explorer._inspect(location, menu, title="First literal view")
+    second = explorer._inspect(location, first, title="Second literal view")
+    logical = storage._prepare(second)
+    assert logical["format"] == "sabueso.card_exploration@35"
+    root = logical["views"][logical["root_navigation_ref"]]
+    parent = logical["views"][root["origin"]]
+    ref, item = next(
+        (ref, item)
+        for ref, item in root["state"]["items"].items()
+        if type(item["cells"]["value"]["value"]) is int
+    )
+    assert item == next(
+        item
+        for item in parent["state"]["items"].values()
+        if type(item["cells"]["value"]["value"]) is int
+    )
+
+    if defect is not None:
+        if defect == "ordinal":
+            entry = next(
+                entry
+                for entry in root["selection"]["entries"]
+                if entry["key"] == "value"
+            )
+            entry["ordinal"] = 1
+            match = "ordinal"
+        else:
+            changed = root["state"]["items"][ref] = deepcopy(item)
+            if defect == "cell":
+                changed["cells"]["value"]["value"] = False
+                match = "Saved cell differs"
+            else:
+                changed["support"] = []
+                match = "Saved item kind/support differs"
+        packet = storage._seal(pack(logical, threshold=0, min_saving=-(1024**2)))
+        assert packet["format"] == "sabueso.card_exploration@36"
+        with pytest.raises(StorageError, match=match):
+            storage._restore(packet, packet["bundle_digest"])
+        return
+
+    expected = {
+        key: value for key, value in item["cells"]["value"].items() if key != "reason"
+    }
+    calls = []
+    verify_cell = verifier._verify_cell
+
+    def count_cell(actual, wanted):
+        if wanted == expected:
+            calls.append(1)
+        return verify_cell(actual, wanted)
+
+    monkeypatch.setattr(verifier, "_verify_cell", count_cell)
+    literal = storage._seal(deepcopy(logical))
+    restored = storage._restore(literal, literal["bundle_digest"])
+    uncached_count = len(calls)
+    assert uncached_count >= 2
+    calls.clear()
+    packet = storage._seal(pack(logical, threshold=0, min_saving=-(1024**2)))
+    assert packet["format"] == "sabueso.card_exploration@36"
+    shared = storage._restore(packet, packet["bundle_digest"])
+    assert 0 < len(calls) < uncached_count
+    assert shared.view_ref == restored.view_ref == second.view_ref
+    assert shared.back().view_ref == first.view_ref
+    assert shared.back().back().view_ref == menu.view_ref
+
+
 def test_observed_older_protein_variant_and_sequence_profiles_keep_own_meaning(
     monkeypatch, tmp_path
 ):

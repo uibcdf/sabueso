@@ -428,9 +428,45 @@ Converting its numeric references back produces the exact original
 decoded bytes. This trial measures the representation only. A separate
 integrity verifier and format receiving are needed for product adoption.
 
-Next, quantify shared expected state across views and qualify a
-versioned integrity model for shorter reference tokens. S6.2 continues
-to need broader workloads and human/platform observations.
+### Reuse identical literal item checks across saved views
+
+The shared format-36 decoder can supply the exact same item record to several
+format-35 views. The verifier now remembers successful kind, support and cell
+checks for up to 8,192 items during one Card restore. Reuse requires the same
+decoded item, entry location, key and value and the same focal capture. Each
+view still verifies its own request, display, item closure and navigation. Each
+entry still resolves its typed location and checks its focal binding, original
+value, key and ordinal. Quantity-shaped values, direct source-assertion labels
+and specialized panels keep their full checks. Standalone format-35 files and
+the historical comparison literal route keep their existing verification path.
+
+The paired comparison opens the two retained public workspaces, navigates,
+saves the changed reading and reopens it in a fresh service. It compares the
+initial and changed reading panels and rechecks the input checksum after each
+run. Synthetic controls also verify that changing an item value, support or
+ordinal is refused even after all container hashes have been regenerated.
+
+The [receiving record](../evidence/interactive_workspace_shared_literals_20261124.json)
+binds the 129 selected offline cases and the two public backend journeys to
+the final source. Cold open moved from 37.56 to 36.70 s for the five-occurrence
+BTS Deck and from 27.68 to 25.87 s for the researcher reading. Changed save
+moved from 45.82 to 49.24 s and from 42.42 to 42.22 s, respectively. These are
+individual observations. The measured opening improvement is modest and the
+save benefit remains unestablished.
+
+An instrumented run of the same final source counts 91,246 → 65,906 literal
+cell checks for BTS and 32,846 → 17,710 for the researcher reading. The
+instrumented elapsed timings vary in direction. The saved BTS archive is
+byte-identical. The researcher's saved Card compares exactly after resolving
+per-access lookup aliases and excluding the producer version. The checkout's
+generated egg-info and the editable environment provide different version
+metadata in the two runs. Both fresh services restore the same reading panels.
+
+Next, instrument the active Card and retained Deck paths separately during save
+composition. Test whether a single detached canonical component representation
+can serve byte accounting and envelope assembly while keeping independent
+admission. A compact reference format requires its own integrity qualification.
+S6.2 continues to need broader workloads and human/platform observations.
 
 ## Reopening the public BTS workspace (2026-11-23)
 

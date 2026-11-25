@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse identical literal item checks within one restore (2026-11-24)
+
+From `41b55ccf`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives bounded format-36 reuse of validated literal item presentation. The
+[receipt](../evidence/interactive_workspace_shared_literals_20261124.json)
+binds 129 selected local cases, original workspaces and separate cell-check
+counts. Git and #124 identify the intermediate `[skip ci]` checkpoint. Recover
+exact-final-source CI and governance through
+[the existing route](../TESTS.md#recovering-deferred-ci).
+
 ### Index saved records and reopen a recent verified save (2026-11-24)
 
 From `929d0fe6`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

@@ -29,8 +29,10 @@ experiments with separate original-integrity checks. The
 prioritizes a bounded same-process reopen after saving and a separate
 cold-read record-index experiment. The [receiving increment](pending_proposals/interactive_workspace_cost_0160.md#implement-the-record-index-and-recent-save-reopening)
 implements those changes and shares item support during cell construction.
-The next experiments address repeated expected state between views and
-compact reference tokens. S6.2 remains partial.
+The [shared literal item increment](pending_proposals/interactive_workspace_cost_0160.md#reuse-identical-literal-item-checks-across-saved-views)
+reuses completed checks within one native Card restore. The next experiments
+address saved workspace composition and compact reference tokens. S6.2 remains
+partial.
 
 ## First guided researcher walkthrough — 2026-11-24
 

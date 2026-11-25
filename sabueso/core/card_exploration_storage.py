@@ -2527,7 +2527,10 @@ def _restore_checked(
                 # opt into the earlier scientific explanation predicates.
                 continue
         verify_explanation_request(view)
-    verify_views(bundle, nodes)
+    if representation is not None and bundle["format"] == "sabueso.card_exploration@35":
+        verify_views(bundle, nodes, shared_literals=True)
+    else:
+        verify_views(bundle, nodes)
     if bundle["format"] in MOLECULE_FORMATS:
         from .card_molecule_activity_operations_v1 import verify
 

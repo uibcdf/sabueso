@@ -1,0 +1,229 @@
+{
+  "format": "sabueso.workspace_shared_literal_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline_source": "41b55ccf9983d93d1faee4ec94c43d263df58b90",
+  "verified_source_sha256": {
+    "sabueso/core/card_exploration_storage.py": "bd9cf2dc305e718fc8dee7846ce27890742959429afd287267efdc464b019973",
+    "sabueso/core/card_exploration_verification_v35.py": "664e31e4b48ad4d3a487dedecfdf396ab05b7f83b06f7184c5840290834c3b73",
+    "tests/core/test_card_knowledge_comparison_history_offline.py": "ef5b23de15d8a739017a81dceb35f23c393c66d5afb48c5f9f62711227ff55e2",
+    "tests/core/test_card_saved_knowledge_comparison_offline.py": "1dfe45ba968b89f4894ad743c7707c4c78ea2bd02815f225a5874d530bb85b7f"
+  },
+  "method": "Linux Python 3.14, fresh offline backend in each observation. Each service opened the original public workspace, changed the navigation, saved the complete workspace and reopened the result in another fresh service. Baseline package source was exported from Git. Final source was the development checkout. Instrumented runs toggled only reuse on the final source and counted calls to the generic verifier's cell predicate.",
+  "local_artifacts": {
+    "directory": "recovered_work/workspace-literal-state-20261124-1",
+    "scripts_sha256": {
+      "replay.py": "9b058d110e5e5da2173060c8f8681a72aea56b19f8ebf262b629eae99e607915",
+      "count_cells.py": "7a47901fb4a4d8ef033b2f1f366ea1639c6ffc7de74b865e60aed586269fde4b",
+      "compare_saved.py": "9fb92bf8396af540de23a530939fca7cd50c52a7d057989d3321bac47c58fcc6"
+    },
+    "review_trigger": "Review when the workspace composition comparison receives both originals."
+  },
+  "saved_workspace_journeys": {
+    "bts": {
+      "base": {
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "initial_panel_sha256": "cb01db498f4fd8d8e149edb5030e68e3cfb8e468a17ec56c02f2e905bd8c5a39",
+        "changed_panel_sha256": "43b36c2378919d768656e3f291424bebdef76fb7e729f14550746cea563a9cfb",
+        "operation_before_save": "metadata",
+        "open_seconds": 37.562,
+        "save_changed_seconds": 45.819,
+        "original_unchanged_and_changed_panel_recovered": true,
+        "saved_encoded_bytes": 19590804,
+        "saved_encoded_sha256": "2fb5b9517d6d778d0d2f02ee5b9c878bd132a0048b54a204c591d9583f8bc9e5",
+        "resources": {
+          "elapsed_s": 130.763,
+          "peak_owned_rss_bytes": 1030430720,
+          "minimum_host_available_bytes": 50210709504,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "final": {
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "initial_panel_sha256": "cb01db498f4fd8d8e149edb5030e68e3cfb8e468a17ec56c02f2e905bd8c5a39",
+        "changed_panel_sha256": "43b36c2378919d768656e3f291424bebdef76fb7e729f14550746cea563a9cfb",
+        "operation_before_save": "metadata",
+        "open_seconds": 36.701,
+        "save_changed_seconds": 49.243,
+        "original_unchanged_and_changed_panel_recovered": true,
+        "saved_encoded_bytes": 19590804,
+        "saved_encoded_sha256": "2fb5b9517d6d778d0d2f02ee5b9c878bd132a0048b54a204c591d9583f8bc9e5",
+        "resources": {
+          "elapsed_s": 133.742,
+          "peak_owned_rss_bytes": 1028722688,
+          "minimum_host_available_bytes": 50103779328,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "same_final_source_instrumented_cold_open": {
+        "enabled": {
+          "cell_checks": 65906,
+          "seconds": 37.54,
+          "initial_panel_sha256": "cb01db498f4fd8d8e149edb5030e68e3cfb8e468a17ec56c02f2e905bd8c5a39"
+        },
+        "disabled": {
+          "cell_checks": 91246,
+          "seconds": 38.725,
+          "initial_panel_sha256": "cb01db498f4fd8d8e149edb5030e68e3cfb8e468a17ec56c02f2e905bd8c5a39"
+        },
+        "order": "enabled,disabled",
+        "resources": {
+          "elapsed_s": 80.636,
+          "peak_owned_rss_bytes": 591384576,
+          "minimum_host_available_bytes": 50708656128,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              2,
+              3
+            ],
+            "native_threads": 1
+          }
+        }
+      }
+    },
+    "researcher": {
+      "base": {
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "initial_panel_sha256": "84465dc457f20da4e22f2109633e7ce8baf55868b57247873b4d28f8135a0f4d",
+        "changed_panel_sha256": "34acbd2253491537def21e970c9a6fb6d47284563352e5251ac5b608b29b2e65",
+        "operation_before_save": "back",
+        "open_seconds": 27.678,
+        "save_changed_seconds": 42.42,
+        "original_unchanged_and_changed_panel_recovered": true,
+        "saved_encoded_bytes": 8366719,
+        "saved_encoded_sha256": "19c61a4f8b7e05a2a20a1914220b6282967663ba507bff2db96cd7c11147e3fa",
+        "resources": {
+          "elapsed_s": 102.573,
+          "peak_owned_rss_bytes": 675229696,
+          "minimum_host_available_bytes": 49960468480,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "final": {
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "initial_panel_sha256": "84465dc457f20da4e22f2109633e7ce8baf55868b57247873b4d28f8135a0f4d",
+        "changed_panel_sha256": "34acbd2253491537def21e970c9a6fb6d47284563352e5251ac5b608b29b2e65",
+        "operation_before_save": "back",
+        "open_seconds": 25.872,
+        "save_changed_seconds": 42.224,
+        "original_unchanged_and_changed_panel_recovered": true,
+        "saved_encoded_bytes": 8366928,
+        "saved_encoded_sha256": "62b46dd7c2c02d814e726fb0570c4ccf00873011910acb5e7612ac4ae473881c",
+        "resources": {
+          "elapsed_s": 99.945,
+          "peak_owned_rss_bytes": 648261632,
+          "minimum_host_available_bytes": 50692407296,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "same_final_source_instrumented_cold_open": {
+        "enabled": {
+          "cell_checks": 17710,
+          "seconds": 25.399,
+          "initial_panel_sha256": "84465dc457f20da4e22f2109633e7ce8baf55868b57247873b4d28f8135a0f4d"
+        },
+        "disabled": {
+          "cell_checks": 32846,
+          "seconds": 24.363,
+          "initial_panel_sha256": "84465dc457f20da4e22f2109633e7ce8baf55868b57247873b4d28f8135a0f4d"
+        },
+        "order": "disabled,enabled",
+        "resources": {
+          "elapsed_s": 51.902,
+          "peak_owned_rss_bytes": 400629760,
+          "minimum_host_available_bytes": 51928395776,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              2,
+              3
+            ],
+            "native_threads": 1
+          }
+        }
+      }
+    }
+  },
+  "researcher_artifact_comparison": {
+    "encoded_sha256": [
+      "19c61a4f8b7e05a2a20a1914220b6282967663ba507bff2db96cd7c11147e3fa",
+      "62b46dd7c2c02d814e726fb0570c4ccf00873011910acb5e7612ac4ae473881c"
+    ],
+    "same_bytes": false,
+    "same_native_semantics": true,
+    "scoped_difference": "per-access lookup aliases and producer version",
+    "native_normalized_sha256": "27955ad2a4913e2d013a7c6c7cb343a56013147b1c1058bb6b55f2463c67ffce",
+    "producer_versions": [
+      "0.14.0+310.gda861abc",
+      "0.14.0+307.g132c2ca6"
+    ]
+  },
+  "selected_offline_gate": {
+    "counts": {
+      "collected": 129,
+      "deselected": 0,
+      "errors": 0,
+      "executed": 129,
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 129,
+      "reruns": 0,
+      "skipped": 0,
+      "subtests": {},
+      "warnings": 0,
+      "xfailed": 0,
+      "xpassed": 0
+    },
+    "session_integrity_sha256": "8fe36b9fd44329251f59212a5112bcf470b3eb466c0d32e23599fc415fe33e4a",
+    "resources": {
+      "elapsed_s": 141.858,
+      "peak_owned_rss_bytes": 306733056,
+      "minimum_host_available_bytes": 50113843200,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "interpretation": "Both final uninstrumented opens are faster in these single observations. Save timing has mixed direction. The instrumented researcher run took longer with reuse enabled. Cell checks decline in both workloads. The saved BTS bytes match. In the researcher saved Card, per-access lookup aliases resolve to identical locations and the producer version differs between the archived run and the development checkout. Both imports use the same Conda Python. The checkout's development egg-info shadows the installed editable metadata inside the source tree."
+}

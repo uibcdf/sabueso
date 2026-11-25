@@ -631,7 +631,7 @@ def _verify_links(view):
         )
 
 
-def _verify_state(view, record, native, access, target_location):
+def _verify_state(view, record, native, access, target_location, literal_items=None):
     from .card_exploration import CardItem
     from .card_exploration_quaternary import is_explanation as is_quaternary_explanation
     from .card_exploration_sites import is_explanation as is_site_explanation
@@ -750,6 +750,16 @@ def _verify_state(view, record, native, access, target_location):
     items = [CardItem(plain, entry) for entry in view._selection._entries]
     item_refs = [item.item_ref for item in items]
     require(set(state["items"]) == set(item_refs), "Saved item closure differs.")
+    reuse_literals = (
+        literal_items is not None
+        and expected_adapter == "literal_human@1"
+        and not (
+            view._record_panel
+            or view._link_panel
+            or view._route_catalog
+            or view._context_only
+        )
+    )
     for item, ref in zip(items, item_refs):
         entry = item._entry
         original, owned = access._resolve(entry.location)
@@ -854,6 +864,32 @@ def _verify_state(view, record, native, access, target_location):
             "Saved literal key/original ordinal differs from its typed location.",
         )
         frozen = state["items"][ref]
+        checked_item = None
+        if (
+            reuse_literals
+            and entry.location["kind"] in ("card", "result")
+            and not (
+                isinstance(original, dict)
+                and "value" in original
+                and "unit" in original
+            )
+            and not (
+                segments
+                and segments[0]["value"] == "source_assertion_store"
+                and segments[-1]["type"] == "Record"
+            )
+        ):
+            # The decoded bundle and restored views keep these exact objects alive.
+            # Each occurrence still verifies its own typed location and ordinal.
+            checked_item = (
+                id(access._focal),
+                id(entry.location),
+                id(entry.key),
+                id(entry.value),
+                id(frozen),
+            )
+            if checked_item in literal_items:
+                continue
         require(
             isinstance(frozen["label"], str)
             and set(frozen) == {"label", "kind", "support", "cells"},
@@ -882,6 +918,8 @@ def _verify_state(view, record, native, access, target_location):
             expected.pop("reason", None)
             actual.pop("reason", None)
             _verify_cell(actual, expected)
+        if checked_item is not None and len(literal_items) < 8192:
+            literal_items.add(checked_item)
 
 
 def _verify_profile(view, native, access, target_location):
@@ -1227,15 +1265,15 @@ def _verify_support(bundle, nodes):
                     )
 
 
-def verify_views(bundle, nodes):
+def verify_views(bundle, nodes, *, shared_literals=False):
     from .card_knowledge_comparison_origins_v1 import verify as verify_access_origins
 
     verify_access_origins(bundle, nodes)
     with molecule.verification_scope():
-        return _verify_views(bundle, nodes)
+        return _verify_views(bundle, nodes, set() if shared_literals else None)
 
 
-def _verify_views(bundle, nodes):
+def _verify_views(bundle, nodes, literal_items):
     from .card_exploration_storage import admitted_view
 
     owned = {id(view) for view in nodes.values()}
@@ -1465,7 +1503,7 @@ def _verify_views(bundle, nodes):
         )
         resolved_target = access._resolve(view._selection._target["location"])
         native = _verify_request(view, access, resolved_target)
-        _verify_state(view, record, native, access, resolved_target[1])
+        _verify_state(view, record, native, access, resolved_target[1], literal_items)
         _verify_display(view, record)
         _verify_profile(view, native, access, resolved_target[1])
     _verify_support(bundle, nodes)

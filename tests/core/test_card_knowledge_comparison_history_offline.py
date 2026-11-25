@@ -213,12 +213,14 @@ def test_frozen_source_manifest_names_actual_clean_producer():
 
 
 def original_accesses(original, name):
+    from sabueso.core.card_capture import _Capture
+
     case = original.case(name)
     states = original.accesses(case)
     inputs = {}
     first_key = case["root_access_node"]
     captures = {
-        ref: SimpleNamespace(
+        ref: _Capture(
             pin=capture["pin"],
             snapshot=capture["snapshot"],
             data=deepcopy(original.ref(capture["data_ref"])),
