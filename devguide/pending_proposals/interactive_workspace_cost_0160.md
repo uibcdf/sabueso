@@ -43,10 +43,42 @@ observe 29.66 to 24.60 s for the initial open, 42.45 to 39.37 s for saving again
 and 29.98 to 26.29 s for reopening the new save. Both sessions preserve the
 exact reading, page offset, Deck occurrence and navigation trail. The original
 input hash is unchanged. Peak sampled RSS is 504 MiB before and 515 MiB after.
-These are individual backend measurements on Ixtlilton. The saving and reopening
-times across other workspaces and the user-visible Qt route still need measurement.
+These are individual backend measurements on Ixtlilton. The next section
+measures Qt opening. Qt saving and in-place reopening still need measurement.
 The [replay receipt](../evidence/interactive_saved_result_replay_checkpoint_20261124.json)
 records the input, source and local verification.
+
+### Measure retained views and actual Qt opening
+
+The two-workspace [view cost receipt](../evidence/interactive_workspace_view_cost_20261124.json)
+compares fresh Linux Qt sessions from `747db4c5` and `9ac226ff`. Timing
+starts with **Open reading** and ends when Qt displays the admitted panel. In
+each pair, the original file hash, the displayed reading and the native Qt
+capture match. The retained panel comparison covers selected items, Deck
+context and the navigation trail.
+
+The researcher workspace's 8.34 MB file opens in 31.51 s before the change
+and 27.63 s after it. The earlier 18.7 MiB, five-occurrence BTS workspace
+takes 42.35 and 43.02 s, then 43.17 and 42.06 s when the run order is
+reversed. Its single shared Card component supplies no duplicated historical
+calculation to reuse. The two pairs show no consistent change on that input.
+
+The current source's offline profiles separate the view work from total
+reading time. Instrumented elapsed and cumulative times include profiling
+overhead and are distinct from the Qt observations.
+
+| Workspace | Full instrumented read | Format 35 views | Generic view state | Generic cell checks |
+| --- | ---: | ---: | ---: | ---: |
+| Researcher | 45.65 s | 15.42 s | 7.54 s across 1,264 views | 32,846 |
+| Five-occurrence BTS | 76.48 s | 31.25 s | 19.56 s across 4,120 views | 91,246 |
+
+The next experiment should measure reuse of an item's support while building
+its cells. The generic state verifier already generates that support to
+check the item, and several layouts generate it again for each cell. Keep
+the independent checks for typed values, units, source support and original
+ordering, and keep the defensive copies exposed by the public cell API.
+Use both workspaces again to see whether a view-specific change helps
+beyond the duplicated scientific calculation case.
 
 ## Reopening the public BTS workspace (2026-11-23)
 

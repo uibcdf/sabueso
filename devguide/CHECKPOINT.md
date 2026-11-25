@@ -17,9 +17,12 @@ The [historical replay increment](pending_proposals/interactive_workspace_cost_0
 reduces the measured workspace reopening time from 30.0 to 26.3 s after
 saving, on the same researcher input. The service independently checks the
 original roots and views while reusing bioactivity and molecule-activity
-expectations for identical captured inputs and original result wires. Next,
-measure repeated view validation and the Qt route on additional public
-workspaces. S6.2 remains partial.
+expectations for identical captured inputs and original result wires. The
+[two-workspace measurement](pending_proposals/interactive_workspace_cost_0160.md#measure-retained-views-and-actual-qt-opening)
+isolates view verification and receives both inputs through the fresh Qt file
+picker. Generic item state is the largest identified phase inside view
+verification. The next experiment measures repeated support construction
+while preserving exact item and cell checks. S6.2 remains partial.
 
 ## First guided researcher walkthrough — 2026-11-24
 

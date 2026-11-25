@@ -360,6 +360,9 @@ also reuses each view's resolved target across its common verification checks.
 The [historical replay increment](interactive_workspace_cost_0160.md#reuse-historical-scientific-replay-within-one-workspace)
 reuses two historical materializers' expected results during one workspace
 admission. It records an improvement on the first researcher workspace.
+The [two-workspace follow-up](interactive_workspace_cost_0160.md#measure-retained-views-and-actual-qt-opening)
+confirms that improvement at the Qt file picker and isolates generic item
+state verification as the next performance target.
 
 ## Current closeout ledger
 

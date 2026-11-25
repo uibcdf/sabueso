@@ -1,0 +1,265 @@
+{
+  "format": "sabueso.workspace_view_cost_observation@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "747db4c518f7716aab10ff461ca34338f4304463",
+  "source": "9ac226ff594ced299ec04120fd9a65e4884db01a",
+  "scope": "Two retained public workspaces. One fresh Qt pair for the researcher workspace and two pairs in reversed order for the older BTS workspace. One instrumented backend read per file at the current source. Saved panel identity checked in the API and the renderer. The comparison covers Open reading through the first committed panel.",
+  "qt_version": "6.11.2",
+  "runtime": "Ixtlilton, MolI_dev@3.14, Linux/Xvfb, software rendering",
+  "profile_notes": "Cumulative times overlap and cProfile adds overhead. View-state counts cover format 35's generic state checks. Other verifiers are included in the overall read.",
+  "order": [
+    "researcher-baseline",
+    "researcher-current",
+    "bts-current",
+    "bts-baseline",
+    "bts-r2-baseline",
+    "bts-r2-current"
+  ],
+  "qt_runner_sha256": "eb6d578441e9c87e70e007c83b1cc38915aa2605d09a26dd7550ed1ddb8f6d19",
+  "workloads": {
+    "researcher": {
+      "input_bytes": 8341212,
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "matched_panel": {
+        "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+        "trail_depth": 8,
+        "entry_position": 0,
+        "item_count": 1
+      },
+      "matched_panel_sha256": "e1fa6e2d1ddafe1942714d8d4af7bec02ea6b7202f9aebcb0bdf263061fa2075",
+      "matched_qt_capture_sha256": "47c9d2de3bb5707dc37340dce30b92a7fbf420984da8d5e68ee02f7ad5cf880e",
+      "profile_current": {
+        "elapsed_profiled_seconds": 45.648,
+        "view_ref": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "result_ref": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+        "entry_position": 0,
+        "trail_depth": 8,
+        "format_35_views": {
+          "calls": 2,
+          "cumulative_seconds": 15.424
+        },
+        "format_35_item_state": {
+          "calls": 1264,
+          "cumulative_seconds": 7.538
+        },
+        "cells_from_format_35_state": {
+          "calls": 8124,
+          "cumulative_seconds": 2.06
+        },
+        "cell_checks_from_format_35_state": {
+          "calls": 32846,
+          "cumulative_seconds": 1.222
+        },
+        "support_from_cell_construction": {
+          "calls": 11638,
+          "cumulative_seconds": 2.618
+        },
+        "historical_bioactivity_expectations": {
+          "calls": 3,
+          "cumulative_seconds": 3.287
+        },
+        "historical_molecule_activity_expectations": {
+          "calls": 3,
+          "cumulative_seconds": 3.861
+        },
+        "raw_profile_sha256": "44a68d34715f0d2625cc1cda270da8cc2a4b871ba52a089f3a3c2f5a6437a847",
+        "resources": {
+          "elapsed_s": 47.341,
+          "peak_owned_rss_bytes": 336388096,
+          "minimum_host_available_bytes": 52541566976,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "qt_opens": [
+        {
+          "pair": 1,
+          "version": "baseline",
+          "seconds": 31.510142549000005,
+          "resources": {
+            "elapsed_s": 37.788,
+            "peak_owned_rss_bytes": 1220284416,
+            "minimum_host_available_bytes": 52193730560,
+            "limits": {
+              "owned_rss_bytes": 4294967296,
+              "host_available_bytes": 17179869184,
+              "cpu_affinity": [
+                0,
+                1
+              ],
+              "native_threads": 1
+            }
+          }
+        },
+        {
+          "pair": 1,
+          "version": "current",
+          "seconds": 27.625636954,
+          "resources": {
+            "elapsed_s": 32.899,
+            "peak_owned_rss_bytes": 1240289280,
+            "minimum_host_available_bytes": 52156858368,
+            "limits": {
+              "owned_rss_bytes": 4294967296,
+              "host_available_bytes": 17179869184,
+              "cpu_affinity": [
+                0,
+                1
+              ],
+              "native_threads": 1
+            }
+          }
+        }
+      ]
+    },
+    "bts": {
+      "input_bytes": 19590793,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "matched_panel": {
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "item_count": 5
+      },
+      "matched_panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+      "matched_qt_capture_sha256": "41d914515b713a27715974c586e029f16966b1b3f6f6584cc9d55875711a5ef9",
+      "profile_current": {
+        "elapsed_profiled_seconds": 76.481,
+        "view_ref": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result_ref": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "entry_position": null,
+        "trail_depth": 0,
+        "format_35_views": {
+          "calls": 1,
+          "cumulative_seconds": 31.247
+        },
+        "format_35_item_state": {
+          "calls": 4120,
+          "cumulative_seconds": 19.558
+        },
+        "cells_from_format_35_state": {
+          "calls": 22657,
+          "cumulative_seconds": 3.238
+        },
+        "cell_checks_from_format_35_state": {
+          "calls": 91246,
+          "cumulative_seconds": 2.672
+        },
+        "support_from_cell_construction": {
+          "calls": 26387,
+          "cumulative_seconds": 2.637
+        },
+        "historical_bioactivity_expectations": {
+          "calls": 3,
+          "cumulative_seconds": 3.637
+        },
+        "historical_molecule_activity_expectations": {
+          "calls": 3,
+          "cumulative_seconds": 4.456
+        },
+        "raw_profile_sha256": "ef0625e1ea2c4261d63f699bfda5906ad79c71329c052e60b4201f67b76543d0",
+        "resources": {
+          "elapsed_s": 80.094,
+          "peak_owned_rss_bytes": 503123968,
+          "minimum_host_available_bytes": 51875434496,
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              2,
+              3
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "qt_opens": [
+        {
+          "pair": 1,
+          "version": "baseline",
+          "seconds": 42.35212993099999,
+          "resources": {
+            "elapsed_s": 50.19,
+            "peak_owned_rss_bytes": 1474519040,
+            "minimum_host_available_bytes": 52506456064,
+            "limits": {
+              "owned_rss_bytes": 4294967296,
+              "host_available_bytes": 17179869184,
+              "cpu_affinity": [
+                0,
+                1
+              ],
+              "native_threads": 1
+            }
+          }
+        },
+        {
+          "pair": 1,
+          "version": "current",
+          "seconds": 43.021956283,
+          "resources": {
+            "elapsed_s": 50.318,
+            "peak_owned_rss_bytes": 1456037888,
+            "minimum_host_available_bytes": 51870990336,
+            "limits": {
+              "owned_rss_bytes": 4294967296,
+              "host_available_bytes": 17179869184,
+              "cpu_affinity": [
+                0,
+                1
+              ],
+              "native_threads": 1
+            }
+          }
+        },
+        {
+          "pair": 2,
+          "version": "baseline",
+          "seconds": 43.172513837,
+          "resources": {
+            "elapsed_s": 50.998,
+            "peak_owned_rss_bytes": 1511829504,
+            "minimum_host_available_bytes": 52198998016,
+            "limits": {
+              "owned_rss_bytes": 4294967296,
+              "host_available_bytes": 17179869184,
+              "cpu_affinity": [
+                0,
+                1
+              ],
+              "native_threads": 1
+            }
+          }
+        },
+        {
+          "pair": 2,
+          "version": "current",
+          "seconds": 42.05870418,
+          "resources": {
+            "elapsed_s": 49.352,
+            "peak_owned_rss_bytes": 1431797760,
+            "minimum_host_available_bytes": 52336066560,
+            "limits": {
+              "owned_rss_bytes": 4294967296,
+              "host_available_bytes": 17179869184,
+              "cpu_affinity": [
+                0,
+                1
+              ],
+              "native_threads": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  "retention": "Task-owned raw profiles and command logs under recovered_work/workspace-views-20261124-1. Review after the next saved-view receiving comparison."
+}
