@@ -1,0 +1,125 @@
+{
+  "format": "sabueso.workspace_scope_recovery_checkpoint@1",
+  "date_local": "2026-11-25",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "ed08fb0d0b63a8708be9bc05155aaad3e4f7d059",
+  "verified_source_sha256": {
+    "sabueso/explorer/_scope_generations.py": "fb44d42fa6cc056e96dcf539ac77da60b84de3f032d3f387e0680b6f964b7451",
+    "sabueso/explorer/_workspace_scope.py": "d03e936642eb21b54acbd0d75cb52c48acc18b058fe23c208959b98642e32437",
+    "tests/explorer/test_workspace_scope_offline.py": "6fffae689c51137e4ef3cf40636a035bf3d6594d4524872f68259cb9dd6e14a4"
+  },
+  "runtime": "Linux local filesystem, editable MolI_dev@3.14, fresh Qt QWebEngine sessions under Xvfb with software rendering.",
+  "scope": "Opt-in managed local workspace scope format 4. The portable reader and writer are unchanged.",
+  "controls": {
+    "selected_offline_passed": 20,
+    "selection": [
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_workspace_offline.py::test_indexed_deck_reads_only_the_entered_card_and_preserves_occurrences",
+      "tests/explorer/test_workspace_offline.py::test_index_defers_saved_sites_and_contains_a_damaged_section"
+    ],
+    "sqlite_lifetime_and_pytest_unraisable_warnings_are_errors": true,
+    "recovery": [
+      "Admit the exact original on a missing manifest and reuse the next generation.",
+      "Recover exact source and Back after loss of a Related operation, and publish independently of older live sessions.",
+      "Protect a fork's lease against a separate bounded publisher and retire the obsolete generation once that lease is released.",
+      "Keep lookups available during preparation, serialize writers, and recover abandoned staging and an interrupted receipt publication."
+    ],
+    "local_checks": [
+      "ruff format --check .",
+      "ruff check .",
+      "git diff --check",
+      "Local MOLI governance",
+      "Sphinx HTML with warnings fatal"
+    ]
+  },
+  "public_qt": {
+    "original_sha256_before_and_after": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+    "method": "Remove the manifest from an owned SQLite derivation only. The first open through the real file picker is complete and prepares the replacement. The next fresh process opens the new scoped reading. Compare seven panels excluding revision, can_save and indexed flags.",
+    "managed_scope_and_lease_bytes": 1286144,
+    "old_unleased_generation_retired": true,
+    "runs": [
+      {
+        "scenario": "sites",
+        "mode": "repair",
+        "timings": {
+          "shell": 2.9437672430000004,
+          "open": 4.404533927,
+          "sites": 0.22000256400000034,
+          "links": 0.14029040799999984,
+          "original_source": 0.19207763400000022,
+          "back_source": 0.11582186000000001,
+          "back_site": 0.1153942189999998,
+          "back_overview": 0.11891515899999831
+        },
+        "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+        "panels": 7
+      },
+      {
+        "scenario": "sites",
+        "mode": "scope",
+        "timings": {
+          "shell": 2.99874208,
+          "open": 0.30188282300000036,
+          "sites": 0.353304893,
+          "links": 0.437442853,
+          "original_source": 0.11290701600000011,
+          "back_source": 0.24417325600000003,
+          "back_site": 0.2066139460000004,
+          "back_overview": 0.2571269229999998
+        },
+        "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+        "panels": 7
+      }
+    ]
+  },
+  "resource_observations": {
+    "exact-controls": {
+      "elapsed_s": 65.467,
+      "peak_owned_rss_bytes": 221192192,
+      "minimum_host_available_bytes": 48502935552,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-recovery": {
+      "elapsed_s": 20.23,
+      "peak_owned_rss_bytes": 1023946752,
+      "minimum_host_available_bytes": 48502935552,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "sphinx": {
+      "elapsed_s": 26.679,
+      "peak_owned_rss_bytes": 278691840,
+      "minimum_host_available_bytes": 48864460800,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "remaining": [
+    "Explicit save and reopen from the scoped reader using the original writer.",
+    "Deferred human inspection, wider native action and provider coverage, and receiving on other supported platforms.",
+    "Broader offline and applicable exact-source CI qualification before default adoption."
+  ]
+}

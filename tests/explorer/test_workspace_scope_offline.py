@@ -1,8 +1,11 @@
 """Verified local scope navigation and fallback through the normal service."""
 
 import asyncio
+import hashlib
 import json
 import sqlite3
+import subprocess
+import sys
 from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
@@ -38,6 +41,12 @@ def original_deck(directory):
     original = directory / "original.json.gz"
     save_workspace(_Service(directory, reading), original)
     return original
+
+
+def current_generation(cache, raw):
+    key = cache._key(hashlib.sha256(raw).hexdigest())
+    receipt = cache.generations.receipt(key)
+    return cache.generations.generation(receipt), receipt
 
 
 def test_scoped_file_open_and_mid_trail_fallback(tmp_path, monkeypatch):
@@ -92,8 +101,7 @@ def test_scoped_open_recovers_missing_block_and_rejects_changed_bytes(tmp_path):
     service = _Service(tmp_path)
     scope = service.scope_cache = WorkspaceScope(tmp_path)
     service.load_reading(raw)
-    entry = next(scope.directory.iterdir())
-    receipt = json.loads((entry / "receipt.json").read_bytes())
+    entry, receipt = current_generation(scope, raw)
     with closing(sqlite3.connect(entry / "scope.sqlite")) as db, db:
         db.execute("DELETE FROM blocks WHERE ref != ?", (receipt["manifest"],))
     root = service.load_reading(raw)
@@ -104,10 +112,145 @@ def test_scoped_open_recovers_missing_block_and_rejects_changed_bytes(tmp_path):
         == 1
     )
     assert semantic(act(service.session, "back")) == semantic(root)
+    fresh = scope.lookup(raw)
+    assert fresh is not None and fresh.lease.path != entry
+    assert (
+        semantic(act(fresh, "open", item_ref=ref))["deck_context"]["entry_position"]
+        == 1
+    )
     assert scope.lookup(raw + b"x") is None
     assert scope.lookup(raw, "sha256:" + "0" * 64) is None
     scope.revision = "new-verifier"
     assert scope.lookup(raw) is None
+
+
+def test_bad_manifest_is_replaced_after_complete_admission(tmp_path):
+    source = original_deck(tmp_path)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    scope = service.scope_cache = WorkspaceScope(tmp_path)
+    first = service.load_reading(raw)
+    old, receipt = current_generation(scope, raw)
+    with closing(sqlite3.connect(old / "scope.sqlite")) as db, db:
+        db.execute("DELETE FROM blocks WHERE ref = ?", (receipt["manifest"],))
+    assert scope.lookup(raw) is None
+    assert semantic(service.load_reading(raw)) == semantic(first)
+    assert not service._indexed
+    new = scope.lookup(raw)
+    assert new is not None and new.lease.path != old and not old.exists()
+    assert semantic(new.panel()) == semantic(first)
+    assert source.read_bytes() == raw
+
+
+def test_active_generation_is_protected_across_processes(tmp_path):
+    source = original_deck(tmp_path)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    scope = service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    opened = scope.lookup(raw)
+    assert opened is not None
+    old = opened.lease.path
+    fork = opened.fork()
+    del opened
+    budget = sum(path.stat().st_size for path in old.iterdir())
+    legacy = scope.generations.root / "legacy"
+    legacy.mkdir()
+    (legacy / "scope.sqlite").write_bytes(b"older layout")
+    code = """
+import sys
+from pathlib import Path
+from sabueso.explorer import _workspace_scope
+from sabueso.explorer._service import _Service
+source, revision, budget = sys.argv[1:]
+source = Path(source)
+service = _Service(source.parent)
+scope = service.scope_cache = _workspace_scope.WorkspaceScope(source.parent)
+scope.revision = revision
+_workspace_scope.LOCAL_BYTES = int(budget)
+data = source.read_bytes()
+service.load_reading(data)
+print(int(scope.lookup(data) is not None))
+"""
+    revision = "1" * 64
+
+    def prepare():
+        return subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                "-c",
+                code,
+                str(source),
+                revision,
+                str(budget),
+            ],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=25,
+        ).stdout.strip()
+
+    assert prepare() == "0"
+    assert old.is_dir()
+    ref = fork.panel()["items"][1]["ref"]
+    assert act(fork, "open", item_ref=ref)["deck_context"]["entry_position"] == 1
+    del fork
+    assert prepare() == "1"
+    assert not old.exists()
+    assert (legacy / "scope.sqlite").read_bytes() == b"older layout"
+    assert source.read_bytes() == raw
+
+
+def test_interrupted_publication_leaves_complete_reading_available(
+    tmp_path, monkeypatch
+):
+    from sabueso.explorer import _workspace_scope
+
+    source = original_deck(tmp_path)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    scope = service.scope_cache = WorkspaceScope(tmp_path)
+    with monkeypatch.context() as interrupted:
+
+        def fail(*args):
+            raise OSError("Interrupted just before publishing the receipt")
+
+        interrupted.setattr(_workspace_scope.os, "replace", fail)
+        first = service.load_reading(raw)
+        assert scope.lookup(raw) is None and not service._indexed
+    abandoned = scope.directory / ".staging"
+    abandoned.mkdir(mode=0o700)
+    (abandoned / "generation").mkdir(mode=0o700)
+    (abandoned / "generation" / "scope.sqlite-journal").write_bytes(b"interrupted")
+    assert semantic(service.load_reading(raw)) == semantic(first)
+    restored = scope.lookup(raw)
+    assert restored is not None
+    assert not abandoned.exists()
+    assert list(scope.directory.glob("*/scope.sqlite")) == [
+        restored.lease.path / "scope.sqlite"
+    ]
+    assert source.read_bytes() == raw
+
+
+def test_cached_lookup_remains_available_during_preparation(tmp_path):
+    source = original_deck(tmp_path)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    scope = service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    other = _Service(tmp_path)
+    other.scope_cache = WorkspaceScope(tmp_path)
+    with scope.generations.writer():
+        assert semantic(other.load_reading(raw)) == semantic(service.panel())
+        assert other._indexed
+        other.scope_cache.revision = "2" * 64
+        assert semantic(other.load_reading(raw)) == semantic(service.panel())
+        assert other.scope_cache.lookup(raw) is None
+    other.load_reading(raw)
+    assert other.scope_cache.lookup(raw) is not None
 
 
 def test_scoped_reopens_active_reading_and_keeps_previous_save(tmp_path):
@@ -260,6 +403,13 @@ def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
     assert semantic(recovered) == semantic(act(complete, "related", item_ref=site_ref))
     assert semantic(act(service.session, "back")) == semantic(site_panel)
     assert semantic(act(service.session, "back")) == semantic(overview_panel)
+    # The older reader still holds the generation it opened before repair.
+    repaired = service.scope_cache.lookup(raw)
+    assert repaired is not None and repaired.lease.path != reader.path.parent
+    assert reader.path.is_file()
+    act(repaired, "topic", topic="ligand_site_comparisons")
+    assert semantic(act(repaired, "related", item_ref=site_ref)) == semantic(recovered)
+    assert repaired.original is raw
 
 
 def test_cached_active_trail_keeps_exact_order_and_falls_back(tmp_path):

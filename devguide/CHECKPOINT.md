@@ -49,8 +49,8 @@ file picker in 4.85–5.09 s after selection against 38.13 s complete, with
 matching panels and Back. It also receives the saved active researcher view
 and the single-capture site result. The full portable reader now avoids the
 generated format-36 projection seal and retains independent verification.
-Cache lifecycle, saved workflow and provider parity, shared first-import
-record reuse and default adoption remain open under S6.2.
+Saved workflow and provider parity, shared first-import record reuse and
+default adoption remain open under S6.2.
 The [deferred site scope](pending_proposals/interactive_workspace_reader_scope_20261124.md#deferred-site-scope)
 reduces the public site cache from 14.28 to 1.20 MiB. Literal reading stays
 available before loading the first site. The [manual follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#pending-human-inspection)
@@ -59,9 +59,10 @@ The [site views by action](pending_proposals/interactive_workspace_reader_scope_
 load the selected Related or Support view when requested. On the retained
 public fixture, the backend median to the first site fell from 0.55 to 0.07 s,
 with exact sources and Back.
-Resume with [cache repair and retirement](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
-A synthetic Deck confirms persistent misses after manifest damage and quota
-pressure from an obsolete cache generation.
+The [cache recovery increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#cache-repair-and-retirement)
+replaces damaged local generations after complete admission and retires
+obsolete generations once independent sessions release them. Resume with
+[explicit Save and Reopen from the fast reader](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
 
 ## First guided researcher walkthrough — 2026-11-24
 

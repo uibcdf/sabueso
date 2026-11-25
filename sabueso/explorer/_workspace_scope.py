@@ -1,11 +1,9 @@
 """Opt-in, application-owned local cache for independently verified workspaces."""
 
 import hashlib
-import json
 import os
 import secrets
 import sqlite3
-import tempfile
 from contextlib import closing
 from copy import copy
 from importlib.metadata import PackageNotFoundError, version
@@ -13,7 +11,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from sabueso.core.card_capture import _Capture
-from sabueso.core.card_exploration_storage import _unique
 from sabueso.core.deck_exploration import DeckCardContext, DeckExplorer
 from sabueso.core.deck_exploration_storage import _restore_views
 from sabueso.core.errors import ArgumentError, StorageError
@@ -21,26 +18,15 @@ from sabueso.core.snapshot import canonical_json
 
 from . import _literal_scope
 from ._deck_session import _DeckSession
+from ._scope_generations import GenerationLease, ScopeGenerations, _file
 from ._session import _Session
 from ._workspace import LIMIT, _decode, _restore_reading
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@3"
+FORMAT = "sabueso.verified_workspace_scope@4"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
-
-
-def _private(path, *, create=False):
-    if create:
-        path.mkdir(mode=0o700, parents=True, exist_ok=True)
-    stat = path.lstat()
-    if (
-        path.is_symlink()
-        or not path.is_dir()
-        or (os.name == "posix" and (stat.st_uid != os.getuid() or stat.st_mode & 0o077))
-    ):
-        raise StorageError("The workspace cache directory must be private.")
 
 
 def _receiving_revision():
@@ -320,8 +306,9 @@ class _RetainedTrail:
 class _ScopedReading:
     read_only = True
 
-    def __init__(self, reading, original, journal=()):
+    def __init__(self, reading, original, journal=(), *, cache=None, lease=None):
         self.reading, self.original, self.journal = reading, original, journal
+        self.cache, self.lease = cache, lease
         self.reading.read_only = True
 
     @property
@@ -342,7 +329,13 @@ class _ScopedReading:
         raise ArgumentError("Choose a supported record link from the current page.")
 
     def fork(self):
-        return type(self)(self.reading.fork(), self.original, self.journal)
+        return type(self)(
+            self.reading.fork(),
+            self.original,
+            self.journal,
+            cache=self.cache,
+            lease=self.lease,
+        )
 
     def cached_action(self, body):
         if isinstance(self.reading, _RetainedTrail):
@@ -403,6 +396,7 @@ class _ScopedReading:
             return self.reading.dispatch(request, **kwargs)
         action = {key: value for key, value in request.items() if key != "revision"}
         candidate = self.reading.fork()
+        repair = False
         if len(self.journal) < TRAIL_LIMIT and self._supported(request):
             try:
                 scoped_kwargs = kwargs
@@ -421,8 +415,10 @@ class _ScopedReading:
                             "topic_reader": lambda topic: _read_sites(card, topic),
                         }
                 panel = candidate.dispatch(request, **scoped_kwargs)
-            except (_NeedsCompleteReading, StorageError):
+            except _NeedsCompleteReading:
                 pass
+            except StorageError:
+                repair = True
             else:
                 self.reading = (
                     candidate.deck
@@ -432,9 +428,13 @@ class _ScopedReading:
                 self.reading.read_only = True
                 self.journal = (*self.journal, action)
                 return panel
-        candidate, _, _ = _restore_reading(
-            _decode(self.original), self.reading.output_directory
-        )
+        bundle = _decode(self.original)
+        admitted = _restore_reading(bundle, self.reading.output_directory)
+        if repair and self.cache is not None:
+            self.cache.remember(
+                _digest(self.original), bundle, admitted, rejected=self.lease.path.name
+            )
+        candidate, _, _ = admitted
         candidate.read_only = True
         for step in self.journal:
             candidate.dispatch({**step, "revision": candidate.revision})
@@ -450,48 +450,47 @@ class _ScopedReading:
             )
         panel = candidate.dispatch({**action, "revision": candidate.revision}, **kwargs)
         self.reading, self.original, self.journal = candidate, None, ()
+        self.lease = None
         return panel
 
 
 class WorkspaceScope:
     def __init__(self, output):
         self.output = Path(output)
-        self.directory = self.output / ".sabueso-reader-cache"
+        self.generations = ScopeGenerations(self.output)
+        self.directory = self.generations.directory
         self.revision = _receiving_revision()
 
-    def _entry(self, identity):
-        return self.directory / (identity + "-" + self.revision)
+    def _key(self, identity):
+        return identity + "-" + self.revision
+
+    def _load(self, receipt, path, expected_digest):
+        if receipt["format"] != FORMAT or (
+            expected_digest is not None and receipt["bundle_digest"] != expected_digest
+        ):
+            raise StorageError(
+                "The local cache receipt belongs to another original or revision."
+            )
+        reader = _Index(_file(path / "scope.sqlite"))
+        manifest = reader.fetch(receipt["manifest"])
+        if manifest["bundle_digest"] != receipt["bundle_digest"]:
+            raise StorageError("The local cache manifest differs from its receipt.")
+        return _restore_scope(reader, manifest, self.output)
 
     def lookup(self, raw, expected_digest=None):
         if len(raw) > LIMIT:
             return None
-        entry = self._entry(_digest(raw))
+        lease = None
         try:
-            _private(self.directory)
-            _private(entry)
-            if any(
-                (entry / name).is_symlink() for name in ("receipt.json", "scope.sqlite")
-            ):
+            leased = self.generations.acquire(self._key(_digest(raw)))
+            if leased is None:
                 return None
-            with (entry / "receipt.json").open("rb") as stream:
-                data = stream.read(4097)
-            if len(data) > 4096:
-                return None
-            receipt = json.loads(data, object_pairs_hook=_unique)
-            if receipt["format"] != FORMAT or receipt["identity"] != entry.name:
-                return None
-            if (
-                expected_digest is not None
-                and receipt["bundle_digest"] != expected_digest
-            ):
-                return None
-            reader = _Index(entry / "scope.sqlite")
-            manifest = reader.fetch(receipt["manifest"])
-            if manifest["bundle_digest"] != receipt["bundle_digest"]:
-                return None
-            return _ScopedReading(_restore_scope(reader, manifest, self.output), raw)
+            receipt, lease = leased
+            reading = self._load(receipt, lease.path, expected_digest)
+            return _ScopedReading(reading, raw, cache=self, lease=lease)
         except (
             OSError,
+            sqlite3.Error,
             StorageError,
             ValueError,
             KeyError,
@@ -499,53 +498,51 @@ class WorkspaceScope:
             IndexError,
             RecursionError,
         ):
+            if lease is not None:
+                lease.close()
             return None
 
-    def remember(self, encoded_sha256, bundle, reading):
+    def _healthy(self, receipt, bundle_digest):
+        lease = None
+        try:
+            lease = GenerationLease(self.generations.generation(receipt))
+            self._load(receipt, lease.path, bundle_digest)
+            return True
+        except (
+            OSError,
+            sqlite3.Error,
+            StorageError,
+            ValueError,
+            KeyError,
+            TypeError,
+            IndexError,
+            RecursionError,
+        ):
+            return False
+        finally:
+            if lease is not None:
+                lease.close()
+
+    def remember(self, encoded_sha256, bundle, reading, *, rejected=None):
         """Publish a derived cache after admission. Full reading needs no cache."""
         try:
-            _private(self.directory, create=True)
-            entry = self._entry(encoded_sha256.removeprefix("sha256:"))
-            if entry.exists():
-                return
-            remaining = LOCAL_BYTES - sum(
-                file.stat().st_size for file in self.directory.glob("*/scope.sqlite")
-            )
-            if remaining < 4096:
-                return
-            with tempfile.TemporaryDirectory(dir=self.directory) as temporary:
-                pending = Path(temporary) / "generation"
-                _private(pending, create=True)
-                database = pending / "scope.sqlite"
-                with closing(sqlite3.connect(database)) as connection, connection:
-                    connection.execute("PRAGMA page_size = 4096")
-                    connection.execute(
-                        "PRAGMA max_page_count = " + str(remaining // 4096)
-                    )
-                    connection.execute(
-                        "CREATE TABLE blocks (ref TEXT PRIMARY KEY, body BLOB NOT NULL) WITHOUT ROWID"
-                    )
-                    manifest = _manifest(connection, bundle, reading)
-                    if manifest is None:
-                        return
-                    manifest["bundle_digest"] = bundle["bundle_digest"]
-                    anchor = _store(connection, manifest)
-                if database.stat().st_size > remaining:
+            generations = self.generations
+            generations.validate(create=True)
+            key = self._key(encoded_sha256.removeprefix("sha256:"))
+            with generations.writer():
+                receipt = generations.receipt(key)
+                if (
+                    receipt is not None
+                    and receipt["generation"] != rejected
+                    and self._healthy(receipt, bundle["bundle_digest"])
+                ):
                     return
-                with (pending / "receipt.json").open("x", encoding="utf-8") as stream:
-                    stream.write(
-                        canonical_json(
-                            {
-                                "format": FORMAT,
-                                "identity": entry.name,
-                                "manifest": anchor,
-                                "bundle_digest": bundle["bundle_digest"],
-                            }
-                        )
-                    )
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.rename(pending, entry)
+                with generations.catalog():
+                    generations.forget(key)
+                    remaining = generations.remaining(self.revision, LOCAL_BYTES)
+                with generations.staging() as staging:
+                    if remaining >= 4096:
+                        self._publish(staging, key, remaining, bundle, reading)
         except (
             OSError,
             sqlite3.Error,
@@ -555,3 +552,42 @@ class WorkspaceScope:
             KeyError,
         ):
             return
+
+    def _publish(self, staging, key, remaining, bundle, reading):
+        generations = self.generations
+        name = f"{key}-{secrets.token_hex(12)}"
+        pending = staging / "generation"
+        remaining -= generations.prepare(pending, name)
+        if remaining < 4096:
+            return
+        database = pending / "scope.sqlite"
+        with closing(sqlite3.connect(database)) as connection, connection:
+            connection.execute("PRAGMA page_size = 4096")
+            connection.execute("PRAGMA max_page_count = " + str(remaining // 4096))
+            connection.execute(
+                "CREATE TABLE blocks (ref TEXT PRIMARY KEY, body BLOB NOT NULL) WITHOUT ROWID"
+            )
+            manifest = _manifest(connection, bundle, reading)
+            if manifest is None:
+                return
+            manifest["bundle_digest"] = bundle["bundle_digest"]
+            anchor = _store(connection, manifest)
+        if database.stat().st_size > remaining:
+            return
+        with (staging / "receipt.json").open("x", encoding="utf-8") as stream:
+            stream.write(
+                canonical_json(
+                    {
+                        "format": FORMAT,
+                        "identity": key,
+                        "generation": name,
+                        "manifest": anchor,
+                        "bundle_digest": bundle["bundle_digest"],
+                    }
+                )
+            )
+            stream.flush()
+            os.fsync(stream.fileno())
+        with generations.catalog():
+            os.rename(pending, self.directory / name)
+            os.replace(staging / "receipt.json", generations.head(key))

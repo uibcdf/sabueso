@@ -220,14 +220,14 @@ output directory to use a previously prepared scope. The experimental session
 is read-only on a cache hit. The launcher accepts one independent reading
 session in this mode. Source queries are still explicit.
 
-The app owns a private `.sabueso-reader-cache` under the output directory.
+The app owns a private `.sabueso-reader-cache/managed` under the output directory.
 An exact encoded digest and receiving implementation revision select an
 immutable generation. Its receipt pins a manifest separate from the SQLite
 blocks. A miss can publish the cache after the existing complete read or
-save. Preparation uses a soft 256 MiB local budget and leaves the original
-usable when preparation fails. An invalid block falls back to the complete
-reader. Automatic repair, eviction and accounting across simultaneous
-processes remain adoption work.
+save. An invalid block triggers complete reading of the original and permits
+preparation of a replacement. Preparation uses a soft 256 MiB budget for the
+managed block and lease databases. The complete reader remains available if
+the cache is unavailable or cannot prepare within that budget.
 
 The native scope uses the original Card capture, view membership and typed
 locations. An optional single-capture site scope retrieves its result on first
@@ -350,27 +350,47 @@ one literal assertion and return to the same Deck position. Also reopen
 the saved active researcher reading and observe its retained view and
 Back. Record the human observations alongside the automated timings.
 
+### Cache repair and retirement
+
+The managed cache replaces a rejected generation after complete admission of
+the same original. A missing block at opening uses complete receiving. A
+missing Related block during navigation also recovers the exact return point
+and continues the requested action from the complete reading. The next
+session can use the new generation. Actions outside the prepared scope use
+the complete reader without requesting cache repair.
+
+Each scoped session and its forks retain a shared SQLite lease. A cache
+writer serializes preparation across processes, and a short catalog lock
+coordinates lookup, retirement and receipt publication. Retiring an
+obsolete generation requires an exclusive lease and a valid ownership
+marker. A later preparation collects unleased generations from superseded
+revisions, prior repairs and interrupted publication. Current receipts
+and generations still leased account against the budget. If those fill the
+budget, preparation can wait for a later open. Releases of the leases and
+retirement leave the portable originals untouched.
+
+Managed format 4 adds the lease database to each generation. The prior
+cache directories remain outside the managed budget because older clients
+opened them without leases. The first managed opening therefore requires
+complete admission. The new format has been exercised with independent
+processes on the receiving Linux filesystem. Other filesystem and platform
+configurations remain unqualified.
+
+Twenty selected offline controls pass. On the public site workspace, a fresh
+Qt process reopened after manifest loss in 4.40 s, including complete
+admission and replacement. The next fresh process opened the repaired cache
+in 0.30 s. The original digest and all seven panel comparisons, including
+the source assertion and Back, matched. These are two observed openings on
+one fixture under software rendering.
+[Cache recovery receipt](../evidence/interactive_workspace_scope_recovery_20261125.json)
+
 ### Next increment for the reader
 
-Start with cache repair and retirement. A local synthetic Deck control
-confirmed that the complete reader opens the exact original after the cache
-manifest block is lost. The successful read currently leaves the damaged
-generation in place, so the next open still uses the complete reader.
-The same control, with the cache budget reduced to the size of one existing
-generation, confirmed that an obsolete revision can consume the available
-budget and prevent preparation of the current revision.
-
-1. Rebuild a rejected local generation after complete admission of the exact
-   original. Publish the checked replacement as a unit. Extend the recovery
-   control from the opening manifest to a missing operation discovered while
-   browsing. Check that a fresh open can use the repaired cache.
-2. Retire obsolete derived data within the cache budget. Protect generations
-   still in use by another session. Test concurrent opening, preparation and
-   retirement against the same cache directory. Preserve original workspaces
-   and the existing complete reader throughout the recovery.
-3. After that increment, qualify explicit saving and reopening from the fast
-   reader with the original writer in Qt. Follow with larger coverage, scope
-   and provider parity before default adoption.
+Qualify explicit saving and reopening from the fast reader with the original
+writer in Qt. Recover the exact active reading before handing it to the
+writer, and verify Save, Reopen and cancellation with retained occurrences,
+assertions and Back. Follow with larger coverage and provider parity before
+default adoption.
 
 Exact shared-record reuse for the first portable admission remains a separate
 performance experiment. The deferred human walkthrough can resume alongside
@@ -426,6 +446,7 @@ wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md
 | 1. Implement the opt-in literal slice | Implemented and measured | App-owned generation, exact BTS occurrences, original assertions and Back. Regressions cover full fallback mid-trail, missing blocks and Back after cancellation |
 | 2. Receive the normal reopening paths | Implemented | Qt file picker with the public originals. Service controls reopen the latest save after expiry and the earlier selected save. Real active workspace restores its current view and original Deck context |
 | 3. Expand supported retained views | Implemented at bounded scope | Exact saved active trail and single-capture site result, Related, original source and Back. Complete reader for saved query history and actions outside the prepared scope |
+| Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
 | Improve independent first import | Direct header verification implemented | Same logical header predicates and strict independent portable admission. Shared-record reuse remains a separate prospective increment |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |

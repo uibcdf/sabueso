@@ -20,11 +20,12 @@ startup, persistence, and recovery. Later use exercises will inform interface
 changes.
 The [reader checkpoint](interactive_workspace_reader_scope_20261124.md#receiving-checkpoint)
 records the opt-in Card overview, native literal sources, exact active reopening,
-single-capture site reading and full-reader fallback. The
+single-capture site reading, full-reader fallback and managed cache recovery.
+Next, qualify explicit Save and Reopen from the scoped reader. The
 [measured opening and saving plan](interactive_workspace_save_optimization_20261124.md)
 records the direct header verification and the remaining first-import and
-writer work under S6.2. Default adoption depends on save and provider parity,
-cache lifecycle and supported-platform receiving.
+writer work under S6.2. Default adoption depends on save and provider parity
+and supported-platform receiving.
 The [internal 0.16.0 milestone](../DECISIONS.md#use-0160-as-the-internal-inspection-milestone-2026-11-24)
 fixes the inspected Linux Qt baseline. The full S6.4 delivery row still
 tracks the formal release and its applicable qualification.
