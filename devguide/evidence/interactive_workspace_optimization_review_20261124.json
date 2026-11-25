@@ -1,0 +1,273 @@
+{
+  "format": "sabueso.workspace_optimization_review@1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source": "4f09ee0b9a736cae79fff64bb3cd17101c6d5e47",
+  "date_local": "2026-11-24",
+  "scope": "Isolated offline experiments on Ixtlilton with MolI_dev@3.14. Two original public workspaces. The production save and normal reopen were called separately from the test-only retained candidate. Hash and panel timing does not include Qt or a production replacement transition.",
+  "prior_receipt": "interactive_workspace_phase_analysis_20261124.json",
+  "reopen_probes": {
+    "researcher": {
+      "observation": {
+        "input_bytes": 8341212,
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "committed_bytes": 8367464,
+        "save_seconds": 41.89732899097726,
+        "existing_reopen_seconds": 27.39673304092139,
+        "encoded_hash_seconds": 0.028153135906904936,
+        "candidate_panel_seconds": 0.04692907305434346,
+        "hash_and_panel_seconds": 0.0750822089612484,
+        "matching_panels_after_live_navigation": true,
+        "same_size_changed_file_misses": true,
+        "previous_reading_operation": "back",
+        "candidate_has_query_resolution": false,
+        "candidate_query_history_length": 0,
+        "rss_before_save_mib": 320.44,
+        "rss_with_retained_candidate_mib": 480.02
+      },
+      "ordinary_save_memory_control": {
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "matched_original_panel": true,
+        "rss_before_save_mib": 322.38,
+        "rss_after_ordinary_save_mib": 392.95
+      },
+      "retention_probe_runner_sha256": "31ac42fad54bd79f60cc1fe7438720ea5b8f483372405526c52e53b7aee1ac87",
+      "retention_probe_resources": {
+        "returncode": 0,
+        "elapsed_s": 99.652,
+        "peak_owned_rss_bytes": 639262720,
+        "minimum_host_available_bytes": 51850326016,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      },
+      "memory_control_resources": {
+        "returncode": 0,
+        "elapsed_s": 72.004,
+        "peak_owned_rss_bytes": 553656320,
+        "minimum_host_available_bytes": 51400884224,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "bts": {
+      "observation": {
+        "input_bytes": 19590793,
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "committed_bytes": 19590793,
+        "save_seconds": 49.11858049291186,
+        "existing_reopen_seconds": 43.46459703380242,
+        "encoded_hash_seconds": 0.06639983598142862,
+        "candidate_panel_seconds": 0.0007621741387993097,
+        "hash_and_panel_seconds": 0.06716201012022793,
+        "matching_panels_after_live_navigation": true,
+        "same_size_changed_file_misses": true,
+        "previous_reading_operation": "metadata",
+        "candidate_has_query_resolution": false,
+        "candidate_query_history_length": 0,
+        "rss_before_save_mib": 473.59,
+        "rss_with_retained_candidate_mib": 820.86
+      },
+      "ordinary_save_memory_control": {
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "matched_original_panel": true,
+        "rss_before_save_mib": 472.38,
+        "rss_after_ordinary_save_mib": 520.42
+      },
+      "retention_probe_runner_sha256": "861c7daeb1f004d2e039e3fad79b0cb2d5c357a42785cb8bcd4d81df873a1cca",
+      "retention_probe_resources": {
+        "returncode": 0,
+        "elapsed_s": 145.102,
+        "peak_owned_rss_bytes": 1257762816,
+        "minimum_host_available_bytes": 51400613888,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      },
+      "memory_control_resources": {
+        "returncode": 0,
+        "elapsed_s": 92.429,
+        "peak_owned_rss_bytes": 976707584,
+        "minimum_host_available_bytes": 52012716032,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            2,
+            3
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "resident_memory_method": "Two fresh processes per input. Compare process RSS after save and garbage collection, with and without holding the verifier's return value. One pair per input.",
+  "memory_control_runner_sha256": "e15f0308fef05ffedabaed144560d9e3907bec2d503ab1150e2c94a765efb975",
+  "view_shape": {
+    "researcher": {
+      "sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "shared_graphs": [
+        {
+          "role": "active",
+          "views": 647,
+          "view_kinds": {
+            "literal": 481,
+            "route_catalog": 72,
+            "scientific": 5,
+            "link": 85,
+            "field": 4
+          },
+          "distinct_complete_state_records": 254,
+          "item_occurrences": 4172,
+          "cell_occurrences": 17013,
+          "distinct_item_records": 987,
+          "distinct_focal_item_and_record": 1059,
+          "distinct_item_and_exact_stored_view_inputs": 1238,
+          "distinct_cell_records": 1304
+        },
+        {
+          "role": "deck_member",
+          "views": 647,
+          "view_kinds": {
+            "literal": 481,
+            "route_catalog": 72,
+            "scientific": 5,
+            "link": 85,
+            "field": 4
+          },
+          "distinct_complete_state_records": 254,
+          "item_occurrences": 4172,
+          "cell_occurrences": 17013,
+          "distinct_item_records": 987,
+          "distinct_focal_item_and_record": 1059,
+          "distinct_item_and_exact_stored_view_inputs": 1238,
+          "distinct_cell_records": 1304
+        }
+      ]
+    },
+    "bts": {
+      "sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "shared_graphs": [
+        {
+          "role": "deck_member",
+          "views": 4135,
+          "view_kinds": {
+            "literal": 3408,
+            "route_catalog": 41,
+            "link": 683,
+            "scientific": 3
+          },
+          "distinct_complete_state_records": 2645,
+          "item_occurrences": 22754,
+          "cell_occurrences": 91724,
+          "distinct_item_records": 13122,
+          "distinct_focal_item_and_record": 13149,
+          "distinct_item_and_exact_stored_view_inputs": 13261,
+          "distinct_cell_records": 15189
+        }
+      ]
+    }
+  },
+  "view_shape_method": "Static grouping of stored records by focal, selection, flags, native payload, context, schema, item reference and saved item address within each shared packet. Navigation origins and verifier behavior remain independent.",
+  "view_shape_resources": {
+    "returncode": 0,
+    "elapsed_s": 4.52,
+    "peak_owned_rss_bytes": 484610048,
+    "minimum_host_available_bytes": 53130698752,
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        0
+      ],
+      "native_threads": 1
+    }
+  },
+  "view_shape_runner_sha256": "0a61d2f1f50170ff9972706e230a19e7d7c04597fae1b7a38f01f89c5240386e",
+  "reference_tokens": {
+    "researcher": {
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "decoded_workspace_bytes": 31813408,
+      "shared_graphs": [
+        {
+          "distinct_graph_records": 29973,
+          "reference_token_occurrences": 58288,
+          "existing_reference_token_bytes": 5245920,
+          "hypothetical_index_token_bytes": 621976
+        },
+        {
+          "distinct_graph_records": 29973,
+          "reference_token_occurrences": 58288,
+          "existing_reference_token_bytes": 5245920,
+          "hypothetical_index_token_bytes": 621976
+        }
+      ]
+    },
+    "bts": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "decoded_workspace_bytes": 64562385,
+      "shared_graphs": [
+        {
+          "distinct_graph_records": 140982,
+          "reference_token_occurrences": 298656,
+          "existing_reference_token_bytes": 26879040,
+          "hypothetical_index_token_bytes": 3331623
+        }
+      ]
+    }
+  },
+  "reference_token_method": "ASCII token byte count from preserved packets; proposed count replaces each entire value_ref token with a tagged integer index in sorted reference order. This estimates reference tokens only. No alternative packet was generated.",
+  "reference_tokens_resources": {
+    "returncode": 0,
+    "elapsed_s": 5.532,
+    "peak_owned_rss_bytes": 486219776,
+    "minimum_host_available_bytes": 52012716032,
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        0
+      ],
+      "native_threads": 1
+    }
+  },
+  "reference_tokens_runner_sha256": "9b7eff72947c712e0277b9307da91cbc07f055fe88331d4c92cf0834573ca1ef",
+  "first_bts_probe": {
+    "status": "superseded",
+    "reason": "Opening Deck metadata changes the visible panel while preserving the view reference. The original harness compared only that reference to establish navigation. The corrected comparison uses the full retained panel fingerprint.",
+    "resources": {
+      "returncode": 1,
+      "elapsed_s": 97.725,
+      "peak_owned_rss_bytes": 977018880,
+      "minimum_host_available_bytes": 51850326016,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "retention": "Retain raw logs and scripts through the next implementation and receiving decision. Rebuilt probe copies and changed-byte controls are task-owned and disposable."
+}

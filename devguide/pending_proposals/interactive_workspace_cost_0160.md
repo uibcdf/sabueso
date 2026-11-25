@@ -278,6 +278,117 @@ Python reader before replacing the host, adding workers or porting science.
   replaced, or the validation policy changes. Agree a workload budget for
   S6.2 after these comparisons.
 
+## Second review of the optimization order
+
+Distinguish reopening a workspace just written by this process from opening
+an original in a fresh process. Support reuse within an item remains a small
+experiment for both paths. Reusing completed admission can remove more work
+from the first path. The second needs a cheaper full verifier.
+
+### Reopen a recent save from its private verified reading
+
+The workspace writer already carries out complete semantic admission and
+receives a reconstructed reading, resolution and history before publishing.
+It discards the reconstructed state. The writer also computes the exact
+encoded SHA-256 while writing the new file. A limited reopening path can
+keep that state private until the write has succeeded, then consume it once
+after a bounded read confirms the same published bytes. This design retains
+full verification during saving and moves reuse to the subsequent reopen.
+It can apply after a changed save as well as after an identical resave.
+
+The [review receipt](../evidence/interactive_workspace_optimization_review_20261124.json)
+records an isolated offline probe. The normal save publishes a file. The
+probe retains the result already returned by its verifier, navigates in the
+active reading, then times the byte check and first panel from the private
+candidate. It compares the exact panel to a subsequent normal reopen.
+Changing a byte in a task-owned file of the same size misses the match.
+
+| Backend probe | Ordinary reopen | Byte check and panel from the retained candidate |
+| --- | ---: | ---: |
+| Researcher workspace | 27.40 s | 0.075 s |
+| Five-occurrence BTS | 43.46 s | 0.067 s |
+
+Each row is one probe. The right column times only the proposed backend
+operations. Qt adoption, lock handling and memory retention still need
+receiving. Both sample workspaces omit literal query history, which needs
+its own full-path case.
+
+The resident-memory control uses fresh processes for an ordinary save and
+a save retaining the candidate. After the save, process RSS is 393 versus
+480 MiB for the researcher workspace and 520 versus 821 MiB for the large
+Deck. These single paired snapshots describe the trade-off on this host.
+Retention should be selective because the user can keep working for a long
+time between saving and reopening.
+
+For a product experiment, keep one candidate for a recent successful save.
+Tie it to the selected saved file, recorded transport receipt and validation
+scope. Keep the active pane and the candidate independent. On an exact
+match consume the private candidate and apply the normal replacement
+transition. Changed, expired and previous destinations take the existing
+reader path, including a legitimate repack under a different compression.
+In particular, “save and reopen the previously chosen file” must reopen
+that previous file. Use a bounded memory policy and qualify resident
+memory against an otherwise identical ordinary save before retaining this
+graph in the application. Test actual Qt, nonempty resolution history,
+reference isolation, and writer/read failure with the normal close guards.
+
+### Avoid rebuilding identical item state across views
+
+The two physical format-36 graphs in the researcher workspace each contain
+647 retained views, with 254 distinct complete state records and 4,172
+recorded item occurrences. In one such graph those occurrences yield
+1,238 distinct tuples when grouped by focal capture, stored selection,
+flags, native payload, recorded context/schema, item handle and item-state
+record. In the large BTS graph the same grouping gives **13,261 tuples
+across 22,754 item occurrences**. It has 2,645 distinct state records
+across 4,135 views. These are counts of retained data, including specialized
+views. Navigation origins need their own checks.
+
+For the fresh read, benchmark the typed record index from the earlier
+analysis independently of an expected-item-state memo. Start any memo
+with a literal profile that can enumerate the dependencies of its values,
+units and source support. Bind the result to the exact admitted capture,
+focal and typed location, verifier and display policy, and any relevant
+origin context. Still check each recorded item against the expected state.
+Membership, order, selected position and both origin links belong to
+each view instance. Reuse verified expected computations within one
+admission, and measure the cache's actual time, hit count and memory.
+The physical file already shares equal records, so this tests sharing
+semantic work over the decoded content.
+
+### Consider a smaller verification representation at scale
+
+Count references before moving to a different working store. The large
+BTS graph uses 298,656 reference tokens taking 26.88 MB of the 64.56 MB
+decoded workspace. Replacing just those tokens with a tagged numeric
+index into a record table would use about 3.33 MB for the tokens. This is
+a static encoding estimate before the new table and integrity metadata.
+Keep each target and occurrence bound, verify the table and ordered
+reference graph, and select shorter references through a separately
+versioned physical codec with the same logical Card reader. Measure
+its actual decoded size and validation time before introducing a more
+complex storage engine.
+
+The current verifier materializes an extensive graph of Python views and
+items to check the original. Explore validating the full graph over typed
+records and compact navigation indices while instantiating interactive
+objects only as the user visits them. That would preserve complete
+admission and reduce reconstruction work. A staged admission that exposes
+the root earlier needs a separate reading contract with pending state
+for unverified branches and failure behavior for later verification.
+
+If portable snapshots remain expensive to write as histories grow, compare
+a default working store with verified incremental updates and a separate
+portable snapshot export. A local working store introduces an ownership,
+recovery and invalidation contract. Compare that cost with a versioned
+portable pool of shared captures and state records before adopting it.
+
+Start with the cold-read record-index comparison and a bounded,
+selectively retained same-process reopen experiment. Use the repeated-item
+observations to select the first independent semantic reuse case. Keep
+header serialization, first changed saves and the compact codec as
+separately measured targets.
+
 ## Reopening the public BTS workspace (2026-11-23)
 
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) tracks the public

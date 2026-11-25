@@ -24,7 +24,10 @@ picker. Generic item state is the largest identified phase inside view
 verification. The [optimization analysis](pending_proposals/interactive_workspace_cost_0160.md#optimization-analysis-for-opening-saving-and-reopening)
 also measures composition, complete admission and writing on both public
 workspaces. It defines the next verifier, save and application responsiveness
-experiments with separate original-integrity checks. S6.2 remains partial.
+experiments with separate original-integrity checks. The
+[second review](pending_proposals/interactive_workspace_cost_0160.md#second-review-of-the-optimization-order)
+prioritizes a bounded same-process reopen after saving and a separate
+cold-read record-index experiment. S6.2 remains partial.
 
 ## First guided researcher walkthrough — 2026-11-24
 
