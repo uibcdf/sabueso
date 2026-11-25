@@ -61,6 +61,9 @@ def current_item_query(session, item_ref):
     from ._deck_session import _DeckSession
     from ._session import PAGE_SIZE, _Session
 
+    scoped = getattr(session, "retained_record_query", None)
+    if scoped is not None:
+        return scoped(item_ref)
     reading = session.card_session if isinstance(session, _DeckSession) else session
     if not isinstance(reading, _Session) or not isinstance(item_ref, str):
         raise ArgumentError("Choose a referenced record from a retained Card reading.")

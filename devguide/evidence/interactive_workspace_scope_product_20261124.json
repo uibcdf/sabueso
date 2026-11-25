@@ -1,0 +1,542 @@
+{
+  "format": "sabueso.workspace_scope_product_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "2bac14c9f8aee1241d1d30fb719fe82d7c4ead68",
+  "verified_source_sha256": {
+    "sabueso/core/card_exploration.py": "6768be3e90ba6fc2b1c4bf2efbea2b2e8728e51173aba3627494844060f43b1b",
+    "sabueso/core/card_exploration_shared_values_v12.py": "eb5ab7fde9b24dbe26762aefa19efa5184e82574ef1b3cf657d98d29aba8c147",
+    "sabueso/core/card_exploration_storage.py": "15ba8eadbe74cb1d9565c28e80f33d474dc1141303812ac3534066f28c636dc3",
+    "sabueso/core/card_exploration_verification_v35.py": "81489ff3e1a2054c6c62895249d4adca0bbbd47044ec850eddccd19e1a980251",
+    "sabueso/explorer/__main__.py": "2d82ddafdee285e189f0efef9e042bdf5e42e96e0f3143b1c9a1fc22173484ff",
+    "sabueso/explorer/_literal_scope.py": "26ac920ea62c1eccac87b6077c33e6bd5c2fc339d033ca09e75f18271921cb1b",
+    "sabueso/explorer/_record_queries.py": "601adce2be43dfc7f96d3a5d611223fc91b60ab734f2340f5a025bfe25b1a915",
+    "sabueso/explorer/_service.py": "8d59532c9101af5c5dadb51e1d0096db4b919c71cc15ef546bd1c9400c315eaf",
+    "sabueso/explorer/_session.py": "dbaebd759e22281aae0969011a4720f3a27cbd092f86acba75a6cb3b267987a0",
+    "sabueso/explorer/_workspace.py": "81fb14077599f43c665b17e8f2b8c969f55c0e765a5404d6598ba1abb303e653",
+    "sabueso/explorer/_workspace_scope.py": "0ce9d0e912bc7d0ee46197a6f5c26c29a8f63f57215402a8b83abcccf7b088c5",
+    "tests/explorer/test_workspace_scope_offline.py": "78064782de007bbb034827e68ee5d44e456df573473bb5a985294600308d46fa"
+  },
+  "runtime": "Linux, Python 3.14 MolI_dev@3.14, real Qt QWebEngine under Xvfb with software rendering, warm filesystem.",
+  "method": "Complete backend admission builds the local scope once. Three new backend services replay each exact original, with live source connections refused. The retained reference reader stays in process for panel comparison. Fresh Qt instances use the actual file picker. BTS compares the complete reader and two scoped process runs with exact panel hashes. All times are seconds.",
+  "comparator": "Backend omits revision and can_save. Qt also omits the indexed presentation flag. The BTS journey includes both occurrences, first and second source pages, original assertion and exact returns. The active reading and site journeys cover scoped work. Test regressions separately cover normal service reopen, missing blocks, cancellation, and mid-trail fallback.",
+  "backend": {
+    "bts": {
+      "source_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "import_and_prepare": 31.4971992271021,
+      "active_title": "Deck members",
+      "cache_bytes": 1785856,
+      "complete_materialized": {
+        "elapsed": 0.7534342531580478,
+        "actions": {
+          "member0": 0.017578496132045984,
+          "sources0": 0.12200149986892939,
+          "next_page0": 0.10007012402638793,
+          "original0": 0.020198535174131393,
+          "source_back0": 0.10290537588298321,
+          "card_back0": 0.02326126187108457,
+          "deck_back0": 0.0005558878183364868,
+          "member1": 0.012162582017481327,
+          "sources1": 0.10877888789400458,
+          "next_page1": 0.09970898600295186,
+          "original1": 0.01992347207851708,
+          "source_back1": 0.10106827411800623,
+          "card_back1": 0.0237648650072515,
+          "deck_back1": 0.0005398259963840246
+        }
+      },
+      "scoped_trials": [
+        {
+          "opening": 0.056522060884162784,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 0.4683916720096022,
+            "actions": {
+              "member0": 0.030989218037575483,
+              "sources0": 0.06968545983545482,
+              "next_page0": 0.06871438585221767,
+              "original0": 0.004385405220091343,
+              "source_back0": 0.06800626195035875,
+              "card_back0": 0.007380327908322215,
+              "deck_back0": 0.0005551190115511417,
+              "member1": 0.0036916539538651705,
+              "sources1": 0.06829162989743054,
+              "next_page1": 0.06666275300085545,
+              "original1": 0.004802996991202235,
+              "source_back1": 0.06713855289854109,
+              "card_back1": 0.006746377795934677,
+              "deck_back1": 0.0005439810920506716
+            }
+          }
+        },
+        {
+          "opening": 0.0570670198649168,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 1.3294010220561177,
+            "actions": {
+              "member0": 0.8522106620948762,
+              "sources0": 0.07528655300848186,
+              "next_page0": 0.07587168388999999,
+              "original0": 0.004917886108160019,
+              "source_back0": 0.07307702512480319,
+              "card_back0": 0.007545078871771693,
+              "deck_back0": 0.0006524319760501385,
+              "member1": 0.004174472065642476,
+              "sources1": 0.07405658299103379,
+              "next_page1": 0.0749157250393182,
+              "original1": 0.004691093927249312,
+              "source_back1": 0.0735351350158453,
+              "card_back1": 0.007159313885495067,
+              "deck_back1": 0.0005480041727423668
+            }
+          }
+        },
+        {
+          "opening": 0.06115332106128335,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 0.5030048829503357,
+            "actions": {
+              "member0": 0.03376276302151382,
+              "sources0": 0.07595167797990143,
+              "next_page0": 0.07216457999311388,
+              "original0": 0.004389036912471056,
+              "source_back0": 0.07319490308873355,
+              "card_back0": 0.007486749906092882,
+              "deck_back0": 0.0005504761356860399,
+              "member1": 0.00427102018147707,
+              "sources1": 0.07340201898477972,
+              "next_page1": 0.07336942595429718,
+              "original1": 0.004476581001654267,
+              "source_back1": 0.07158687198534608,
+              "card_back1": 0.007088080048561096,
+              "deck_back1": 0.0006060139276087284
+            }
+          }
+        }
+      ],
+      "scoped_median_open": 0.0570670198649168,
+      "scoped_median_complete_journey": 0.5641582040116191
+    },
+    "active_researcher": {
+      "source_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "import_and_prepare": 21.664759014965966,
+      "active_title": "Targets, measurements and assay context",
+      "cache_bytes": 1687552,
+      "complete_materialized": {
+        "elapsed": 0.04866792703978717,
+        "actions": {
+          "back": 0.0075300929602235556
+        }
+      },
+      "scoped_trials": [
+        {
+          "opening": 0.030659949872642756,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 7.732096128165722e-05,
+            "actions": {
+              "back": 5.842093378305435e-05
+            }
+          }
+        },
+        {
+          "opening": 0.02966287499293685,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 8.359504863619804e-05,
+            "actions": {
+              "back": 6.623798981308937e-05
+            }
+          }
+        },
+        {
+          "opening": 0.03038426279090345,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 5.676783621311188e-05,
+            "actions": {
+              "back": 4.085805267095566e-05
+            }
+          }
+        }
+      ],
+      "scoped_median_open": 0.03038426279090345,
+      "scoped_median_complete_journey": 0.03044103062711656
+    },
+    "sites": {
+      "source_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+      "import_and_prepare": 4.801635198993608,
+      "active_title": "Card overview",
+      "cache_bytes": 14970880,
+      "complete_materialized": {
+        "elapsed": 0.037703391164541245,
+        "actions": {
+          "sites": 0.0041705030016601086,
+          "links": 0.007835638942196965,
+          "record": 0.0055823479779064655,
+          "source_back": 0.006518192123621702,
+          "site_back": 0.003423453075811267,
+          "overview_back": 0.004904544912278652
+        }
+      },
+      "scoped_trials": [
+        {
+          "opening": 0.5024380509275943,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 0.03683844185434282,
+            "actions": {
+              "sites": 0.0033474250230938196,
+              "links": 0.009084339952096343,
+              "record": 0.0059889089316129684,
+              "source_back": 0.008439643075689673,
+              "site_back": 0.0029687299393117428,
+              "overview_back": 0.0035534680355340242
+            }
+          }
+        },
+        {
+          "opening": 0.3781034401617944,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 0.03708643582649529,
+            "actions": {
+              "sites": 0.0037793361116200686,
+              "links": 0.009123092982918024,
+              "record": 0.00583509192802012,
+              "source_back": 0.008410898968577385,
+              "site_back": 0.0025130549911409616,
+              "overview_back": 0.003401569090783596
+            }
+          }
+        },
+        {
+          "opening": 0.7251820869278163,
+          "scoped": true,
+          "navigation": {
+            "elapsed": 0.03629882098175585,
+            "actions": {
+              "sites": 0.0033701041247695684,
+              "links": 0.009435319108888507,
+              "record": 0.0054756649769842625,
+              "source_back": 0.007996729109436274,
+              "site_back": 0.002903556916862726,
+              "overview_back": 0.003410621080547571
+            }
+          }
+        }
+      ],
+      "scoped_median_open": 0.5024380509275943,
+      "scoped_median_complete_journey": 0.5392764927819371
+    }
+  },
+  "qt": [
+    {
+      "scenario": "bts",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.0957789929999997,
+        "open": 0.40945274500000006,
+        "member0": 0.40524672699999975,
+        "sources0": 0.34469324699999926,
+        "page0": 0.4272961139999998,
+        "record0": 0.3657593040000002,
+        "source_back0": 0.3313550890000006,
+        "card_back0": 0.3061971059999996,
+        "deck0": 0.04894226499999968,
+        "member1": 0.1746603209999994,
+        "sources1": 0.497669946,
+        "page1": 0.40084044300000005,
+        "record1": 0.1487748069999998,
+        "source_back1": 0.4511470790000003,
+        "card_back1": 0.328195839,
+        "deck1": 0.21317839899999944
+      },
+      "semantic_sha256": "076caf2a8116bcb1587fd21cd8de01d508414461be767d944ba706d0f95f222b",
+      "panels": 15,
+      "journey_after_shell_seconds": 4.8534094309999976
+    },
+    {
+      "scenario": "bts",
+      "mode": "complete",
+      "timings": {
+        "shell": 2.9653361140000003,
+        "open": 35.05572873,
+        "member0": 0.19994444600000133,
+        "sources0": 0.29719458999999915,
+        "page0": 0.31807136599999647,
+        "record0": 0.19871055499999785,
+        "source_back0": 0.3267385859999995,
+        "card_back0": 0.14595334000000001,
+        "deck0": 0.045667947000001735,
+        "member1": 0.21796913499999937,
+        "sources1": 0.4215811440000034,
+        "page1": 0.2789102159999966,
+        "record1": 0.16760773399999743,
+        "source_back1": 0.25805415200000426,
+        "card_back1": 0.12395556599999691,
+        "deck1": 0.07507503999999608
+      },
+      "semantic_sha256": "076caf2a8116bcb1587fd21cd8de01d508414461be767d944ba706d0f95f222b",
+      "panels": 15,
+      "journey_after_shell_seconds": 38.13116254699999
+    },
+    {
+      "scenario": "bts",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.23496569,
+        "open": 0.4327024269999997,
+        "member0": 0.44775389600000015,
+        "sources0": 0.4181477930000001,
+        "page0": 0.4688409940000001,
+        "record0": 0.3543250129999997,
+        "source_back0": 0.36773541300000034,
+        "card_back0": 0.3248946500000002,
+        "deck0": 0.052258810000000266,
+        "member1": 0.20634111699999994,
+        "sources1": 0.4217125249999999,
+        "page1": 0.4912968580000006,
+        "record1": 0.34399439600000004,
+        "source_back1": 0.35195727999999965,
+        "card_back1": 0.352054752,
+        "deck1": 0.05048756399999911
+      },
+      "semantic_sha256": "076caf2a8116bcb1587fd21cd8de01d508414461be767d944ba706d0f95f222b",
+      "panels": 15,
+      "journey_after_shell_seconds": 5.084503488
+    },
+    {
+      "scenario": "researcher",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.23215335,
+        "open": 0.4828380000000002,
+        "back": 0.25488501399999997
+      },
+      "semantic_sha256": "c047f10906999239afb2e632106e961ee3dc0ab49f195c9d15fbdf7dc5c53422",
+      "panels": 2,
+      "journey_after_shell_seconds": 0.7377230140000002
+    },
+    {
+      "scenario": "sites",
+      "mode": "scope",
+      "timings": {
+        "shell": 3.166293592,
+        "open": 0.9530104469999997,
+        "sites": 0.2135825279999999,
+        "links": 0.32182510399999953,
+        "original_source": 0.23900976000000082,
+        "back_source": 0.2936290599999993,
+        "back_site": 0.17083050999999977,
+        "back_overview": 0.2532714850000002
+      },
+      "semantic_sha256": "f8f4d7d8fad8200f4309bb227eb192069bbca8f74401d42413548e81c79ac6a4",
+      "panels": 7,
+      "journey_after_shell_seconds": 2.445158893999999
+    }
+  ],
+  "direct_header_pairs": {
+    "bts_focal": {
+      "native_packet": "sha256:fc238a765e32313f8dbba8bdc7d6413ab64125760190a9c116225d0bd533fd36",
+      "samples": {
+        "previous": [
+          3.607058606110513,
+          3.2647927459329367,
+          2.9303702160250396
+        ],
+        "direct": [
+          0.6488800221122801,
+          0.5293948461767286,
+          0.5511027111206204
+        ]
+      },
+      "medians": {
+        "previous": 3.2647927459329367,
+        "direct": 0.5511027111206204
+      }
+    },
+    "active_researcher": {
+      "native_packet": "sha256:d1ccdd3648c199865445ee721d6cae7dab1fed1595ddf90591dd8be9fcd936e5",
+      "samples": {
+        "previous": [
+          2.5999902349431068,
+          2.6590851610526443,
+          2.6307154200039804
+        ],
+        "direct": [
+          0.46829672693274915,
+          0.468138731084764,
+          0.46894008992239833
+        ]
+      },
+      "medians": {
+        "previous": 2.6307154200039804,
+        "direct": 0.46829672693274915
+      }
+    }
+  },
+  "resources": {
+    "final-backend": {
+      "returncode": 0,
+      "elapsed_s": 70.408,
+      "peak_owned_rss_bytes": 524279808,
+      "minimum_host_available_bytes": 48782622720,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "qt-final": {
+      "returncode": 0,
+      "elapsed_s": 75.823,
+      "peak_owned_rss_bytes": 1433812992,
+      "minimum_host_available_bytes": 48113565696,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "direct-header": {
+      "returncode": 0,
+      "elapsed_s": 38.292,
+      "peak_owned_rss_bytes": 555782144,
+      "minimum_host_available_bytes": 48221155328,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "exact-scope": {
+      "returncode": 0,
+      "elapsed_s": 38.264,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 250867712,
+      "minimum_host_available_bytes": 48598515712,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "docs-local": {
+      "returncode": 0,
+      "elapsed_s": 31.482,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 278794240,
+      "minimum_host_available_bytes": 48406671360,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "reader-gate": {
+      "returncode": 0,
+      "elapsed_s": 330.274,
+      "stop_reason": "elapsed ceiling",
+      "peak_owned_rss_bytes": 319741952,
+      "minimum_host_available_bytes": 47756443648,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "selected-reader": {
+      "returncode": 0,
+      "elapsed_s": 200.175,
+      "stop_reason": "elapsed ceiling",
+      "peak_owned_rss_bytes": 330641408,
+      "minimum_host_available_bytes": 48267948032,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    },
+    "historical-scope": {
+      "returncode": 0,
+      "elapsed_s": 31.742,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 238297088,
+      "minimum_host_available_bytes": 48908681216,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "survivors_after_command": []
+    }
+  },
+  "retention": {
+    "directory": "recovered_work/workspace-scope-product-20261124",
+    "owner": "Sabueso explorer performance",
+    "review_at": "Default local scope adoption or replacement of this receiving evidence",
+    "probe_sha256": {
+      "real.py": "2c8d0418ac45edc0420991a72ee50ceebbd7c4f9bec3055e4f8272dd5e57cbb7",
+      "qt.mjs": "784322fb1215c13c40998d41563e2f49f5193c389f4b4ffabaf378818ca6b994",
+      "header.py": "1fa0868b6fb2918bb29816bb7e769656b42dd60cd732c15a4c17cdfb8a692791"
+    }
+  },
+  "validation": {
+    "selected_offline": "30 passed through pytest-receptor, including local scope, workspace save state and format integrity.",
+    "documentation": "Warning-fatal Sphinx passed with documentation-only dependencies read from the local Conda package cache.",
+    "other": [
+      "Ruff lint and format for all changed Python files",
+      "MOLI governance",
+      "Dependency routes",
+      "Devguide links",
+      "Outside-checkout editable imports"
+    ],
+    "incomplete": [
+      "The wider explorer/core gate reached 330 s",
+      "The 186-case selection reached 200 s. Its last progress report was 149/186"
+    ],
+    "historical_offline": "14 passed through pytest-receptor with genuine archived site inputs, portable workspace and refused substitutions."
+  }
+}

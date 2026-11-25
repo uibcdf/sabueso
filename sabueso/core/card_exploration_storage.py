@@ -1562,22 +1562,19 @@ def _restore_checked(
 
     if representation is None:
         verify_bundle(bundle, expected_digest)
+    elif bundle["format"] == "sabueso.card_exploration@35":
+        from .card_exploration_shared_values_v12 import verify_header
+
+        verify_header(bundle)
     else:
         from .card_exploration_shared_values_v1 import verify_header
 
         if bundle["format"] in (
             "sabueso.card_exploration@31",
             "sabueso.card_exploration@33",
-            "sabueso.card_exploration@35",
         ):
-            if bundle["format"] in (
-                "sabueso.card_exploration@33",
-                "sabueso.card_exploration@35",
-            ):
-                if bundle["format"] == "sabueso.card_exploration@35":
-                    from .card_exploration_shared_values_v12 import verify_header
-                else:
-                    from .card_exploration_shared_values_v11 import verify_header
+            if bundle["format"] == "sabueso.card_exploration@33":
+                from .card_exploration_shared_values_v11 import verify_header
             else:
                 from .card_exploration_shared_values_v10 import verify_header
         elif bundle["format"] == "sabueso.card_exploration@29":

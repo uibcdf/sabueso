@@ -17,13 +17,13 @@ time and for explicit verification. Keep the principal metric at the first
 requested result and its source. An early Deck screen alone can conceal most
 of the remaining wait. [Owning issue](https://git.uibcdf.org/MolI/sabueso/issues/124)
 
-**Design review (2026-11-24).** Start with a narrow, opt-in reader using the
-existing Qt launcher. Make the normal **Open reading…** and **Reopen
-workspace** actions part of the next acceptance step. Measure reopening
-directly into the saved active reading before expanding the scientific
-catalog. The first experiment needs an application-owned cache and exact
-return and recovery. General cache adoption, portable format work and writer
-changes have separate decisions below.
+**Implemented opt-in scope (2026-11-24).** The app-owned cache can receive
+the original Card overview, literal sources and Back through the Qt
+launcher, file picker and workspace reopening. A bounded saved active trail
+opens at the exact recorded position. The initial retained scientific scope
+receives the single-capture site result and its recorded source navigation.
+General cache adoption, portable format work and writer changes have
+separate decisions below.
 
 ## What the current prototype bought
 
@@ -166,12 +166,13 @@ explicit requests and discard obsolete work.
 
 ## Opening, return and recovery
 
-The existing `--experimental-index` is a startup-only read-only path. The Qt
-file picker sends the selected file's bytes to the service. **Reopen workspace**
-uses the service's recorded save target and already has a short-lived
-same-process shortcut. Preserve that shortcut. Qualify persisted cache hits
-in a fresh process and after that shortcut has expired. Keep the byte-based
-file-picker boundary and reuse the uploaded bytes for identity and reading.
+The original `--experimental-index` is a startup-only read-only path.
+`--experimental-scope` also enables cached reads through **Open reading…**
+and **Reopen workspace**. The first complete read or save can prepare the
+scope under the supplied output directory. A hit uses the same exact
+original bytes and receiving revision. The file picker continues to send
+bytes. Reopening a recent save first tries the existing in-process shortcut,
+then the persisted scope or complete reader.
 [Launcher](../../sabueso/explorer/__main__.py)
 [Reading service](../../sabueso/explorer/_service.py)
 [Existing reopen control](../../tests/explorer/test_workspace_offline.py)
@@ -208,6 +209,70 @@ Keep expensive work bounded to the existing small worker budget. Measure
 release of the UI separately from when a cancelled worker stops.
 [Indexed action and cancellation](../../sabueso/explorer/_service.py)
 
+### Run the opt-in scope
+
+```bash
+python -m sabueso.explorer --experimental-scope --output-directory /path/to/local/readings
+```
+
+Use **Open reading…** with a saved workspace. Repeat with the same input and
+output directory to use a previously prepared scope. The experimental session
+is read-only on a cache hit. The launcher accepts one independent reading
+session in this mode. Source queries are still explicit.
+
+The app owns a private `.sabueso-reader-cache` under the output directory.
+An exact encoded digest and receiving implementation revision select an
+immutable generation. Its receipt pins a manifest separate from the SQLite
+blocks. A miss can publish the cache after the existing complete read or
+save. Preparation uses a soft 256 MiB local budget and leaves the original
+usable when preparation fails. An invalid block falls back to the complete
+reader. Automatic repair, eviction and accounting across simultaneous
+processes remain adoption work.
+
+The native scope uses the original Card capture, view membership and typed
+locations. A single-capture site scope also carries its recorded Related and
+Support views. For active trails outside that scope, the cache stores up to
+16 admitted application positions and their native identity. Back reopens
+those exact positions. A new action that needs additional data resumes the
+complete original at the recorded position before applying the action.
+Saved query history uses the complete reader.
+
+[Local scope implementation](../../sabueso/explorer/_workspace_scope.py)
+[Native scope implementation](../../sabueso/explorer/_literal_scope.py)
+
+### Product receiving on public originals
+
+Fresh Linux Qt processes used **Open reading…** on the same BTS archive.
+The complete run and both scoped runs matched all 15 panels after excluding
+session revisions and the experimental saving flags. The timed journey
+started at the file picker and reached both P52270 occurrences, two source
+pages, the selected assertion in each occurrence and both exact Deck returns.
+
+| BTS Qt phase | Complete reader | Verified local scope |
+| --- | ---: | ---: |
+| File picker to Deck | 35.06 s | 0.41–0.43 s |
+| First Card overview | 0.20 s | 0.41–0.45 s |
+| First source page | 0.30 s | 0.34–0.42 s |
+| Opening and complete two-occurrence journey | 38.13 s | 4.85–5.09 s |
+
+Shell readiness was 2.97–3.24 s and is measured separately. The active
+researcher workspace opened at the retained activity view in 0.48 s after
+selection and returned in 0.26 s. Its original Deck entry and active focal
+Card differed and were preserved. The site workspace opened in 0.95 s and
+its first result in 0.21 s. It reached the original source and returned.
+These are local Linux software-rendered observations on a warm filesystem.
+
+Across three backend trials on each input, the scoped journey matched the
+fully admitted reader without needing fallback. The BTS cache occupied
+1.70 MiB, down from 61.64 MiB for the whole-Card index. The single-capture
+site cache occupied 14.28 MiB, up from 4.62 MiB for the whole-Card index.
+Its retained result, Related and Support records make that cache larger.
+Measure finer site storage or deferred loading before broader adoption.
+First complete opening plus preparation took 31.50 s for BTS, 21.66 s for
+the active researcher archive and 4.80 s for sites. These are individual
+observations, without a paired estimate of cache preparation overhead.
+[Product receipt](../evidence/interactive_workspace_scope_product_20261124.json)
+
 ## Make first import faster in its own right
 
 An older portable workspace is a single compressed envelope with a shared
@@ -218,9 +283,12 @@ within one admission. Verify root membership, options, source support and
 original navigation independently at each use. On the researcher input,
 29,972 of 29,973 native value records coincide between the active and Deck
 roles while their roots differ. That is an opportunity for reuse without
-merging the two reading states. The isolated header probe identifies 2.71 s
-on BTS and 4.17 s on the researcher input for removal. End-to-end savings
-remain unmeasured. [Complete-reader optimization plan](interactive_workspace_save_optimization_20261124.md)
+merging the two reading states. The earlier isolated header probe identified
+2.71 s on BTS and 4.17 s on the researcher input as seal work. The format-36
+reader now checks its bounded projection with the frozen format-35 header
+predicates directly. Standalone format-35 input still checks both its bundle
+and member digests. The portable path applies the full physical and semantic
+predicates. [Complete-reader optimization plan](interactive_workspace_save_optimization_20261124.md)
 
 Evaluate a new self-contained format if first import remains a common pain
 point after optimization or the existing storage limits affect real work.
@@ -252,10 +320,10 @@ wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md
 | --- | --- | --- |
 | Attribute delayed first access | Measured | Complete and indexed readers, first useful result and Qt launch timings on the same originals |
 | Demonstrate a narrow local scope | Measured for BTS | Exact detached overview, two source pages, original assertion and Back in six trials, within the diagnostic capabilities above |
-| 1. Implement the opt-in literal slice | Ready to start | Publish and open an application-owned generation after complete admission. Use native actions for the two BTS Deck occurrences, overview, source pages, exact assertion and Back. Exercise one full-reader fallback mid-trail and recover from a missing block |
-| 2. Receive the normal reopening paths | Proposed | Open a known original from the Qt file picker. Reopen the latest save after the recent shortcut expires and an earlier selected save after an intervening save. Verify current view, page, entry Deck occurrence, Back and unsaved replacement on the active researcher reading |
-| 3. Expand supported retained views | Proposed | Qualify scoped reopening into the saved active view, then the site result with options, units, source and Back. Use the complete reader for query history until its dependencies and returns are verified |
-| Improve independent first import | Ready for a separate increment | Same originals and negative controls after the header seal change. Profile exact shared-record reuse as a separate change |
+| 1. Implement the opt-in literal slice | Implemented and measured | App-owned generation, exact BTS occurrences, original assertions and Back. Regressions cover full fallback mid-trail, missing blocks and Back after cancellation |
+| 2. Receive the normal reopening paths | Implemented | Qt file picker with the public originals. Service controls reopen the latest save after expiry and the earlier selected save. Real active workspace restores its current view and original Deck context |
+| 3. Expand supported retained views | Implemented at bounded scope | Exact saved active trail and single-capture site result, Related, original source and Back. Complete reader for saved query history and actions outside the prepared scope |
+| Improve independent first import | Direct header verification implemented | Same logical header predicates and strict independent portable admission. Shared-record reuse remains a separate prospective increment |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |
 
@@ -289,4 +357,6 @@ subsequent cheap action, replaced inputs, missing blocks, an altered block,
 a stale receipt, an interrupted cache publication, unsupported state and
 explicit verification of unopened data. Use the existing Card, Deck and
 workspace receiving controls and keep the candidate opt-in during these
-checks. S6.2 remains partial. [Workspace tests](../TESTS.md)
+checks. The exact-source increment uses selected offline controls and actual
+Linux Qt. The broader attempts reached their elapsed budgets and leave the
+remaining qualification open. S6.2 remains partial. [Workspace tests](../TESTS.md)

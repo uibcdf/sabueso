@@ -23,6 +23,11 @@ def main():
         help="Open --reading through its derived, read-only index",
     )
     parser.add_argument(
+        "--experimental-scope",
+        action="store_true",
+        help="Reuse verified local workspaces through the read-only scope cache",
+    )
+    parser.add_argument(
         "--experimental-model",
         type=Path,
         help="Development MolSysViewer preview of a supplied local model; no Card correspondence is inferred",
@@ -41,6 +46,10 @@ def main():
     parser.add_argument("--debug-port", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--capture-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.experimental_scope and (
+        args.experimental_index or args.experimental_model or args.sketcher_handoff
+    ):
+        parser.error("The scoped reader requires an independent reading session.")
     if args.experimental_index and (
         not args.reading or args.experimental_model or args.sketcher_handoff
     ):
@@ -64,6 +73,8 @@ def main():
             "--output-directory",
             str(args.output_directory.resolve()),
         ]
+        if args.experimental_scope:
+            command.append("--experimental-scope")
         for key in (
             "card",
             "reading",

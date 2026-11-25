@@ -53,6 +53,7 @@ class _Session:
         visible = items[self.offset : self.offset + PAGE_SIZE]
         topics = self.explorer.topics().native_payload if self.explorer else {}
         native = view.native_payload
+        capabilities = view.capabilities
         full_text = None
         if isinstance(native, str):
             full_text = {
@@ -100,9 +101,9 @@ class _Session:
             "has_previous": self.offset > 0,
             "has_next": self.offset + PAGE_SIZE < len(items),
             "can_back": bool(self.history),
-            "can_save": view.capabilities["save"],
-            "can_related": view.capabilities["related"],
-            "can_explain": view.capabilities["explain"],
+            "can_save": capabilities["save"],
+            "can_related": capabilities["related"],
+            "can_explain": capabilities["explain"],
             "saved_file": self.saved[0].name if self.saved else None,
             "outcome": view.outcome,
         }

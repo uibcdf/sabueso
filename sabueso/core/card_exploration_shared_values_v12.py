@@ -494,14 +494,14 @@ def unpack(
     }
 
 
-def verify_header(logical, original_verifier):
+def verify_header(logical):
     """Reuse frozen original header predicates through an explicitly bounded view projection.
 
     Physical integrity has already bound every complete view. Original per-view
     predicates subsequently verify the complete logical data, without projection.
     No digest of a fully expanded, repetitive JSON document is needed.
     """
-    from .card_exploration_storage import _seal
+    from .card_exploration_verification_v35 import verify_projection
 
     # Original headers only ask whether one of these finite marker types exists.
     # Keep one representative per type, rather than hashing all display state.
@@ -568,5 +568,4 @@ def verify_header(logical, original_verifier):
                 for name in ("scientific_result_ref", "selection_ref", "operation")
             },
         }
-    projection = {**logical, "views": headers}
-    original_verifier(_seal(projection), None)
+    verify_projection({**logical, "views": headers})

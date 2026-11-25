@@ -271,10 +271,19 @@ class _Composer:
 
 
 def save_workspace(
-    service, path, *, overwrite=False, compression="gzip", _retain_for_reopen=False
+    service,
+    path,
+    *,
+    overwrite=False,
+    compression="gzip",
+    _retain_for_reopen=False,
+    _scope_cache=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
-    if getattr(service.session, "read_only", False):
+    if getattr(service.session, "read_only", False) or any(
+        getattr(session, "read_only", False)
+        for session, _ in service.resolution_history
+    ):
         raise ArgumentError("Open the original with the complete reader before saving.")
     if (
         not isinstance(path, (str, os.PathLike))
@@ -303,14 +312,17 @@ def save_workspace(
     logical_usage = (
         [] if _retain_for_reopen and len(raw) <= _RECENT_DECODED_LIMIT else None
     )
-    reading = _restore(
+    admitted = _restore(
         bundle,
         service.output_directory,
         bundle["bundle_digest"],
         _logical_usage=logical_usage,
     )
-    if logical_usage is None or logical_usage[0] > _RECENT_LOGICAL_LIMIT:
-        reading = None
+    retain_recent = (
+        logical_usage is not None and logical_usage[0] <= _RECENT_LOGICAL_LIMIT
+    )
+    if not retain_recent and _scope_cache is None:
+        admitted = None
     destination, temporary = Path(path), None
     try:
         fd, temporary = tempfile.mkstemp(
@@ -334,9 +346,11 @@ def save_workspace(
         "bundle_digest": bundle["bundle_digest"],
         "transport": receipt,
     }
-    if reading is not None:
+    if _scope_cache is not None:
+        _scope_cache.remember(receipt["encoded_sha256"], bundle, admitted)
+    if retain_recent:
         result["_recent"] = _RecentWorkspace(
-            reading,
+            admitted,
             bundle["bundle_digest"],
             receipt["encoded_bytes"],
             receipt["encoded_sha256"],
@@ -553,7 +567,9 @@ def _restore_reading(bundle, output_directory, expected_digest=None):
         raise StorageError(f"Cannot read original workspace: {error}") from error
 
 
-def read_workspace(path, output_directory, expected_digest=None, *, _recent=None):
+def read_workspace(
+    path, output_directory, expected_digest=None, *, _recent=None, _scope_cache=None
+):
     """Inert internal reopening; no GUI or provider runtime is imported."""
     if not isinstance(path, (str, os.PathLike)) or not str(path):
         raise ArgumentError("Use a nonempty original workspace path.")
@@ -570,6 +586,18 @@ def read_workspace(path, output_directory, expected_digest=None, *, _recent=None
                 if _recent.matches(stream, size):
                     return _recent.reading
                 stream.seek(0)
+            if _scope_cache is not None:
+                encoded = stream.read(LIMIT + 1)
+                transport._check("max_encoded_bytes", len(encoded), LIMIT)
+                cached = _scope_cache.lookup(encoded, expected_digest)
+                if cached is not None:
+                    return cached, None, []
+                bundle = _decode(encoded)
+                admitted = _restore_reading(bundle, output_directory, expected_digest)
+                _scope_cache.remember(
+                    hashlib.sha256(encoded).hexdigest(), bundle, admitted
+                )
+                return admitted
             raw, _ = transport.read(
                 stream,
                 encoded_limit=LIMIT,

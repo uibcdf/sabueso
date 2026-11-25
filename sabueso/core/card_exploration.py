@@ -2015,6 +2015,8 @@ class CardView:
             )
 
     def _can_save(self):
+        if self._explorer._session.get("_verified_local_scope"):
+            return False
         from .card_exploration_storage import can_save
 
         return can_save(self)
@@ -2135,6 +2137,9 @@ class CardExplorer:
 
     @property
     def capabilities(self):
+        scoped = self._session.get("_verified_local_capabilities")
+        if scoped is not None:
+            return deepcopy(scoped)
         capabilities = {
             "region_workload": self.access.capabilities["region_workload"],
             "topics": list(self._topics),

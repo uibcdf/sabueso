@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import hmac
 import io
 import json
@@ -113,6 +114,7 @@ class _Service:
         self._saved_workspace_revision = None
         self._indexed_executor = None
         self._indexed_pending = None
+        self.scope_cache = None
 
     @property
     def _indexed(self):
@@ -364,6 +366,14 @@ class _Service:
             if self._indexed_pending:
                 previous, cancelled, _, _ = self._indexed_pending
                 if not (previous.done() and cancelled.is_set()):
+                    if cancelled.is_set() and getattr(
+                        source, "cached_action", lambda _: False
+                    )(body):
+                        candidate = source.fork()
+                        panel = candidate.dispatch(body)
+                        self.session = candidate
+                        self._workspace_changed()
+                        return self.response(panel)
                     raise ArgumentError(
                         "The previous indexed request is still finishing."
                     )
@@ -442,6 +452,9 @@ class _Service:
         from ._workspace import FORMAT as WORKSPACE_FORMAT
         from ._workspace import _restore_reading
 
+        cached = self.scope_cache.lookup(raw) if self.scope_cache is not None else None
+        if cached is not None:
+            return self._install_reading(cached, None, [], workspace=True)
         decoded, _ = transport.read(
             io.BytesIO(raw),
             encoded_limit=transport.BYTE_LIMIT,
@@ -457,6 +470,12 @@ class _Service:
         del decoded
         if workspace:
             session, resolution, history = _restore_reading(data, self.output_directory)
+            if self.scope_cache is not None:
+                self.scope_cache.remember(
+                    hashlib.sha256(raw).hexdigest(),
+                    data,
+                    (session, resolution, history),
+                )
         else:
             del data
             with tempfile.TemporaryDirectory(
@@ -467,6 +486,9 @@ class _Service:
                 reader = _DeckSession if deck_reading else _Session
                 session = reader.from_saved(path, self.output_directory)
             resolution, history = None, []
+        return self._install_reading(session, resolution, history, workspace=workspace)
+
+    def _install_reading(self, session, resolution, history, *, workspace):
         panel = session.panel() if session else None
         self.session = session
         self.reference = None
@@ -480,7 +502,7 @@ class _Service:
         return panel
 
     def workspace(self, body, *, reopen=False):
-        if self._indexed:
+        if self._indexed and (not reopen or self.scope_cache is None):
             raise ArgumentError(
                 "Open the original with the complete reader before saving."
             )
@@ -518,7 +540,11 @@ class _Service:
             if destination == self.workspace_saved:
                 recent, self._recent_workspace = self._recent_workspace, None
             session, resolution, history = read_workspace(
-                destination[0], self.output_directory, destination[1], _recent=recent
+                destination[0],
+                self.output_directory,
+                destination[1],
+                _recent=recent,
+                _scope_cache=self.scope_cache,
             )
             panel = session.panel() if session else None
             self.session, self.resolution, self.resolution_history = (
@@ -541,7 +567,9 @@ class _Service:
                 ) from error
             path = output / f"workspace-{secrets.token_hex(12)}.json.gz"
             self._recent_workspace = None
-            receipt = save_workspace(self, path, _retain_for_reopen=True)
+            receipt = save_workspace(
+                self, path, _retain_for_reopen=True, _scope_cache=self.scope_cache
+            )
             self._previous_workspace_saved = self.workspace_saved
             self.workspace_saved = (path, receipt["bundle_digest"])
             self._recent_workspace = receipt.get("_recent")
@@ -851,6 +879,13 @@ async def _run(args, resolver=None):
     service = _Service(args.output_directory, resolver=resolver)
     runner, bootstrap_owned = None, None
     try:
+        if getattr(args, "experimental_scope", False):
+            from ._workspace_scope import WorkspaceScope
+
+            service.scope_cache = WorkspaceScope(service.output_directory)
+            service._indexed_executor = ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="sabueso-scoped"
+            )
         sketcher = getattr(args, "sketcher_handoff", None)
         if sketcher:
             from ._sketcher import _Sketcher
@@ -940,6 +975,7 @@ def _main():
     inputs.add_argument("--card", type=Path)
     inputs.add_argument("--reading", type=Path)
     parser.add_argument("--experimental-index", type=Path)
+    parser.add_argument("--experimental-scope", action="store_true")
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
     parser.add_argument("--sketcher-handoff", type=Path)

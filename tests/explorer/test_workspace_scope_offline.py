@@ -1,0 +1,236 @@
+"""Verified local scope navigation and fallback through the normal service."""
+
+import asyncio
+import json
+import sqlite3
+from contextlib import closing
+from dataclasses import replace
+from pathlib import Path
+
+from sabueso.core.card import Card
+from sabueso.core.deck import Deck
+from sabueso.explorer._deck_session import _DeckSession
+from sabueso.explorer._service import _Service
+from sabueso.explorer._session import _Session
+from sabueso.explorer._workspace import read_workspace, save_workspace
+from sabueso.explorer._workspace_scope import WorkspaceScope
+
+
+def act(reading, name, **options):
+    return reading.dispatch({"revision": reading.revision, "name": name, **options})
+
+
+def semantic(panel):
+    return {
+        key: value
+        for key, value in panel.items()
+        if key not in ("revision", "can_save")
+    }
+
+
+def original_deck(directory):
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    reading = _DeckSession(Deck([card, card]), directory)
+    original = directory / "original.json.gz"
+    save_workspace(_Service(directory, reading), original)
+    return original
+
+
+def test_scoped_file_open_and_mid_trail_fallback(tmp_path, monkeypatch):
+    from sabueso.explorer import _workspace_scope
+
+    original = original_deck(tmp_path)
+    raw = original.read_bytes()
+    initial = _Service(tmp_path)
+    initial.scope_cache = WorkspaceScope(tmp_path)
+    initial.load_reading(raw)
+    assert not initial._indexed
+
+    expected = read_workspace(original, tmp_path)[0]
+    scoped = _Service(tmp_path)
+    scoped.scope_cache = WorkspaceScope(tmp_path)
+    restore = _workspace_scope._restore_reading
+    calls = []
+
+    def full(*args, **kwargs):
+        calls.append(True)
+        return restore(*args, **kwargs)
+
+    monkeypatch.setattr(_workspace_scope, "_restore_reading", full)
+    start = scoped.load_reading(raw)
+    refs = [row["ref"] for row in start["items"]]
+    assert scoped._indexed and len(set(refs)) == 2
+    for i, ref in enumerate(refs):
+        reading = scoped.session
+        assert semantic(act(reading, "open", item_ref=ref)) == semantic(
+            act(expected, "open", item_ref=ref)
+        )
+        assert reading.panel()["deck_context"]["entry_position"] == i
+        assert semantic(act(reading, "topic", topic="sources")) == semantic(
+            act(expected, "topic", topic="sources")
+        )
+        assert semantic(act(reading, "back")) == semantic(act(expected, "back"))
+        assert semantic(act(reading, "back")) == semantic(act(expected, "back"))
+    assert not calls
+    act(scoped.session, "open", item_ref=refs[1])
+    act(expected, "open", item_ref=refs[1])
+    assert semantic(act(scoped.session, "topic", topic="quality")) == semantic(
+        act(expected, "topic", topic="quality")
+    )
+    assert semantic(act(scoped.session, "back")) == semantic(act(expected, "back"))
+    assert semantic(act(scoped.session, "back")) == semantic(start)
+    assert calls == [True]
+
+
+def test_scoped_open_recovers_missing_block_and_rejects_changed_bytes(tmp_path):
+    original = original_deck(tmp_path)
+    raw = original.read_bytes()
+    service = _Service(tmp_path)
+    scope = service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    entry = next(scope.directory.iterdir())
+    receipt = json.loads((entry / "receipt.json").read_bytes())
+    with closing(sqlite3.connect(entry / "scope.sqlite")) as db, db:
+        db.execute("DELETE FROM blocks WHERE ref != ?", (receipt["manifest"],))
+    root = service.load_reading(raw)
+    ref = root["items"][1]["ref"]
+    assert service._indexed
+    assert (
+        act(service.session, "open", item_ref=ref)["deck_context"]["entry_position"]
+        == 1
+    )
+    assert semantic(act(service.session, "back")) == semantic(root)
+    assert scope.lookup(raw + b"x") is None
+    assert scope.lookup(raw, "sha256:" + "0" * 64) is None
+    scope.revision = "new-verifier"
+    assert scope.lookup(raw) is None
+
+
+def test_scoped_reopens_active_reading_and_keeps_previous_save(tmp_path):
+    source = original_deck(tmp_path)
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(source.read_bytes())
+    deck = service.session
+    root = deck.panel()
+    act(deck, "open", item_ref=root["items"][1]["ref"])
+    overview = deck.panel()
+    act(deck, "topic", topic="sources")
+    sources = deck.panel()
+
+    def workspace(*, reopen=False, **fields):
+        return service.workspace(
+            {"revision": service.session.revision, "resolution_revision": "", **fields},
+            reopen=reopen,
+        )
+
+    workspace()
+    earlier = service.workspace_saved[0].name
+    act(deck, "back")
+    workspace()
+    service._recent_workspace = replace(service._recent_workspace, expires=0)
+    assert semantic(workspace(reopen=True)["panel"] | {"indexed": None}) == semantic(
+        overview | {"indexed": None}
+    )
+    assert service._indexed
+    restored = workspace(reopen=True, saved_file=earlier)["panel"]
+    assert semantic(restored | {"indexed": None}) == semantic(
+        sources | {"indexed": None}
+    )
+    assert semantic(act(service.session, "back")) == semantic(overview)
+    assert semantic(act(service.session, "back")) == semantic(root)
+
+
+def test_cancelled_scoped_action_leaves_cached_back_available(tmp_path, monkeypatch):
+    original = original_deck(tmp_path)
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    raw = original.read_bytes()
+    service.load_reading(raw)
+    root = service.load_reading(raw)
+    act(service.session, "open", item_ref=root["items"][0]["ref"])
+
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        worker = loop.create_future()
+        monkeypatch.setattr(loop, "run_in_executor", lambda *_: worker)
+        revision = service.session.revision
+        operation = asyncio.create_task(
+            service.indexed_action({"revision": revision, "name": "overview"})
+        )
+        await asyncio.sleep(0)
+        service._indexed_pending[1].set()
+        returned = await service.indexed_action({"revision": revision, "name": "back"})
+        assert returned["panel"]["view_ref"] == root["view_ref"]
+        assert not worker.done()
+        worker.set_result({"revision": "late"})
+        assert (await operation)["indexed_cancelled"]
+        assert service.session.panel()["view_ref"] == root["view_ref"]
+
+    asyncio.run(exercise())
+
+
+def test_scoped_public_site_and_literal_source_use_native_views(tmp_path):
+    data = Path(__file__).resolve().parents[2] / "temp_data"
+    card = Card.from_dict(
+        json.loads((data / "frozen_cards/schema_0.3.9__P52270.json").read_text())
+    )
+    explorer = card.explore()
+    overview = explorer.overview()
+    site = explorer.view("ligand_site_comparisons")
+    site.items()[0].related()
+    source = tmp_path / "sites.json.gz"
+    save_workspace(_Service(tmp_path, _Session(overview, tmp_path)), source)
+    raw = source.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    complete = service.session
+    service.load_reading(raw)
+    cached = service.session
+    assert service._indexed
+
+    def compare(name, **options):
+        panel = act(cached, name, **options)
+        assert semantic(panel) == semantic(act(complete, name, **options))
+        assert cached.original is raw
+        return panel
+
+    panel = compare("topic", topic="sources")
+    compare("open", item_ref=panel["items"][0]["ref"])
+    compare("back")
+    compare("back")
+    panel = compare("topic", topic="ligand_site_comparisons")
+    assert panel["outcome"]["status"] == "ok"
+    panel = compare("related", item_ref=panel["items"][0]["ref"])
+    ref = next(
+        row["ref"] for row in panel["items"] if row["label"].startswith("Source")
+    )
+    compare("open", item_ref=ref)
+    compare("back")
+    compare("back")
+    compare("back")
+
+
+def test_cached_active_trail_keeps_exact_order_and_falls_back(tmp_path):
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    session = _Session.from_card(card, tmp_path)
+    act(session, "topic", topic="content")
+    leaf = session.current.items()[0]
+    act(session, "open", item_ref=leaf.item_ref)
+    original = tmp_path / "active.json.gz"
+    save_workspace(_Service(tmp_path, session), original)
+    raw = original.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    full = service.session
+    start = service.load_reading(raw)
+    assert service._indexed and semantic(start) == semantic(full.panel())
+    cached = service.session
+    assert semantic(act(cached, "back")) == semantic(act(full, "back"))
+    assert cached.original is raw
+    assert semantic(act(cached, "topic", topic="quality")) == semantic(
+        act(full, "topic", topic="quality")
+    )
+    assert cached.original is None

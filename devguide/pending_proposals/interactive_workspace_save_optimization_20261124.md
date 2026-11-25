@@ -9,9 +9,9 @@ area: [human-exploration, persistence, performance]
 
 # Make original workspace opening and saving faster
 
-The next production experiment should separate semantic header checks from the
-seals generated inside the format-36 reader. The largest common cost is original
-verification. The next write-specific experiment should reuse canonical component
+The format-36 reader now checks the projected semantic header directly after
+physical verification. The largest common cost is original verification.
+The next write-specific experiment should reuse canonical component
 bytes during workspace assembly. These are independent changes within the current
 format. An [indexed on-demand reading](interactive_workspace_lazy_loading_20261124.md)
 is a separate architectural prototype for time to the first usable panel.
@@ -75,10 +75,10 @@ each route distinct. [Literal item receipt](../evidence/interactive_workspace_sh
 
 After `unpack` has verified the physical format-36 member hashes, pool records,
 reachability and byte budgets, `verify_header` projects the logical format-35
-views down to the witnesses the header needs. It generates a seal for that
-projection and calls the original format-35 verifier, which serializes and
-hashes the projection again. The same verifier also checks genuine standalone
-format-35 inputs. Its semantic predicates cover original producer and adapter
+views down to the witnesses the header needs. The former path generated a seal
+for that projection and serialized and hashed it again for the original
+format-35 verifier. Genuine standalone format-35 inputs still use their
+sealed verifier. The semantic predicates cover original producer and adapter
 manifests, object identities, observed catalogs and the required view witnesses.
 
 In three isolated rounds on each verified graph, the existing header path took
@@ -88,13 +88,15 @@ about 2.71 and 4.17 s, respectively. These are measured costs inside the existin
 path and indicate the scale available to target. End-to-end savings require a
 paired implementation comparison. [Header probe](../evidence/interactive_workspace_save_analysis_20261124.json)
 
-Extract the original semantic predicates into a private function and keep the
-existing full verification entry point for a genuine format-35 file. Have the
-format-36 receiver call the semantic predicates on the validated logical
-projection after physical verification. Preserve the strict logical and physical
+The direct format-36 path keeps the existing bounded projection and calls
+the same semantic predicates. It preserves the strict logical and physical
 member sets, both formats' expected digests, exact witnesses, and complete
-navigation and item replay. Retain the existing projection scope during this
-experiment so acceptance changes can be attributed to one boundary.
+navigation and item replay. In a paired three-round comparison on the same
+physical packets, the BTS header median moved from 3.26 to 0.55 s and the
+active researcher packet from 2.63 to 0.47 s. The comparison measures the
+header alone, after shared-value expansion.
+[Implemented receiving path](../../sabueso/core/card_exploration_shared_values_v12.py)
+[Product receipt](../evidence/interactive_workspace_scope_product_20261124.json)
 
 ## 2. Assemble the workspace from canonical component bytes
 
