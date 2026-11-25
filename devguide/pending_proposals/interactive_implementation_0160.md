@@ -24,9 +24,10 @@ single-capture site reading, full-reader fallback, managed cache recovery and
 explicit Save and Reopen through the original writer. The large public BTS
 sources page now saves within the original limit. The
 [measured save plan](interactive_workspace_save_plan_20261125.md)
-receives direct composition, canonical reuse and save progress. Next,
-profile the remaining native admission and extend native-action and provider
-parity. The
+receives direct composition, canonical reuse, save progress and
+retained-view verification measurements. Next, address the measured
+[reference and BTS drawing gaps](interactive_workspace_reader_scope_20261124.md#reference-and-drawing-parity-check)
+in scoped reading. The
 [measured opening and saving plan](interactive_workspace_save_optimization_20261124.md)
 records the direct header verification and the remaining first-import and
 writer performance work under S6.2. Default adoption depends on broader

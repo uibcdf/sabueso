@@ -458,8 +458,9 @@ in 0.20 s and preserved the exact current reading and save state.
 
 The [save optimization plan](interactive_workspace_save_plan_20261125.md)
 receives a narrow composition from retained bytes and exact scoped position
-with independent output verification. The remaining native verifier cost is
-the next common optimization before extending reuse to more trails.
+with independent output verification. The retained-view follow-up reduces
+repeated native verifier work. Remaining save cost and broader trail reuse
+can be reassessed alongside the scoped-reader feature checks.
 
 Extend measured coverage of the native actions and provider workflows. Start
 by checking the reference pane and the source-bound molecular panels through
@@ -472,6 +473,25 @@ beyond the retained Deck sources route.
 Exact shared-record reuse for the first portable admission remains a separate
 performance experiment. The deferred human walkthrough can resume alongside
 this work when the maintainer is available.
+
+#### Reference and drawing parity check
+
+The backend opened the exact BTS Deck occurrence both from an empty scope
+cache through complete verification and from an existing verified scope.
+Both retained the Card view identity and returned to the same Deck. On the
+complete route the temporary reference pinned that exact occurrence and
+kept its position while the main pane opened the original PDB CCD drawing
+assertion and returned. On the scoped route, the service declined the
+reference and the reading had no drawing descriptor or original drawing
+source action. This uses the verified development ZIP and exercises the
+consumer's public reading data without a new Qt rendering run.
+
+Restore temporary reference and source-bound drawing parity in the scoped
+consumer before reconsidering default adoption. For the reference, keep its
+navigation and capture registries independent of the primary pane. For the
+drawing, exercise the descriptor, exact assertion, Back and both the normal
+and scoped action paths. The [receiving receipt](../evidence/interactive_workspace_retained_view_verification_20261125.json)
+records the observed results under [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
 
 ## Make first import faster in its own right
 

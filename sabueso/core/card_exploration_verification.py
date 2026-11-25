@@ -523,7 +523,7 @@ def _verify_links(view):
         )
 
 
-def _verify_request(view, access):
+def _verify_request(view, access, *, _bound_native=None):
     from .card_exploration_quaternary import is_explanation as is_quaternary_explanation
     from .card_exploration_quaternary import (
         verify_explanation as verify_quaternary_explanation,
@@ -537,14 +537,18 @@ def _verify_request(view, access):
         return verify_explanation(view)
     if view._selection._scientific is not None:
         return _verify_selection(view)
-    native, full = access._resolve(view._selection._target["location"])
+    if _bound_native is None:
+        native, full = access._resolve(view._selection._target["location"])
+        encoded_payload = canonical_json(_encode(view.native_payload, _encoding(view)))
+    else:
+        (native, full), encoded_payload = _bound_native
     require(
-        equal(
+        canonical_json(
             native.get("native_payload", native)
             if view._record_panel == "coverage"
-            else native,
-            _encode(view.native_payload, _encoding(view)),
-        ),
+            else native
+        )
+        == encoded_payload,
         "Saved native payload differs from its original bound node.",
     )
     if full["kind"] == "card":

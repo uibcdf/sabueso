@@ -353,7 +353,7 @@ def test_resealed_shared_representation_checks_original_meaning(
         )
 
 
-@pytest.mark.parametrize("defect", [None, "cell", "support", "ordinal"])
+@pytest.mark.parametrize("defect", [None, "cell", "support", "ordinal", "entry-type"])
 def test_shared_literal_item_checks_exact_record_and_each_occurrence(
     defect, monkeypatch
 ):
@@ -388,14 +388,19 @@ def test_shared_literal_item_checks_exact_record_and_each_occurrence(
     )
 
     if defect is not None:
-        if defect == "ordinal":
+        if defect in ("ordinal", "entry-type"):
             entry = next(
                 entry
                 for entry in root["selection"]["entries"]
                 if entry["key"] == "value"
             )
-            entry["ordinal"] = 1
-            match = "ordinal"
+            if defect == "ordinal":
+                entry["ordinal"] = 1
+                match = "ordinal"
+            else:
+                assert type(entry["value"]) is int and entry["value"] == 0
+                entry["value"] = False
+                match = "Saved entry value differs"
         else:
             changed = root["state"]["items"][ref] = deepcopy(item)
             if defect == "cell":

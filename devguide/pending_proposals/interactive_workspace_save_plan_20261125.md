@@ -87,6 +87,35 @@ These are backend observations for one journey. Retained-view and request
 verification remain the next measured area to investigate.
 [Native verification receipt](../evidence/interactive_workspace_native_verification_20261125.json)
 
+### Retained-view verification follow-up
+
+The format-35 view verifier compares the recorded payload and the captured
+target independently against one canonical encoding of the reconstructed
+view. Literal requests reuse the same typed target resolution. Saved
+navigation checks copy the payload once for rule selection and still use
+the original rule-specific predicates. Exact string, Boolean and null
+entry comparisons avoid JSON encoding. Numeric and structured values keep
+canonical comparison, including distinct numeric types and signed zero.
+
+The median wall times below come from two alternating backend pairs for each
+public workload.
+
+| Workload | Save | Save-time verification | Complete reopen |
+| --- | ---: | ---: | ---: |
+| BTS Deck sources | 32.68 to 31.32 s | 25.92 to 24.47 s | 28.50 to 28.05 s |
+| Researcher reading | 32.74 to 32.94 s | 17.23 to 18.04 s | 21.14 to 19.73 s |
+
+Every run recovered the exact current panel and Back steps. BTS writer
+outputs matched byte for byte. The researcher writer builds new portable
+components and its bytes differed between runs while restoring the same
+panels. The save improvement is bounded to the BTS example, and the
+researcher save-time verifier took longer in these trials. Continue with
+scoped-reader feature parity before another broad performance change.
+The focused gate passed 53 cases after retaining the existing request call
+used by the knowledge-comparison verifier. The observer ended the wider
+selection at its eight-minute ceiling.
+[Retained-view receipt](../evidence/interactive_workspace_retained_view_verification_20261125.json)
+
 ## What the baseline did
 
 The measured baseline checks the active reading and resolution revisions.

@@ -41,13 +41,15 @@ from .errors import StorageError
 from .snapshot import canonical_json, digest
 
 
-def _verify_request(view, access, resolved_target):
+def _verify_request(view, access, resolved_target, encoded_payload=None):
     _, target_location = resolved_target
     if (
         target_location["kind"] == "result"
         and target_location["result_ref"] in access._metadata_refs
     ):
-        return _verify_literal_metadata_request(view, access, resolved_target)
+        return _verify_literal_metadata_request(
+            view, access, resolved_target, encoded_payload
+        )
     from .card_exploration_bioactivity_v2 import (
         is_explanation as is_bioactivity_explanation,
     )
@@ -62,7 +64,10 @@ def _verify_request(view, access, resolved_target):
         return verify_explanation(view)
     if is_assembly_explanation(view):
         return verify_assembly_explanation(view)
-    return _original_request(view, access)
+    bound_native = (
+        None if encoded_payload is None else (resolved_target, encoded_payload)
+    )
+    return _original_request(view, access, _bound_native=bound_native)
 
 
 def verify_bundle(bundle, expected_digest):
@@ -257,35 +262,32 @@ def _verify_seal(bundle, expected_digest):
 
 
 def _verify_links(view):
-    if (
-        isinstance(view.native_payload, dict)
-        and view.native_payload.get("rule") == "knowledge_comparison_links@1"
-    ):
+    payload = view.native_payload
+    require(isinstance(payload, dict), "Unsupported navigation payload.")
+    rule = payload.get("rule")
+    if rule == "knowledge_comparison_links@1":
         return comparison.verify_links(view)
-    if (
-        isinstance(view.native_payload, dict)
-        and view.native_payload.get("rule") == "protein_context_links@1"
-    ):
+    if rule == "protein_context_links@1":
         return protein.verify_links(view)
-    if view.native_payload.get("rule") == "literature_context_links@1":
+    if rule == "literature_context_links@1":
         from .card_exploration_literature import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "bioactivity_context_links@1":
+    if rule == "bioactivity_context_links@1":
         return molecule.verify_bioactivity_links(comparison.bioactivity_bridge(view))
-    if view.native_payload.get("rule") == "chemical_classification_links@1":
+    if rule == "chemical_classification_links@1":
         from .card_exploration_chemical import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "retained_context_links@7":
+    if rule == "retained_context_links@7":
         from .card_context_support_v1 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "structure_declaration_context_links@3":
+    if rule == "structure_declaration_context_links@3":
         from .card_structure_context_v3 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") in (
+    if rule in (
         "assembly_generation_links@3",
         "assembly_component_list_links@1",
         "assembly_component_detail_links@1",
@@ -293,38 +295,38 @@ def _verify_links(view):
         from .card_assembly_component_context_v1 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "structure_declaration_context_links@2":
+    if rule == "structure_declaration_context_links@2":
         from .card_structure_context_v2 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") in (
+    if rule in (
         "assembly_generation_links@1",
         "assembly_generation_links@2",
     ):
         return verify_assembly_links(view)
-    if view.native_payload.get("rule") == "structure_declaration_context_links@1":
+    if rule == "structure_declaration_context_links@1":
         from .card_structure_context_v1 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "ligand_instance_context_links@1":
+    if rule == "ligand_instance_context_links@1":
         from .card_ligand_instance_navigation_v1 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "quaternary_interpretation_links@1":
+    if rule == "quaternary_interpretation_links@1":
         from .card_exploration_quaternary import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "quaternary_context_links@1":
+    if rule == "quaternary_context_links@1":
         from .card_quaternary_source_v1 import verify_links
 
         return verify_links(view)
-    if view.native_payload.get("rule") == "ligand_site_context_links@1":
+    if rule == "ligand_site_context_links@1":
         from .card_exploration_sites import verify_links
 
         return verify_links(view)
-    payload, access = view.native_payload, view._explorer.access
+    access = view._explorer.access
     require(
-        payload.get("rule")
+        rule
         in (
             "retained_context_links@1",
             "retained_context_links@2",
@@ -645,6 +647,14 @@ def _verify_links(view):
         )
 
 
+def _equal_literal(value, expected):
+    # These exact scalar types have a one-to-one canonical JSON encoding.
+    # Numeric and structured values retain the canonical comparison.
+    if type(value) is type(expected) and type(value) in (str, bool, type(None)):
+        return value == expected
+    return equal(value, expected)
+
+
 def _verify_state(view, record, native, access, target_location, literal_items=None):
     from .card_exploration import CardItem
     from .card_exploration_quaternary import is_explanation as is_quaternary_explanation
@@ -784,7 +794,7 @@ def _verify_state(view, record, native, access, target_location, literal_items=N
                 "Saved entry belongs to a different focal capture.",
             )
         require(
-            equal(entry.value, original),
+            _equal_literal(entry.value, original),
             "Saved entry value differs from its original captured location.",
         )
         segments = owned["segments"]
@@ -874,7 +884,8 @@ def _verify_state(view, record, native, access, target_location, literal_items=N
         else:
             expected_key, expected_ordinal = None, None
         require(
-            equal(entry.key, expected_key) and equal(entry.ordinal, expected_ordinal),
+            _equal_literal(entry.key, expected_key)
+            and _equal_literal(entry.ordinal, expected_ordinal),
             "Saved literal key/original ordinal differs from its typed location.",
         )
         frozen = state["items"][ref]
@@ -1488,8 +1499,14 @@ def _verify_views(bundle, nodes, literal_items):
         from .card_exploration_science import _encode_view_payload, _encoding
 
         require(
-            record.get("native_encoding", "json") == _encoding(view)
-            and equal(record["native_payload"], _encode_view_payload(view)),
+            record.get("native_encoding", "json") == _encoding(view),
+            "Saved native payload/quantity encoding differs.",
+        )
+        # Reuse the encoding of the independently reconstructed view in the
+        # literal request check. Neither comparison uses the other as proof.
+        encoded_payload = canonical_json(_encode_view_payload(view))
+        require(
+            canonical_json(record["native_payload"]) == encoded_payload,
             "Saved native payload/quantity encoding differs.",
         )
         require(
@@ -1516,7 +1533,7 @@ def _verify_views(bundle, nodes, literal_items):
             "Unsupported saved profile adapter.",
         )
         resolved_target = access._resolve(view._selection._target["location"])
-        native = _verify_request(view, access, resolved_target)
+        native = _verify_request(view, access, resolved_target, encoded_payload)
         _verify_state(view, record, native, access, resolved_target[1], literal_items)
         _verify_display(view, record)
         _verify_profile(view, native, access, resolved_target[1])
@@ -1526,22 +1543,24 @@ def _verify_views(bundle, nodes, literal_items):
     verify_roots(bundle, nodes)
 
 
-def _verify_literal_metadata_request(view, access, resolved_target):
+def _verify_literal_metadata_request(view, access, resolved_target, encoded_payload):
     """Original literal predicates after explicit metadata ownership routing.
 
     Opaque context/native_payload/explanations keys never select scientific
     interpretation. This is @15 behavior; original readers stay unchanged.
     """
-    from .card_exploration_science import _encode, _encoding
+    if encoded_payload is None:
+        from .card_exploration_science import _encode_view_payload
 
+        encoded_payload = canonical_json(_encode_view_payload(view))
     native, full = resolved_target
     require(
-        equal(
+        canonical_json(
             native.get("native_payload", native)
             if view._record_panel == "coverage"
-            else native,
-            _encode(view.native_payload, _encoding(view)),
-        ),
+            else native
+        )
+        == encoded_payload,
         "Saved native payload differs from its original bound node.",
     )
     if full["kind"] == "card":
