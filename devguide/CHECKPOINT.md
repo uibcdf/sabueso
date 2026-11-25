@@ -35,7 +35,10 @@ analysis](pending_proposals/interactive_workspace_save_optimization_20261124.md)
 measures three public persistence journeys. It prioritizes splitting semantic
 header checks from generated projection hashes, then exact canonical encoding
 reuse during composition. It records the independent follow-ups for overlapping
-native graphs, responsive opening and compact reference tokens. S6.2 remains
+native graphs, responsive opening and compact reference tokens. The [on-demand
+reading proposal](pending_proposals/interactive_workspace_lazy_loading_20261124.md)
+demonstrates indexed retrieval of selected physical records and sets up a real
+first-view and deferred-sites prototype with original verification. S6.2 remains
 partial.
 
 ## First guided researcher walkthrough — 2026-11-24

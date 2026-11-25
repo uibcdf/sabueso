@@ -13,7 +13,9 @@ The next production experiment should separate semantic header checks from the
 seals generated inside the format-36 reader. The largest common cost is original
 verification. The next write-specific experiment should reuse canonical component
 bytes during workspace assembly. These are independent changes within the current
-format. Deeper graph reuse and smaller storage warrant separate experiments.
+format. An [indexed on-demand reading](interactive_workspace_lazy_loading_20261124.md)
+is a separate architectural prototype for time to the first usable panel.
+Deeper graph reuse and smaller storage warrant separate experiments.
 [Measured analysis receipt](../evidence/interactive_workspace_save_analysis_20261124.json)
 
 ## Where the wait goes
@@ -212,12 +214,11 @@ boundary at atomic publication. Measure time to acknowledgement, time to first
 response, total work and memory in actual Qt. These UI changes have their own
 acceptance, independent of the two CPU reductions.
 
-A first-view-first reader would change the meaning of a ready workspace. A
-future version could admit a complete, independently checked root and its
-dependencies, label pending navigation and verify further views on demand.
-That requires a defined integrity and error contract for the partially usable
-state. Prioritize fast startup and responsive controls with complete current
-admission first.
+The [on-demand reader proposal](interactive_workspace_lazy_loading_20261124.md)
+measures physical access to a subset of each original and defines the
+semantic and interaction experiment. Pursue that prototype alongside the
+current-format work. Fast startup and responsive controls also benefit the
+legacy importer and full verification route.
 
 ## Increase format capacity after the measured changes
 
@@ -261,7 +262,8 @@ Python verification and composition paths.
    a later artifact. Complete broader workload and human observations before
    changing the status of S6.2.
 
-The current decision is ready for the header split and the retained-Deck writer
-experiment. Advance each independently when the original-integrity controls
-and paired measurements pass. Keep the internal 0.16.0 tag as the inspected
-baseline.
+The current-format sequence starts with the header split and the retained-Deck
+writer experiment. The on-demand prototype adds a separate decision about
+which work belongs in the first usable reading and which belongs in navigation.
+Advance each independently when the original-integrity controls and paired
+measurements pass. Keep the internal 0.16.0 tag as the inspected baseline.

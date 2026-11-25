@@ -614,8 +614,150 @@
       "phase_replay.py": "6f7cc2aeabfa5e94501e257f6a2bb5b8fa31c3f07ca7264d0c9da7f5b42ca737",
       "live_phase_replay.py": "ecaa6158275c427b3c0d9fac4b9e3b05197e328a44f238f26bc0ed6b2e21adea",
       "envelope_probe.py": "3983786725e5a58cd7f6bc40a1521d555dcb22ebdd893d64b999ba5cf4453af0",
-      "header_probe.py": "f2bf0f4478116885f403c77be6fd52660ae3a40b0321d94937b1752828f8b3cc"
+      "header_probe.py": "f2bf0f4478116885f403c77be6fd52660ae3a40b0321d94937b1752828f8b3cc",
+      "indexed_read_probe.py": "a523798ff787dddb29be08614857d5a52474f49705e0e98ace7f9c454e1dbf18"
     },
-    "review_trigger": "Review these phase logs and probes after the first proposed optimization is measured end to end."
+    "review_trigger": "Review the phase logs and probes after the first current-format optimization and first real on-demand reading have been measured end to end."
+  },
+  "indexed_physical_read_probe": {
+    "method": "Local read-only SQLite with one existing shared Card packet per workspace. Check the pinned root address, addressed record bytes and strict JSON for each physical reference traversed. Three fresh connections per scenario on warm OS cache. Each measurement includes opening the connection. The common-input trial includes captured Cards and object, range-location and scientific-result state, with semantic admission outside the probe.",
+    "workloads": {
+      "bts": {
+        "workload": "bts",
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "sqlite_version": "3.54.1",
+        "pool_records": 140982,
+        "database_bytes": 70488064,
+        "database_build_seconds_after_json_decode": 2.904,
+        "scenarios": {
+          "root_header": {
+            "records": 1,
+            "canonical_payload_bytes": 1752,
+            "rounds_ms": [
+              0.761,
+              0.387,
+              0.347
+            ],
+            "median_ms": 0.387
+          },
+          "card_root": {
+            "records": 257,
+            "canonical_payload_bytes": 483993,
+            "rounds_ms": [
+              16.314,
+              14.154,
+              14.216
+            ],
+            "median_ms": 14.216
+          },
+          "card_root_with_common_inputs": {
+            "records": 30707,
+            "canonical_payload_bytes": 11488200,
+            "rounds_ms": [
+              993.059,
+              940.953,
+              856.772
+            ],
+            "median_ms": 940.953
+          },
+          "captured_activity_view": {
+            "records": 11248,
+            "canonical_payload_bytes": 4121939,
+            "rounds_ms": [
+              307.034,
+              338.086,
+              332.733
+            ],
+            "median_ms": 332.733
+          },
+          "captured_activity_view_with_common_inputs": {
+            "records": 30617,
+            "canonical_payload_bytes": 11455866,
+            "rounds_ms": [
+              924.536,
+              926.625,
+              876.089
+            ],
+            "median_ms": 924.536
+          }
+        },
+        "scope": "Fresh read-only SQLite connections on a newly written local file; OS page cache warm. Address hash, strict JSON and physical graph retrieval only."
+      },
+      "researcher": {
+        "workload": "researcher",
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "sqlite_version": "3.54.1",
+        "pool_records": 29973,
+        "database_bytes": 16392192,
+        "database_build_seconds_after_json_decode": 0.593,
+        "scenarios": {
+          "root_header": {
+            "records": 1,
+            "canonical_payload_bytes": 1753,
+            "rounds_ms": [
+              0.566,
+              0.299,
+              0.287
+            ],
+            "median_ms": 0.299
+          },
+          "card_root": {
+            "records": 11248,
+            "canonical_payload_bytes": 3770005,
+            "rounds_ms": [
+              288.363,
+              287.181,
+              305.465
+            ],
+            "median_ms": 288.363
+          },
+          "card_root_with_common_inputs": {
+            "records": 20281,
+            "canonical_payload_bytes": 7233531,
+            "rounds_ms": [
+              537.73,
+              558.914,
+              579.135
+            ],
+            "median_ms": 558.914
+          },
+          "captured_activity_view": {
+            "records": 11248,
+            "canonical_payload_bytes": 3770006,
+            "rounds_ms": [
+              286.316,
+              279.929,
+              306.191
+            ],
+            "median_ms": 286.316
+          },
+          "captured_activity_view_with_common_inputs": {
+            "records": 20281,
+            "canonical_payload_bytes": 7233532,
+            "rounds_ms": [
+              538.032,
+              548.146,
+              550.099
+            ],
+            "median_ms": 548.146
+          }
+        },
+        "scope": "Fresh read-only SQLite connections on a newly written local file; OS page cache warm. Address hash, strict JSON and physical graph retrieval only."
+      }
+    },
+    "resources": {
+      "elapsed_s": 20.649,
+      "peak_owned_rss_bytes": 475009024,
+      "minimum_host_available_bytes": 51557818368,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
   }
 }
