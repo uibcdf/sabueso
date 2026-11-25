@@ -268,7 +268,12 @@ def _application(value, views):
 
 
 def _restore(
-    bundle, expected_digest, max_logical_bytes, component_limit=transport.BYTE_LIMIT
+    bundle,
+    expected_digest,
+    max_logical_bytes,
+    component_limit=transport.BYTE_LIMIT,
+    *,
+    _result_replay=None,
 ):
     _require(
         _keys(
@@ -316,6 +321,7 @@ def _restore(
             None,
             max_logical_bytes=remaining,
             component_limit=component_limit,
+            _result_replay=_result_replay,
         )
         access = root.explorer.access
         _require(
@@ -343,9 +349,10 @@ def _restore(
         fingerprints, captures = current, access._captures
         readers[key] = root.explorer
         overviews[key] = root
-        logical += root.explorer._session["validation"].get(
-            "logical_bytes", len(canonical_json(component).encode("utf-8"))
-        )
+        logical_bytes = root.explorer._session["validation"].get("logical_bytes")
+        if logical_bytes is None:
+            logical_bytes = len(canonical_json(component).encode("utf-8"))
+        logical += logical_bytes
         transport._check("max_logical_bytes", logical, max_logical_bytes)
     owner = object.__new__(DeckExplorer)
     owner._initialize_capture(bundle["metadata"], captures, bundle["inputs"])

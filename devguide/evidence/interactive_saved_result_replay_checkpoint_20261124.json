@@ -1,0 +1,208 @@
+{
+  "format": "sabueso.interactive_saved_result_replay_checkpoint@1",
+  "date": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline_source": "747db4c518f7716aab10ff461ca34338f4304463",
+  "candidate_source_sha256": {
+    "sabueso/core/_saved_result_replay.py": "6ff89157f1cb60c532b0aab446b8ccbf33e0b6bd4b33e791c7caf0e1f19146fb",
+    "sabueso/core/card_exploration_bioactivity_v2.py": "2274762a41fb3d8cfe2aba05cd0dda8cc880c85d2a58fb8a431e8e8e2ae6ae92",
+    "sabueso/core/card_exploration_molecule_activity.py": "977094312e22967a6d8bf090d872838fc4850c4df14380f958dffa326a6c3e92",
+    "sabueso/core/card_exploration_storage.py": "49774399862f4b7ab5609e9ffddc72077de8a1bdefa6a87e145fd19a75d49ac2",
+    "sabueso/core/deck_exploration_storage.py": "163876696bf1791cd44162407e57167c074423db72e94b8a225f9552dfd3c281",
+    "sabueso/explorer/_workspace.py": "6309ee944ada3e49ba588c6a80edeccde6ff5e037cf5ade9e3c8a4a9a702984e",
+    "tests/core/test_card_saved_knowledge_comparison_offline.py": "551843a64f41c54cc403a8a78cf1520c32fa22483884cb0b152febe5623bcfa4"
+  },
+  "scope": "Fresh, offline service replays on one retained researcher workspace containing only public inputs. Dedicated original-reader checks on Python 3.14.10. Qt timing, other workloads, installed artifacts, and final-source CI remain open.",
+  "input": {
+    "file_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "bytes": 8341212,
+    "shared_card_components": 2,
+    "matching_value_addresses": 29972,
+    "logical_bytes_per_shared_component": 76681580,
+    "physical_root_differences": [
+      "root_navigation_ref",
+      "root_view_ref"
+    ]
+  },
+  "profile": {
+    "scope": "Original service reader. Instrumented cumulative times overlap.",
+    "verification_seconds": 54.737,
+    "scientific_objects_seconds": 16.541,
+    "views_seconds": 16.291,
+    "bioactivity_expected_calls": 6,
+    "molecule_activity_expected_calls": 6
+  },
+  "baseline": {
+    "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "input_bytes": 8341212,
+    "new_save_bytes": 8368688,
+    "initial_load_s": 29.659,
+    "resave_s": 42.445,
+    "reopen_resaved_s": 29.977,
+    "exact_restoration": true,
+    "resources": {
+      "elapsed_s": 104.949,
+      "peak_owned_rss_bytes": 528322560,
+      "minimum_host_available_bytes": 53089611776,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "candidate": {
+    "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "input_bytes": 8341212,
+    "new_save_bytes": 8366865,
+    "initial_load_s": 24.602,
+    "resave_s": 39.369,
+    "reopen_resaved_s": 26.294,
+    "exact_restoration": true,
+    "resources": {
+      "elapsed_s": 92.864,
+      "peak_owned_rss_bytes": 539693056,
+      "minimum_host_available_bytes": 52712632320,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": [
+    {
+      "name": "final-workspace",
+      "tests": [
+        "tests/explorer/test_workspace_offline.py",
+        "tests/explorer/test_deck_saved_offline.py",
+        "tests/explorer/test_reference_reading_offline.py",
+        "tests/core/test_deck_saved_exploration_offline.py",
+        "tests/core/test_exploration_shared_values_offline.py",
+        "tests/core/test_card_saved_knowledge_comparison_offline.py::test_nonempty_bioactivity_catalog_crossing_keeps_original_knowledge_question"
+      ],
+      "counts": {
+        "collected": 146,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 146,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 146,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "stream_sha256": "16e5c1d77a429916f41fd8efe258d29820c9db4b84b6f5dca705e151da191a54",
+      "resources": {
+        "elapsed_s": 177.805,
+        "peak_owned_rss_bytes": 329293824,
+        "minimum_host_available_bytes": 52659265536,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    {
+      "name": "original-science",
+      "tests": [
+        "tests/core/test_card_molecule_activity_history_offline.py::test_corrected_multifocal_original_keeps_independent_exact_capture_crossings",
+        "tests/core/test_card_saved_bioactivity_offline.py::test_frozen_publication_keeps_the_original_459_link_context"
+      ],
+      "counts": {
+        "collected": 4,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 4,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 4,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "stream_sha256": "239f08945740f28342fba4f798159ec1a2785c55eab906d2d15439969c6ae934",
+      "resources": {
+        "elapsed_s": 43.03,
+        "peak_owned_rss_bytes": 395427840,
+        "minimum_host_available_bytes": 51771383808,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    {
+      "name": "explorer-enrichment-native",
+      "tests": [
+        "tests/explorer/test_enrichment_offline.py::test_background_enrichment_admission_keeps_reading_available",
+        "tests/explorer/test_enrichment_offline.py::test_additional_source_failure_is_visible_and_does_not_become_absence"
+      ],
+      "counts": {
+        "collected": 3,
+        "deselected": 0,
+        "errors": 0,
+        "executed": 3,
+        "failed": 0,
+        "not_executed": 0,
+        "passed": 3,
+        "reruns": 0,
+        "skipped": 0,
+        "subtests": {},
+        "warnings": 2,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "stream_sha256": "366a8f36c2f3626e3f9a7b21ee7b9fa57263077f83a777d4106ff0f2a3e03cb4",
+      "resources": {
+        "elapsed_s": 1.865,
+        "peak_owned_rss_bytes": 101539840,
+        "minimum_host_available_bytes": 51984404480,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  ],
+  "preliminary_sandbox_run": {
+    "elapsed_ceiling_seconds": 300,
+    "qualification": "Incomplete, superseded source. The nearby enrichment tests were repeated under the native local environment.",
+    "isolated_observation": "A targeted sandbox repeat stopped in asyncio.Runner.close. A standalone asyncio.to_thread control also failed to close under the sandbox and completed under the native environment."
+  },
+  "broader_science_selection": {
+    "elapsed_ceiling_seconds": 180,
+    "qualification": "Incomplete. The original crossing and frozen-publication controls completed in the narrower original-science gate. The additional saved bioactivity suite was not qualified by this run."
+  },
+  "retention": "Raw observations belong to Forgejo #124 and are retained locally for the next workspace view-verifier comparison. Generated copies and the extracted baseline can be rebuilt from the immutable input and Git source."
+}

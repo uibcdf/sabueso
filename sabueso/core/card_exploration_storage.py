@@ -1245,7 +1245,9 @@ def _restore(
     max_logical_bytes=268435456,
     component_limit=67108864,
     _navigation_nodes=None,
+    _result_replay=None,
 ):
+    from ._saved_result_replay import verification as result_verification
     from .card_display_filter_v2 import FORMAT as FILTER_FORMAT
     from .card_display_filter_v2 import RULE as FILTER_RULE
     from .card_display_filter_v2 import unwrap, validate_records, verification
@@ -1259,6 +1261,7 @@ def _restore(
         bundle, filter_report = unwrap(bundle, expected_digest)
         expected_digest = bundle.get("bundle_digest")
     representation = None
+    replay_component = None
     if (
         isinstance(bundle, dict)
         and bundle.get("format") == "sabueso.card_exploration@16"
@@ -1337,6 +1340,11 @@ def _restore(
 
         SHARED_FORMAT = "sabueso.card_exploration@30"
     if isinstance(bundle, dict) and bundle.get("format") == SHARED_FORMAT:
+        if (
+            _result_replay is not None
+            and SHARED_FORMAT == "sabueso.card_exploration@36"
+        ):
+            replay_component = bundle
         bundle, representation = unpack(
             bundle,
             expected_digest,
@@ -1412,7 +1420,10 @@ def _restore(
         else:
             validate_records(bundle, filter_report is not None)
             retained_filters = filter_report is not None
-        with verification(FILTER_RULE if retained_filters else None):
+        with (
+            verification(FILTER_RULE if retained_filters else None),
+            result_verification(_result_replay, replay_component),
+        ):
             view = _restore_checked(
                 bundle,
                 expected_digest,

@@ -11,8 +11,15 @@ The [milestone decision](DECISIONS.md#use-0160-as-the-internal-inspection-milest
 selects `6e504683` for the private Forgejo `0.16.0` tag. The
 [receipt](evidence/interactive_development_milestone_0160_20261124.json) binds
 fresh Linux Qt receiving, normal close and recovery, and the selected offline
-gates to that source. The next operational work targets saved component
-verification, the largest measured phase of the workspace wait.
+gates to that source.
+
+The [historical replay increment](pending_proposals/interactive_workspace_cost_0160.md#reuse-historical-scientific-replay-within-one-workspace)
+reduces the measured workspace reopening time from 30.0 to 26.3 s after
+saving, on the same researcher input. The service independently checks the
+original roots and views while reusing bioactivity and molecule-activity
+expectations for identical captured inputs and original result wires. Next,
+measure repeated view validation and the Qt route on additional public
+workspaces. S6.2 remains partial.
 
 ## First guided researcher walkthrough — 2026-11-24
 

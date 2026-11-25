@@ -9,6 +9,7 @@ producer-version guessing.
 
 from ._bioactivity_history_v1.selection import FORMAT as SELECTION_FORMAT
 from ._bioactivity_history_v1.selection import sorted_entries
+from ._saved_result_replay import expected as replay_expected
 from .card_access import _handle
 from .card_bioactivity_history_v2 import (
     expected_publication,
@@ -79,7 +80,9 @@ def verify_objects(bundle, accesses):
         same(
             wire["context"]["options"], options, "SDK202 bioactivity effective options"
         )
-        expected = expected_result(accesses[record["focal"]], options, original=wire)
+        expected = replay_expected(
+            VERIFIER, ref, accesses[record["focal"]], options, wire, expected_result
+        )
         require(
             ref == expected.result_ref,
             "SDK202 bioactivity result identity differs from its original inputs/options.",

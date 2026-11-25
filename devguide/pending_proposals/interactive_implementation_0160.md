@@ -357,6 +357,9 @@ removes a second decode and parse on the same 18.7 MiB BTS workspace. The
 existing original verifier still admits the complete workspace before display.
 The [selection-target follow-up](interactive_workspace_cost_0160.md#reuse-the-selection-target-within-each-saved-view)
 also reuses each view's resolved target across its common verification checks.
+The [historical replay increment](interactive_workspace_cost_0160.md#reuse-historical-scientific-replay-within-one-workspace)
+reuses two historical materializers' expected results during one workspace
+admission. It records an improvement on the first researcher workspace.
 
 ## Current closeout ledger
 

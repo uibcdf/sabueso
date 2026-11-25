@@ -293,9 +293,13 @@ def save_workspace(service, path, *, overwrite=False, compression="gzip"):
 
 class _Receiver:
     def __init__(self, bundle, output_directory):
+        from sabueso.core._saved_result_replay import SavedResultReplay
+        from sabueso.core.deck_exploration_storage import _restore as restore_deck
+
         self.output_directory = output_directory
         self.cards, self.decks = {}, {}
         logical = len(canonical_json(bundle).encode("utf-8"))
+        result_replay = SavedResultReplay()
         for key, component in bundle["cards"].items():
             _require(
                 key == digest(canonical_json(component)),
@@ -305,14 +309,18 @@ class _Receiver:
             transport._check("max_logical_bytes", logical + 1, LOGICAL_LIMIT)
             nodes = {}
             root = restore_card(
-                component, None, max_logical_bytes=remaining, _navigation_nodes=nodes
+                component,
+                None,
+                max_logical_bytes=remaining,
+                _navigation_nodes=nodes,
+                _result_replay=result_replay,
             )
             self.cards[key] = nodes
-            logical += root._explorer._session["validation"].get(
-                "logical_bytes", len(canonical_json(component).encode("utf-8"))
-            )
+            logical_bytes = root._explorer._session["validation"].get("logical_bytes")
+            if logical_bytes is None:
+                logical_bytes = len(canonical_json(component).encode("utf-8"))
+            logical += logical_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
-        from sabueso.core.deck_exploration_storage import _restore as restore_deck
 
         for key, component in bundle["decks"].items():
             _require(
@@ -321,7 +329,9 @@ class _Receiver:
             )
             remaining = LOGICAL_LIMIT - logical
             transport._check("max_logical_bytes", logical + 1, LOGICAL_LIMIT)
-            view = restore_deck(component, None, remaining)
+            view = restore_deck(
+                component, None, remaining, _result_replay=result_replay
+            )
             logical += view._owner._logical_receiving_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
             self.decks[key] = view

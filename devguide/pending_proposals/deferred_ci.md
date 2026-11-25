@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse historical result replay in original workspaces (2026-11-24)
+
+From `747db4c5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives shared Card/Deck verification work. The
+[receipt](../evidence/interactive_saved_result_replay_checkpoint_20261124.json)
+records local selected original readers, scope and refusal controls, and a
+paired offline replay of the researcher workspace. Recover exact-final-source
+CI and governance through [the existing route](../TESTS.md#recovering-deferred-ci).
+
 ### Receive the local BTS drawing in the Card (2026-11-24)
 
 From `a3c3bc02`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

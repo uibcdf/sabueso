@@ -24,6 +24,7 @@ from ._molecule_activity_history_v1.selection import (
 from ._molecule_activity_history_v1.selection import (
     FORMAT as SELECTION_FORMAT,
 )
+from ._saved_result_replay import expected as replay_expected
 from .card_access import _Entry, _handle
 from .card_exploration_literature import ADAPTERS as PREVIOUS_ADAPTERS
 from .card_exploration_literature import _literal_selection, _literal_state
@@ -227,7 +228,9 @@ def verify_objects(bundle, accesses):
         )
         options = options_for_activity_context(wire["context"]["options"])
         same(options, wire["context"]["options"], "molecule effective options")
-        original = expected_result(accesses[record["focal"]], options, original=wire)
+        original = replay_expected(
+            VERIFIER, ref, accesses[record["focal"]], options, wire, expected_result
+        )
         require(
             ref == original.result_ref,
             "Molecule result identity differs from original inputs/options.",

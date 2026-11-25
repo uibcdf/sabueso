@@ -20,9 +20,33 @@ transport. The exact reading, Deck context, page and trail were restored. The
 original input hash matched after the run.
 
 Most of the measured verification time was in validating the retained Card
-and Deck components. Measure those component verifiers next and preserve their
-existing checks. Use this same workspace and original identity controls when
-comparing changes. This observation describes one instrumented backend replay.
+and Deck components. This observation describes one instrumented backend replay.
+
+### Reuse historical scientific replay within one workspace
+
+The profile found the same expanded scientific content in the active Card and
+the Deck member. In the saved copy, their views, navigation and literal object
+catalogs can differ even while the captured Cards, ordered inputs and individual
+scientific results remain exact. The workspace receiver reuses private expected
+bioactivity and molecule-activity results after the shared-value reader has
+verified those exact records. A different capture pool, ordered input list,
+focal pin, verifier or scientific wire requires its own calculation.
+
+The receiver keeps at most eight expected results for one capture pool during
+one admission. Each component still verifies its digests, ordered occurrences,
+scientific wire, manifest, opening root, views and original navigation. Logical
+size is charged separately for every component, using an already verified
+logical byte count where available. No file format or admission limit changes.
+
+On the original 8,341,212-byte workspace, paired fresh offline service runs
+observe 29.66 to 24.60 s for the initial open, 42.45 to 39.37 s for saving again,
+and 29.98 to 26.29 s for reopening the new save. Both sessions preserve the
+exact reading, page offset, Deck occurrence and navigation trail. The original
+input hash is unchanged. Peak sampled RSS is 504 MiB before and 515 MiB after.
+These are individual backend measurements on Ixtlilton. The saving and reopening
+times across other workspaces and the user-visible Qt route still need measurement.
+The [replay receipt](../evidence/interactive_saved_result_replay_checkpoint_20261124.json)
+records the input, source and local verification.
 
 ## Reopening the public BTS workspace (2026-11-23)
 

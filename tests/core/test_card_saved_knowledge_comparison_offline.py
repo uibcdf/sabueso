@@ -389,7 +389,12 @@ def test_nonempty_bioactivity_catalog_crossing_keeps_original_knowledge_question
 
     from test_card_knowledge_diff_v2_offline import DATA, card
 
+    from sabueso.core import card_exploration_bioactivity_v2 as bioactivity
+    from sabueso.core import card_exploration_storage as storage
+    from sabueso.core._saved_result_replay import SavedResultReplay
     from sabueso.core.aggregator import build_card_from_mapping
+    from sabueso.core.card_exploration_shared_values_v12 import pack
+    from sabueso.core.errors import StorageError
     from sabueso.mappings.uniprot import map_protein
 
     frozen = json.loads(
@@ -425,6 +430,8 @@ def test_nonempty_bioactivity_catalog_crossing_keeps_original_knowledge_question
     assert activity.request == root.request and activity.items()
     path = tmp_path / "mixed-knowledge-context.json.gz"
     activity.save(path, compression="gzip")
+    nodes = {}
+    logical = storage._prepare(activity, _navigation_refs=nodes)
     block_current(monkeypatch)
     loaded = sabueso.read_exploration(path)
     assert loaded.request == root.request
@@ -433,3 +440,44 @@ def test_nonempty_bioactivity_catalog_crossing_keeps_original_knowledge_question
     assert [item.item_ref for item in loaded.items()] == [
         item.item_ref for item in activity.items()
     ]
+
+    replays = []
+    materialize = bioactivity.expected_result
+
+    def count(*args, **kwargs):
+        replays.append(1)
+        return materialize(*args, **kwargs)
+
+    monkeypatch.setattr(bioactivity, "expected_result", count)
+    replay = SavedResultReplay()
+
+    def receive(source, cache):
+        packet = storage._seal(pack(source, threshold=0, min_saving=-(10**8)))
+        return storage._restore(packet, packet["bundle_digest"], _result_replay=cache)
+
+    assert receive(logical, replay).native_payload == activity.native_payload
+    assert len(replays) == 1
+    other_root = {
+        **logical,
+        "root_navigation_ref": nodes[id(root)],
+        "root_view_ref": root.view_ref,
+    }
+    assert receive(other_root, replay).view_ref == root.view_ref
+    with pytest.raises(StorageError, match="Saved root view binding differs"):
+        receive({**other_root, "root_view_ref": activity.view_ref}, replay)
+    assert len(replays) == 1
+
+    changed = {
+        **logical,
+        "producer": {**logical["producer"], "scope": "Distinct enclosing packet."},
+    }
+    assert receive(changed, replay).native_payload == activity.native_payload
+    assert len(replays) == 1
+
+    altered = deepcopy(logical)
+    altered["objects"][activity.result_ref]["outcome"]["reason"] = "Changed science."
+    with pytest.raises(StorageError, match="SDK202 whole bioactivity wire"):
+        receive(altered, replay)
+    assert len(replays) == 2
+    assert receive(changed, SavedResultReplay()).view_ref == activity.view_ref
+    assert len(replays) == 3
