@@ -103,6 +103,7 @@ class _Service:
         self.resolution_history = []
         self.molecular = None
         self.sketcher = None
+        self.linked_sketcher = None
         self.molecular_lock = asyncio.Lock()
         self.layout = _Layout(output_directory)
         self.queries = _Queries(self)
@@ -137,11 +138,11 @@ class _Service:
             raise ArgumentError("Open a Card before exploring it.")
         drawing_source = None
         if isinstance(body, dict) and body.get("name") == "drawing_source":
-            if (
-                self.sketcher is not None
-                and body.get("revision") == self.session.revision
-            ):
-                drawing_source = self.sketcher.location(self.session)
+            if body.get("revision") == self.session.revision:
+                if self.linked_sketcher is not None:
+                    drawing_source = self.linked_sketcher.location(self.session)
+                if drawing_source is None and self.sketcher is not None:
+                    drawing_source = self.sketcher.location(self.session)
             if drawing_source is None:
                 raise ArgumentError("Open a drawing from the current retained reading.")
         panel = self.session.dispatch(body, drawing_source=drawing_source)
@@ -198,6 +199,15 @@ class _Service:
                 drawing = self.sketcher.describe(self.session, panel)
                 if drawing is not None:
                     panel = {**panel, "drawing": drawing}
+        if (
+            self.linked_sketcher is not None
+            and self.session is not None
+            and panel is not None
+            and panel["revision"] == self.session.revision
+        ):
+            linked = self.linked_sketcher.describe(self.session)
+            if linked is not None:
+                panel = {**panel, "linked_drawing": linked}
         if resolution is not None:
             # Presentation-only descriptions never enter the original query wire.
             resolution["choice_details"] = choice_details(self.resolution)
@@ -504,9 +514,18 @@ class _Service:
                 "connect-src 'self'; img-src 'self' data:; font-src 'self'; "
                 "frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
             )
+            frames = []
             if self.molecular and self.molecular.allowed_origin:
+                frames.append(self.molecular.allowed_origin)
+            if self.linked_sketcher is not None:
+                frames.append("'self'")
+                if request.path.startswith("/api/sketcher/linked/"):
+                    response.headers["Content-Security-Policy"] = response.headers[
+                        "Content-Security-Policy"
+                    ].replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+            if frames:
                 response.headers["Content-Security-Policy"] += (
-                    f"; frame-src {self.molecular.allowed_origin}"
+                    "; frame-src " + " ".join(frames)
                 )
             return response
 
@@ -531,11 +550,36 @@ class _Service:
 
         async def sketcher_module(request):
             name = request.match_info["name"]
-            if self.sketcher is None or name not in self.sketcher.modules:
+            if self.sketcher is None:
                 raise web.HTTPNotFound()
-            return web.Response(
-                body=self.sketcher.modules[name], content_type="text/javascript"
-            )
+            if self.linked_sketcher is not None:
+                data = self.linked_sketcher.assets.get(
+                    "assets/share/molsyssketcher/dist/" + name
+                )
+            else:
+                data = self.sketcher.modules.get(name)
+            if data is None:
+                raise web.HTTPNotFound()
+            return web.Response(body=data, content_type="text/javascript")
+
+        async def linked_sketcher_asset(request):
+            name = request.match_info["name"]
+            async with self.lock:
+                linked = self.linked_sketcher
+                if (
+                    linked is None
+                    or name not in linked.assets
+                    or not await asyncio.to_thread(linked.location, self.session)
+                ):
+                    raise web.HTTPNotFound()
+                data = linked.assets[name]
+            content_type = {
+                ".html": "text/html",
+                ".json": "application/json",
+                ".js": "text/javascript",
+                ".mjs": "text/javascript",
+            }[Path(name).suffix]
+            return web.Response(body=data, content_type=content_type)
 
         async def panel(request):
             async with self.lock:
@@ -749,6 +793,7 @@ class _Service:
                 web.post("/api/molecular-reopen", molecular_action),
                 web.post("/api/layout", layout),
                 web.get("/api/sketcher/module/{name}", sketcher_module),
+                web.get("/api/sketcher/linked/{name:.+}", linked_sketcher_asset),
             ]
         )
         return app
@@ -767,6 +812,11 @@ async def _run(args, resolver=None):
             from ._sketcher import _Sketcher
 
             service.sketcher = _Sketcher(sketcher)
+        linked = getattr(args, "linked_sketcher_handoff", None)
+        if linked:
+            from ._linked_sketcher import _LinkedSketcher
+
+            service.linked_sketcher = _LinkedSketcher(linked)
         if args.card:
             if args.card.stat().st_size > FILE_OPEN_LIMITS["card"]:
                 raise ArgumentError("This Card exceeds the 16 MiB opening limit.")
@@ -836,6 +886,7 @@ def _main():
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
     parser.add_argument("--sketcher-handoff", type=Path)
+    parser.add_argument("--linked-sketcher-handoff", type=Path)
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--bootstrap", type=Path, required=True)
     asyncio.run(_run(parser.parse_args()))

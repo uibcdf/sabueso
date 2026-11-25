@@ -27,6 +27,7 @@ def main():
         type=Path,
         help="Verified local MolSysSketcher BTS development ZIP for exact public captures",
     )
+    parser.add_argument("--linked-sketcher-handoff", type=Path)
     parser.add_argument(
         "--output-directory",
         type=Path,
@@ -59,6 +60,7 @@ def main():
             "deck",
             "experimental_model",
             "sketcher_handoff",
+            "linked_sketcher_handoff",
         ):
             path = getattr(args, key)
             if path:

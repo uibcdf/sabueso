@@ -15,7 +15,8 @@ type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
-type Panel={workspace?:'deck';deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
+type LinkedDrawing={url:string;card_ref:string;snapshot_id:string;deck_occurrence:string;source_assertion_id:string};
+type Panel={linked_drawing?:LinkedDrawing;workspace?:'deck';deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
   topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
@@ -82,6 +83,13 @@ function Reading(){
     <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}/>
     {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
       drawing={panel.drawing} visible={!!panel.orientation} busy={busy} openSource={()=>void act('drawing_source')}/>}
+    {!reference&&panel.linked_drawing&&<section className="linked-drawing" hidden={!data}
+      key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.linked_drawing.card_ref,panel.linked_drawing.snapshot_id,panel.linked_drawing.deck_occurrence])}
+      aria-label="Linked interaction and structure">
+      <p>Prepared MolSysMT control attached to this retained 1BRS reference.</p>
+      <button data-reading-control="drawing_source" disabled={busy} onClick={()=>void act('drawing_source')}>Open retained 1BRS reference</button>
+      <iframe title="Linked interaction and structure" src={panel.linked_drawing.url} style={{width:'100%',height:'680px',border:'0'}}/>
+    </section>}
     {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
     {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
     {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
@@ -121,7 +129,7 @@ function Orientation(){const {panel}=useSession();return <article className="rea
   <h3>Current scope</h3><p>{panel.profile.replaceAll('_',' ')} · {panel.mode==='saved'?'original saved context':'captured Card context'}</p>
   <p>Missing or unqueried information does not establish a negative scientific result.</p>
   {panel.saved_file&&<p>Last saved reading: <strong>{panel.saved_file}</strong></p>}</article>;}
-function MolecularSummary(){const model=useContext(MolecularContext);return model?<><p>Initial model input: {model.initial_file_name}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
+function MolecularSummary(){const model=useContext(MolecularContext);const {panel}=useSession();if(!model&&panel.linked_drawing)return <p>This reading contains the linked preview for the retained 1BRS reference.</p>;return model?<><p>Initial model input: {model.initial_file_name}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
 function MolecularView(){const model=useContext(MolecularContext);return <section className="molecular-panel"><div className="molecular-caption"><strong>Experimental molecular preview</strong><span>Correspondence with the current Card: not established.</span>{model&&<span>{model.initial_file_name} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}</div>{model?.client_url?<iframe title="Live local molecular model" data-testid="molecular-frame" allow="xr-spatial-tracking" src={model.client_url}/>:<p>{model?.status==='closed'?'Model runtime closed. Use Reopen initial model to start a fresh view.':model?.status==='opening'?'Opening the captured initial model…':'Molecular preview unavailable.'}</p>}</section>;}
 function ReferenceReading(){
   const session=useContext(ReferenceContext);
@@ -272,7 +280,7 @@ function App(){
   function showPanel(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){
     if(intent==='reset')drawingEpoch.current++;
     position.prepare(next,intent,origin);
-    setPanel(next?.drawing ? {...next,drawingEpoch:drawingEpoch.current} : next);
+    setPanel((next?.drawing || next?.linked_drawing) ? {...next,drawingEpoch:drawingEpoch.current} : next);
   }
   function showReference(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){
     referenceUpdate.current++;
