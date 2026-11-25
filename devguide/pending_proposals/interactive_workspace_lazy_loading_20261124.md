@@ -146,6 +146,9 @@ backend and Linux Qt receiving. The dependency inventory and paired measurements
 are recorded below. The complete reader is the reference for scientific values,
 support, navigation and archive-wide validation. Keep the indexed route opt-in
 while the cost of admitting an individual large Card remains substantial.
+The [reader scope analysis](interactive_workspace_reader_scope_20261124.md)
+defines the next slice and measures progress through the first requested Card
+and its original source.
 
 | Stage | State | Result required to advance |
 | --- | --- | --- |

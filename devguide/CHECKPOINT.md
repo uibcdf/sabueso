@@ -40,8 +40,13 @@ reading plan](pending_proposals/interactive_workspace_lazy_loading_20261124.md#i
 receives an opt-in read-only index after complete admission of the original.
 Paired backend and Linux Qt trials verify scope, exact occurrence and Back,
 sites, source and cancellation. The first heavy Card still takes around 30 s.
-Continue with narrower native verification before considering default use.
-Portable receiving and saving remain design decisions under S6.2.
+The [reader scope analysis](pending_proposals/interactive_workspace_reader_scope_20261124.md)
+receives six narrow backend trials on the public BTS Card, with a 0.207 s
+median from verified block fetch through overview, literal sources and Back.
+The diagnostic excludes full workspace opening and Qt. Prototype this scope
+in the opt-in reader with exact Deck return and full-reader fallback. Improve
+independent first import in parallel.
+Portable receiving, saving and default adoption remain open under S6.2.
 
 ## First guided researcher walkthrough — 2026-11-24
 

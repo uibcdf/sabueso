@@ -1,0 +1,160 @@
+{
+  "format": "sabueso.workspace_reader_scope_analysis@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "source_commit": "32b6a350c7136165a3e908b0ec091fa6c7759849",
+  "runtime": "Linux, Python 3.14 in MolI_dev@3.14, warm filesystem and one prepared backend process",
+  "method": "Complete historical receiver on the current source before generating one SQLite block for the P52270 Card. Each of six trials builds a fresh Card session from its checked block and uses native actions. Socket connection attempts are refused. The timing begins with the Card block lookup and excludes launching the service, Deck startup, receipt handling, first admission and Qt.",
+  "authority_scope": "The task-owned diagnostic injects an exact saved capability summary from the complete reader for only the scoped session. The diagnostic reads the exact focal Card, retained overview, scoped native objects and input identities. Other captures and scientific result/view graphs are outside the scope.",
+  "comparator": {
+    "excluded_fields": [
+      "revision",
+      "can_save",
+      "can_related",
+      "can_explain"
+    ],
+    "exact_typed_source_location_and_value": true,
+    "steps": [
+      "overview",
+      "sources",
+      "sources_next",
+      "original_source",
+      "back_to_page",
+      "back_to_overview"
+    ],
+    "source_at_original_ordinal": 40
+  },
+  "complete_admission_setup": {
+    "original_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "decode_seconds": 2.7424492340069264,
+    "complete_admission_seconds": 33.19149991218001,
+    "complete_already_open_seconds": {
+      "overview": 0.01672041299752891,
+      "sources": 0.10414874809794128,
+      "sources_next": 0.09383198898285627,
+      "original_source": 0.012388459173962474,
+      "back_to_page": 0.09212777693755925,
+      "back_to_overview": 0.014019209891557693
+    },
+    "projection_seconds": 0.05221792380325496
+  },
+  "scoped_backend": {
+    "legacy_packet_bytes": 58213321,
+    "literal_block_bytes": 1366369,
+    "literal_block_sha256": "056c8163eda2c96fa734a275cf177caebacd0422e5c37387c15c75fda900c983",
+    "database_bytes": 1376256,
+    "source_count": 598,
+    "source_typed_path_depth": 2,
+    "equal_panel_count": 6,
+    "equal_panel_sha256": "acaff3f27643848318ecffe8fb5ff2677423f7eaf24555a37323f24a664e340f",
+    "trials_seconds": [
+      {
+        "fetch_verified_block": 0.025989236077293754,
+        "materialize": 0.00043382891453802586,
+        "overview": 0.004591414937749505,
+        "sources": 0.05647266306914389,
+        "sources_next": 0.05502570606768131,
+        "original_source": 0.003206492867320776,
+        "back_to_page": 0.054299562936648726,
+        "back_to_overview": 0.004385637119412422,
+        "journey": 0.2044045419897884,
+        "through_overview": 0.031014479929581285
+      },
+      {
+        "fetch_verified_block": 0.025037458864971995,
+        "materialize": 0.00038605392910540104,
+        "overview": 0.004672680050134659,
+        "sources": 0.0567177829798311,
+        "sources_next": 0.053384443977847695,
+        "original_source": 0.0035276790149509907,
+        "back_to_page": 0.05368636595085263,
+        "back_to_overview": 0.00423161406069994,
+        "journey": 0.2016440788283944,
+        "through_overview": 0.030096192844212055
+      },
+      {
+        "fetch_verified_block": 0.026719555957242846,
+        "materialize": 0.0004510320723056793,
+        "overview": 0.004189932951703668,
+        "sources": 0.05836110096424818,
+        "sources_next": 0.054923782125115395,
+        "original_source": 0.0034140790812671185,
+        "back_to_page": 0.0547876269556582,
+        "back_to_overview": 0.004105564905330539,
+        "journey": 0.20695267501287162,
+        "through_overview": 0.03136052098125219
+      },
+      {
+        "fetch_verified_block": 0.027354950085282326,
+        "materialize": 0.00041115982457995415,
+        "overview": 0.004163083154708147,
+        "sources": 0.05743801896460354,
+        "sources_next": 0.05364743387326598,
+        "original_source": 0.003751586889848113,
+        "back_to_page": 0.05511814192868769,
+        "back_to_overview": 0.004262058064341545,
+        "journey": 0.2061464327853173,
+        "through_overview": 0.03192919306457043
+      },
+      {
+        "fetch_verified_block": 0.8914058019872755,
+        "materialize": 0.0005190267693251371,
+        "overview": 0.004777925089001656,
+        "sources": 0.05833081784658134,
+        "sources_next": 0.05584593606181443,
+        "original_source": 0.003459351137280464,
+        "back_to_page": 0.055889856070280075,
+        "back_to_overview": 0.004805066855624318,
+        "journey": 1.075033781817183,
+        "through_overview": 0.8967027538456023
+      },
+      {
+        "fetch_verified_block": 0.027126683853566647,
+        "materialize": 0.00043282797560095787,
+        "overview": 0.004603843903169036,
+        "sources": 0.059676313074305654,
+        "sources_next": 0.05542982881888747,
+        "original_source": 0.00317495409399271,
+        "back_to_page": 0.056980350986123085,
+        "back_to_overview": 0.004154192982241511,
+        "journey": 0.21157899568788707,
+        "through_overview": 0.03216335573233664
+      }
+    ],
+    "median_seconds": {
+      "fetch_verified_block": 0.026923119905404747,
+      "materialize": 0.00043332844506949186,
+      "overview": 0.0045976294204592705,
+      "sources": 0.05788441840559244,
+      "sources_next": 0.054974744096398354,
+      "original_source": 0.0034367151092737913,
+      "back_to_page": 0.054952884442172945,
+      "back_to_overview": 0.004246836062520742,
+      "journey": 0.20654955389909446,
+      "through_overview": 0.03164485702291131
+    }
+  },
+  "sampled_process_including_complete_admission": {
+    "returncode": 0,
+    "elapsed_s": 42.813,
+    "peak_owned_rss_bytes": 648867840,
+    "minimum_host_available_bytes": 50073411584,
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "native_threads": 1
+    },
+    "survivors_after_command": []
+  },
+  "diagnostic_retention": {
+    "owner": "Sabueso explorer performance",
+    "local_directory": "recovered_work/workspace-reader-scope-20261124",
+    "review_trigger": "Replace with the product prototype receipt or revisit when closing workspace reader performance in issue 124.",
+    "script_sha256": "127b47172b577d8a629c525d13fdb59ef9dbe2b2c7940baf580cb8b348d4a146",
+    "run_log_sha256": "52718af3f87b8e149601b5998e23d22f222fe1725ecd35a8c2b2e4332766964c"
+  }
+}
