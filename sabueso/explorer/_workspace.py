@@ -1,8 +1,8 @@
 """Portable original application context over independently verified native files.
 
-Version 1 contains Card/Deck readings, exact application trails and literal source
-query reports. It contains no executable actions, pending jobs, model, camera,
-provider tokens or layout. Reading never constructs Cards or reacquires sources.
+Workspaces contain Card/Deck readings, exact application trails and literal
+source query reports. Version 2 can point to a retained Deck member's sources.
+Reading never constructs Cards or reacquires sources.
 """
 
 from __future__ import annotations
@@ -30,6 +30,9 @@ from ._deck_session import _DeckSession
 from ._session import HISTORY_LIMIT, PAGE_SIZE, TEXT_SIZE, _Session
 
 FORMAT = "sabueso.explorer_workspace@1"
+RETAINED_SOURCES_FORMAT = "sabueso.explorer_workspace@2"
+WORKSPACE_FORMATS = (FORMAT, RETAINED_SOURCES_FORMAT)
+RETAINED_SOURCES = "retained_deck_sources"
 LIMIT = transport.BYTE_LIMIT
 LOGICAL_LIMIT = 268435456
 # Retention is optional and uses a smaller allowance than ordinary admission.
@@ -189,10 +192,115 @@ class _OriginalResolution:
         return {**deepcopy(self._panel), "revision": self.revision, "mode": "saved"}
 
 
+def _card_page(view, offset, text):
+    _require(
+        type(offset) is int
+        and offset >= 0
+        and offset % PAGE_SIZE == 0
+        and offset < max(1, len(view.items()))
+        and type(text) is int
+        and text >= 0
+        and text % TEXT_SIZE == 0,
+        "Invalid original application page.",
+    )
+    if text:
+        value = view.native_payload
+        _require(
+            isinstance(value, str) and text < len(value),
+            "Invalid original application text page.",
+        )
+    return view, offset, text
+
+
+def _deck_member(session, position):
+    _require(
+        type(position) is int
+        and position in session.current._positions
+        and not session.metadata_open,
+        "Foreign original Deck entry occurrence.",
+    )
+    return session.current.items()[session.current._positions.index(position)]
+
+
+def _retained_sources(session):
+    """Refer to the exact sources page of an already retained Deck member."""
+    card = session.card_session
+    if (
+        card is None
+        or len(card.history) != 1
+        or session.explorer._saved_bundles is None
+    ):
+        return None
+    member = _deck_member(session, session.entry_position)
+    overview, offset, text = card.history[0]
+    retained = member.open().overview()
+    current, explorer = card.current, retained.explorer
+    # Skip constructing a sources view when composing an unrelated reading.
+    if (
+        overview is not retained
+        or current.explorer is not explorer
+        or current._origin is not explorer._origin
+        or current._display_request is not None
+        or current.title != explorer._topic_label("sources")
+    ):
+        return None
+    sources = explorer.view("sources")
+    if (
+        current.view_ref != sources.view_ref
+        or not retained._can_save()
+        or not sources._can_save()
+    ):
+        return None
+    return {
+        "kind": RETAINED_SOURCES,
+        "member_ref": member.member_ref,
+        "overview": {
+            "view_ref": overview.view_ref,
+            "offset": offset,
+            "text_offset": text,
+        },
+        "sources": {
+            "view_ref": sources.view_ref,
+            "offset": card.offset,
+            "text_offset": card.text_offset,
+        },
+    }
+
+
+def _restore_deck_sources(session, position, record):
+    member = _deck_member(session, position)
+    _require(
+        _keys(record, {"kind", "member_ref", "overview", "sources"})
+        and record["kind"] == RETAINED_SOURCES
+        and record["member_ref"] == member.member_ref,
+        "The original sources belong to another Deck occurrence.",
+    )
+    visit = member.open()
+    overview = visit.overview()
+    sources = overview.explorer.view("sources")
+
+    def page(view, state):
+        _require(
+            _keys(state, {"view_ref", "offset", "text_offset"})
+            and state["view_ref"] == view.view_ref
+            and view._can_save(),
+            "The original Deck sources or their retained support changed.",
+        )
+        return _card_page(view, state["offset"], state["text_offset"])
+
+    previous = page(overview, record["overview"])
+    current, offset, text = page(sources, record["sources"])
+    card = _Session(current, session.output_directory)
+    card.history = [previous]
+    card.offset, card.text_offset = offset, text
+    session.visit, session.card_session, session.entry_position = visit, card, position
+
+
 class _Composer:
     def __init__(self):
         self.cards, self.decks, self.native = {}, {}, {}
         self.physical = 0
+        self.format = FORMAT
 
     def _retain(self, target, bundle):
         raw = canonical_json(bundle)
@@ -264,13 +372,16 @@ class _Composer:
         )
         bundle = json.loads(canonical_json(packet), object_pairs_hook=_unique)
         key = self._retain(self.decks, bundle)
+        card = _retained_sources(session)
+        if card is not None:
+            self.format = RETAINED_SOURCES_FORMAT
+        elif session.card_session is not None:
+            card = self.card_session(session.card_session)
         return {
             "kind": "deck",
             "component": key,
             "entry_position": session.entry_position,
-            "card": self.card_session(session.card_session)
-            if session.card_session
-            else None,
+            "card": card,
         }
 
     def context(self, session, resolution):
@@ -302,7 +413,7 @@ def save_workspace(
     ]
     bundle = _seal(
         {
-            "format": FORMAT,
+            "format": composer.format,
             "cards": composer.cards,
             "decks": composer.decks,
             "current": current,
@@ -367,6 +478,7 @@ class _Receiver:
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
 
         self.output_directory = output_directory
+        self.retained_sources = bundle["format"] == RETAINED_SOURCES_FORMAT
         self.cards, self.decks = {}, {}
         logical = len(canonical_json(bundle).encode("utf-8"))
         result_replay = SavedResultReplay()
@@ -424,24 +536,7 @@ class _Receiver:
             view.view_ref == state["view_ref"],
             "Application reading differs from its original node.",
         )
-        offset, text = state["offset"], state["text_offset"]
-        _require(
-            type(offset) is int
-            and offset >= 0
-            and offset % PAGE_SIZE == 0
-            and offset < max(1, len(view.items()))
-            and type(text) is int
-            and text >= 0
-            and text % TEXT_SIZE == 0,
-            "Invalid original application page.",
-        )
-        if text:
-            value = view.native_payload
-            _require(
-                isinstance(value, str) and text < len(value),
-                "Invalid original application text page.",
-            )
-        return view, offset, text
+        return _card_page(view, state["offset"], state["text_offset"])
 
     def card_session(self, record):
         _require(
@@ -479,12 +574,15 @@ class _Receiver:
         if record["card"] is None:
             _require(position is None, "A Deck entry requires its original Card trail.")
             return session
-        _require(
-            type(position) is int
-            and position in session.current._positions
-            and not session.metadata_open,
-            "Foreign original Deck entry occurrence.",
-        )
+        record_card = record["card"]
+        if (
+            self.retained_sources
+            and isinstance(record_card, dict)
+            and (record_card.get("kind") == RETAINED_SOURCES)
+        ):
+            _restore_deck_sources(session, position, record_card)
+            return session
+        member = _deck_member(session, position)
         card = self.card_session(record["card"])
         owner, access = session.explorer, card.current._explorer.access
         _require(
@@ -497,7 +595,6 @@ class _Receiver:
             ),
             "The Card trail belongs to a different Deck capture.",
         )
-        member = session.current.items()[session.current._positions.index(position)]
         session.visit, session.card_session, session.entry_position = (
             member.open(),
             card,
@@ -524,7 +621,7 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
         _keys(
             bundle, {"format", "cards", "decks", "current", "history", "bundle_digest"}
         )
-        and bundle["format"] == FORMAT,
+        and bundle["format"] in WORKSPACE_FORMATS,
         "Unknown or malformed original workspace format.",
     )
     actual = digest(

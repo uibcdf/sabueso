@@ -59,12 +59,15 @@ briefly; the backend process owns its final daemon lifetime.
 | Save workspace | Current Card/Deck application reading, inner Card trail/pages, outer Deck state, literal source-query reports/choices and up to 32 exact query return points |
 | Save layout | Existing separate presentation-only arrangement |
 
-Save workspace writes `sabueso.explorer_workspace@1`. Reopen workspace verifies
-the last saved digest. Open reading and `--reading` independently admit this
-format in another process. Original native components pass their existing
-independent verifiers. Reading never constructs current Cards or repeats a
-query. Unvisited scientific interpretations stay `not_saved`; complete literal
+Save workspace writes `sabueso.explorer_workspace@1`, or
+`sabueso.explorer_workspace@2` for a workspace that refers to the retained
+sources of a Deck member. Reopen workspace verifies the last saved digest.
+Open reading and `--reading` independently admit both formats in another
+process. Original native components pass their existing independent
+verifiers. Reading never constructs current Cards or repeats a query.
+Unvisited scientific interpretations stay `not_saved`; complete literal
 capture content remains governed by native capabilities.
+[Retained Deck sources](interactive_workspace_reader_scope_20261124.md#save-large-deck-source-pages)
 
 Source-query reports are labelled original saved reports. Their recorded
 resolution, acquisition trace and explicit source-declared PDB choices survive.

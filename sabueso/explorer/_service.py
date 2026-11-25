@@ -458,8 +458,7 @@ class _Service:
         from sabueso.core.card_exploration_storage import _unique
         from sabueso.core.deck_exploration_storage import FORMAT as DECK_FORMAT
 
-        from ._workspace import FORMAT as WORKSPACE_FORMAT
-        from ._workspace import _restore_reading
+        from ._workspace import WORKSPACE_FORMATS, _restore_reading
 
         cached = self.scope_cache.lookup(raw) if self.scope_cache is not None else None
         if cached is not None:
@@ -475,7 +474,7 @@ class _Service:
         except (ValueError, UnicodeError, RecursionError) as exc:
             raise StorageError("Cannot read this original saved reading.") from exc
         deck_reading = isinstance(data, dict) and data.get("format") == DECK_FORMAT
-        workspace = isinstance(data, dict) and data.get("format") == WORKSPACE_FORMAT
+        workspace = isinstance(data, dict) and data.get("format") in WORKSPACE_FORMATS
         del decoded
         if workspace:
             session, resolution, history = _restore_reading(data, self.output_directory)

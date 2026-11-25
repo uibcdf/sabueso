@@ -1,0 +1,150 @@
+{
+  "format": "sabueso.large_workspace_save_checkpoint@1",
+  "date_local": "2026-11-25",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "4ffc38a542ffaacb8abbcb87e51bc681172a3cd6",
+  "verified_source_sha256": {
+    "sabueso/explorer/_workspace.py": "b91697277959063d6477066e0e90c5af876b022b31250f28465f8eda57e29b26",
+    "sabueso/explorer/_workspace_scope.py": "2bca772128737d399c5995e219dd270b42ce24785f9ab1a35603d6c2467cba18",
+    "sabueso/explorer/_workspace_index.py": "c54cffd70b1a005ad765fb7e8b2b48098ad56586781d495bddd54cd4123f3eed",
+    "sabueso/explorer/_service.py": "abd51999b229bbaf9920e0232ccae9df282ba9b53e085c9724924dc537a24e0e",
+    "tests/explorer/test_workspace_offline.py": "b409370cbe5231d9d3d36362683cdcb01da3d53d8584b413c0ff9d11b77b08ad"
+  },
+  "runtime": "Linux, editable MolI_dev@3.14, fresh Qt QWebEngine under Xvfb with software rendering.",
+  "original": {
+    "sha256_before_and_after": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "encoded_bytes": 19590793,
+    "decoded_bytes": 64562385
+  },
+  "former_composition": {
+    "deck_packet_bytes": 64561969,
+    "active_card_packet_bytes": 58326205,
+    "exact_shared_value_pool": {
+      "member_entries": 140982,
+      "active_entries": 141223,
+      "shared_entries": 135586,
+      "shared_bytes": 52419238,
+      "shared_keys_bytes": 10440123
+    }
+  },
+  "received_workspace": {
+    "decoded_bytes": 64562735,
+    "encoded_bytes": 19590956,
+    "format": "sabueso.explorer_workspace@2",
+    "encoded_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+    "card_components_outside_deck": 0,
+    "complete_reader_panel_matches": 3,
+    "complete_writer_produced_identical_bytes": true
+  },
+  "qt": {
+    "scenario": "deck",
+    "timings": {
+      "shell": 3.604756949,
+      "open": 0.7309302080000002,
+      "refused_detail": 0.19673228500000003,
+      "save": 85.960054318,
+      "guarded_reopen": 0.3355473490000004,
+      "picker_reopen": 0.7806150699999999
+    },
+    "original_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "second_occurrence": 4
+  },
+  "complete_writer_diagnostic": {
+    "seconds_from_save_to_publication": 45.3951085601002,
+    "independent_final_receiving_seconds": 32.75818831194192,
+    "continuation": "Companion captured before the final guard excluded unrelated Card states from route comparison. The final Qt output matches its exact bytes."
+  },
+  "checks": {
+    "passed_offline": 55,
+    "selection": [
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_reading_upload_offline.py"
+    ],
+    "sqlite_resource_and_unraisable_warnings_are_errors": true,
+    "other": [
+      "Sphinx HTML with warnings fatal",
+      "Ruff check and format",
+      "Git whitespace",
+      "Local MOLI governance"
+    ]
+  },
+  "resources": {
+    "overlap": {
+      "elapsed_s": 91.442,
+      "peak_owned_rss_bytes": 1329270784,
+      "minimum_host_available_bytes": 46188695552,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "bts-qt-final": {
+      "elapsed_s": 178.942,
+      "peak_owned_rss_bytes": 1877950464,
+      "minimum_host_available_bytes": 45137141760,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "bts-complete": {
+      "elapsed_s": 85.536,
+      "peak_owned_rss_bytes": 967368704,
+      "minimum_host_available_bytes": 44521054208,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    },
+    "exact-final": {
+      "elapsed_s": 184.332,
+      "peak_owned_rss_bytes": 319156224,
+      "minimum_host_available_bytes": 45137141760,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "sphinx": {
+      "elapsed_s": 32.739,
+      "peak_owned_rss_bytes": 282640384,
+      "minimum_host_available_bytes": 44892770304,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "remaining": [
+    "Other large active Card trails can still exceed the writer's limits.",
+    "The assertion detail lacking retained explanation and link closure remains unavailable for publication.",
+    "Full replay still contributes to scoped save latency. Provider parity and human inspection remain pending."
+  ]
+}

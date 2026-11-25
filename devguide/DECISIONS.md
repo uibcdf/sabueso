@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Reuse retained Deck sources in workspace files (2026-11-25)
+
+Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use
+`sabueso.explorer_workspace@2` for an exact retained Deck member overview
+and its sources page. Keep the Deck's native packet, source links and
+explanations under their existing verifier. Bind the application position
+to the exact occurrence and check the original view handles and page offsets
+on receiving. Other save paths retain their original component representation,
+and original workspace @1 files remain independently readable. This decision
+keeps the current transport and receiving limits.
+[Retained Deck sources](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-large-deck-source-pages)
+
 ## Keep indexed workspace reading opt-in (2026-11-24)
 
 Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use the

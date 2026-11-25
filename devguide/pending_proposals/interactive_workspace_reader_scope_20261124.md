@@ -418,28 +418,57 @@ public P52270 Card preserved the second occurrence and the second source
 page, including Back to the exact Card and Deck. In that Qt run saving took
 28.59 s and reopening from the prepared scope through the picker took 0.52 s.
 
-The public BTS original contains an assertion detail that can be opened
-from the second source page but lacks the writer's required retained
-explanation and link closure. Both reader paths reproduce the same
-publication refusal. In the scoped control, complete admission took
-31.02 s before composition reported the missing closure. The same original
-is 64,562,385 bytes after decoding. Saving from its second source page
-exceeds the 64 MiB limit in both modes when the composer counts the active
-Card alongside the Deck. The writer published no replacement in either
-control.
-
 [Scoped save and reopen receipt](../evidence/interactive_workspace_scope_save_20261125.json)
 
+### Save large Deck source pages
+
+The earlier public BTS source-page save exceeded the 64 MiB decoded limit
+when the composer stored a Deck packet of 64,561,969 bytes and an additional
+active Card of 58,326,205 bytes. The active Card shared 135,586 exact value
+records with its retained member packet. The common entries occupied
+52,419,238 canonical JSON bytes. Keeping only the different value records
+would still need more than the approximately 2.43 MiB of remaining space,
+before the cost of identifying removed records.
+
+Workspace @2 refers to the exact Deck occurrence, its original overview
+and the sources view produced from that already verified member. The
+writer uses this representation for the bounded overview-to-sources trail
+of a retained Deck member. The complete reader checks the full native Deck,
+both view handles, page bounds and retained support before restoring the
+application trail. The scoped cache and the local index receive the same
+workspace. A separate native Card component still carries other trails.
+Ordinary workspace @1 files remain readable.
+
+The public BTS save added 350 decoded bytes to the original workspace,
+for a total of 64,562,735 bytes. The scoped and complete writers produced
+identical transport bytes. The final Linux Qt run saved in 85.96 s and
+reopened through the picker in 0.78 s with the prepared cache. Independent
+complete receiving matched the second P52270 occurrence, its second
+sources page and Back through the Card to the Deck.
+
+The BTS assertion detail opened from this page lacks the explanation and
+link closure required by the original writer. When the scoped literal
+view establishes this condition from its retained operation keys, saving
+reports it before reopening the portable original. Qt reported the refusal
+in 0.20 s and preserved the exact current reading and save state.
+
+[Large Deck save receipt](../evidence/interactive_workspace_large_save_20261125.json)
+
 ### Next increment for the reader
+
+Measure the complete replay on the scoped save path for the retained sources
+case. The updated envelope gives an independent receiver enough information
+to verify this narrow route against its complete Deck. Test whether the
+writer can compose it from the retained original bytes and exact scoped
+position while keeping independent verification of the generated workspace.
 
 Extend measured coverage of the native actions and provider workflows. Start
 by checking the reference pane and the source-bound molecular panels through
 scoped reopening and return. Test actual available provider routes on the
 same originals and compare complete reading, scoped reading and fallback.
 Wider coverage and provider parity remain prerequisites for default adoption.
-Measure component reuse between the retained Deck member and the active Card
-and check whether the save guard can surface known closure and size failures
-before complete replay on large inputs.
+Measure early size feedback and exact component reuse for larger active trails
+beyond the retained Deck sources route.
 
 Exact shared-record reuse for the first portable admission remains a separate
 performance experiment. The deferred human walkthrough can resume alongside
@@ -497,6 +526,7 @@ wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md
 | 3. Expand supported retained views | Implemented at bounded scope | Exact saved active trail and single-capture site result, Related, original source and Back. Complete reader for saved query history and actions outside the prepared scope |
 | Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
 | Save and reopen through the original writer | Implemented at bounded scope | Complete portable save from scoped navigation, guarded replacement and independent receiving of saved results |
+| Save a large retained Deck sources page | Implemented at bounded scope | The original Deck stores the retained capture once. The exact member occurrence, source page and Back trail round-trip independently |
 | Improve independent first import | Direct header verification implemented | Same logical header predicates and strict independent portable admission. Shared-record reuse remains a separate prospective increment |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |

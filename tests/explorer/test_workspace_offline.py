@@ -336,6 +336,56 @@ def test_deck_entry_card_trail_and_outer_page_survive(tmp_path, monkeypatch):
     assert act(restored, "deck_previous")["offset"] == 0
 
 
+def test_retained_deck_sources_reuse_the_verified_member(tmp_path):
+    from sabueso.explorer._workspace import FORMAT, RETAINED_SOURCES_FORMAT
+    from sabueso.explorer._workspace_index import build_index, open_index
+
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    service = _Service(tmp_path, _DeckSession(Deck([card] * 43), tmp_path))
+    seed = tmp_path / "seed.json"
+    save_workspace(service, seed, compression="none")
+    original = json.loads(seed.read_bytes())
+    assert original["format"] == FORMAT
+    service.load_reading(seed.read_bytes())
+    page = act(service.session, "deck_next")
+    overview = act(service.session, "open", item_ref=page["items"][2]["ref"])
+    sources = act(service.session, "topic", topic="sources")
+    path = tmp_path / "retained.json"
+    save_workspace(service, path, compression="none")
+    bundle = json.loads(path.read_bytes())
+    assert bundle["format"] == RETAINED_SOURCES_FORMAT and bundle["cards"] == {}
+    deck = next(iter(bundle["decks"].values()))
+    assert deck["cards"] == next(iter(original["decks"].values()))["cards"]
+
+    index = tmp_path / "derived.sqlite"
+    build_index(path, index)
+    for reading in (
+        read_workspace(path, tmp_path)[0],
+        open_index(path, index, tmp_path),
+    ):
+        assert semantic(reading.panel()) == semantic(sources)
+        assert semantic(act(reading, "back")) == semantic(overview)
+        assert semantic(act(reading, "back")) == semantic(page)
+
+    current = bundle["current"]["session"]
+    retained = current["card"]
+    for key, value in (
+        ("entry_position", 41),
+        ("sources", {**retained["sources"], "offset": True}),
+        ("overview", {**retained["overview"], "view_ref": "foreign"}),
+    ):
+        previous = current[key] if key == "entry_position" else retained[key]
+        target = current if key == "entry_position" else retained
+        target[key] = value
+        bundle["bundle_digest"] = digest(
+            canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
+        )
+        with pytest.raises(StorageError):
+            service.load_reading(canonical_json(bundle).encode())
+        assert semantic(service.panel()) == semantic(sources)
+        target[key] = previous
+
+
 @pytest.mark.parametrize(
     "change", ["format", "component", "navigation", "page", "extra", "digest"]
 )

@@ -1157,6 +1157,10 @@ source and Back trail with the complete reader, including repeated Deck
 occurrences and a scoped reading in opened query history. In Qt exercise
 dirty-state cancellation, Save workspace and reopen, and cached reopening
 through the file picker. Check that the files previously saved remain intact.
+For workspace @2, also check binding to the exact Deck occurrence, native
+view identities, typed page offsets and refusal of altered records after
+resealing. Receive workspace @1 and @2 through the complete, scoped and
+local indexed readers.
 
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package

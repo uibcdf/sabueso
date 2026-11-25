@@ -65,9 +65,11 @@ obsolete generations once independent sessions release them. The
 [scoped save and reopen increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-and-reopen-from-the-scoped-reader)
 hands the exact complete reading to the original writer and keeps dirty
 navigation visible to the workspace guard. Qt receiving covers a public site
-assertion and the second occurrence in a bounded public Deck. Saving from the
-larger BTS workspace can reach the writer's decoded-size limit. Resume with
-[large-save composition and provider parity](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
+assertion and the second occurrence in a bounded public Deck. The
+[large BTS save](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-large-deck-source-pages)
+reuses the retained Deck member for its sources page in workspace @2, within
+the 64 MiB decoded limit. Resume with
+[save latency and provider parity](pending_proposals/interactive_workspace_reader_scope_20261124.md#next-increment-for-the-reader).
 
 ## First guided researcher walkthrough — 2026-11-24
 

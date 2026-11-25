@@ -11,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from sabueso.core.card_capture import _Capture
+from sabueso.core.card_exploration_storage import can_save
 from sabueso.core.deck_exploration import DeckCardContext, DeckExplorer
 from sabueso.core.deck_exploration_storage import _restore_views
 from sabueso.core.errors import ArgumentError, StorageError
@@ -440,6 +441,18 @@ class _ScopedReading:
             candidate = self.reading.fork()
             candidate.read_only = False
             return candidate
+        reading = self.reading
+        if isinstance(reading, _DeckSession):
+            reading = reading.card_session
+        if (
+            isinstance(reading, _Session)
+            and _literal_scope.source_view(reading.current)
+            and not can_save(reading.current)
+        ):
+            raise StorageError(
+                "Required saved explanation/link closure was not retained. "
+                "Return to a retained view before saving."
+            )
         return self._complete()
 
     def _complete(self, *, repair=False):

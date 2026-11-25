@@ -26,8 +26,10 @@ from ._deck_session import _DeckSession
 from ._workspace import (
     LIMIT,
     LOGICAL_LIMIT,
+    RETAINED_SOURCES,
     _decode,
     _Receiver,
+    _restore_deck_sources,
     _restore_reading,
     restore_card,
 )
@@ -109,9 +111,12 @@ def build_index(source, index):
                     },
                 }
                 if session.card_session is not None:
-                    manifest.update(_card_index(connection, bundle, state["card"]))
                     manifest["entry_position"] = state["entry_position"]
-                    manifest["entry_context"] = session.visit.explorer.context
+                    if state["card"]["kind"] == RETAINED_SOURCES:
+                        manifest["entry_sources"] = state["card"]
+                    else:
+                        manifest.update(_card_index(connection, bundle, state["card"]))
+                        manifest["entry_context"] = session.visit.explorer.context
             else:
                 manifest = {"kind": "card", **_card_index(connection, bundle, state)}
                 if session.current._route_catalog and not session.history:
@@ -320,7 +325,11 @@ def open_index(source, index, output):
                 "Indexed Deck capture changed.",
             )
             session = _DeckSession._from_view(_restore_views(owner, deck), output)
-            if "entry_position" in manifest:
+            if "entry_sources" in manifest:
+                _restore_deck_sources(
+                    session, manifest["entry_position"], manifest["entry_sources"]
+                )
+            elif "entry_position" in manifest:
                 position = manifest["entry_position"]
                 session.card_session = _admit_card(reader, manifest, output)
                 member = session.current.items()[
