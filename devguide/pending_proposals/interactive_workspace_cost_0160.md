@@ -9,6 +9,10 @@ area: [human-exploration, persistence, performance]
 
 # Original workspace cost and guarded composition
 
+The [current optimization order](interactive_workspace_save_optimization_20261124.md)
+compares logical header digest work, exact outer encoding and native graph
+overlap on the current source, with a separate first-save control.
+
 ## Phases on the first researcher workspace (2026-11-24)
 
 The [internal milestone receipt](../evidence/interactive_development_milestone_0160_20261124.json)
@@ -462,11 +466,11 @@ per-access lookup aliases and excluding the producer version. The checkout's
 generated egg-info and the editable environment provide different version
 metadata in the two runs. Both fresh services restore the same reading panels.
 
-Next, instrument the active Card and retained Deck paths separately during save
-composition. Test whether a single detached canonical component representation
-can serve byte accounting and envelope assembly while keeping independent
-admission. A compact reference format requires its own integrity qualification.
-S6.2 continues to need broader workloads and human/platform observations.
+The [subsequent analysis](interactive_workspace_save_optimization_20261124.md)
+separates active Card and retained Deck preparation, and measures repeat header
+hashing and exact reuse of canonical component bytes. It sets the order for the
+next implementation experiments. S6.2 continues to need broader workloads and
+human/platform observations.
 
 ## Reopening the public BTS workspace (2026-11-23)
 

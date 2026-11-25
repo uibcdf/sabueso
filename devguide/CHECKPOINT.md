@@ -30,8 +30,12 @@ prioritizes a bounded same-process reopen after saving and a separate
 cold-read record-index experiment. The [receiving increment](pending_proposals/interactive_workspace_cost_0160.md#implement-the-record-index-and-recent-save-reopening)
 implements those changes and shares item support during cell construction.
 The [shared literal item increment](pending_proposals/interactive_workspace_cost_0160.md#reuse-identical-literal-item-checks-across-saved-views)
-reuses completed checks within one native Card restore. The next experiments
-address saved workspace composition and compact reference tokens. S6.2 remains
+reuses completed checks within one native Card restore. The [current performance
+analysis](pending_proposals/interactive_workspace_save_optimization_20261124.md)
+measures three public persistence journeys. It prioritizes splitting semantic
+header checks from generated projection hashes, then exact canonical encoding
+reuse during composition. It records the independent follow-ups for overlapping
+native graphs, responsive opening and compact reference tokens. S6.2 remains
 partial.
 
 ## First guided researcher walkthrough — 2026-11-24

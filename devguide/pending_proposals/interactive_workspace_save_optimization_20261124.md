@@ -1,0 +1,267 @@
+---
+summary: Ranked optimization plan for opening and saving original interactive workspaces.
+issue: https://git.uibcdf.org/MolI/sabueso/issues/124
+status: open
+opened: 2026-11-24
+verification: measured
+area: [human-exploration, persistence, performance]
+---
+
+# Make original workspace opening and saving faster
+
+The next production experiment should separate semantic header checks from the
+seals generated inside the format-36 reader. The largest common cost is original
+verification. The next write-specific experiment should reuse canonical component
+bytes during workspace assembly. These are independent changes within the current
+format. Deeper graph reuse and smaller storage warrant separate experiments.
+[Measured analysis receipt](../evidence/interactive_workspace_save_analysis_20261124.json)
+
+## Where the wait goes
+
+Three offline backend journeys on `2027df3a` opened a public input, navigated,
+saved the changed state and restored it in a fresh service. Initial and changed
+panels and original file checksums were retained. The measurements are individual
+observations with coarse inclusive timers. The last column opens captured JSONL,
+then saves a workspace for the first time. The RSS samples cover the backend
+journey, including coexistence of the old and newly admitted state and a fresh
+service instance in the same process.
+
+| Phase | Five-occurrence BTS | Researcher reading | Public mixed Deck first save |
+| --- | ---: | ---: | ---: |
+| Initial open | 36.97 s | 25.92 s | 0.92 s |
+| Complete workspace admission on open | 34.03 s | 24.73 s | — |
+| Transport decode on open | 0.72 s | 0.32 s | — |
+| Save after navigation | 47.70 s | 43.45 s | 6.93 s |
+| Prepare and compose | 7.70 s | 15.15 s | 2.97 s |
+| Prepare active Card, within composition | — | 11.69 s | — |
+| Prepare Deck, within composition | 1.37 s | 0.37 s | 2.39 s |
+| Full admission before writing | 34.73 s | 25.88 s | 3.41 s |
+| Compress and write | 2.57 s | 1.17 s | 0.17 s |
+| Reopen the new save in a fresh service | 40.52 s | 27.07 s | 3.53 s |
+| Peak sampled process-tree RSS across the journey | 984 MiB | 608 MiB | 192 MiB |
+
+Admission takes 92–95% of initial workspace opening and 60–73% of the two
+retained-workspace saves. The shared physical DAG is checked and expanded
+before the format-35 predicates check the captured Cards, scientific objects,
+retained views, requests, original values, units, support and navigation.
+The workspace then binds complete Deck and application state, including its
+back and query histories. Only then does a service return the admitted reading
+panel. A workspace can have a compact first panel and thousands of retained
+nodes. BTS has 4,135 native navigation nodes and 140,982 physical value records.
+On its measured open, generic format-35 view verification takes 9.13 s,
+shared-value verification and expansion takes 7.52 s and the logical header takes
+3.09 s. These phases sit inside the admission total.
+
+On the researcher save, the active Card alone takes 11.69 s to prepare,
+including 7.22 s in packing. The Back action grows its retained graph from 647
+to 653 nodes. In BTS the metadata action keeps the native Card packet exactly
+the same. Its Deck application state changes, and the enclosing workflow still
+verifies the entire Card. The mixed Deck control produces four distinct native
+Card packets from an initial captured Deck. Give it a separate comparison
+because it exercises first production of the native members.
+
+The previous format-36 literal item reuse avoids 28–46% of the instrumented
+cell predicate calls across these retained inputs. Measured elapsed improvement
+was smaller and saving showed mixed results. Recent same-process reopening
+addresses a different journey. The earlier Qt researcher observation reached
+0.18 s using an eligible recent save. A cold reopen, an expired candidate and the
+larger BTS file still follow full admission. Keep performance comparisons for
+each route distinct. [Literal item receipt](../evidence/interactive_workspace_shared_literals_20261124.json)
+[Recent reopen receipt](../evidence/interactive_workspace_index_reopen_20261124.json)
+
+## 1. Remove generated projection hash work
+
+After `unpack` has verified the physical format-36 member hashes, pool records,
+reachability and byte budgets, `verify_header` projects the logical format-35
+views down to the witnesses the header needs. It generates a seal for that
+projection and calls the original format-35 verifier, which serializes and
+hashes the projection again. The same verifier also checks genuine standalone
+format-35 inputs. Its semantic predicates cover original producer and adapter
+manifests, object identities, observed catalogs and the required view witnesses.
+
+In three isolated rounds on each verified graph, the existing header path took
+a median 3.32 s for BTS and 5.08 s for the researcher workspace. The generated
+projection seal plus its serialization and digest recomputation accounted for
+about 2.71 and 4.17 s, respectively. These are measured costs inside the existing
+path and indicate the scale available to target. End-to-end savings require a
+paired implementation comparison. [Header probe](../evidence/interactive_workspace_save_analysis_20261124.json)
+
+Extract the original semantic predicates into a private function and keep the
+existing full verification entry point for a genuine format-35 file. Have the
+format-36 receiver call the semantic predicates on the validated logical
+projection after physical verification. Preserve the strict logical and physical
+member sets, both formats' expected digests, exact witnesses, and complete
+navigation and item replay. Retain the existing projection scope during this
+experiment so acceptance changes can be attributed to one boundary.
+
+## 2. Assemble the workspace from canonical component bytes
+
+The current save workflow prepares native packets, serializes and
+decodes each into detached JSON, and serializes those components again to derive
+their workspace keys and account for bytes. It subsequently serializes the
+envelope to seal it and to write it. Admission derives the workspace digest,
+canonical size and nested component names separately. Preserve the exact digest
+calculation on every external receiving path. Within one operation, multiple
+checks can consume the same independently encoded canonical member bytes.
+
+A three-pair diagnostic on normalized JSON packets retained duplicate-key
+rejection and detached decoded copies. It encoded each component once and
+assembled the exact original envelope and SHA-256 using those bytes. It targeted
+the component attachment and outer assembly after native packets were prepared.
+
+| Workload | Existing outer assembly median and range | Reused component bytes median and range |
+| --- | ---: | ---: |
+| BTS | 7.87 s, 7.60–7.89 s | 4.66 s, 4.59–4.68 s |
+| Researcher | 3.43 s, 3.42–3.53 s | 2.05 s, 2.01–2.11 s |
+
+The diagnostic preserves exact output bytes in its measured domain. Introduce
+the smallest product slice around prepared retained Deck packets. Establish
+ownership and normalized JSON at the point where bytes and detached data are
+paired. The existing round trip can normalize mapping keys and tuple values.
+For example, integer keys 2 and 11 sort differently once decoded as strings.
+Keep the current normalization path for packets outside a proven invariant.
+Reuse verified byte lengths and digests locally, keep the original limits and
+run independent admission before syncing and publishing the destination. The
+probe's 3.20 and 1.39 s reductions describe outer assembly only. Native packet
+preparation, verification and compression still contribute to measured save
+time. Verify peak process memory on the actual path since retained fragments
+and an assembled envelope can coexist. [Exact-byte probe](../evidence/interactive_workspace_save_analysis_20261124.json)
+
+## 3. Reduce repeated native work where identity is exact
+
+Compare the active Card and Deck member in the original researcher workspace.
+Their 29,973 value records share 29,972 exact addresses. Their logical headers
+differ only in `root_navigation_ref` and `root_view_ref`. Approximately 12.70 MB
+of canonical pool entries occur in both physical dictionaries. After Back, the
+new active Card still shares 29,365 original addresses and its views, object
+registry, location registry, producer and origin manifest change. The Deck member
+keeps its complete digest in both measured saves. These are two kinds of reuse
+opportunity with different requirements. [Graph comparison](../evidence/interactive_workspace_save_analysis_20261124.json)
+
+- **Within one admission.** Try reusing checked physical records and immutable
+  semantic expectations for exact shared content. Prove membership and content
+  with the receiving verifier before reusing any record. Account for every
+  logical occurrence and verify each root, focal scope, capture order and
+  navigation independently. Construct separate view sessions, access registries,
+  cursor bindings, page state and query choices. A snapshot ID alone also omits
+  some store order and derived quantity details. Use exact capture data, ordered
+  input occurrences, adapter identity and independent binding where a proof
+  depends on them.
+- **In an active Card save.** Identify unchanged native view records with
+  stable navigation IDs and their full dependencies. Prepare the changed nodes,
+  update object/location and scientific manifests and pack the complete reachable
+  closure. Measure continued use of the existing records and addresses separately
+  from reusing packer work. A different parent trail, origin, quantity, input
+  order or display request can require a fresh record even with the same visible
+  title and values. Keep a full preparation path for unsupported transitions.
+- **Across save operations.** Evaluate a verified native component receipt as a
+  separate contract only if repeated admission remains dominant. The current
+  publication contract restores the complete envelope independently. Any design
+  reusing prior admission would need immutable private bytes, exact expected
+  digest and verifier policy, original byte charges, bounded lifetime, independent
+  application and root checks, and a fresh fallback. The BTS metadata change
+  illustrates why a whole-envelope receipt alone has limited practical reach.
+
+Profile after the first two changes and choose between scoped shared admission
+and incremental active Card packing using the observed time. Treat a global
+cache, sharing mutable restored views, or using shortened semantic keys as new
+designs that would require distinct evidence and acceptance.
+
+Separately profile the physical decoder on the one-graph BTS path. It checks
+the pool member digest and envelope, then canonicalizes and checks each of the
+140,982 records, measures their typed tokens, traverses the graph and expands
+it. A local experiment can share canonical record bytes and UTF-8 lengths
+between required checks or reuse validated scalar measurements with a bounded,
+type-aware key. Verify the full physical records and charge repeated logical
+references as before. Compare this step before introducing cross-workspace
+state, especially if the BTS workload remains dominated by its single graph.
+
+The chooser still uses a temporary file and reads the encoded input a second
+time for standalone saved Cards and Decks. A separate decoded-admission path
+could reuse the first strict parse and its transport receipt. Measure that case
+with native saved files. The workspace chooser already uses one parse.
+
+## Improve feedback during an expensive operation
+
+At startup, `--reading` finishes `load_reading` before the service publishes its
+bootstrap address. Qt waits up to 60 s for that address. A sufficiently large
+valid file can therefore miss the startup deadline before the user sees a window.
+Once the window is open, the HTTP handler holds the application lock while its
+worker finishes admission or saving. Opening and saving latency, time to window
+and the time until navigation responds are different product measurements.
+[Startup](../../sabueso/explorer/__main__.py)
+[Service](../../sabueso/explorer/_service.py)
+
+Give open a bounded independent operation that stages the original, reports real
+progress at decode, verification and adoption, and keeps the current reading
+accessible while it validates. Adopt a complete result under the lock after
+checking the reading, resolution and workspace revisions. The service currently
+uses a single executor worker, so moving the lock alone still queues controls
+behind the full read. Measure a separate bounded verification lane and keep the
+control path responsive. Track cancellation and worker exit independently.
+Keep the previous reading if the relevant revision changed during the job.
+An explicit adoption action can handle a verified candidate that is still
+useful after a reading change.
+
+Handle save in a separate slice. The writer can register support views during
+preparation, and the session's current fork only isolates some mutable state.
+Capture a detached state for a specific revision before background preparation.
+Only a published save marks its captured revision saved. Keep a newer revision
+dirty, retain the previous saved file on failure and define the cancellation
+boundary at atomic publication. Measure time to acknowledgement, time to first
+response, total work and memory in actual Qt. These UI changes have their own
+acceptance, independent of the two CPU reductions.
+
+A first-view-first reader would change the meaning of a ready workspace. A
+future version could admit a complete, independently checked root and its
+dependencies, label pending navigation and verify further views on demand.
+That requires a defined integrity and error contract for the partially usable
+state. Prioritize fast startup and responsive controls with complete current
+admission first.
+
+## Increase format capacity after the measured changes
+
+The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded
+envelope size, independently counted logical work and peak memory are separate
+bounds. The earlier reversible reference experiment reduced the same shape from
+64.56 to 41.02 MB decoded and from 19.59 to 11.07 MB gzipped. That establishes
+size potential. There is a separate receiving problem for index/address
+binding, typed tokens, array order, duplicate members, cycles, unreachable
+records, logical budgets and support/navigation checks. Develop a versioned
+representation with backward readers, then measure cold validation as well as
+stored size. Workspace pooling across Card roles is also worth exploring when
+the exact-overlap case recurs. [Reference size experiment](interactive_workspace_cost_0160.md#implement-the-record-index-and-recent-save-reopening)
+
+Compression alone could save at most the measured write phase of 1.17–2.57 s
+for these two saves. Measure codec changes only against the actual size,
+compatibility and memory goals. Additional workers or a Rust helper are later
+experiments for a residual, isolated, parallelizable operation with exact same
+bytes and predicates. The current evidence puts more useful work inside the
+Python verification and composition paths.
+
+## Qualification sequence
+
+1. Establish a fair paired baseline in the same environment and with matching
+   producer metadata. Editable metadata can differ inside and outside this
+   checkout. Retain exact input checksums, stable measurement actions and
+   equivalent navigation evidence. Alternate baseline and candidate on the same
+   affinity, collect several pairs and report median and spread. Measure time and
+   process-tree RSS during both active and detached reading lifetimes.
+2. Qualify the header split independently, then qualify the outer writer.
+   Exercise both original format-35 and shared format-36, standalone Card and
+   Deck receiving, the first live Deck save, the changed researcher save and the
+   near-ceiling BTS case. Keep plain, gzip and zstd where the original entry
+   points support them. Cover coherent resealing of changed manifest/view/value
+   state, invalid expected digests, duplicate keys, quantity and numeric types,
+   budget refusals and the previous destination on failed publication.
+3. Verify the interaction separately in a fresh Linux Qt session. Compare
+   launch with an original reading, chooser open, save after navigation,
+   immediate recent reopen and fresh reopen. Include exact occurrence, page,
+   Back, source and query return. Add native-platform receiving when selecting
+   a later artifact. Complete broader workload and human observations before
+   changing the status of S6.2.
+
+The current decision is ready for the header split and the retained-Deck writer
+experiment. Advance each independently when the original-integrity controls
+and paired measurements pass. Keep the internal 0.16.0 tag as the inspected
+baseline.

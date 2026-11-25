@@ -18,6 +18,10 @@ supports independent navigation beside the main reading. The
 used the local source-linked BTS drawing. Current work prioritizes reliable
 startup, persistence, and recovery. Later use exercises will inform interface
 changes.
+Start the next performance increment with the [measured opening and saving
+plan](interactive_workspace_save_optimization_20261124.md). It records the next
+two experiments and the independent work on responsiveness and format
+capacity under S6.2.
 The [internal 0.16.0 milestone](../DECISIONS.md#use-0160-as-the-internal-inspection-milestone-2026-11-24)
 fixes the inspected Linux Qt baseline. The full S6.4 delivery row still
 tracks the formal release and its applicable qualification.
