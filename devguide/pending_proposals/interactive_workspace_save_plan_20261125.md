@@ -59,6 +59,34 @@ cover other routes and support no broad speed claim. Sixty-two selected
 offline cases passed through pytest-receptor.
 [Implementation receipt](../evidence/interactive_workspace_save_implementation_20261125.json)
 
+### Native verification follow-up
+
+The profile of the remaining BTS save admission spent 21.98 s verifying
+retained views and 12.43 s receiving shared values in one instrumented
+run. The enclosing native Deck receiver also spent 1.98 s in its direct
+canonical JSON calls, including digest and byte-budget calculations. These
+are inclusive cProfile timings used to select work.
+
+The format-36 receiver now canonically encodes each physical value record
+once. It verifies the record ID and streams those same bytes through the
+independent value-pool and outer digests. The Deck receiver derives the
+sealed UTF-8 length from the canonical body it verifies. Versioned byte
+representations, logical charges for repeated values, budgets and original
+Card, Deck and navigation predicates are preserved. Cold reads exercise
+these changes as well as save-time admission.
+
+Three alternating pairs of shared-value admission reduced median CPU time
+from 7.14 to 5.22 s on the 140,982-record public BTS packet. Two matched
+backend pairs reduced median save time from 37.58 to 33.37 s, complete
+save-time verification from 29.93 to 26.17 s and complete reopening from
+33.55 to 28.64 s. Each backend run reproduced identical gzip bytes and
+the same second P52270 occurrence, source page at offset 40 and two Back
+panels. The tests add independent record, pool and outer seal refusals and an
+exact UTF-8 Deck logical limit. The two local offline gates passed 331 cases.
+These are backend observations for one journey. Retained-view and request
+verification remain the next measured area to investigate.
+[Native verification receipt](../evidence/interactive_workspace_native_verification_20261125.json)
+
 ## What the baseline did
 
 The measured baseline checks the active reading and resolution revisions.

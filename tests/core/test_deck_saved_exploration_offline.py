@@ -193,6 +193,27 @@ def test_digest_duplicate_json_transport_limits_and_atomic_failures(tmp_path):
     assert receipt["root_view_ref"] == root.view_ref
 
 
+def test_deck_logical_limit_charges_exact_sealed_utf8_bytes(tmp_path):
+    path = tmp_path / "original.json"
+    deck().access().save(path)
+    packet = json.loads(path.read_bytes())
+    restored = read_deck_exploration(path)
+    member_bytes = sum(
+        reader._session["validation"].get(
+            "logical_bytes", len(canonical_json(packet["cards"][key]).encode("utf-8"))
+        )
+        for key, reader in restored._owner._readers.items()
+    )
+    exact = len(canonical_json(packet).encode("utf-8")) + member_bytes
+    assert restored._owner._logical_receiving_bytes == exact
+    with pytest.raises(ArgumentError, match="max_logical_bytes"):
+        read_deck_exploration(path, max_logical_bytes=exact - 1)
+    assert (
+        read_deck_exploration(path, max_logical_bytes=exact).view_ref
+        == restored.view_ref
+    )
+
+
 def test_fresh_headless_process_is_inert_outside_checkout(tmp_path):
     path = tmp_path / "original.json.gz"
     receipt = deck().access().sort("kind").save(path, compression="gzip")

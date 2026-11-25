@@ -5,11 +5,12 @@ records share storage only; equal records never establish molecular identity.
 Original exploration verifiers receive the complete logical views unchanged.
 """
 
+import hashlib
 import math
 from json.encoder import encode_basestring
 
 from .errors import ArgumentError, StorageError
-from .snapshot import canonical_json, digest
+from .snapshot import ALGORITHM, canonical_json, digest
 
 FORMAT = "sabueso.card_exploration@36"
 RULE = "shared_exploration_values@12"
@@ -288,6 +289,40 @@ def sealed_size(bundle):
     )
 
 
+def _physical_digests(bundle, values):
+    """Verify record seals and hash the same canonical bytes into both bindings."""
+    members = {}
+    outer = hashlib.new(ALGORITHM, b"{")
+    separator = b""
+    for key in sorted(bundle.keys() - {"bundle_digest", "values"}):
+        field = canonical_json(bundle[key]).encode("utf-8")
+        if key != "digests":
+            members[key] = f"{ALGORITHM}:{hashlib.new(ALGORITHM, field).hexdigest()}"
+        outer.update(separator + encode_basestring(key).encode("utf-8") + b":")
+        outer.update(field)
+        separator = b","
+
+    # The closed outer key set places values last. Each verified value ID is
+    # ASCII without JSON escapes, so the entry can reuse the encoded record.
+    outer.update(b',"values":{')
+    pool = hashlib.new(ALGORITHM, b"{")
+    separator = b""
+    for key in sorted(values):
+        record = values[key]
+        _require(type(record) is dict, "Shared exploration value digest differs.")
+        wire = canonical_json(record).encode("utf-8")
+        expected = f"SV_{ALGORITHM}:{hashlib.new(ALGORITHM, wire).hexdigest()}"
+        _require(key == expected, "Shared exploration value digest differs.")
+        entry = separator + b'"' + expected.encode("ascii") + b'":' + wire
+        pool.update(entry)
+        outer.update(entry)
+        separator = b","
+    pool.update(b"}")
+    outer.update(b"}}")
+    members["values"] = f"{ALGORITHM}:{pool.hexdigest()}"
+    return members, f"{ALGORITHM}:{outer.hexdigest()}"
+
+
 def unpack(
     bundle, expected_digest=None, *, limit=LOGICAL_LIMIT, component_limit=64 * 1024**2
 ):
@@ -319,22 +354,18 @@ def unpack(
         and type(producer["scope"]) is str,
         "Unsupported shared exploration verifier.",
     )
-    members = {
-        key: digest(canonical_json(value))
-        for key, value in bundle.items()
-        if key not in ("digests", "bundle_digest")
-    }
-    actual = digest(
-        canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
+    values = bundle["values"]
+    _require(
+        type(values) is dict and values and all(type(key) is str for key in values),
+        "Missing or malformed shared exploration values.",
     )
+    members, actual = _physical_digests(bundle, values)
     _require(
         members == bundle["digests"]
         and actual == bundle["bundle_digest"]
         and (expected_digest is None or actual == expected_digest),
         "Shared exploration integrity binding differs.",
     )
-    values = bundle["values"]
-    _require(type(values) is dict and values, "Missing shared exploration values.")
 
     def reference(token):
         if type(token) is dict:
@@ -352,10 +383,6 @@ def unpack(
     _require(root is not None, "Shared exploration requires an original object root.")
     children, local_size = {}, {}
     for key, record in values.items():
-        _require(
-            type(record) is dict and key == "SV_" + digest(canonical_json(record)),
-            "Shared exploration value digest differs.",
-        )
         kind = record.get("kind")
         if kind == "text":
             _require(

@@ -1,0 +1,200 @@
+{
+  "baseline": "c2fe75e56d3c7099baf80fc8f4790cf44e4a1a59",
+  "python": "3.14.10",
+  "public_input": {
+    "case": "Five-occurrence BTS Deck, second P52270 occurrence, source offset 40",
+    "encoded_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b"
+  },
+  "profiled_baseline": {
+    "profiled_save_s": 71.41515232087113,
+    "profiled_verification_s": 55.384047749917954,
+    "retained_view_verification_s": 21.976,
+    "shared_record_receive_s": 12.43,
+    "native_deck_direct_canonical_json_s": 1.983,
+    "resources": {
+      "peak_owned_rss_bytes": 649064448,
+      "minimum_host_available_bytes": 45681684480,
+      "cpu_affinity": [
+        0
+      ],
+      "elapsed_s": 108.784
+    }
+  },
+  "unprofiled_value_receive": {
+    "pairs": [
+      {
+        "pair": 1,
+        "records": 140982,
+        "phases": {
+          "baseline": {
+            "wall_s": 6.834116535028443,
+            "cpu_s": 6.807210762
+          },
+          "candidate": {
+            "wall_s": 5.245151867857203,
+            "cpu_s": 5.221706543
+          }
+        }
+      },
+      {
+        "pair": 2,
+        "records": 140982,
+        "phases": {
+          "candidate": {
+            "wall_s": 5.201277430169284,
+            "cpu_s": 5.180093107000001
+          },
+          "baseline": {
+            "wall_s": 7.199527306947857,
+            "cpu_s": 7.1686729279999994
+          }
+        }
+      },
+      {
+        "pair": 3,
+        "records": 140982,
+        "phases": {
+          "baseline": {
+            "wall_s": 7.171282353112474,
+            "cpu_s": 7.141346544000001
+          },
+          "candidate": {
+            "wall_s": 5.328507741913199,
+            "cpu_s": 5.305963448
+          }
+        }
+      }
+    ],
+    "median_cpu_s": {
+      "baseline": 7.141346544000001,
+      "candidate": 5.221706543
+    },
+    "resources": {
+      "peak_owned_rss_bytes": 485675008,
+      "minimum_host_available_bytes": 43956535296,
+      "cpu_affinity": [
+        17
+      ],
+      "elapsed_s": 40.925
+    }
+  },
+  "unprofiled_backend_runs": [
+    {
+      "run": "matched-three",
+      "order": [
+        "baseline-3",
+        "candidate-3"
+      ],
+      "baseline": {
+        "save_s": 38.29906721995212,
+        "verification_s": 30.784517782041803,
+        "cold_reopen_s": 34.33060970809311,
+        "save_cpu_s": 38.033315138,
+        "verification_cpu_s": 30.614808059,
+        "cold_reopen_cpu_s": 34.144136636,
+        "portable_panels": 3,
+        "sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e"
+      },
+      "candidate": {
+        "save_s": 33.79600394889712,
+        "verification_s": 26.71898006601259,
+        "cold_reopen_s": 28.216841309098527,
+        "save_cpu_s": 33.559277056999996,
+        "verification_cpu_s": 26.575363953,
+        "cold_reopen_cpu_s": 28.068204046999995,
+        "portable_panels": 3,
+        "sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e"
+      },
+      "resources": {
+        "peak_owned_rss_bytes": 683696128,
+        "minimum_host_available_bytes": 44149825536,
+        "cpu_affinity": [
+          16
+        ],
+        "elapsed_s": 142.798
+      }
+    },
+    {
+      "run": "matched-two",
+      "order": [
+        "candidate-2",
+        "baseline-2"
+      ],
+      "candidate": {
+        "save_s": 32.946537734009326,
+        "verification_s": 25.617300648009405,
+        "cold_reopen_s": 29.063737462973222,
+        "save_cpu_s": 32.700931875,
+        "verification_cpu_s": 25.485989798999995,
+        "cold_reopen_cpu_s": 28.920988280999993,
+        "portable_panels": 3,
+        "sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e"
+      },
+      "baseline": {
+        "save_s": 36.86807423294522,
+        "verification_s": 29.079667379846796,
+        "cold_reopen_s": 32.76227576704696,
+        "save_cpu_s": 36.582892699,
+        "verification_cpu_s": 28.924274363000002,
+        "cold_reopen_cpu_s": 32.58551887099999,
+        "portable_panels": 3,
+        "sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e"
+      },
+      "resources": {
+        "peak_owned_rss_bytes": 686460928,
+        "minimum_host_available_bytes": 43401482240,
+        "cpu_affinity": [
+          16
+        ],
+        "elapsed_s": 201.327
+      }
+    }
+  ],
+  "unprofiled_backend_wall_median_s": {
+    "save_s": {
+      "baseline": 37.58357072644867,
+      "candidate": 33.371270841453224
+    },
+    "verification_s": {
+      "baseline": 29.9320925809443,
+      "candidate": 26.168140357010998
+    },
+    "cold_reopen_s": {
+      "baseline": 33.54644273757003,
+      "candidate": 28.640289386035874
+    }
+  },
+  "excluded_backend_run": {
+    "run": "matched-one",
+    "reason": "Shared CPU contention and nonzero wrapper exit after a live script edit.",
+    "partial_results_validated_identical_files": true
+  },
+  "checks": {
+    "native": {
+      "passed": 273,
+      "resources": {
+        "peak_owned_rss_bytes": 415580160,
+        "minimum_host_available_bytes": 44086542336,
+        "cpu_affinity": [
+          12
+        ],
+        "elapsed_s": 141.582
+      }
+    },
+    "explorer": {
+      "passed": 58,
+      "resources": {
+        "peak_owned_rss_bytes": 331599872,
+        "minimum_host_available_bytes": 44147961856,
+        "cpu_affinity": [
+          17
+        ],
+        "elapsed_s": 171.216
+      }
+    },
+    "independent_full_reopen": true,
+    "matching_current_and_back_panels": 3,
+    "network_during_measurement": false
+  },
+  "scope": "One public BTS route. Fenced local observer with 4 GiB owned RSS per job and 16 GiB host-available floor. No GUI, timing budget, cross-session proof, or release qualification."
+}

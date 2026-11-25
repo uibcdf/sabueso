@@ -293,9 +293,10 @@ def _restore(
         and bundle["format"] == FORMAT,
         "Unknown or malformed Deck reading format.",
     )
-    actual = digest(
-        canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
+    canonical = canonical_json(
+        {k: v for k, v in bundle.items() if k != "bundle_digest"}
     )
+    actual = digest(canonical)
     _require(
         bundle["bundle_digest"] == actual
         and (expected_digest is None or expected_digest == actual),
@@ -310,7 +311,10 @@ def _restore(
         "Invalid original Deck inputs.",
     )
     readers, overviews, captures = {}, {}, {}
-    logical = len(canonical_json(bundle).encode("utf-8"))
+    # Adding the seal contributes its canonical field and one comma to the body.
+    seal = canonical_json({"bundle_digest": actual})
+    logical = len(canonical.encode("utf-8")) + len(seal) - 1
+    del canonical
     transport._check("max_logical_bytes", logical, max_logical_bytes)
     fingerprints = None
     for key, component in bundle["cards"].items():

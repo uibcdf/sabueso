@@ -513,6 +513,28 @@ def test_current_cached_records_keep_entities_units_and_positions():
     assert len(restored["objects"]["synthetic"]["positions"]) == 3
 
 
+@pytest.mark.parametrize("change", ["record", "member", "outer"])
+def test_current_shared_reader_checks_each_physical_seal(change):
+    from sabueso.core import card_exploration_shared_values_v12 as current
+
+    source = _current_codec_original(current, ["α" * 300, -0.0, 1, 1.0])
+    packet = current.pack(source, threshold=0, min_saving=-(10**9))
+    if change == "record":
+        record = next(r for r in packet["values"].values() if r["kind"] == "text")
+        record["value"] = "β" * 300
+    packet = _seal(packet)
+    if change == "member":
+        packet["digests"]["values"] = digest("different pool")
+        packet["bundle_digest"] = digest(
+            canonical_json({k: v for k, v in packet.items() if k != "bundle_digest"})
+        )
+    if change == "outer":
+        packet["bundle_digest"] = digest("different bundle")
+
+    with pytest.raises(StorageError, match="Shared exploration .* differs"):
+        current.unpack(packet)
+
+
 def test_current_cached_packing_preserves_logical_budget():
     from sabueso.core import card_exploration_shared_values_v12 as current
 

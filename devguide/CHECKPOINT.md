@@ -72,8 +72,10 @@ the 64 MiB decoded limit. The [save optimization plan](pending_proposals/interac
 records the scoped sources implementation, canonical serialization reuse and
 progress feedback. Three matched Qt pairs bring the median BTS save from
 82.15 to 38.76 s with identical portable output. The existing complete
-composer handles other trails. Resume with the remaining native verifier cost
-and the provider and reference-pane parity work under S6.2.
+composer handles other trails. The [native verification follow-up](pending_proposals/interactive_workspace_save_plan_20261125.md#native-verification-follow-up)
+reuses canonical value bytes for all three integrity bindings and computes
+the exact sealed Deck length from its verified body. Resume with retained-view
+verification and the provider and reference-pane parity work under S6.2.
 
 ## First guided researcher walkthrough — 2026-11-24
 
