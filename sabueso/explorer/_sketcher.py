@@ -43,6 +43,10 @@ class _Sketcher:
         self.assertion_id = provider_context["sourceAssertionId"]
 
     def location(self, session):
+        from ._workspace_scope import _ScopedReading
+
+        if isinstance(session, _ScopedReading):
+            session = session.reading
         reading = session.card_session if isinstance(session, _DeckSession) else session
         if not isinstance(reading, _Session) or reading.explorer is None:
             return None

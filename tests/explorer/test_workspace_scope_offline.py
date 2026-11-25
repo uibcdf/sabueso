@@ -15,10 +15,12 @@ import pytest
 from sabueso.core.card import Card
 from sabueso.core.card_exploration_storage import operation_key
 from sabueso.core.deck import Deck
-from sabueso.core.errors import StorageError
+from sabueso.core.errors import ArgumentError, StorageError
+from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._service import _Service
 from sabueso.explorer._session import _Session
+from sabueso.explorer._sketcher import _Sketcher
 from sabueso.explorer._workspace import read_workspace, save_workspace
 from sabueso.explorer._workspace_scope import WorkspaceScope
 
@@ -31,7 +33,7 @@ def semantic(panel):
     return {
         key: value
         for key, value in panel.items()
-        if key not in ("revision", "can_save")
+        if key not in ("revision", "can_save", "can_pin_reference")
     }
 
 
@@ -47,6 +49,86 @@ def current_generation(cache, raw):
     key = cache._key(hashlib.sha256(raw).hexdigest())
     receipt = cache.generations.receipt(key)
     return cache.generations.generation(receipt), receipt
+
+
+def test_scoped_drawing_source_replays_at_the_exact_occurrence(tmp_path, monkeypatch):
+    card = Card(
+        meta={
+            "card_id": "sabueso:small_molecule:test:one",
+            "entity_type": "small_molecule",
+        }
+    )
+    source = {"chem_comp": {"id": "BTS"}, "descriptors": []}
+    assertion = make_source_assertion(
+        "relationships.same_as",
+        source,
+        "PDB CCD",
+        "BTS",
+        "2026-11-24",
+        subject_ref="pdb.ligand:BTS",
+    )
+    card.source_assertion_store.add(assertion)
+    session = _DeckSession(Deck([card, card]), tmp_path)
+    service = _Service(tmp_path, session)
+    parent = tmp_path / "drawing-workspace.json.gz"
+    save_workspace(service, parent)
+    raw = parent.read_bytes()
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    deck = service.load_reading(raw)
+    member = deck["items"][1]["ref"]
+    overview = service.action(
+        {"name": "open", "revision": deck["revision"], "item_ref": member}
+    )
+    scoped = service.session
+    assert scoped.original == raw
+    sketcher = object.__new__(_Sketcher)
+    sketcher.cards = {overview["deck_context"]["current_card"]["card_ref"]}
+    sketcher.assertion_id = assertion["id"]
+    sketcher.original = {
+        "chem_comp": source["chem_comp"],
+        "rcsb_chem_comp_descriptor": source["descriptors"],
+    }
+    sketcher.binding = {"sourceSha256": "synthetic"}
+    sketcher.document = {}
+    service.sketcher = sketcher
+
+    async def open_source():
+        loop = asyncio.get_running_loop()
+
+        def schedule(executor, action):
+            async def run():
+                return action()
+
+            return loop.create_task(run())
+
+        monkeypatch.setattr(loop, "run_in_executor", schedule)
+        return await service.indexed_action(
+            {"name": "drawing_source", "revision": overview["revision"]}
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            type(scoped),
+            "_complete",
+            lambda self: pytest.fail(
+                "Drawing source must use the verified focal scope"
+            ),
+        )
+        assert (
+            service.response(overview)["panel"]["drawing"]["deck_occurrence"] == member
+        )
+        opened = asyncio.run(open_source())["panel"]
+        assert assertion["id"] in opened["text"]
+        assert opened["deck_context"]["member_ref"] == member
+        with pytest.raises(ArgumentError):
+            asyncio.run(open_source())
+
+    full = service.session._complete()
+    assert semantic(full.panel()) == semantic(service.session.panel())
+    assert semantic(act(full, "back")) == semantic(overview)
+    assert semantic(act(service.session, "back")) == semantic(overview)
+    assert parent.read_bytes() == raw
 
 
 def test_scoped_file_open_and_mid_trail_fallback(tmp_path, monkeypatch):

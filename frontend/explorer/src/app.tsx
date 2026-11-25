@@ -15,7 +15,7 @@ type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
-type Panel={workspace?:'deck';indexed?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
+type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
   topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
@@ -231,7 +231,7 @@ function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,mana
       {molecular?.can_reopen&&<button disabled={molecularBusy} title="Start a fresh view of the captured initial input; no camera, selection or scene recovery" onClick={()=>void molecularAction(true)}>Reopen initial model</button>}
       <button disabled={comparing} onClick={floating}>Float reading</button>
       <button disabled={comparing} onClick={reset}>Reset layout</button>
-      <button disabled={busy||!!panel.indexed} title="Keep a reference for this session" onClick={()=>void manageReference('pin')}>{reference?'Replace reference with current reading':'Pin as reference'}</button>
+      <button disabled={busy||(panel.indexed&&!panel.can_pin_reference)} title="Keep a reference for this session" onClick={()=>void manageReference('pin')}>{reference?'Replace reference with current reading':'Pin as reference'}</button>
       {reference&&<>
         <button onClick={toggleComparison}>{comparing?'Exit comparison':'Compare readings'}</button>
         <button disabled={comparing} onClick={floatReference}>Float reference</button>
@@ -320,6 +320,7 @@ function App(){
     const update=referenceUpdate.current, origin=document.activeElement;
     referencePosition.captureCurrent();
     setBusy(true);
+    if(name==='pin')setMessage('Opening the reference reading…');
     const body=name==='pin'
       ? {name,revision:panel.revision,reference_revision:reference?.revision??''}
       : {name,revision:reference!.revision,...extra};

@@ -1,0 +1,99 @@
+{
+  "parent": "be7e99ffaaf6021cb86f75a3469dede32d75060d",
+  "scope": "Exact public BTS original and checked MolSysSketcher development ZIP in the Linux Qt explorer under owned Xvfb. One cold and one prepared-cache observation.",
+  "launcher": [
+    "--experimental-scope",
+    "--sketcher-handoff"
+  ],
+  "verified_handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+  "qt": {
+    "observations": [
+      {
+        "mode": "cold",
+        "indexed": false,
+        "timings": {
+          "open": 28.810071097999998,
+          "open_bts": 0.22215945099999954,
+          "pin": 2.2577899700000015,
+          "reference_sources": 0.3067119010000024,
+          "reference_back": 0.1888139880000017,
+          "drawing_source": 0.31556203899999674,
+          "pin_assertion": 2.2048079890000007,
+          "drawing_back": 0.22329280799999834,
+          "reference_back_from_assertion": 0.16175675800000316,
+          "return_to_deck": 0.13842986199999724
+        },
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "deck": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "card": "XV_1b36a94dda0dee66c0dba85a6ca7f9ca860d1f8d0ce5c9932eecde1a36a08b01",
+        "member": "DM_40da77dccee5c7c0e53ab8bac27374aafbc29357a6b84b5ea915260f9d254479",
+        "assertion": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+        "source_view": "XV_b625b099979b41ce970038696350609f194d82df2577f35bfdf77b6524db279f"
+      },
+      {
+        "mode": "warm",
+        "indexed": true,
+        "timings": {
+          "open": 0.4696887020000004,
+          "open_bts": 0.5036048129999999,
+          "pin": 0.2920580339999997,
+          "reference_sources": 0.3422555319999992,
+          "reference_back": 0.1974074389999996,
+          "drawing_source": 0.441838256,
+          "pin_assertion": 0.2678817369999997,
+          "drawing_back": 0.3005564109999996,
+          "reference_back_from_assertion": 0.19056188899999962,
+          "return_to_deck": 0.23137042199999996
+        },
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "deck": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "card": "XV_1b36a94dda0dee66c0dba85a6ca7f9ca860d1f8d0ce5c9932eecde1a36a08b01",
+        "member": "DM_40da77dccee5c7c0e53ab8bac27374aafbc29357a6b84b5ea915260f9d254479",
+        "assertion": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+        "source_view": "XV_b625b099979b41ce970038696350609f194d82df2577f35bfdf77b6524db279f"
+      }
+    ],
+    "resources": {
+      "elapsed_s": 50.981,
+      "peak_owned_rss_bytes": 1517731840,
+      "minimum_host_available_bytes": 41823395840,
+      "cpu_affinity": [
+        15,
+        16
+      ]
+    },
+    "assertions": [
+      "Real MolSysSketcher SVG and 18 retained bonds",
+      "Exact Card and Deck occurrence and PDB CCD assertion",
+      "Independent reference sources and Back",
+      "Re-pinning from the drawing assertion and independent Back in both panes",
+      "Retained drawing selection after Back",
+      "Stale drawing revision refused",
+      "Exact Deck return and original file unchanged"
+    ]
+  },
+  "offline": {
+    "passed": 58,
+    "resources": {
+      "elapsed_s": 157.399,
+      "peak_owned_rss_bytes": 296075264,
+      "minimum_host_available_bytes": 41817735168,
+      "cpu_affinity": [
+        17
+      ]
+    },
+    "controls": [
+      "Drawing-source action and reference pin pass without complete admission in an eligible scope",
+      "Drawing-source journal replays against the completely verified original",
+      "Missing reference scope falls back without adopting a new primary revision"
+    ]
+  },
+  "frontend": {
+    "typecheck": true,
+    "build": true
+  },
+  "resource_policy": {
+    "ram_floor_gib": 16,
+    "observed_process_tree_ceiling_gib": 4
+  }
+}

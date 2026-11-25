@@ -220,7 +220,8 @@ output directory to use a previously prepared scope. **Save workspace**
 publishes a complete original from that session. **Save reading** still
 requires the complete reader for the separate native Card or Deck export.
 The launcher accepts one independent reading session in this mode. Source
-queries are still explicit.
+queries are still explicit. Pass the verified local BTS ZIP with
+`--sketcher-handoff` to enable its source-linked 2D drawing on either reader.
 
 The app owns a private `.sabueso-reader-cache/managed` under the output directory.
 An exact encoded digest and receiving implementation revision select an
@@ -462,10 +463,10 @@ with independent output verification. The retained-view follow-up reduces
 repeated native verifier work. Remaining save cost and broader trail reuse
 can be reassessed alongside the scoped-reader feature checks.
 
-Extend measured coverage of the native actions and provider workflows. Start
-by checking the reference pane and the source-bound molecular panels through
-scoped reopening and return. Test actual available provider routes on the
-same originals and compare complete reading, scoped reading and fallback.
+Extend measured coverage of the native actions and provider workflows beyond
+the verified BTS drawing and reference actions below. Test actual available
+provider routes on the same originals and compare complete reading, scoped
+reading and fallback.
 Wider coverage and provider parity remain prerequisites for default adoption.
 Measure early size feedback and exact component reuse for larger active trails
 beyond the retained Deck sources route.
@@ -486,12 +487,36 @@ reference and the reading had no drawing descriptor or original drawing
 source action. This uses the verified development ZIP and exercises the
 consumer's public reading data without a new Qt rendering run.
 
-Restore temporary reference and source-bound drawing parity in the scoped
-consumer before reconsidering default adoption. For the reference, keep its
-navigation and capture registries independent of the primary pane. For the
-drawing, exercise the descriptor, exact assertion, Back and both the normal
-and scoped action paths. The [receiving receipt](../evidence/interactive_workspace_retained_view_verification_20261125.json)
-records the observed results under [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
+The [initial receipt](../evidence/interactive_workspace_retained_view_verification_20261125.json)
+records both gaps under [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124).
+
+#### Scoped BTS drawing and independent reference
+
+The drawing descriptor uses the scoped focal Card and validates the same
+PDB CCD assertion and provider binding as the complete route. The scoped
+action opens that typed location locally and retains it for exact replay
+when an action later requires complete verification.
+
+Pinning a scoped reading restores a fresh leased scope and replays the
+primary pane's typed actions. The new reference gets its own reading revision
+and mutable navigation registries. If a verified scope cannot recover the
+exact point, the original complete reader reconstructs an independent
+reference and checks its position before publication.
+
+One cold and one warm Linux Qt run opened the same public BTS Deck with the
+verified local handoff. Both displayed the drawing, selected an atom, opened
+its exact PDB CCD assertion, restored drawing selection with Back, navigated
+the reference independently and returned to the same Deck. The reference
+could also be pinned from the open assertion and return to the same Card
+while the primary pane kept its own position.
+
+From file selection to the visible Deck, the empty-cache run took 28.81 s
+and the prepared-cache run took 0.47 s. Pinning the BTS Card took 2.26 and
+0.29 s respectively. Opening the drawing source took 0.32 and 0.44 s.
+These are individual observations in Linux Qt under Xvfb. The offline
+checks verify a local drawing-source action without complete replay and
+the exact reference fallback when the scope cannot be acquired.
+[Scoped parity receipt](../evidence/interactive_workspace_scoped_parity_20261125.json)
 
 ## Make first import faster in its own right
 

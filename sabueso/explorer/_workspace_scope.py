@@ -352,6 +352,23 @@ class _ScopedReading:
             proof=self.proof,
         )
 
+    def reference_copy(self):
+        """Give the reference its own native registries and cache lease."""
+        if self.original is None:
+            from ._reference import independent_reading
+
+            return independent_reading(self.reading)
+        if self.cache is not None and self.proof is not None:
+            candidate = self.cache.lookup(self.original, self.proof[1])
+            if candidate is not None:
+                try:
+                    self._replay(candidate)
+                    if candidate._identity() == self._identity():
+                        return candidate
+                except (ArgumentError, StorageError):
+                    pass
+        return self._complete()
+
     def cached_action(self, body):
         if isinstance(self.reading, _RetainedTrail):
             return body["name"] in ("back", "back_to") or (
@@ -379,6 +396,7 @@ class _ScopedReading:
         return (
             card is None
             or self.cached_action(body)
+            or name == "drawing_source"
             or name == "topic"
             and body.get("topic") == "sources"
             or name == "topic"
@@ -441,6 +459,10 @@ class _ScopedReading:
                     else candidate
                 )
                 self.reading.read_only = True
+                if name == "drawing_source":
+                    # The service supplies this checked locator separately
+                    # from user action fields. Rebind it when replaying.
+                    action["_drawing_source"] = kwargs["drawing_source"]
                 self.journal = (*self.journal, action)
                 return panel
         candidate = self._complete(repair=repair)
@@ -558,6 +580,20 @@ class _ScopedReading:
             _point(reading),
         )
 
+    def _identity(self):
+        if isinstance(self.reading, _RetainedTrail):
+            return self.reading.points[self.reading.position]["identity"]
+        return _point(self.reading)
+
+    def _replay(self, candidate):
+        for step in self.journal:
+            request = {**step, "revision": candidate.revision}
+            source = request.pop("_drawing_source", None)
+            if source is None:
+                candidate.dispatch(request)
+            else:
+                candidate.dispatch(request, drawing_source=source)
+
     def _complete(self, *, repair=False):
         bundle = _decode(self.original)
         admitted = _restore_reading(bundle, self.reading.output_directory)
@@ -566,15 +602,8 @@ class _ScopedReading:
                 _digest(self.original), bundle, admitted, rejected=self.lease.path.name
             )
         candidate, _, _ = admitted
-        for step in self.journal:
-            candidate.dispatch({**step, "revision": candidate.revision})
-        reading = self.reading
-        previous = (
-            reading.points[reading.position]["identity"]
-            if isinstance(reading, _RetainedTrail)
-            else _point(reading)
-        )
-        if _point(candidate) != previous:
+        self._replay(candidate)
+        if _point(candidate) != self._identity():
             raise StorageError(
                 "The complete reader did not recover the scoped return point."
             )

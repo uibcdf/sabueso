@@ -1166,6 +1166,12 @@ For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package
 data gates. Check repeated Deck occurrences, exact source/Back, both revision
 boundaries, refused actions, inert saved reopening and the primary save status.
+Across scoped and complete readers, verify that an independent cached
+reference retains its occurrence, uses its own registries and can fall back
+to the complete original when its scope is unavailable. For the verified
+BTS drawing, exercise the scoped worker, exact assertion and Back, including
+replaying that action through the complete reader.
+[Linux Qt scoped parity](evidence/interactive_workspace_scoped_parity_20261125.json)
 Build and typecheck the frontend. Run
 `devtools/deck_explorer_journey.mjs --receive-reference` on the prepared public
 mixed Deck, with a separate `--model` run for the experimental live Viewer.

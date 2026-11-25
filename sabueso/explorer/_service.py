@@ -14,6 +14,7 @@ import signal
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
+from functools import partial
 from pathlib import Path
 from time import monotonic
 from urllib.parse import urlsplit
@@ -160,26 +161,24 @@ class _Service:
             and body.get("name") in ("save", "reopen")
         ):
             raise ArgumentError("The indexed prototype is read-only.")
-        drawing_source = None
-        if isinstance(body, dict) and body.get("name") == "drawing_source":
-            if (
-                self.sketcher is not None
-                and body.get("revision") == self.session.revision
-            ):
-                drawing_source = self.sketcher.location(self.session)
-            if drawing_source is None:
-                raise ArgumentError("Open a drawing from the current retained reading.")
-        panel = self.session.dispatch(body, drawing_source=drawing_source)
+        panel = self.session.dispatch(body, **self._drawing_arguments(body))
         if body["name"] == "reopen":
             self.reference = None
         if body["name"] != "save":
             self._workspace_changed()
         return panel
 
+    def _drawing_arguments(self, body):
+        if not isinstance(body, dict) or body.get("name") != "drawing_source":
+            return {}
+        if self.sketcher is not None and body.get("revision") == self.session.revision:
+            location = self.sketcher.location(self.session)
+            if location is not None:
+                return {"drawing_source": location}
+        raise ArgumentError("Open a drawing from the current retained reading.")
+
     def reference_action(self, body):
         """Navigate a temporary reading using revisions private to that pane."""
-        if self._indexed:
-            raise ArgumentError("References require the complete workspace reader.")
         if not isinstance(body, dict) or not isinstance(body.get("name"), str):
             raise ArgumentError("Invalid reference reading action.")
         name = body["name"]
@@ -194,7 +193,19 @@ class _Service:
                 raise ArgumentError("The readings changed. Reload before pinning.")
             from ._reference import independent_reading
 
-            candidate = independent_reading(self.session)
+            copy_reference = getattr(self.session, "reference_copy", None)
+            if self._indexed and copy_reference is None:
+                raise ArgumentError("References require a verified workspace reading.")
+            if (
+                self._indexed_pending is not None
+                and not self._indexed_pending[0].done()
+            ):
+                raise ArgumentError("Wait for the current navigation to finish.")
+            candidate = (
+                copy_reference()
+                if copy_reference is not None
+                else independent_reading(self.session)
+            )
             candidate.revision = secrets.token_hex(16)
             candidate.saved = None
             panel = candidate.panel()
@@ -222,6 +233,8 @@ class _Service:
         resolution = self.resolution.panel() if self.resolution else None
         if panel is not None and self._indexed:
             panel = {**panel, "can_save": False, "indexed": True}
+            if hasattr(self.session, "reference_copy"):
+                panel["can_pin_reference"] = True
         if panel is not None and self.sketcher is not None and self.session is not None:
             if panel["revision"] == self.session.revision:
                 drawing = self.sketcher.describe(self.session, panel)
@@ -391,8 +404,11 @@ class _Service:
             before = source.panel()
             revision = self._workspace_revision
             cancel = asyncio.Event()
+            dispatch = partial(
+                candidate.dispatch, body, **self._drawing_arguments(body)
+            )
             worker = asyncio.get_running_loop().run_in_executor(
-                self._indexed_executor, candidate.dispatch, body
+                self._indexed_executor, dispatch
             )
             worker.add_done_callback(
                 lambda future: future.exception() if not future.cancelled() else None

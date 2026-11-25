@@ -10,6 +10,8 @@ from sabueso.core.errors import ArgumentError, StorageError
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._service import _Service
 from sabueso.explorer._session import _Session
+from sabueso.explorer._workspace import save_workspace
+from sabueso.explorer._workspace_scope import WorkspaceScope
 
 
 @pytest.fixture(autouse=True)
@@ -71,6 +73,57 @@ def test_reference_keeps_exact_source_and_repeated_deck_occurrence(tmp_path):
     assert back["deck_context"]["member_ref"] == first_member
     assert act(service, "deck", pane="reference")["view_ref"] == outer["view_ref"]
     assert service.panel() == second
+
+
+def test_scoped_reference_is_independent_and_falls_back_when_cache_is_missing(
+    tmp_path, monkeypatch
+):
+    card = Card(
+        meta={"card_id": "sabueso:protein:test:repeated", "entity_type": "protein"}
+    )
+    service = _Service(tmp_path, _DeckSession(Deck([card, card]), tmp_path))
+    path = tmp_path / "original.json.gz"
+    save_workspace(service, path)
+    raw = path.read_bytes()
+    cache = service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    deck = service.load_reading(raw)
+    member = deck["items"][1]["ref"]
+    overview = act(service, "open", item_ref=member)
+    primary = service.session
+    assert primary.original == raw
+    before = service.workspace_state()
+    native = primary.reading.card_session.explorer._session
+    views = set(native["views"])
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            type(primary),
+            "_complete",
+            lambda self: pytest.fail(
+                "A warm reference should use independently restored scope"
+            ),
+        )
+        assert service.response(overview)["panel"]["can_pin_reference"]
+        copied = pin(service)
+        assert copied["view_ref"] == overview["view_ref"]
+        assert copied["deck_context"]["member_ref"] == member
+        assert service.reference.lease is not primary.lease
+        assert service.reference.reading.card_session.explorer._session is not native
+        sources = act(service, "topic", pane="reference", topic="sources")
+        assert sources["view_ref"] != copied["view_ref"]
+        assert act(service, "back", pane="reference")["view_ref"] == copied["view_ref"]
+        assert act(service, "deck", pane="reference")["view_ref"] == deck["view_ref"]
+
+    monkeypatch.setattr(cache, "lookup", lambda *args: None)
+    complete = pin(service)
+    assert complete["view_ref"] == overview["view_ref"]
+    assert complete["deck_context"]["member_ref"] == member
+    assert isinstance(service.reference, _DeckSession)
+    assert service.session is primary and service.workspace_state() == before
+    assert set(native["views"]) == views
+    assert service.panel()["view_ref"] == overview["view_ref"]
+    assert path.read_bytes() == raw
 
 
 def test_reference_source_visit_is_absent_from_primary_saved_capture(tmp_path):
