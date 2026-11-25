@@ -1,0 +1,261 @@
+{
+  "format": "sabueso.workspace_index_and_reopen_checkpoint@1",
+  "date_local": "2026-11-24",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "929d0fe6366476a803cd030200b896f009537cff",
+  "verified_source_sha256": {
+    "sabueso/core/card_access.py": "37be975e3176eac18a7920aecc7594bd3f4bd69aa1d66c95e77c39150e737a7c",
+    "sabueso/core/card_capture.py": "fd143c08135e03ab242f81d15f273bac47158eebf3be62bcdccf39e029cba07f",
+    "sabueso/core/card_exploration.py": "e0c11fe4a33823fdc8554b7373a366976f95d2157087f7ed7c3d9efb75d9e06f",
+    "sabueso/core/card_exploration_storage.py": "b736996fc9458734e21182c0e40fe8445e912a75484b4480a6f6a2d5bdb35d1b",
+    "sabueso/core/card_exploration_verification_v35.py": "e26a42f9b760149d9477c3af469f06f5a5013023a79793fd91722629292e7c1c",
+    "sabueso/explorer/_service.py": "14e16f067a789227ebc1e89e2d6cced7068b0898e10d975bc1f27104952b940c",
+    "sabueso/explorer/_workspace.py": "62c3c63d5720a290a1c73d62b9a2d0d892513a2091c8c2dd8226360df98c22cc",
+    "tests/explorer/test_workspace_offline.py": "79402b1423830f87224ebdeafbe329787fdf3daf2dfcba22c7ea3552e55db69b"
+  },
+  "scope": "Selected offline checks on Python 3.14, paired cold backend and Linux/Xvfb Qt observations, native close controls and isolated reversible physical reference encoding.",
+  "cold_index_increment": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "panel_sha256": "327fa4ae5af339fdc02179aa5d320111a428211d2884c3e4f3b112f3c62332cc",
+    "baseline_seconds": 39.62142615788616,
+    "candidate_seconds": 36.55927769304253,
+    "baseline_resources": {
+      "elapsed_s": 43.53,
+      "peak_owned_rss_bytes": 497881088,
+      "minimum_host_available_bytes": 52619300864,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "candidate_resources": {
+      "elapsed_s": 40.262,
+      "peak_owned_rss_bytes": 497840128,
+      "minimum_host_available_bytes": 52745768960,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "cold_final": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "panel_sha256": "327fa4ae5af339fdc02179aa5d320111a428211d2884c3e4f3b112f3c62332cc",
+    "baseline_seconds": 40.806331175146624,
+    "candidate_seconds": 34.959637243067846,
+    "baseline_resources": {
+      "elapsed_s": 44.596,
+      "peak_owned_rss_bytes": 499978240,
+      "minimum_host_available_bytes": 51817181184,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "candidate_resources": {
+      "elapsed_s": 38.555,
+      "peak_owned_rss_bytes": 497639424,
+      "minimum_host_available_bytes": 52690255872,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt_open_save_reopen": {
+    "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "panel_sha256": "e1fa6e2d1ddafe1942714d8d4af7bec02ea6b7202f9aebcb0bdf263061fa2075",
+    "baseline": {
+      "open_seconds": 27.470209909,
+      "save_seconds": 42.461199847,
+      "reopen_seconds": 29.491720478999994
+    },
+    "candidate": {
+      "open_seconds": 29.334192066999996,
+      "save_seconds": 42.98978631899999,
+      "reopen_seconds": 0.18292398599999432
+    },
+    "baseline_resources": {
+      "elapsed_s": 106.45,
+      "peak_owned_rss_bytes": 1445203968,
+      "minimum_host_available_bytes": 51873677312,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "candidate_resources": {
+      "elapsed_s": 79.458,
+      "peak_owned_rss_bytes": 1436078080,
+      "minimum_host_available_bytes": 51903336448,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt_close_and_replacement": {
+    "checks": {
+      "new_capture_unsaved": true,
+      "native_close_offers_three_actions": true,
+      "cancel_keeps_original_reading": true,
+      "cancel_restores_keyboard_control": true,
+      "full_save_clears_unsaved": true,
+      "layout_and_scroll_leave_saved_state": true,
+      "navigation_marks_workspace_unsaved": true,
+      "reading_only_does_not_save_workspace": true,
+      "failed_save_keeps_window_and_unsaved_state": true,
+      "previous_workspace_not_overwritten": true,
+      "retry_saves_then_closes": true,
+      "original_workspace_opens_clean": true,
+      "unchanged_original_closes_without_choice": true,
+      "reopening_does_not_change_original": true,
+      "discard_closes_without_new_file": true,
+      "empty_window_closes_without_choice": true,
+      "service_loss_does_not_silently_close": true,
+      "save_disabled_without_service": true,
+      "cancel_after_service_loss_keeps_window": true,
+      "explicit_close_after_service_loss": true,
+      "signal_does_not_wait_for_dialog": true,
+      "replacement_starts_with_history_and_reference": true,
+      "cancel_card_keeps_reading_history_reference_and_focus": true,
+      "escape_cancels_deck_with_exact_state": true,
+      "malformed_reading_keeps_reading_history_reference": true,
+      "failed_save_keeps_original_and_offers_retry": true,
+      "save_then_open_keeps_original_history_on_disk": true,
+      "successful_replacement_clears_reference": true,
+      "discard_opens_exact_saved_reading_without_another_save": true,
+      "clean_workspace_can_be_replaced_without_a_prompt": true,
+      "file_types_are_set_before_the_native_picker_opens": true,
+      "cancel_native_reopen_retains_exact_state_and_focus": true,
+      "missing_native_reading_preserves_history_and_reference": true,
+      "saving_before_native_reopen_keeps_both_readings": true,
+      "cancel_workspace_reopen_retains_exact_state_and_focus": true,
+      "missing_workspace_preserves_history_and_reference": true,
+      "save_and_reopen_uses_the_workspace_selected_before_saving": true,
+      "new_save_is_accessible_from_clean_reopen_without_prompt": true,
+      "pending_query_warning": true,
+      "cancel_keeps_pending_query": true,
+      "pending_result_not_adopted_into_save": true,
+      "original_reading_saved_during_pending": true,
+      "pending_window_closes_cleanly": true,
+      "ready_query_does_not_replace_reading_during_prompt": true,
+      "ready_query_remains_separate_after_replacement": true,
+      "retained_query_can_be_opened_explicitly": true,
+      "input_unchanged": true,
+      "no_script_errors": true,
+      "owned_descendants_retired": true
+    },
+    "receipt_sha256": "1b13036c4b513ab4ba66f45db79f9d2452a32dd6c3562522a2d127e3556a0f55",
+    "resources": {
+      "elapsed_s": 63.658,
+      "peak_owned_rss_bytes": 1043333120,
+      "minimum_host_available_bytes": 51819352064,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "selectors": [
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_deck_saved_offline.py",
+      "tests/explorer/test_reference_reading_offline.py",
+      "tests/explorer/test_composition_offline.py",
+      "tests/core/test_card_access_offline.py",
+      "tests/core/test_card_exploration_offline.py",
+      "tests/core/test_exploration_shared_values_offline.py",
+      "tests/core/test_card_saved_knowledge_comparison_offline.py::test_nonempty_bioactivity_catalog_crossing_keeps_original_knowledge_question"
+    ],
+    "counts": {
+      "collected": 245,
+      "deselected": 0,
+      "errors": 0,
+      "executed": 245,
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 245,
+      "reruns": 0,
+      "skipped": 0,
+      "subtests": {},
+      "warnings": 0,
+      "xfailed": 0,
+      "xpassed": 0
+    },
+    "stream_sha256": "a9bb651864c6b67d4f4e27e026088562a0b6e6a9e06f639718d2053e65c089a7",
+    "resources": {
+      "elapsed_s": 149.3,
+      "peak_owned_rss_bytes": 299913216,
+      "minimum_host_available_bytes": 51874856960,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "isolated_physical_reference_experiment": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "exact_original_bytes_after_roundtrip": true,
+    "decoded_bytes": 64562385,
+    "compact_decoded_bytes": 41015014,
+    "gzip_bytes": 19590793,
+    "compact_gzip_bytes": 11066117,
+    "scope": "Test-only reference encoding. Reversible physical transformation, no alternate file reader or integrity format.",
+    "resources": {
+      "elapsed_s": 9.574,
+      "peak_owned_rss_bytes": 562135040,
+      "minimum_host_available_bytes": 52562534400,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
 from pathlib import Path
+from time import monotonic
 from urllib.parse import urlsplit
 
 from depdigest import dep_digest
@@ -107,6 +108,7 @@ class _Service:
         self.queries = _Queries(self)
         self.workspace_saved = None
         self._previous_workspace_saved = None
+        self._recent_workspace = None
         self._workspace_revision = secrets.token_hex(16)
         self._saved_workspace_revision = None
 
@@ -340,6 +342,7 @@ class _Service:
         self.reference = None
         self.resolution = None
         self.resolution_history = []
+        self._recent_workspace = None
         self._workspace_changed()
         return panel
 
@@ -355,6 +358,7 @@ class _Service:
         self.reference = None
         self.resolution = None
         self.resolution_history = []
+        self._recent_workspace = None
         self._workspace_changed()
         return panel
 
@@ -397,6 +401,7 @@ class _Service:
         self.resolution, self.resolution_history = resolution, history
         self.workspace_saved = None
         self._previous_workspace_saved = None
+        self._recent_workspace = None
         self._workspace_changed()
         if workspace:
             self._saved_workspace_revision = self._workspace_revision
@@ -433,8 +438,11 @@ class _Service:
                     )
             if destination is None:
                 raise ArgumentError("Save this workspace before reopening it.")
+            recent = None
+            if destination == self.workspace_saved:
+                recent, self._recent_workspace = self._recent_workspace, None
             session, resolution, history = read_workspace(
-                destination[0], self.output_directory, destination[1]
+                destination[0], self.output_directory, destination[1], _recent=recent
             )
             panel = session.panel() if session else None
             self.session, self.resolution, self.resolution_history = (
@@ -456,9 +464,11 @@ class _Service:
                     f"Cannot create the workspace output: {error}"
                 ) from error
             path = output / f"workspace-{secrets.token_hex(12)}.json.gz"
-            receipt = save_workspace(self, path)
+            self._recent_workspace = None
+            receipt = save_workspace(self, path, _retain_for_reopen=True)
             self._previous_workspace_saved = self.workspace_saved
             self.workspace_saved = (path, receipt["bundle_digest"])
+            self._recent_workspace = receipt.get("_recent")
             self._saved_workspace_revision = self._workspace_revision
             panel = self.panel()
         return self.response(panel)
@@ -667,12 +677,34 @@ class _Service:
 
         app.on_cleanup.append(close_queries)
 
-        async def workspace(request):
-            body = await request.json()
+        async def expire_recent_workspace(destination):
             async with self.lock:
-                result = await asyncio.to_thread(
-                    self.workspace, body, reopen=request.path.endswith("-reopen")
-                )
+                if destination == self.workspace_saved:
+                    self._recent_workspace = None
+
+        expiry = None
+
+        async def workspace(request):
+            nonlocal expiry
+            body = await request.json()
+            reopen = request.path.endswith("-reopen")
+            async with self.lock:
+                result = await asyncio.to_thread(self.workspace, body, reopen=reopen)
+                if not reopen:
+                    if expiry is not None:
+                        expiry.cancel()
+                    expiry = None
+                    if self._recent_workspace is not None:
+                        loop = asyncio.get_running_loop()
+                        destination = self.workspace_saved
+
+                        def expire():
+                            loop.create_task(expire_recent_workspace(destination))
+
+                        expiry = loop.call_later(
+                            max(0, self._recent_workspace.expires - monotonic()),
+                            expire,
+                        )
             return web.json_response(result)
 
         async def layout(request):

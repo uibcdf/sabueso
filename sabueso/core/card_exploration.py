@@ -370,6 +370,15 @@ class CardItem:
 
     @property
     def cells(self):
+        return self._cells()
+
+    def _cells(self, support=None):
+        def support_record():
+            nonlocal support
+            if support is None:
+                support = tuple(self.support)
+            return support
+
         if self._view._record_panel in (
             "clinical",
             "associations",
@@ -401,14 +410,14 @@ class CardItem:
                 from .card_clinical_selection_v1 import COLUMNS
 
             result = self._view._selection._scientific
-            support = tuple(self.support)
+            basis = support_record()
             return MappingProxyType(
                 {
                     column: Cell(
                         deepcopy(result.value(self._entry.key, column)),
                         state=result.cell_state(self._entry.key, column),
                         reason=result.cell_reason(self._entry.key, column),
-                        _support=support,
+                        _support=basis,
                     )
                     for column in COLUMNS
                 }
@@ -417,14 +426,14 @@ class CardItem:
             from .card_literature_selection_v1 import COLUMNS
 
             result = self._view._selection._scientific
-            support = tuple(self.support)
+            basis = support_record()
             return MappingProxyType(
                 {
                     column: Cell(
                         deepcopy(result.value(self._entry.key, column)),
                         state=result.cell_state(self._entry.key, column),
                         reason=result.cell_reason(self._entry.key, column),
-                        _support=support,
+                        _support=basis,
                     )
                     for column in COLUMNS
                 }
@@ -440,7 +449,7 @@ class CardItem:
             values = {
                 column: result.value(self._entry.key, column) for column in COLUMNS
             }
-            support = tuple(self.support)
+            basis = support_record()
             return MappingProxyType(
                 {
                     column: Cell(
@@ -449,7 +458,7 @@ class CardItem:
                         else deepcopy(value),
                         state=result.cell_state(self._entry.key, column),
                         reason=result.cell_reason(self._entry.key, column),
-                        _support=support,
+                        _support=basis,
                     )
                     for column, value in values.items()
                 }
@@ -464,7 +473,7 @@ class CardItem:
                         self._entry.value[column],
                         state=result.cell_state(self._entry.key, column),
                         reason=result.cell_reason(self._entry.key, column),
-                        _support=tuple(self.support),
+                        _support=support_record(),
                     )
                     for column in COLUMNS
                 }
@@ -483,7 +492,7 @@ class CardItem:
                     key: Cell(
                         value,
                         state="unknown" if value is None else "present",
-                        _support=tuple(self.support),
+                        _support=support_record(),
                     )
                     for key, value in fields.items()
                 }
@@ -508,7 +517,7 @@ class CardItem:
                 "value": value,
                 "type": "object",
             }
-            basis = tuple(self.support)
+            basis = support_record()
             return MappingProxyType(
                 {
                     key: Cell(
@@ -537,7 +546,7 @@ class CardItem:
                     key: Cell(
                         value,
                         state="unknown" if value is None else "present",
-                        _support=tuple(self.support),
+                        _support=support_record(),
                     )
                     for key, value in values.items()
                 }
@@ -551,7 +560,7 @@ class CardItem:
                         else self.kind
                         if key == "kind"
                         else self._entry.value[key],
-                        _support=tuple(self.support),
+                        _support=support_record(),
                     )
                     for key in ("label", "kind", "role", "target_ref", "availability")
                 }
@@ -573,7 +582,7 @@ class CardItem:
                     column: Cell(
                         value,
                         state="unknown" if value is None else "present",
-                        _support=tuple(self.support),
+                        _support=support_record(),
                     )
                     for column in (
                         "label",
@@ -646,7 +655,7 @@ class CardItem:
                     else "No retained value for this field."
                     if field_item and value is None
                     else None,
-                    _support=tuple(self.support),
+                    _support=support_record(),
                 ),
                 "type": Cell(
                     "quantity"

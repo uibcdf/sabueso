@@ -7,13 +7,16 @@ provider tokens or layout. Reading never constructs Cards or reacquires sources.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
 import secrets
 import tempfile
 from copy import deepcopy
+from dataclasses import dataclass
 from pathlib import Path
+from time import monotonic
 
 from sabueso.core import exploration_transport as transport
 from sabueso.core.card_exploration_storage import _prepare_bundle as prepare_card_bundle
@@ -29,6 +32,34 @@ from ._session import HISTORY_LIMIT, PAGE_SIZE, TEXT_SIZE, _Session
 FORMAT = "sabueso.explorer_workspace@1"
 LIMIT = transport.BYTE_LIMIT
 LOGICAL_LIMIT = 268435456
+# Retention is optional and uses a smaller allowance than ordinary admission.
+_RECENT_DECODED_LIMIT = 32 * 1024**2
+_RECENT_LOGICAL_LIMIT = 208 * 1024**2
+_RECENT_SECONDS = 60
+
+
+@dataclass(frozen=True)
+class _RecentWorkspace:
+    reading: tuple
+    bundle_digest: str
+    encoded_bytes: int
+    encoded_sha256: str
+    expires: float
+
+    def matches(self, stream, size):
+        if monotonic() >= self.expires or size != self.encoded_bytes:
+            return False
+        hasher = hashlib.sha256()
+        remaining = size
+        while remaining:
+            part = stream.read(min(remaining, transport.CHUNK))
+            if not part:
+                return False
+            remaining -= len(part)
+            hasher.update(part)
+        return (
+            not stream.read(1) and self.encoded_sha256 == "sha256:" + hasher.hexdigest()
+        )
 
 
 def _require(condition, message):
@@ -239,7 +270,9 @@ class _Composer:
         return {"session": self.session(session), "resolution": _resolution(resolution)}
 
 
-def save_workspace(service, path, *, overwrite=False, compression="gzip"):
+def save_workspace(
+    service, path, *, overwrite=False, compression="gzip", _retain_for_reopen=False
+):
     """Internal application saving; original Card/Deck formats stay unchanged."""
     if (
         not isinstance(path, (str, os.PathLike))
@@ -265,7 +298,17 @@ def save_workspace(service, path, *, overwrite=False, compression="gzip"):
     )
     raw = canonical_json(bundle).encode("utf-8")
     transport._check("max_decoded_bytes", len(raw), LIMIT)
-    _restore(bundle, service.output_directory, bundle["bundle_digest"])
+    logical_usage = (
+        [] if _retain_for_reopen and len(raw) <= _RECENT_DECODED_LIMIT else None
+    )
+    reading = _restore(
+        bundle,
+        service.output_directory,
+        bundle["bundle_digest"],
+        _logical_usage=logical_usage,
+    )
+    if logical_usage is None or logical_usage[0] > _RECENT_LOGICAL_LIMIT:
+        reading = None
     destination, temporary = Path(path), None
     try:
         fd, temporary = tempfile.mkstemp(
@@ -284,11 +327,20 @@ def save_workspace(service, path, *, overwrite=False, compression="gzip"):
     finally:
         if temporary is not None:
             Path(temporary).unlink(missing_ok=True)
-    return {
+    result = {
         "path": str(destination),
         "bundle_digest": bundle["bundle_digest"],
         "transport": receipt,
     }
+    if reading is not None:
+        result["_recent"] = _RecentWorkspace(
+            reading,
+            bundle["bundle_digest"],
+            receipt["encoded_bytes"],
+            receipt["encoded_sha256"],
+            monotonic() + _RECENT_SECONDS,
+        )
+    return result
 
 
 class _Receiver:
@@ -335,6 +387,7 @@ class _Receiver:
             logical += view._owner._logical_receiving_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
             self.decks[key] = view
+        self.logical_bytes = logical
 
     def card_state(self, state):
         _require(
@@ -448,7 +501,7 @@ class _Receiver:
         return session, resolution
 
 
-def _restore(bundle, output_directory, expected_digest=None):
+def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=None):
     _require(
         _keys(
             bundle, {"format", "cards", "decks", "current", "history", "bundle_digest"}
@@ -475,6 +528,8 @@ def _restore(bundle, output_directory, expected_digest=None):
     receiver = _Receiver(bundle, output_directory)
     session, resolution = receiver.context(bundle["current"])
     history = [receiver.context(context) for context in bundle["history"]]
+    if _logical_usage is not None:
+        _logical_usage.append(receiver.logical_bytes)
     return session, resolution, history
 
 
@@ -496,7 +551,7 @@ def _restore_reading(bundle, output_directory, expected_digest=None):
         raise StorageError(f"Cannot read original workspace: {error}") from error
 
 
-def read_workspace(path, output_directory, expected_digest=None):
+def read_workspace(path, output_directory, expected_digest=None, *, _recent=None):
     """Inert internal reopening; no GUI or provider runtime is imported."""
     if not isinstance(path, (str, os.PathLike)) or not str(path):
         raise ArgumentError("Use a nonempty original workspace path.")
@@ -507,9 +562,12 @@ def read_workspace(path, output_directory, expected_digest=None):
         raise ArgumentError("expected_digest requires sha256:<64 hex> or None.")
     try:
         with Path(path).open("rb") as stream:
-            transport._check(
-                "max_encoded_bytes", os.fstat(stream.fileno()).st_size, LIMIT
-            )
+            size = os.fstat(stream.fileno()).st_size
+            transport._check("max_encoded_bytes", size, LIMIT)
+            if _recent is not None and _recent.bundle_digest == expected_digest:
+                if _recent.matches(stream, size):
+                    return _recent.reading
+                stream.seek(0)
             raw, _ = transport.read(
                 stream,
                 encoded_limit=LIMIT,

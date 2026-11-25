@@ -16,7 +16,7 @@ from pathlib import Path
 
 from sabueso._private.argdigest import arg_digest
 
-from .card_capture import _capture_cards
+from .card_capture import _RECORD_STORES, _capture_cards
 from .errors import ArgumentError, StorageError
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
 from .snapshot import canonical_json, digest
@@ -510,16 +510,17 @@ class CardAccess:
     def _resolve(self, location):
         if not isinstance(location, dict) or location.get("format") != LOCATION_FORMAT:
             raise ArgumentError("location requires a card_access_location@1 mapping.")
-        location = deepcopy(location)
         if location.get("kind") == "lookup":
             if set(location) != {"format", "kind", "location_ref"}:
                 raise ArgumentError("A lookup location has unknown members.")
             try:
-                location = self._locations[location["location_ref"]]
+                location = deepcopy(self._locations[location["location_ref"]])
             except (KeyError, TypeError) as exc:
                 raise ArgumentError(
                     "This location is not retained in this access session."
                 ) from exc
+        else:
+            location = deepcopy(location)
         kind = location.get("kind")
         segments = location.get("segments")
         if not isinstance(segments, list):
@@ -565,9 +566,11 @@ class CardAccess:
                         "Each location segment requires type and value."
                     )
                 value, tag = segment["value"], segment["type"]
-                store = kind == "card" and walked in (
-                    [{"type": "Key", "value": "source_assertion_store"}],
-                    [{"type": "Key", "value": "relationship_store"}],
+                store = (
+                    kind == "card"
+                    and len(walked) == 1
+                    and walked[0]["type"] == "Key"
+                    and walked[0]["value"] in _RECORD_STORES
                 )
                 if tag == "Key" and isinstance(value, str) and isinstance(node, dict):
                     node = node[value]
@@ -585,10 +588,13 @@ class CardAccess:
                     and isinstance(node, list)
                     and store
                 ):
-                    matches = [entry for entry in node if entry["id"] == value]
-                    if len(matches) != 1:
-                        raise KeyError(value)
-                    node = matches[0]
+                    if capture.record_positions is not None:
+                        node = node[capture.record_positions[walked[0]["value"]][value]]
+                    else:
+                        matches = [entry for entry in node if entry["id"] == value]
+                        if len(matches) != 1:
+                            raise KeyError(value)
+                        node = matches[0]
                 else:
                     raise ArgumentError(
                         "The segment type does not match this literal node."
@@ -598,7 +604,19 @@ class CardAccess:
             raise ArgumentError(
                 "This location does not exist in the captured payload."
             ) from exc
-        return node, deepcopy(location)
+        return node, location
+
+    def _record_ordinal(self, location):
+        """Read the ordinal of a record after its typed location was resolved."""
+        capture = self._captures[location["card_ref"] or location["snapshot_id"]]
+        store, record = (segment["value"] for segment in location["segments"])
+        if capture.record_positions is not None:
+            return capture.record_positions[store][record]
+        return next(
+            index
+            for index, row in enumerate(capture.data[store])
+            if row["id"] == record
+        )
 
     def _children(self, value, location):
         if isinstance(value, dict):

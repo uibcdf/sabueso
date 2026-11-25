@@ -15,7 +15,7 @@ from sabueso._private.argdigest import arg_digest
 
 from . import exploration_transport as transport
 from .card_access import AccessSelection, CardAccess, _Entry, _handle
-from .card_capture import _Capture
+from .card_capture import _RECORD_STORES, _Capture
 from .card_exploration import CardExplorer, CardItem, CardView, Cell
 from .errors import ArgumentError, StorageError
 from .snapshot import SNAPSHOT_ID, canonical_json, digest, parse_ref, snapshot_id
@@ -228,19 +228,19 @@ def _cell_record(item, column, cell):
         else cell.to_dict()
     )
     value = detached["value"]
-    location = item.payload_location
-    context = (
-        item._view._explorer.access._quantity_context(
+    context = None
+    if (
+        isinstance(item._entry.value, dict)
+        and "unit" in item._entry.value
+        and "value" in item._entry.value
+    ):
+        location = item.payload_location
+        context = item._view._explorer.access._quantity_context(
             {
                 **location,
                 "segments": [*location["segments"], {"type": "Key", "value": "value"}],
             }
         )
-        if isinstance(item._entry.value, dict)
-        and "unit" in item._entry.value
-        and "value" in item._entry.value
-        else None
-    )
     if (
         column == "resolution"
         and item._view._selection._scientific is not None
@@ -343,12 +343,14 @@ def _freeze_view(view, ids):
     items = {}
     for entry in view._selection._entries:
         item = view._item(entry)
+        support = item.support
+        cells = item._cells(tuple(support)) if type(item) is CardItem else item.cells
         items[item.item_ref] = {
             "label": item.label,
             "kind": item.kind,
-            "support": item.support,
+            "support": support,
             "cells": {
-                key: _cell_record(item, key, cell) for key, cell in item.cells.items()
+                key: _cell_record(item, key, cell) for key, cell in cells.items()
             },
         }
     selection = view._selection
@@ -1618,14 +1620,16 @@ def _restore_checked(
             and key == (pin or snapshot),
             "Saved Card snapshot binding differs.",
         )
-        for store in ("source_assertion_store", "relationship_store"):
+        positions = {}
+        for store in _RECORD_STORES:
             ids = [row["id"] for row in data[store]]
             _require(
                 all(isinstance(ref, str) and ref for ref in ids)
                 and len(ids) == len(set(ids)),
                 "Saved store has invalid/duplicate identities.",
             )
-        captures[key] = _Capture(deepcopy(data), snapshot, pin)
+            positions[store] = {ref: index for index, ref in enumerate(ids)}
+        captures[key] = _Capture(deepcopy(data), snapshot, pin, positions)
     _require(
         bool(bundle["inputs"]) and all(key in captures for key in bundle["inputs"]),
         "Saved inputs do not bind captured Cards.",

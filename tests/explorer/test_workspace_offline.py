@@ -170,9 +170,12 @@ def test_original_card_pages_and_history_restore_independently(
     assert path.read_bytes() == raw
 
 
+@pytest.mark.parametrize("recent", [False, True])
 def test_original_query_decisions_choices_and_reading_return_are_inert(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, recent
 ):
+    from sabueso.explorer import _workspace
+
     service = fixture_service(tmp_path)
     pdb = query(service, "pdb", "1TCD")
     protein = query(service, "uniprot", "P52270")
@@ -180,12 +183,37 @@ def test_original_query_decisions_choices_and_reading_return_are_inert(
     act(service.session, "open", item_ref=sources["items"][0]["ref"])
     current = service.session.current.native_payload
     path = tmp_path / "query.json.gz"
-    save_workspace(service, path)
+    if recent:
+        service.workspace(
+            {
+                "revision": service.session.revision,
+                "resolution_revision": service.resolution.revision,
+            }
+        )
+        assert service._recent_workspace is not None
+    else:
+        save_workspace(service, path)
     monkeypatch.setattr(
         Card, "__init__", lambda *a, **k: pytest.fail("No current construction")
     )
-    restored = _Service(tmp_path)
-    panel = restored.load_reading(path.read_bytes())
+    if recent:
+        restored = service
+        monkeypatch.setattr(
+            _workspace,
+            "_restore",
+            lambda *a, **k: pytest.fail("Expected the privately verified reading"),
+        )
+        panel = restored.workspace(
+            {
+                "revision": restored.session.revision,
+                "resolution_revision": restored.resolution.revision,
+            },
+            reopen=True,
+        )["panel"]
+        assert restored._recent_workspace is None
+    else:
+        restored = _Service(tmp_path)
+        panel = restored.load_reading(path.read_bytes())
     assert (
         restored.session.current.native_payload == current and panel["mode"] == "saved"
     )
@@ -203,6 +231,81 @@ def test_original_query_decisions_choices_and_reading_return_are_inert(
     assert previous["resolution"]["original_text"] == pdb["resolution"]["original_text"]
     assert previous["resolution"]["choices"] == pdb["resolution"]["choices"]
     assert previous["panel"] is None
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["one_use", "changed", "repacked", "expired", "large", "logical", "previous"],
+)
+def test_recent_workspace_reopen_uses_only_the_verified_published_file(
+    tmp_path, monkeypatch, scenario
+):
+    import gzip
+    from dataclasses import replace
+
+    from sabueso.explorer import _workspace
+
+    service = _Service(tmp_path, synthetic_session(tmp_path))
+
+    def action(**options):
+        return service.workspace(
+            {"revision": service.session.revision, "resolution_revision": ""},
+            **options,
+        )
+
+    if scenario == "large":
+        monkeypatch.setattr(_workspace, "_RECENT_DECODED_LIMIT", 1)
+    elif scenario == "logical":
+        monkeypatch.setattr(_workspace, "_RECENT_LOGICAL_LIMIT", 1)
+
+    saved = action()
+    target = tmp_path / saved["workspace_saved_file"]
+    if scenario == "previous":
+        action()
+    elif scenario == "expired":
+        service._recent_workspace = replace(service._recent_workspace, expires=0)
+    elif scenario == "changed":
+        raw = bytearray(target.read_bytes())
+        raw[-1] ^= 1
+        target.write_bytes(raw)
+    elif scenario == "repacked":
+        target.write_bytes(
+            gzip.compress(gzip.decompress(target.read_bytes()), mtime=123)
+        )
+
+    revisions = {"revision": service.session.revision, "resolution_revision": ""}
+    restore = _workspace._restore
+    opened = []
+
+    def count(*args, **kwargs):
+        opened.append(1)
+        return restore(*args, **kwargs)
+
+    monkeypatch.setattr(_workspace, "_restore", count)
+    if scenario == "one_use":
+        changed = act(service.session, "topic", topic="content")
+        assert changed["view_ref"] != saved["panel"]["view_ref"]
+    if scenario == "changed":
+        before = service.session
+        with pytest.raises(StorageError):
+            action(reopen=True)
+        assert service.session is before and service._recent_workspace is None
+    elif scenario == "previous":
+        recent = service._recent_workspace
+        result = service.workspace(
+            {**revisions, "saved_file": target.name}, reopen=True
+        )
+        assert result["panel"]["mode"] == "saved"
+        assert len(opened) == 1 and service._recent_workspace is recent
+    else:
+        result = action(reopen=True)
+        assert result["panel"]["mode"] == "saved"
+        assert service._recent_workspace is None
+        if scenario == "one_use":
+            assert not opened
+            assert result["panel"]["view_ref"] == saved["panel"]["view_ref"]
+            action(reopen=True)
+        assert len(opened) == 1
 
 
 def test_deck_entry_card_trail_and_outer_page_survive(tmp_path, monkeypatch):

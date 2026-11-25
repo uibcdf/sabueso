@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Index saved records and reopen a recent verified save (2026-11-24)
+
+From `929d0fe6`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+receives the saved record index, per-item support reuse, and one-use
+recent reopening. The [receipt](../evidence/interactive_workspace_index_reopen_20261124.json)
+binds the selected local sources, readers and actual Qt routes. Recover
+exact-final-source CI and governance through
+[the existing route](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse historical result replay in original workspaces (2026-11-24)
 
 From `747db4c5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

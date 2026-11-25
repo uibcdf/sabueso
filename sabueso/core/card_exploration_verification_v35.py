@@ -747,12 +747,11 @@ def _verify_state(view, record, native, access, target_location):
         equal(state["coverage"], plain.coverage),
         "Saved coverage claims differ from their literal scope.",
     )
-    require(
-        set(state["items"])
-        == {CardItem(view, entry).item_ref for entry in view._selection._entries},
-        "Saved item closure differs.",
-    )
-    for entry in view._selection._entries:
+    items = [CardItem(plain, entry) for entry in view._selection._entries]
+    item_refs = [item.item_ref for item in items]
+    require(set(state["items"]) == set(item_refs), "Saved item closure differs.")
+    for item, ref in zip(items, item_refs):
+        entry = item._entry
         original, owned = access._resolve(entry.location)
         if owned["kind"] == "card":
             require(
@@ -844,12 +843,7 @@ def _verify_state(view, record, native, access, target_location):
             if direct_explanation:
                 expected_ordinal = None
             else:
-                store = access._resolve({**owned, "segments": segments[:-1]})[0]
-                expected_ordinal = next(
-                    index
-                    for index, row in enumerate(store)
-                    if row["id"] == expected_key
-                )
+                expected_ordinal = access._record_ordinal(owned)
         elif segments:
             expected_key = segments[-1]["value"]
             expected_ordinal = expected_key if segments[-1]["type"] == "Index" else None
@@ -859,18 +853,18 @@ def _verify_state(view, record, native, access, target_location):
             equal(entry.key, expected_key) and equal(entry.ordinal, expected_ordinal),
             "Saved literal key/original ordinal differs from its typed location.",
         )
-        item = CardItem(plain, entry)
-        frozen = state["items"][item.item_ref]
+        frozen = state["items"][ref]
         require(
             isinstance(frozen["label"], str)
             and set(frozen) == {"label", "kind", "support", "cells"},
             "Unsupported saved item presentation shape.",
         )
+        support = item.support
         require(
-            frozen["kind"] == item.kind and equal(frozen["support"], item.support),
+            frozen["kind"] == item.kind and equal(frozen["support"], support),
             "Saved item kind/support differs from its original binding.",
         )
-        cells = item.cells
+        cells = item._cells(tuple(support))
         require(set(cells) == set(frozen["cells"]), "Saved cell membership differs.")
         for column, cell in cells.items():
             expected = _cell_record(item, column, cell)

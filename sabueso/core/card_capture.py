@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .errors import ArgumentError, SchemaError, StorageError
 from .quantities import verify
 from .schema_version import check_card_schema
 from .snapshot import canonical_json, parse_ref, snapshot_id
+
+_RECORD_STORES = ("source_assertion_store", "relationship_store")
 
 
 @dataclass(frozen=True)
@@ -16,6 +18,7 @@ class _Capture:
     data: dict
     snapshot: str
     pin: str | None
+    record_positions: dict | None = field(default=None, repr=False, compare=False)
 
 
 def _capture_cards(card, related_cards):
@@ -41,7 +44,7 @@ def _capture_cards(card, related_cards):
                     ref = parse_ref(card_id)
                     if ref.snapshot_id or ref.item_id:
                         raise StorageError("A Card identity cannot already be pinned.")
-                for store in ("source_assertion_store", "relationship_store"):
+                for store in _RECORD_STORES:
                     ids = [record["id"] for record in data[store]]
                     if any(not isinstance(key, str) or not key for key in ids) or len(
                         set(ids)

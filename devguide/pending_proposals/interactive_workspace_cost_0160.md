@@ -389,6 +389,49 @@ observations to select the first independent semantic reuse case. Keep
 header serialization, first changed saves and the compact codec as
 separately measured targets.
 
+## Implement the record index and recent-save reopening
+
+Saved Card verification builds an index of original source and relationship
+record ordinals as it checks their IDs. Typed record resolution uses that
+index within the exact capture. The format-35 item check also uses it to
+check the recorded ordinal. A resolved location has a single defensive
+copy. Generic item checks compute the item reference and support once per
+entry. Cell construction shares item support where the existing adapter
+uses it. Scientific per-column support and quantity checks continue to
+receive their own inputs.
+
+The service retains at most one detached reading from the last successful
+save, for up to 60 s. Eligibility is at most 32 MiB of decoded workspace
+bytes and 208 MiB of already checked logical receiving bytes. These
+values bound retained work rather than estimating process RSS. Successful
+publication establishes the encoded size and SHA-256. Reopening that
+destination consumes the candidate once after checking its bytes and
+original digest binding. The ordinary verifier handles previous saves,
+expiration, larger workspaces and content changes. A legitimate
+recompression can still receive through that verifier. Reopening applies
+the usual session replacement with its query reports and return points.
+
+The [receiving record](../evidence/interactive_workspace_index_reopen_20261124.json)
+binds the offline verification, the paired public workspace comparisons
+and close/replacement controls in Linux Qt. The cold BTS index comparison
+observed 39.62 to 36.56 s. A separate pair on the final implementation
+observed 40.81 to 34.96 s. The effective original panel keys and bytes
+match in both pairs. In the researcher Qt journey, recent reopening took
+0.18 s after 29.49 s in the baseline. Saving took 42.46 and 42.99 s,
+and opening took 27.47 and 29.33 s. Each pair is a single observation.
+The selected offline suite passes 245 cases. The separate native close
+and replacement journey passes 49 controls.
+
+An isolated reversible reference encoding reduces the BTS envelope from
+64.56 to 41.02 MB decoded and from 19.59 to 11.07 MB with gzip level 6.
+Converting its numeric references back produces the exact original
+decoded bytes. This trial measures the representation only. A separate
+integrity verifier and format receiving are needed for product adoption.
+
+Next, quantify shared expected state across views and qualify a
+versioned integrity model for shorter reference tokens. S6.2 continues
+to need broader workloads and human/platform observations.
+
 ## Reopening the public BTS workspace (2026-11-23)
 
 [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) tracks the public
