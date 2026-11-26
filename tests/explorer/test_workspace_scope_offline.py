@@ -631,6 +631,96 @@ def test_saving_keeps_a_scoped_reading_in_source_query_history(tmp_path):
     assert service.resolution_history[0][0].original == raw
 
 
+@pytest.mark.parametrize(
+    "case", ["gzip", "zstd", "foreign_digest", "foreign_position", "navigated"]
+)
+def test_background_save_reuses_original_only_for_unchanged_scope(
+    tmp_path, monkeypatch, case
+):
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import _point
+
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    session = _DeckSession(Deck([card, card]), tmp_path)
+    deck = session.panel()
+    act(session, "open", item_ref=deck["items"][1]["ref"])
+    original = tmp_path / "original"
+    save_workspace(
+        _Service(tmp_path, session),
+        original,
+        compression="zstd" if case == "zstd" else "gzip",
+    )
+    raw = original.read_bytes()
+    owner = _Service(tmp_path)
+    owner.scope_cache = WorkspaceScope(tmp_path)
+    owner.load_reading(raw)
+    opened = owner.load_reading(raw)
+    position = owner.session._identity()
+    capture = _SaveCapture.detach(owner)
+    job = _BackgroundSave(owner.workspace_state()["state_ref"])
+    back = act(owner.session, "back")
+    assert back["view_ref"] == deck["view_ref"]
+
+    if case == "navigated":
+        capture = _SaveCapture.detach(owner)
+        assert capture.session.journal
+        reopened_path = tmp_path / "navigated.gz"
+        receipt = job.write(capture, reopened_path, owner.scope_cache)
+        assert receipt["bundle_digest"] != capture.session.proof[1]
+        reopened, _, _ = read_workspace(reopened_path, tmp_path)
+        assert semantic(reopened.panel()) == semantic(back)
+        assert original.read_bytes() == raw
+        return
+    if case == "foreign_digest":
+        key, _ = capture.session.proof
+        capture = replace(
+            capture, session=replace(capture.session, proof=(key, "sha256:" + "0" * 64))
+        )
+    elif case == "foreign_position":
+        capture = replace(
+            capture,
+            session=replace(capture.session, identity=owner.session._identity()),
+        )
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("An unchanged scope must keep its original portable payload.")
+
+    restore = _workspace._restore
+    admissions = []
+
+    def record(*args, **kwargs):
+        admissions.append(args[2])
+        return restore(*args, **kwargs)
+
+    monkeypatch.setattr(_workspace, "_restore", record)
+    monkeypatch.setattr(_workspace, "_compose_workspace", forbidden)
+    destination = tmp_path / "background.gz"
+    if case in {"gzip", "zstd"}:
+        receipt = job.write(capture, destination, owner.scope_cache)
+        assert receipt["bundle_digest"] == capture.session.proof[1]
+        assert (
+            _workspace._decode_payload(destination.read_bytes())[1]
+            == _workspace._decode_payload(raw)[1]
+        )
+        assert len(admissions) == 1
+        reopened, resolution, history = read_workspace(destination, tmp_path)
+        assert (resolution, history) == (None, [])
+        assert semantic(reopened.panel()) == semantic(opened)
+        assert _point(reopened) == position
+        assert semantic(act(reopened, "back")) == semantic(back)
+    else:
+        with pytest.raises(
+            StorageError, match="Workspace digest mismatch|scoped return point"
+        ):
+            job.write(capture, destination, owner.scope_cache)
+        assert len(admissions) == 1
+        assert not destination.exists()
+    assert original.read_bytes() == raw
+    assert owner.session.panel()["view_ref"] == deck["view_ref"]
+    assert not list(tmp_path.glob(".sabueso-workspace-*"))
+
+
 def test_cancelled_scoped_action_leaves_cached_back_available(tmp_path, monkeypatch):
     original = original_deck(tmp_path)
     service = _Service(tmp_path)

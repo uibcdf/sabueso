@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse the portable file when saving its original prepared position (2026-11-26)
+
+From `eef9224a`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the phase attribution and reuse of the exact original payload in the
+toolbar writer. The [receipt](../evidence/interactive_scoped_save_preparation_20261126.json)
+records the complete verifier, decoded byte identity and the local timings.
+Git and #124 record the intermediate `[skip ci]` head. Full exact-head Linux
+and deferred hosted qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Save the captured workspace in the background (2026-11-26)
 
 From `89ad799e`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

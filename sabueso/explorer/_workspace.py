@@ -65,6 +65,13 @@ class _RecentWorkspace:
         )
 
 
+@dataclass(frozen=True)
+class _UnchangedWorkspace:
+    encoded: bytes
+    bundle_digest: str
+    position: str
+
+
 def _require(condition, message):
     if not condition:
         raise StorageError(message)
@@ -87,13 +94,17 @@ def _encode_workspace(body):
 
 
 def _decode(raw):
+    return _decode_payload(raw)[0]
+
+
+def _decode_payload(raw):
     decoded, _ = transport.read(
         io.BytesIO(raw),
         encoded_limit=LIMIT,
         decoded_limit=LIMIT,
         window_limit=transport.WINDOW_LIMIT,
     )
-    return json.loads(decoded.decode("utf-8"), object_pairs_hook=_unique)
+    return json.loads(decoded.decode("utf-8"), object_pairs_hook=_unique), decoded
 
 
 def _resolution(resolution):
@@ -401,6 +412,31 @@ class _Composer:
         return {"session": self.session(session), "resolution": _resolution(resolution)}
 
 
+def _compose_workspace(service):
+    candidate = getattr(service.session, "retained_save_candidate", None)
+    if (
+        candidate is not None
+        and service.resolution is None
+        and not service.resolution_history
+    ):
+        retained = candidate()
+        if retained is not None:
+            return retained
+    composer = _Composer()
+    current = composer.context(service.session, service.resolution)
+    history = [
+        composer.context(session, resolution)
+        for session, resolution in service.resolution_history
+    ]
+    return {
+        "format": composer.format,
+        "cards": composer.cards,
+        "decks": composer.decks,
+        "current": current,
+        "history": history,
+    }, None
+
+
 def save_workspace(
     service,
     path,
@@ -411,6 +447,7 @@ def save_workspace(
     _scope_cache=None,
     _progress=None,
     _before_publish=None,
+    _original=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
     if (
@@ -420,44 +457,34 @@ def save_workspace(
     ):
         raise ArgumentError("Use a nonempty workspace path and boolean overwrite.")
     codec, backend = transport.encoder(compression)
-    candidate = getattr(service.session, "retained_save_candidate", None)
-    retained = (
-        candidate()
-        if candidate is not None
-        and service.resolution is None
-        and not service.resolution_history
-        else None
-    )
-    if retained is None:
-        composer = _Composer()
-        current = composer.context(service.session, service.resolution)
-        history = [
-            composer.context(session, resolution)
-            for session, resolution in service.resolution_history
-        ]
-        body = {
-            "format": composer.format,
-            "cards": composer.cards,
-            "decks": composer.decks,
-            "current": current,
-            "history": history,
-        }
+    if _original is None:
+        body, point = _compose_workspace(service)
+        bundle, raw = _encode_workspace(body)
+        expected_digest = bundle["bundle_digest"]
     else:
-        body, point = retained
-    bundle, raw = _encode_workspace(body)
+        try:
+            bundle, raw = _decode_payload(_original.encoded)
+        except (ValueError, RecursionError) as error:
+            raise StorageError(f"Cannot read original workspace: {error}") from error
+        expected_digest, point = _original.bundle_digest, _original.position
     transport._check("max_decoded_bytes", len(raw), LIMIT)
     logical_usage = (
         [] if _retain_for_reopen and len(raw) <= _RECENT_DECODED_LIMIT else None
     )
     if _progress is not None:
         _progress("verifying")
-    admitted = _restore(
+    admitted = _restore_reading(
         bundle,
         service.output_directory,
-        bundle["bundle_digest"],
+        expected_digest,
         _logical_usage=logical_usage,
     )
-    if retained is not None:
+    if _original is not None:
+        _require(
+            admitted[1] is None and not admitted[2],
+            "The scoped original contains a source query or query history.",
+        )
+    if point is not None:
         from ._workspace_scope import _point
 
         _require(
@@ -725,10 +752,14 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
     return session, resolution, history
 
 
-def _restore_reading(bundle, output_directory, expected_digest=None):
+def _restore_reading(
+    bundle, output_directory, expected_digest=None, *, _logical_usage=None
+):
     """Validate the decoded original using the same verifier for both entry points."""
     try:
-        return _restore(bundle, output_directory, expected_digest)
+        return _restore(
+            bundle, output_directory, expected_digest, _logical_usage=_logical_usage
+        )
     except (StorageError, ArgumentError):
         raise
     except (

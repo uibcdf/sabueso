@@ -122,6 +122,11 @@ after cancellation or a failed original. The [background save increment](pending
 keeps the active reading usable while **Save workspace** writes the
 position captured at the start. Later navigation stays unsaved until the
 user saves it. Cancel before publication preserves the previous original.
+The [scoped save attribution](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-a-prepared-scope-from-its-original-position)
+locates the added latency in complete recovery before composition. The
+toolbar now saves the original prepared position from its portable payload
+with one complete admission. Saves started after navigation still compose
+the captured newer trail.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

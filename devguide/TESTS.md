@@ -1171,6 +1171,10 @@ publication and refusal after publication begins. Simulate failed publication
 and verify that the previous original and its receipt remain available. In Qt,
 check Back during verification, native close waiting for the current save,
 the dirty state of later navigation and the output of **Reopen workspace**.
+For a save from the original position of a prepared scope, verify one complete
+admission, identical decoded portable bytes and the exact captured return point.
+Include gzip and Zstandard originals, refusal of a mismatched digest or position,
+and a save started after navigation that writes the newer position.
 
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and

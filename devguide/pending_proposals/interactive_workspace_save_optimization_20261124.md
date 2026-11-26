@@ -321,9 +321,42 @@ Both paths reopened the captured view, result and Deck occurrence. The
 complete path acknowledged cancellation in 0.08 s and retired the worker
 after 15.92 s. The previous file and receipt survived. The 290 offline cases
 include paused publication, late cancellation, a failed file link and inert
-query history. Profile the prepared scope's longer preparation next, measuring
-complete original recovery separately from candidate composition before
-considering reuse. [Background save receipt](../evidence/interactive_background_workspace_save_20261126.json)
+query history. [Background save receipt](../evidence/interactive_background_workspace_save_20261126.json)
+
+### Save a prepared scope from its original position
+
+Instrument the toolbar writer on the same public researcher original. Start
+timing at capture after opening the active activity view. Before the change,
+a fresh prepared-cache lookup took 0.03 s. Completing the portable original
+for the composer took 16.44 s, including its first full verification. The
+composer then spent 13.50 s assembling the new payload before a second full
+verification. The probe for the retained Sources representation had also
+decoded the input before falling back.
+
+| Reader and writer | Complete recovery for composition | Composition excluding recovery | Final portable admission | Total save |
+| --- | ---: | ---: | ---: | ---: |
+| Complete reader, baseline | — | 13.25 s | 15.92 s | 32.03 s |
+| Prepared scope, baseline | 16.44 s | 13.50 s | 16.00 s | 48.88 s |
+| Prepared scope, exact original payload | — | — | 15.74 s | 18.50 s |
+
+The toolbar takes the existing payload when the captured scoped reading has an
+empty navigation journal, a held cache lease and an admitted original digest.
+The normal complete reader verifies the workspace and all native components,
+then checks that the admitted position matches the capture before publication.
+The writer preserves the decoded bytes and uses the requested output codec.
+The measured gzip input and output also have identical encoded hashes. The
+ordinary composer still handles a journaled position or an opened query history.
+
+The paired Linux Qt/Xvfb observations on that same prepared reading went
+from 50.26 s to 20.29 s for the save and from 32.33 s to 1.43 s to reach
+verification. Back still committed during verification in 0.42 s, leaving
+the later position unsaved. Reopening recovered the exact captured view,
+result and Deck occurrence. These are individual trials on one workload.
+
+The next changed-position experiment can test reuse of exact native components
+while independently checking a newly sealed context. First measure a real
+Back or page change and identify which component bytes and retained closure
+actually stay identical. [Phase and receiving receipt](../evidence/interactive_scoped_save_preparation_20261126.json)
 
 ## Increase format capacity after the measured changes
 

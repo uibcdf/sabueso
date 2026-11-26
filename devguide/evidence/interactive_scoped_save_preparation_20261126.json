@@ -1,0 +1,322 @@
+{
+  "base_commit": "eef9224a189b222ef623a5c8eda10296b54764b1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "files_sha256": {
+    "sabueso/explorer/_workspace.py": "16c20c10cb4871b431872cdccb12736a025aa8bf130966f1f2d5db29e1e31dab",
+    "sabueso/explorer/_workspace_save.py": "b291cf71bf370199c1c67047f1d87e787abd26cc0f9d74b17facb614721d711d",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "tests/explorer/test_workspace_scope_offline.py": "57b3ac67bd2cc152e6a036d499ed1df4768b78357faf8bbbe93e14d884cb1905"
+  },
+  "harness_sha256": {
+    "backend_baselines": "08f740fcd462018c5936fa04f2f46cc34c91cad5188c0b493382845a7c095580",
+    "backend_candidate": "5ffefa1693035e098f929593d1309a046050979eb5d64d5b957e92cb65dea3c7",
+    "qt": "93adacbe6a7ac4609f17d2ebbd518876fe8aae25177614dd3a1532d9991f1876"
+  },
+  "python": "3.14.10",
+  "qt_version": "6.11.2",
+  "scenario": "One timed save per row on the same admitted public researcher workspace in editable MolI_dev@3.14. The backend timer includes detachment but excludes opening and any cache priming. Inclusive phase times may be nested. Native Qt/Xvfb observations use software rendering and the prepared scope.",
+  "backend": {
+    "baseline-complete": {
+      "mode": "complete",
+      "action": "stay",
+      "save_s": 32.02670715888962,
+      "capture_s": 1.0635016618762165,
+      "phases": {
+        "detach_receive": {
+          "calls": 1,
+          "inclusive_s": 1.936103217303753e-05,
+          "exclusive_s": 1.936103217303753e-05
+        },
+        "compose_context": {
+          "calls": 1,
+          "inclusive_s": 13.246493917889893,
+          "exclusive_s": 13.246493917889893
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.6622249758802354,
+          "exclusive_s": 0.6622249758802354
+        },
+        "restore": {
+          "calls": 1,
+          "inclusive_s": 15.921069804113358,
+          "exclusive_s": 15.921069804113358
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 1.0845629919786006,
+          "exclusive_s": 1.0845629919786006
+        }
+      },
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "output_sha256": "4547b3418de1084fdde2e72acd24390f400603fa4f58d6480b7ebf73b6fe92f1",
+      "input_bytes": 8341212,
+      "output_bytes": 8367209,
+      "bundle_digest": "sha256:3f4700b89cf8bac7b8504887682f328779c55e6893357d6686d1610ddac05e8a",
+      "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "occurrence": 0,
+      "position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+      "resources": {
+        "elapsed_s": 51.884,
+        "peak_owned_rss_bytes": 586989568,
+        "minimum_host_available_bytes": 41313464320,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "baseline-scoped": {
+      "mode": "scoped",
+      "action": "stay",
+      "save_s": 48.87568542198278,
+      "capture_s": 3.7594931200146675e-05,
+      "phases": {
+        "scoped_lookup": {
+          "calls": 1,
+          "inclusive_s": 0.028639924013987184,
+          "exclusive_s": 0.028639924013987184
+        },
+        "detach_receive": {
+          "calls": 1,
+          "inclusive_s": 0.028665719088166952,
+          "exclusive_s": 2.5795074179768562e-05
+        },
+        "decode_original": {
+          "calls": 2,
+          "inclusive_s": 2.065217708935961,
+          "exclusive_s": 2.065217708935961
+        },
+        "try_retained": {
+          "calls": 1,
+          "inclusive_s": 1.1499617958907038,
+          "exclusive_s": 0.08691810793243349
+        },
+        "restore": {
+          "calls": 2,
+          "inclusive_s": 31.424382131081074,
+          "exclusive_s": 31.424382131081074
+        },
+        "restore_original": {
+          "calls": 1,
+          "inclusive_s": 15.421021749963984,
+          "exclusive_s": 1.0496936738491058e-05
+        },
+        "complete_original": {
+          "calls": 1,
+          "inclusive_s": 16.443634933093563,
+          "exclusive_s": 0.020439162151888013
+        },
+        "compose_context": {
+          "calls": 1,
+          "inclusive_s": 29.9395714988932,
+          "exclusive_s": 13.495936565799639
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.6591673551592976,
+          "exclusive_s": 0.6591673551592976
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 1.0476854329463094,
+          "exclusive_s": 1.0476854329463094
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.006326979957520962,
+          "exclusive_s": 0.006326979957520962
+        }
+      },
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "output_sha256": "01c6ddc5a5d6a628917bfcb16164ea7c0bdd670f62c80d04720e2b87051be008",
+      "input_bytes": 8341212,
+      "output_bytes": 8346265,
+      "bundle_digest": "sha256:c4bb782fddadd642a614af8ecad61bb22143401afc777fb6c12ac240d49e9ffa",
+      "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "occurrence": 0,
+      "position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+      "resources": {
+        "elapsed_s": 50.873,
+        "peak_owned_rss_bytes": 538497024,
+        "minimum_host_available_bytes": 40983773184,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate-scoped": {
+      "mode": "scoped",
+      "action": "stay",
+      "save_s": 18.502615028060973,
+      "capture_s": 3.9604026824235916e-05,
+      "phases": {
+        "decode_payload": {
+          "calls": 1,
+          "inclusive_s": 1.6277166488580406,
+          "exclusive_s": 1.6277166488580406
+        },
+        "restore": {
+          "calls": 1,
+          "inclusive_s": 15.744173002894968,
+          "exclusive_s": 15.744173002894968
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 1.0753283519297838,
+          "exclusive_s": 1.0753283519297838
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.006642380030825734,
+          "exclusive_s": 0.006642380030825734
+        }
+      },
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "input_bytes": 8341212,
+      "output_bytes": 8341212,
+      "bundle_digest": "sha256:dd120ce549a3341d7191bda28dbd968767f5f25118be5cfa06b18e3b91ef940e",
+      "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "occurrence": 0,
+      "position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+      "resources": {
+        "elapsed_s": 38.029,
+        "peak_owned_rss_bytes": 411267072,
+        "minimum_host_available_bytes": 41184329728,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "qt": {
+    "baseline_receipt": "interactive_background_workspace_save_20261126.json",
+    "baseline_path": [
+      "qt",
+      "prepared_scope"
+    ],
+    "baseline_save_s": 50.2557,
+    "candidate": {
+      "mode": "warm",
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "checks": {
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "new_position_visible_as_unsaved": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "timings": {
+        "verifying_s": 1.4336479419999997,
+        "back_during_verification_s": 0.41728388899999935,
+        "save_s": 20.288924560999998,
+        "reopen_s": 0.33852792200000115
+      },
+      "original_identity": [
+        "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+        0
+      ],
+      "later_identity": [
+        "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+        "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+        0
+      ],
+      "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e"
+    },
+    "candidate_resources": {
+      "elapsed_s": 26.436,
+      "peak_owned_rss_bytes": 1277698048,
+      "minimum_host_available_bytes": 40994594816,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "distinct_passed": 92,
+    "initial_selection": "FAIL exit=1 | 3 failed, 89 passed | 227.97s | 2 root causes",
+    "corrected_focus": "PASS exit=0 | 5 passed, 24 deselected | 21.87s",
+    "test_correction": "Three new assertions compared a reopened saved Deck with its live producer. Use the previously observed saved Deck panel as the control. All five focused cases passed after this test-only correction, covering the three original mismatches. The product source was identical.",
+    "modules": [
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_reading_upload_offline.py",
+      "tests/explorer/test_reference_reading_offline.py",
+      "tests/core/test_package_data_offline.py"
+    ],
+    "selected_resources": {
+      "elapsed_s": 229.249,
+      "peak_owned_rss_bytes": 299671552,
+      "minimum_host_available_bytes": 39798689792,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "focused_resources": {
+      "elapsed_s": 22.597,
+      "peak_owned_rss_bytes": 157540352,
+      "minimum_host_available_bytes": 40803028992,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "remaining": "Changed-position saves still use the composer. The next experiment must prove exact surviving native component bindings before reuse. Full exact-head Linux and hosted validation remain pending."
+}
