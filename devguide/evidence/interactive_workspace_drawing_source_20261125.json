@@ -1,0 +1,107 @@
+{
+  "parent": "410a19b2e1c457d1c3456e3e8166ea571699e7f0",
+  "scope": "Linux Qt with private Xvfb and software rendering on one public BTS structural Deck trail. Opt-in verified local scope only.",
+  "candidate_source_sha256": {
+    "sabueso/explorer/_service.py": "4d5114c0bb2de18308046c97307ebe410e241a4fafdb7a639fd5fed3c56658a6",
+    "sabueso/explorer/_workspace_scope.py": "884e2402f2a8bffb293a24e379953084d39a7ca190cf4b9a64d8c5f0b697ccb3",
+    "tests/explorer/test_workspace_scope_offline.py": "9b09bf1249a301366fa4da3531a9de181ac39733b5a96876ecdbfc57253426a1"
+  },
+  "original_workspace_sha256": "2bd98c77ff4b034f006ef5ea05d0a91c3c17a9e8ffc76bfdf4c2a098e6ae933b",
+  "original_workspace_bytes": 2095563,
+  "provider_handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+  "assertion": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+  "deck_occurrence": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+  "original_source_view": "XV_7c488bd944952b24d0ed8f088db750e84218da67831fe57908515ffef7d9e6cd",
+  "original_source_result": "XR_410c0588a12e430f83f135aaa37cf3cd62f55dc7a9e4a26e8f4554eb156b859c",
+  "returned_card_view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+  "returned_card_result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+  "qt": {
+    "protocol": "ABBA; independent service, Qt window and empty scoped cache each trial; open the same file twice through the picker, select an atom, open the original source and return.",
+    "checks": [
+      "Backend import points at the intended checkout.",
+      "First and second opens reach the same saved Card; the second uses the index.",
+      "The source and Back match the exact original view, result, occurrence and item order.",
+      "The 18-bond SVG remains visible on the original and returned Card.",
+      "The original compressed file remains byte-identical."
+    ],
+    "trials_s": {
+      "baseline-1": {
+        "cold_open": 16.415,
+        "warm_open": 0.224,
+        "drawing_source": 15.898,
+        "back": 0.219
+      },
+      "candidate-1": {
+        "cold_open": 16.96,
+        "warm_open": 0.245,
+        "drawing_source": 0.264,
+        "back": 0.256
+      },
+      "candidate-2": {
+        "cold_open": 16.531,
+        "warm_open": 0.191,
+        "drawing_source": 0.279,
+        "back": 0.244
+      },
+      "baseline-2": {
+        "cold_open": 15.693,
+        "warm_open": 0.198,
+        "drawing_source": 15.387,
+        "back": 0.248
+      }
+    },
+    "medians_s": {
+      "baseline": {
+        "cold_open": 16.054,
+        "warm_open": 0.211,
+        "drawing_source": 15.643,
+        "back": 0.233
+      },
+      "candidate": {
+        "cold_open": 16.745,
+        "warm_open": 0.218,
+        "drawing_source": 0.272,
+        "back": 0.25
+      }
+    },
+    "resources": {
+      "elapsed_s": 124.588,
+      "peak_owned_rss_bytes": 1378398208,
+      "minimum_host_available_bytes": 40947576832,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline_selected": {
+    "passed": 62,
+    "checks": [
+      "Regular member and prepared trail source opening avoid complete admission.",
+      "An absent prepared continuation uses complete replay.",
+      "A deleted source block uses complete replay and repairs the cache generation.",
+      "Scoped action and return agree with replay on the complete original."
+    ],
+    "resources": {
+      "elapsed_s": 165.211,
+      "peak_owned_rss_bytes": 295858176,
+      "minimum_host_available_bytes": 40498511872,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qualification": "First opening still verifies the full original. Default adoption and broader scientific/provider receiving remain open."
+}

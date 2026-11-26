@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Open the original BTS drawing source from the prepared trail (2026-11-25)
+
+From `410a19b2`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the opt-in retained drawing-source action and cache recovery. The
+[receipt](../evidence/interactive_workspace_drawing_source_20261125.json)
+binds 62 selected offline cases and two matched Qt pairs to the changed
+source hashes. Git and #124 record the tested intermediate `[skip ci]`
+checkpoint. Recover exact-final-source CI and governance through
+[the existing route](../TESTS.md#recovering-deferred-ci).
+
 ### Receive opt-in indexed workspace reading (2026-11-24)
 
 From `ac3f30f7`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

@@ -34,15 +34,17 @@ from ._workspace import (
 )
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@4"
+FORMAT = "sabueso.verified_workspace_scope@5"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
 
 
-def _receiving_revision():
+def _receiving_revision(*, drawing_source=False):
     """Invalidate editable checkouts when the receiving implementation changes."""
     digest = hashlib.sha256(FORMAT.encode())
+    if drawing_source:
+        digest.update(b"drawing-source-continuation")
     package = Path(__file__).resolve().parents[1]
     for folder in ("core", "explorer"):
         for path in sorted(package.joinpath(folder).rglob("*.py")):
@@ -92,7 +94,34 @@ def _store_scope(connection, views):
     return scope
 
 
-def _retained_trail(connection, reading):
+def _drawing_source_point(connection, reading, point, drawing_location):
+    if drawing_location is None or not point["panel"].get("orientation"):
+        return
+    try:
+        location = drawing_location(reading)
+        if location is None:
+            return
+        from ._reference import independent_reading
+
+        candidate = reading.fork()
+        candidate.card_session = independent_reading(reading.card_session)
+        panel = candidate.dispatch(
+            {"name": "drawing_source", "revision": candidate.revision},
+            drawing_source=location,
+        )
+    except (ArgumentError, StorageError):
+        return
+    point["drawing_source"] = _store(
+        connection,
+        {
+            "location": location,
+            "origin": point["identity"],
+            "destination": {"panel": panel, "identity": _point(candidate)},
+        },
+    )
+
+
+def _retained_trail(connection, reading, *, drawing_location=None):
     """Keep the already displayed positions of a small, fully verified trail."""
     card = reading.card_session if isinstance(reading, _DeckSession) else reading
     if len(card.history) >= RETAINED_TRAIL_LIMIT:
@@ -103,10 +132,11 @@ def _retained_trail(connection, reading):
         if step:
             candidate.dispatch({"name": "back", "revision": candidate.revision})
         points.append({"panel": candidate.panel(), "identity": _point(candidate)})
+    _drawing_source_point(connection, reading, points[0], drawing_location)
     return _store(connection, list(reversed(points)))
 
 
-def _manifest(connection, bundle, reading):
+def _manifest(connection, bundle, reading, *, drawing_location=None):
     session, resolution, history = reading
     if session is None or resolution is not None or history:
         return None
@@ -138,7 +168,9 @@ def _manifest(connection, bundle, reading):
     if session.card_session is not None:
         active = _application_scope(connection, session.card_session)
         if active is None:
-            result["trail"] = _retained_trail(connection, session)
+            result["trail"] = _retained_trail(
+                connection, session, drawing_location=drawing_location
+            )
             if not result["trail"]:
                 return None
         else:
@@ -201,7 +233,7 @@ def _restore_application(reader, state, output):
 def _restore_scope(reader, manifest, output):
     if manifest["kind"] == "card":
         if "trail" in manifest:
-            return _RetainedTrail(reader.fetch(manifest["trail"]), output)
+            return _RetainedTrail(reader.fetch(manifest["trail"]), output, reader)
         return _restore_application(reader, manifest["active"], output)
     deck = manifest["deck"]
     owner = object.__new__(_ScopedDeck)
@@ -219,7 +251,7 @@ def _restore_scope(reader, manifest, output):
         raise StorageError("The scoped Deck capture changed.")
     session = _DeckSession._from_view(_restore_views(owner, deck), output)
     if "trail" in manifest:
-        return _RetainedTrail(reader.fetch(manifest["trail"]), output, session)
+        return _RetainedTrail(reader.fetch(manifest["trail"]), output, reader, session)
     if "active" in manifest:
         session.card_session = _restore_application(reader, manifest["active"], output)
         position = session.entry_position = manifest["entry_position"]
@@ -280,10 +312,11 @@ def _read_sites(card, topic):
 
 
 class _RetainedTrail:
-    """Reopen the exact saved panels and let the complete reader handle new work."""
+    """Reopen verified panels and their bounded retained continuations."""
 
-    def __init__(self, points, output, deck=None):
+    def __init__(self, points, output, reader, deck=None):
         self.points, self.output_directory, self.deck = points, output, deck
+        self.reader = reader
         self.position = len(points) - 1
         self.revision = secrets.token_hex(16)
 
@@ -312,12 +345,27 @@ class _RetainedTrail:
             return None
         return access
 
-    def dispatch(self, request):
+    def _open_drawing_source(self, location):
+        point = self.points[self.position]
+        address = point.get("drawing_source")
+        if location is None or address is None:
+            raise _NeedsCompleteReading
+        source = self.reader.fetch(address)
+        if source["location"] != location or source["origin"] != point["identity"]:
+            raise StorageError(
+                "The cached drawing source differs from its original binding."
+            )
+        self.points = [*self.points[: self.position + 1], source["destination"]]
+        self.position += 1
+
+    def dispatch(self, request, *, drawing_source=None):
         name = request["name"]
         fields = {"history_index"} if name == "back_to" else set()
         if set(request) != {"name", "revision", *fields}:
             raise ArgumentError("Malformed retained return action.")
-        if name == "back_to":
+        if name == "drawing_source":
+            self._open_drawing_source(drawing_source)
+        elif name == "back_to":
             index = request["history_index"]
             if type(index) is not int or not 0 <= index < self.position:
                 raise ArgumentError(
@@ -410,7 +458,7 @@ class _ScopedReading:
     def _supported(self, body):
         reading = self.reading
         if isinstance(reading, _RetainedTrail):
-            return self.cached_action(body)
+            return self.cached_action(body) or body["name"] == "drawing_source"
         card = reading.card_session if isinstance(reading, _DeckSession) else reading
         name = body["name"]
         topic = body.get("topic")
@@ -639,11 +687,12 @@ class _ScopedReading:
 
 
 class WorkspaceScope:
-    def __init__(self, output):
+    def __init__(self, output, *, drawing_location=None):
         self.output = Path(output)
         self.generations = ScopeGenerations(self.output)
         self.directory = self.generations.directory
-        self.revision = _receiving_revision()
+        self.drawing_location = drawing_location
+        self.revision = _receiving_revision(drawing_source=drawing_location is not None)
 
     def _key(self, identity):
         return identity + "-" + self.revision
@@ -757,7 +806,9 @@ class WorkspaceScope:
             connection.execute(
                 "CREATE TABLE blocks (ref TEXT PRIMARY KEY, body BLOB NOT NULL) WITHOUT ROWID"
             )
-            manifest = _manifest(connection, bundle, reading)
+            manifest = _manifest(
+                connection, bundle, reading, drawing_location=self.drawing_location
+            )
             if manifest is None:
                 return
             manifest["bundle_digest"] = bundle["bundle_digest"]

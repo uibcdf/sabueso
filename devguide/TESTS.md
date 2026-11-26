@@ -1177,6 +1177,11 @@ the drawing and the original `not_saved` result when the cached catalog
 proves the ligand-instance topic was unavailable. Compare warm and repaired
 cache reopening of the same portable file, with exact Back through the
 structural instance and repeated Deck occurrence.
+On a prepared trail with the verified drawing provider, open the exact
+original drawing assertion and return to the same focal Card. Exercise
+complete replay after this action, an absent prepared source block, and a
+damaged source block. Compare cold preparation and warm source action in
+Qt on the same portable original.
 [Structural BTS receiving](evidence/interactive_workspace_structural_bts_return_20261125.json)
 Build and typecheck the frontend. Run
 `devtools/deck_explorer_journey.mjs --receive-reference` on the prepared public

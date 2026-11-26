@@ -79,8 +79,13 @@ reuses view encodings and typed targets. The [scoped parity increment](pending_p
 receives the source-linked BTS drawing and independent reference in Linux
 Qt on the complete and prepared-cache paths. The [structural BTS recovery](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-and-recover-the-structural-bts-trail)
 receives the saved drawing and six exact Back steps through a prepared
-cache and a repaired test cache. Resume with wider native-action and
-provider receiving under S6.2 before deciding on default use.
+cache and a repaired test cache. The [drawing-source continuation](pending_proposals/interactive_workspace_reader_scope_20261124.md#open-the-original-bts-assertion-from-a-prepared-trail)
+opens the exact CCD source from that prepared trail in under 0.30 s in
+Linux Qt. The first opening still requires complete admission. The
+[direct instance-to-Card route](pending_proposals/interactive_workspace_reader_scope_20261124.md#bind-a-direct-ligand-card-route-to-the-original-instance)
+has two distinct source bindings and a proposed versioned action. Resume
+with that action and wider native-action and provider receiving under S6.2
+before deciding on default use.
 
 ## First guided researcher walkthrough — 2026-11-24
 

@@ -560,6 +560,49 @@ verification and then returned to the same Card. The two offline route
 controls and the full 60-case selected gate cover the new bindings.
 [Structural trail receipt](../evidence/interactive_workspace_structural_bts_return_20261125.json)
 
+#### Open the original BTS assertion from a prepared trail
+
+Prepare a single drawing-source continuation during complete admission
+of the small saved Deck trail. Use the handoff's checked source locator
+and the native action in an independent Card reading. Store the resulting
+panel separately, with its origin and destination identities. Opening
+the drawing source checks the same locator and origin and reads that
+block. Back returns to the same Card in the same Deck occurrence.
+If the continuation is unavailable, use complete replay. If the block
+is damaged, rebuild the local generation after verifying the original.
+
+Two pairs in Linux Qt, with independent processes and empty initial
+caches, measured median source opening of 15.64 s before and 0.27 s
+after the change. Median warm file reopening was 0.21 and 0.22 s.
+The first file opening, including complete admission and cache
+preparation, was 16.05 and 16.75 s. Every trial used the same portable
+file, exact source, returned Card, Deck occurrence and 18-bond drawing.
+The 62 selected offline cases include missing and damaged blocks and
+complete replay after the fast action. The scope remains opt-in and
+specific to the verified provider and retained trail.
+[Paired Qt receipt](../evidence/interactive_workspace_drawing_source_20261125.json)
+
+#### Bind a direct ligand Card route to the original instance
+
+The two public protein occurrences each retain the same exact
+`has_structure` declaration `REL_22f9c2e7d3c2b615` for `pdb:1SUX`.
+Its RCSB PDB source describes the BTS nonpolymer declaration and the
+retained instance J. The supplied BTS Card retains a separate CCD
+`same_as` statement from `pdb.ligand:BTS` to
+`inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N`. These statements support
+navigating from an occurrence to a captured description of its declared
+component. The occurrence and component retain their respective identities.
+
+A direct action needs a new versioned route that takes the complete
+original instance location, checks the structural component declaration,
+and uses the typed CCD reference to resolve supplied Card captures with
+source support. Verification should retain both source bindings and the
+original Deck occurrence for Back. Exercise a unique supplied Card, a
+missing CCD declaration or target, competing eligible captures, and a
+same-name or same-instance-label distractor. Expose unresolved cases as
+such. Preserve the original meaning and verifier for saved
+`ligand_instance_context_links@1` views.
+
 ## Make first import faster in its own right
 
 An older portable workspace is a single compressed envelope with a shared

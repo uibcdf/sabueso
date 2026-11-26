@@ -933,18 +933,21 @@ async def _run(args, resolver=None):
     service = _Service(args.output_directory, resolver=resolver)
     runner, bootstrap_owned = None, None
     try:
-        if getattr(args, "experimental_scope", False):
-            from ._workspace_scope import WorkspaceScope
-
-            service.scope_cache = WorkspaceScope(service.output_directory)
-            service._indexed_executor = ThreadPoolExecutor(
-                max_workers=1, thread_name_prefix="sabueso-scoped"
-            )
         sketcher = getattr(args, "sketcher_handoff", None)
         if sketcher:
             from ._sketcher import _Sketcher
 
             service.sketcher = _Sketcher(sketcher)
+        if getattr(args, "experimental_scope", False):
+            from ._workspace_scope import WorkspaceScope
+
+            service.scope_cache = WorkspaceScope(
+                service.output_directory,
+                drawing_location=service.sketcher.location if sketcher else None,
+            )
+            service._indexed_executor = ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="sabueso-scoped"
+            )
         if args.card:
             if args.card.stat().st_size > FILE_OPEN_LIMITS["card"]:
                 raise ArgumentError("This Card exceeds the 16 MiB opening limit.")

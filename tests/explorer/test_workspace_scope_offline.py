@@ -82,9 +82,11 @@ def test_unretained_ligand_instances_report_original_absence_in_scope(
     assert scoped.original is raw
 
 
-@pytest.mark.parametrize("retained_trail", [False, True], ids=["member", "saved-trail"])
+@pytest.mark.parametrize(
+    "mode", ["member", "saved-trail", "missing-block", "no-handoff"]
+)
 def test_scoped_drawing_source_replays_at_the_exact_occurrence(
-    tmp_path, monkeypatch, retained_trail
+    tmp_path, monkeypatch, mode
 ):
     card = Card(
         meta={
@@ -102,25 +104,8 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(
         subject_ref="pdb.ligand:BTS",
     )
     card.source_assertion_store.add(assertion)
-    session = _DeckSession(Deck([card, card]), tmp_path)
-    service = _Service(tmp_path, session)
-    member = session.panel()["items"][1]["ref"]
-    if retained_trail:
-        act(session, "open", item_ref=member)
-        act(session, "topic", topic="properties")
-        act(session, "overview")
-    parent = tmp_path / "drawing-workspace.json.gz"
-    save_workspace(service, parent)
-    raw = parent.read_bytes()
-    service.scope_cache = WorkspaceScope(tmp_path)
-    service.load_reading(raw)
-    overview = service.load_reading(raw)
-    if not retained_trail:
-        overview = act(service.session, "open", item_ref=member)
-    scoped = service.session
-    assert scoped.original == raw
     sketcher = object.__new__(_Sketcher)
-    sketcher.cards = {overview["deck_context"]["current_card"]["card_ref"]}
+    sketcher.cards = {card.pinned_ref()}
     sketcher.assertion_id = assertion["id"]
     sketcher.original = {
         "chem_comp": source["chem_comp"],
@@ -128,7 +113,33 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(
     }
     sketcher.binding = {"sourceSha256": "synthetic"}
     sketcher.document = {}
+    session = _DeckSession(Deck([card, card]), tmp_path)
+    service = _Service(tmp_path, session)
     service.sketcher = sketcher
+    member = session.panel()["items"][1]["ref"]
+    if mode != "member":
+        act(session, "open", item_ref=member)
+        act(session, "topic", topic="properties")
+        act(session, "overview")
+    parent = tmp_path / "drawing-workspace.json.gz"
+    save_workspace(service, parent)
+    raw = parent.read_bytes()
+    service.scope_cache = WorkspaceScope(
+        tmp_path, drawing_location=None if mode == "no-handoff" else sketcher.location
+    )
+    service.load_reading(raw)
+    overview = service.load_reading(raw)
+    if mode == "member":
+        overview = act(service.session, "open", item_ref=member)
+    scoped = service.session
+    assert scoped.original == raw
+    if mode == "missing-block":
+        block = scoped.reading.points[-1]["drawing_source"]
+        generation = scoped.lease.path
+        with closing(sqlite3.connect(generation / "scope.sqlite")) as db, db:
+            assert (
+                db.execute("DELETE FROM blocks WHERE ref = ?", (block,)).rowcount == 1
+            )
 
     async def open_source():
         loop = asyncio.get_running_loop()
@@ -149,8 +160,7 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(
         complete_calls = []
 
         def complete(self, **kwargs):
-            assert retained_trail, "Drawing source must use the verified focal scope"
-            complete_calls.append(True)
+            complete_calls.append(kwargs.get("repair", False))
             return verify(self, **kwargs)
 
         patch.setattr(type(scoped), "_complete", complete)
@@ -159,16 +169,27 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(
         )
         assert not complete_calls
         opened = asyncio.run(open_source())["panel"]
-        assert bool(complete_calls) is retained_trail
+        assert (
+            complete_calls
+            == {
+                "member": [],
+                "saved-trail": [],
+                "missing-block": [True],
+                "no-handoff": [False],
+            }[mode]
+        )
         assert assertion["id"] in opened["text"]
         assert opened["deck_context"]["member_ref"] == member
         with pytest.raises(ArgumentError):
             asyncio.run(open_source())
 
-    if not retained_trail:
+    if mode in ("member", "saved-trail"):
         full = service.session._complete()
         assert semantic(full.panel()) == semantic(service.session.panel())
         assert semantic(act(full, "back")) == semantic(overview)
+    if mode == "missing-block":
+        repaired = service.scope_cache.lookup(raw)
+        assert repaired is not None and repaired.lease.path != generation
     assert semantic(act(service.session, "back")) == semantic(overview)
     assert parent.read_bytes() == raw
 
