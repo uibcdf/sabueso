@@ -155,16 +155,20 @@ class _NeedsCompleteReading(Exception):
 
 
 class _ScopedDeck(DeckExplorer):
+    def _read_member(self, key):
+        scope = self._members.get(key)
+        if scope is None:
+            raise _NeedsCompleteReading
+        view = _restore_views_in_scope(self._index, scope)[0]
+        access = view.explorer.access
+        if access._focal_key != key or access._inputs != self._inputs:
+            raise StorageError("The scoped Card differs from its Deck capture.")
+        return view
+
     def _open(self, position, origin):
         key = self._inputs[position]
         if key not in self._readers:
-            scope = self._members.get(key)
-            if scope is None:
-                raise _NeedsCompleteReading
-            view = _restore_views_in_scope(self._index, scope)[0]
-            access = view.explorer.access
-            if access._focal_key != key or access._inputs != self._inputs:
-                raise StorageError("The scoped Card differs from its Deck capture.")
+            view = self._read_member(key)
             self._readers = {key: view.explorer}
             self._saved_overviews = {key: view}
         return super()._open(position, origin)
@@ -291,6 +295,23 @@ class _RetainedTrail:
         result.deck = self.deck.fork() if self.deck is not None else None
         return result
 
+    def retained_card_access(self, pins):
+        """Resolve this panel's focal capture without advancing the Deck."""
+        if self.deck is None:
+            return None
+        panel = self.points[self.position]["panel"]
+        context = panel.get("deck_context", {}).get("current_card", {})
+        pin = context.get("card_ref")
+        if pin not in pins:
+            return None
+        try:
+            access = self.deck.explorer._read_member(pin).explorer.access
+        except (StorageError, _NeedsCompleteReading):
+            return None
+        if access._focal.snapshot != context.get("snapshot_id"):
+            return None
+        return access
+
     def dispatch(self, request):
         name = request["name"]
         fields = {"history_index"} if name == "back_to" else set()
@@ -392,15 +413,22 @@ class _ScopedReading:
             return self.cached_action(body)
         card = reading.card_session if isinstance(reading, _DeckSession) else reading
         name = body["name"]
+        topic = body.get("topic")
         site = card is not None and _literal_scope.site_view(card.current)
         return (
             card is None
             or self.cached_action(body)
             or name == "drawing_source"
             or name == "topic"
-            and body.get("topic") == "sources"
+            and topic == "sources"
+            # The verified catalog can prove this option-free topic was absent.
+            # A retained instance list still needs the original complete reader.
             or name == "topic"
-            and body.get("topic") == _literal_scope.SITE_TOPIC
+            and topic == "ligand_instances"
+            and card.explorer is not None
+            and topic in card.explorer.capabilities.get("not_saved_topics", ())
+            or name == "topic"
+            and topic == _literal_scope.SITE_TOPIC
             and card.explorer is not None
             and (
                 _deferred_sites(card) is not None

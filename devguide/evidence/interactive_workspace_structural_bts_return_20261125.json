@@ -1,0 +1,183 @@
+{
+  "parent": "a5ecb3474e9e7efccca51d7d66d1de03c48329ce",
+  "scope": "Public BTS structural instance in Linux Qt under owned Xvfb. One save, warm reopen and repair of a copied cache. No new platform or provider qualification.",
+  "provider_handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+  "qt": {
+    "input_sha256": "92043b3868083e82333c451872cb81e3c843fc32f6095a8c3e63c4de478084e7",
+    "saved_sha256": "2bd98c77ff4b034f006ef5ea05d0a91c3c17a9e8ffc76bfdf4c2a098e6ae933b",
+    "saved_bytes": 2095563,
+    "instance": "pdb:1SUX · component BTS · instance J · entry 1",
+    "source_assertion": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+    "original_second_protein_occurrence": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+    "positions_from_deck_through_ligand": [
+      {
+        "view": "DV_762d99658f11d50af86867407d3e5d88c18ea6a9f711868c980a6759f2159de2",
+        "result": "DX_86365a92113e414e1601fa4aa8ff68906bfc6248766f6ca5f3227d240db65249",
+        "title": "Deck members",
+        "offset": 0,
+        "member": null,
+        "position": null,
+        "card": null
+      },
+      {
+        "view": "XV_8e1c42cd2927d821d10babfcd233bca282c4c204c95d99f37494159fb603653d",
+        "result": "XR_b7ee515217f8964f06877da447358c0a0f8efaf5e1034a52a3d3607d83c479c0",
+        "title": "Card overview",
+        "offset": 0,
+        "member": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+        "position": 4,
+        "card": "sabueso:protein:uniprot:P52270@sha256:b6caf9b13f6ba0db5a5353b9e60881969d687281682d7815bef6d9aee737122b"
+      },
+      {
+        "view": "XV_2f2ce73a94940021cf4b362a6c8edf5ff67fbfc39d59719fe3652333c46be487",
+        "result": "XR_96c45489d1473e20de5d7e961c2cdae73bc57d98045732c175c8d8b767da41c4",
+        "title": "Ligand instances in structures",
+        "offset": 0,
+        "member": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+        "position": 4,
+        "card": "sabueso:protein:uniprot:P52270@sha256:b6caf9b13f6ba0db5a5353b9e60881969d687281682d7815bef6d9aee737122b"
+      },
+      {
+        "view": "XV_7c3de9cb704c2d8cb9c03a02898166845af524e1778225ec9de8097c2e389202",
+        "result": "XR_f7af016274aca1c070f3b3911746883ffe21cfd9d6c0f16ff154242ed5b1921b",
+        "title": "pdb:1SUX · component BTS · instance J · entry 1",
+        "offset": 0,
+        "member": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+        "position": 4,
+        "card": "sabueso:protein:uniprot:P52270@sha256:b6caf9b13f6ba0db5a5353b9e60881969d687281682d7815bef6d9aee737122b"
+      },
+      {
+        "view": "XV_ce9f52e2a0d0c55eb434ac6962488d46b79af3850e4e8e0f24d7d283aa953796",
+        "result": "XR_4a8715aebc53b1ca4bfb6d15d71140caf2b597a64d04411d847600bedecf5edb",
+        "title": "Literal search",
+        "offset": 0,
+        "member": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+        "position": 4,
+        "card": "sabueso:protein:uniprot:P52270@sha256:b6caf9b13f6ba0db5a5353b9e60881969d687281682d7815bef6d9aee737122b"
+      },
+      {
+        "view": "XV_3ce399413399441a2f029b32b1b39d19fcdc7244d3352ca9d063f41575e6b620",
+        "result": "XR_3d50990ce48599e6f8dc35cc97623de66349f5f0ba90f7ee593ee85b21581800",
+        "title": "Related to pdb.ligand:BTS",
+        "offset": 0,
+        "member": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+        "position": 4,
+        "card": "sabueso:protein:uniprot:P52270@sha256:b6caf9b13f6ba0db5a5353b9e60881969d687281682d7815bef6d9aee737122b"
+      },
+      {
+        "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+        "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+        "title": "Card overview",
+        "offset": 0,
+        "member": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+        "position": 4,
+        "card": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:73c5c059a128de3a40acd6835731cd4e62dcd0d5c1d90b0bf2427b4a4b29895e"
+      }
+    ],
+    "saved_route_timings_s": {
+      "open_input_deck": 1.2975017720000002,
+      "protein": 0.23640589399999953,
+      "instances": 0.245296558,
+      "exact_structure_instance": 0.19560457899999983,
+      "literal_search": 0.3653331619999999,
+      "typed_ligand_context": 0.14929492300000038,
+      "ligand_card": 0.2361933939999999,
+      "drawing_source": 0.18395935700000063,
+      "return_from_source": 0.1717486280000003,
+      "save": 29.949464433,
+      "warm_open": 0.3106546039999957,
+      "back_DV_762d99658f11d50af86867407d3e5d88c18ea6a9f711868c980a6759f2159de2": 0.28214846899999974,
+      "warm_open_to_source": 0.42331942100000014,
+      "source_from_reopened_trail": 17.388440878,
+      "back_after_source_fallback": 0.24422426099999575
+    },
+    "back_times_warm_s": [
+      0.24139309800000047,
+      0.22227910300000076,
+      0.22826272199999947,
+      0.19177046400000108,
+      0.2814615429999976,
+      0.28214846899999974,
+      0.24422426099999575
+    ],
+    "back_times_repaired_s": [
+      0.2542094180000022,
+      0.1995694709999989,
+      0.15700124999999754,
+      0.15937374799999815,
+      0.15276470600000175,
+      0.13010264499999902
+    ],
+    "damaged_cache_reopen_s": 16.787652156,
+    "repair": {
+      "same_file_bytes": true,
+      "old_generation_retired": true,
+      "new_verified_generation": true,
+      "missing_block": "4d69484bd41872d9daf267fd3ac0bb637ca196e923b39aeeb4127b998163fc97"
+    },
+    "resources_capture_and_first_recovery": {
+      "elapsed_s": 82.932,
+      "peak_owned_rss_bytes": 1470930944,
+      "minimum_host_available_bytes": 41086128128,
+      "cpu_affinity": [
+        15,
+        16
+      ]
+    },
+    "resources_final_recovery": {
+      "elapsed_s": 24.303,
+      "peak_owned_rss_bytes": 1260802048,
+      "minimum_host_available_bytes": 42226077696,
+      "cpu_affinity": [
+        15,
+        16
+      ]
+    },
+    "qualification_note": "Capture and warm-reopen checks finished on the first run. The first recovery comparison treated an omitted optional JSON property differently from undefined at the Deck root. After normalizing that presentation field, the separate repaired-cache run received all six returns on the exact saved file."
+  },
+  "backend": {
+    "declared_unavailable": {
+      "source_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "old_complete_fallback_s": 29.24271015985869,
+      "local_absence_s": 0.0020219457801431417,
+      "outcome": "not_saved",
+      "same_complete_panel": true,
+      "full_admission_called": false,
+      "resources": {
+        "elapsed_s": 31.879,
+        "peak_owned_rss_bytes": 521535488,
+        "minimum_host_available_bytes": 41907703808,
+        "cpu_affinity": [
+          17
+        ]
+      }
+    },
+    "researcher_archive": {
+      "source_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "first_full_fallback_s": 19.369487897958606,
+      "refusal": "Required saved explanation/link closure was not retained. Return to a retained view or explicitly start a new local exploration.",
+      "refusal_s": 1.8812218450475484,
+      "previous_file_intact": true,
+      "back_panels": 6,
+      "resources": {
+        "elapsed_s": 42.678,
+        "peak_owned_rss_bytes": 410632192,
+        "minimum_host_available_bytes": 41907703808,
+        "cpu_affinity": [
+          16
+        ]
+      }
+    }
+  },
+  "selected_offline": {
+    "passed": 60,
+    "resources": {
+      "elapsed_s": 162.916,
+      "peak_owned_rss_bytes": 296280064,
+      "minimum_host_available_bytes": 41086500864,
+      "cpu_affinity": [
+        17
+      ]
+    }
+  }
+}

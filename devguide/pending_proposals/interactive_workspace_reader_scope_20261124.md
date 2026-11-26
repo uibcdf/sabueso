@@ -518,6 +518,48 @@ checks verify a local drawing-source action without complete replay and
 the exact reference fallback when the scope cannot be acquired.
 [Scoped parity receipt](../evidence/interactive_workspace_scoped_parity_20261125.json)
 
+#### Save and recover the structural BTS trail
+
+The public researcher archive retains the ligand-instance list and the
+original BTS instance J in 1SUX. Opening that retained topic from the
+verified overview transfers to the complete reader. The instance menu
+exposes its original structure declaration and sources. To reach the
+captured BTS Card from here, search retained content for BTS, open the
+typed entity's Ligand context and choose Open retained ligand. The exact
+protein occurrence remains the entry for Back. The direct instance-to-Card
+action remains a separate design question.
+
+The larger public original explicitly marks the ligand-instance topic as
+`not_saved`. The verified scope now presents the same original unavailable
+result locally. A retained instance list still goes through the complete
+reader. This distinction preserves the original absence and gives immediate
+feedback on the unavailable route. On the larger original, the observed
+backend action fell from a 29.24 s complete fallback to 0.002 s with the
+same unavailable panel and exact Back.
+
+For a cached multi-view Deck trail, the active panel identifies the exact
+focal Card even when the selected Deck occurrence belongs to a protein.
+The BTS drawing now checks its original PDB CCD assertion against that
+focal Card's verified member block. Opening the assertion can recover the
+complete reading and check its position before applying the action.
+
+The earlier researcher file refuses a save of the extended trail because
+the required explanation and link closure was never retained. The refusal
+keeps the current reading, the original file and its Back path. A fresh
+exploration from the same captured public Deck supplies the full trail
+without contacting sources.
+
+Linux Qt saved that exploration in 29.95 s. The saved file reopened in
+0.31 s with its prepared cache and in 16.79 s after removing the trail
+block from an owned test copy. Both reopened the same drawing and
+recovered all six Back steps, including the original 1SUX instance J and
+the same ordered Deck. The complete reader rebuilt the test cache and the
+next scoped lookup succeeded on the same unchanged file. Opening the PDB
+CCD assertion from the warm restored trail took 17.39 s through complete
+verification and then returned to the same Card. The two offline route
+controls and the full 60-case selected gate cover the new bindings.
+[Structural trail receipt](../evidence/interactive_workspace_structural_bts_return_20261125.json)
+
 ## Make first import faster in its own right
 
 An older portable workspace is a single compressed envelope with a shared

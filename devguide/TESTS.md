@@ -1172,6 +1172,12 @@ to the complete original when its scope is unavailable. For the verified
 BTS drawing, exercise the scoped worker, exact assertion and Back, including
 replaying that action through the complete reader.
 [Linux Qt scoped parity](evidence/interactive_workspace_scoped_parity_20261125.json)
+For a saved structural trail, include the exact retained member binding for
+the drawing and the original `not_saved` result when the cached catalog
+proves the ligand-instance topic was unavailable. Compare warm and repaired
+cache reopening of the same portable file, with exact Back through the
+structural instance and repeated Deck occurrence.
+[Structural BTS receiving](evidence/interactive_workspace_structural_bts_return_20261125.json)
 Build and typecheck the frontend. Run
 `devtools/deck_explorer_journey.mjs --receive-reference` on the prepared public
 mixed Deck, with a separate `--model` run for the experimental live Viewer.

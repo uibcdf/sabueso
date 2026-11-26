@@ -43,16 +43,22 @@ class _Sketcher:
         self.assertion_id = provider_context["sourceAssertionId"]
 
     def location(self, session):
-        from ._workspace_scope import _ScopedReading
+        from ._workspace_scope import _RetainedTrail, _ScopedReading
 
         if isinstance(session, _ScopedReading):
             session = session.reading
-        reading = session.card_session if isinstance(session, _DeckSession) else session
-        if not isinstance(reading, _Session) or reading.explorer is None:
-            return None
-        access = reading.explorer.access
-        context = access.context
-        if context["card_ref"] not in self.cards:
+        if isinstance(session, _RetainedTrail):
+            access = session.retained_card_access(self.cards)
+        else:
+            reading = (
+                session.card_session if isinstance(session, _DeckSession) else session
+            )
+            access = (
+                reading.explorer.access
+                if isinstance(reading, _Session) and reading.explorer is not None
+                else None
+            )
+        if access is None or access.context["card_ref"] not in self.cards:
             return None
         location = access._card_location(
             segments=[

@@ -77,8 +77,10 @@ reuses canonical value bytes for all three integrity bindings and computes
 the exact sealed Deck length from its verified body. The [retained-view follow-up](pending_proposals/interactive_workspace_save_plan_20261125.md#retained-view-verification-follow-up)
 reuses view encodings and typed targets. The [scoped parity increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#scoped-bts-drawing-and-independent-reference)
 receives the source-linked BTS drawing and independent reference in Linux
-Qt on the complete and prepared-cache paths. Resume with wider native-action
-and provider receiving under S6.2 before deciding on default use.
+Qt on the complete and prepared-cache paths. The [structural BTS recovery](pending_proposals/interactive_workspace_reader_scope_20261124.md#save-and-recover-the-structural-bts-trail)
+receives the saved drawing and six exact Back steps through a prepared
+cache and a repaired test cache. Resume with wider native-action and
+provider receiving under S6.2 before deciding on default use.
 
 ## First guided researcher walkthrough — 2026-11-24
 

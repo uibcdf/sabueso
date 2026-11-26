@@ -51,7 +51,41 @@ def current_generation(cache, raw):
     return cache.generations.generation(receipt), receipt
 
 
-def test_scoped_drawing_source_replays_at_the_exact_occurrence(tmp_path, monkeypatch):
+def test_unretained_ligand_instances_report_original_absence_in_scope(
+    tmp_path, monkeypatch
+):
+    original = original_deck(tmp_path)
+    raw = original.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    full = service.load_reading(raw)
+    expected = service.session
+    scope = service.load_reading(raw)
+    scoped = service.session
+    member = full["items"][1]["ref"]
+    overview = act(scoped, "open", item_ref=member)
+    act(expected, "open", item_ref=member)
+    topic = next(t for t in overview["topics"] if t["name"] == "ligand_instances")
+    assert topic["availability"] == "not_saved"
+
+    def forbidden():
+        pytest.fail("The verified absence should not reopen the original.")
+
+    monkeypatch.setattr(scoped, "_complete", forbidden)
+    missing = act(scoped, "topic", topic="ligand_instances")
+    assert missing["outcome"]["status"] == "not_saved"
+    assert semantic(missing) == semantic(
+        act(expected, "topic", topic="ligand_instances")
+    )
+    assert semantic(act(scoped, "back")) == semantic(overview)
+    assert semantic(act(scoped, "back")) == semantic(scope)
+    assert scoped.original is raw
+
+
+@pytest.mark.parametrize("retained_trail", [False, True], ids=["member", "saved-trail"])
+def test_scoped_drawing_source_replays_at_the_exact_occurrence(
+    tmp_path, monkeypatch, retained_trail
+):
     card = Card(
         meta={
             "card_id": "sabueso:small_molecule:test:one",
@@ -70,16 +104,19 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(tmp_path, monkeyp
     card.source_assertion_store.add(assertion)
     session = _DeckSession(Deck([card, card]), tmp_path)
     service = _Service(tmp_path, session)
+    member = session.panel()["items"][1]["ref"]
+    if retained_trail:
+        act(session, "open", item_ref=member)
+        act(session, "topic", topic="properties")
+        act(session, "overview")
     parent = tmp_path / "drawing-workspace.json.gz"
     save_workspace(service, parent)
     raw = parent.read_bytes()
     service.scope_cache = WorkspaceScope(tmp_path)
     service.load_reading(raw)
-    deck = service.load_reading(raw)
-    member = deck["items"][1]["ref"]
-    overview = service.action(
-        {"name": "open", "revision": deck["revision"], "item_ref": member}
-    )
+    overview = service.load_reading(raw)
+    if not retained_trail:
+        overview = act(service.session, "open", item_ref=member)
     scoped = service.session
     assert scoped.original == raw
     sketcher = object.__new__(_Sketcher)
@@ -108,25 +145,30 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(tmp_path, monkeyp
         )
 
     with monkeypatch.context() as patch:
-        patch.setattr(
-            type(scoped),
-            "_complete",
-            lambda self: pytest.fail(
-                "Drawing source must use the verified focal scope"
-            ),
-        )
+        verify = type(scoped)._complete
+        complete_calls = []
+
+        def complete(self, **kwargs):
+            assert retained_trail, "Drawing source must use the verified focal scope"
+            complete_calls.append(True)
+            return verify(self, **kwargs)
+
+        patch.setattr(type(scoped), "_complete", complete)
         assert (
             service.response(overview)["panel"]["drawing"]["deck_occurrence"] == member
         )
+        assert not complete_calls
         opened = asyncio.run(open_source())["panel"]
+        assert bool(complete_calls) is retained_trail
         assert assertion["id"] in opened["text"]
         assert opened["deck_context"]["member_ref"] == member
         with pytest.raises(ArgumentError):
             asyncio.run(open_source())
 
-    full = service.session._complete()
-    assert semantic(full.panel()) == semantic(service.session.panel())
-    assert semantic(act(full, "back")) == semantic(overview)
+    if not retained_trail:
+        full = service.session._complete()
+        assert semantic(full.panel()) == semantic(service.session.panel())
+        assert semantic(act(full, "back")) == semantic(overview)
     assert semantic(act(service.session, "back")) == semantic(overview)
     assert parent.read_bytes() == raw
 
