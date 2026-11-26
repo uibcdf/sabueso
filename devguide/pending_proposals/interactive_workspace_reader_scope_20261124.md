@@ -787,6 +787,29 @@ in both versions. All samples restored the same panel and logical
 byte count. All 159 selected offline cases passed.
 [Native decoding receipt](../evidence/interactive_workspace_native_scalar_lengths_20261125.json)
 
+### Reuse verified Card captures across native components
+
+Use one bounded cache of schema, quantity and snapshot checks during a
+complete Deck or workspace admission. Its key binds the canonical stored
+Card, including its quantities seal and original store order. An equal
+snapshot pin alone cannot transfer those checks. Each component retains
+independent data, record positions, focal scope and saved navigation. The
+Deck and any independently restored Card trail still have to agree on the
+complete original capture pool and ordered inputs. Each component also
+keeps its full logical-byte charge. A separate admission repeats the checks.
+
+Two fresh-process observations per version on each public original retain
+the exact displayed result, item order, Deck context and total logical charge.
+The researcher archive goes from 20 to 4 Card checks. Their median combined
+time falls from 0.69 to 0.45 s, and complete backend admission after transport
+from 16.96 to 16.22 s. The larger BTS archive goes from 16 to 4 Card checks
+and from 0.63 to 0.47 s for those checks, with complete admission near 23.5 s
+on both versions. A single Linux Qt/Xvfb file-picker pair renders the same
+BTS panel in 27.63 and 26.64 s. This pair checks visible parity. More pairs
+would be needed to estimate a Qt speedup. All 184 selected offline cases
+pass. Complete native view and result validation remains the larger cost.
+[Capture verification receipt](../evidence/interactive_workspace_capture_verification_20261125.json)
+
 ### Attribute Back with an active model
 
 An instrumented Qt loop repeated Properties and Back on the same
@@ -818,7 +841,7 @@ regression. Keep the instrumentation scope explicit in further Qt runs.
 | Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
 | Save and reopen through the original writer | Implemented at bounded scope | Complete portable save from scoped navigation, guarded replacement and independent receiving of saved results |
 | Save a large retained Deck sources page | Implemented at bounded scope | The original Deck stores the retained capture once. The exact member occurrence, source page and Back trail round-trip independently |
-| Improve independent first import | Direct header and envelope verification plus native scalar-length reuse implemented | Same logical header predicates, workspace seal, native component addresses and logical budget. Reuse of complete verified native records remains a separate prospective increment |
+| Improve independent first import | Direct header and envelope verification, scalar-length reuse and exact capture checks | Same logical header predicates, workspace seal, native component addresses and logical budget. Reuse across native records outside the Card capture remains prospective |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |
 

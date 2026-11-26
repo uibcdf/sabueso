@@ -9,6 +9,17 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse exact Card capture checks during admission (2026-11-25)
+
+From `e6503c68`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks shared schema, quantity and snapshot checks after native seals. The
+[receipt](../evidence/interactive_workspace_capture_verification_20261125.json)
+records exact logical charges, two paired backend observations per public
+original, the selected offline gate and independent Qt file-picker parity.
+Git and #124 record the intermediate `[skip ci]` head. Full exact-head Linux
+and deferred hosted qualification follow the
+[applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse exact scalar lengths during native unpacking (2026-11-25)
 
 From `a3242e28`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

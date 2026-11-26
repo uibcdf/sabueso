@@ -1239,6 +1239,42 @@ def _explorer(access, session):
     return explorer
 
 
+def _check_capture(data):
+    from .card import CARD_SCHEMA_VERSION
+    from .quantities import verify
+    from .schema_version import check_card_schema
+
+    check_card_schema(data.get("meta"), CARD_SCHEMA_VERSION)
+    verify(data, data.get("quantities"))
+    snapshot = snapshot_id(data)
+    card_id = data["meta"].get("card_id")
+    if card_id:
+        parsed = parse_ref(card_id)
+        _require(
+            not parsed.snapshot_id and not parsed.item_id,
+            "Saved Card identity is already pinned.",
+        )
+    return snapshot, f"{card_id}@{snapshot}" if card_id else None
+
+
+class _CaptureVerification:
+    """Reuse completed Card checks during one Deck or workspace admission."""
+
+    def __init__(self):
+        self._checked = {}
+
+    def check(self, data):
+        # Snapshots intentionally omit store order and the quantities seal.
+        fingerprint = digest(canonical_json(data))
+        if fingerprint not in self._checked:
+            result = _check_capture(data)
+            if len(self._checked) < 128:
+                self._checked[fingerprint] = result
+        else:
+            result = self._checked[fingerprint]
+        return (*result, fingerprint)
+
+
 def _restore(
     bundle,
     expected_digest,
@@ -1248,6 +1284,7 @@ def _restore(
     component_limit=67108864,
     _navigation_nodes=None,
     _result_replay=None,
+    _capture_verification=None,
 ):
     from ._saved_result_replay import verification as result_verification
     from .card_display_filter_v2 import FORMAT as FILTER_FORMAT
@@ -1432,6 +1469,7 @@ def _restore(
                 owned=owned,
                 representation=representation,
                 _navigation_nodes=_navigation_nodes,
+                _capture_verification=_capture_verification,
             )
         if filter_report is not None:
             view._explorer._session["validation"].update(filter_report)
@@ -1443,7 +1481,13 @@ def _restore(
 
 
 def _restore_checked(
-    bundle, expected_digest, *, owned=False, representation=None, _navigation_nodes=None
+    bundle,
+    expected_digest,
+    *,
+    owned=False,
+    representation=None,
+    _navigation_nodes=None,
+    _capture_verification=None,
 ):
     # Only the file decoder and fresh private serializer transfer ownership.
     # Direct internal callers keep the original defensive state-copy boundary.
@@ -1593,24 +1637,14 @@ def _restore_checked(
             from .card_exploration_shared_values_v3 import verify_header
 
         verify_header(bundle, verify_bundle)
-    from .card import CARD_SCHEMA_VERSION
-    from .quantities import verify
-    from .schema_version import check_card_schema
-
     captures = {}
     for key, record in bundle["cards"].items():
         data = record["data"]
-        check_card_schema(data.get("meta"), CARD_SCHEMA_VERSION)
-        verify(data, data.get("quantities"))
-        snapshot = snapshot_id(data)
-        card_id = data["meta"].get("card_id")
-        if card_id:
-            parsed = parse_ref(card_id)
-            _require(
-                not parsed.snapshot_id and not parsed.item_id,
-                "Saved Card identity is already pinned.",
-            )
-        pin = f"{card_id}@{snapshot}" if card_id else None
+        if _capture_verification is None:
+            snapshot, pin = _check_capture(data)
+            ordered_digest = None
+        else:
+            snapshot, pin, ordered_digest = _capture_verification.check(data)
         _require(
             record["snapshot_id"] == snapshot
             and record["card_ref"] == pin
@@ -1626,7 +1660,9 @@ def _restore_checked(
                 "Saved store has invalid/duplicate identities.",
             )
             positions[store] = {ref: index for index, ref in enumerate(ids)}
-        captures[key] = _Capture(deepcopy(data), snapshot, pin, positions)
+        captures[key] = _Capture(
+            deepcopy(data), snapshot, pin, positions, ordered_digest
+        )
     _require(
         bool(bundle["inputs"]) and all(key in captures for key in bundle["inputs"]),
         "Saved inputs do not bind captured Cards.",

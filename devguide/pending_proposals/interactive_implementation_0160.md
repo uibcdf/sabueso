@@ -404,6 +404,9 @@ observations under S6.2.
 The [native scalar-length increment](interactive_workspace_reader_scope_20261124.md#reuse-scalar-lengths-in-native-shared-value-decoding)
 checks exact physical seals and the same logical charge while reusing
 repeated canonical lengths in format 36.
+The [capture verification increment](interactive_workspace_reader_scope_20261124.md#reuse-verified-card-captures-across-native-components)
+reuses completed Card checks within one Deck or workspace admission while
+verifying each component's full binding, exact retained order and navigation.
 
 ## Current closeout ledger
 

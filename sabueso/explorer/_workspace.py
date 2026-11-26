@@ -511,12 +511,14 @@ def save_workspace(
 class _Receiver:
     def __init__(self, bundle, output_directory, logical, bindings):
         from sabueso.core._saved_result_replay import SavedResultReplay
+        from sabueso.core.card_exploration_storage import _CaptureVerification
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
 
         self.output_directory = output_directory
         self.retained_sources = bundle["format"] == RETAINED_SOURCES_FORMAT
         self.cards, self.decks = {}, {}
         result_replay = SavedResultReplay()
+        capture_verification = _CaptureVerification()
         for key, component in bundle["cards"].items():
             checksum, sealed_size = bindings["cards"][key]
             _require(key == checksum, "Workspace Card component changed.")
@@ -529,6 +531,7 @@ class _Receiver:
                 max_logical_bytes=remaining,
                 _navigation_nodes=nodes,
                 _result_replay=result_replay,
+                _capture_verification=capture_verification,
             )
             self.cards[key] = nodes
             logical_bytes = root._explorer._session["validation"].get("logical_bytes")
@@ -543,7 +546,11 @@ class _Receiver:
             remaining = LOGICAL_LIMIT - logical
             transport._check("max_logical_bytes", logical + 1, LOGICAL_LIMIT)
             view = restore_deck(
-                component, None, remaining, _result_replay=result_replay
+                component,
+                None,
+                remaining,
+                _result_replay=result_replay,
+                _capture_verification=capture_verification,
             )
             logical += view._owner._logical_receiving_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
@@ -620,8 +627,7 @@ class _Receiver:
             tuple(access._inputs) == owner._inputs
             and set(access._captures) == set(owner._captures)
             and all(
-                canonical_json(access._captures[k].data)
-                == canonical_json(owner._captures[k].data)
+                access._captures[k].ordered_digest == owner._captures[k].ordered_digest
                 for k in owner._captures
             ),
             "The Card trail belongs to a different Deck capture.",

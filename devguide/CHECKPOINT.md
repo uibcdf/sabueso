@@ -96,7 +96,9 @@ the original native checks. The [Back attribution](pending_proposals/interactive
 separates reading-service time and the browser's committed reading.
 The [native scalar-length increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-scalar-lengths-in-native-shared-value-decoding)
 reduces repeated size computation during format-36 unpacking with the exact
-original logical budget. Continue with native-verification costs, installed
+original logical budget. The [capture verification increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-verified-card-captures-across-native-components)
+reuses checks on exact stored Cards within a complete workspace or Deck
+admission. Continue with the remaining native retained-view costs, installed
 provider receiving and wider workflow coverage before deciding on default use.
 An unaided researcher review of the shortcut remains open.
 

@@ -1,0 +1,206 @@
+{
+  "parent": "e6503c685b164a59d546f007591b4ebb66abf632",
+  "scope": "Two fresh headless Linux Python 3.14 admissions per variant and public original, plus one paired BTS Qt/Xvfb file-picker parity check. Timing includes a warmed filesystem and new processes. Full Linux suite and other platforms are separate.",
+  "source_sha256": {
+    "sabueso/core/card_capture.py": "03469c6c1b8ce10cc3a954090be94b4bf2f7dd42cb395e973b74d060236f4099",
+    "sabueso/core/card_exploration_storage.py": "628074ac3ba30c808e4c11a1c6c59bb5d70987d668e3f8beadc4c6e106a7a196",
+    "sabueso/core/deck_exploration_storage.py": "1e698db1b9b376058fc4d8a6e5bcae6363e0b4edc6ad126d9d62572d8e159c5c",
+    "sabueso/explorer/_workspace.py": "52fc9086e15812f64e699a2610f2379965b7fe74fb9d0f2f5729a85126b753bb",
+    "tests/core/test_deck_saved_exploration_offline.py": "ca035d8ab48fb2211d0e98b28efe842c857fd3e2ac3c3c4b68f1b190b24ce756"
+  },
+  "headless": {
+    "researcher": {
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "reading_view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "reading_result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "native_formats": [
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@1"
+      ],
+      "logical_bytes": 210602565,
+      "trials": {
+        "before-1": {
+          "transport_s": 1.0081,
+          "complete_admission_s": 16.4465,
+          "unpack_s": 2.0942,
+          "capture_checks": 20,
+          "capture_checks_s": 0.6787
+        },
+        "after-1": {
+          "transport_s": 1.0088,
+          "complete_admission_s": 15.8817,
+          "unpack_s": 2.1206,
+          "capture_checks": 4,
+          "capture_checks_s": 0.4285
+        },
+        "after-2": {
+          "transport_s": 1.088,
+          "complete_admission_s": 16.5656,
+          "unpack_s": 2.1627,
+          "capture_checks": 4,
+          "capture_checks_s": 0.4615
+        },
+        "before-2": {
+          "transport_s": 1.0944,
+          "complete_admission_s": 17.475,
+          "unpack_s": 2.291,
+          "capture_checks": 20,
+          "capture_checks_s": 0.7014
+        }
+      },
+      "medians": {
+        "before": {
+          "transport_s": 1.0513,
+          "complete_admission_s": 16.9607,
+          "unpack_s": 2.1926,
+          "capture_checks": 20.0,
+          "capture_checks_s": 0.69
+        },
+        "after": {
+          "transport_s": 1.0484,
+          "complete_admission_s": 16.2236,
+          "unpack_s": 2.1417,
+          "capture_checks": 4.0,
+          "capture_checks_s": 0.445
+        }
+      }
+    },
+    "bts": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "reading_view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+      "reading_result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+      "native_formats": [
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@1"
+      ],
+      "logical_bytes": 260199209,
+      "trials": {
+        "before-1": {
+          "transport_s": 2.5764,
+          "complete_admission_s": 22.6722,
+          "unpack_s": 4.6528,
+          "capture_checks": 16,
+          "capture_checks_s": 0.5956
+        },
+        "after-1": {
+          "transport_s": 2.6436,
+          "complete_admission_s": 22.9342,
+          "unpack_s": 4.8033,
+          "capture_checks": 4,
+          "capture_checks_s": 0.4583
+        },
+        "after-2": {
+          "transport_s": 2.7269,
+          "complete_admission_s": 24.1139,
+          "unpack_s": 5.0942,
+          "capture_checks": 4,
+          "capture_checks_s": 0.4857
+        },
+        "before-2": {
+          "transport_s": 2.7441,
+          "complete_admission_s": 24.4202,
+          "unpack_s": 5.0467,
+          "capture_checks": 16,
+          "capture_checks_s": 0.6666
+        }
+      },
+      "medians": {
+        "before": {
+          "transport_s": 2.6603,
+          "complete_admission_s": 23.5462,
+          "unpack_s": 4.8497,
+          "capture_checks": 16.0,
+          "capture_checks_s": 0.6311
+        },
+        "after": {
+          "transport_s": 2.6852,
+          "complete_admission_s": 23.524,
+          "unpack_s": 4.9487,
+          "capture_checks": 4.0,
+          "capture_checks_s": 0.472
+        }
+      }
+    }
+  },
+  "qt_bts_file_picker": {
+    "before": {
+      "scope": "Fresh Qt Open reading to committed rendered panel",
+      "open_seconds": 27.629523974,
+      "panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+      "panel": {
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "item_count": 5
+      },
+      "native_capture": true,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "input_bytes": 19590793,
+      "status": "passed"
+    },
+    "after": {
+      "scope": "Fresh Qt Open reading to committed rendered panel",
+      "open_seconds": 26.636284451999998,
+      "panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+      "panel": {
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "item_count": 5
+      },
+      "native_capture": true,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "input_bytes": 19590793,
+      "status": "passed"
+    }
+  },
+  "selected_offline": 184,
+  "resources": {
+    "paired": {
+      "elapsed_s": 193.575,
+      "peak_owned_rss_bytes": 517054464,
+      "minimum_host_available_bytes": 39606226944,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "selected": {
+      "elapsed_s": 265.076,
+      "peak_owned_rss_bytes": 341852160,
+      "minimum_host_available_bytes": 39249297408,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt": {
+      "elapsed_s": 69.507,
+      "peak_owned_rss_bytes": 1423204352,
+      "minimum_host_available_bytes": 39800721408,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

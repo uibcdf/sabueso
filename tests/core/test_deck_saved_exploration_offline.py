@@ -11,7 +11,8 @@ from sabueso import read_deck_exploration
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
 from sabueso.core.errors import ArgumentError, StorageError
-from sabueso.core.snapshot import canonical_json, digest
+from sabueso.core.snapshot import canonical_json, digest, snapshot_id
+from sabueso.core.source_assertion_store import make_source_assertion
 
 
 @pytest.fixture(autouse=True)
@@ -122,6 +123,79 @@ def reseal(bundle):
         canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
     )
     return canonical_json(bundle)
+
+
+def test_deck_checks_each_exact_capture_once_per_admission(tmp_path, monkeypatch):
+    from sabueso.core import card_exploration_storage as storage
+
+    path = tmp_path / "deck.json"
+    root = deck().access()
+    root.save(path)
+    original = storage._check_capture
+    checks = []
+
+    def check(data):
+        checks.append(canonical_json(data))
+        return original(data)
+
+    monkeypatch.setattr(storage, "_check_capture", check)
+    first = read_deck_exploration(path)
+    distinct = len(first._owner._captures)
+    assert len(checks) == len(set(checks)) == distinct
+    assert first.page() == root.page()
+    accesses = [item.open().explorer.access for item in first.items()[:2]]
+    a, b = [access._captures[accesses[0]._focal_key] for access in accesses]
+    assert a.ordered_digest == b.ordered_digest
+    assert a.data == b.data and a.data is not b.data
+    assert a.record_positions is not b.record_positions
+    assert read_deck_exploration(path).page() == first.page()
+    assert len(checks) == 2 * distinct
+
+
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ("store_order", "disagree on the original capture pool"),
+        ("quantities", "has no quantities seal"),
+    ],
+)
+def test_deck_capture_checks_require_more_than_an_equal_pin(tmp_path, change, error):
+    from sabueso.core.card_exploration_storage import _seal as seal_card
+
+    cards = deck()
+    for index in range(2):
+        cards.cards[0].source_assertion_store.add(
+            make_source_assertion(
+                "names.canonical_name",
+                f"Name {index}",
+                "Synthetic",
+                str(index),
+                "2026-11-25",
+            )
+        )
+    path = tmp_path / "deck.json"
+    cards.access().save(path)
+    bundle = json.loads(path.read_bytes())
+    first, second = bundle["inputs"][:2]
+    # Process the valid matching pin before its substituted nonfocal capture.
+    bundle["cards"] = {
+        first: bundle["cards"][first],
+        second: bundle["cards"][second],
+        **{k: v for k, v in bundle["cards"].items() if k not in (first, second)},
+    }
+    component = bundle["cards"][second]
+    record = component["cards"][first]
+    data = record["data"]
+    if change == "store_order":
+        data["source_assertion_store"].reverse()
+    else:
+        data["quantities"] = None
+    assert snapshot_id(data) == record["snapshot_id"]
+    seal_card(component)
+    reseal(bundle)
+    path.write_text(json.dumps(bundle), encoding="utf-8")
+    with pytest.raises(StorageError, match=error):
+        read_deck_exploration(path)
 
 
 @pytest.mark.parametrize(

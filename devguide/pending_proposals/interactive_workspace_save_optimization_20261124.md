@@ -152,8 +152,10 @@ The [workspace envelope increment](interactive_workspace_reader_scope_20261124.m
 reuses each canonical component encoding during outer workspace admission.
 The shared physical records and historical native views still run through
 their independent receivers. The [native scalar-length increment](interactive_workspace_reader_scope_20261124.md#reuse-scalar-lengths-in-native-shared-value-decoding)
-reduces repeated exact length work inside each packed component. Reuse
-of complete verified records across components remains a separate experiment.
+reduces repeated exact length work inside each packed component. The
+[capture verification increment](interactive_workspace_reader_scope_20261124.md#reuse-verified-card-captures-across-native-components)
+reuses completed checks for exact captures within an admission. Reuse
+of complete physical records across components remains a separate experiment.
 
 - **Within one admission.** Try reusing checked physical records and immutable
   semantic expectations for exact shared content. Prove membership and content

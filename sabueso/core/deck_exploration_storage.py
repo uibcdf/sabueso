@@ -16,9 +16,9 @@ from pathlib import Path
 from sabueso._private.argdigest import arg_digest
 
 from . import exploration_transport as transport
+from .card_exploration_storage import _CaptureVerification, _unique
 from .card_exploration_storage import _prepare_bundle as _prepare_card_bundle
 from .card_exploration_storage import _restore as _restore_card
-from .card_exploration_storage import _unique
 from .deck_exploration import DeckExplorer, DeckView
 from .errors import ArgumentError, StorageError
 from .snapshot import SNAPSHOT_ID, canonical_json, digest
@@ -274,6 +274,7 @@ def _restore(
     component_limit=transport.BYTE_LIMIT,
     *,
     _result_replay=None,
+    _capture_verification=None,
 ):
     _require(
         _keys(
@@ -316,6 +317,8 @@ def _restore(
     logical = len(canonical.encode("utf-8")) + len(seal) - 1
     del canonical
     transport._check("max_logical_bytes", logical, max_logical_bytes)
+    if _capture_verification is None:
+        _capture_verification = _CaptureVerification()
     fingerprints = None
     for key, component in bundle["cards"].items():
         remaining = None if max_logical_bytes is None else max_logical_bytes - logical
@@ -326,6 +329,7 @@ def _restore(
             max_logical_bytes=remaining,
             component_limit=component_limit,
             _result_replay=_result_replay,
+            _capture_verification=_capture_verification,
         )
         access = root.explorer.access
         _require(
@@ -342,9 +346,7 @@ def _restore(
             ),
             "A Deck member requires its original overview.",
         )
-        current = {
-            k: digest(canonical_json(c.data)) for k, c in access._captures.items()
-        }
+        current = {k: c.ordered_digest for k, c in access._captures.items()}
         _require(
             set(current) == set(bundle["inputs"])
             and (fingerprints is None or fingerprints == current),

@@ -1171,6 +1171,13 @@ For format-36 scalar-length reuse, select
 and native Deck gates. Check repeated Unicode keys, integers and
 booleans, both floating-point zeros, identical expanded byte counts,
 one-byte-over-budget refusal and a separate cache for each decode.
+For shared capture verification, select the native Deck and complete,
+scoped and indexed workspace readers plus the shared-value and composition
+gates. Check that an exact capture runs schema, quantity and snapshot checks
+once per admission, that a new admission checks it again, and that each
+component retains independent data and indexes. Include two resealed
+substitutions with the same snapshot pin, one with changed source order and
+one without its quantity seal, and preserve the original logical byte charge.
 
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package

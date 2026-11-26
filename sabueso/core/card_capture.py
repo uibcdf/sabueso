@@ -19,6 +19,7 @@ class _Capture:
     snapshot: str
     pin: str | None
     record_positions: dict | None = field(default=None, repr=False, compare=False)
+    ordered_digest: str | None = field(default=None, repr=False, compare=False)
 
 
 def _capture_cards(card, related_cards):
