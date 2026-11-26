@@ -29,6 +29,7 @@ from sabueso.explorer._layout import LIMIT as LAYOUT_LIMIT
 from sabueso.explorer._layout import _Layout
 from sabueso.explorer._linked_sketcher import URL as LINKED_SKETCHER_URL
 from sabueso.explorer._queries import _Queries
+from sabueso.explorer._reading_open import _ReadingOpen
 from sabueso.explorer._resolution import _resolve
 from sabueso.explorer._session import _Session
 
@@ -111,6 +112,7 @@ class _Service:
         self.molecular_lock = asyncio.Lock()
         self.layout = _Layout(output_directory)
         self.queries = _Queries(self)
+        self.reading_open = _ReadingOpen(self._prepare_reading)
         self.workspace_saved = None
         self._previous_workspace_saved = None
         self._recent_workspace = None
@@ -501,15 +503,23 @@ class _Service:
         return panel
 
     def load_reading(self, raw):
+        session, resolution, history, workspace = self._prepare_reading(raw)
+        panel = session.panel() if session else None
+        self._install_reading(session, resolution, history, workspace=workspace)
+        return panel
+
+    def _prepare_reading(self, raw, *, progress=None):
         from sabueso.core import exploration_transport as transport
         from sabueso.core.card_exploration_storage import _unique
         from sabueso.core.deck_exploration_storage import FORMAT as DECK_FORMAT
 
         from ._workspace import WORKSPACE_FORMATS, _restore_reading
 
+        if progress is not None:
+            progress("decoding")
         cached = self.scope_cache.lookup(raw) if self.scope_cache is not None else None
         if cached is not None:
-            return self._install_reading(cached, None, [], workspace=True)
+            return cached, None, [], True
         decoded, _ = transport.read(
             io.BytesIO(raw),
             encoded_limit=transport.BYTE_LIMIT,
@@ -523,9 +533,13 @@ class _Service:
         deck_reading = isinstance(data, dict) and data.get("format") == DECK_FORMAT
         workspace = isinstance(data, dict) and data.get("format") in WORKSPACE_FORMATS
         del decoded
+        if progress is not None:
+            progress("verifying")
         if workspace:
             session, resolution, history = _restore_reading(data, self.output_directory)
             if self.scope_cache is not None:
+                if progress is not None:
+                    progress("preparing_reopen")
                 self.scope_cache.remember(
                     hashlib.sha256(raw).hexdigest(),
                     data,
@@ -541,10 +555,18 @@ class _Service:
                 reader = _DeckSession if deck_reading else _Session
                 session = reader.from_saved(path, self.output_directory)
             resolution, history = None, []
-        return self._install_reading(session, resolution, history, workspace=workspace)
+        return session, resolution, history, workspace
+
+    def _opening_revisions(self):
+        return (
+            self._workspace_revision,
+            self.session.revision if self.session else "",
+            self.resolution.revision if self.resolution else "",
+            self.reference.revision if self.reference else "",
+            self.workspace_saved,
+        )
 
     def _install_reading(self, session, resolution, history, *, workspace):
-        panel = session.panel() if session else None
         self.session = session
         self.reference = None
         self.resolution, self.resolution_history = resolution, history
@@ -554,7 +576,6 @@ class _Service:
         self._workspace_changed()
         if workspace:
             self._saved_workspace_revision = self._workspace_revision
-        return panel
 
     def workspace(self, body, *, reopen=False, _progress=None):
         if self._indexed and self.scope_cache is None:
@@ -804,6 +825,9 @@ class _Service:
 
         async def load_file(request):
             kind = request.path.rsplit("/", 1)[-1]
+            background = kind == "reading-open"
+            if background:
+                kind = "reading"
             limit = FILE_OPEN_LIMITS[kind]
             async with self.lock:
                 revision = self.session.revision if self.session else ""
@@ -811,10 +835,15 @@ class _Service:
                 if (
                     request.headers.get("X-Sabueso-Revision") != revision
                     or request.headers.get("X-Sabueso-Resolution", "") != resolution
+                    or background
+                    and request.headers.get("X-Sabueso-Workspace")
+                    != self._workspace_revision
                 ):
                     raise ArgumentError(
                         "The reading changed; reload before opening this file."
                     )
+                if kind == "reading":
+                    self.reading_open.require_slot()
                 try:
                     if (
                         request.content_length is not None
@@ -831,9 +860,31 @@ class _Service:
                     )
                     error.force_close()
                     return error
+                if background:
+                    job = self.reading_open.start(raw, self._opening_revisions())
+                    return web.json_response({"reading_open": job}, status=202)
                 loader = self.load_reading if kind == "reading" else self.load_deck
                 result = await asyncio.to_thread(loader, raw)
             return web.json_response(self.response(result))
+
+        async def opening(request):
+            if request.method == "GET":
+                return web.json_response(
+                    {"reading_open": self.reading_open.descriptor()}
+                )
+            body = await request.json()
+            if not isinstance(body, dict) or set(body) != {"ref"}:
+                raise ArgumentError("Choose the current reading opening.")
+            async with self.lock:
+                if request.path.endswith("-cancel"):
+                    self.reading_open.discard(body["ref"])
+                    return web.json_response({"discarded": True})
+                session, resolution, history, workspace = self.reading_open.finish(
+                    body["ref"], self._opening_revisions()
+                )
+                result = await asyncio.to_thread(session.panel) if session else None
+                self._install_reading(session, resolution, history, workspace=workspace)
+                return web.json_response(self.response(result))
 
         async def resolve(request):
             body = await request.json()
@@ -891,6 +942,7 @@ class _Service:
 
         async def close_queries(application):
             await self.queries.close()
+            await self.reading_open.close()
 
         app.on_cleanup.append(close_queries)
 
@@ -974,6 +1026,10 @@ class _Service:
                 web.post("/api/card", load),
                 web.post("/api/deck", load_file),
                 web.post("/api/reading", load_file),
+                web.post("/api/reading-open", load_file),
+                web.get("/api/reading-open", opening),
+                web.post("/api/reading-open-cancel", opening),
+                web.post("/api/reading-open-finish", opening),
                 web.post("/api/resolve", resolve),
                 web.post("/api/resolve-choice", resolve),
                 web.post("/api/resolve-back", resolve),

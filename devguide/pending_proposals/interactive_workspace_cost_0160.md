@@ -226,7 +226,7 @@ semantics. Python container equality merges some of those values.
 
 ### Address responsiveness and format growth independently
 
-The HTTP handlers currently keep the service lock while their worker
+At this baseline the HTTP handlers kept the service lock while their worker
 validates the file or saves the workspace. Qt can paint the current
 operation message, while application actions stay busy. For startup with
 `--reading`, the service opens the file before it publishes its bootstrap
@@ -240,6 +240,10 @@ that revision only after successful publication. If the user has continued
 navigating, the newer workspace state still needs saving. Cancel safely
 before commit and keep the original reading, reference and saved artifacts
 until the new action succeeds.
+
+The [picker verification increment](interactive_workspace_save_optimization_20261124.md#verify-a-picker-reading-in-the-background)
+implements the independent opening lane. Its timing is separate from the
+whole-workspace writer and command-line startup.
 
 The format-1 workspace repeats Card capture values across component roles.
 If the unchanged-format changes leave substantial duplicate work or hit

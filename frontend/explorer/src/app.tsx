@@ -24,6 +24,16 @@ type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'fail
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
 type Molecular={status:string;lifecycle_revision:string;can_close:boolean;can_reopen:boolean;error:string|null;initial_file_name:string;initial_input_digest:string;client_url:string|null;correspondence:'not_established';initial_renderer_ready:boolean|null;initial_structure_received:boolean|null;active_selection_indices:number[]|null};
 type Presentation={layout:null|{format:string;renderer:string;workspace:SerializedDockview};error:string|null};
+type ReadingOpening={
+  ref:string;
+  state:'working'|'finished'|'discarded';
+  phase:'decoding'|'verifying'|'preparing_reopen';
+};
+const openingMessages:Record<ReadingOpening['phase'],string>={
+  decoding:'Reading the original file…',
+  verifying:'Verifying the original reading…',
+  preparing_reopen:'Preparing faster reopening…',
+};
 type FileMode='card'|'deck'|'reading';
 type FileOpenLimits=Record<FileMode,number>;
 const fileFilters:Record<FileMode,string>={
@@ -296,6 +306,7 @@ function App(){
   const [job,setJob]=useState<QueryJob|null>(null),attemptedJobs=useRef(new Set<string>());
   const [workspaceSaved,setWorkspaceSaved]=useState<string|null>(null);
   const [workspaceState,setWorkspaceState]=useState<WorkspaceState|null>(null);
+  const [readingOpening,setReadingOpening]=useState<ReadingOpening|null>(null);
   async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);return result;}
   const guard=useWorkspaceGuard(api,result=>applyReading(result,'stay'));
   const [savingWorkspace,setSavingWorkspace]=useState(false);
@@ -359,43 +370,69 @@ function App(){
     input.accept=fileFilters[mode];
     input.click();
   }
-  async function replaceReading(origin:HTMLElement|null,receive:(state:WorkspaceState)=>Promise<any>,opening:string,success:string,{reopening=false,intent='reset'}:{reopening?:boolean;intent?:ReadingIntent}={}){
+  async function replaceReading(origin:HTMLElement|null,receive:(state:WorkspaceState,release:()=>void)=>Promise<any>,opening:string,success:string,{reopening=false,intent='reset'}:{reopening?:boolean;intent?:ReadingIntent}={}){
     if(replacingReading.current)return;
     replacingReading.current=true;position.captureCurrent();setBusy(true);
-    let opened=false;
+    let opened=false,exclusive=true;
     try{
       const state=await guard.confirmReplacement(reopening);
       if(!state){setMessage(`${reopening?'Reopening':'Opening'} cancelled. Your current reading remains available.`);return;}
       setMessage(opening);
-      const result=await receive(state);
+      const result=await receive(state,()=>{exclusive=false;setBusy(false);});
+      if(result===null){setMessage('Opening cancelled.');return;}
       opened=true;
       if(intent!=='reset')drawingEpoch.current++;
       showReference(null);applyReading(result,intent,origin);setMessage(success);
     }catch(error){setMessage(String(error));}
     finally{
-      replacingReading.current=false;setBusy(false);
+      replacingReading.current=false;if(exclusive)setBusy(false);
       if(!opened&&origin?.isConnected)requestAnimationFrame(()=>{
         if(document.activeElement===document.body||document.activeElement===origin)origin.focus({preventScroll:true});
       });
     }
+  }
+  async function finishReadingOpening(initial:ReadingOpening,release:()=>void){
+    let progress:ReadingOpening|null=initial;
+    const ref=initial.ref;
+    setReadingOpening(initial);
+    release();
+    try{
+      while(progress?.ref===ref && progress.state!=='finished'){
+        await new Promise(resolve=>setTimeout(resolve,200));
+        progress=(await request('/api/reading-open')).reading_open;
+        if(progress?.ref===ref)setReadingOpening(progress);
+      }
+      return progress?.ref===ref ? await api('/api/reading-open-finish',{ref}) : null;
+    }catch(error){
+      // A failed acknowledgement or poll must release any still-owned job.
+      try{await request('/api/reading-open-cancel',{ref});}catch{}
+      throw error;
+    }finally{setReadingOpening(null);}
+  }
+  async function cancelReadingOpening(){
+    if(readingOpening?.state!=='working')return;
+    try{await request('/api/reading-open-cancel',{ref:readingOpening.ref});}
+    catch(error){setMessage(String(error));}
   }
   function openFile(selected:File){
     const {mode,origin}=fileSelection.current;
     const limit=fileOpenLimits.current?.[mode];
     if(limit!==undefined&&selected.size>limit){setMessage(`Error: This input exceeds the ${limit/1024**2} MiB opening limit.`);return;}
     const label=mode==='deck'?'Deck':mode==='reading'?'Original reading':'Card';
-    return replaceReading(origin,state=>workspaceOperation(async()=>{
-      const response=await fetch(`/api/${mode}`,{
+    return replaceReading(origin,async(state,release)=>{
+      const endpoint=mode==='reading'?'reading-open':mode;
+      const response=await workspaceOperation(async()=>readResponse(await fetch(`/api/${endpoint}`,{
         method:'POST',credentials:'same-origin',
         headers:{
           'Content-Type':'application/json',
           'X-Sabueso-Revision':state.reading_revision,
           'X-Sabueso-Resolution':state.resolution_revision,
+          'X-Sabueso-Workspace':state.state_ref,
         },
         body:selected,
-      });
-      return readResponse(response);
-    }),`Opening ${label.toLowerCase()}…`,`${label} opened. Choose where to explore.`);
+      })));
+      return mode==='reading'?finishReadingOpening(response.reading_open,release):response;
+    },`Opening ${label.toLowerCase()}…`,`${label} opened. Choose where to explore.`);
   }
   function reopenWorkspace(origin:HTMLElement){
     const savedFile=workspaceSaved;
@@ -434,11 +471,11 @@ function App(){
     <button disabled={!ready||busy} aria-expanded={!!panel&&entryOpen} onClick={()=>setEntryOpen(!entryOpen)}>
       {panel&&entryOpen?'Hide source query':'New source query'}
     </button>
-    <button disabled={!ready||busy} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
-    <button disabled={!ready||busy} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
-    <button disabled={!ready||busy} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
-    <button disabled={!ready||busy||!workspaceState?.can_save} aria-describedby={workspaceState?.save_blocked?'workspace-save-state':undefined} onClick={()=>void saveWorkspace()}>Save workspace</button>
-    {workspaceSaved&&<button disabled={busy} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
+    <button disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
+    <button disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
+    <button disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
+    <button disabled={!ready||busy||!!readingOpening||!workspaceState?.can_save} aria-describedby={workspaceState?.save_blocked?'workspace-save-state':undefined} onClick={()=>void saveWorkspace()}>Save workspace</button>
+    {workspaceSaved&&<button disabled={busy||!!readingOpening} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
     <input ref={file} type="file" hidden onChange={event=>{
       const selected=event.currentTarget.files?.[0];
       event.currentTarget.value='';
@@ -448,18 +485,21 @@ function App(){
   </header>
     <div role="status" className={!saveProgress&&message.startsWith('Error')?'status error':'status'} aria-live="polite">{saveProgress??message}</div>
     <WorkspaceSaveStatus state={workspaceState}/>{guard.dialog}
+    {readingOpening&&<section className="query-progress" aria-label="Original reading opening"><div aria-live="polite">
+      <strong>{readingOpening.state==='discarded'?'Opening cancelled. Verification is finishing.':openingMessages[readingOpening.phase]}</strong>
+    </div>{readingOpening.state==='working'&&<button onClick={()=>void cancelReadingOpening()}>Cancel opening</button>}</section>}
     {job&&job.state!=='opened'&&<section className="query-progress" aria-label="Source query progress"><div><strong>{job.state==='running'?'Querying public sources':job.state==='ready'?'Source result ready':job.state==='cancelled'?'Result discarded':'Source query failed'}</strong><span>{job.query}{job.protein_source&&job.protein_source!=='identity'?` · additional source: ${job.protein_source}`:''}</span><span>{job.worker_running?'A provider request is still running. Your current reading remains available.':job.state==='ready'?'Ready to open the retained answer.':job.error??'No pending result will replace your reading.'}</span></div>
       {(job.state==='running'||job.state==='ready')&&<button onClick={()=>void cancelQuery()}>Cancel query</button>}{job.state==='ready'&&<button disabled={busy} onClick={()=>void openQueryResult()}>Open result</button>}</section>}
     {entryOpen&&panel&&<section className="query-drawer">{entry}</section>}{resolution&&<ResolutionReport result={resolution} busy={busy||queryActive} choose={ref=>acquire(ref)}/>}
     {!panel?<main className="welcome"><div className="eyebrow">Start an exploration</div><h2>What would you like to learn?</h2>
       <p>Choose an identifier to query public sources, or open a local Card or Deck to explore retained knowledge.</p>{entry}
-      <button className="primary" disabled={!ready||busy} onClick={event=>chooseFile('card',event.currentTarget)}>Open a Card JSON file</button><p className="quiet">Opening files and browsing topics makes no source queries. No account required.</p></main>:
+      <button className="primary" disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('card',event.currentTarget)}>Open a Card JSON file</button><p className="quiet">Opening files and browsing topics makes no source queries. No account required.</p></main>:
     <main className="application"><aside><div className="eyebrow">{panel.profile.replaceAll('_',' ')} knowledge</div><h2>{panel.workspace==='deck'?'Choose a member':'Choose a topic'}</h2>
       <form onSubmit={e=>{e.preventDefault();void act('search',{text:query});}}><label htmlFor="search">{panel.workspace==='deck'?'Filter member identifiers or natures':'Search retained content'}</label><div className="search"><input id="search" maxLength={512} value={query} onChange={e=>setQuery(e.target.value)} placeholder="A name, annotation, or term"/><button disabled={busy||!query.trim()}>Search</button></div></form>
       <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
         <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>
       <section className="main-reading" aria-label="Knowledge workspace"><nav className="actions" aria-label="Reading navigation"><button disabled={busy||!panel.can_back} onClick={()=>void act('back')}>Back</button><button disabled={busy} onClick={()=>void act('overview')}>Overview</button><span/>{panel.deck_context!==undefined&&<button disabled={busy} onClick={()=>void act('deck')}>Return to Deck</button>}
-        <button disabled={busy||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
+        <button disabled={busy||!!readingOpening||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
         <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord}
           reference={reference&&{panel:reference,busy,act:actReference,position:referencePosition,reference:true,queryBusy:queryActive,queryRecord}}
           manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section></main>}</>;

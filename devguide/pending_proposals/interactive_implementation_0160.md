@@ -422,6 +422,11 @@ shows a known missing closure before trying Save workspace with either
 reader. This adds presentation and an early save guard to the original
 workspace format. The scoped reader remains opt-in.
 
+The [background file-picker verification](interactive_workspace_save_optimization_20261124.md#verify-a-picker-reading-in-the-background)
+receives cancellation, browsing the retained reading during verification,
+and adoption only at the original workspace revision. Command-line
+startup and background saving retain their separate scopes.
+
 The [optional 1BRS profile](interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the installed bidirectional view in the actual Card/Deck launcher.
 Complete and prepared reopening keep the exact bound occurrence and start

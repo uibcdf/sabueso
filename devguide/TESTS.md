@@ -1149,6 +1149,13 @@ decoding, malformed input and stale revisions. Build and typecheck, then run
 retained public BTS workspace that exceeded the earlier 16 MiB picker limit.
 Check the fresh **Open reading** route and both retained panes after a refused
 selection. Use the [receiving record](evidence/interactive_reading_upload_checkpoint_20261123.json).
+For background picker verification, check that progress and the previous
+reading remain available while the verifier occupies its own slot. Verify
+cancel and retirement, exact-once adoption, newer reading/reference
+preservation, explicit retry after a finished unclaimed result, and the
+same inclusive declared/chunked bounds. In Qt, exercise cancel, navigation
+during verification, then successful opening and Back using the same
+portable original. See the [background receipt](evidence/interactive_background_reading_open_20261126.json).
 
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and

@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-25 (local)**. Start with
+Current working-state checkpoint: **2026-11-26 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
@@ -111,6 +111,12 @@ and Back. The [save guidance](pending_proposals/interactive_workspace_close_0160
 shows a known missing save closure in the workspace bar and in the close
 and replacement dialogs. The cache remains opt-in. Installed provider
 receiving and the unaided researcher review precede default-use qualification.
+
+The [background verification increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#verify-a-picker-reading-in-the-background)
+keeps the current reading usable during a slow **Open reading** operation.
+The window can cancel the replacement, and adoption checks whether the
+workspace changed during verification. The existing startup and writer
+paths retain their separate qualification.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

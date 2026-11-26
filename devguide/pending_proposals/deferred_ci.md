@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Verify picker readings in the background (2026-11-26)
+
+From `494659af`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks cancellation, preserved navigation and verified adoption for the
+original file picker. The [receipt](../evidence/interactive_background_reading_open_20261126.json)
+records offline and Qt receiving. Git and #124 record the intermediate
+`[skip ci]` head. Full exact-head Linux and deferred hosted qualification
+follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Show the Sources save blocker before a save attempt (2026-11-26)
 
 From `0eb48d7e`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

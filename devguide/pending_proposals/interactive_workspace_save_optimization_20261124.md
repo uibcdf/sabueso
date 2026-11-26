@@ -205,8 +205,8 @@ with native saved files. The workspace chooser already uses one parse.
 At startup, `--reading` finishes `load_reading` before the service publishes its
 bootstrap address. Qt waits up to 60 s for that address. A sufficiently large
 valid file can therefore miss the startup deadline before the user sees a window.
-Once the window is open, the HTTP handler holds the application lock while its
-worker finishes admission or saving. Opening and saving latency, time to window
+At the measured baseline, the HTTP handler held the application lock while its
+worker finished admission or saving. Opening and saving latency, time to window
 and the time until navigation responds are different product measurements.
 [Startup](../../sabueso/explorer/__main__.py)
 [Service](../../sabueso/explorer/_service.py)
@@ -236,6 +236,35 @@ measures physical access to a subset of each original and defines the
 semantic and interaction experiment. Pursue that prototype alongside the
 current-format work. Fast startup and responsive controls also benefit the
 legacy importer and full verification route.
+
+### Verify a picker reading in the background
+
+The Qt file picker stages one saved reading at a time under the existing
+encoded and decoded limits. Its own worker decodes and verifies the portable
+original while the previous reading and its reference remain usable. The
+opening indicator shows the actual phase. With the opt-in cache, an admitted
+original may also prepare faster reopening.
+
+Cancel discards the pending replacement immediately. The worker finishes
+its current phase and releases its slot at the next admission boundary.
+A new explicit upload can replace a finished result that the host left
+behind. The application adopts a result only after checking the saved
+workspace, active reading, query and reference revisions. If one changed,
+the user stays in the newer current reading and can select the file again.
+The same portable verifier handles independent Card and Deck readings and
+whole workspaces.
+
+In the final Linux Qt run, the same public researcher workspace opened in
+18.29 s. A topic change on the current Card committed in 0.45 s while
+verification continued. Cancel was acknowledged in 0.09 s, and its worker
+slot became available in 15.50 s. The test also exercised verified
+replacement and exact Back while preserving both existing files.
+
+This increment covers the **Open reading** picker. Startup with a command-line
+reading and normal workspace save still use their own paths. The
+[checkpoint](../evidence/interactive_background_reading_open_20261126.json)
+records actual Qt cancellation, navigation during verification, revision
+refusal, ordinary adoption and portable-file preservation.
 
 ## Increase format capacity after the measured changes
 

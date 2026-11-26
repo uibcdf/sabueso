@@ -1,0 +1,80 @@
+{
+  "base_commit": "494659af58b6655df9979e7848b0c5cb695c0dd2",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "code_sha256": {
+    "frontend/explorer/src/app.tsx": "0ad778dab3db37cbacc4f75ac5b07d8755d0ade1ab30e1ae96480f3b77859fc2",
+    "sabueso/explorer/_assets/app.js": "1db27814c76f957667d79501dc121dc6cfd43e9e25c62eb002bf9f3c75da8fce",
+    "sabueso/explorer/_reading_open.py": "8150ad38ec69d818f2249659237528f940b51d839c5e61941698cf02fa0b6143",
+    "sabueso/explorer/_service.py": "e94f4fc96e4078782788032776f2f96626487f4f2337460aee5bb6e1c5f8b371",
+    "tests/explorer/test_reading_upload_offline.py": "b38370471000345db89bd40aff3da653c13c5de317c5fbea48844298987c5886"
+  },
+  "original_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+  "scenario": "Linux QtWebEngine with Xvfb and software rendering, Python 3.14 editable Sabueso, complete reader. Actual native file picker with the same public researcher portable original and an existing synthetic Card, pinned reference and saved workspace.",
+  "qt_driver_sha256": "235f96646b3be421f066f3e5e98aaf49f979489a7336f673ee2f0f6d191e3a0a",
+  "qt": {
+    "checks": {
+      "previous_reading_visible_during_verification": true,
+      "cancel_preserves_reading_reference_and_save": true,
+      "navigation_commits_before_worker_finishes": true,
+      "verified_stale_open_leaves_newer_reading": true,
+      "confirmed_replacement_keeps_old_readings_until_commit": true,
+      "original_workspace_appears_after_verification": true,
+      "original_supports_native_back": true,
+      "both_files_unchanged": true
+    },
+    "timings_s": {
+      "shell": 2.9176,
+      "first_verification_notice": 1.7725,
+      "cancel_acknowledged": 0.087,
+      "cancelled_worker_released_its_slot": 15.498,
+      "navigation_during_verification": 0.4498,
+      "complete_open_and_adoption": 18.2926
+    },
+    "resources": {
+      "elapsed_s": 60.929,
+      "peak_owned_rss_bytes": 1386278912,
+      "minimum_host_available_bytes": 40729468928,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "scope": "Cancellation discards replacement. Work already in a verifier phase can continue until a safe boundary. Publication requires current revisions and complete offline verification. Command-line bootstrap and workspace-save performance remain separate.",
+  "qualification": "Selected local qualification only. Full final-source Linux, installed, hosted and researcher acceptance remain independent.",
+  "frontend_gates": {
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "selected_offline": {
+    "passed": 93,
+    "files": [
+      "tests/explorer/test_reading_upload_offline.py",
+      "tests/explorer/test_service_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_reference_reading_offline.py",
+      "tests/explorer/test_deck_session_offline.py",
+      "tests/explorer/test_workspace_offline.py"
+    ],
+    "resources": {
+      "elapsed_s": 98.608,
+      "peak_owned_rss_bytes": 581730304,
+      "minimum_host_available_bytes": 40084402176,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}
