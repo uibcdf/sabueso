@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Show Qt before the command-line reading is verified (2026-11-26)
+
+From `0554c000`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks regular command-line startup through the cancellable opening worker.
+The [receipt](../evidence/interactive_background_startup_20261126.json)
+records the paired native opening and exact original receipt. Git and #124
+record the intermediate `[skip ci]` head. Full exact-head Linux and deferred
+hosted qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Verify picker readings in the background (2026-11-26)
 
 From `494659af`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

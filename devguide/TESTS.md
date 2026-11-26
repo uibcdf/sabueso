@@ -1156,6 +1156,12 @@ preservation, explicit retry after a finished unclaimed result, and the
 same inclusive declared/chunked bounds. In Qt, exercise cancel, navigation
 during verification, then successful opening and Back using the same
 portable original. See the [background receipt](evidence/interactive_background_reading_open_20261126.json).
+For `--reading` startup, include the bootstrap tests and observe the native
+window before verification finishes. Exercise the complete and prepared
+readers on the same original, preservation after Cancel or malformed input,
+and opening a new Card in that same session. Verify the inclusive local file
+limit and normal close/recovery from an admitted reading. See the
+[startup receipt](evidence/interactive_background_startup_20261126.json).
 
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and

@@ -202,9 +202,9 @@ with native saved files. The workspace chooser already uses one parse.
 
 ## Improve feedback during an expensive operation
 
-At startup, `--reading` finishes `load_reading` before the service publishes its
-bootstrap address. Qt waits up to 60 s for that address. A sufficiently large
-valid file can therefore miss the startup deadline before the user sees a window.
+Before background startup, `--reading` finished `load_reading` before the
+service published its bootstrap address. Qt waited up to 60 s for that address.
+A large valid file could miss the deadline before the user saw a window.
 At the measured baseline, the HTTP handler held the application lock while its
 worker finished admission or saving. Opening and saving latency, time to window
 and the time until navigation responds are different product measurements.
@@ -260,11 +260,38 @@ verification continued. Cancel was acknowledged in 0.09 s, and its worker
 slot became available in 15.50 s. The test also exercised verified
 replacement and exact Back while preserving both existing files.
 
-This increment covers the **Open reading** picker. Startup with a command-line
-reading and normal workspace save still use their own paths. The
+This increment covers the **Open reading** picker. The
 [checkpoint](../evidence/interactive_background_reading_open_20261126.json)
 records actual Qt cancellation, navigation during verification, revision
 refusal, ordinary adoption and portable-file preservation.
+
+### Show Qt while the command-line reading opens
+
+For a regular `--reading` launch, the service publishes the authenticated
+loopback bootstrap and submits the initial path to the same single opening
+worker as the file picker. Qt can show the opening phase and cancellation
+while the worker reads and verifies the original. The worker checks the
+encoded limit against the opened file descriptor and reads a bounded number
+of bytes. The complete and prepared readers use the same verified adoption
+operation as the picker.
+
+On cancellation or a failed original, the open window can receive a
+different file after the worker retires. Success restores the original
+reading and trail.
+
+The same public researcher original gave these individual Linux Qt/Xvfb
+observations, measured from launch in seconds:
+
+| Startup | Window ready | Verified reading visible |
+| --- | ---: | ---: |
+| Baseline `0554c000` | 21.36 | 21.45 |
+| Background complete reader | 3.08 | 20.30 |
+| Background reader with a prepared cache | 3.00 | 3.04 |
+
+The complete and prepared paths match both original panel fingerprints,
+including the return to the exact Card after Back. Cache preparation is
+outside the warm timing. The cancellation and malformed-input controls
+each keep the window available for opening another Card. [Startup receipt](../evidence/interactive_background_startup_20261126.json)
 
 ## Increase format capacity after the measured changes
 

@@ -11,6 +11,7 @@ import json
 import os
 import secrets
 import signal
+import stat
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
@@ -84,6 +85,31 @@ def _remove_bootstrap(path, owned):
         return
     if (current.st_dev, current.st_ino) == owned:
         path.unlink()
+
+
+def _read_original_file(path):
+    """Read one bounded regular original through the opened file descriptor."""
+    limit = FILE_OPEN_LIMITS["reading"]
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode):
+                raise ArgumentError("Choose a regular file for the original reading.")
+            if metadata.st_size > limit:
+                raise ArgumentError(
+                    f"This reading exceeds the {limit // 1024**2} MiB opening limit."
+                )
+            raw = stream.read(limit + 1)
+    except OSError as error:
+        raise StorageError(
+            f"Cannot open the original reading: {error.strerror or error}."
+        ) from error
+    if len(raw) > limit:
+        raise ArgumentError(
+            f"This reading exceeds the {limit // 1024**2} MiB opening limit."
+        )
+    return raw
 
 
 @dep_digest("aiohttp")
@@ -508,7 +534,7 @@ class _Service:
         self._install_reading(session, resolution, history, workspace=workspace)
         return panel
 
-    def _prepare_reading(self, raw, *, progress=None):
+    def _prepare_reading(self, original, *, progress=None):
         from sabueso.core import exploration_transport as transport
         from sabueso.core.card_exploration_storage import _unique
         from sabueso.core.deck_exploration_storage import FORMAT as DECK_FORMAT
@@ -517,6 +543,11 @@ class _Service:
 
         if progress is not None:
             progress("decoding")
+        raw = original
+        if isinstance(original, Path):
+            raw = _read_original_file(original)
+            if progress is not None:
+                progress("decoding")
         cached = self.scope_cache.lookup(raw) if self.scope_cache is not None else None
         if cached is not None:
             return cached, None, [], True
@@ -776,6 +807,7 @@ class _Service:
                         "reference": reference,
                         "file_open_limits": FILE_OPEN_LIMITS,
                         "linked_sketcher_notice": self.linked_sketcher_notice,
+                        "reading_open": self.reading_open.descriptor(),
                     }
                 )
 
@@ -1061,6 +1093,7 @@ async def _run(args, resolver=None):
     loop.set_default_executor(executor)
     service = _Service(args.output_directory, resolver=resolver)
     runner, bootstrap_owned = None, None
+    index = getattr(args, "experimental_index", None)
     try:
         sketcher = getattr(args, "sketcher_handoff", None)
         if sketcher:
@@ -1096,23 +1129,17 @@ async def _run(args, resolver=None):
                 lambda: json.loads(args.card.read_text(encoding="utf-8"))
             )
             await asyncio.to_thread(service.load_card, data)
-        elif args.reading:
+        elif args.reading and index is not None:
             if args.reading.stat().st_size > FILE_OPEN_LIMITS["reading"]:
                 raise ArgumentError("This reading exceeds the 64 MiB opening limit.")
-            if getattr(args, "experimental_index", None):
-                from ._workspace_index import open_index
+            from ._workspace_index import open_index
 
-                service.session = await asyncio.to_thread(
-                    open_index,
-                    args.reading,
-                    args.experimental_index,
-                    service.output_directory,
-                )
-                service._indexed_executor = ThreadPoolExecutor(
-                    max_workers=1, thread_name_prefix="sabueso-indexed"
-                )
-            else:
-                await asyncio.to_thread(service.load_reading, args.reading.read_bytes())
+            service.session = await asyncio.to_thread(
+                open_index, args.reading, index, service.output_directory
+            )
+            service._indexed_executor = ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="sabueso-indexed"
+            )
         elif args.deck:
             if args.deck.stat().st_size > FILE_OPEN_LIMITS["deck"]:
                 raise ArgumentError("This Deck exceeds the 16 MiB opening limit.")
@@ -1138,6 +1165,8 @@ async def _run(args, resolver=None):
         await site.start()
         port = site._server.sockets[0].getsockname()[1]
         service.origin = f"http://127.0.0.1:{port}"
+        for signum in (signal.SIGTERM, signal.SIGINT):
+            loop.add_signal_handler(signum, stop.set)
         bootstrap_owned = _publish_bootstrap(
             args.bootstrap,
             {
@@ -1147,8 +1176,9 @@ async def _run(args, resolver=None):
                 else None,
             },
         )
-        for signum in (signal.SIGTERM, signal.SIGINT):
-            loop.add_signal_handler(signum, stop.set)
+        if args.reading and index is None:
+            # The first request observes the job after this event-loop turn.
+            service.reading_open.start(args.reading, service._opening_revisions())
         await stop.wait()
     finally:
         if service._indexed_pending is not None:

@@ -45,6 +45,7 @@ try{
     await until(async()=>{if(exited(child))throw new Error(`${name} exited before rendering`);try{browser=await connectNative(`http://127.0.0.1:${port}`);return true;}catch{return false;}},`${name} Qt`);
     page=browser.contexts()[0].pages()[0];page.on('pageerror',error=>result.errors.push(String(error)));
     await page.waitForFunction(()=>!!document.querySelector('[data-save-state]')&&document.querySelector('[data-save-state]').dataset.saveState!=='unknown');
+    if(input.includes('--reading'))await page.waitForFunction(()=>!!document.querySelector('[data-view-ref]'),null,{timeout:120000});
     return {child,service,directory,close:()=>fs.writeFileSync(path.join(directory,'close-request'),'Owned native close request\n')};
   }
   const current=()=>page.evaluate(async()=>await(await fetch('/api/panel')).json());

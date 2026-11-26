@@ -115,8 +115,11 @@ receiving and the unaided researcher review precede default-use qualification.
 The [background verification increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#verify-a-picker-reading-in-the-background)
 keeps the current reading usable during a slow **Open reading** operation.
 The window can cancel the replacement, and adoption checks whether the
-workspace changed during verification. The existing startup and writer
-paths retain their separate qualification.
+workspace changed during verification. The
+[background startup increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#show-qt-while-the-command-line-reading-opens)
+uses the same opening operation for `--reading` and keeps Qt available
+after cancellation or a failed original. Background saving remains a
+separate S6.2 work item.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

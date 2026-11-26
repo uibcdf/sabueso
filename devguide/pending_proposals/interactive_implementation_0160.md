@@ -424,8 +424,10 @@ workspace format. The scoped reader remains opt-in.
 
 The [background file-picker verification](interactive_workspace_save_optimization_20261124.md#verify-a-picker-reading-in-the-background)
 receives cancellation, browsing the retained reading during verification,
-and adoption only at the original workspace revision. Command-line
-startup and background saving retain their separate scopes.
+and adoption only at the original workspace revision. The
+[command-line startup increment](interactive_workspace_save_optimization_20261124.md#show-qt-while-the-command-line-reading-opens)
+shows the Qt shell before the portable original is admitted. Background
+saving remains a separate measurement and receiving task.
 
 The [optional 1BRS profile](interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the installed bidirectional view in the actual Card/Deck launcher.

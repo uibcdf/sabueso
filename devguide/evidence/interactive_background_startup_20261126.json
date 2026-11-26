@@ -1,0 +1,227 @@
+{
+  "base_commit": "0554c0005569b27aa75134717db9af57dc19c909",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "code_sha256": {
+    "devtools/workspace_close_journey.mjs": "33833fbd86d044bdf4706cb7a081544f589c76cfb0f147fdda6ce9ce4dcfa1e7",
+    "frontend/explorer/src/app.tsx": "088598a5179289f11d53a92affdc2e342ece1714a4bfae49b9b3264808ae64c7",
+    "sabueso/explorer/_assets/app.js": "c6fd9d7da9ae90ececda6c701cca0803cdb8a41055515ffc75ff75bb96c5fd27",
+    "sabueso/explorer/_reading_open.py": "adb1285505ab4ea79eb0e508549ab496738843b6816410271083ba6c6bf3e657",
+    "sabueso/explorer/_service.py": "ded47e3636a606c9c47d799e157a3c236eb4fbb50cd5e758108b8d279738abed",
+    "tests/explorer/test_bootstrap_offline.py": "2e169905ec3102fc30961123c430db80db73079bf5902df57a23b82f2b93be8d"
+  },
+  "scenario": "Linux QtWebEngine/Xvfb, software rendering, Python 3.14 editable Sabueso. The baseline used the archived parent checkout. Candidate runs used the same public researcher workspace except for the explicit malformed control.",
+  "original_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+  "matched_panels_sha256": {
+    "opening": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+    "after_back": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb"
+  },
+  "qt_driver_sha256": "6dda36bf93375023ccbeb13bfc8b18a0136733ef088a209552ae67b3e397f997",
+  "qt": {
+    "baseline": {
+      "checks": {
+        "initial_reading_has_exact_activity_title": true,
+        "expected_reader_used": true,
+        "native_back_keeps_exact_occurrence": true,
+        "original_bytes_unchanged": true
+      },
+      "timings_s": {
+        "shell_s": 21.3617,
+        "initial_reading_s": 21.4479
+      },
+      "resources": {
+        "elapsed_s": 23.79,
+        "peak_owned_rss_bytes": 1228955648,
+        "minimum_host_available_bytes": 41358139392,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "complete": {
+      "checks": {
+        "shows_progress_before_verified_reading": true,
+        "initial_reading_has_exact_activity_title": true,
+        "expected_reader_used": true,
+        "native_back_keeps_exact_occurrence": true,
+        "original_bytes_unchanged": true
+      },
+      "timings_s": {
+        "shell_s": 3.0818,
+        "first_progress_s": 3.1548,
+        "initial_reading_s": 20.296
+      },
+      "resources": {
+        "elapsed_s": 23.08,
+        "peak_owned_rss_bytes": 1224773632,
+        "minimum_host_available_bytes": 40586444800,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "cancel": {
+      "checks": {
+        "shows_progress_before_verified_reading": true,
+        "cancelled_startup_keeps_empty_workspace": true,
+        "opens_another_file_after_cancel": true,
+        "original_bytes_unchanged": true
+      },
+      "timings_s": {
+        "shell_s": 3.2295,
+        "first_progress_s": 3.2426,
+        "cancel_ack_s": 0.1892,
+        "cancel_slot_released_s": 16.3906
+      },
+      "resources": {
+        "elapsed_s": 21.788,
+        "peak_owned_rss_bytes": 1206542336,
+        "minimum_host_available_bytes": 40596791296,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "invalid": {
+      "checks": {
+        "invalid_startup_keeps_window_and_empty_workspace": true,
+        "opens_another_file_after_startup_error": true,
+        "original_bytes_unchanged": true
+      },
+      "timings_s": {
+        "shell_s": 2.8281
+      },
+      "resources": {
+        "elapsed_s": 4.314,
+        "peak_owned_rss_bytes": 948658176,
+        "minimum_host_available_bytes": 41112174592,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "warm": {
+      "checks": {
+        "initial_reading_has_exact_activity_title": true,
+        "expected_reader_used": true,
+        "native_back_keeps_exact_occurrence": true,
+        "original_bytes_unchanged": true
+      },
+      "timings_s": {
+        "shell_s": 2.9961,
+        "initial_reading_s": 3.0375
+      },
+      "resources": {
+        "elapsed_s": 4.316,
+        "peak_owned_rss_bytes": 949243904,
+        "minimum_host_available_bytes": 41537241088,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "scope": "Regular --reading with the complete or prepared reader. The test measures first authenticated shell, opening progress and first verified reading as separate events.",
+  "qualification": "Selected local receiving only. Full final-source Linux, installed/native platform, hosted and researcher acceptance remain separate.",
+  "frontend_gates": {
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "selected_offline": {
+    "passed": 89,
+    "files": [
+      "tests/explorer/test_bootstrap_offline.py",
+      "tests/explorer/test_reading_upload_offline.py",
+      "tests/explorer/test_service_offline.py",
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_reference_reading_offline.py"
+    ],
+    "resources": {
+      "elapsed_s": 96.018,
+      "peak_owned_rss_bytes": 571367424,
+      "minimum_host_available_bytes": 41423728640,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt_normal_close_regression": {
+    "checks": {
+      "new_capture_unsaved": true,
+      "native_close_offers_three_actions": true,
+      "cancel_keeps_original_reading": true,
+      "cancel_restores_keyboard_control": true,
+      "full_save_clears_unsaved": true,
+      "layout_and_scroll_leave_saved_state": true,
+      "navigation_marks_workspace_unsaved": true,
+      "reading_only_does_not_save_workspace": true,
+      "failed_save_keeps_window_and_unsaved_state": true,
+      "previous_workspace_not_overwritten": true,
+      "retry_saves_then_closes": true,
+      "original_workspace_opens_clean": true,
+      "unchanged_original_closes_without_choice": true,
+      "reopening_does_not_change_original": true,
+      "discard_closes_without_new_file": true,
+      "empty_window_closes_without_choice": true,
+      "service_loss_does_not_silently_close": true,
+      "save_disabled_without_service": true,
+      "cancel_after_service_loss_keeps_window": true,
+      "explicit_close_after_service_loss": true,
+      "signal_does_not_wait_for_dialog": true,
+      "input_unchanged": true,
+      "no_script_errors": true,
+      "owned_descendants_retired": true
+    },
+    "resources": {
+      "elapsed_s": 38.65,
+      "peak_owned_rss_bytes": 1033478144,
+      "minimum_host_available_bytes": 41421922304,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

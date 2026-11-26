@@ -318,7 +318,10 @@ function App(){
   useEffect(()=>{let active=true;async function start(){try{
     const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);
     if(token)await api('/auth',{token});
-    const result=await api('/api/panel');if(active){fileOpenLimits.current=result.file_open_limits;setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);setWorkspaceSaved(result.workspace_saved_file??null);showPanel(result.panel);showReference(result.reference??null);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setReady(true);setMessage(result.linked_sketcher_notice??'Ready to explore retained knowledge.');}
+    const result=await api('/api/panel');if(active){fileOpenLimits.current=result.file_open_limits;setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);applyReading(result);showReference(result.reference??null);setReady(true);
+      if(result.reading_open)void adoptInitialReading(result.reading_open,result.linked_sketcher_notice);
+      else setMessage(result.linked_sketcher_notice??'Ready to explore retained knowledge.');
+    }
   }catch(error){if(active)setMessage(String(error));}}void start();return()=>{active=false;};},[]);
   useEffect(()=>{if(!molecular||molecularBusy)return;let stopped=false,pending=false;const poll=async()=>{if(pending||stopped)return;pending=true;try{const result=await api('/api/molecular');if(!stopped)setMolecular(result.molecular);}catch{}finally{pending=false;}};const timer=setInterval(()=>void poll(),1000);return()=>{stopped=true;clearInterval(timer);};},[!!molecular,molecularBusy]);
   async function molecularAction(reopen=false){if(!molecular||molecularBusy)return;setMolecularBusy(true);try{const result=await api(reopen?'/api/molecular-reopen':'/api/molecular-close',{lifecycle_revision:molecular.lifecycle_revision});setMolecular(result.molecular);setMessage(result.molecular.error??(reopen?'Initial model reopened as a fresh view. Camera, selection and scene were not restored.':'Model runtime closed. Your retained Knowledge remains available.'));}catch(error){setMessage(String(error));}finally{setMolecularBusy(false);}}
@@ -391,11 +394,22 @@ function App(){
       });
     }
   }
-  async function finishReadingOpening(initial:ReadingOpening,release:()=>void){
+  async function adoptInitialReading(initial:ReadingOpening,notice:string|null){
+    replacingReading.current=true;
+    setMessage('Opening the original reading…');
+    try{
+      const result=await finishReadingOpening(initial);
+      if(result===null){setMessage('Opening cancelled.');return;}
+      showReference(null);
+      applyReading(result);
+      setMessage(notice??'Original reading opened. Choose where to explore.');
+    }catch(error){setMessage(String(error));}
+    finally{replacingReading.current=false;}
+  }
+  async function finishReadingOpening(initial:ReadingOpening){
     let progress:ReadingOpening|null=initial;
     const ref=initial.ref;
     setReadingOpening(initial);
-    release();
     try{
       while(progress?.ref===ref && progress.state!=='finished'){
         await new Promise(resolve=>setTimeout(resolve,200));
@@ -431,7 +445,9 @@ function App(){
         },
         body:selected,
       })));
-      return mode==='reading'?finishReadingOpening(response.reading_open,release):response;
+      if(mode!=='reading')return response;
+      release();
+      return finishReadingOpening(response.reading_open);
     },`Opening ${label.toLowerCase()}…`,`${label} opened. Choose where to explore.`);
   }
   function reopenWorkspace(origin:HTMLElement){

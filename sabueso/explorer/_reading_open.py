@@ -36,7 +36,7 @@ class _ReadingOpen:
                 "Wait for the current verification worker to finish before opening another reading."
             )
 
-    def start(self, raw, revisions):
+    def start(self, original, revisions):
         self.require_slot()
         loop = asyncio.get_running_loop()
         job = self.job = _Opening(revisions)
@@ -47,7 +47,7 @@ class _ReadingOpen:
             loop.call_soon_threadsafe(setattr, job, "phase", phase)
 
         def prepare():
-            return self.prepare(raw, progress=progress)
+            return self.prepare(original, progress=progress)
 
         def retired(worker):
             if not worker.cancelled():
