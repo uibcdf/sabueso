@@ -1,0 +1,308 @@
+{
+  "parent": "582e1855bf370035cbe06b965cb4391f17165e66",
+  "scope": "Two fresh processes per variant and public original on Linux Python 3.14 with one CPU. Baseline phase attribution is separate, and its timings overlap. Qt parity compares a fresh candidate receiver with the previous exact-head receipt. The full Linux suite is separate.",
+  "source_sha256": {
+    "sabueso/core/card_exploration.py": "14266a1e69522cfe14cbddb0cf98512b7e22be25ffee071c00e5120519e37e11",
+    "sabueso/core/card_exploration_storage.py": "2106e10937272d0ef8b41dc13b21c9815e570cfa1b4dc9a6c9bcb1a3d7301da0",
+    "sabueso/core/card_exploration_verification_v35.py": "07322277ac39f0496578f4dd1bd2ee7801912f43b14f098f3ee024c11ffe1291",
+    "tests/core/test_card_saved_knowledge_comparison_offline.py": "6a72dd6cf59a2e9e51d6b719bfa66439d6f46b07e59eb6f0db016b2913439ce5"
+  },
+  "headless": {
+    "researcher": {
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "reading_view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "reading_result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "logical_bytes": 210602565,
+      "native_formats": [
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@1"
+      ],
+      "profile": {
+        "node": {
+          "calls": 3127,
+          "s": 0.4386
+        },
+        "all_item_refs": {
+          "calls": 27919,
+          "s": 0.3145
+        },
+        "storage_item_refs": {
+          "calls": 9504,
+          "s": 0.1116
+        },
+        "capture_copies": {
+          "calls": 20,
+          "s": 0.3444
+        },
+        "object_registry_copies": {
+          "calls": 20,
+          "s": 0.4737
+        },
+        "location_registry_copies": {
+          "calls": 20,
+          "s": 0.0156
+        },
+        "activity_expectation": {
+          "calls": 6,
+          "s": 1.2054
+        }
+      },
+      "trials": {
+        "before-1": {
+          "transport_s": 0.9983,
+          "complete_admission_s": 16.0366,
+          "node_s": 0.4408,
+          "view_checks_s": 4.9279,
+          "native_restore_s": 12.3644,
+          "unpack_s": 2.1163
+        },
+        "after-1": {
+          "transport_s": 1.0669,
+          "complete_admission_s": 15.9591,
+          "node_s": 0.299,
+          "view_checks_s": 4.7621,
+          "native_restore_s": 12.2233,
+          "unpack_s": 2.17
+        },
+        "after-2": {
+          "transport_s": 1.068,
+          "complete_admission_s": 16.513,
+          "node_s": 0.3096,
+          "view_checks_s": 4.9532,
+          "native_restore_s": 12.6468,
+          "unpack_s": 2.2697
+        },
+        "before-2": {
+          "transport_s": 1.1147,
+          "complete_admission_s": 17.544,
+          "node_s": 0.4368,
+          "view_checks_s": 5.2998,
+          "native_restore_s": 13.535,
+          "unpack_s": 2.3476
+        }
+      },
+      "medians": {
+        "before": {
+          "transport_s": 1.0565,
+          "complete_admission_s": 16.7903,
+          "node_s": 0.4388,
+          "view_checks_s": 5.1139,
+          "native_restore_s": 12.9497,
+          "unpack_s": 2.232
+        },
+        "after": {
+          "transport_s": 1.0674,
+          "complete_admission_s": 16.2361,
+          "node_s": 0.3043,
+          "view_checks_s": 4.8577,
+          "native_restore_s": 12.4351,
+          "unpack_s": 2.2198
+        }
+      }
+    },
+    "bts": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "reading_view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+      "reading_result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+      "logical_bytes": 260199209,
+      "native_formats": [
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@1"
+      ],
+      "profile": {
+        "node": {
+          "calls": 8802,
+          "s": 1.1541
+        },
+        "all_item_refs": {
+          "calls": 70953,
+          "s": 0.8644
+        },
+        "storage_item_refs": {
+          "calls": 23653,
+          "s": 0.2961
+        },
+        "capture_copies": {
+          "calls": 16,
+          "s": 0.0964
+        },
+        "object_registry_copies": {
+          "calls": 16,
+          "s": 0.3549
+        },
+        "location_registry_copies": {
+          "calls": 16,
+          "s": 0.0692
+        },
+        "activity_expectation": {
+          "calls": 3,
+          "s": 1.7467
+        }
+      },
+      "trials": {
+        "before-1": {
+          "transport_s": 2.6651,
+          "complete_admission_s": 23.0301,
+          "node_s": 1.1706,
+          "view_checks_s": 7.0932,
+          "native_restore_s": 14.7889,
+          "unpack_s": 4.9433
+        },
+        "after-1": {
+          "transport_s": 2.6156,
+          "complete_admission_s": 21.9369,
+          "node_s": 0.7791,
+          "view_checks_s": 6.6762,
+          "native_restore_s": 13.83,
+          "unpack_s": 4.8445
+        },
+        "after-2": {
+          "transport_s": 2.7261,
+          "complete_admission_s": 22.8955,
+          "node_s": 0.8388,
+          "view_checks_s": 6.9132,
+          "native_restore_s": 14.4471,
+          "unpack_s": 5.0404
+        },
+        "before-2": {
+          "transport_s": 2.7327,
+          "complete_admission_s": 23.686,
+          "node_s": 1.1516,
+          "view_checks_s": 7.1587,
+          "native_restore_s": 15.1844,
+          "unpack_s": 5.0734
+        }
+      },
+      "medians": {
+        "before": {
+          "transport_s": 2.6989,
+          "complete_admission_s": 23.3581,
+          "node_s": 1.1611,
+          "view_checks_s": 7.1259,
+          "native_restore_s": 14.9866,
+          "unpack_s": 5.0083
+        },
+        "after": {
+          "transport_s": 2.6708,
+          "complete_admission_s": 22.4162,
+          "node_s": 0.8089,
+          "view_checks_s": 6.7947,
+          "native_restore_s": 14.1385,
+          "unpack_s": 4.9425
+        }
+      }
+    }
+  },
+  "qt_parity": {
+    "parent_receipt": {
+      "scope": "Fresh Qt Open reading to committed rendered panel",
+      "open_seconds": 26.858393611000004,
+      "panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+      "panel": {
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "item_count": 5
+      },
+      "native_capture": true,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "input_bytes": 19590793,
+      "status": "passed"
+    },
+    "candidate": {
+      "scope": "Fresh Qt Open reading to committed rendered panel",
+      "open_seconds": 25.250394886,
+      "panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+      "panel": {
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "item_count": 5
+      },
+      "native_capture": true,
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "input_bytes": 19590793,
+      "status": "passed"
+    }
+  },
+  "selected_offline": 248,
+  "focused_controls_also_in_selection": 8,
+  "selected_offline_scope": "Native standalone and shared Card, Deck and workspace composition, plus historical knowledge-comparison receiving including the public mapped case. The tests for the two large unmapped public inputs are outside this gate.",
+  "resources": {
+    "attribute": {
+      "elapsed_s": 49.014,
+      "peak_owned_rss_bytes": 515305472,
+      "minimum_host_available_bytes": 42088644608,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "paired": {
+      "elapsed_s": 200.35,
+      "peak_owned_rss_bytes": 517107712,
+      "minimum_host_available_bytes": 40112435200,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "controls": {
+      "elapsed_s": 6.277,
+      "peak_owned_rss_bytes": 110252032,
+      "minimum_host_available_bytes": 40178774016,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "selected": {
+      "elapsed_s": 622.398,
+      "peak_owned_rss_bytes": 1919737856,
+      "minimum_host_available_bytes": 39222099968,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17,
+          18
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt": {
+      "elapsed_s": 32.395,
+      "peak_owned_rss_bytes": 1406722048,
+      "minimum_host_available_bytes": 40316518400,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

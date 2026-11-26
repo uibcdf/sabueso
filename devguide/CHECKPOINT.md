@@ -100,9 +100,10 @@ original logical budget. The [capture verification increment](pending_proposals/
 reuses checks on exact stored Cards within a complete workspace or Deck
 admission. The [retained-view increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#compare-retained-view-cells-and-typed-locations)
 reduces repeated copying and serialization while verifying original literal
-cells, support and typed locations. Continue with remaining native view/result
-costs, installed provider receiving and wider workflow coverage before
-deciding on default use.
+cells, support and typed locations. The [native view identity increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-reconstructed-item-references)
+uses the reconstructed item references for display identity and generic state
+verification. Continue with native result replay, installed provider receiving
+and wider workflow coverage before deciding on default use.
 An unaided researcher review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24

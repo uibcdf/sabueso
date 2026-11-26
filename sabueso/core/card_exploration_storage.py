@@ -2086,6 +2086,13 @@ def _restore_checked(
 
         access_instances = restore_access_origins(bundle, accesses, session)
 
+    shared_item_refs = (
+        {}
+        if representation is not None
+        and bundle["format"] == "sabueso.card_exploration@35"
+        else None
+    )
+
     def node(key, visiting=None):
         if key in nodes:
             return nodes[key]
@@ -2371,9 +2378,14 @@ def _restore_checked(
                     selection._scientific,
                     entry.key,
                 )
-        _require(
-            view.view_ref == record["view_ref"], "Saved presentation identity differs."
-        )
+        if shared_item_refs is not None and original_membership is None:
+            # Each selected ref was resolved in the freshly hashed entry map.
+            # The independent display and typed entry checks still follow.
+            view_ref = view._view_ref(record["selected"])
+            shared_item_refs[key] = tuple(entries)
+        else:
+            view_ref = view.view_ref
+        _require(view_ref == record["view_ref"], "Saved presentation identity differs.")
         nodes[key] = view
         visiting.remove(key)
         return view
@@ -2560,8 +2572,8 @@ def _restore_checked(
                 # opt into the earlier scientific explanation predicates.
                 continue
         verify_explanation_request(view)
-    if representation is not None and bundle["format"] == "sabueso.card_exploration@35":
-        verify_views(bundle, nodes, shared_literals=True)
+    if shared_item_refs is not None:
+        verify_views(bundle, nodes, shared_literals=True, _item_refs=shared_item_refs)
     else:
         verify_views(bundle, nodes)
     if bundle["format"] in MOLECULE_FORMATS:

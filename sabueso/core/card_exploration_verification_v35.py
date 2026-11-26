@@ -677,7 +677,9 @@ def _verify_saved_cell(actual, expected):
         _verify_cell(actual, expected)
 
 
-def _verify_state(view, record, native, access, target_location, literal_items=None):
+def _verify_state(
+    view, record, native, access, target_location, literal_items=None, *, item_refs=None
+):
     from .card_exploration import CardItem
     from .card_exploration_quaternary import is_explanation as is_quaternary_explanation
     from .card_exploration_sites import is_explanation as is_site_explanation
@@ -794,7 +796,8 @@ def _verify_state(view, record, native, access, target_location, literal_items=N
         "Saved coverage claims differ from their literal scope.",
     )
     items = [CardItem(plain, entry) for entry in view._selection._entries]
-    item_refs = [item.item_ref for item in items]
+    if item_refs is None:
+        item_refs = [item.item_ref for item in items]
     require(set(state["items"]) == set(item_refs), "Saved item closure differs.")
     reuse_literals = (
         literal_items is not None
@@ -1312,15 +1315,17 @@ def _verify_support(bundle, nodes):
                     )
 
 
-def verify_views(bundle, nodes, *, shared_literals=False):
+def verify_views(bundle, nodes, *, shared_literals=False, _item_refs=None):
     from .card_knowledge_comparison_origins_v1 import verify as verify_access_origins
 
     verify_access_origins(bundle, nodes)
     with molecule.verification_scope():
-        return _verify_views(bundle, nodes, set() if shared_literals else None)
+        return _verify_views(
+            bundle, nodes, set() if shared_literals else None, _item_refs
+        )
 
 
-def _verify_views(bundle, nodes, literal_items):
+def _verify_views(bundle, nodes, literal_items, item_refs):
     from .card_exploration_storage import admitted_view
 
     owned = {id(view) for view in nodes.values()}
@@ -1563,7 +1568,15 @@ def _verify_views(bundle, nodes, literal_items):
             view._selection._target["location"], _detach_location=False
         )
         native = _verify_request(view, access, resolved_target, encoded_payload)
-        _verify_state(view, record, native, access, resolved_target[1], literal_items)
+        _verify_state(
+            view,
+            record,
+            native,
+            access,
+            resolved_target[1],
+            literal_items,
+            item_refs=item_refs.get(key) if item_refs is not None else None,
+        )
         _verify_display(view, record)
         _verify_profile(view, native, access, resolved_target[1])
     _verify_support(bundle, nodes)

@@ -1183,6 +1183,12 @@ saved knowledge-comparison gates. Check direct and retained lookup locations,
 detachment of returned paths, typed index refusal and exact JSON cell member
 and support checks. Preserve integer, float and Boolean distinctions, both
 floating-point zeros and the independent quantity-record verification.
+For native item-reference reuse, include the shared-value and saved Card
+gates. Verify the same view and Back chain through literal and packed
+readers. The packed reader recalculates item identities from each result and
+typed location, checks original item closure and selected membership, and
+refuses a different selected order at an unchanged original view address.
+Keep historical occurrence-aware views on their owning verification route.
 
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package

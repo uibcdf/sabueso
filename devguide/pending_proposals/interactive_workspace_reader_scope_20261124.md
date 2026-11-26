@@ -842,6 +842,35 @@ ceilings. The bounded partitions and a rerun of the updated test
 counter establish the result on the same production code.
 [Retained-cell and location receipt](../evidence/interactive_workspace_retained_cells_and_paths_20261125.json)
 
+### Reuse reconstructed item references
+
+The reconstruction profile attributes 0.44 s on the researcher archive
+and 1.15 s on the larger BTS archive to building native view nodes.
+The profile observes 27,919 and 70,953 item-reference calls across the
+respective admissions. Rebuilding retained activity expectations accounts for
+1.21 and 1.75 s in the two profiles. These sampled phase timings can
+overlap.
+
+The packed reader already hashes each selection entry's result and typed
+location to reconstruct membership. Use the resulting references in
+selection order for generic state verification. The selected references
+already bound to those entries feed the unchanged view-identity hash.
+Each view still checks its original request, display operation, item
+closure, source support and navigation. Views with occurrence-aware rules
+continue through their original membership functions. Reference
+reuse stays within the current decoded Card bundle.
+
+Two alternating fresh-process pairs per original preserve the visible
+result, ordered items, Deck context and logical byte charge. Median
+reconstruction falls from 1.16 to 0.81 s for larger BTS and from 0.44 to
+0.30 s for the researcher archive. Complete backend admission after
+transport falls from 23.36 to 22.42 s and from 16.79 to 16.24 s,
+respectively. A fresh Qt file-picker run reproduces the BTS panel at
+the previous verified head. All 248 selected cases pass, including
+the public mapped original and the eight packed-view controls. The two
+public unmapped originals remain in the complete qualification scope.
+[Item-reference receipt](../evidence/interactive_workspace_item_refs_20261125.json)
+
 ### Attribute Back with an active model
 
 An instrumented Qt loop repeated Properties and Back on the same

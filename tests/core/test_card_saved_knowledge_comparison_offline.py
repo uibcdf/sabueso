@@ -384,7 +384,19 @@ def test_resealed_shared_representation_checks_original_meaning(
         )
 
 
-@pytest.mark.parametrize("defect", [None, "cell", "support", "ordinal", "entry-type"])
+@pytest.mark.parametrize(
+    "defect",
+    [
+        None,
+        "cell",
+        "support",
+        "ordinal",
+        "entry-type",
+        "item-closure",
+        "foreign-selected",
+        "selected-order",
+    ],
+)
 def test_shared_literal_item_checks_exact_record_and_each_occurrence(
     defect, monkeypatch
 ):
@@ -432,6 +444,16 @@ def test_shared_literal_item_checks_exact_record_and_each_occurrence(
                 assert type(entry["value"]) is int and entry["value"] == 0
                 entry["value"] = False
                 match = "Saved entry value differs"
+        elif defect == "item-closure":
+            del root["state"]["items"][ref]
+            match = "Saved item closure differs"
+        elif defect == "foreign-selected":
+            root["selected"][0] = "XI_foreign"
+            match = "Foreign saved item membership"
+        elif defect == "selected-order":
+            assert len(root["selected"]) > 1
+            root["selected"].reverse()
+            match = "Saved presentation identity differs"
         else:
             changed = root["state"]["items"][ref] = deepcopy(item)
             if defect == "cell":

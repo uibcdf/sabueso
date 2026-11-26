@@ -1201,12 +1201,15 @@ class CardView:
 
     @property
     def view_ref(self):
+        return self._view_ref([item.item_ref for item in self.items()])
+
+    def _view_ref(self, item_refs):
         return _handle(
             "XV_",
             {
                 "format": "literal_human_view@1",
                 "result_ref": self.result_ref,
-                "selection": [item.item_ref for item in self.items()],
+                "selection": item_refs,
                 "presentation": self.presentation,
                 "title": self.title,
                 "route_catalog": self._route_catalog,

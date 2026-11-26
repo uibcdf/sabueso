@@ -410,6 +410,9 @@ verifying each component's full binding, exact retained order and navigation.
 The [retained-view increment](interactive_workspace_reader_scope_20261124.md#compare-retained-view-cells-and-typed-locations)
 reduces literal state verification work while preserving typed location,
 support and quantity checks across the public first-opening trials.
+The [native view identity increment](interactive_workspace_reader_scope_20261124.md#reuse-reconstructed-item-references)
+carries reconstructed item references into original packed view admission.
+Each view still verifies its display, literal values and navigation.
 
 ## Current closeout ledger
 
