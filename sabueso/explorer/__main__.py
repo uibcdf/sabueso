@@ -46,8 +46,8 @@ def main():
     parser.add_argument("--debug-port", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--capture-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.experimental_scope and (args.experimental_index or args.experimental_model):
-        parser.error("The scoped reader requires an independent reading session.")
+    if args.experimental_scope and args.experimental_index:
+        parser.error("Choose either the indexed prototype or the scoped reader.")
     if args.experimental_index and (
         not args.reading or args.experimental_model or args.sketcher_handoff
     ):

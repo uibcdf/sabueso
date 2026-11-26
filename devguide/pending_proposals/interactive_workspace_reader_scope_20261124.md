@@ -222,6 +222,10 @@ requires the complete reader for the separate native Card or Deck export.
 The launcher accepts one independent reading session in this mode. Source
 queries are still explicit. Pass the verified local BTS ZIP with
 `--sketcher-handoff` to enable its source-linked 2D drawing on either reader.
+With an explicit `--card`, `--deck` or `--reading` input, the local
+`--experimental-model` preview can run beside either reader. It has its
+own lifetime and application origin. The startup-only
+`--experimental-index` prototype remains a separate option.
 
 The app owns a private `.sabueso-reader-cache/managed` under the output directory.
 An exact encoded digest and receiving implementation revision select an
@@ -621,6 +625,38 @@ The 106 distinct selected offline cases passed across the main selection
 and a separate local-loopback replay for the three upload cases that
 the sandbox could not start.
 [Qt and offline receipt](../evidence/interactive_ligand_instance_card_20261125.json)
+
+#### Keep a live 3D preview beside a scoped reading
+
+The same portable BTS trail can accompany an explicitly supplied local
+model. The launcher now allows `--experimental-scope`,
+`--experimental-model` and the verified drawing handoff together. The
+scope contains retained Card/Deck knowledge and navigation. MolSysViewer
+owns the separate live viewport, model input copy and close/reopen
+operations. The portable workspace keeps the reading and its original
+bindings. A later launch needs an explicit model input to open a preview.
+
+Receive the public 1TCD model beside the BTS instance of 1SUX. The two
+contexts are intentionally distinct. Both readers keep the model's
+correspondence visibly unestablished. The local combination uses the
+existing experimental provider surface. Mapped selection, supported
+embedding and the provider's installed-artifact route remain separate.
+
+In Linux Qt the exact instance, ligand, source and Back panels agreed on
+the complete and scoped paths. The warm run retained the viewport and its
+camera through complete fallback, saving and reopening the reading. The
+saved file carries the reading without the model's runtime fields. Closing
+the preview and reopening the explicit input gave a fresh runtime at the
+same owned origin. A rejected model left the cached reading and the BTS
+drawing available.
+
+One launch per condition reached the usable reading in 20.51 s complete,
+22.76 s with an empty cache and 6.87 s with a prepared cache. The reading
+and model were both ready in 25.59, 27.96 and 12.27 s respectively.
+The warm original drawing-source action took 0.31 s. The Properties
+action still paid 14.05 s for complete fallback under the same live model.
+The 60 selected offline cases include both pending-close routes.
+[Qt and offline receipt](../evidence/interactive_scoped_molecular_preview_20261125.json)
 
 ## Make first import faster in its own right
 

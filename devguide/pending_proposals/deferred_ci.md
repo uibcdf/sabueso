@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Run the local molecular preview beside a scoped reading (2026-11-25)
+
+From `b4ddd88d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the experimental 3D preview alongside complete and scoped readers.
+The [receipt](../evidence/interactive_scoped_molecular_preview_20261125.json)
+records checkout Qt and the selected offline checks, including independent
+model close/reopen and unchanged portable reading inputs. Git and #124
+record the intermediate `[skip ci]` head. Full exact-head qualification
+remains due through the applicable [validation route](../TESTS.md#recovering-deferred-ci).
+
 ### Open the CCD-supported Card from a structural instance (2026-11-25)
 
 From `6602df01`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

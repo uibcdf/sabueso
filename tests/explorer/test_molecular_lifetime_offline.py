@@ -3,6 +3,7 @@
 import asyncio
 import secrets
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +14,8 @@ from sabueso.core.errors import ArgumentError
 from sabueso.explorer._molecular import _Molecular
 from sabueso.explorer._service import _Service
 from sabueso.explorer._session import _Session
+from sabueso.explorer._workspace import save_workspace
+from sabueso.explorer._workspace_scope import WorkspaceScope
 
 
 @pytest.fixture
@@ -215,8 +218,9 @@ def test_changed_runtime_origin_is_not_added_to_the_allowlist(tmp_path, provider
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("scoped", [False, True], ids=["complete", "scoped"])
 def test_loopback_commands_keep_knowledge_available_during_owned_close(
-    tmp_path, provider
+    tmp_path, provider, scoped
 ):
     async def run():
         from aiohttp import CookieJar
@@ -225,6 +229,15 @@ def test_loopback_commands_keep_knowledge_available_during_owned_close(
         card = Card(meta={"entity_type": "protein"})
         card.unknown_stored["synthetic"] = {"value": 1.0}
         service = _Service(tmp_path, _Session.from_card(card, tmp_path))
+        raw = None
+        if scoped:
+            path = tmp_path / "original.json.gz"
+            save_workspace(service, path)
+            raw = path.read_bytes()
+            service.scope_cache = WorkspaceScope(tmp_path)
+            service.load_reading(raw)
+            service.load_reading(raw)
+            assert service.session.original == raw
         m = service.molecular = model(tmp_path)
         await m.start()
         entered, release = asyncio.Event(), asyncio.Event()
@@ -237,6 +250,8 @@ def test_loopback_commands_keep_knowledge_available_during_owned_close(
 
         m.service.close = pending_close
         try:
+            if scoped:
+                service._indexed_executor = ThreadPoolExecutor(max_workers=1)
             async with TestClient(
                 TestServer(service.application()), cookie_jar=CookieJar(unsafe=True)
             ) as client:
@@ -262,7 +277,7 @@ def test_loopback_commands_keep_knowledge_available_during_owned_close(
                         headers={"Origin": "https://foreign.invalid"},
                     )
                 ).status == 403
-                before = service.panel()
+                before = service.response(service.panel())["panel"]
                 pending = asyncio.ensure_future(
                     client.post("/api/molecular-close", json=body, headers=headers)
                 )
@@ -278,13 +293,16 @@ def test_loopback_commands_keep_knowledge_available_during_owned_close(
                     "/api/action",
                     json={
                         "name": "topic",
-                        "topic": "content",
+                        "topic": "sources" if scoped else "content",
                         "revision": before["revision"],
                     },
                     headers=headers,
                 )
                 assert reading.status == 200
                 later = service.panel()
+                assert later["view_ref"] != before["view_ref"]
+                if scoped:
+                    assert service.session.original == raw
                 release.set()
                 assert (await pending).status == 200
                 stale = await client.post(
@@ -300,8 +318,12 @@ def test_loopback_commands_keep_knowledge_available_during_owned_close(
                 assert service.panel() == later
                 assert (await reopened.json())["molecular"]["status"] == "experimental"
                 assert card.unknown_stored["synthetic"]["value"] == 1.0
+                if scoped:
+                    assert path.read_bytes() == raw
         finally:
             release.set()
             await m.close()
+            if service._indexed_executor is not None:
+                service._indexed_executor.shutdown()
 
     asyncio.run(run())

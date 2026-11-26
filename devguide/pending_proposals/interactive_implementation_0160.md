@@ -29,8 +29,9 @@ retained-view verification measurements. The [scoped reader receives the
 BTS drawing and independent reference](interactive_workspace_reader_scope_20261124.md#scoped-bts-drawing-and-independent-reference)
 on the same complete and prepared-cache Qt paths. The [structural trail](interactive_workspace_reader_scope_20261124.md#save-and-recover-the-structural-bts-trail)
 also receives the exact original instance and Deck return after saving and
-repairing the cache. Next, extend native-action and provider receiving beyond
-that bounded journey. The
+repairing the cache. The [combined preview](interactive_workspace_reader_scope_20261124.md#keep-a-live-3d-preview-beside-a-scoped-reading)
+allows the unbound live 3D model and source-linked 2D drawing beside the
+prepared reader. The
 [measured opening and saving plan](interactive_workspace_save_optimization_20261124.md)
 records the direct header verification and the remaining first-import and
 writer performance work under S6.2. Default adoption depends on broader
@@ -388,6 +389,9 @@ opens the supplied ligand Card by a versioned action with retained
 structural and CCD support and explicit missing and ambiguous cases.
 The first walkthrough remains historical evidence and the revised flow
 still awaits unaided human receiving under S6.1.
+The 3D preview's independent lifetime now has a complete and scoped
+loopback control. Checkout Qt and existing portable workspace behavior
+are recorded separately from supported mapping and installed artifacts.
 
 ## Current closeout ledger
 

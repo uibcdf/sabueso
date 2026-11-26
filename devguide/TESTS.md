@@ -2139,6 +2139,14 @@ cleanup ownership. The real-loopback pending-close control must keep the reading
 and its actions available; synthetic providers alone do not qualify actual drawing
 or independent native-window survival.
 
+Exercise pending close on both complete and verified scoped readings. On
+the actual Qt combination, open the same saved Card/Deck context with an
+empty and a prepared cache and the same explicit model. Check the real
+canvas, original source and Back, fallback through complete verification,
+and model lifetime across navigation and saving. Verify that portable
+output carries the reading, alongside explicit model-failure and
+correspondence-unavailable controls.
+
 Receive `devtools/molecular_explorer_journey.mjs --receive-layout --receive-lifetime`
 from checkout and a noneditable installed wheel. This starts two actual Qt windows,
 receives three complete runtime disposal/reopen/draw cycles, checks the surviving

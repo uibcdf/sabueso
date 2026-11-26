@@ -84,9 +84,12 @@ opens the exact CCD source from that prepared trail in under 0.30 s in
 Linux Qt. The first opening still requires complete admission. The
 [direct instance-to-Card route](pending_proposals/interactive_workspace_reader_scope_20261124.md#bind-a-direct-ligand-card-route-to-the-original-instance)
 opens the supplied CCD-supported ligand Card from the 1SUX BTS instance
-and preserves exact Back in saved workspaces. Resume with wider
-native-action and provider receiving under S6.2 before deciding on
-default use. An unaided researcher review of the shortcut remains open.
+and preserves exact Back in saved workspaces. The [combined preview](pending_proposals/interactive_workspace_reader_scope_20261124.md#keep-a-live-3d-preview-beside-a-scoped-reading)
+lets a supplied 3D model and the verified 2D handoff accompany complete or
+scoped reading in the same window. The model remains explicitly unbound.
+Continue S6.2 with separate startup and first-import costs, installed
+provider receiving and wider workflow coverage before deciding on default
+use. An unaided researcher review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24
 

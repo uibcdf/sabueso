@@ -1,0 +1,148 @@
+{
+  "parent": "b4ddd88dcbcde70d4860b9dbf5fc9a1724a76a5b",
+  "scope": "Checkout Linux Qt with Xvfb and software rendering, one public 1TCD model and a saved BTS/1SUX reading. The two contexts remain independent.",
+  "source_sha256": {
+    "sabueso/explorer/__main__.py": "5fe602cb28ec891f4382b451f966b423ab540040663a4c36072b36e27501e984",
+    "tests/explorer/test_molecular_lifetime_offline.py": "8a1c821f8785a3e8cc9789e4c1c186461ea9af235eee9d3f2cc21bb29dbe671f"
+  },
+  "provider_cohort": {
+    "molsysviewer": "2a58c31d1eb6a190401d6b77f86d6e738992526e",
+    "molsysmt": "be9aadc06bdb6e5ad2da3dcf35736a24d6ac0b44",
+    "runtime": "MolI_dev@3.14 editable sources; PySide6 6.11.2",
+    "sketcher_handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5"
+  },
+  "workspace_sha256": "e5596dd02f13a2b7580c4d92338ccd98d34ffcd5d790a78763eeb1eb831e3e02",
+  "coordinate_input_sha256": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125",
+  "reading": {
+    "deck_occurrence": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+    "instance_view": "XV_7c3de9cb704c2d8cb9c03a02898166845af524e1778225ec9de8097c2e389202",
+    "ligand_view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+    "drawing_source": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+    "original_source_view": "XV_7c488bd944952b24d0ed8f088db750e84218da67831fe57908515ffef7d9e6cd",
+    "properties_view": "XV_62dbb979d370d8abb847ab0753eabfe745b3627ff6513342e5a814e38c718d7e"
+  },
+  "qt": {
+    "checks": [
+      "Distinct processes for complete, empty cache, existing cache and invalid model inputs.",
+      "Real WebGL canvas for the explicit 3D model beside the source-linked 18-bond 2D drawing.",
+      "Exact instance, ligand, drawing-source and Back panels across all successful provider runs.",
+      "Properties action through complete fallback in the warmed reader.",
+      "Same live endpoint, frame, camera and selection through reading changes and complete fallback.",
+      "Save and reopen preserve the model's live state but exclude model bindings from the portable file.",
+      "Explicit close and reopen creates a new runtime at the same owned origin and keeps the reading.",
+      "Refused model leaves the cached reading, its Back and the 2D drawing usable."
+    ],
+    "timings_s": {
+      "complete": {
+        "launch_to_reading": 20.506,
+        "launch_to_model_and_reading": 25.586,
+        "back_to_instance": 0.214,
+        "follow_ligand_card": 0.284,
+        "drawing_source": 0.223,
+        "drawing_back": 0.181,
+        "properties": 0.193,
+        "properties_back": 0.195
+      },
+      "scope-cold": {
+        "launch_to_reading": 22.758,
+        "launch_to_model_and_reading": 27.962,
+        "back_to_instance": 0.196,
+        "follow_ligand_card": 0.286,
+        "drawing_source": 0.272,
+        "drawing_back": 0.227,
+        "properties": 0.169,
+        "properties_back": 0.176
+      },
+      "scope-warm": {
+        "launch_to_reading": 6.873,
+        "launch_to_model_and_reading": 12.275,
+        "back_to_instance": 0.932,
+        "follow_ligand_card": 0.953,
+        "drawing_source": 0.315,
+        "drawing_back": 1.616,
+        "properties": 14.048,
+        "properties_back": 1.573,
+        "save_with_runtime": 23.384,
+        "reopen_with_runtime": 0.267
+      },
+      "scope-failure": {
+        "launch_to_reading": 4.869,
+        "back_to_instance": 0.257,
+        "follow_ligand_card": 0.384
+      }
+    },
+    "graphics": {
+      "complete": {
+        "width": 470,
+        "height": 526,
+        "error": 0
+      },
+      "scope-cold": {
+        "width": 470,
+        "height": 526,
+        "error": 0
+      },
+      "scope-warm": {
+        "width": 470,
+        "height": 526,
+        "error": 0
+      }
+    },
+    "resources": {
+      "complete_cold_and_interrupted_warm": {
+        "elapsed_s": 124.857,
+        "peak_owned_rss_bytes": 2711642112,
+        "minimum_host_available_bytes": 38409293824,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      },
+      "warm_and_model_failure": {
+        "elapsed_s": 74.117,
+        "peak_owned_rss_bytes": 2693922816,
+        "minimum_host_available_bytes": 37478895616,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            15,
+            16
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "receiver_retry": "The initial camera capture preceded centering. After correcting it, the complete and cold trials passed. A detached iframe in the CDP proxy interrupted the later warm trial. The warm and failure runs were repeated using the current frame tree; no product changes were needed."
+  },
+  "offline": {
+    "passed": 60,
+    "checks": [
+      "Complete and scoped Knowledge remain available with an asynchronous model close paused.",
+      "The scoped source action stays in verified local scope and close/reopen keeps the new reading.",
+      "Stale lifecycle requests refused, original file bytes and provider origin retained.",
+      "Model admission, bootstrap, scoped workspace, exact ligand/reference, status and reading upload controls."
+    ],
+    "resources": {
+      "elapsed_s": 97.653,
+      "peak_owned_rss_bytes": 240259072,
+      "minimum_host_available_bytes": 39586181120,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}
