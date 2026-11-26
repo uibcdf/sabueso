@@ -1,0 +1,393 @@
+{
+  "base_commit": "47a9bb86e5d7cb63f0a7585966e20096b464fcff",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "python": "3.14.10",
+  "qt_version": "6.11.2",
+  "code_sha256": {
+    "sabueso/explorer/_workspace.py": "9dad6a56be7bf4a1e4c7e0cf48f48b2a18b3933869a7f049ed0de65a9203e21e",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "tests/explorer/test_workspace_scope_offline.py": "6af4e07a4fd6c0531d72ea02fba2b5d15bb85c03bbad6d428a4b85acda26aed5"
+  },
+  "harness_sha256": {
+    "seed.py": "befda6e49f73d3a14eae62da23791988ebc33eb60ac279308548a3c86b04900b",
+    "measure.py": "9bf1ccb36f166be17167c24e18d892883de5732ca950ae1e3d46424478bc7c54",
+    "qt.mjs": "f4bcb66d45f659366c896eec15c34dd988bc19a350e32fd73c8c5b02f0facf7d"
+  },
+  "scenario": "Individual backend and native Qt/Xvfb observations using the same public TcTIM Deck. A prepared scope opens the active list of 72 source assertions on the second occurrence. Navigate from offset 0 to 40 before pressing Save. Opening and cache priming are outside the elapsed save time.",
+  "fixture": {
+    "file": "temp_data/frozen_cards/schema_0.3.0__P52270.json",
+    "sha256": "a29574c8a8c3ae004e9e493c8c38fc1f1d60b7fdf95f56e4390f1a905c9d2ef3",
+    "input_workspace_sha256": "17bf423505954d8eba36dd3d2a38dce7ab3fd5df3a9d529fe1796d8f123b9c85"
+  },
+  "packets": {
+    "original": {
+      "cards": [
+        "sha256:6cbac40a581ed445b596266c36ab2a97968f3f8c3fbf842523e97a7c1a8e5936"
+      ],
+      "decks": [
+        "sha256:c92e782a5fd97673f2a0b5867bb541e92adab7c5f69cf369ea96d013e1dedb2b"
+      ]
+    },
+    "baseline": {
+      "cards": [
+        "sha256:5c04117b22d24220c709661a5a30f4bf40fbf0ed75ad8ba99da2b38547bbc8a8"
+      ],
+      "decks": [
+        "sha256:c92e782a5fd97673f2a0b5867bb541e92adab7c5f69cf369ea96d013e1dedb2b"
+      ]
+    },
+    "candidate": {
+      "cards": [
+        "sha256:6cbac40a581ed445b596266c36ab2a97968f3f8c3fbf842523e97a7c1a8e5936"
+      ],
+      "decks": [
+        "sha256:c92e782a5fd97673f2a0b5867bb541e92adab7c5f69cf369ea96d013e1dedb2b"
+      ]
+    }
+  },
+  "backend": {
+    "baseline": {
+      "mode": "scoped",
+      "action": "page",
+      "save_s": 15.440486463019624,
+      "capture_s": 0.0015909289941191673,
+      "phases": {
+        "scoped_lookup": {
+          "calls": 1,
+          "inclusive_s": 0.015308191999793053,
+          "exclusive_s": 0.015308191999793053
+        },
+        "detach_receive": {
+          "calls": 1,
+          "inclusive_s": 0.030882186023518443,
+          "exclusive_s": 0.01557399402372539
+        },
+        "decode_payload": {
+          "calls": 2,
+          "inclusive_s": 1.2520253551192582,
+          "exclusive_s": 1.2520253551192582
+        },
+        "decode_original": {
+          "calls": 2,
+          "inclusive_s": 1.2520539939869195,
+          "exclusive_s": 2.8638867661356926e-05
+        },
+        "try_retained": {
+          "calls": 1,
+          "inclusive_s": 0.7747048588935286,
+          "exclusive_s": 0.03623014595359564
+        },
+        "restore": {
+          "calls": 2,
+          "inclusive_s": 9.607067425968125,
+          "exclusive_s": 9.607067425968125
+        },
+        "restore_original": {
+          "calls": 1,
+          "inclusive_s": 4.653511546785012,
+          "exclusive_s": 1.4085788279771805e-05
+        },
+        "complete_original": {
+          "calls": 1,
+          "inclusive_s": 5.190615462139249,
+          "exclusive_s": 0.02352463430725038
+        },
+        "compose_context": {
+          "calls": 1,
+          "inclusive_s": 8.958461974048987,
+          "exclusive_s": 3.767846511909738
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.3747124921064824,
+          "exclusive_s": 0.3747124921064824
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 0.2902872269041836,
+          "exclusive_s": 0.2902872269041836
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.04583511617965996,
+          "exclusive_s": 0.04583511617965996
+        }
+      },
+      "input_sha256": "17bf423505954d8eba36dd3d2a38dce7ab3fd5df3a9d529fe1796d8f123b9c85",
+      "output_sha256": "22a157bb043a64d583ec675d061c8bab78632dcd2429dd1eaada54bc3bb5f8a9",
+      "input_bytes": 1063174,
+      "output_bytes": 1072999,
+      "bundle_digest": "sha256:9cafef2516e2f0518938b3cfd5fcf9019aa4a9f892f8e172407f7a5630c357d2",
+      "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+      "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+      "occurrence": 1,
+      "position": "e45ff4fcc33cb8a4958ba49eab46d3560ba64c55824260bfabee3193b38bbd28",
+      "offset": 40,
+      "resources": {
+        "elapsed_s": 36.866,
+        "peak_owned_rss_bytes": 320495616,
+        "minimum_host_available_bytes": 41123479552,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      },
+      "page_item_count": 32,
+      "ordered_page_items_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+    },
+    "candidate": {
+      "mode": "scoped",
+      "action": "page",
+      "save_s": 6.731034117983654,
+      "capture_s": 0.0019193580374121666,
+      "phases": {
+        "decode_payload": {
+          "calls": 1,
+          "inclusive_s": 0.8474953440017998,
+          "exclusive_s": 0.8474953440017998
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.40083795599639416,
+          "exclusive_s": 0.40083795599639416
+        },
+        "restore": {
+          "calls": 1,
+          "inclusive_s": 4.736466364003718,
+          "exclusive_s": 4.736466364003718
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 0.2768571188207716,
+          "exclusive_s": 0.2768571188207716
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.04523515701293945,
+          "exclusive_s": 0.04523515701293945
+        }
+      },
+      "input_sha256": "17bf423505954d8eba36dd3d2a38dce7ab3fd5df3a9d529fe1796d8f123b9c85",
+      "output_sha256": "354b5be083c1e2b9a1e95f1ec5a42859cfdc840a089c1b501abb291afe8e778b",
+      "input_bytes": 1063174,
+      "output_bytes": 1063176,
+      "bundle_digest": "sha256:9e6c5716ecbc019009102bcdfe1b0b0f02b6508e2860060a50155cc3a0d941b8",
+      "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+      "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+      "occurrence": 1,
+      "position": "e45ff4fcc33cb8a4958ba49eab46d3560ba64c55824260bfabee3193b38bbd28",
+      "offset": 40,
+      "resources": {
+        "elapsed_s": 14.105,
+        "peak_owned_rss_bytes": 255303680,
+        "minimum_host_available_bytes": 41121103872,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      },
+      "page_item_count": 32,
+      "ordered_page_items_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+    }
+  },
+  "qt": {
+    "baseline": {
+      "mode": "warm",
+      "input_sha256": "17bf423505954d8eba36dd3d2a38dce7ab3fd5df3a9d529fe1796d8f123b9c85",
+      "checks": {
+        "exact_second_page_committed": true,
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "new_position_visible_as_unsaved": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "timings": {
+        "verifying_s": 12.296281774999999,
+        "back_during_verification_s": 0.6674617309999994,
+        "save_s": 19.263829576,
+        "reopen_s": 0.41838863999999737
+      },
+      "starting_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 40,
+        "ordered_page_items_sha256": "89a6a610faff243edbb233da5ef04e09c27f0ee5d98543239a8c37953bee1b14"
+      },
+      "original_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 40,
+        "rows": 32,
+        "ordered_page_items_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+      },
+      "later_identity": {
+        "view": "XV_e01c27dbfabfb18116fbac367bb6681cb354747a8a7409e0e576086f4654bc9c",
+        "result": "XR_77fccff0da988ca71172afc098da061beab9c44323eb8844c86ddbadb1422368",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 21,
+        "ordered_page_items_sha256": "bb20d63473c81a3968441e75914b6ecc28d515db682e1af6d45b884e8baa2643"
+      },
+      "output_sha256": "3d2b89eddc8fe33e079eeb2b422576d3b85bb8ef21a8e50bb2cd2804268fc534",
+      "resources": {
+        "elapsed_s": 26.619,
+        "peak_owned_rss_bytes": 1226444800,
+        "minimum_host_available_bytes": 40070295552,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate": {
+      "mode": "warm",
+      "input_sha256": "17bf423505954d8eba36dd3d2a38dce7ab3fd5df3a9d529fe1796d8f123b9c85",
+      "checks": {
+        "exact_second_page_committed": true,
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "new_position_visible_as_unsaved": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "timings": {
+        "verifying_s": 1.641643936,
+        "back_during_verification_s": 0.4434940749999996,
+        "save_s": 7.9387873309999994,
+        "reopen_s": 0.27433322899999985
+      },
+      "starting_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 40,
+        "ordered_page_items_sha256": "89a6a610faff243edbb233da5ef04e09c27f0ee5d98543239a8c37953bee1b14"
+      },
+      "original_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 40,
+        "rows": 32,
+        "ordered_page_items_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+      },
+      "later_identity": {
+        "view": "XV_e01c27dbfabfb18116fbac367bb6681cb354747a8a7409e0e576086f4654bc9c",
+        "result": "XR_77fccff0da988ca71172afc098da061beab9c44323eb8844c86ddbadb1422368",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 21,
+        "ordered_page_items_sha256": "bb20d63473c81a3968441e75914b6ecc28d515db682e1af6d45b884e8baa2643"
+      },
+      "output_sha256": "354b5be083c1e2b9a1e95f1ec5a42859cfdc840a089c1b501abb291afe8e778b",
+      "resources": {
+        "elapsed_s": 13.551,
+        "peak_owned_rss_bytes": 1136799744,
+        "minimum_host_available_bytes": 41965371392,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "offline": {
+    "distinct_passed": 100,
+    "groups": {
+      "scope": {
+        "passed": 37,
+        "summary": "PASS exit=0 | 37 passed | 211.28s",
+        "resources": {
+          "elapsed_s": 212.432,
+          "peak_owned_rss_bytes": 328171520,
+          "minimum_host_available_bytes": 40011747328,
+          "stop_reason": null,
+          "survivors_after_command": [],
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        },
+        "modules": [
+          "tests/explorer/test_workspace_scope_offline.py"
+        ]
+      },
+      "adjacent": {
+        "passed": 63,
+        "summary": "PASS exit=0 | 63 passed | 135.22s",
+        "resources": {
+          "elapsed_s": 136.243,
+          "peak_owned_rss_bytes": 309821440,
+          "minimum_host_available_bytes": 40032878592,
+          "stop_reason": null,
+          "survivors_after_command": [],
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              2,
+              3
+            ],
+            "native_threads": 1
+          }
+        },
+        "modules": [
+          "tests/explorer/test_workspace_offline.py",
+          "tests/explorer/test_workspace_status_offline.py",
+          "tests/explorer/test_reading_upload_offline.py",
+          "tests/explorer/test_reference_reading_offline.py",
+          "tests/core/test_package_data_offline.py"
+        ]
+      }
+    }
+  },
+  "remaining": "Opening a new native view keeps the normal composer. Full exact-head Linux and hosted qualification remain deferred."
+}

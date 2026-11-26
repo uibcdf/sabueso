@@ -823,6 +823,122 @@ def test_background_card_return_keeps_the_original_native_components(
     assert not list(tmp_path.glob(".sabueso-workspace-*"))
 
 
+@pytest.mark.parametrize("case", ["items", "text", "page_then_back", "out_of_range"])
+def test_background_card_page_save_keeps_native_packets_and_exact_back(
+    tmp_path, monkeypatch, case
+):
+    from sabueso.core.snapshot import canonical_json
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._session import PAGE_SIZE, TEXT_SIZE
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import _point
+
+    card = Card(meta={"card_id": "sabueso:protein:test:page", "entity_type": "protein"})
+    if case == "text":
+        unicode = "α🧬" * TEXT_SIZE
+        card.source_assertion_store.add(
+            make_source_assertion(
+                "names.canonical_name", unicode, "fixture", "1", "fixture"
+            )
+        )
+        session = _Session.from_card(card, tmp_path)
+        sources = act(session, "topic", topic="sources")
+        assertion = act(session, "open", item_ref=sources["items"][0]["ref"])
+        value = next(
+            row for row in assertion["items"] if row["label"] == "asserted_value"
+        )
+        act(session, "open", item_ref=value["ref"])
+        page = {"name": "text_page", "offset": TEXT_SIZE}
+        field = "text_offset"
+    else:
+        for index in range(PAGE_SIZE + 2):
+            card.source_assertion_store.add(
+                make_source_assertion(
+                    "names.canonical_name",
+                    f"Source {index}",
+                    "fixture",
+                    str(index),
+                    "fixture",
+                )
+            )
+        session = _DeckSession(Deck([card, card]), tmp_path)
+        act(session, "open", item_ref=session.panel()["items"][1]["ref"])
+        act(session, "topic", topic="sources")
+        page = {"name": "page", "offset": PAGE_SIZE}
+        field = "offset"
+    journal = (page, {"name": "back"}) if case == "page_then_back" else (page,)
+
+    original = tmp_path / "original.json"
+    save_workspace(_Service(tmp_path, session), original, compression="none")
+    raw = original.read_bytes()
+    full, _, _ = read_workspace(original, tmp_path)
+    owner = _Service(tmp_path)
+    owner.scope_cache = WorkspaceScope(tmp_path)
+    owner.load_reading(raw)
+    owner.load_reading(raw)
+    assert owner.session.original == raw and owner.workspace_state()["can_save"]
+    with pytest.raises(ArgumentError, match="Invalid .*page"):
+        act(owner.session, page["name"], offset=False)
+    assert owner.session.journal == ()
+    for step in journal:
+        assert semantic(act(owner.session, **step)) == semantic(act(full, **step))
+    if case == "text":
+        assert full.panel()["full_text"]["text"] == unicode[TEXT_SIZE : 2 * TEXT_SIZE]
+    capture = _SaveCapture.detach(owner)
+    assert capture.session.journal == journal
+    if case == "out_of_range":
+        capture = replace(
+            capture,
+            session=replace(
+                capture.session, journal=({**page, "offset": 3 * PAGE_SIZE},)
+            ),
+        )
+
+    original_restore = _workspace._restore
+    admissions = []
+
+    def record(*args, **kwargs):
+        admissions.append(args[2])
+        return original_restore(*args, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("A page change within the original Card must reuse its components.")
+
+    monkeypatch.setattr(_workspace, "_restore", record)
+    monkeypatch.setattr(_workspace, "_compose_workspace", forbidden)
+    job = _BackgroundSave(owner.workspace_state()["state_ref"])
+    output = tmp_path / "page.json.gz"
+    if case == "out_of_range":
+        with pytest.raises(StorageError, match="Invalid original application page"):
+            job.write(capture, output, owner.scope_cache)
+        assert len(admissions) == 1 and not output.exists()
+    else:
+        job.write(capture, output, owner.scope_cache)
+        assert len(admissions) == 1
+        before, after = _workspace._decode(raw), _workspace._decode(output.read_bytes())
+        assert all(
+            canonical_json(before[key]) == canonical_json(after[key])
+            for key in ("cards", "decks")
+        )
+        old, new = (bundle["current"]["session"] for bundle in (before, after))
+        if case != "text":
+            assert old["entry_position"] == new["entry_position"] == 1
+            old, new = old["card"], new["card"]
+        if case == "page_then_back":
+            assert (
+                new["current"] == old["history"][-1]
+                and new["history"] == old["history"][:-1]
+            )
+        else:
+            assert new == {**old, "current": {**old["current"], field: page["offset"]}}
+        reopened, _, _ = read_workspace(output, tmp_path)
+        assert semantic(reopened.panel()) == semantic(full.panel())
+        assert _point(reopened) == _point(full)
+        assert semantic(act(reopened, "back")) == semantic(act(full, "back"))
+    assert original.read_bytes() == raw
+    assert not list(tmp_path.glob(".sabueso-workspace-*"))
+
+
 def test_cancelled_scoped_action_leaves_cached_back_available(tmp_path, monkeypatch):
     original = original_deck(tmp_path)
     service = _Service(tmp_path)

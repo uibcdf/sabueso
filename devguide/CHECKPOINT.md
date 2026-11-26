@@ -128,7 +128,10 @@ toolbar now saves the original prepared position from its portable payload
 with one complete admission. The [Card return increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-a-return-within-the-original-card-trail)
 also saves an earlier position within the same original Card trail by
 reusing its verified native packets and sealing the shortened application
-trail. Other navigation routes can still use the ordinary composer.
+trail. The [page save increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-a-different-page-of-the-same-card)
+also reuses those packets for a list or text page in that trail. The complete
+reader verifies the offsets, native support and exact return point before
+publication. Navigation that adds a native view still uses the ordinary composer.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

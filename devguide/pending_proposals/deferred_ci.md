@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse native workspace packets for Card pages (2026-11-26)
+
+From `47a9bb86`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks list and text pages within an original Card trail. The
+[receipt](../evidence/interactive_scoped_page_save_20261126.json) records the
+typed page checks, exact native packets and matched public Linux observations.
+Git and #124 record the intermediate `[skip ci]` head. Full exact-head Linux
+and deferred hosted qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse native workspace components on a Card return (2026-11-26)
 
 From `bbbbb17d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

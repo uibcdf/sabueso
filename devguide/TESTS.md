@@ -1181,6 +1181,11 @@ packet maps and their component addresses, the new current position and
 remaining trail. Independently reopen the output. Refuse a mismatched
 captured position and a changed original suffix even when the candidate
 would omit that suffix. A Back that exits to the Deck uses ordinary composition.
+For Card paging, reopen the second item page of a repeated Deck occurrence
+and a Unicode text page. Verify the typed offsets, exact visible rows or
+text, original packet addresses and exact Back. Cover a journal combining
+paging and Back, a boolean offset rejected by the reading, and an out-of-range
+offset rejected by complete candidate admission.
 
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and

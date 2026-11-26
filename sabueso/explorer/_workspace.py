@@ -39,6 +39,8 @@ LOGICAL_LIMIT = 268435456
 _RECENT_DECODED_LIMIT = 32 * 1024**2
 _RECENT_LOGICAL_LIMIT = 208 * 1024**2
 _RECENT_SECONDS = 60
+_CARD_PAGE_OFFSETS = {"page": "offset", "text_page": "text_offset"}
+_CARD_POSITION_ACTIONS = {*_CARD_PAGE_OFFSETS, "back", "back_to"}
 
 
 @dataclass(frozen=True)
@@ -439,8 +441,8 @@ def _compose_workspace(service):
     }, None
 
 
-def _rewind_card_context(session, journal):
-    """Select a previous application location already present in the native packet."""
+def _replay_card_context(session, journal):
+    """Apply accepted position changes within the same native Card packets."""
     if not isinstance(session, dict):
         return None
     deck = session.get("kind") == "deck"
@@ -452,11 +454,18 @@ def _rewind_card_context(session, journal):
     ):
         return None
     history = card["history"]
+    current = card["current"]
     index = len(history)
     for step in journal:
+        name = step["name"]
+        if name in _CARD_PAGE_OFFSETS:
+            if not _keys(step, {"name", "offset"}) or type(step["offset"]) is not int:
+                return None
+            current = {**current, _CARD_PAGE_OFFSETS[name]: step["offset"]}
+            continue
         if step == {"name": "back"}:
             previous = index - 1
-        elif _keys(step, {"name", "history_index"}) and step["name"] == "back_to":
+        elif _keys(step, {"name", "history_index"}) and name == "back_to":
             previous = step["history_index"]
         else:
             return None
@@ -464,13 +473,14 @@ def _rewind_card_context(session, journal):
             # Returning from a Card to the Deck belongs to the normal composer.
             return None
         index = previous
-    rewound = {**card, "current": history[index], "history": history[:index]}
-    return {**session, "card": rewound} if deck else rewound
+        current = history[index]
+    updated = {**card, "current": current, "history": history[:index]}
+    return {**session, "card": updated} if deck else updated
 
 
 def _prepare_scoped_workspace(encoded, expected_digest, position, journal):
-    """Reuse original components for an unchanged reading or a Card return."""
-    if any(step.get("name") not in {"back", "back_to"} for step in journal):
+    """Reuse original components for an unchanged reading or a Card position."""
+    if any(step.get("name") not in _CARD_POSITION_ACTIONS for step in journal):
         return None
     try:
         bundle, payload = _decode_payload(encoded)
@@ -489,10 +499,7 @@ def _prepare_scoped_workspace(encoded, expected_digest, position, journal):
         or bundle["current"]["resolution"] is not None
     ):
         return None
-    session = _rewind_card_context(bundle["current"]["session"], journal)
-    if session is None:
-        return None
-    # The new seal omits the suffix of the trail. Check the original seal first.
+    # The new seal can omit or replace positions. Check the complete original first.
     _require(
         isinstance(bundle["cards"], dict)
         and isinstance(bundle["decks"], dict)
@@ -500,6 +507,9 @@ def _prepare_scoped_workspace(encoded, expected_digest, position, journal):
         and _workspace_binding(bundle)[0] == expected_digest,
         "Workspace digest mismatch.",
     )
+    session = _replay_card_context(bundle["current"]["session"], journal)
+    if session is None:
+        return None
     body = {key: value for key, value in bundle.items() if key != "bundle_digest"}
     body["current"] = {"session": session, "resolution": None}
     bundle, payload = _encode_workspace(body)

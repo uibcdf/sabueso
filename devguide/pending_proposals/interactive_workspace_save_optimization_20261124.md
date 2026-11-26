@@ -381,9 +381,35 @@ returned to the saved Card overview and exact Deck occurrence. The Qt output
 matched the backend candidate. These are individual observations on the same
 workload.
 
-Next, measure whether a pure Card page change can reuse the same components.
-The candidate must preserve typed page bounds, the complete current and Back
-state and the original scientific support. [Back-save receipt](../evidence/interactive_scoped_back_save_20261126.json)
+[Back-save receipt](../evidence/interactive_scoped_back_save_20261126.json)
+
+### Save a different page of the same Card
+
+A prepared workspace @1 can replay a list or text page alongside Back and
+breadcrumb actions within the same original Card trail. Paging changes the
+active application's offset. Back selects the original entry with its own
+offsets. The writer authenticates the whole original seal before projecting
+the updated context, keeps the Card and Deck packets, then completely admits
+the candidate. Native page bounds, support closure and the exact captured
+point are checked before publication.
+
+The public control constructs a Deck with two occurrences of the frozen
+TcTIM Card `schema_0.3.0__P52270.json`. It opens the second occurrence and
+saves the second page of 72 source assertions. The original composer reused
+the Deck packet and rebuilt the Card packet. The candidate reuses both and
+cuts complete admissions from two to one. Backend save drops from 15.44 s
+to 6.73 s in the individual observations. Synthetic controls cover Unicode
+text, list paging followed by Back, and refusal of an out-of-range offset.
+
+The corresponding Linux Qt/Xvfb observations went from 19.26 s to 7.94 s.
+Back committed in 0.44 s during the candidate's verification and left the
+newer position unsaved. Reopening restored all 32 rows of the saved second
+page in order and the exact Deck occurrence. The candidate Qt and backend
+outputs have the same portable payload.
+
+Opening a new result or source assertion can extend the captured native
+closure. Measure that save separately before proposing any reuse for it.
+[Card page receipt](../evidence/interactive_scoped_page_save_20261126.json)
 
 ## Increase format capacity after the measured changes
 
