@@ -416,6 +416,57 @@ def test_workspace_substitutions_are_refused_before_replacing_reading(tmp_path, 
     assert service.panel() == before
 
 
+def test_workspace_binding_matches_canonical_seal_and_component_sizes():
+    from sabueso.explorer._workspace import (
+        FORMAT,
+        _encode_workspace,
+        _workspace_binding,
+    )
+
+    body = {
+        "history": [],
+        "format": FORMAT,
+        "decks": {"b": {"sequence": ["deux", "β", "🙂"]}},
+        "current": {"m": None},
+        "cards": {
+            "z": {"value": [1, 1.0, -0.0]},
+            "a": {"value": [True, False, 0]},
+        },
+    }
+    bundle, original = _encode_workspace(body)
+    actual, size, components = _workspace_binding(bundle)
+    assert actual == bundle["bundle_digest"] and size == len(original)
+    for group, bindings in components.items():
+        assert bindings == {
+            key: (digest(canonical_json(value)), len(canonical_json(value).encode()))
+            for key, value in body[group].items()
+        }
+
+
+@pytest.mark.parametrize("group", ["cards", "decks"])
+def test_resealed_workspace_refuses_changed_bytes_at_original_component_address(
+    tmp_path, group
+):
+    reading = (
+        synthetic_session(tmp_path)
+        if group == "cards"
+        else _DeckSession(Deck([Card(), Card()]), tmp_path)
+    )
+    service = _Service(tmp_path, reading)
+    path = tmp_path / "changed.json"
+    save_workspace(service, path, compression="none")
+    bundle = json.loads(path.read_bytes())
+    component = next(iter(bundle[group].values()))
+    component["extra"] = True
+    bundle["bundle_digest"] = digest(
+        canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
+    )
+    before = service.panel()
+    with pytest.raises(StorageError, match="component changed"):
+        service.load_reading(canonical_json(bundle).encode())
+    assert service.panel() == before
+
+
 def test_workspace_save_failure_preserves_original_and_leaves_no_partial_file(
     tmp_path, monkeypatch
 ):

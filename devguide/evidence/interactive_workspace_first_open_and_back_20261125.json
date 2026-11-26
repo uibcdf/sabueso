@@ -1,0 +1,317 @@
+{
+  "parent": "8e113e12f34d611ec280fd266e9e79ba3f53e689",
+  "scope": "Complete admission of two genuine public workspaces and an instrumented Back loop on the prepared structural BTS trail. Linux x86_64 Python 3.14; Qt uses software rendering under Xvfb.",
+  "source_sha256": {
+    "sabueso/explorer/_workspace.py": "ff6bbb8589707a96eca66c5095643891d7bab43ebd9ac5a9270ce49d5ce1638e",
+    "tests/explorer/test_workspace_offline.py": "4fa58baf66d3616316c710ae3ca244bb0c66b02e77f3ddcb078c390a5ac087a5"
+  },
+  "complete_import": {
+    "profile": "A separate cProfile run on the researcher archive ranked the JSON encoder first by internal time. Its elapsed time is not part of the paired observations.",
+    "checks": [
+      "Native result, view, ordered row references, Deck context, offsets and query state agree before and after.",
+      "Envelope and component digests consume the same exact canonical UTF-8 bytes.",
+      "Native Card and Deck seals and complete semantic checks still run."
+    ],
+    "cases": {
+      "bts": {
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "original_view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "original_result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+        "trials_s": {
+          "baseline": {
+            "complete_import": 29.518,
+            "_decode": 2.778,
+            "_physical_digests": 2.261,
+            "unpack": 5.462,
+            "verify_views": 8.184,
+            "_restore_reading": 26.74
+          },
+          "before-2": {
+            "complete_import": 31.374,
+            "_decode": 2.852,
+            "_physical_digests": 2.624,
+            "unpack": 6.257,
+            "verify_views": 8.044,
+            "_restore_reading": 28.521
+          },
+          "after-1": {
+            "complete_import": 26.614,
+            "_decode": 2.787,
+            "_workspace_binding": 1.425,
+            "_physical_digests": 2.205,
+            "unpack": 5.206,
+            "verify_views": 7.601,
+            "_restore_reading": 23.827
+          },
+          "after-2": {
+            "complete_import": 26.492,
+            "_decode": 2.769,
+            "_workspace_binding": 1.465,
+            "_physical_digests": 2.213,
+            "unpack": 5.188,
+            "verify_views": 7.517,
+            "_restore_reading": 23.723
+          }
+        },
+        "median_s": {
+          "before": 30.446,
+          "after": 26.553
+        }
+      },
+      "researcher": {
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "original_view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "original_result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+        "trials_s": {
+          "baseline": {
+            "complete_import": 18.881,
+            "_decode": 1.06,
+            "_physical_digests": 0.948,
+            "unpack": 2.378,
+            "verify_views": 5.238,
+            "_restore_reading": 17.82
+          },
+          "before-2": {
+            "complete_import": 19.925,
+            "_decode": 1.133,
+            "_physical_digests": 0.977,
+            "unpack": 2.5,
+            "verify_views": 5.542,
+            "_restore_reading": 18.792
+          },
+          "after-1": {
+            "complete_import": 18.491,
+            "_decode": 1.126,
+            "_workspace_binding": 0.72,
+            "_physical_digests": 0.983,
+            "unpack": 2.437,
+            "verify_views": 5.24,
+            "_restore_reading": 17.365
+          },
+          "after-2": {
+            "complete_import": 18.84,
+            "_decode": 1.108,
+            "_workspace_binding": 0.678,
+            "_physical_digests": 0.965,
+            "unpack": 2.452,
+            "verify_views": 5.232,
+            "_restore_reading": 17.732
+          }
+        },
+        "median_s": {
+          "before": 19.403,
+          "after": 18.665
+        }
+      }
+    },
+    "profile_resources": {
+      "elapsed_s": 91.274,
+      "peak_owned_rss_bytes": 517042176,
+      "minimum_host_available_bytes": 39347318784,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    },
+    "paired_resources": {
+      "elapsed_s": 156.381,
+      "peak_owned_rss_bytes": 516804608,
+      "minimum_host_available_bytes": 39815942144,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "cold_picker": {
+      "baseline": {
+        "scope": "Fresh Qt Open reading to committed rendered panel",
+        "open_seconds": 28.847044099999998,
+        "panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+        "panel": {
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "item_count": 5
+        },
+        "native_capture": true,
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "input_bytes": 19590793,
+        "status": "passed"
+      },
+      "candidate": {
+        "scope": "Fresh Qt Open reading to committed rendered panel",
+        "open_seconds": 26.640617280999997,
+        "panel_sha256": "7d55780d76fe60f7619d7cbe259a3e1738bd82441cfd2372ffcd469bfb840408",
+        "panel": {
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "item_count": 5
+        },
+        "native_capture": true,
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "input_bytes": 19590793,
+        "status": "passed"
+      }
+    },
+    "back": {
+      "workspace_sha256": "e5596dd02f13a2b7580c4d92338ccd98d34ffcd5d790a78763eeb1eb831e3e02",
+      "protocol": "Six Properties and Back cycles per condition, one warm process per condition. The external receiver includes native click automation and a separate panel fetch.",
+      "conditions": {
+        "2d": {
+          "trials_ms": [
+            {
+              "request_to_headers_s": 45.5,
+              "request_to_rendered_s": 67.1,
+              "click_to_panel_s": 171.1,
+              "service_s": 2.0,
+              "member_scope_s": 1.5
+            },
+            {
+              "request_to_headers_s": 28.1,
+              "request_to_rendered_s": 52.0,
+              "click_to_panel_s": 205.5,
+              "service_s": 2.5,
+              "member_scope_s": 1.4
+            },
+            {
+              "request_to_headers_s": 44.1,
+              "request_to_rendered_s": 61.3,
+              "click_to_panel_s": 310.5,
+              "service_s": 7.6,
+              "member_scope_s": 4.4
+            },
+            {
+              "request_to_headers_s": 40.6,
+              "request_to_rendered_s": 57.6,
+              "click_to_panel_s": 295.3,
+              "service_s": 5.3,
+              "member_scope_s": 4.8
+            },
+            {
+              "request_to_headers_s": 42.5,
+              "request_to_rendered_s": 58.6,
+              "click_to_panel_s": 202.5,
+              "service_s": 2.7,
+              "member_scope_s": 2.2
+            },
+            {
+              "request_to_headers_s": 44.9,
+              "request_to_rendered_s": 58.4,
+              "click_to_panel_s": 311.4,
+              "service_s": 3.9,
+              "member_scope_s": 2.7
+            }
+          ],
+          "medians_ms": {
+            "request_to_headers_s": 43.3,
+            "request_to_rendered_s": 58.5,
+            "click_to_panel_s": 250.4,
+            "service_s": 3.3,
+            "member_scope_s": 2.4
+          }
+        },
+        "2d-3d": {
+          "trials_ms": [
+            {
+              "request_to_headers_s": 151.8,
+              "request_to_rendered_s": 356.6,
+              "click_to_panel_s": 1889.6,
+              "service_s": 7.7,
+              "member_scope_s": 6.9
+            },
+            {
+              "request_to_headers_s": 149.9,
+              "request_to_rendered_s": 180.1,
+              "click_to_panel_s": 1016.2,
+              "service_s": 2.5,
+              "member_scope_s": 1.8
+            },
+            {
+              "request_to_headers_s": 46.2,
+              "request_to_rendered_s": 64.6,
+              "click_to_panel_s": 1056.1,
+              "service_s": 8.8,
+              "member_scope_s": 1.5
+            },
+            {
+              "request_to_headers_s": 23.8,
+              "request_to_rendered_s": 50.2,
+              "click_to_panel_s": 713.3,
+              "service_s": 5.2,
+              "member_scope_s": 2.3
+            },
+            {
+              "request_to_headers_s": 49.3,
+              "request_to_rendered_s": 64.6,
+              "click_to_panel_s": 575.5,
+              "service_s": 9.0,
+              "member_scope_s": 1.9
+            },
+            {
+              "request_to_headers_s": 52.6,
+              "request_to_rendered_s": 80.3,
+              "click_to_panel_s": 821.7,
+              "service_s": 7.4,
+              "member_scope_s": 6.3
+            }
+          ],
+          "medians_ms": {
+            "request_to_headers_s": 50.9,
+            "request_to_rendered_s": 72.5,
+            "click_to_panel_s": 918.9,
+            "service_s": 7.5,
+            "member_scope_s": 2.1
+          }
+        }
+      }
+    },
+    "resources": {
+      "elapsed_s": 107.72,
+      "peak_owned_rss_bytes": 1840316416,
+      "minimum_host_available_bytes": 38669389824,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "passed": 94,
+    "checks": [
+      "Canonical seal and logical byte parity with non-ASCII text and typed scalar boundaries.",
+      "Refusal of resealed envelopes with substituted nested Card or Deck content.",
+      "Native Deck, composed workspace, scoped save/reopen, reference and historical reading controls."
+    ],
+    "resources": {
+      "elapsed_s": 260.602,
+      "peak_owned_rss_bytes": 341770240,
+      "minimum_host_available_bytes": 38669635584,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

@@ -16,9 +16,10 @@ retain their original workloads and supply follow-up experiments.
 
 The format-36 reader now checks the projected semantic header directly after
 physical verification. The largest common cost is original verification.
-Canonical component reuse remains a write-specific experiment during
-workspace assembly. These are independent changes within the current
-format. An [indexed on-demand reading](interactive_workspace_lazy_loading_20261124.md)
+Workspace admission now serializes each top-level Card or Deck component
+once for the enclosing seal and the component address. The writer's
+assembly and the inner native verifiers have their own performance scope.
+An [indexed on-demand reading](interactive_workspace_lazy_loading_20261124.md)
 is a separate architectural prototype for time to the first usable panel.
 Deeper graph reuse and smaller storage warrant separate experiments.
 [Measured analysis receipt](../evidence/interactive_workspace_save_analysis_20261124.json)
@@ -146,6 +147,12 @@ new active Card still shares 29,365 original addresses and its views, object
 registry, location registry, producer and origin manifest change. The Deck member
 keeps its complete digest in both measured saves. These are two kinds of reuse
 opportunity with different requirements. [Graph comparison](../evidence/interactive_workspace_save_analysis_20261124.json)
+
+The [workspace envelope increment](interactive_workspace_reader_scope_20261124.md#reuse-component-bytes-at-first-import)
+reuses each canonical component encoding during outer workspace admission.
+The shared physical records and historical native views still run through
+their independent receivers. Reuse inside those native components remains a
+separate experiment.
 
 - **Within one admission.** Try reusing checked physical records and immutable
   semantic expectations for exact shared content. Prove membership and content

@@ -731,6 +731,55 @@ copying large underlying data can matter for source-heavy Cards. Measure Qt
 shell initialization independently if the data path stops dominating the
 wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md#where-the-wait-goes)
 
+### Reuse component bytes at first import
+
+Canonical JSON encoding was the largest individual function in the
+instrumented researcher import. The workspace previously encoded
+its body for the envelope digest, then encoded each nested sealed
+Card or Deck again for its workspace address. The reader now emits
+the same canonical field and component bytes in order while counting
+the original UTF-8 length. It hashes each component encoding into both
+bindings and releases its bytes before encoding the next component.
+
+The envelope must still match the original seal. The component address,
+native seals, role-specific original views, ordered captures and total
+logical work budget are checked independently. A changed component at
+its old address is refused even if the caller recomputes the workspace
+seal. Both workspace versions keep their existing portable representation.
+The complete native verification remains the main cost.
+
+Two fresh-process observations per version on each original preserve the
+same panel, result and Deck context. Median decode and complete admission
+fell from 30.45 s to 26.55 s on the larger BTS archive and from 19.40 s
+to 18.67 s on the researcher archive. These timings include transport
+decode and all native verifiers. The reuse of verified records between
+native components remains a separate candidate.
+
+One pair through the fresh Qt file picker opened the larger archive in
+28.85 s before and 26.64 s after. Both committed the same native panel.
+All 94 selected offline cases passed, including canonical byte-count
+parity and refusal of resealed substituted Card or Deck components.
+[First-import and Back receipt](../evidence/interactive_workspace_first_open_and_back_20261125.json)
+
+### Attribute Back with an active model
+
+An instrumented Qt loop repeated Properties and Back on the same
+verified public BTS trail. Each return restored the same original
+Card, occurrence and 2D drawing. Timing separates the service handler,
+browser response headers, reading DOM update and the external
+receiver's panel comparison. These are bounded Linux/Xvfb observations
+with an optional live 1TCD viewport in the same window.
+
+Six returns per condition gave median service time of 3.3 ms with 2D
+and 7.5 ms with 2D and 3D. From browser request to committed reading,
+the medians were 58.5 and 72.5 ms. The external click-to-panel probe
+measured 250.4 and 918.9 ms respectively. Most of the observed probe
+gap lies outside the actual request-to-reading interval. Its native
+click automation and follow-up panel query are included in that probe,
+so the earlier end-to-end figure alone does not diagnose a Back
+regression. Keep the instrumentation scope explicit in further Qt runs.
+[Service and browser timings](../evidence/interactive_workspace_first_open_and_back_20261125.json)
+
 ## Receiving checkpoint
 
 | Step | State | Observable exit |
@@ -743,7 +792,7 @@ wait. [Opening cost profile](interactive_workspace_save_optimization_20261124.md
 | Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
 | Save and reopen through the original writer | Implemented at bounded scope | Complete portable save from scoped navigation, guarded replacement and independent receiving of saved results |
 | Save a large retained Deck sources page | Implemented at bounded scope | The original Deck stores the retained capture once. The exact member occurrence, source page and Back trail round-trip independently |
-| Improve independent first import | Direct header verification implemented | Same logical header predicates and strict independent portable admission. Shared-record reuse remains a separate prospective increment |
+| Improve independent first import | Direct header and envelope verification implemented | Same logical header predicates, workspace seal, native component addresses and logical budget. Shared native-record reuse remains a separate prospective increment |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |
 

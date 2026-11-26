@@ -396,6 +396,11 @@ On the active small retained trail, [Properties](interactive_workspace_reader_sc
 uses the same native result and Back as the full reader, including the
 original `not_saved` outcome. First admission and narrower property
 operations that require complete replay remain distinct S6.2 costs.
+The [first-import envelope increment](interactive_workspace_reader_scope_20261124.md#reuse-component-bytes-at-first-import)
+reduces repeated outer serialization while preserving native verification.
+The [Back attribution](interactive_workspace_reader_scope_20261124.md#attribute-back-with-an-active-model)
+records service and UI timing around the live viewport as distinct
+observations under S6.2.
 
 ## Current closeout ledger
 

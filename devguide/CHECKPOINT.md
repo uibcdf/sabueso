@@ -90,9 +90,13 @@ scoped reading in the same window. The model remains explicitly unbound.
 The [prepared Properties result](pending_proposals/interactive_workspace_reader_scope_20261124.md#open-properties-from-a-verified-retained-trail)
 preserves both retained values with units and the original unavailable
 result without complete verification on the active scoped trail. Continue
-S6.2 with startup and first-import costs, installed provider receiving and
-wider workflow coverage before deciding on default use. An unaided
-researcher review of the shortcut remains open.
+S6.2 with the [first-import envelope increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-component-bytes-at-first-import).
+The larger public BTS backend median fell from 30.45 s to 26.55 s with
+the original native checks. The [Back attribution](pending_proposals/interactive_workspace_reader_scope_20261124.md#attribute-back-with-an-active-model)
+separates reading-service time and the browser's committed reading.
+Continue with native-record reuse, installed provider receiving and wider
+workflow coverage before deciding on default use. An unaided researcher
+review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24
 

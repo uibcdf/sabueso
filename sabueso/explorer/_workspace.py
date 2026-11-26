@@ -509,7 +509,7 @@ def save_workspace(
 
 
 class _Receiver:
-    def __init__(self, bundle, output_directory, logical):
+    def __init__(self, bundle, output_directory, logical, bindings):
         from sabueso.core._saved_result_replay import SavedResultReplay
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
 
@@ -518,11 +518,8 @@ class _Receiver:
         self.cards, self.decks = {}, {}
         result_replay = SavedResultReplay()
         for key, component in bundle["cards"].items():
-            canonical = canonical_json(component)
-            _require(
-                key == digest(canonical),
-                "Workspace Card component changed.",
-            )
+            checksum, sealed_size = bindings["cards"][key]
+            _require(key == checksum, "Workspace Card component changed.")
             remaining = LOGICAL_LIMIT - logical
             transport._check("max_logical_bytes", logical + 1, LOGICAL_LIMIT)
             nodes = {}
@@ -536,16 +533,13 @@ class _Receiver:
             self.cards[key] = nodes
             logical_bytes = root._explorer._session["validation"].get("logical_bytes")
             if logical_bytes is None:
-                logical_bytes = len(canonical.encode("utf-8"))
-            del canonical
+                logical_bytes = sealed_size
             logical += logical_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
 
         for key, component in bundle["decks"].items():
-            _require(
-                key == digest(canonical_json(component)),
-                "Workspace Deck component changed.",
-            )
+            checksum, _ = bindings["decks"][key]
+            _require(key == checksum, "Workspace Deck component changed.")
             remaining = LOGICAL_LIMIT - logical
             transport._check("max_logical_bytes", logical + 1, LOGICAL_LIMIT)
             view = restore_deck(
@@ -653,6 +647,44 @@ class _Receiver:
         return session, resolution
 
 
+def _workspace_binding(bundle):
+    """Hash canonical component bytes into their addresses and the envelope."""
+    outer = hashlib.sha256()
+    logical = 0
+    bindings = {"cards": {}, "decks": {}}
+
+    def append(wire):
+        nonlocal logical
+        outer.update(wire)
+        logical += len(wire)
+
+    append(b"{")
+    separator = b""
+    for name in ("cards", "current", "decks", "format", "history"):
+        append(separator + canonical_json(name).encode("utf-8") + b":")
+        separator = b","
+        value = bundle[name]
+        if name not in bindings:
+            append(canonical_json(value).encode("utf-8"))
+            continue
+        append(b"{")
+        member_separator = b""
+        for key in sorted(value):
+            append(member_separator + canonical_json(key).encode("utf-8") + b":")
+            member_separator = b","
+            wire = canonical_json(value[key]).encode("utf-8")
+            bindings[name][key] = (
+                "sha256:" + hashlib.sha256(wire).hexdigest(),
+                len(wire),
+            )
+            append(wire)
+            del wire
+        append(b"}")
+    append(b"}")
+    checksum = "sha256:" + outer.hexdigest()
+    return checksum, logical + len(_seal_prefix(checksum)) - 1, bindings
+
+
 def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=None):
     _require(
         _keys(
@@ -661,26 +693,22 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
         and bundle["format"] in WORKSPACE_FORMATS,
         "Unknown or malformed original workspace format.",
     )
-    canonical = canonical_json(
-        {k: v for k, v in bundle.items() if k != "bundle_digest"}
+    _require(
+        isinstance(bundle["cards"], dict)
+        and isinstance(bundle["decks"], dict)
+        and len(bundle["cards"]) + len(bundle["decks"]) <= 1024
+        and all(isinstance(key, str) for key in (*bundle["cards"], *bundle["decks"]))
+        and isinstance(bundle["history"], list)
+        and len(bundle["history"]) <= 32,
+        "Invalid workspace component/history collection.",
     )
-    actual = digest(canonical)
-    logical = len(canonical.encode("utf-8")) + len(_seal_prefix(actual)) - 1
-    del canonical
+    actual, logical, bindings = _workspace_binding(bundle)
     _require(
         bundle["bundle_digest"] == actual
         and (expected_digest is None or expected_digest == actual),
         "Workspace digest mismatch.",
     )
-    _require(
-        isinstance(bundle["cards"], dict)
-        and isinstance(bundle["decks"], dict)
-        and len(bundle["cards"]) + len(bundle["decks"]) <= 1024
-        and isinstance(bundle["history"], list)
-        and len(bundle["history"]) <= 32,
-        "Invalid workspace component/history collection.",
-    )
-    receiver = _Receiver(bundle, output_directory, logical)
+    receiver = _Receiver(bundle, output_directory, logical, bindings)
     session, resolution = receiver.context(bundle["current"])
     history = [receiver.context(context) for context in bundle["history"]]
     if _logical_usage is not None:

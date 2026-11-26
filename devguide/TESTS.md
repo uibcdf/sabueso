@@ -1161,6 +1161,11 @@ For workspace @2, also check binding to the exact Deck occurrence, native
 view identities, typed page offsets and refusal of altered records after
 resealing. Receive workspace @1 and @2 through the complete, scoped and
 local indexed readers.
+For canonical envelope reuse, compare its seal and UTF-8 length to the
+writer and recheck the address of each native component. Include non-ASCII
+text, signed zero, adjacent numeric kinds and a newly sealed envelope that
+retains an old Card or Deck address after changing its bytes. The inner
+native and total logical-size gates still apply.
 
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package

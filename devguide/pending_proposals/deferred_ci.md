@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse canonical components during first workspace admission (2026-11-25)
+
+From `8e113e12`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the canonical envelope and component-address checks. The
+[receipt](../evidence/interactive_workspace_first_open_and_back_20261125.json)
+records 94 selected offline cases, two public originals, the native Qt file
+picker and separate Back instrumentation. Git and #124 record the
+intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse the native Properties result on a prepared trail (2026-11-25)
 
 From `f3358b4f`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
