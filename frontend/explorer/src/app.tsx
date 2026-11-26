@@ -16,7 +16,7 @@ type Overview={profile:string;fields:{path:string;label:string;state:string;text
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
 type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;drawingEpoch?:number;
-  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
+  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
@@ -63,6 +63,12 @@ function SourceGraph({graph}:{graph:Graph}){
     {graph.edges.map(edge=><div className="graph-edge" key={edge.item_ref}><span className="graph-node">{edge.subject_ref}</span><button data-reading-control="open" data-item-ref={edge.item_ref} disabled={busy} onClick={()=>void act('open',{item_ref:edge.item_ref})}><span aria-hidden="true">→ </span>{edge.predicate.replaceAll('_',' ')}<span aria-hidden="true"> →</span></button><span className="graph-node">{edge.object_ref}</span>{edge.source!==undefined&&<p className="graph-basis">{edge.source} · {edge.channel} · identity: {edge.identity_basis} · support: {edge.support_state}</p>}</div>)}</section>;
 }
 function AssociationSummary({scope}:{scope:AssociationScope}){return <section className="association-summary" aria-label="Original disease association scope"><h3>Associations in your retained inputs</h3><p>Captured scope: {scope.outcome.status.replaceAll('_',' ')} · {scope.matched_occurrences} matched original occurrences · {scope.context_count} context Cards · {scope.exclusion_count} excluded or unmatched occurrences. Current selection: {scope.selection_rows} rows, including input-context rows.</p><p>{scope.scope}</p><details><summary>Original input contexts ({scope.input_occurrences} input occurrences)</summary>{scope.contexts.map((context,index)=><p key={index}>{context.nature} · {context.card_ref}<br/>{context.matched_occurrences} matched of {context.stored_occurrences} stored occurrences</p>)}{!scope.contexts_complete&&<p>Showing the first eight contexts. Sources / questions opens the complete captured input scope.</p>}</details><p className="quiet">Open a statement, inspect Support, or follow Sources / questions to its original supplied Card. Source scores retain their own meanings; associations do not establish causality, target validity or efficacy. Missing supplied context is not global absence.</p></section>;}
+const ligandCardStatus = {
+  ambiguous:'Conflicting source support or competing Card captures.',
+  context_not_supplied:'A Card for the declared ligand was not supplied.',
+  component_support_unavailable:'No captured PDB CCD statement links this component to a molecule.',
+  structure_support_unavailable:'The captured structure source does not resolve this instance.',
+};
 function Reading(){
   const {panel,busy,act,queryBusy,queryRecord,position,reference}=useSession(),[display,setDisplay]=useState<'cards'|'table'|'graph'>('cards');
   const readingRef=useReadingPosition(panel,position);
@@ -80,6 +86,9 @@ function Reading(){
     <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
     <ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy} select={index=>void act('back_to',{history_index:index})}/>
     <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}/>
+    {panel.ligand_card&&(panel.ligand_card.state==='available'
+      ?<button className="specific-action" data-reading-control="ligand_card" disabled={busy} onClick={()=>void act('ligand_card')}>Open ligand Card</button>
+      :<p className="quiet">{ligandCardStatus[panel.ligand_card.state]}</p>)}
     {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
       drawing={panel.drawing} visible={!!panel.orientation} busy={busy} openSource={()=>void act('drawing_source')}/>}
     {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}

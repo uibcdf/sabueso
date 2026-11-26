@@ -34,7 +34,7 @@ from ._workspace import (
 )
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@5"
+FORMAT = "sabueso.verified_workspace_scope@6"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
@@ -123,15 +123,27 @@ def _drawing_source_point(connection, reading, point, drawing_location):
 
 def _retained_trail(connection, reading, *, drawing_location=None):
     """Keep the already displayed positions of a small, fully verified trail."""
+    from sabueso.core.card_ligand_component_links_v1 import follows_instance
+
     card = reading.card_session if isinstance(reading, _DeckSession) else reading
     if len(card.history) >= RETAINED_TRAIL_LIMIT:
         return None
     candidate = reading.fork()
     points = []
+    following = None
     for step in range(len(card.history) + 1):
         if step:
-            candidate.dispatch({"name": "back", "revision": candidate.revision})
-        points.append({"panel": candidate.panel(), "identity": _point(candidate)})
+            panel = candidate.dispatch({"name": "back", "revision": candidate.revision})
+        else:
+            panel = candidate.panel()
+        reader = (
+            candidate.card_session if isinstance(candidate, _DeckSession) else candidate
+        )
+        point = {"panel": panel, "identity": _point(candidate)}
+        if following is not None and follows_instance(reader.current, following):
+            point["ligand_card_next"] = points[-1]["panel"]["view_ref"]
+        points.append(point)
+        following = reader.current
     _drawing_source_point(connection, reading, points[0], drawing_location)
     return _store(connection, list(reversed(points)))
 
@@ -365,6 +377,15 @@ class _RetainedTrail:
             raise ArgumentError("Malformed retained return action.")
         if name == "drawing_source":
             self._open_drawing_source(drawing_source)
+        elif name == "ligand_card":
+            expected = self.points[self.position].get("ligand_card_next")
+            if (
+                expected is None
+                or self.position + 1 >= len(self.points)
+                or self.points[self.position + 1]["panel"]["view_ref"] != expected
+            ):
+                raise _NeedsCompleteReading
+            self.position += 1
         elif name == "back_to":
             index = request["history_index"]
             if type(index) is not int or not 0 <= index < self.position:
@@ -458,7 +479,10 @@ class _ScopedReading:
     def _supported(self, body):
         reading = self.reading
         if isinstance(reading, _RetainedTrail):
-            return self.cached_action(body) or body["name"] == "drawing_source"
+            return self.cached_action(body) or body["name"] in (
+                "drawing_source",
+                "ligand_card",
+            )
         card = reading.card_session if isinstance(reading, _DeckSession) else reading
         name = body["name"]
         topic = body.get("topic")

@@ -312,6 +312,10 @@ def _verify_links(view):
         from .card_ligand_instance_navigation_v1 import verify_links
 
         return verify_links(view)
+    if rule == "ligand_instance_component_links@1":
+        from .card_ligand_component_links_v1 import verify_links
+
+        return verify_links(view)
     if rule == "quaternary_interpretation_links@1":
         from .card_exploration_quaternary import verify_links
 
@@ -408,6 +412,7 @@ def _verify_links(view):
                     "assembly_generation_links@1",
                     "assembly_generation_links@2",
                     "ligand_instance_context_links@1",
+                    "ligand_instance_component_links@1",
                     "structure_declaration_context_links@1",
                     "structure_declaration_context_links@2",
                     "structure_declaration_context_links@3",
@@ -1446,6 +1451,11 @@ def _verify_views(bundle, nodes, literal_items):
         )
 
         verify_current_destination(view)
+        from .card_ligand_component_links_v1 import (
+            verify_destination as verify_ligand_component,
+        )
+
+        verify_ligand_component(view)
         from .card_exploration_quaternary import is_view as is_quaternary_view
         from .card_exploration_quaternary import verify_view as verify_quaternary_view
         from .card_exploration_sites import FORMAT as SITE_FORMAT

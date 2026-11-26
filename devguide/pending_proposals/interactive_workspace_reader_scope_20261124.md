@@ -593,15 +593,34 @@ retained instance J. The supplied BTS Card retains a separate CCD
 navigating from an occurrence to a captured description of its declared
 component. The occurrence and component retain their respective identities.
 
-A direct action needs a new versioned route that takes the complete
-original instance location, checks the structural component declaration,
-and uses the typed CCD reference to resolve supplied Card captures with
-source support. Verification should retain both source bindings and the
-original Deck occurrence for Back. Exercise a unique supplied Card, a
-missing CCD declaration or target, competing eligible captures, and a
-same-name or same-instance-label distractor. Expose unresolved cases as
-such. Preserve the original meaning and verifier for saved
-`ligand_instance_context_links@1` views.
+**Open ligand Card** appears in the native instance detail when the two
+source bindings resolve a unique supplied capture. The versioned
+`ligand_instance_component_links@1` route verifies the exact typed
+instance location, the RCSB PDB component and instance declaration,
+and a direct PDB CCD statement identifying the molecule. The application
+keeps the original Deck occurrence and returns directly to the instance.
+Missing structural support, missing CCD support, an unsupplied destination
+and competing captures have explicit states. The link neither queries
+sources nor compares display labels.
+
+Saving the traversed route retains the two source bindings and the
+actual destination as native navigation. The reader verifies them on
+admission. On a small prepared trail, Back and the next opening can reuse
+the previously verified adjacent points. An older archive keeps its
+original recorded operations, including the original
+`ligand_instance_context_links@1` parent navigation. A new saved route
+requires a reader that supports its rule.
+
+The final public Linux Qt walkthrough reached the supplied BTS drawing in
+0.24 s from the exact 1SUX instance. Workspace saving took 22.29 s. In the
+prepared cache, reopening took 0.29 s and the action after Back took
+0.27 s. The same run also opened the previous portable original and
+verified its unchanged path back to the instance. These timings describe
+one public Deck with private Xvfb and software rendering.
+The 106 distinct selected offline cases passed across the main selection
+and a separate local-loopback replay for the three upload cases that
+the sandbox could not start.
+[Qt and offline receipt](../evidence/interactive_ligand_instance_card_20261125.json)
 
 ## Make first import faster in its own right
 

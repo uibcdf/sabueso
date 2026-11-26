@@ -37,6 +37,10 @@ class _Session:
         return cls(read_exploration(path), output_directory)
 
     def panel(self):
+        from sabueso.core.card_ligand_component_links_v1 import (
+            presentation as ligand_card,
+        )
+
         from ._association_presentation import graph as association_graph
         from ._association_presentation import scope as association_scope
         from ._presentation import (
@@ -83,6 +87,7 @@ class _Session:
             "profile": self.explorer.profile if self.explorer else "context",
             "topics": topics,
             "orientation": orientation(view),
+            "ligand_card": ligand_card(view),
             "graph": association_graph(view, visible) or relationship_graph(visible),
             "association_scope": association_scope(view, native),
             "trail": [
@@ -141,6 +146,7 @@ class _Session:
             "filter_cell": {"item_ref", "column"},
             "back_to": {"history_index"},
             "orientation_field": {"path"},
+            "ligand_card": set(),
         }
         if drawing_source is not None:
             fields["drawing_source"] = set()
@@ -230,6 +236,10 @@ class _Session:
                 )
         elif name == "drawing_source":
             destination = self.explorer.inspect(locator=drawing_source)
+        elif name == "ligand_card":
+            from sabueso.core.card_ligand_component_links_v1 import open_card
+
+            destination = open_card(self.current)
         elif name == "orientation_field":
             from sabueso.core.card_orientation_v1 import reading
 

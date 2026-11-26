@@ -9,6 +9,17 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Open the CCD-supported Card from a structural instance (2026-11-25)
+
+From `6602df01`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks direct source-bound instance navigation, portable replay and
+reuse of the verified adjacent cache points. The
+[receipt](../evidence/interactive_ligand_instance_card_20261125.json)
+binds the selected offline cases and actual Linux Qt journey to the
+changed source hashes. Git and #124 record the intermediate `[skip ci]`
+head. Recover exact-final-source CI and governance through
+[the existing route](../TESTS.md#recovering-deferred-ci).
+
 ### Open the original BTS drawing source from the prepared trail (2026-11-25)
 
 From `410a19b2`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

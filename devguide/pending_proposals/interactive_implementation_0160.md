@@ -384,8 +384,10 @@ state verification as the next performance target.
 On the public BTS structural trail, the [prepared drawing-source route](interactive_workspace_reader_scope_20261124.md#open-the-original-bts-assertion-from-a-prepared-trail)
 receives the exact CCD assertion and Back in Linux Qt. The
 [instance-to-Card route](interactive_workspace_reader_scope_20261124.md#bind-a-direct-ligand-card-route-to-the-original-instance)
-still needs a versioned action, with retained structural and CCD support
-and explicit missing and ambiguous cases.
+opens the supplied ligand Card by a versioned action with retained
+structural and CCD support and explicit missing and ambiguous cases.
+The first walkthrough remains historical evidence and the revised flow
+still awaits unaided human receiving under S6.1.
 
 ## Current closeout ledger
 

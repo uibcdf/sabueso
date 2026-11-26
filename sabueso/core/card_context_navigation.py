@@ -274,6 +274,7 @@ def _link_view(
         "ligand_site_context_links@1",
         "quaternary_context_links@1",
         "ligand_instance_context_links@1",
+        "ligand_instance_component_links@1",
         "structure_declaration_context_links@1",
         "structure_declaration_context_links@2",
         "structure_declaration_context_links@3",

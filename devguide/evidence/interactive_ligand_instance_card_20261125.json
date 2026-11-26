@@ -1,0 +1,143 @@
+{
+  "parent": "6602df0180db4c548f512b2bb2a9991c14cc88f2",
+  "scope": "One public 1SUX/BTS instance in a captured mixed Deck under Linux Qt and private Xvfb. Fixture-only; no provider or platform qualification.",
+  "source_sha256": {
+    "frontend/explorer/src/app.tsx": "bb66a1ff69d9285b105dc5b7f31ba64ee252ab3384360db73ddbfc7410863266",
+    "sabueso/explorer/_assets/app.js": "567eb3582fcc037f8bf313e7cea69f7af7385600972acf247e99dfaa68e364b9",
+    "sabueso/core/card_ligand_component_links_v1.py": "2790941506dfa12158e6e552eec29cbbd6d707010d6a8b215135ead3856d6c21",
+    "sabueso/core/card_context_navigation.py": "1aff3af7fd3fac7768faf09763b2786988485eb166f4ac6cbd85b59eb736c8c6",
+    "sabueso/core/card_exploration_verification_v35.py": "e3038c4930d6b86c81003a01f57584c5d1167302bb4e7ed7612a89dbf61ac834",
+    "sabueso/explorer/_session.py": "95dfa6a4e38b845231d283fae9193be59221ef3222ad05172d0e558c2be229d0",
+    "sabueso/explorer/_workspace_scope.py": "cdd9b01d00d7a41e15ab9342c6c2d19876809307ddf41a1fc56ca0d49a0524ff",
+    "tests/explorer/test_ligand_card_offline.py": "0dfae4c60a9f1e822a14af3ef01bb9f94389445ae757f14858292eaae01ea798"
+  },
+  "input_deck_sha256": "92043b3868083e82333c451872cb81e3c843fc32f6095a8c3e63c4de478084e7",
+  "previous_workspace_sha256": "2bd98c77ff4b034f006ef5ea05d0a91c3c17a9e8ffc76bfdf4c2a098e6ae933b",
+  "saved_workspace_sha256": "e5596dd02f13a2b7580c4d92338ccd98d34ffcd5d790a78763eeb1eb831e3e02",
+  "saved_workspace_bytes": 1624501,
+  "provider_handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+  "original_structure": {
+    "ref": "pdb:1SUX",
+    "relationship": "REL_22f9c2e7d3c2b615",
+    "assertion": "SA_RCSB PDB_1SUX_1cf8f56d7978f424",
+    "instance": "J"
+  },
+  "original_component": {
+    "ref": "pdb.ligand:BTS",
+    "assertion": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+    "card": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:73c5c059a128de3a40acd6835731cd4e62dcd0d5c1d90b0bf2427b4a4b29895e"
+  },
+  "deck_occurrence": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae",
+  "instance_view": "XV_7c3de9cb704c2d8cb9c03a02898166845af524e1778225ec9de8097c2e389202",
+  "ligand_view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+  "qt": {
+    "timing_s": {
+      "open_deck": 1.123,
+      "open_second_protein": 0.218,
+      "instances": 0.238,
+      "instance": 0.196,
+      "open_ligand": 0.242,
+      "back": 0.241,
+      "open_ligand_again": 0.163,
+      "save": 22.292,
+      "reopen": 0.288,
+      "reopened_back": 0.127,
+      "reopened_ligand": 0.273,
+      "open_previous_original": 16.782
+    },
+    "checks": [
+      "Open the second original protein occurrence, then the typed 1SUX BTS instance.",
+      "Open the supplied ligand Card directly and see the 18-bond MolSysSketcher drawing.",
+      "Back restores the original instance, result, offsets and ordered rows.",
+      "Save and reopen through the native picker, then repeat Back and the link with the prepared scope.",
+      "Admit the earlier exact portable original and follow its unchanged historical trail; the original instance has no newly added action.",
+      "Input Deck, prior archive and newly published archive remain byte-identical during navigation."
+    ],
+    "resources": {
+      "elapsed_s": 48.982,
+      "peak_owned_rss_bytes": 1475469312,
+      "minimum_host_available_bytes": 41503092736,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "distinct_passed": 106,
+    "initial_passed": 103,
+    "initial_loopback_refusals": 3,
+    "upload_module_replay_passed": 6,
+    "checks": [
+      "Round trip and both original source bindings, with independent complete replay after the cached action.",
+      "Missing or different structural designation, same-name alternative, missing CCD support, absent supplied Card, two identities and two capture revisions.",
+      "Refuse a different supplied Card under the same component link after the writer regenerates digests.",
+      "Historical instance and parent navigation, reference, workspace, scoped reading, upload and package data."
+    ],
+    "initial_resources": {
+      "elapsed_s": 213.631,
+      "peak_owned_rss_bytes": 305958912,
+      "minimum_host_available_bytes": 39987462144,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    },
+    "upload_replay_resources": {
+      "elapsed_s": 3.46,
+      "peak_owned_rss_bytes": 106721280,
+      "minimum_host_available_bytes": 42276954112,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "separate_qt_protein_presentation": {
+    "input_sha256": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b",
+    "checks": {
+      "native_profile_overview": true,
+      "original_overview_field_opens": true,
+      "exact_trail_return": true,
+      "sequence_preserves_exact_text": true,
+      "sequence_positions_scope_explicit": true,
+      "native_annotation_cells_visible": true,
+      "original_source_remains_accessible": true,
+      "native_return_overview_retained": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "resources": {
+      "elapsed_s": 16.631,
+      "peak_owned_rss_bytes": 988958720,
+      "minimum_host_available_bytes": 40835858432,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

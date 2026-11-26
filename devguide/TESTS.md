@@ -1182,6 +1182,14 @@ original drawing assertion and return to the same focal Card. Exercise
 complete replay after this action, an absent prepared source block, and a
 damaged source block. Compare cold preparation and warm source action in
 Qt on the same portable original.
+For direct instance-to-ligand Card navigation, select
+`tests/explorer/test_ligand_card_offline.py` and the original instance,
+parent-navigation and workspace gates. Check both independent source
+bindings, unavailable and ambiguous captures, refusal of a substituted
+destination, and exact Back and reopen at the same repeated Deck
+occurrence. In Qt, open the real BTS instance and click **Open ligand
+Card**. Check the drawing, saved-route replay through the prepared cache,
+and the original older workspace.
 [Structural BTS receiving](evidence/interactive_workspace_structural_bts_return_20261125.json)
 Build and typecheck the frontend. Run
 `devtools/deck_explorer_journey.mjs --receive-reference` on the prepared public

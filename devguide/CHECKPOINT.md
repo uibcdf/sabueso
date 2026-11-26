@@ -83,9 +83,10 @@ cache and a repaired test cache. The [drawing-source continuation](pending_propo
 opens the exact CCD source from that prepared trail in under 0.30 s in
 Linux Qt. The first opening still requires complete admission. The
 [direct instance-to-Card route](pending_proposals/interactive_workspace_reader_scope_20261124.md#bind-a-direct-ligand-card-route-to-the-original-instance)
-has two distinct source bindings and a proposed versioned action. Resume
-with that action and wider native-action and provider receiving under S6.2
-before deciding on default use.
+opens the supplied CCD-supported ligand Card from the 1SUX BTS instance
+and preserves exact Back in saved workspaces. Resume with wider
+native-action and provider receiving under S6.2 before deciding on
+default use. An unaided researcher review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24
 
