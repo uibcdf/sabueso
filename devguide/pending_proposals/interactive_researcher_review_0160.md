@@ -163,6 +163,30 @@ availability, and synthetic latency from a source-speed measurement. Check that
 reading stays possible, cancellation discards, and a late result needs explicit
 opening after a reading change. Do not require credentials or an LLM.
 
+### Short follow-up on opening and returning to a source
+
+Use the public BTS Deck, the saved researcher activity reading and the
+single-Card site reading from the [three-reader comparison](interactive_workspace_reader_scope_20261124.md#compare-complete-and-scoped-qt-journeys).
+Keep the portable originals fixed. Prepare a separate output directory for
+the opt-in reader, open the corresponding original once, and restart the
+application before the participant's cached opening. Let the participant
+act unaided and withhold expected times and gestures.
+
+1. In the Deck, find the second occurrence of P52270, read a retained
+   source statement and return to the same occurrence. Explain how the
+   two appearances relate to their Card.
+2. Reopen the saved activity reading. Find one original source for the
+   ligand, then return to the point where you started. Report when the
+   reading first felt usable.
+3. From a site comparison, find an original assertion, save the workspace,
+   close the application and reopen your saved file. Return to the parent
+   reading and explain what stayed available.
+
+Record any coaching, mistaken destination, fallback wait, save or reopen
+refusal, and the participant's explanation of the source and return point.
+Use the existing worksheet. This pass remains pending until a participant
+completes it.
+
 ## Worksheet and decision
 
 Record one row per participant/task:

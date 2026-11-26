@@ -102,9 +102,13 @@ admission. The [retained-view increment](pending_proposals/interactive_workspace
 reduces repeated copying and serialization while verifying original literal
 cells, support and typed locations. The [native view identity increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-reconstructed-item-references)
 uses the reconstructed item references for display identity and generic state
-verification. Continue with native result replay, installed provider receiving
-and wider workflow coverage before deciding on default use.
-An unaided researcher review of the shortcut remains open.
+verification. The [three-journey comparison](pending_proposals/interactive_workspace_reader_scope_20261124.md#compare-complete-and-scoped-qt-journeys)
+finds exact-repeat activity replay already covered. Prepared Qt reopening
+brings BTS sources and the site result close to one second, while Sources
+from the prepared researcher activity trail still invokes complete
+admission. The cache remains opt-in. Continue that Sources action,
+save feedback, installed provider receiving and the unaided researcher
+review before default-use qualification.
 
 ## First guided researcher walkthrough — 2026-11-24
 

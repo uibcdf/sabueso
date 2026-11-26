@@ -871,6 +871,66 @@ the public mapped original and the eight packed-view controls. The two
 public unmapped originals remain in the complete qualification scope.
 [Item-reference receipt](../evidence/interactive_workspace_item_refs_20261125.json)
 
+### Compare complete and scoped Qt journeys
+
+Counting both historical activity adapters separately finds six distinct
+reconstructions on each large public original. The researcher archive
+also has six exact repeat requests, all served by the existing replay
+cache. The measured reconstruction work is 2.84 s on the researcher
+archive and 3.13 s on BTS. The site archive uses neither adapter.
+Retain the current replay rule and verify each distinct result independently.
+
+On Linux Qt/Xvfb, open each unchanged public original from a fresh
+application using the complete reader, the opt-in reader with an empty
+scope cache and the opt-in reader with a prepared scope cache. The cold
+opt-in route includes publication of the cache. Each condition follows
+the same source and returns to the same reading. Open the saved portable
+file through the picker, which bypasses the in-session recent-save shortcut.
+Keep exact displayed content, order, occurrence, effective reference
+availability and Back in the receiving checks.
+
+Observed file-picker-to-result times on the current checkout, in seconds:
+
+| First useful result | Complete reader | Empty scope cache | Prepared scope cache |
+| --- | ---: | ---: | ---: |
+| Second P52270 occurrence, source statements | 26.66 | 28.01 | 1.27 |
+| Researcher activity panel | 18.74 | 20.63 | 0.31 |
+| Researcher ligand source statements | 19.16 | 21.12 | 19.22 |
+| Retained site comparison | 4.05 | 4.49 | 0.83 |
+
+The prepared researcher activity panel and immediate Back are fast.
+Opening Sources from the retained trail needs complete native admission.
+The delay moves from opening the archive to selecting Sources. Prioritize
+an independently verified Sources action from the retained trail, then
+measure the matched activity-to-source and save-to-reopen journeys again.
+Prepare any default-use decision after that result, ordinary workflow
+parity, platform qualification and the unaided researcher exercise.
+
+| Workspace action | Complete reader | Empty scope cache at original opening | Prepared scope cache at original opening |
+| --- | ---: | ---: | ---: |
+| Save BTS at the second source page | 34.47 | 35.69 | 31.43 |
+| Open that saved BTS page through the picker | 27.49 | 0.33 | 0.40 |
+| Save the recovered researcher activity panel | 35.74 | 54.39 | 52.48 |
+| Open that saved activity panel through the picker | 19.99 | 0.27 | 0.26 |
+| Save the retained site assertion | 6.51 | 6.66 | 10.17 |
+| Open that saved site assertion through the picker | 3.44 | 0.27 | 0.24 |
+
+One complete journey per condition establishes the observed comparisons.
+The prepared cache improves reopening. Its save-time effect varies with
+the original and the action. The two opt-in researcher recovery saves
+used a prepared cache at the recovered activity panel.
+
+The researcher activity archive permits the Sources branch to be read.
+Saving from that branch refuses because its original explanation/link
+closure is incomplete. The guard preserves the current reading and
+existing files. The recovery test reopens the original activity panel,
+saves it and returns to the same Card overview after reopening.
+The time for the successful save in this scenario belongs to the
+recovered activity panel. The workspace-level Save control allows the
+attempt, then the writer detects the missing closure. Give the user
+earlier, route-specific guidance when a retained branch cannot be saved.
+[Comparison receipts](../evidence/interactive_workspace_qt_journeys_20261125.json)
+
 ### Attribute Back with an active model
 
 An instrumented Qt loop repeated Properties and Back on the same

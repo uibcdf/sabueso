@@ -413,6 +413,11 @@ support and quantity checks across the public first-opening trials.
 The [native view identity increment](interactive_workspace_reader_scope_20261124.md#reuse-reconstructed-item-references)
 carries reconstructed item references into original packed view admission.
 Each view still verifies its display, literal values and navigation.
+The [three-journey Qt comparison](interactive_workspace_reader_scope_20261124.md#compare-complete-and-scoped-qt-journeys)
+receives first opening, prepared reopening, original source and workspace
+saving. Prepared activity reopening is fast. Its original Sources action
+still invokes complete receiving. Keep the reader opt-in while addressing
+this action and the researcher branch's delayed save diagnostic.
 
 ## Current closeout ledger
 

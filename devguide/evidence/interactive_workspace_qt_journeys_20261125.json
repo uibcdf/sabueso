@@ -1,0 +1,1189 @@
+{
+  "product_source": "f909c6f0afe3dacf66600ebd743e82e5b26e5287",
+  "scope": "Linux Qt/Xvfb, Python 3.14 editable Sabueso. One full journey per original and reader condition, each in a fresh application. The comparison uses the native file picker for opening and for reopening the saved portable file. The latter uses the current application and bypasses the in-session recent-save shortcut. A warm run starts with a previously prepared persistent cache. The researcher source-list save was refused. The save time for that case uses the reopened original activity panel, after the refusal guard preserved its branch.",
+  "comparison": "Exact displayed panel content and Back, with revision and reader capability encodings excluded from the identity comparison. Effective reference availability is checked separately because the complete reader and scoped reader advertise it differently. Saved file bytes may vary across operational sessions.",
+  "final_local_runner_sha256": "2daaa8707df17e949af5b583082bacc3ac80e5b40c338a366217e16d4707e481",
+  "activity_attribution": {
+    "bts": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "logical_bytes": 260199209,
+      "activity_replay": {
+        "molecule_activity_exploration_binding@1": {
+          "calls": 3,
+          "reused": 0,
+          "unique_reconstructions": 3,
+          "reconstruction_s": 1.4208
+        },
+        "bioactivity_exploration_binding@2": {
+          "calls": 3,
+          "reused": 0,
+          "unique_reconstructions": 3,
+          "reconstruction_s": 1.7124
+        }
+      }
+    },
+    "researcher": {
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "logical_bytes": 210602565,
+      "activity_replay": {
+        "molecule_activity_exploration_binding@1": {
+          "calls": 6,
+          "reused": 3,
+          "unique_reconstructions": 3,
+          "reconstruction_s": 1.6885
+        },
+        "bioactivity_exploration_binding@2": {
+          "calls": 6,
+          "reused": 3,
+          "unique_reconstructions": 3,
+          "reconstruction_s": 1.1533
+        }
+      }
+    },
+    "sites": {
+      "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+      "logical_bytes": 23859218,
+      "activity_replay": {}
+    }
+  },
+  "qt": {
+    "bts": {
+      "complete": {
+        "scenario": "bts",
+        "mode": "complete",
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "timings": {
+          "shell": 2.9503,
+          "open": 26.056,
+          "occurrence": 0.2199,
+          "first_useful": 0.3032,
+          "first_useful_from_picker": 26.6577,
+          "next_page": 0.2635,
+          "source": 0.128,
+          "back": 0.233,
+          "save": 34.4742,
+          "picker_reopen": 27.4901,
+          "back_after_reopen": 0.1352
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+            "title": "Deck members",
+            "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+            "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+            "count": 5,
+            "indexed": false,
+            "occurrence": null,
+            "reference_enabled": true
+          },
+          "occurrence": {
+            "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+            "title": "Card overview",
+            "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+            "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+            "count": 21,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "first_useful": {
+            "sha256": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "next_page": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "source": {
+            "sha256": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+            "title": "ChEMBL · CHEMBL5834 · relationships.has_bioactivity",
+            "view": "XV_9c7453a3e94ca0a22bfd31b845e2780048883cf2d518a1a4367ac7e93ef77810",
+            "result": "XR_4e59b9ada34c98763e792d0b8ba1c124dde1a67e88e9c48c785d56502d565205",
+            "count": 7,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "back": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "saved": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "reopened": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          },
+          "back_after_reopen": {
+            "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+            "title": "Card overview",
+            "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+            "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+            "count": 21,
+            "indexed": false,
+            "occurrence": 4,
+            "reference_enabled": true
+          }
+        },
+        "cache_before_bytes": 0,
+        "cache_after_open_bytes": 0,
+        "cache_after_journey_bytes": 0,
+        "saved_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+        "saved_bytes": 19590956
+      },
+      "cold": {
+        "scenario": "bts",
+        "mode": "cold",
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "timings": {
+          "shell": 3.5499,
+          "open": 27.3397,
+          "occurrence": 0.1616,
+          "first_useful": 0.3498,
+          "first_useful_from_picker": 28.0067,
+          "next_page": 0.2612,
+          "source": 0.1644,
+          "back": 0.276,
+          "save": 35.6865,
+          "picker_reopen": 0.33,
+          "back_after_reopen": 0.155
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+            "title": "Deck members",
+            "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+            "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+            "count": 5,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "occurrence": {
+            "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+            "title": "Card overview",
+            "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+            "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+            "count": 21,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "first_useful": {
+            "sha256": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "next_page": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "source": {
+            "sha256": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+            "title": "ChEMBL · CHEMBL5834 · relationships.has_bioactivity",
+            "view": "XV_9c7453a3e94ca0a22bfd31b845e2780048883cf2d518a1a4367ac7e93ef77810",
+            "result": "XR_4e59b9ada34c98763e792d0b8ba1c124dde1a67e88e9c48c785d56502d565205",
+            "count": 7,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "back": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "saved": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "reopened": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "back_after_reopen": {
+            "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+            "title": "Card overview",
+            "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+            "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+            "count": 21,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          }
+        },
+        "cache_before_bytes": 0,
+        "cache_after_open_bytes": 1798672,
+        "cache_after_journey_bytes": 3638304,
+        "saved_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+        "saved_bytes": 19590956
+      },
+      "warm": {
+        "scenario": "bts",
+        "mode": "warm",
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "timings": {
+          "shell": 3.0944,
+          "open": 0.4406,
+          "occurrence": 0.4001,
+          "first_useful": 0.364,
+          "first_useful_from_picker": 1.2732,
+          "next_page": 0.4507,
+          "source": 0.3669,
+          "back": 0.3392,
+          "save": 31.4292,
+          "picker_reopen": 0.4045,
+          "back_after_reopen": 0.1956
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+            "title": "Deck members",
+            "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+            "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+            "count": 5,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "occurrence": {
+            "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+            "title": "Card overview",
+            "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+            "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+            "count": 21,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "first_useful": {
+            "sha256": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "next_page": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "source": {
+            "sha256": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+            "title": "ChEMBL · CHEMBL5834 · relationships.has_bioactivity",
+            "view": "XV_9c7453a3e94ca0a22bfd31b845e2780048883cf2d518a1a4367ac7e93ef77810",
+            "result": "XR_4e59b9ada34c98763e792d0b8ba1c124dde1a67e88e9c48c785d56502d565205",
+            "count": 7,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "back": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "saved": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "reopened": {
+            "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+            "title": "Source statements",
+            "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+            "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+            "count": 598,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          },
+          "back_after_reopen": {
+            "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+            "title": "Card overview",
+            "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+            "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+            "count": 21,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 4
+          }
+        },
+        "cache_before_bytes": 3638304,
+        "cache_after_open_bytes": 3638304,
+        "cache_after_journey_bytes": 3638304,
+        "saved_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+        "saved_bytes": 19590956
+      }
+    },
+    "researcher": {
+      "complete": {
+        "scenario": "researcher",
+        "mode": "complete",
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "timings": {
+          "shell": 2.9918,
+          "open": 18.7414,
+          "first_useful_from_picker": 18.7414,
+          "activity_back": 0.1865,
+          "first_useful_source_list": 0.1395,
+          "first_source_list_from_picker": 19.1631,
+          "source": 0.1342,
+          "back": 0.1303,
+          "recover_after_refusal": 18.8119,
+          "save": 35.7432,
+          "picker_reopen": 19.9945,
+          "back_after_reopen": 0.1265
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "activity_back": {
+            "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+            "title": "Card overview",
+            "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+            "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+            "count": 10,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "first_useful_source_list": {
+            "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+            "title": "Source statements",
+            "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+            "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+            "count": 18,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "source": {
+            "sha256": "5ce68029ae10b0dcff10c2980aa527a4e3e6de85b9d1086797fecf89cfbf65c2",
+            "title": "ChEMBL · CHEMBL1161789 · properties.physchem.rotatable_bonds",
+            "view": "XV_daadb7bf96648953a90ba277dbf5326f27aa6949f6ecd79c9dd69ac8b92967c0",
+            "result": "XR_264399f59d1ab87185402f5cefb632c7c4fc9ba85b41e08677f09219a4262a17",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "back": {
+            "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+            "title": "Source statements",
+            "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+            "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+            "count": 18,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "saved": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "reopened": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "back_after_reopen": {
+            "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+            "title": "Card overview",
+            "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+            "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+            "count": 10,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          }
+        },
+        "source_save_refusal": {
+          "message": "Error: Error: Required saved explanation/link closure was not retained. Return to a retained view or explicitly start a new local exploration.",
+          "elapsed_s": 2.2019963549999995
+        },
+        "cache_before_bytes": 0,
+        "cache_after_open_bytes": 0,
+        "cache_after_journey_bytes": 0,
+        "saved_sha256": "b6cd38f6cea98f5147cd5a247d0c344ca3f91b59de688792c057152f1b87aba1",
+        "saved_bytes": 8367298
+      },
+      "cold": {
+        "scenario": "researcher",
+        "mode": "cold",
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "timings": {
+          "shell": 3.0707,
+          "open": 20.6319,
+          "first_useful_from_picker": 20.6319,
+          "activity_back": 0.2029,
+          "first_useful_source_list": 0.1907,
+          "first_source_list_from_picker": 21.1155,
+          "source": 0.1295,
+          "back": 0.1607,
+          "recover_after_refusal": 0.3437,
+          "save": 54.3908,
+          "picker_reopen": 0.2723,
+          "back_after_reopen": 0.1653
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "activity_back": {
+            "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+            "title": "Card overview",
+            "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+            "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+            "count": 10,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "first_useful_source_list": {
+            "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+            "title": "Source statements",
+            "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+            "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+            "count": 18,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "source": {
+            "sha256": "5ce68029ae10b0dcff10c2980aa527a4e3e6de85b9d1086797fecf89cfbf65c2",
+            "title": "ChEMBL · CHEMBL1161789 · properties.physchem.rotatable_bonds",
+            "view": "XV_daadb7bf96648953a90ba277dbf5326f27aa6949f6ecd79c9dd69ac8b92967c0",
+            "result": "XR_264399f59d1ab87185402f5cefb632c7c4fc9ba85b41e08677f09219a4262a17",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "back": {
+            "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+            "title": "Source statements",
+            "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+            "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+            "count": 18,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "saved": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "reopened": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "back_after_reopen": {
+            "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+            "title": "Card overview",
+            "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+            "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+            "count": 10,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          }
+        },
+        "source_save_refusal": {
+          "message": "Error: Error: Required saved explanation/link closure was not retained. Return to a retained view or explicitly start a new local exploration.",
+          "elapsed_s": 1.9056229389999972
+        },
+        "cache_before_bytes": 0,
+        "cache_after_open_bytes": 1708560,
+        "cache_after_journey_bytes": 3417120,
+        "saved_sha256": "01c6ddc5a5d6a628917bfcb16164ea7c0bdd670f62c80d04720e2b87051be008",
+        "saved_bytes": 8346265
+      },
+      "warm": {
+        "scenario": "researcher",
+        "mode": "warm",
+        "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "timings": {
+          "shell": 2.929,
+          "open": 0.3149,
+          "first_useful_from_picker": 0.3149,
+          "activity_back": 0.1949,
+          "first_useful_source_list": 18.6198,
+          "first_source_list_from_picker": 19.2241,
+          "source": 0.1041,
+          "back": 0.203,
+          "recover_after_refusal": 0.4363,
+          "save": 52.4766,
+          "picker_reopen": 0.2642,
+          "back_after_reopen": 0.0989
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "activity_back": {
+            "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+            "title": "Card overview",
+            "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+            "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+            "count": 10,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "first_useful_source_list": {
+            "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+            "title": "Source statements",
+            "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+            "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+            "count": 18,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "source": {
+            "sha256": "5ce68029ae10b0dcff10c2980aa527a4e3e6de85b9d1086797fecf89cfbf65c2",
+            "title": "ChEMBL · CHEMBL1161789 · properties.physchem.rotatable_bonds",
+            "view": "XV_daadb7bf96648953a90ba277dbf5326f27aa6949f6ecd79c9dd69ac8b92967c0",
+            "result": "XR_264399f59d1ab87185402f5cefb632c7c4fc9ba85b41e08677f09219a4262a17",
+            "count": 8,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "back": {
+            "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+            "title": "Source statements",
+            "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+            "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+            "count": 18,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "saved": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "reopened": {
+            "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+            "title": "Targets, measurements and assay context",
+            "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+            "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+            "count": 1,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          },
+          "back_after_reopen": {
+            "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+            "title": "Card overview",
+            "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+            "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+            "count": 10,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": 0
+          }
+        },
+        "source_save_refusal": {
+          "message": "Error: Error: Required saved explanation/link closure was not retained. Return to a retained view or explicitly start a new local exploration.",
+          "elapsed_s": 2.5100804130000034
+        },
+        "cache_before_bytes": 3417120,
+        "cache_after_open_bytes": 3417120,
+        "cache_after_journey_bytes": 3417120,
+        "saved_sha256": "01c6ddc5a5d6a628917bfcb16164ea7c0bdd670f62c80d04720e2b87051be008",
+        "saved_bytes": 8346265
+      }
+    },
+    "sites": {
+      "complete": {
+        "scenario": "sites",
+        "mode": "complete",
+        "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+        "timings": {
+          "shell": 2.9255,
+          "open": 3.8071,
+          "first_useful": 0.2041,
+          "first_useful_from_picker": 4.0501,
+          "links": 0.207,
+          "source": 0.1337,
+          "save": 6.5099,
+          "picker_reopen": 3.441,
+          "back_after_reopen": 0.1274
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "fac63e5a78187f0fc030d02f2a137d464c6139f474ae6b0203fb2fba26059a4f",
+            "title": "Card overview",
+            "view": "XV_d9ef0ae921f3997ad8a0569768bc419b1ab2ab363102ddffdff288f536bc8339",
+            "result": "XR_bf07a25454068bc5a2aa844ff80ed05053931013e518f9116cb2464e29a3a977",
+            "count": 21,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "first_useful": {
+            "sha256": "ad500906976e22e19467bce460ff545eb076da762233b412be74ab7c626caa17",
+            "title": "Ligand contacts and annotated-site comparisons",
+            "view": "XV_76b31a9cda06df87264f3a16e2e817f56021fa7fccb4cbc2085be0ef0e27f34c",
+            "result": "XR_f7aeb3350057b62e6f9c5c85fe5f6af4f90fbe163f62e6b06e05609fba72b3f4",
+            "count": 6,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "links": {
+            "sha256": "1b951756a72de86eb03cb6a0a26315e932137b6e2a30db06cfb141cebed00f37",
+            "title": "Original context for 3-(2-BENZOTHIAZOLYLTHIO)-1-PROPANESULFONIC ACID",
+            "view": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+            "result": "XR_8cc775baa9b6be9c9c3073638701060ff7e09b8633e1a7fcab7a19d4d7ad7ef9",
+            "count": 25,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "source": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "saved": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "reopened": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "back_after_reopen": {
+            "sha256": "1b951756a72de86eb03cb6a0a26315e932137b6e2a30db06cfb141cebed00f37",
+            "title": "Original context for 3-(2-BENZOTHIAZOLYLTHIO)-1-PROPANESULFONIC ACID",
+            "view": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+            "result": "XR_8cc775baa9b6be9c9c3073638701060ff7e09b8633e1a7fcab7a19d4d7ad7ef9",
+            "count": 25,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          }
+        },
+        "cache_before_bytes": 0,
+        "cache_after_open_bytes": 0,
+        "cache_after_journey_bytes": 0,
+        "saved_sha256": "5d2a07c878d974f422e424fa8f6c6baf2fe5903a6efc546f6c9e1824cdee18d9",
+        "saved_bytes": 1700944
+      },
+      "cold": {
+        "scenario": "sites",
+        "mode": "cold",
+        "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+        "timings": {
+          "shell": 3.0144,
+          "open": 4.2432,
+          "first_useful": 0.1852,
+          "first_useful_from_picker": 4.4905,
+          "links": 0.1547,
+          "source": 0.1665,
+          "save": 6.6649,
+          "picker_reopen": 0.2725,
+          "back_after_reopen": 0.1917
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "fac63e5a78187f0fc030d02f2a137d464c6139f474ae6b0203fb2fba26059a4f",
+            "title": "Card overview",
+            "view": "XV_d9ef0ae921f3997ad8a0569768bc419b1ab2ab363102ddffdff288f536bc8339",
+            "result": "XR_bf07a25454068bc5a2aa844ff80ed05053931013e518f9116cb2464e29a3a977",
+            "count": 21,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "first_useful": {
+            "sha256": "ad500906976e22e19467bce460ff545eb076da762233b412be74ab7c626caa17",
+            "title": "Ligand contacts and annotated-site comparisons",
+            "view": "XV_76b31a9cda06df87264f3a16e2e817f56021fa7fccb4cbc2085be0ef0e27f34c",
+            "result": "XR_f7aeb3350057b62e6f9c5c85fe5f6af4f90fbe163f62e6b06e05609fba72b3f4",
+            "count": 6,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "links": {
+            "sha256": "1b951756a72de86eb03cb6a0a26315e932137b6e2a30db06cfb141cebed00f37",
+            "title": "Original context for 3-(2-BENZOTHIAZOLYLTHIO)-1-PROPANESULFONIC ACID",
+            "view": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+            "result": "XR_8cc775baa9b6be9c9c3073638701060ff7e09b8633e1a7fcab7a19d4d7ad7ef9",
+            "count": 25,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "source": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "saved": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": false,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "reopened": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "back_after_reopen": {
+            "sha256": "1b951756a72de86eb03cb6a0a26315e932137b6e2a30db06cfb141cebed00f37",
+            "title": "Original context for 3-(2-BENZOTHIAZOLYLTHIO)-1-PROPANESULFONIC ACID",
+            "view": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+            "result": "XR_8cc775baa9b6be9c9c3073638701060ff7e09b8633e1a7fcab7a19d4d7ad7ef9",
+            "count": 25,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          }
+        },
+        "cache_before_bytes": 0,
+        "cache_after_open_bytes": 1286672,
+        "cache_after_journey_bytes": 1360928,
+        "saved_sha256": "dc2084d2ef2584db2f4e7dee0aab0bb1f150b5fbfed169506e8e669232d476ad",
+        "saved_bytes": 1701505
+      },
+      "warm": {
+        "scenario": "sites",
+        "mode": "warm",
+        "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+        "timings": {
+          "shell": 2.9549,
+          "open": 0.4101,
+          "first_useful": 0.3857,
+          "first_useful_from_picker": 0.8313,
+          "links": 0.3843,
+          "source": 0.1844,
+          "save": 10.1741,
+          "picker_reopen": 0.2415,
+          "back_after_reopen": 0.1799
+        },
+        "snapshots": {
+          "opened": {
+            "sha256": "fac63e5a78187f0fc030d02f2a137d464c6139f474ae6b0203fb2fba26059a4f",
+            "title": "Card overview",
+            "view": "XV_d9ef0ae921f3997ad8a0569768bc419b1ab2ab363102ddffdff288f536bc8339",
+            "result": "XR_bf07a25454068bc5a2aa844ff80ed05053931013e518f9116cb2464e29a3a977",
+            "count": 21,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "first_useful": {
+            "sha256": "ad500906976e22e19467bce460ff545eb076da762233b412be74ab7c626caa17",
+            "title": "Ligand contacts and annotated-site comparisons",
+            "view": "XV_76b31a9cda06df87264f3a16e2e817f56021fa7fccb4cbc2085be0ef0e27f34c",
+            "result": "XR_f7aeb3350057b62e6f9c5c85fe5f6af4f90fbe163f62e6b06e05609fba72b3f4",
+            "count": 6,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "links": {
+            "sha256": "1b951756a72de86eb03cb6a0a26315e932137b6e2a30db06cfb141cebed00f37",
+            "title": "Original context for 3-(2-BENZOTHIAZOLYLTHIO)-1-PROPANESULFONIC ACID",
+            "view": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+            "result": "XR_8cc775baa9b6be9c9c3073638701060ff7e09b8633e1a7fcab7a19d4d7ad7ef9",
+            "count": 25,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "source": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "saved": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "reopened": {
+            "sha256": "d1a51db6ed20879b664af0dd87593f554587f7d30aff17d516738a43070f4b2b",
+            "title": "Referenced source record",
+            "view": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+            "result": "XR_0e30688a00abbe24b7bb85b92040f469664dc5f67b14f573bc6fe739eb326a60",
+            "count": 8,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          },
+          "back_after_reopen": {
+            "sha256": "1b951756a72de86eb03cb6a0a26315e932137b6e2a30db06cfb141cebed00f37",
+            "title": "Original context for 3-(2-BENZOTHIAZOLYLTHIO)-1-PROPANESULFONIC ACID",
+            "view": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+            "result": "XR_8cc775baa9b6be9c9c3073638701060ff7e09b8633e1a7fcab7a19d4d7ad7ef9",
+            "count": 25,
+            "indexed": true,
+            "reference_enabled": true,
+            "occurrence": null
+          }
+        },
+        "cache_before_bytes": 1360928,
+        "cache_after_open_bytes": 1360928,
+        "cache_after_journey_bytes": 1435184,
+        "saved_sha256": "cc045f48560c1cb6495ec79c8d82f1f2b1fbe9557c07f20db8aa4711d9567118",
+        "saved_bytes": 1700870
+      }
+    }
+  },
+  "resources": {
+    "replay": {
+      "elapsed_s": 49.757,
+      "returncode": 0,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 512897024,
+      "minimum_host_available_bytes": 39887126528,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-sites-v2": {
+      "elapsed_s": 51.579,
+      "returncode": 0,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 1074655232,
+      "minimum_host_available_bytes": 39924396032,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17,
+          18
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-researcher-v4": {
+      "elapsed_s": 267.838,
+      "returncode": 0,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 1575772160,
+      "minimum_host_available_bytes": 36970635264,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17,
+          18
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "additional_attempts": {
+    "completed_bts_scoped_trials_before_next_trial_receiver_failure": {
+      "elapsed_s": 148.093,
+      "returncode": 1,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 1854541824,
+      "minimum_host_available_bytes": 37899333632,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "completed_bts_complete_trial_before_next_trial_receiver_failure": {
+      "elapsed_s": 169.913,
+      "returncode": 1,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 1960333312,
+      "minimum_host_available_bytes": 39222751232,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "bts_complete_repeat_with_owned_exit_cleanup": {
+      "elapsed_s": 106.765,
+      "returncode": 0,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 1956380672,
+      "minimum_host_available_bytes": 36970168320,
+      "survivors_after_command": [
+        3843519
+      ],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "bts_complete_repeat_exit_cleanup_checked": "The observer cleaned up the reported owned descendant. A subsequent PID check found no process.",
+    "initial_researcher_refusal": {
+      "elapsed_s": 28.13,
+      "returncode": 1,
+      "stop_reason": null,
+      "peak_owned_rss_bytes": 1226002432,
+      "minimum_host_available_bytes": 38654726144,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17,
+          18
+        ],
+        "native_threads": 1
+      }
+    },
+    "receiver_correction_probes": {
+      "qt-sites": {
+        "elapsed_s": 16.402,
+        "returncode": 1,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 1064165376,
+        "minimum_host_available_bytes": 39947624448,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            17,
+            18
+          ],
+          "native_threads": 1
+        }
+      },
+      "sites-diagnosis": {
+        "elapsed_s": 16.305,
+        "returncode": 1,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 1060216832,
+        "minimum_host_available_bytes": 39220760576,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            17,
+            18
+          ],
+          "native_threads": 1
+        }
+      },
+      "qt-researcher-v3": {
+        "elapsed_s": 25.324,
+        "returncode": 1,
+        "stop_reason": null,
+        "peak_owned_rss_bytes": 1225674752,
+        "minimum_host_available_bytes": 37900144640,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            17,
+            18
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  }
+}
