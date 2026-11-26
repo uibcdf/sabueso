@@ -38,6 +38,11 @@ def main():
         help="Verified local MolSysSketcher BTS development ZIP for exact public captures",
     )
     parser.add_argument(
+        "--linked-sketcher-handoff",
+        type=Path,
+        help="Verified local 1BRS development binding for one exact Deck occurrence",
+    )
+    parser.add_argument(
         "--output-directory",
         type=Path,
         required=True,
@@ -49,7 +54,10 @@ def main():
     if args.experimental_scope and args.experimental_index:
         parser.error("Choose either the indexed prototype or the scoped reader.")
     if args.experimental_index and (
-        not args.reading or args.experimental_model or args.sketcher_handoff
+        not args.reading
+        or args.experimental_model
+        or args.sketcher_handoff
+        or args.linked_sketcher_handoff
     ):
         parser.error(
             "The indexed prototype requires --reading alone, without model or drawing providers."
@@ -79,6 +87,7 @@ def main():
             "deck",
             "experimental_model",
             "sketcher_handoff",
+            "linked_sketcher_handoff",
             "experimental_index",
         ):
             path = getattr(args, key)

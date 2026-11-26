@@ -1266,6 +1266,19 @@ session-only reference cleared. Qualify refusal for a changed ZIP and for the
 same original assertion in a different Card capture. Reproduce provider
 preparation through the sibling source tooling in the shared development env.
 
+For the optional installed 1BRS profile, include
+`tests/explorer/test_linked_sketcher_offline.py` with the service and scoped
+workspace tests. Run `devtools/deck_explorer_journey.mjs` with the original
+review Deck, the BTS ZIP, `--linked-sketcher-handoff <binding>` and
+`--receive-linked-sketcher`. Repeat with `--experimental-scope` and an
+independent model. Check native bidirectional selection, focus, frame
+retirement, source/Back, reopening through the picker, starting a new
+preview and declining the repeated Deck occurrence. The independent model
+and BTS module must preserve their own lifetimes and input binding. Repeat
+with `--linked-unavailable` and a missing or changed asset manifest to check
+that the original Card remains readable. Use the
+[installed 1BRS receiving instructions](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview).
+
 For heading/history presentation changes, select the complete application and
 package-data gate, frontend typecheck/build and actual Qt nature-specific source
 navigation. `explorer_journey.mjs --receive-navigation` and the same flag on

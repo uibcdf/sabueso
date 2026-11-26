@@ -421,6 +421,13 @@ without complete receiving. This path immediately reports the missing save
 closure. Keep the reader opt-in while addressing guidance before trying
 Save workspace and completing the remaining qualification.
 
+The [optional 1BRS profile](interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
+receives the installed bidirectional view in the actual Card/Deck launcher.
+Complete and prepared reopening keep the exact bound occurrence and start
+fresh visuals. BTS and the independent molecular dock keep separate resource
+and lifecycle ownership. Broader supported preparation, native platform
+receiving and the researcher exercise remain separate.
+
 ## Current closeout ledger
 
 The 33 microstages currently contain **20 done, 11 partial and 2 todo**. This is

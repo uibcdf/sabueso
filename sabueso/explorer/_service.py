@@ -27,6 +27,7 @@ from sabueso.core.exploration_transport import BYTE_LIMIT as READING_BYTE_LIMIT
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._layout import LIMIT as LAYOUT_LIMIT
 from sabueso.explorer._layout import _Layout
+from sabueso.explorer._linked_sketcher import URL as LINKED_SKETCHER_URL
 from sabueso.explorer._queries import _Queries
 from sabueso.explorer._resolution import _resolve
 from sabueso.explorer._session import _Session
@@ -105,6 +106,8 @@ class _Service:
         self.resolution_history = []
         self.molecular = None
         self.sketcher = None
+        self.linked_sketcher = None
+        self.linked_sketcher_notice = None
         self.molecular_lock = asyncio.Lock()
         self.layout = _Layout(output_directory)
         self.queries = _Queries(self)
@@ -171,11 +174,19 @@ class _Service:
     def _drawing_arguments(self, body):
         if not isinstance(body, dict) or body.get("name") != "drawing_source":
             return {}
-        if self.sketcher is not None and body.get("revision") == self.session.revision:
-            location = self.sketcher.location(self.session)
+        if body.get("revision") == self.session.revision:
+            location = self._drawing_location(self.session)
             if location is not None:
                 return {"drawing_source": location}
         raise ArgumentError("Open a drawing from the current retained reading.")
+
+    def _drawing_location(self, session):
+        if self.sketcher is not None:
+            location = self.sketcher.location(session)
+            if location is not None:
+                return location
+        if self.linked_sketcher is not None:
+            return self.linked_sketcher.location(session, session.panel())
 
     def reference_action(self, body):
         """Navigate a temporary reading using revisions private to that pane."""
@@ -235,11 +246,16 @@ class _Service:
             panel = {**panel, "can_save": False, "indexed": True}
             if hasattr(self.session, "reference_copy"):
                 panel["can_pin_reference"] = True
-        if panel is not None and self.sketcher is not None and self.session is not None:
+        if panel is not None and self.session is not None:
             if panel["revision"] == self.session.revision:
-                drawing = self.sketcher.describe(self.session, panel)
-                if drawing is not None:
-                    panel = {**panel, "drawing": drawing}
+                if self.sketcher is not None:
+                    drawing = self.sketcher.describe(self.session, panel)
+                    if drawing is not None:
+                        panel = {**panel, "drawing": drawing}
+                if self.linked_sketcher is not None:
+                    linked = self.linked_sketcher.describe(self.session, panel)
+                    if linked is not None:
+                        panel = {**panel, "linked_drawing": linked}
         if resolution is not None:
             # Presentation-only descriptions never enter the original query wire.
             resolution["choice_details"] = choice_details(self.resolution)
@@ -632,15 +648,24 @@ class _Service:
                 )
             response.headers["Cache-Control"] = "no-store"
             response.headers["X-Content-Type-Options"] = "nosniff"
-            response.headers["Content-Security-Policy"] = (
+            linked = self.linked_sketcher is not None
+            linked_document = linked and request.path.startswith(LINKED_SKETCHER_URL)
+            policy = (
                 "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                 "connect-src 'self'; img-src 'self' data:; font-src 'self'; "
-                "frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+                "base-uri 'none'; form-action 'none'"
             )
-            if self.molecular and self.molecular.allowed_origin:
-                response.headers["Content-Security-Policy"] += (
-                    f"; frame-src {self.molecular.allowed_origin}"
-                )
+            policy += (
+                "; frame-ancestors 'self'"
+                if linked_document
+                else "; frame-ancestors 'none'"
+            )
+            frames = ["'self'"] if linked else []
+            if not linked_document and self.molecular and self.molecular.allowed_origin:
+                frames.append(self.molecular.allowed_origin)
+            if frames:
+                policy += "; frame-src " + " ".join(frames)
+            response.headers["Content-Security-Policy"] = policy
             return response
 
         app = web.Application(
@@ -670,6 +695,26 @@ class _Service:
                 body=self.sketcher.modules[name], content_type="text/javascript"
             )
 
+        async def linked_sketcher_asset(request):
+            name = request.match_info["name"]
+            async with self.lock:
+                linked, session = self.linked_sketcher, self.session
+                if linked is None or session is None or name not in linked.assets:
+                    raise web.HTTPNotFound()
+
+                def retained():
+                    return linked.location(session, session.panel()) is not None
+
+                if not await asyncio.to_thread(retained):
+                    raise web.HTTPNotFound()
+            content_type = {
+                ".html": "text/html",
+                ".json": "application/json",
+                ".js": "text/javascript",
+                ".mjs": "text/javascript",
+            }[Path(name).suffix]
+            return web.Response(body=linked.assets[name], content_type=content_type)
+
         async def panel(request):
             async with self.lock:
                 result = await asyncio.to_thread(self.panel)
@@ -683,6 +728,7 @@ class _Service:
                         **self.response(result),
                         "reference": reference,
                         "file_open_limits": FILE_OPEN_LIMITS,
+                        "linked_sketcher_notice": self.linked_sketcher_notice,
                     }
                 )
 
@@ -920,6 +966,7 @@ class _Service:
                 web.post("/api/molecular-reopen", molecular_action),
                 web.post("/api/layout", layout),
                 web.get("/api/sketcher/module/{name}", sketcher_module),
+                web.get(LINKED_SKETCHER_URL + "{name:.+}", linked_sketcher_asset),
             ]
         )
         return app
@@ -938,12 +985,24 @@ async def _run(args, resolver=None):
             from ._sketcher import _Sketcher
 
             service.sketcher = _Sketcher(sketcher)
+        linked = getattr(args, "linked_sketcher_handoff", None)
+        if linked:
+            from ._linked_sketcher import _LinkedSketcher
+
+            try:
+                service.linked_sketcher = _LinkedSketcher(linked)
+            except (OSError, ArgumentError, ValueError) as error:
+                service.linked_sketcher_notice = (
+                    f"Linked 1BRS preview unavailable: {error}"
+                )
         if getattr(args, "experimental_scope", False):
             from ._workspace_scope import WorkspaceScope
 
             service.scope_cache = WorkspaceScope(
                 service.output_directory,
-                drawing_location=service.sketcher.location if sketcher else None,
+                drawing_location=service._drawing_location
+                if service.sketcher or service.linked_sketcher
+                else None,
             )
             service._indexed_executor = ThreadPoolExecutor(
                 max_workers=1, thread_name_prefix="sabueso-scoped"
@@ -1036,6 +1095,7 @@ def _main():
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
     parser.add_argument("--sketcher-handoff", type=Path)
+    parser.add_argument("--linked-sketcher-handoff", type=Path)
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--bootstrap", type=Path, required=True)
     asyncio.run(_run(parser.parse_args()))

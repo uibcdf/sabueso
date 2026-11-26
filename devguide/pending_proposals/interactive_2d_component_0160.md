@@ -48,6 +48,49 @@ The provider [closed the bounded handoff](https://git.uibcdf.org/MolI/molsyssket
 after reviewing the consumer receipt. The accepted development ZIP stays pinned
 to `81520178`.
 
+## Optional 1BRS interaction and structure preview
+
+The explorer can open the installed MolSysSketcher bidirectional profile from
+the exact retained P00648 Card and 1BRS assertion in one declared Deck
+occurrence. The second occurrence of that Card receives the ordinary reading.
+MolSysMT owns the prepared subset and atom correspondence. The action that
+opens the retained 1BRS reference uses Sabueso's original source navigation.
+This is a development control for the prepared source, with its own 3D view
+and lifecycle. The independent molecular dock keeps its own unbound model.
+
+Provide `--linked-sketcher-handoff <site>/sabueso-link.json` to the Qt
+launcher. The development binding from
+[the original review bundle](https://git.uibcdf.org/MolI/molsyssketcher/issues/21)
+keeps its original Card, assertion, prepared source and occurrence identifiers.
+Use the [current bidirectional receipt](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/81f76ea1465f739b5ba7ffd4bd36ebd4d706a76f/devguide/evidence/reverse_link_20261125.json)
+to install the exact private Conda archive in an isolated prefix, regenerate
+the prepared control and stage the installed resources from that commit.
+The resulting `handoff-manifest.json` must match its recorded SHA-256
+`ff797e2591fb5905398ff1767f890b409ea047591d0e58b93894d1ef11e4fc53`.
+Set that value as `handoffSha256` in the binding and place the binding beside
+the staged manifest. The earlier prototype's manifest has its own digest.
+
+In the Card overview, choose **Open interaction preview**. **Open retained
+1BRS reference** opens the original assertion. Back returns to the same live
+preview. Closing the preview, choosing a different occurrence or reopening
+the workspace retires the live preview. Its visual state remains temporary.
+The complete and prepared readers both verify the binding before offering it.
+
+The staged profile uses its own URL namespace and verifies each served byte
+against the pinned manifest. The ordinary BTS drawing keeps the module from
+its independently verified ZIP. A missing or incompatible linked resource
+leaves the ordinary Card/Deck and BTS reading available and gives a startup
+diagnostic. [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149)
+
+Linux Qt/Xvfb passed 20 checks with the complete reader and 21 with the
+prepared reader and a separate 1TCD dock. Both clicked the original linked
+controls, selected the exact 2D and 3D participants, reopened the same
+workspace from the file picker and refused the repeated occurrence. The
+missing-resource and incompatible-manifest controls passed seven checks
+each. MolSysViewer logs an unknown exported camera-sync record while the
+tested selection and focus still work. [Receiving receipt](../evidence/interactive_linked_sketcher_20261125.json) ·
+[MolSysViewer #373](https://git.uibcdf.org/MolI/molsysviewer/issues/373)
+
 ## Internal readiness tracking (2026-11-23)
 
 [MolSysSketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4)

@@ -112,12 +112,12 @@ saved. The cache remains opt-in. Continue route-specific save guidance,
 installed provider receiving and the unaided researcher review before
 default-use qualification.
 
-The [linked MolSysSketcher review](https://git.uibcdf.org/MolI/sabueso/issues/149)
-receives the draft's 1BRS mapping evidence. A refreshed
-[draft PR #150](https://git.uibcdf.org/MolI/sabueso/pulls/150) needs exact
-occurrence receiving through the complete and prepared readers and a verified
-shared ESM. The linked preview and independent 3D dock need distinct placement
-and lifecycle checks before adoption.
+The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
+receives the exact Card, assertion and occurrence with complete and prepared
+reopening. Native selection in both directions, camera focus, frame retirement,
+source/Back and preview closure pass in Qt. The verified BTS ZIP and
+independent 3D dock keep their own resources. Broader provider and
+researcher acceptance remain open. [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149)
 
 ## First guided researcher walkthrough — 2026-11-24
 

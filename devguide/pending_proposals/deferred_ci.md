@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Receive the optional installed 1BRS profile (2026-11-25)
+
+From `030e489b`, [Forgejo #149](https://git.uibcdf.org/MolI/sabueso/issues/149)
+tracks the bounded development profile and direct integration. The
+[receipt](../evidence/interactive_linked_sketcher_20261125.json) records
+exact private provider inputs, Qt Card/Deck controls and the focused offline
+gate. Git and #149 record the intermediate `[skip ci]` head. Full exact-head
+Linux and deferred hosted qualification follow the
+[applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Open Sources from the prepared researcher trail (2026-11-25)
 
 From `d134f492`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

@@ -43,22 +43,8 @@ class _Sketcher:
         self.assertion_id = provider_context["sourceAssertionId"]
 
     def location(self, session):
-        from ._workspace_scope import _RetainedTrail, _ScopedReading
-
-        if isinstance(session, _ScopedReading):
-            session = session.reading
-        if isinstance(session, _RetainedTrail):
-            access = session.retained_card_access(self.cards)
-        else:
-            reading = (
-                session.card_session if isinstance(session, _DeckSession) else session
-            )
-            access = (
-                reading.explorer.access
-                if isinstance(reading, _Session) and reading.explorer is not None
-                else None
-            )
-        if access is None or access.context["card_ref"] not in self.cards:
+        access = _drawing_access(session, self.cards)
+        if access is None:
             return None
         location = access._card_location(
             segments=[
@@ -96,3 +82,19 @@ class _Sketcher:
             "source_assertion_id": self.assertion_id,
             "source_capture_sha256": self.binding["sourceSha256"],
         }
+
+
+def _drawing_access(session, pins):
+    from ._workspace_scope import _RetainedTrail, _ScopedReading
+
+    if isinstance(session, _ScopedReading):
+        session = session.reading
+    if isinstance(session, _RetainedTrail):
+        return session.retained_card_access(pins)
+    if isinstance(session, _DeckSession):
+        session = session.card_session
+    if isinstance(session, _Session) and session.explorer is not None:
+        access = session.explorer.access
+        if access.context["card_ref"] in pins:
+            return access
+    return None

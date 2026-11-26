@@ -10,6 +10,7 @@ import {receiveDeckPosition} from './standalone_probe/receive_position.mjs';
 import {receiveReference} from './standalone_probe/receive_reference.mjs';
 import {receiveReadingUpload} from './standalone_probe/receive_reading_upload.mjs';
 import {receiveSketcher} from './standalone_probe/receive_sketcher.mjs';
+import {receiveLinkedSketcher} from './standalone_probe/receive_linked_sketcher.mjs';
 import {reopenExplorerReading,replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
 const readingUpload=option('--reading-upload');
@@ -31,7 +32,9 @@ try{
   const port=server.address().port;await new Promise(resolve=>server.close(resolve));
   const model=option('--model');
   const handoff=option('--sketcher-handoff');
-  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')||readingUpload?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),...(handoff?['--sketcher-handoff',path.resolve(handoff)]:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
+  const linked=option('--linked-sketcher-handoff');
+  const scoped=args.includes('--experimental-scope');
+  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')||readingUpload?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),...(handoff?['--sketcher-handoff',path.resolve(handoff)]:[]),...(linked?['--linked-sketcher-handoff',path.resolve(linked)]:[]),...(scoped?['--experimental-scope']:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
   await until(async()=>{try{browser=await connectNative(`http://127.0.0.1:${port}`);return true;}catch{return false;}},'actual Qt application');
   const page=browser.contexts()[0].pages()[0];page.on('pageerror',error=>result.errors.push(String(error)));
   if(args.includes('--empty')){await page.waitForFunction(()=>!!document.querySelector('.welcome button:not(:disabled)'));result.checks.empty_entry_visible=true;const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[card]});}
@@ -43,6 +46,8 @@ try{
     await receiveReference(page,result,output,Boolean(model));
   }else if(args.includes('--receive-sketcher')){
     await receiveSketcher(page,result,output);
+  }else if(args.includes('--receive-linked-sketcher')){
+    await receiveLinkedSketcher(page,result,output,{linked,scoped,model,absent:args.includes('--linked-unavailable')});
   }else if(args.includes('--resume-scientific')){
     const state=()=>page.evaluate(async()=>await(await fetch('/api/panel')).json());
     const resumed=await state();result.checks.independent_startup_is_original=resumed.panel.mode==='saved';

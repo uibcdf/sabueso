@@ -1,0 +1,187 @@
+{
+  "base_commit": "030e489bf963877158ca5cb275f0bb8e4f4bf77e",
+  "owners": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/149",
+    "https://git.uibcdf.org/MolI/molsyssketcher/issues/21"
+  ],
+  "code_sha256": {
+    "devtools/deck_explorer_journey.mjs": "907de00869ed2d8ec5a36fedc9c9ac922f17d719304c2948b2bd45aca41c6368",
+    "devtools/standalone_probe/receive_linked_sketcher.mjs": "38e36231028a8dc879cc08dc8413763f433c5dc0d7b5e79687f0c3465ca137f2",
+    "frontend/explorer/src/app.tsx": "8ee97a85ac5841a8183ce22f9b7020d76cd426a345940d2d57299caf11d86b17",
+    "frontend/explorer/src/linked_drawing.tsx": "445404eae2aae7e8c8fc585ca1a9c7040ee5fe944f706ecfb490507eea123c5f",
+    "frontend/explorer/src/style.css": "9bd22ce2d6cf6589ccbbc102cfe532e1bdbb97a5df714c18cdee2d7eb7ea54bc",
+    "sabueso/explorer/__main__.py": "f07b49695a3bddbb43e7dfdcd330c94fa526472462e809395a5ce374acc0d59c",
+    "sabueso/explorer/_assets/app.css": "7d5cadbd4aeb24188b125ee5d457b4d2d23075ce164dfcd83b49c34063e8fd18",
+    "sabueso/explorer/_assets/app.js": "56e68dc7c77bad8f31723aa2260d5b3a66971cf6f84fd68d52eca05be5d0e063",
+    "sabueso/explorer/_linked_sketcher.py": "e17e17542bd7978e10ddacbf7246fd2e6fdefef1844856059218b72d683183b3",
+    "sabueso/explorer/_service.py": "9fecabd6e1e5c9db7e71e7cd29ea056ce51f393b65bf1d0b860f03c0aa3a6c87",
+    "sabueso/explorer/_sketcher.py": "3d590c29e291bfe77fd300561f7f8103d2c5bfed919bedbe8d64a5822a736596",
+    "tests/explorer/test_linked_sketcher_offline.py": "cc31553d18deb6193eb5bbd416c6c3b691fddb600f49f16bd0d05d3b934f1291"
+  },
+  "scope": "Development-only local publisher inputs, editable Python 3.14, QtWebEngine 6.11.2 and Linux/Xvfb software rendering. Private archive independently installed offline in a task-owned prefix.",
+  "inputs": {
+    "molsyssketcher_commit": "81f76ea1465f739b5ba7ffd4bd36ebd4d706a76f",
+    "molsyssketcher_archive_sha256": "9dc48d2586b1799a91e2461523e35fa95ef2cd364a263777f41da6569c71b222",
+    "installed_profile_manifest_sha256": "ff797e2591fb5905398ff1767f890b409ea047591d0e58b93894d1ef11e4fc53",
+    "native_linked_control_sha256": "d67468c3db4e0b34c93d6b7208abe7e579848f959f2ef90c300222f418470afd",
+    "bts_handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "bts_module_sha256": "29612b5ec333222ccb57d46cfcfa414feea26578c3eb3d979f8964cdfebf8f4f",
+    "linked_module_sha256": "2c2646af62836262bdbca300e286275ef109ddfb7771c3d6724d412fb2e437db",
+    "molsysviewer_commit": "2a58c31d1eb6a190401d6b77f86d6e738992526e",
+    "molsysviewer_runtime_sha256": "6d252c5b8c244cc4027b80373b8d07e25818c3ce4a95fff35558a2b631b93dbd",
+    "independent_pdb_sha256": "6a67597ad4d07d36fad72c7059a80b2297dc1218291b06261cae1f072e3c204d",
+    "deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3"
+  },
+  "qt": {
+    "prepared_with_independent_model": {
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "native_3d_pointer_selects_original_role": true,
+        "frame_retires_2d_selection": true,
+        "independent_3d_dock_keeps_unbound_model": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "checked": 21,
+      "elapsed_s": 52.886,
+      "peak_owned_rss_bytes": 2476630016,
+      "minimum_host_available_bytes": 40279048192,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "complete": {
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "native_3d_pointer_selects_original_role": true,
+        "frame_retires_2d_selection": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "checked": 20,
+      "elapsed_s": 45.798,
+      "peak_owned_rss_bytes": 1990266880,
+      "minimum_host_available_bytes": 40712179712,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "missing_resource": {
+      "checks": {
+        "no_link_at_deck_root": true,
+        "linked_handoff_failure_reported": true,
+        "bts_uses_original_zip_module": true,
+        "invalid_link_leaves_original_card_readable": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "checked": 7,
+      "elapsed_s": 15.631,
+      "peak_owned_rss_bytes": 991629312,
+      "minimum_host_available_bytes": 41697103872,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "incompatible_manifest": {
+      "checks": {
+        "no_link_at_deck_root": true,
+        "linked_handoff_failure_reported": true,
+        "bts_uses_original_zip_module": true,
+        "invalid_link_leaves_original_card_readable": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "checked": 7,
+      "elapsed_s": 15.397,
+      "peak_owned_rss_bytes": 990855168,
+      "minimum_host_available_bytes": 41622261760,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "selected_offline": {
+    "passed": 51,
+    "tests": [
+      "tests/explorer/test_linked_sketcher_offline.py",
+      "tests/explorer/test_service_offline.py",
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_deck_session_offline.py",
+      "tests/explorer/test_reference_reading_offline.py"
+    ],
+    "elapsed_s": 74.038,
+    "peak_owned_rss_bytes": 414371840,
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        15,
+        16
+      ],
+      "native_threads": 1
+    }
+  },
+  "notice": {
+    "owner_issue": "https://git.uibcdf.org/MolI/molsysviewer/issues/373",
+    "observed": "The original HTML export emits set_camera_sync_revision and standalone replay logs an unknown operation on the pinned runtime. The observed control passed exact selection and explicit camera focus."
+  },
+  "qualification": "One prepared 1BRS control. Broader supported provider delivery, human review, complete local Linux and hosted gates remain separate."
+}
