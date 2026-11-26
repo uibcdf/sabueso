@@ -658,6 +658,38 @@ action still paid 14.05 s for complete fallback under the same live model.
 The 60 selected offline cases include both pending-close routes.
 [Qt and offline receipt](../evidence/interactive_scoped_molecular_preview_20261125.json)
 
+#### Open Properties from a verified retained trail
+
+The original BTS workspace returns `not_saved` for Properties. The
+complete reader spent 1.17 s decoding the original, 11.51 s verifying
+it and 0.03 s resolving the topic in an isolated single-CPU profile.
+The earlier combined Qt run measured 14.05 s for the same operation.
+
+During complete admission or cache repair, prepare the native
+Properties result for the active point of a small retained trail. It
+shares the isolated reading used to prepare the original drawing-source
+action. Each cached continuation carries its typed action, exact origin
+and destination. The reader verifies those bindings on use. An original
+retained Properties result keeps its values, units and source context.
+The saved absence keeps its original result and reason. In a literal
+member scope, the verified topic catalog can also prove absence.
+
+Property row detail and actions outside the prepared scope use the
+complete reader. Complete replay checks the exact new position and
+preserves Back. If a prepared block is damaged, the complete reader
+uses the original and replaces the local generation. The portable file
+uses its original format throughout.
+
+Two matched Linux Qt pairs used the same public workspace, active 3D
+model and 2D handoff. The median Properties action fell from 14.05 s to
+0.73 s, and Properties plus Back from 14.73 s to 2.23 s. Back by itself
+took 0.69 s before and 1.50 s after; the sample leaves that difference
+unattributed. Cold launch to a usable reading was 21.57 and 19.86 s
+respectively and still includes complete verification. The cache
+database grew by 16 KiB. The 64 selected offline cases include exact
+complete replay, a retained dalton quantity and damaged-block repair.
+[Paired Qt and offline receipt](../evidence/interactive_scoped_properties_20261125.json)
+
 ## Make first import faster in its own right
 
 An older portable workspace is a single compressed envelope with a shared

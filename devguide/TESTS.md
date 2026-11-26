@@ -1182,6 +1182,12 @@ original drawing assertion and return to the same focal Card. Exercise
 complete replay after this action, an absent prepared source block, and a
 damaged source block. Compare cold preparation and warm source action in
 Qt on the same portable original.
+For Properties, compare an unretained topic on a member scope and an
+active trail with the original complete result. Include a retained
+quantity and its unit, a property detail that needs complete replay,
+and a missing continuation that triggers generation repair. Verify the
+same Back target, Deck occurrence and portable bytes. In Qt compare both
+versions with the same local 3D model and the verified drawing handoff.
 For direct instance-to-ligand Card navigation, select
 `tests/explorer/test_ligand_card_offline.py` and the original instance,
 parent-navigation and workspace gates. Check both independent source
@@ -1673,6 +1679,18 @@ retaining equivalent Linux/Windows gates and every resource limit. Review it at
 each proposed release; the manual probe grants no authority to resume a Mac run.
 
 ### Recovering deferred CI
+
+During the interim Ixtlilton policy, run the complete applicable
+Linux/Python 3.14 checks in `MolI_dev@3.14` on the weekly cycle.
+Book the shared heavy-work turn with the site operator and use the
+site's process-tree limits. Record the exact SHA, command, environment,
+result and evidence in the owning Forgejo issue. A local selected gate
+supports intermediate development checkpoints. Hosted lanes stay deferred
+until their validation route is available.
+[MolI policy](https://git.uibcdf.org/MolI/MolI/src/branch/main/devguide/policies/interim_linux_validation_and_conda.md) ·
+[Ixtlilton procedure](https://git.uibcdf.org/MolI/MolI-Infraestructura/src/branch/main/operations/ixtlilton-local-ci.md#interim-manual-work-on-ixtlilton)
+
+#### Hosted recovery when available
 
 Finish a block with an unskipped push and inspect the resulting exact-head CI and
 governance runs. Alternatively, after explicit authorization, dispatch both

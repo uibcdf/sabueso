@@ -194,6 +194,87 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(
     assert parent.read_bytes() == raw
 
 
+@pytest.mark.parametrize(
+    "mode", ["member-unretained", "trail-unretained", "trail-retained", "damaged"]
+)
+def test_scoped_properties_keep_the_original_result_and_back(
+    tmp_path, monkeypatch, mode
+):
+    card = Card(
+        meta={
+            "card_id": "sabueso:small_molecule:test:one",
+            "entity_type": "small_molecule",
+        }
+    )
+    field = "properties.physchem.molecular_weight"
+    assertion = make_source_assertion(field, "123.5", "fixture", "1", "fixture")
+    card.source_assertion_store.add(assertion)
+    card.set(field, 123.5, [assertion["id"]])
+    reading = _DeckSession(Deck([card, card]), tmp_path)
+    member = reading.panel()["items"][1]["ref"]
+    retained = mode in ("trail-retained", "damaged")
+    if mode != "member-unretained":
+        act(reading, "open", item_ref=member)
+        act(reading, "topic", topic="properties" if retained else "content")
+        act(reading, "overview")
+    path = tmp_path / "properties.json.gz"
+    save_workspace(_Service(tmp_path, reading), path)
+    raw = path.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    full = service.session
+    service.load_reading(raw)
+    scoped = service.session
+    if mode == "member-unretained":
+        act(full, "open", item_ref=member)
+        act(scoped, "open", item_ref=member)
+    origin = full.panel()
+    assert semantic(scoped.panel()) == semantic(origin)
+
+    if mode == "damaged":
+        block = scoped.reading.points[-1]["properties"]
+        generation = scoped.lease.path
+        with closing(sqlite3.connect(generation / "scope.sqlite")) as db, db:
+            assert (
+                db.execute("DELETE FROM blocks WHERE ref = ?", (block,)).rowcount == 1
+            )
+
+    original = act(full, "topic", topic="properties")
+    calls = []
+    complete = scoped._complete
+
+    def verify(**kwargs):
+        calls.append(kwargs.get("repair", False))
+        return complete(**kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(scoped, "_complete", verify)
+        properties = act(scoped, "topic", topic="properties")
+    assert calls == ([True] if mode == "damaged" else [])
+    assert semantic(properties) == semantic(original)
+    assert properties["deck_context"]["member_ref"] == member
+    if retained:
+        assert [
+            (cell["quantity"]["record"]["values"], cell["quantity"]["unit"])
+            for item in properties["items"]
+            for cell in item["preview"]["cells"]
+            if cell["quantity"] is not None
+        ] == [(123.5, "dalton")]
+        detail = {"item_ref": properties["items"][0]["ref"]}
+        assert semantic(act(scoped, "open", **detail)) == semantic(
+            act(full, "open", **detail)
+        )
+        assert semantic(act(scoped, "back")) == semantic(original)
+    else:
+        assert properties["outcome"]["status"] == "not_saved"
+    if mode == "damaged":
+        restored = service.scope_cache.lookup(raw)
+        assert restored is not None and restored.lease.path != generation
+    assert semantic(act(scoped, "back")) == semantic(origin)
+    assert path.read_bytes() == raw
+
+
 def test_scoped_file_open_and_mid_trail_fallback(tmp_path, monkeypatch):
     from sabueso.explorer import _workspace_scope
 

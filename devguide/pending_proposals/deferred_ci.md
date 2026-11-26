@@ -9,6 +9,17 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse the native Properties result on a prepared trail (2026-11-25)
+
+From `f3358b4f`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks warm Properties and complete replay, including both original
+retained values and the saved absence. The
+[receipt](../evidence/interactive_scoped_properties_20261125.json)
+binds the backend attribution, selected offline gate and paired Qt
+observations to the changed source hashes. Git and #124 record the
+intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Run the local molecular preview beside a scoped reading (2026-11-25)
 
 From `b4ddd88d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

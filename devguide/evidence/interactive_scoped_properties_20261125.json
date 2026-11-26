@@ -1,0 +1,185 @@
+{
+  "parent": "f3358b4fdcae887dfd6667cc94256c09e00683f0",
+  "scope": "Saved 1SUX/BTS public Deck in actual Linux Qt under private Xvfb with the explicit local 1TCD 3D preview and verified BTS drawing.",
+  "source_sha256": {
+    "sabueso/explorer/_workspace_scope.py": "4d528d75c5ca26ac9449a767231de9268599039f29fc665b928272d16b033a2f",
+    "tests/explorer/test_workspace_scope_offline.py": "4bf90663d131039f657b6b4c157e2e4d2832ea09e661ec2693c9afe0b7577bc5"
+  },
+  "workspace_sha256": "e5596dd02f13a2b7580c4d92338ccd98d34ffcd5d790a78763eeb1eb831e3e02",
+  "model_sha256": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125",
+  "original_properties": {
+    "outcome": {
+      "status": "not_saved",
+      "reason": "Topic 'properties' was not retained with a supported historical verifier."
+    },
+    "view": "XV_62dbb979d370d8abb847ab0753eabfe745b3627ff6513342e5a814e38c718d7e",
+    "result": "XR_0f31ef3de2164610c39389c16b5ca39d6f4de41e469001f0b48cdd9d85dee4c2",
+    "deck_occurrence": "DM_a8e5e8a6c32b4555879b12eb02b741e1bdf52432cc72a79d4ed4adcca73f14ae"
+  },
+  "baseline_profile": {
+    "timing_s": {
+      "decode_s": 1.166,
+      "complete_verification_s": 11.513,
+      "native_topic_s": 0.025
+    },
+    "resources": {
+      "elapsed_s": 14.561,
+      "peak_owned_rss_bytes": 322740224,
+      "minimum_host_available_bytes": 41043861504,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qt": {
+    "protocol": "ABBA, with an isolated output directory and separate cold and warm Qt processes in each trial. Verified backend import roots, 2D source, occurrence, model state and exact Back.",
+    "trials": {
+      "before-1": {
+        "cold_s": {
+          "launch_to_reading": 22.067,
+          "launch_to_model_and_reading": 26.748
+        },
+        "warm_s": {
+          "launch_to_reading": 6.937,
+          "launch_to_model_and_reading": 11.719,
+          "back_to_instance": 0.264,
+          "follow_ligand_card": 0.861,
+          "drawing_source": 0.351,
+          "drawing_back": 1.316,
+          "properties": 14.047,
+          "properties_back": 1.109
+        },
+        "cache_database_bytes": 1622016
+      },
+      "after-1": {
+        "cold_s": {
+          "launch_to_reading": 19.93,
+          "launch_to_model_and_reading": 24.781
+        },
+        "warm_s": {
+          "launch_to_reading": 6.567,
+          "launch_to_model_and_reading": 11.202,
+          "back_to_instance": 0.366,
+          "follow_ligand_card": 1.021,
+          "drawing_source": 0.271,
+          "drawing_back": 1.177,
+          "properties": 0.804,
+          "properties_back": 1.354
+        },
+        "cache_database_bytes": 1638400
+      },
+      "after-2": {
+        "cold_s": {
+          "launch_to_reading": 19.795,
+          "launch_to_model_and_reading": 24.633
+        },
+        "warm_s": {
+          "launch_to_reading": 6.295,
+          "launch_to_model_and_reading": 10.821,
+          "back_to_instance": 0.233,
+          "follow_ligand_card": 1.038,
+          "drawing_source": 0.894,
+          "drawing_back": 1.166,
+          "properties": 0.661,
+          "properties_back": 1.647
+        },
+        "cache_database_bytes": 1638400
+      },
+      "before-2": {
+        "cold_s": {
+          "launch_to_reading": 21.078,
+          "launch_to_model_and_reading": 25.884
+        },
+        "warm_s": {
+          "launch_to_reading": 7.173,
+          "launch_to_model_and_reading": 11.989,
+          "back_to_instance": 0.171,
+          "follow_ligand_card": 1.001,
+          "drawing_source": 0.288,
+          "drawing_back": 0.884,
+          "properties": 14.05,
+          "properties_back": 0.263
+        },
+        "cache_database_bytes": 1622016
+      }
+    },
+    "medians": {
+      "before": {
+        "cold_s": {
+          "launch_to_reading": 21.572,
+          "launch_to_model_and_reading": 26.316
+        },
+        "warm_s": {
+          "launch_to_reading": 7.055,
+          "launch_to_model_and_reading": 11.854,
+          "back_to_instance": 0.217,
+          "follow_ligand_card": 0.931,
+          "drawing_source": 0.32,
+          "drawing_back": 1.1,
+          "properties": 14.049,
+          "properties_back": 0.686
+        }
+      },
+      "after": {
+        "cold_s": {
+          "launch_to_reading": 19.862,
+          "launch_to_model_and_reading": 24.707
+        },
+        "warm_s": {
+          "launch_to_reading": 6.431,
+          "launch_to_model_and_reading": 11.011,
+          "back_to_instance": 0.299,
+          "follow_ligand_card": 1.029,
+          "drawing_source": 0.582,
+          "drawing_back": 1.171,
+          "properties": 0.732,
+          "properties_back": 1.501
+        }
+      }
+    },
+    "resources": {
+      "elapsed_s": 225.306,
+      "peak_owned_rss_bytes": 2104381440,
+      "minimum_host_available_bytes": 39133065216,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "selected_offline": {
+    "passed": 64,
+    "checks": [
+      "Unretained Properties match the complete reader for scoped member and active trail.",
+      "Retained molecular weight preserves its dalton unit and exact result.",
+      "Opening a property row through complete replay preserves exact Back and source data.",
+      "Deleted continuation repairs the generation through the original reader."
+    ],
+    "resources": {
+      "elapsed_s": 105.87,
+      "peak_owned_rss_bytes": 250392576,
+      "minimum_host_available_bytes": 40266645504,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    }
+  }
+}

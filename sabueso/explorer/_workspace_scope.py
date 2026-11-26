@@ -34,10 +34,11 @@ from ._workspace import (
 )
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@6"
+FORMAT = "sabueso.verified_workspace_scope@7"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
+PROPERTIES_TOPIC = "properties"
 
 
 def _receiving_revision(*, drawing_source=False):
@@ -94,31 +95,51 @@ def _store_scope(connection, views):
     return scope
 
 
-def _drawing_source_point(connection, reading, point, drawing_location):
-    if drawing_location is None or not point["panel"].get("orientation"):
-        return
-    try:
-        location = drawing_location(reading)
-        if location is None:
-            return
-        from ._reference import independent_reading
-
-        candidate = reading.fork()
-        candidate.card_session = independent_reading(reading.card_session)
-        panel = candidate.dispatch(
-            {"name": "drawing_source", "revision": candidate.revision},
-            drawing_source=location,
-        )
-    except (ArgumentError, StorageError):
-        return
-    point["drawing_source"] = _store(
-        connection,
-        {
-            "location": location,
-            "origin": point["identity"],
-            "destination": {"panel": panel, "identity": _point(candidate)},
-        },
+def _retain_continuations(connection, reading, point, drawing_location):
+    location = None
+    if drawing_location is not None and point["panel"].get("orientation"):
+        try:
+            location = drawing_location(reading)
+        except (ArgumentError, StorageError):
+            pass
+    properties = any(
+        topic["name"] == PROPERTIES_TOPIC for topic in point["panel"]["topics"]
     )
+    if location is None and not properties:
+        return
+    from ._reference import independent_reading
+
+    try:
+        if isinstance(reading, _DeckSession):
+            prepared = reading.fork()
+            prepared.card_session = independent_reading(reading.card_session)
+        else:
+            prepared = independent_reading(reading)
+    except ArgumentError:
+        return
+
+    def retain(key, action, *, source=None):
+        candidate = prepared.fork()
+        try:
+            panel = candidate.dispatch(
+                {**action, "revision": candidate.revision}, drawing_source=source
+            )
+        except (ArgumentError, StorageError):
+            return
+        point[key] = _store(
+            connection,
+            {
+                "action": action,
+                "location": source,
+                "origin": point["identity"],
+                "destination": {"panel": panel, "identity": _point(candidate)},
+            },
+        )
+
+    if location is not None:
+        retain("drawing_source", {"name": "drawing_source"}, source=location)
+    if properties:
+        retain(PROPERTIES_TOPIC, {"name": "topic", "topic": PROPERTIES_TOPIC})
 
 
 def _retained_trail(connection, reading, *, drawing_location=None):
@@ -144,7 +165,7 @@ def _retained_trail(connection, reading, *, drawing_location=None):
             point["ligand_card_next"] = points[-1]["panel"]["view_ref"]
         points.append(point)
         following = reader.current
-    _drawing_source_point(connection, reading, points[0], drawing_location)
+    _retain_continuations(connection, reading, points[0], drawing_location)
     return _store(connection, list(reversed(points)))
 
 
@@ -357,26 +378,39 @@ class _RetainedTrail:
             return None
         return access
 
-    def _open_drawing_source(self, location):
+    def _open_continuation(self, key, action, *, location=None):
         point = self.points[self.position]
-        address = point.get("drawing_source")
-        if location is None or address is None:
+        address = point.get(key)
+        if address is None:
             raise _NeedsCompleteReading
-        source = self.reader.fetch(address)
-        if source["location"] != location or source["origin"] != point["identity"]:
+        continuation = self.reader.fetch(address)
+        if (
+            continuation["action"] != action
+            or continuation["location"] != location
+            or continuation["origin"] != point["identity"]
+        ):
             raise StorageError(
-                "The cached drawing source differs from its original binding."
+                "The cached continuation differs from its original binding."
             )
-        self.points = [*self.points[: self.position + 1], source["destination"]]
+        self.points = [
+            *self.points[: self.position + 1],
+            continuation["destination"],
+        ]
         self.position += 1
 
     def dispatch(self, request, *, drawing_source=None):
         name = request["name"]
-        fields = {"history_index"} if name == "back_to" else set()
+        fields = {"back_to": {"history_index"}, "topic": {"topic"}}.get(name, set())
         if set(request) != {"name", "revision", *fields}:
             raise ArgumentError("Malformed retained return action.")
         if name == "drawing_source":
-            self._open_drawing_source(drawing_source)
+            if drawing_source is None:
+                raise _NeedsCompleteReading
+            self._open_continuation(name, {"name": name}, location=drawing_source)
+        elif name == "topic" and request["topic"] == PROPERTIES_TOPIC:
+            self._open_continuation(
+                PROPERTIES_TOPIC, {"name": "topic", "topic": PROPERTIES_TOPIC}
+            )
         elif name == "ligand_card":
             expected = self.points[self.position].get("ligand_card_next")
             if (
@@ -478,14 +512,15 @@ class _ScopedReading:
 
     def _supported(self, body):
         reading = self.reading
+        name, topic = body["name"], body.get("topic")
         if isinstance(reading, _RetainedTrail):
-            return self.cached_action(body) or body["name"] in (
-                "drawing_source",
-                "ligand_card",
+            return (
+                self.cached_action(body)
+                or name in ("drawing_source", "ligand_card")
+                or name == "topic"
+                and topic == PROPERTIES_TOPIC
             )
         card = reading.card_session if isinstance(reading, _DeckSession) else reading
-        name = body["name"]
-        topic = body.get("topic")
         site = card is not None and _literal_scope.site_view(card.current)
         return (
             card is None
@@ -493,10 +528,9 @@ class _ScopedReading:
             or name == "drawing_source"
             or name == "topic"
             and topic == "sources"
-            # The verified catalog can prove this option-free topic was absent.
-            # A retained instance list still needs the original complete reader.
+            # The verified catalog can prove these option-free topics were absent.
             or name == "topic"
-            and topic == "ligand_instances"
+            and topic in ("ligand_instances", PROPERTIES_TOPIC)
             and card.explorer is not None
             and topic in card.explorer.capabilities.get("not_saved_topics", ())
             or name == "topic"

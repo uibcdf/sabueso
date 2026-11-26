@@ -392,6 +392,10 @@ still awaits unaided human receiving under S6.1.
 The 3D preview's independent lifetime now has a complete and scoped
 loopback control. Checkout Qt and existing portable workspace behavior
 are recorded separately from supported mapping and installed artifacts.
+On the active small retained trail, [Properties](interactive_workspace_reader_scope_20261124.md#open-properties-from-a-verified-retained-trail)
+uses the same native result and Back as the full reader, including the
+original `not_saved` outcome. First admission and narrower property
+operations that require complete replay remain distinct S6.2 costs.
 
 ## Current closeout ledger
 

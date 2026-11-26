@@ -87,9 +87,12 @@ opens the supplied CCD-supported ligand Card from the 1SUX BTS instance
 and preserves exact Back in saved workspaces. The [combined preview](pending_proposals/interactive_workspace_reader_scope_20261124.md#keep-a-live-3d-preview-beside-a-scoped-reading)
 lets a supplied 3D model and the verified 2D handoff accompany complete or
 scoped reading in the same window. The model remains explicitly unbound.
-Continue S6.2 with separate startup and first-import costs, installed
-provider receiving and wider workflow coverage before deciding on default
-use. An unaided researcher review of the shortcut remains open.
+The [prepared Properties result](pending_proposals/interactive_workspace_reader_scope_20261124.md#open-properties-from-a-verified-retained-trail)
+preserves both retained values with units and the original unavailable
+result without complete verification on the active scoped trail. Continue
+S6.2 with startup and first-import costs, installed provider receiving and
+wider workflow coverage before deciding on default use. An unaided
+researcher review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24
 
