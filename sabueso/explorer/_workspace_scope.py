@@ -40,6 +40,7 @@ LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
 PROPERTIES_TOPIC = "properties"
+MISSING_SOURCE_CLOSURE = "Required saved explanation/link closure was not retained."
 
 
 def _receiving_revision(*, drawing_source=False):
@@ -796,31 +797,14 @@ class _ScopedReading:
         return panel
 
     def complete_for_save(self):
+        if _sources_missing_save_closure(self):
+            raise StorageError(
+                f"{MISSING_SOURCE_CLOSURE} Return to a retained view before saving."
+            )
         if self.original is None:
             candidate = self.reading.fork()
             candidate.read_only = False
             return candidate
-        reading = self.reading
-        if (
-            isinstance(reading, _RetainedTrail)
-            and reading.sources is not None
-            and not reading.sources.binding["save_allowed"]
-        ):
-            raise StorageError(
-                "Required saved explanation/link closure was not retained. "
-                "Return to a retained view before saving."
-            )
-        if isinstance(reading, _DeckSession):
-            reading = reading.card_session
-        if (
-            isinstance(reading, _Session)
-            and _literal_scope.source_view(reading.current)
-            and not can_save(reading.current)
-        ):
-            raise StorageError(
-                "Required saved explanation/link closure was not retained. "
-                "Return to a retained view before saving."
-            )
         return self._complete()
 
     def retained_save_candidate(self):
@@ -940,6 +924,25 @@ class _ScopedReading:
                 "The complete reader did not recover the scoped return point."
             )
         return candidate
+
+
+def _sources_missing_save_closure(reading):
+    """Recognize this specific save refusal without completing a scoped reading."""
+    if isinstance(reading, _ScopedReading):
+        reading = reading.reading
+    if isinstance(reading, _RetainedTrail):
+        return (
+            reading.sources is not None and not reading.sources.binding["save_allowed"]
+        )
+    if isinstance(reading, _DeckSession):
+        reading = reading.card_session
+    return (
+        isinstance(reading, _Session)
+        and reading.explorer is not None
+        and reading.explorer.mode == "saved"
+        and _literal_scope.source_view(reading.current)
+        and not can_save(reading.current)
+    )
 
 
 class WorkspaceScope:

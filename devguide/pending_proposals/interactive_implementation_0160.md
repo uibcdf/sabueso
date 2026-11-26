@@ -417,9 +417,10 @@ The [three-journey Qt comparison](interactive_workspace_reader_scope_20261124.md
 receives first opening, prepared reopening, original source and workspace
 saving. The [retained Sources action](interactive_workspace_reader_scope_20261124.md#open-sources-from-the-prepared-researcher-trail)
 continues from the prepared activity reading through the original source
-without complete receiving. This path immediately reports the missing save
-closure. Keep the reader opt-in while addressing guidance before trying
-Save workspace and completing the remaining qualification.
+without complete receiving. The [save guidance](interactive_workspace_close_0160.md#explain-when-the-sources-branch-cannot-be-saved)
+shows a known missing closure before trying Save workspace with either
+reader. This adds presentation and an early save guard to the original
+workspace format. The scoped reader remains opt-in.
 
 The [optional 1BRS profile](interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the installed bidirectional view in the actual Card/Deck launcher.

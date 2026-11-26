@@ -810,6 +810,7 @@ def test_retained_trail_sources_keep_exact_pages_evidence_and_return(
     raw = path.read_bytes()
     service.load_reading(raw)
     complete = service.session
+    complete_service = _Service(tmp_path / "complete", complete)
     service.load_reading(raw)
     scoped = service.session
     original_complete = scoped._complete
@@ -818,14 +819,32 @@ def test_retained_trail_sources_keep_exact_pages_evidence_and_return(
         pytest.fail("A verified Sources action reopened the portable original")
 
     def compare(name, **kwargs):
-        cached = act(scoped, name, **kwargs)
-        assert semantic(cached) == semantic(act(complete, name, **kwargs))
+        cached = service.action({"name": name, "revision": scoped.revision, **kwargs})
+        original = complete_service.action(
+            {"name": name, "revision": complete.revision, **kwargs}
+        )
+        assert semantic(cached) == semantic(original)
         assert scoped._identity() == _point(complete)
         return cached
 
     monkeypatch.setattr(scoped, "_complete", forbidden)
     origin = compare("back")
+    assert service.workspace_state()["can_save"]
     sources = compare("topic", topic="sources")
+    for owner in (service, complete_service):
+        status = owner.workspace_state()
+        assert status["status"] == "unsaved"
+        assert status["save_blocked"] == "current_sources_closure"
+        assert not status["can_save"]
+        with pytest.raises(StorageError, match="closure was not retained"):
+            owner.workspace(
+                {"revision": owner.session.revision, "resolution_revision": ""}
+            )
+        assert owner.workspace_state() == status
+    assert not list(tmp_path.glob("workspace-*.json.gz"))
+    assert not complete_service.output_directory.exists()
+
+    archived = scoped.fork()
     first = sources["items"][0]["ref"]
     with pytest.raises(StorageError, match="closure was not retained"):
         scoped.complete_for_save()
@@ -838,6 +857,16 @@ def test_retained_trail_sources_keep_exact_pages_evidence_and_return(
     assert semantic(compare("back_to", history_index=len(origin["trail"]))) == semantic(
         origin
     )
+    assert service.workspace_state()["can_save"]
+    assert complete_service.workspace_state()["can_save"]
+    service.resolution_history.append((archived, None))
+    blocked = service.workspace_state()
+    assert not blocked["can_save"]
+    assert blocked["save_blocked"] == "query_history_sources_closure"
+    with pytest.raises(StorageError, match="Return to the previous query"):
+        service.workspace({"revision": scoped.revision, "resolution_revision": ""})
+    service.resolution_history.clear()
+    assert service.workspace_state()["save_blocked"] is None
     compare("topic", topic="sources")
     monkeypatch.setattr(scoped, "_complete", original_complete)
     assert semantic(compare("topic", topic="quality")) != semantic(later)

@@ -924,9 +924,9 @@ closure is incomplete. The guard preserves the current reading and
 existing files. The recovery test reopens the original activity panel,
 saves it and returns to the same Card overview after reopening.
 The time for the successful save in this scenario belongs to the
-recovered activity panel. The workspace-level Save control allows the
-attempt, then the writer detects the missing closure. Give the user
-earlier, route-specific guidance when a retained branch cannot be saved.
+recovered activity panel. In that comparison the workspace-level Save
+control allowed the attempt and the writer detected the missing closure.
+See the later [save guidance](interactive_workspace_close_0160.md#explain-when-the-sources-branch-cannot-be-saved).
 [Comparison receipts](../evidence/interactive_workspace_qt_journeys_20261125.json)
 
 ### Open Sources from the prepared researcher trail
@@ -942,9 +942,10 @@ page through the original items, open the exact assertion and go Back
 without a complete restore. The original closure determines whether a
 workspace can be saved from this branch. If the closure is absent, the
 service reports it before restoring the workspace. The attempted save
-leaves the reading and existing files intact. The window still offers the
-Save control, so route-specific guidance before clicking remains open.
-Actions outside the retained scope continue through complete admission.
+leaves the reading and existing files intact. The later
+[save guidance](interactive_workspace_close_0160.md#explain-when-the-sources-branch-cannot-be-saved)
+shows the reason before a save attempt. Actions outside the retained scope
+continue through complete admission.
 
 The selected offline gate passed 68 cases including complete-reader parity
 for a Card and a repeated Deck occurrence, second-page selection, off-page

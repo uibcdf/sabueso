@@ -1,0 +1,137 @@
+{
+  "base_commit": "0eb48d7e53edd5ab84ff8c647f401bc9069d0fa5",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "code_sha256": {
+    "frontend/explorer/src/app.tsx": "490133fb6f030fa0f6b3c40de2bd405198a6de98a43147b53ce190a31a0acd40",
+    "frontend/explorer/src/workspace_close.tsx": "49a7ef4b6b29fe90dce00ee19c1bb39224d203e4b13ec7fbc508ba0f18efea1e",
+    "sabueso/explorer/_assets/app.js": "43fbe85260a4ffeeeba60bbb6e31878d56140d9c1f0ccc255d2594f4e14a6996",
+    "sabueso/explorer/_service.py": "023bfb1db947fc2c1b2cf5871d5fb1113d7ef2272d9041fb79a570bf679117f8",
+    "sabueso/explorer/_workspace_scope.py": "a25111e6e05c6af24445d2a43f2e92284fa1a58fe9d6a49f6928176fd9b880cf",
+    "tests/explorer/test_workspace_scope_offline.py": "c1655d6ee47f4abdf98f197834091ffbeb3d82add664c24e583853e849a6d5ba"
+  },
+  "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+  "scope": "Same public researcher workspace as the previous Sources receipt. QtWebEngine 6.11.2 with Xvfb local software rendering with Python 3.14 editable Sabueso. Separate complete and warm opt-in runs through the original file picker.",
+  "matched_original_panel_fingerprints": {
+    "receipt": "interactive_workspace_trail_sources_20261125.json",
+    "panels": [
+      "opened",
+      "activity_back",
+      "first_useful_source_list",
+      "source",
+      "back",
+      "back_to_card"
+    ],
+    "excluded_operational_fields": [
+      "revision",
+      "indexed",
+      "can_save",
+      "can_pin_reference"
+    ]
+  },
+  "qt": {
+    "complete": {
+      "checks": {
+        "original_activity_can_save": true,
+        "notice_before_any_save_attempt": true,
+        "blockers_agree_with_service": true,
+        "prepared_sources_stays_indexed": true,
+        "original_assertion_still_readable": true,
+        "direct_save_still_refuses": true,
+        "replacement_guard_explains_and_cancels": true,
+        "native_close_guard_explains_and_cancels": true,
+        "back_restores_save_control": true,
+        "portable_original_unchanged": true
+      },
+      "timings_s": {
+        "shell": 2.7657,
+        "open": 17.0774,
+        "activity_back": 0.1818,
+        "first_useful_source_list": 0.1775,
+        "notice_from_sources_click": 0.1939,
+        "source": 0.1482,
+        "back": 0.1104,
+        "back_to_card": 0.1355
+      },
+      "peak_owned_rss_bytes": 1238568960,
+      "minimum_host_available_bytes": 41384296448,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "warm": {
+      "checks": {
+        "original_activity_can_save": true,
+        "notice_before_any_save_attempt": true,
+        "blockers_agree_with_service": true,
+        "prepared_sources_stays_indexed": true,
+        "original_assertion_still_readable": true,
+        "direct_save_still_refuses": true,
+        "replacement_guard_explains_and_cancels": true,
+        "native_close_guard_explains_and_cancels": true,
+        "back_restores_save_control": true,
+        "save_after_back_succeeds": true,
+        "saved_workspace_reopens_at_original_overview": true,
+        "portable_original_unchanged": true
+      },
+      "timings_s": {
+        "shell": 2.8084,
+        "open": 0.3978,
+        "activity_back": 0.1014,
+        "first_useful_source_list": 0.1519,
+        "notice_from_sources_click": 0.215,
+        "source": 0.2122,
+        "back": 0.1613,
+        "back_to_card": 0.0912,
+        "save_after_back": 50.1886
+      },
+      "peak_owned_rss_bytes": 1437339648,
+      "minimum_host_available_bytes": 41114464256,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      },
+      "saved_sha256": "8e78afb3a2f51f52fdb61bf25bf6375a7f1b85abfa74fa970619f8a4dc21f3c4"
+    }
+  },
+  "selected_offline": {
+    "passed": 78,
+    "tests": [
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_reference_reading_offline.py",
+      "tests/explorer/test_composition_offline.py",
+      "tests/explorer/test_service_offline.py"
+    ],
+    "elapsed_s": 103.102,
+    "peak_owned_rss_bytes": 563097600,
+    "minimum_host_available_bytes": 39965786112,
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        15,
+        16
+      ],
+      "native_threads": 1
+    }
+  },
+  "qualification": "The save blocker covers known missing original Sources closure. Additional writer failures are still handled by ordinary save verification. Full exact-head Linux, hosted and independent researcher gates are separate.",
+  "qt_warm_workspace_scope_before_whitespace_format_sha256": "02ce6c55298fb7f0f1438569bba0b26634cb06efbeb998a02a63c9e544673a23",
+  "qt_scope_module_ast_unchanged_by_formatting": true,
+  "frontend_gates": {
+    "typecheck": "passed",
+    "build": "passed"
+  }
+}

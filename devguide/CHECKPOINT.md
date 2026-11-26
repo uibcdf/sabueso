@@ -107,10 +107,10 @@ finds exact-repeat activity replay already covered. Prepared Qt reopening
 brings BTS sources and the site result close to one second. The
 [retained Sources action](pending_proposals/interactive_workspace_reader_scope_20261124.md#open-sources-from-the-prepared-researcher-trail)
 continues from the prepared researcher trail through the original assertion
-and Back, with an early refusal when the original Sources branch cannot be
-saved. The cache remains opt-in. Continue route-specific save guidance,
-installed provider receiving and the unaided researcher review before
-default-use qualification.
+and Back. The [save guidance](pending_proposals/interactive_workspace_close_0160.md#explain-when-the-sources-branch-cannot-be-saved)
+shows a known missing save closure in the workspace bar and in the close
+and replacement dialogs. The cache remains opt-in. Installed provider
+receiving and the unaided researcher review precede default-use qualification.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

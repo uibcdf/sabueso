@@ -437,7 +437,7 @@ function App(){
     <button disabled={!ready||busy} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
     <button disabled={!ready||busy} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
     <button disabled={!ready||busy} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
-    <button disabled={!ready||busy||!workspaceState?.can_save} onClick={()=>void saveWorkspace()}>Save workspace</button>
+    <button disabled={!ready||busy||!workspaceState?.can_save} aria-describedby={workspaceState?.save_blocked?'workspace-save-state':undefined} onClick={()=>void saveWorkspace()}>Save workspace</button>
     {workspaceSaved&&<button disabled={busy} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
     <input ref={file} type="file" hidden onChange={event=>{
       const selected=event.currentTarget.files?.[0];

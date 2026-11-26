@@ -70,6 +70,30 @@ clears after successful reopening, as it does after a successful upload.
 The [reopening receiving record](../evidence/interactive_workspace_reopen_guard_checkpoint_20261124.json)
 binds the selected native tests and actual Qt journeys.
 
+## Explain when the Sources branch cannot be saved
+
+The workspace bar and the close and replacement dialogs show a reason when
+the service can establish that a Sources branch lacks original explanation
+or link closure. The current branch points the user to Back. A blocked
+branch retained by a previous query points to that query and its trail.
+The workspace remains marked unsaved, and reading and cancellation remain
+available. The save controls become available again when the user leaves
+the blocked branch.
+
+The prepared reader uses the already verified source binding. The complete
+reader recognizes the same literal Sources operation and original closure.
+Direct save requests recheck the reason before touching output files.
+The writer retains its normal checks for other kinds of save failure.
+
+On the original public researcher workspace, Linux Qt showed the notice
+about 0.2 s after selecting Sources with either reader. Both runners still
+opened the same ChEMBL assertion and cancelled close and file replacement
+at the same point. Back enabled saving. The prepared-reader run saved
+from the recovered Card overview and reopened that exact overview through
+the picker. The original file remained byte-identical.
+
+[Receiving record](../evidence/interactive_workspace_save_guidance_20261126.json)
+
 ## Operational boundary
 
 One private service generation tracks accepted Card/Deck/original-file changes,

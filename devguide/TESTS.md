@@ -1167,6 +1167,11 @@ Card and an exact repeated Deck occurrence, refusal of an off-page item
 and early refusal when the original save closure is absent. Verify that an
 unsupported action still restores the complete original reading. The
 private scope cache format changes independently of the portable workspace.
+For the Sources save notice, verify current and previous-query blockers,
+unchanged unsaved status, disabled workspace saving and preserved output.
+Exercise the workspace bar, closing and replacement with the actual Qt
+complete and prepared readers. Return to the Card, save and reopen the
+original position. See the [save guidance receipt](evidence/interactive_workspace_save_guidance_20261126.json).
 For canonical envelope reuse, compare its seal and UTF-8 length to the
 writer and recheck the address of each native component. Include non-ASCII
 text, signed zero, adjacent numeric kinds and a newly sealed envelope that

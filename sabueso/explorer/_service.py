@@ -128,10 +128,22 @@ class _Service:
     def _workspace_changed(self):
         self._workspace_revision = secrets.token_hex(16)
 
+    def _workspace_save_blocker(self):
+        from ._workspace_scope import _sources_missing_save_closure
+
+        if _sources_missing_save_closure(self.session):
+            return "current_sources_closure"
+        if any(
+            _sources_missing_save_closure(reading)
+            for reading, _ in self.resolution_history
+        ):
+            return "query_history_sources_closure"
+        return None
+
     def workspace_state(self):
         """Cheap operational status; never serialize or acquire knowledge to check it."""
         present = bool(self.session or self.resolution or self.resolution_history)
-        can_save = present and all(
+        save_supported = present and all(
             not getattr(session, "read_only", False)
             or hasattr(session, "complete_for_save")
             for session in (
@@ -139,6 +151,7 @@ class _Service:
                 *(reading for reading, _ in self.resolution_history),
             )
         )
+        save_blocked = self._workspace_save_blocker() if save_supported else None
         job = self.queries.descriptor()
         return {
             "state_ref": self._workspace_revision,
@@ -146,10 +159,11 @@ class _Service:
             if not present
             else "saved"
             if self._indexed
-            and not can_save
+            and not save_supported
             or self._workspace_revision == self._saved_workspace_revision
             else "unsaved",
-            "can_save": can_save,
+            "can_save": save_supported and save_blocked is None,
+            "save_blocked": save_blocked,
             "pending_query": bool(job and job["state"] in {"running", "ready"}),
             "reading_revision": self.session.revision if self.session else "",
             "resolution_revision": self.resolution.revision if self.resolution else "",
@@ -598,6 +612,18 @@ class _Service:
             self._saved_workspace_revision = self._workspace_revision
         else:
             from ._workspace import save_workspace
+            from ._workspace_scope import MISSING_SOURCE_CLOSURE
+
+            blocker = self._workspace_save_blocker()
+            if blocker == "current_sources_closure":
+                raise StorageError(
+                    f"{MISSING_SOURCE_CLOSURE} Return to a retained view before saving."
+                )
+            if blocker == "query_history_sources_closure":
+                raise StorageError(
+                    f"{MISSING_SOURCE_CLOSURE} Return to the previous query and "
+                    "navigate back from its Sources branch before saving."
+                )
 
             output = Path(self.output_directory)
             try:

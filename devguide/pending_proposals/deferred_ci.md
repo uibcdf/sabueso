@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Show the Sources save blocker before a save attempt (2026-11-26)
+
+From `0eb48d7e`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the known workspace save blocker, unsaved-state guards and recovery
+through Back. The [receipt](../evidence/interactive_workspace_save_guidance_20261126.json)
+records the selected offline and Qt checks. Git and #124 record the
+intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Receive the optional installed 1BRS profile (2026-11-25)
 
 From `030e489b`, [Forgejo #149](https://git.uibcdf.org/MolI/sabueso/issues/149)

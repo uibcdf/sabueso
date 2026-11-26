@@ -1,7 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
 
-export type WorkspaceState={state_ref:string;status:'empty'|'saved'|'unsaved';can_save:boolean;pending_query:boolean;reading_revision:string;resolution_revision:string};
+type SaveBlocker='current_sources_closure'|'query_history_sources_closure';
+export type WorkspaceState={state_ref:string;status:'empty'|'saved'|'unsaved';can_save:boolean;save_blocked:SaveBlocker|null;pending_query:boolean;reading_revision:string;resolution_revision:string};
 type Api=(path:string,body?:unknown)=>Promise<any>;
+const saveBlockMessages:Record<SaveBlocker,string>={
+  current_sources_closure:'This Sources branch lacks details needed to save the workspace. Use Back to return to a reading you can save.',
+  query_history_sources_closure:'An earlier query includes a Sources branch that cannot be saved. Return to that query and use Back.',
+};
 const saveMessages:Record<string,string>={
   preparing:'Preparing the workspace…',
   verifying:'Verifying the workspace…',
@@ -118,9 +123,12 @@ export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
   const attempt=active.current;
   const replacing=attempt?.kind==='replace';
   const action=replacing?(attempt.reopening?'reopen':'open'):'close';
+  const blocker=check?.state?.save_blocked;
   return {isActive:()=>active.current!==null,confirmReplacement,dialog:check?<dialog className="close-workspace" ref={dialog} aria-labelledby="close-workspace-title" onCancel={event=>{event.preventDefault();if(!savingRef.current)cancel();}}>
     <h2 id="close-workspace-title">{replacing?'Replace the current workspace?':'Close Sabueso?'}</h2>
-    <p>{check.busy?'An operation is still running. Wait to save its completed reading, or cancel closing.':check.state?.status==='unsaved'?'Save the current readings and navigation as a workspace to keep them.':'Check your workspace before closing.'}</p>
+    <p>{check.busy?'An operation is still running. Wait to save its completed reading, or cancel closing.'
+      :blocker?'Cancel to keep your current reading. '+saveBlockMessages[blocker]
+      :check.state?.status==='unsaved'?'Save the current readings and navigation as a workspace to keep them.':'Check your workspace before closing.'}</p>
     {check.state?.pending_query&&<p>{replacing?'A source query or unopened result remains available separately. Saving includes only the readings already opened.':'A source query or unopened result is pending. Closing discards it; saving includes only the readings already opened.'}</p>}
     <p>Workspace saving includes original readings, navigation and source-query history. Layout and molecular camera, selection and scene are separate.</p>
     {check.error&&<p role="alert">{check.error}</p>}
@@ -134,5 +142,10 @@ export function useWorkspaceGuard(api:Api,accept:(result:any)=>void){
 }
 
 export function WorkspaceSaveStatus({state}:{state:WorkspaceState|null}){
-  return <span className="workspace-save-state" aria-label="Workspace save state" data-save-state={state?.status??'unknown'}>{state?.status==='saved'?'Workspace saved':state?.status==='unsaved'?'Workspace has unsaved readings or navigation':state?.status==='empty'?'No workspace to save':'Workspace save state unavailable'}</span>;
+  const blocker=state?.save_blocked;
+  const summary=state?.status==='saved'?'Workspace saved':state?.status==='unsaved'?'Workspace has unsaved readings or navigation':state?.status==='empty'?'No workspace to save':'Workspace save state unavailable';
+  return <span id="workspace-save-state" className="workspace-save-state" aria-live="polite"
+    data-save-state={state?.status??'unknown'} data-save-blocked={blocker??undefined}>
+    {summary}{blocker&&'. '+saveBlockMessages[blocker]}
+  </span>;
 }
