@@ -94,9 +94,11 @@ S6.2 with the [first-import envelope increment](pending_proposals/interactive_wo
 The larger public BTS backend median fell from 30.45 s to 26.55 s with
 the original native checks. The [Back attribution](pending_proposals/interactive_workspace_reader_scope_20261124.md#attribute-back-with-an-active-model)
 separates reading-service time and the browser's committed reading.
-Continue with native-record reuse, installed provider receiving and wider
-workflow coverage before deciding on default use. An unaided researcher
-review of the shortcut remains open.
+The [native scalar-length increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-scalar-lengths-in-native-shared-value-decoding)
+reduces repeated size computation during format-36 unpacking with the exact
+original logical budget. Continue with native-verification costs, installed
+provider receiving and wider workflow coverage before deciding on default use.
+An unaided researcher review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24
 

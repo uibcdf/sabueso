@@ -513,6 +513,37 @@ def test_current_cached_records_keep_entities_units_and_positions():
     assert len(restored["objects"]["synthetic"]["positions"]) == 3
 
 
+def test_current_unpack_reuses_scalar_sizes_without_merging_types(monkeypatch):
+    from sabueso.core import card_exploration_shared_values_v12 as current
+
+    label = "repeated-α-field"
+    source = _current_codec_original(
+        current,
+        [
+            {label: [index, True, 1, 1.0, False, 0, 0.0, -0.0, None]}
+            for index in range(12)
+        ],
+    )
+    packet = _seal(current.pack(source, threshold=0, min_saving=-(10**9)))
+    original_size = current._scalar_size
+    visits = []
+
+    def measure(value):
+        if value == label:
+            visits.append(value)
+        return original_size(value)
+
+    monkeypatch.setattr(current, "_scalar_size", measure)
+    expected = canonical_json(source).encode("utf-8")
+    for count in (1, 2):
+        reopened, report = current.unpack(packet, limit=len(expected))
+        assert canonical_json(reopened).encode("utf-8") == expected
+        assert report["logical_bytes"] == len(expected)
+        assert visits == [label] * count
+    with pytest.raises(ArgumentError, match="max_logical_bytes"):
+        current.unpack(packet, limit=len(expected) - 1)
+
+
 @pytest.mark.parametrize("change", ["record", "member", "outer"])
 def test_current_shared_reader_checks_each_physical_seal(change):
     from sabueso.core import card_exploration_shared_values_v12 as current

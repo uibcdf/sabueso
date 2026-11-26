@@ -1166,6 +1166,11 @@ writer and recheck the address of each native component. Include non-ASCII
 text, signed zero, adjacent numeric kinds and a newly sealed envelope that
 retains an old Card or Deck address after changing its bytes. The inner
 native and total logical-size gates still apply.
+For format-36 scalar-length reuse, select
+`tests/core/test_exploration_shared_values_offline.py` with the workspace
+and native Deck gates. Check repeated Unicode keys, integers and
+booleans, both floating-point zeros, identical expanded byte counts,
+one-byte-over-budget refusal and a separate cache for each decode.
 
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package

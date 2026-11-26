@@ -401,6 +401,9 @@ reduces repeated outer serialization while preserving native verification.
 The [Back attribution](interactive_workspace_reader_scope_20261124.md#attribute-back-with-an-active-model)
 records service and UI timing around the live viewport as distinct
 observations under S6.2.
+The [native scalar-length increment](interactive_workspace_reader_scope_20261124.md#reuse-scalar-lengths-in-native-shared-value-decoding)
+checks exact physical seals and the same logical charge while reusing
+repeated canonical lengths in format 36.
 
 ## Current closeout ledger
 

@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse exact scalar lengths during native unpacking (2026-11-25)
+
+From `a3242e28`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks per-packet scalar-length reuse in the native decoder. The
+[receipt](../evidence/interactive_workspace_native_scalar_lengths_20261125.json)
+records 159 selected offline cases and two paired observations per original,
+including the exact logical charges and reading identities. Git and #124
+record the intermediate `[skip ci]` head. Full exact-head Linux and deferred
+hosted qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse canonical components during first workspace admission (2026-11-25)
 
 From `8e113e12`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

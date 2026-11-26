@@ -761,6 +761,32 @@ All 94 selected offline cases passed, including canonical byte-count
 parity and refusal of resealed substituted Card or Deck components.
 [First-import and Back receipt](../evidence/interactive_workspace_first_open_and_back_20261125.json)
 
+### Reuse scalar lengths in native shared-value decoding
+
+The initial probe on the researcher and larger BTS archives spent about
+0.68 and 0.66 s on captured Card schema, quantity seals and snapshot
+checks. Reuse keyed by verified shared records would chiefly help the
+researcher archive, where two native packets use the shared format.
+Both archives spend more time in the current shared-value decoder.
+
+During native format-36 unpacking, keep a bounded per-packet cache of
+canonical lengths for exact strings and integers. JSON null and boolean
+lengths are fixed. Each floating-point encoding keeps its own length,
+including the different representations of signed zero. The decoder
+still verifies record and packet digests, references and their reachability,
+mapping keys, expanded logical length, and per-component size limits.
+Each logical occurrence keeps its full byte charge. Reuse of complete
+validated records across native packets remains a separate experiment.
+
+Two headless observations per version on each original gave a median
+native unpacking time of 5.59 s before and 5.24 s after for the larger
+BTS archive. Its median complete admission, measured after transport
+decoding, was 25.96 and 25.17 s. The researcher archive moved from
+2.42 to 2.38 s in native unpacking, with complete admission near 18 s
+in both versions. All samples restored the same panel and logical
+byte count. All 159 selected offline cases passed.
+[Native decoding receipt](../evidence/interactive_workspace_native_scalar_lengths_20261125.json)
+
 ### Attribute Back with an active model
 
 An instrumented Qt loop repeated Properties and Back on the same
@@ -792,7 +818,7 @@ regression. Keep the instrumentation scope explicit in further Qt runs.
 | Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
 | Save and reopen through the original writer | Implemented at bounded scope | Complete portable save from scoped navigation, guarded replacement and independent receiving of saved results |
 | Save a large retained Deck sources page | Implemented at bounded scope | The original Deck stores the retained capture once. The exact member occurrence, source page and Back trail round-trip independently |
-| Improve independent first import | Direct header and envelope verification implemented | Same logical header predicates, workspace seal, native component addresses and logical budget. Shared native-record reuse remains a separate prospective increment |
+| Improve independent first import | Direct header and envelope verification plus native scalar-length reuse implemented | Same logical header predicates, workspace seal, native component addresses and logical budget. Reuse of complete verified native records remains a separate prospective increment |
 | Choose default use | Pending | Native action and save parity on normal Qt workflows, recovery and supported-platform receiving, with faster complete journeys and controlled memory and storage |
 | Revisit the portable format | Pending | Remaining first-import delay or an evidenced storage limitation justifies an independently verifiable portable format |
 

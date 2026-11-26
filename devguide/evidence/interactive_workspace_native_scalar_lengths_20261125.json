@@ -1,0 +1,194 @@
+{
+  "parent": "a3242e283ae8d42e34a4bffede8d86fcef48f0af",
+  "scope": "Original public researcher and larger BTS workspaces, complete headless Linux checkout admission in Python 3.14. Host-level Qt timing is outside this receipt.",
+  "source_sha256": {
+    "sabueso/core/card_exploration_shared_values_v12.py": "bde8076e7d93a16b0f5e9997db18fd83399b972d19166b95ebb74bc21103734c",
+    "tests/core/test_exploration_shared_values_offline.py": "a9a4aab8af834459a4c3709bf63b52a2d9a2bb63a6c6afe7f8b5940bf2fa73fb"
+  },
+  "workloads": {
+    "researcher": {
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "reading_view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "reading_result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "native_formats": [
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@1"
+      ],
+      "logical_bytes": 210602565,
+      "trials": {
+        "before-2": {
+          "transport_s": 1.0943,
+          "complete_admission_s": 17.4021,
+          "unpack_s": 2.3092,
+          "physical_digests_s": 0.9126,
+          "native_expansion_after_digests_s": 1.3965
+        },
+        "after-1": {
+          "transport_s": 1.1256,
+          "complete_admission_s": 17.9698,
+          "unpack_s": 2.3617,
+          "physical_digests_s": 0.9712,
+          "native_expansion_after_digests_s": 1.3905
+        },
+        "after-2": {
+          "transport_s": 1.1943,
+          "complete_admission_s": 18.0525,
+          "unpack_s": 2.3964,
+          "physical_digests_s": 1.0045,
+          "native_expansion_after_digests_s": 1.3919
+        },
+        "before-3": {
+          "transport_s": 1.1536,
+          "complete_admission_s": 18.6435,
+          "unpack_s": 2.5361,
+          "physical_digests_s": 1.0083,
+          "native_expansion_after_digests_s": 1.5277
+        }
+      },
+      "medians": {
+        "before": {
+          "transport_s": 1.1239,
+          "complete_admission_s": 18.0228,
+          "unpack_s": 2.4226,
+          "physical_digests_s": 0.9605,
+          "native_expansion_after_digests_s": 1.4621
+        },
+        "after": {
+          "transport_s": 1.16,
+          "complete_admission_s": 18.0111,
+          "unpack_s": 2.3791,
+          "physical_digests_s": 0.9879,
+          "native_expansion_after_digests_s": 1.3912
+        }
+      }
+    },
+    "bts": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "reading_view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+      "reading_result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+      "native_formats": [
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@36",
+        "sabueso.card_exploration@1",
+        "sabueso.card_exploration@1"
+      ],
+      "logical_bytes": 260199209,
+      "trials": {
+        "before-2": {
+          "transport_s": 2.848,
+          "complete_admission_s": 25.7228,
+          "unpack_s": 5.556,
+          "physical_digests_s": 2.2798,
+          "native_expansion_after_digests_s": 3.2762
+        },
+        "after-1": {
+          "transport_s": 2.8393,
+          "complete_admission_s": 24.9072,
+          "unpack_s": 5.1936,
+          "physical_digests_s": 2.2375,
+          "native_expansion_after_digests_s": 2.9561
+        },
+        "after-2": {
+          "transport_s": 2.7909,
+          "complete_admission_s": 25.4329,
+          "unpack_s": 5.2784,
+          "physical_digests_s": 2.305,
+          "native_expansion_after_digests_s": 2.9735
+        },
+        "before-3": {
+          "transport_s": 2.8543,
+          "complete_admission_s": 26.1961,
+          "unpack_s": 5.6182,
+          "physical_digests_s": 2.4143,
+          "native_expansion_after_digests_s": 3.2039
+        }
+      },
+      "medians": {
+        "before": {
+          "transport_s": 2.8511,
+          "complete_admission_s": 25.9595,
+          "unpack_s": 5.5871,
+          "physical_digests_s": 2.3471,
+          "native_expansion_after_digests_s": 3.2401
+        },
+        "after": {
+          "transport_s": 2.8151,
+          "complete_admission_s": 25.1701,
+          "unpack_s": 5.236,
+          "physical_digests_s": 2.2712,
+          "native_expansion_after_digests_s": 2.9648
+        }
+      }
+    }
+  },
+  "initial_capture_attribution": {
+    "researcher": {
+      "check_card_schema": {
+        "calls": 20,
+        "seconds": 0.0003
+      },
+      "verify": {
+        "calls": 20,
+        "seconds": 0.4543
+      },
+      "snapshot_id": {
+        "calls": 20,
+        "seconds": 0.2304
+      }
+    },
+    "bts": {
+      "check_card_schema": {
+        "calls": 16,
+        "seconds": 0.0002
+      },
+      "verify": {
+        "calls": 16,
+        "seconds": 0.4765
+      },
+      "snapshot_id": {
+        "calls": 16,
+        "seconds": 0.1802
+      }
+    }
+  },
+  "paired_scope": "ABBA per public original, fresh process per trial and one pinned CPU. Full admission includes native checks, and transport decode is timed separately.",
+  "offline": {
+    "passed": 159,
+    "checks": [
+      "Exact expanded logical bytes and reading on both original workspaces before and after.",
+      "Repeated Unicode keys, exact numeric kinds, booleans and signed zero.",
+      "Independent length reuse per unpack, refusal one byte beyond the logical budget, and the existing physical and native verifier checks."
+    ],
+    "resources": {
+      "elapsed_s": 196.325,
+      "peak_owned_rss_bytes": 325767168,
+      "minimum_host_available_bytes": 38144659456,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "paired_resources": {
+    "elapsed_s": 209.665,
+    "peak_owned_rss_bytes": 516763648,
+    "minimum_host_available_bytes": 38144659456,
+    "survivors_after_command": [],
+    "limits": {
+      "owned_rss_bytes": 4294967296,
+      "host_available_bytes": 17179869184,
+      "cpu_affinity": [
+        16
+      ],
+      "native_threads": 1
+    }
+  }
+}

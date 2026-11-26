@@ -7,6 +7,7 @@ Original exploration verifiers receive the complete logical views unchanged.
 
 import hashlib
 import math
+from functools import lru_cache
 from json.encoder import encode_basestring
 
 from .errors import ArgumentError, StorageError
@@ -144,8 +145,6 @@ def pack(
     logical_bytes = measure(bundle, limit)
     if logical_bytes <= threshold:
         return bundle
-    from functools import lru_cache
-
     # Keep exact physical-encoding work local to this packing call.
     cached_text_size = lru_cache(maxsize=MEMO_LIMIT)(_scalar_size)
     values, memo = {}, {}
@@ -367,6 +366,19 @@ def unpack(
         "Shared exploration integrity binding differs.",
     )
 
+    cached_size = lru_cache(maxsize=MEMO_LIMIT)(_scalar_size)
+
+    def scalar_size(token):
+        kind = type(token)
+        if kind is str or kind is int:
+            return cached_size(token)
+        if token is None:
+            return 4
+        if kind is bool:
+            return 4 if token else 5
+        # Floating equality does not distinguish 0.0 from -0.0.
+        return _scalar_size(token)
+
     def reference(token):
         if type(token) is dict:
             _require(
@@ -376,7 +388,7 @@ def unpack(
                 "Unknown or malformed shared value reference.",
             )
             return token["value_ref"]
-        _scalar_size(token)
+        scalar_size(token)
         return None
 
     root = reference(bundle["root"])
@@ -389,7 +401,7 @@ def unpack(
                 set(record) == {"kind", "value"} and type(record["value"]) is str,
                 "Invalid shared text.",
             )
-            size = _scalar_size(record["value"])
+            size = scalar_size(record["value"])
             _require(size >= TEXT_THRESHOLD, "Noncanonical shared text.")
             tokens = []
         elif kind in ("mapping", "array"):
@@ -413,7 +425,7 @@ def unpack(
                 )
                 tokens = [p[1] for p in items]
                 size = (
-                    2 + max(0, len(items) - 1) + sum(_scalar_size(k) + 1 for k in keys)
+                    2 + max(0, len(items) - 1) + sum(scalar_size(k) + 1 for k in keys)
                 )
             else:
                 tokens = items
@@ -425,7 +437,7 @@ def unpack(
             if type(token) is dict:
                 refs.append(reference(token))
             else:
-                size += _scalar_size(token)
+                size += scalar_size(token)
         children[key], local_size[key] = refs, size
 
     # Iterative traversal rejects cycles and computes logical bytes with repeated
@@ -471,13 +483,13 @@ def unpack(
     )
 
     def token_size(token):
-        return sizes[token["value_ref"]] if type(token) is dict else _scalar_size(token)
+        return sizes[token["value_ref"]] if type(token) is dict else scalar_size(token)
 
     # A small graph cannot inflate one value/header beyond the original decoded
     # ceiling. Only repetition between views gets the separate logical budget.
     from .exploration_transport import _check
 
-    non_views = sizes[root] - token_size(header["views"]) - _scalar_size("views") - 2
+    non_views = sizes[root] - token_size(header["views"]) - scalar_size("views") - 2
     _check("max_decoded_bytes", non_views, component_limit)
     views_ref = reference(header["views"])
     _require(
