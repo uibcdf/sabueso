@@ -104,11 +104,20 @@ cells, support and typed locations. The [native view identity increment](pending
 uses the reconstructed item references for display identity and generic state
 verification. The [three-journey comparison](pending_proposals/interactive_workspace_reader_scope_20261124.md#compare-complete-and-scoped-qt-journeys)
 finds exact-repeat activity replay already covered. Prepared Qt reopening
-brings BTS sources and the site result close to one second, while Sources
-from the prepared researcher activity trail still invokes complete
-admission. The cache remains opt-in. Continue that Sources action,
-save feedback, installed provider receiving and the unaided researcher
-review before default-use qualification.
+brings BTS sources and the site result close to one second. The
+[retained Sources action](pending_proposals/interactive_workspace_reader_scope_20261124.md#open-sources-from-the-prepared-researcher-trail)
+continues from the prepared researcher trail through the original assertion
+and Back, with an early refusal when the original Sources branch cannot be
+saved. The cache remains opt-in. Continue route-specific save guidance,
+installed provider receiving and the unaided researcher review before
+default-use qualification.
+
+The [linked MolSysSketcher review](https://git.uibcdf.org/MolI/sabueso/issues/149)
+receives the draft's 1BRS mapping evidence. A refreshed
+[draft PR #150](https://git.uibcdf.org/MolI/sabueso/pulls/150) needs exact
+occurrence receiving through the complete and prepared readers and a verified
+shared ESM. The linked preview and independent 3D dock need distinct placement
+and lifecycle checks before adoption.
 
 ## First guided researcher walkthrough — 2026-11-24
 

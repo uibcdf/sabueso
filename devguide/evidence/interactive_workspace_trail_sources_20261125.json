@@ -1,0 +1,263 @@
+{
+  "base_commit": "d134f49282fca4a2e3be84f634db0a30e46b75fc",
+  "changed_code_sha256": {
+    "sabueso/explorer/_workspace_scope.py": "673daa15fc6065b0133121f7c2f5c2fce0dc6e3d2333dfe47c6afbd83757ddd0",
+    "tests/explorer/test_workspace_scope_offline.py": "f40fbbd6fadc3f967d1fb2ed30bd99004ade674d2b5f8a8d6437fd899885bf16"
+  },
+  "scope": "Opt-in local verified cache format 8. Linux Qt/Xvfb with software rendering and editable Python 3.14. Each candidate Qt run starts a fresh application against the same prepared cache and selects the unchanged public original through the native file picker.",
+  "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+  "historical_qt_comparison": {
+    "product_source": "f909c6f0afe3dacf66600ebd743e82e5b26e5287",
+    "receipt": "interactive_workspace_qt_journeys_20261125.json",
+    "profile": "qt.researcher.warm",
+    "first_source_list_from_picker_s": 19.2241,
+    "matched_panel_fingerprints": {
+      "opened": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+      "activity_back": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+      "first_useful_source_list": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+      "source": "5ce68029ae10b0dcff10c2980aa527a4e3e6de85b9d1086797fecf89cfbf65c2",
+      "back": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994"
+    },
+    "fingerprint_exclusions": [
+      "revision",
+      "indexed",
+      "can_save",
+      "can_pin_reference"
+    ]
+  },
+  "qt": [
+    {
+      "timings": {
+        "shell": 2.9892,
+        "open": 0.4129,
+        "activity_back": 0.1043,
+        "first_useful_source_list": 0.3866,
+        "first_source_list_from_picker": 1.0122,
+        "source": 0.1494,
+        "back": 0.1743,
+        "source_save_refusal": 0.261,
+        "back_to_card": 0.0899
+      },
+      "snapshots": {
+        "opened": {
+          "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+          "title": "Targets, measurements and assay context",
+          "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+          "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+          "count": 1,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "activity_back": {
+          "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+          "title": "Card overview",
+          "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+          "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+          "count": 10,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "first_useful_source_list": {
+          "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+          "title": "Source statements",
+          "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+          "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+          "count": 18,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "source": {
+          "sha256": "5ce68029ae10b0dcff10c2980aa527a4e3e6de85b9d1086797fecf89cfbf65c2",
+          "title": "ChEMBL · CHEMBL1161789 · properties.physchem.rotatable_bonds",
+          "view": "XV_daadb7bf96648953a90ba277dbf5326f27aa6949f6ecd79c9dd69ac8b92967c0",
+          "result": "XR_264399f59d1ab87185402f5cefb632c7c4fc9ba85b41e08677f09219a4262a17",
+          "count": 8,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "back": {
+          "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+          "title": "Source statements",
+          "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+          "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+          "count": 18,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "back_to_card": {
+          "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+          "title": "Card overview",
+          "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+          "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+          "count": 10,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        }
+      },
+      "refusal": "Error: Required saved explanation/link closure was not retained. Return to a retained view before saving.",
+      "cache_before_bytes": 1999376,
+      "cache_after_journey_bytes": 1999376
+    },
+    {
+      "timings": {
+        "shell": 2.792,
+        "open": 0.337,
+        "activity_back": 0.1108,
+        "first_useful_source_list": 0.1541,
+        "first_source_list_from_picker": 0.7148,
+        "source": 0.1846,
+        "back": 0.2033,
+        "source_save_refusal": 0.25,
+        "back_to_card": 0.0956
+      },
+      "snapshots": {
+        "opened": {
+          "sha256": "937c3b12486e528080107250aab0aaffab44d9022d4b16984a0b24255104238d",
+          "title": "Targets, measurements and assay context",
+          "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+          "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+          "count": 1,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "activity_back": {
+          "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+          "title": "Card overview",
+          "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+          "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+          "count": 10,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "first_useful_source_list": {
+          "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+          "title": "Source statements",
+          "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+          "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+          "count": 18,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "source": {
+          "sha256": "5ce68029ae10b0dcff10c2980aa527a4e3e6de85b9d1086797fecf89cfbf65c2",
+          "title": "ChEMBL · CHEMBL1161789 · properties.physchem.rotatable_bonds",
+          "view": "XV_daadb7bf96648953a90ba277dbf5326f27aa6949f6ecd79c9dd69ac8b92967c0",
+          "result": "XR_264399f59d1ab87185402f5cefb632c7c4fc9ba85b41e08677f09219a4262a17",
+          "count": 8,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "back": {
+          "sha256": "4d992d9b79f75b8d47f2dd6161169a54269fd9bbe44d49132772b8b8e1d02994",
+          "title": "Source statements",
+          "view": "XV_fe4308ef8f058d5d828d2ba0f782ee2ace7ea02c9de7a6a10207d365f65357dc",
+          "result": "XR_a9c5e1f991ce9d51dddb3df025d2d9fbfedf9d5e6e02c3d1165d61c51f73067f",
+          "count": 18,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        },
+        "back_to_card": {
+          "sha256": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+          "title": "Card overview",
+          "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+          "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+          "count": 10,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 0
+        }
+      },
+      "refusal": "Error: Required saved explanation/link closure was not retained. Return to a retained view before saving.",
+      "cache_before_bytes": 1999376,
+      "cache_after_journey_bytes": 1999376
+    }
+  ],
+  "backend_seconds": {
+    "first_complete_admission_and_cache_publication": 20.723871,
+    "prepared_reopen": 0.034433,
+    "sources": 0.006503,
+    "open_original_assertion": 0.00418,
+    "back_to_sources": 0.007869,
+    "source_save_refusal": 5.1e-05
+  },
+  "save_scope": "The original researcher Sources branch lacks save closure. Both Qt attempts left the active source list and output files intact. The successful save and later portable reopen measured in the historical receipt were from the recovered activity panel.",
+  "selected_offline": {
+    "status": "passed",
+    "passed": 68,
+    "files": [
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_reference_reading_offline.py",
+      "tests/explorer/test_composition_offline.py"
+    ],
+    "arguments": [
+      "-n",
+      "2",
+      "--dist=loadfile",
+      "-m",
+      "not online",
+      "--receptor=llm"
+    ]
+  },
+  "resources": {
+    "real-final": {
+      "elapsed_s": 22.602,
+      "peak_owned_rss_bytes": 348282880,
+      "minimum_host_available_bytes": 39130988544,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-final": {
+      "elapsed_s": 11.627,
+      "peak_owned_rss_bytes": 999608320,
+      "minimum_host_available_bytes": 41791127552,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          15,
+          16
+        ],
+        "native_threads": 1
+      }
+    },
+    "selected": {
+      "elapsed_s": 106.048,
+      "peak_owned_rss_bytes": 566845440,
+      "minimum_host_available_bytes": 39127519232,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          17,
+          18
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "qualification": "Selected local receiving only. Default reader, full exact-head Linux, installed provider receiving and unaided researcher acceptance are separate gates."
+}

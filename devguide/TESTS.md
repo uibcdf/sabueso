@@ -1161,6 +1161,12 @@ For workspace @2, also check binding to the exact Deck occurrence, native
 view identities, typed page offsets and refusal of altered records after
 resealing. Receive workspace @1 and @2 through the complete, scoped and
 local indexed readers.
+For Sources on a prepared trail, compare the original source list, typed
+pages, exact assertion and Back with the complete reader. Exercise both a
+Card and an exact repeated Deck occurrence, refusal of an off-page item
+and early refusal when the original save closure is absent. Verify that an
+unsupported action still restores the complete original reading. The
+private scope cache format changes independently of the portable workspace.
 For canonical envelope reuse, compare its seal and UTF-8 length to the
 writer and recheck the address of each native component. Include non-ASCII
 text, signed zero, adjacent numeric kinds and a newly sealed envelope that

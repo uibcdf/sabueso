@@ -898,13 +898,11 @@ Observed file-picker-to-result times on the current checkout, in seconds:
 | Researcher ligand source statements | 19.16 | 21.12 | 19.22 |
 | Retained site comparison | 4.05 | 4.49 | 0.83 |
 
-The prepared researcher activity panel and immediate Back are fast.
-Opening Sources from the retained trail needs complete native admission.
-The delay moves from opening the archive to selecting Sources. Prioritize
-an independently verified Sources action from the retained trail, then
-measure the matched activity-to-source and save-to-reopen journeys again.
-Prepare any default-use decision after that result, ordinary workflow
-parity, platform qualification and the unaided researcher exercise.
+In this comparison the prepared researcher activity panel and immediate
+Back were fast. Selecting Sources moved the delay to the next action by
+requiring complete native admission. The following increment addresses that
+action. Ordinary workflow parity, platform qualification and the unaided
+researcher exercise still inform the default-use decision.
 
 | Workspace action | Complete reader | Empty scope cache at original opening | Prepared scope cache at original opening |
 | --- | ---: | ---: | ---: |
@@ -930,6 +928,37 @@ recovered activity panel. The workspace-level Save control allows the
 attempt, then the writer detects the missing closure. Give the user
 earlier, route-specific guidance when a retained branch cannot be saved.
 [Comparison receipts](../evidence/interactive_workspace_qt_journeys_20261125.json)
+
+### Open Sources from the prepared researcher trail
+
+During complete admission, keep the native literal Sources result for each
+eligible retained position in a separately verified block. Bind it to the
+native origin and the exact Card, snapshot and Deck occurrence. Private
+scope cache format `@8` rebuilds older local caches from the portable
+workspace. The portable format and its original assertions are unchanged.
+
+The prepared activity reading can now return to the Card, select Sources,
+page through the original items, open the exact assertion and go Back
+without a complete restore. The original closure determines whether a
+workspace can be saved from this branch. If the closure is absent, the
+service reports it before restoring the workspace. The attempted save
+leaves the reading and existing files intact. The window still offers the
+Save control, so route-specific guidance before clicking remains open.
+Actions outside the retained scope continue through complete admission.
+
+The selected offline gate passed 68 cases including complete-reader parity
+for a Card and a repeated Deck occurrence, second-page selection, off-page
+refusal, exact Back, early save refusal and fallback. The latest backend
+check on the unchanged researcher file measured 0.034 s to reopen the
+prepared activity reading, 0.0065 s to open Sources, 0.0042 s to open the
+original ChEMBL assertion and 0.0079 s to return to the list. The same run's
+first preparation took 20.72 s. Two fresh Qt/Xvfb sessions with that prepared
+cache reached the source list 0.71 and 1.01 s after using the file picker.
+The previous observation on the same input was 19.22 s. The five compared
+panels have the same content, exact assertion and return position. Qt showed
+the missing-closure diagnostic in 0.25 and 0.26 s and left the reading intact.
+These measurements cover the prepared path and this archive.
+[Receiving and timing receipt](../evidence/interactive_workspace_trail_sources_20261125.json)
 
 ### Attribute Back with an active model
 

@@ -415,9 +415,11 @@ carries reconstructed item references into original packed view admission.
 Each view still verifies its display, literal values and navigation.
 The [three-journey Qt comparison](interactive_workspace_reader_scope_20261124.md#compare-complete-and-scoped-qt-journeys)
 receives first opening, prepared reopening, original source and workspace
-saving. Prepared activity reopening is fast. Its original Sources action
-still invokes complete receiving. Keep the reader opt-in while addressing
-this action and the researcher branch's delayed save diagnostic.
+saving. The [retained Sources action](interactive_workspace_reader_scope_20261124.md#open-sources-from-the-prepared-researcher-trail)
+continues from the prepared activity reading through the original source
+without complete receiving. This path immediately reports the missing save
+closure. Keep the reader opt-in while addressing guidance before trying
+Save workspace and completing the remaining qualification.
 
 ## Current closeout ledger
 

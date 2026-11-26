@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Open Sources from the prepared researcher trail (2026-11-25)
+
+From `d134f492`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks exact original Sources navigation and early save refusal in the opt-in
+reader. The [receipt](../evidence/interactive_workspace_trail_sources_20261125.json)
+records the matched researcher journey and selected offline gate. Git and
+#124 record the intermediate `[skip ci]` head. Full exact-head Linux and
+deferred hosted qualification follow the
+[applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse reconstructed item references during packed view admission (2026-11-25)
 
 From `582e1855`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

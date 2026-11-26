@@ -779,6 +779,74 @@ def test_cached_active_trail_keeps_exact_order_and_falls_back(tmp_path):
     assert cached.original is None
 
 
+@pytest.mark.parametrize("deck", [False, True])
+def test_retained_trail_sources_keep_exact_pages_evidence_and_return(
+    tmp_path, monkeypatch, deck
+):
+    from sabueso.explorer._workspace_scope import _point
+
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    for index in range(42):
+        card.source_assertion_store.add(
+            make_source_assertion(
+                "names.canonical_name",
+                f"Source {index}",
+                "fixture",
+                str(index),
+                "fixture",
+            )
+        )
+    if deck:
+        session = _DeckSession(Deck([card, card]), tmp_path)
+        member = session.panel()["items"][1]["ref"]
+        act(session, "open", item_ref=member)
+    else:
+        session = _Session.from_card(card, tmp_path)
+    act(session, "topic", topic="content")
+    path = tmp_path / "prepared-sources.json.gz"
+    save_workspace(_Service(tmp_path, session), path)
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    raw = path.read_bytes()
+    service.load_reading(raw)
+    complete = service.session
+    service.load_reading(raw)
+    scoped = service.session
+    original_complete = scoped._complete
+
+    def forbidden(**kwargs):
+        pytest.fail("A verified Sources action reopened the portable original")
+
+    def compare(name, **kwargs):
+        cached = act(scoped, name, **kwargs)
+        assert semantic(cached) == semantic(act(complete, name, **kwargs))
+        assert scoped._identity() == _point(complete)
+        return cached
+
+    monkeypatch.setattr(scoped, "_complete", forbidden)
+    origin = compare("back")
+    sources = compare("topic", topic="sources")
+    first = sources["items"][0]["ref"]
+    with pytest.raises(StorageError, match="closure was not retained"):
+        scoped.complete_for_save()
+    later = compare("page", offset=40)
+    with pytest.raises(ArgumentError, match="current page"):
+        act(scoped, "open", item_ref=first)
+    assertion = compare("open", item_ref=later["items"][0]["ref"])
+    assert assertion["view_ref"] != sources["view_ref"]
+    assert semantic(compare("back")) == semantic(later)
+    assert semantic(compare("back_to", history_index=len(origin["trail"]))) == semantic(
+        origin
+    )
+    compare("topic", topic="sources")
+    monkeypatch.setattr(scoped, "_complete", original_complete)
+    assert semantic(compare("topic", topic="quality")) != semantic(later)
+    assert scoped.original is None
+    assert path.read_bytes() == raw
+    if deck:
+        assert assertion["deck_context"]["member_ref"] == member
+
+
 def test_packed_block_checks_decoded_limit(tmp_path, monkeypatch):
     from sabueso.explorer import _workspace_index as indexed
 

@@ -6,6 +6,7 @@ import secrets
 import sqlite3
 from contextlib import closing
 from copy import copy
+from dataclasses import replace
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,7 +21,7 @@ from sabueso.core.snapshot import canonical_json
 from . import _literal_scope
 from ._deck_session import _DeckSession
 from ._scope_generations import GenerationLease, ScopeGenerations, _file
-from ._session import _Session
+from ._session import HISTORY_LIMIT, _Session
 from ._workspace import (
     FORMAT as ORIGINAL_FORMAT,
 )
@@ -34,7 +35,7 @@ from ._workspace import (
 )
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@7"
+FORMAT = "sabueso.verified_workspace_scope@8"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
@@ -95,28 +96,10 @@ def _store_scope(connection, views):
     return scope
 
 
-def _retain_continuations(connection, reading, point, drawing_location):
-    location = None
-    if drawing_location is not None and point["panel"].get("orientation"):
-        try:
-            location = drawing_location(reading)
-        except (ArgumentError, StorageError):
-            pass
+def _retain_continuations(connection, prepared, point, location):
     properties = any(
         topic["name"] == PROPERTIES_TOPIC for topic in point["panel"]["topics"]
     )
-    if location is None and not properties:
-        return
-    from ._reference import independent_reading
-
-    try:
-        if isinstance(reading, _DeckSession):
-            prepared = reading.fork()
-            prepared.card_session = independent_reading(reading.card_session)
-        else:
-            prepared = independent_reading(reading)
-    except ArgumentError:
-        return
 
     def retain(key, action, *, source=None):
         candidate = prepared.fork()
@@ -142,30 +125,102 @@ def _retain_continuations(connection, reading, point, drawing_location):
         retain(PROPERTIES_TOPIC, {"name": "topic", "topic": PROPERTIES_TOPIC})
 
 
+def _retain_sources(connection, prepared, point, state, scopes):
+    if not any(
+        topic["name"] == "sources" and topic.get("availability") == "retained"
+        for topic in point["panel"]["topics"]
+    ):
+        return
+    card = prepared.card_session if isinstance(prepared, _DeckSession) else prepared
+    explorer = card.explorer
+    key = (id(explorer.access), id(explorer._session), id(explorer._origin))
+    if key not in scopes:
+        try:
+            view = explorer.view("sources")
+            if not _literal_scope.source_view(view, entire_store=True) or (
+                view._workload is not None and view._workload["request"] is not None
+            ):
+                return
+            # Retain the original literal operation. The prepared application
+            # trail owns its separate native origin and Deck occurrence.
+            owner = copy(view.explorer)
+            owner._origin = None
+            record = _literal_scope.freeze(
+                [replace(view, _origin=None, _explorer=owner, _workload=None)]
+            )
+        except (ArgumentError, StorageError):
+            return
+        if record is None:
+            return
+        scopes[key] = {
+            "block": _store(connection, record, packed=True),
+            "source_origin": view._origin.view_ref
+            if view._origin is not None
+            else None,
+            "save_allowed": can_save(view),
+            "view_ref": view.view_ref,
+            "context": view.context,
+            "workload": view._workload,
+        }
+    point["sources"] = _store(
+        connection,
+        {
+            **scopes[key],
+            "origin": point["identity"],
+            "state": state,
+        },
+    )
+
+
 def _retained_trail(connection, reading, *, drawing_location=None):
     """Keep the already displayed positions of a small, fully verified trail."""
     from sabueso.core.card_ligand_component_links_v1 import follows_instance
+
+    from ._reference import independent_reading
 
     card = reading.card_session if isinstance(reading, _DeckSession) else reading
     if len(card.history) >= RETAINED_TRAIL_LIMIT:
         return None
     candidate = reading.fork()
+    # Build continuations on a private native graph while the original is
+    # admitted. Browsing here must not populate the primary reader's registry.
+    try:
+        if isinstance(reading, _DeckSession):
+            prepared = reading.fork()
+            prepared.card_session = independent_reading(card)
+        else:
+            prepared = independent_reading(reading)
+    except ArgumentError:
+        prepared = None
+    location = None
+    if drawing_location is not None and reading.panel().get("orientation"):
+        try:
+            location = drawing_location(reading)
+        except (ArgumentError, StorageError):
+            pass
+    scopes = {}
     points = []
     following = None
     for step in range(len(card.history) + 1):
         if step:
             panel = candidate.dispatch({"name": "back", "revision": candidate.revision})
+            if prepared is not None:
+                prepared.dispatch({"name": "back", "revision": prepared.revision})
         else:
             panel = candidate.panel()
         reader = (
             candidate.card_session if isinstance(candidate, _DeckSession) else candidate
         )
-        point = {"panel": panel, "identity": _point(candidate)}
+        state = _point_state(candidate)
+        point = {"panel": panel, "identity": _point_digest(state)}
         if following is not None and follows_instance(reader.current, following):
             point["ligand_card_next"] = points[-1]["panel"]["view_ref"]
         points.append(point)
         following = reader.current
-    _retain_continuations(connection, reading, points[0], drawing_location)
+        if prepared is not None:
+            _retain_sources(connection, prepared, point, state, scopes)
+            if step == 0:
+                _retain_continuations(connection, prepared, point, location)
     return _store(connection, list(reversed(points)))
 
 
@@ -297,16 +352,17 @@ def _restore_scope(reader, manifest, output):
     return session
 
 
-def _point(session):
-    def point(view, offset, text):
-        return (
-            view.view_ref,
-            view.context,
-            view._origin.view_ref if view._origin is not None else None,
-            offset,
-            text,
-        )
+def _card_point(view, offset, text):
+    return (
+        view.view_ref,
+        view.context,
+        view._origin.view_ref if view._origin is not None else None,
+        offset,
+        text,
+    )
 
+
+def _point_state(session):
     if isinstance(session, _DeckSession):
         deck = session._application_state()
         entry = session.visit.context if session.visit is not None else None
@@ -315,13 +371,21 @@ def _point(session):
         deck, entry, card = None, None, session
     trail = (
         tuple(
-            point(*row)
+            _card_point(*row)
             for row in (*card.history, (card.current, card.offset, card.text_offset))
         )
         if card
         else ()
     )
-    return _digest(canonical_json([deck, entry, trail]).encode())
+    return deck, entry, trail
+
+
+def _point_digest(state):
+    return _digest(canonical_json(state).encode())
+
+
+def _point(session):
+    return _point_digest(_point_state(session))
 
 
 def _deferred_sites(card):
@@ -344,6 +408,45 @@ def _read_sites(card, topic):
     return explorer.view(topic)
 
 
+class _RetainedSources(_Session):
+    """Read one verified literal source store under its original application trail."""
+
+    def __init__(self, view, output, origin, binding):
+        super().__init__(view, output)
+        self.origin = origin
+        self.binding = binding
+
+    def panel(self):
+        panel = super().panel()
+        trail = self.origin["trail"]
+        start = len(trail)
+        panel["trail"] = [
+            *trail,
+            {"index": start, "title": self.origin["title"]},
+            *(
+                {**point, "index": start + 1 + point["index"]}
+                for point in panel["trail"]
+            ),
+        ]
+        panel["can_back"] = True
+        if "deck_context" in self.origin:
+            panel["deck_context"] = {
+                **self.origin["deck_context"],
+                "current_card": self.current.context,
+            }
+        return panel
+
+    def identity(self):
+        deck, entry, prefix = self.binding["state"]
+        points = [
+            _card_point(*row)
+            for row in (*self.history, (self.current, self.offset, self.text_offset))
+        ]
+        first = points[0]
+        points[0] = (*first[:2], self.binding["source_origin"], *first[3:])
+        return _point_digest((deck, entry, [*prefix, *points]))
+
+
 class _RetainedTrail:
     """Reopen verified panels and their bounded retained continuations."""
 
@@ -352,20 +455,32 @@ class _RetainedTrail:
         self.reader = reader
         self.position = len(points) - 1
         self.revision = secrets.token_hex(16)
+        self.sources = None
 
     def panel(self):
-        return {**self.points[self.position]["panel"], "revision": self.revision}
+        panel = (
+            self.points[self.position]["panel"]
+            if self.sources is None
+            else self.sources.panel()
+        )
+        return {**panel, "revision": self.revision}
 
     def fork(self):
         result = copy(self)
         result.deck = self.deck.fork() if self.deck is not None else None
+        result.sources = self.sources.fork() if self.sources is not None else None
         return result
+
+    def identity(self):
+        if self.sources is not None:
+            return self.sources.identity()
+        return self.points[self.position]["identity"]
 
     def retained_card_access(self, pins):
         """Resolve this panel's focal capture without advancing the Deck."""
         if self.deck is None:
             return None
-        panel = self.points[self.position]["panel"]
+        panel = self.panel()
         context = panel.get("deck_context", {}).get("current_card", {})
         pin = context.get("card_ref")
         if pin not in pins:
@@ -398,12 +513,84 @@ class _RetainedTrail:
         ]
         self.position += 1
 
+    def _open_sources(self):
+        point = self.points[self.position]
+        address = point.get("sources")
+        if address is None:
+            raise _NeedsCompleteReading
+        binding = self.reader.fetch(address)
+        if (
+            binding["origin"] != point["identity"]
+            or _point_digest(binding["state"]) != point["identity"]
+        ):
+            raise StorageError("The cached Sources action has a different origin.")
+        (view,) = _literal_scope.restore(
+            self.reader.fetch(binding["block"], packed=True)
+        )
+        if (
+            not _literal_scope.source_view(view, entire_store=True)
+            or view.view_ref != binding["view_ref"]
+            or view.context != binding["context"]
+        ):
+            raise StorageError("The cached source store differs from its focal Card.")
+        self.sources = _RetainedSources(
+            replace(view, _workload=binding["workload"]),
+            self.output_directory,
+            point["panel"],
+            binding,
+        )
+
+    def _dispatch_sources(self, request):
+        name = request["name"]
+        sources = self.sources
+        if name == "open" and self.position + 1 + len(sources.history) >= HISTORY_LIMIT:
+            raise ArgumentError(
+                "Return to an earlier reading before opening another; history is full."
+            )
+        if name == "back" and not sources.history:
+            self.sources = None
+        elif name == "back_to" and type(request["history_index"]) is int:
+            index = request["history_index"]
+            if not 0 <= index <= self.position + len(sources.history):
+                raise ArgumentError(
+                    "Choose an exact retained point in this reading trail."
+                )
+            if index <= self.position:
+                self.position, self.sources = index, None
+            else:
+                sources.dispatch(
+                    {
+                        **request,
+                        "history_index": index - self.position - 1,
+                        "revision": sources.revision,
+                    }
+                )
+        elif name == "deck" and self.deck is not None:
+            self.position, self.sources = -1, None
+            return self.deck.panel()
+        else:
+            sources.dispatch({**request, "revision": sources.revision})
+            if not _literal_scope.source_view(sources.current):
+                raise _NeedsCompleteReading
+        self.revision = secrets.token_hex(16)
+        return self.panel()
+
     def dispatch(self, request, *, drawing_source=None):
         name = request["name"]
-        fields = {"back_to": {"history_index"}, "topic": {"topic"}}.get(name, set())
+        fields = {
+            "back_to": {"history_index"},
+            "topic": {"topic"},
+            "open": {"item_ref"},
+            "page": {"offset"},
+            "text_page": {"offset"},
+        }.get(name, set())
         if set(request) != {"name", "revision", *fields}:
             raise ArgumentError("Malformed retained return action.")
-        if name == "drawing_source":
+        if self.sources is not None:
+            return self._dispatch_sources(request)
+        if name == "topic" and request["topic"] == "sources":
+            self._open_sources()
+        elif name == "drawing_source":
             if drawing_source is None:
                 raise _NeedsCompleteReading
             self._open_continuation(name, {"name": name}, location=drawing_source)
@@ -514,11 +701,13 @@ class _ScopedReading:
         reading = self.reading
         name, topic = body["name"], body.get("topic")
         if isinstance(reading, _RetainedTrail):
+            if reading.sources is not None:
+                return self.cached_action(body) or name in ("open", "page", "text_page")
             return (
                 self.cached_action(body)
                 or name in ("drawing_source", "ligand_card")
                 or name == "topic"
-                and topic == PROPERTIES_TOPIC
+                and topic in ("sources", PROPERTIES_TOPIC)
             )
         card = reading.card_session if isinstance(reading, _DeckSession) else reading
         site = card is not None and _literal_scope.site_view(card.current)
@@ -612,6 +801,15 @@ class _ScopedReading:
             candidate.read_only = False
             return candidate
         reading = self.reading
+        if (
+            isinstance(reading, _RetainedTrail)
+            and reading.sources is not None
+            and not reading.sources.binding["save_allowed"]
+        ):
+            raise StorageError(
+                "Required saved explanation/link closure was not retained. "
+                "Return to a retained view before saving."
+            )
         if isinstance(reading, _DeckSession):
             reading = reading.card_session
         if (
@@ -716,7 +914,7 @@ class _ScopedReading:
 
     def _identity(self):
         if isinstance(self.reading, _RetainedTrail):
-            return self.reading.points[self.reading.position]["identity"]
+            return self.reading.identity()
         return _point(self.reading)
 
     def _replay(self, candidate):
