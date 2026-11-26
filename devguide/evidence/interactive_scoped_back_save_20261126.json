@@ -1,0 +1,283 @@
+{
+  "base_commit": "bbbbb17db49c1fa71a86c45c2d7e6de9d90fbf21",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "code_sha256": {
+    "sabueso/explorer/_workspace.py": "1a54b5806d4cebd0c3e94e51b5dea0390a0c58ff346d5015359327b669910867",
+    "sabueso/explorer/_workspace_scope.py": "12ff66392dcdf1b45c757044781c1455f571dc02652477f5180cd132a4221f8b",
+    "sabueso/explorer/_workspace_save.py": "ae00f6ba5eb510e7633670560acc1e9a07661a6dd3c404b813632bfe39337b70",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "tests/explorer/test_workspace_scope_offline.py": "a6c6c3b3ad42365be5a1f49a3412d987b05025e589a7ed065c42c2f4fcdb3856"
+  },
+  "harness_sha256": {
+    "backend": "5ffefa1693035e098f929593d1309a046050979eb5d64d5b957e92cb65dea3c7",
+    "qt": "72f6f3e79ed3ac99bf94a9ed168c59c6b1ae1fe1c70e07d7d3c231b12f8cf70d"
+  },
+  "python": "3.14.10",
+  "qt_version": "6.11.2",
+  "scenario": "One observation each on the same public researcher Deck. Use a prepared reader, then Back from the activity result to its preceding Card overview. Backend timing starts at capture. Opening and cache priming are excluded. The Qt candidate uses software rendering on Linux/Xvfb.",
+  "packets": {
+    "source": {
+      "cards": [
+        "sha256:6dc7b56865a196affa1a80a2ef9977c27bdbce8e7384aea65fb0e1280d930cc5"
+      ],
+      "decks": [
+        "sha256:89998b9d2784ec6e689f30d666e2312d699eff8373defd4f3ba15506c20b0a1b"
+      ]
+    },
+    "baseline": {
+      "cards": [
+        "sha256:dba5250354e0f4ab543fe2df151168c0696d2378d529069af85f39372ef0305c"
+      ],
+      "decks": [
+        "sha256:89998b9d2784ec6e689f30d666e2312d699eff8373defd4f3ba15506c20b0a1b"
+      ]
+    },
+    "candidate": {
+      "cards": [
+        "sha256:6dc7b56865a196affa1a80a2ef9977c27bdbce8e7384aea65fb0e1280d930cc5"
+      ],
+      "decks": [
+        "sha256:89998b9d2784ec6e689f30d666e2312d699eff8373defd4f3ba15506c20b0a1b"
+      ]
+    }
+  },
+  "original_trail_length": 8,
+  "saved_trail_length": 7,
+  "backend": {
+    "baseline": {
+      "mode": "scoped",
+      "action": "back",
+      "save_s": 49.05473688710481,
+      "capture_s": 4.622107371687889e-05,
+      "phases": {
+        "scoped_lookup": {
+          "calls": 1,
+          "inclusive_s": 0.029136903816834092,
+          "exclusive_s": 0.029136903816834092
+        },
+        "detach_receive": {
+          "calls": 1,
+          "inclusive_s": 0.029221390839666128,
+          "exclusive_s": 8.448702283203602e-05
+        },
+        "try_retained": {
+          "calls": 1,
+          "inclusive_s": 3.6461278796195984e-06,
+          "exclusive_s": 3.6461278796195984e-06
+        },
+        "decode_payload": {
+          "calls": 1,
+          "inclusive_s": 1.0488376540597528,
+          "exclusive_s": 1.0488376540597528
+        },
+        "decode_original": {
+          "calls": 1,
+          "inclusive_s": 1.0510223601013422,
+          "exclusive_s": 0.0021847060415893793
+        },
+        "restore": {
+          "calls": 2,
+          "inclusive_s": 31.958223276073113,
+          "exclusive_s": 31.958223276073113
+        },
+        "restore_original": {
+          "calls": 1,
+          "inclusive_s": 15.263191120000556,
+          "exclusive_s": 1.2344913557171822e-05
+        },
+        "complete_original": {
+          "calls": 1,
+          "inclusive_s": 16.34306513890624,
+          "exclusive_s": 0.02885165880434215
+        },
+        "compose_context": {
+          "calls": 1,
+          "inclusive_s": 29.466189737198874,
+          "exclusive_s": 13.123124598292634
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.6806571080815047,
+          "exclusive_s": 0.6806571080815047
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 1.0089197380002588,
+          "exclusive_s": 1.0089197380002588
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 1.1202140438836068,
+          "exclusive_s": 1.1202140438836068
+        }
+      },
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "output_sha256": "cfe98dafd7225c6517436dc4caaef9d29364c718ff35459b9275a5c723eed659",
+      "input_bytes": 8341212,
+      "output_bytes": 8366683,
+      "bundle_digest": "sha256:0d45f8b3d7f5b3081a3f5d8bffe7a3f4cf4fd8c80217d1aef47930d9949bc64d",
+      "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+      "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+      "occurrence": 0,
+      "position": "ffd799492f8fb4d10f0d1d012f1ea89d66c12d0f7cd0ad94766f2225335a309c",
+      "resources": {
+        "elapsed_s": 51.112,
+        "peak_owned_rss_bytes": 528248832,
+        "minimum_host_available_bytes": 40902598656,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate": {
+      "mode": "scoped",
+      "action": "back",
+      "save_s": 21.301210233941674,
+      "capture_s": 4.43020835518837e-05,
+      "phases": {
+        "decode_payload": {
+          "calls": 1,
+          "inclusive_s": 1.7080134919378906,
+          "exclusive_s": 1.7080134919378906
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.6713942680507898,
+          "exclusive_s": 0.6713942680507898
+        },
+        "restore": {
+          "calls": 1,
+          "inclusive_s": 16.44459497090429,
+          "exclusive_s": 16.44459497090429
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 1.082913275109604,
+          "exclusive_s": 1.082913275109604
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.6608830559998751,
+          "exclusive_s": 0.6608830559998751
+        }
+      },
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "output_sha256": "b8691b60c9fe3f0129be14d36120d9c24567f812efc897a17b4bb528e4719f04",
+      "input_bytes": 8341212,
+      "output_bytes": 8341150,
+      "bundle_digest": "sha256:f7c66283560f1ee921f13ba8fee73f3c99098efa4a31aab850a5eb5f06861703",
+      "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+      "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+      "occurrence": 0,
+      "position": "ffd799492f8fb4d10f0d1d012f1ea89d66c12d0f7cd0ad94766f2225335a309c",
+      "resources": {
+        "elapsed_s": 42.056,
+        "peak_owned_rss_bytes": 421584896,
+        "minimum_host_available_bytes": 40388567040,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "qt": {
+    "mode": "warm",
+    "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "checks": {
+      "first_back_committed": true,
+      "published_progress": true,
+      "duplicate_save_and_file_replacement_disabled": true,
+      "back_committed_before_publication": true,
+      "back_uses_same_occurrence": true,
+      "new_position_visible_as_unsaved": true,
+      "late_receipt_keeps_latest_navigation": true,
+      "late_receipt_keeps_dirty_state": true,
+      "reopen_matches_all_original_refs": true,
+      "original_and_result_bytes_unchanged": true,
+      "normal_qt_shutdown": true
+    },
+    "timings": {
+      "verifying_s": 3.344867752,
+      "back_during_verification_s": 0.2909146680000003,
+      "save_s": 23.224902078,
+      "reopen_s": 0.25562826900000074
+    },
+    "starting_identity": [
+      "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+      "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      0
+    ],
+    "original_identity": [
+      "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+      "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+      0
+    ],
+    "later_identity": [
+      "XV_3ce399413399441a2f029b32b1b39d19fcdc7244d3352ca9d063f41575e6b620",
+      "XR_3d50990ce48599e6f8dc35cc97623de66349f5f0ba90f7ee593ee85b21581800",
+      0
+    ],
+    "output_sha256": "b8691b60c9fe3f0129be14d36120d9c24567f812efc897a17b4bb528e4719f04",
+    "resources": {
+      "elapsed_s": 30.118,
+      "peak_owned_rss_bytes": 1320943616,
+      "minimum_host_available_bytes": 39234764800,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "passed": 96,
+    "summary": "PASS exit=0 | 96 passed | 250.71s",
+    "resources": {
+      "elapsed_s": 251.831,
+      "peak_owned_rss_bytes": 305577984,
+      "minimum_host_available_bytes": 40096346112,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "modules": [
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_offline.py",
+      "tests/explorer/test_workspace_status_offline.py",
+      "tests/explorer/test_reading_upload_offline.py",
+      "tests/explorer/test_reference_reading_offline.py",
+      "tests/core/test_package_data_offline.py"
+    ]
+  },
+  "remaining": "Page actions, Deck exits and mixed journals use ordinary composition. The next experiment covers a typed page change. Full exact-head Linux and hosted validation remain deferred."
+}

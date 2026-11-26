@@ -690,6 +690,8 @@ class _ScopedReading:
             self.cache,
             self.proof,
             self.lease,
+            not isinstance(self.reading, _DeckSession)
+            or self.reading.card_session is not None,
         )
 
     def cached_action(self, body):
@@ -952,6 +954,7 @@ class _ScopedSaveSource:
     cache: object
     proof: tuple | None
     lease: GenerationLease | None
+    inside_card: bool
 
     def receive(self):
         if self.cache is not None and self.proof is not None:

@@ -115,24 +115,24 @@ class _BackgroundSave:
             self._publishing = True
 
     def write(self, capture, path, scope_cache):
-        from ._workspace import _UnchangedWorkspace, save_workspace
+        from ._workspace import _prepare_scoped_workspace, save_workspace
 
         source = capture.session
         self._progress("preparing")
+        prepared = None
         if (
             isinstance(source, _ScopedSaveSource)
-            and not source.journal
+            and (not source.journal or source.inside_card)
             and source.proof is not None
             and source.lease is not None
             and source.lease.close.alive
             and capture.resolution is None
             and not capture.resolution_history
         ):
-            original = _UnchangedWorkspace(
-                source.original, source.proof[1], source.identity
+            prepared = _prepare_scoped_workspace(
+                source.original, source.proof[1], source.identity, source.journal
             )
-        else:
-            original = None
+        if prepared is None:
             capture = capture.receive(lambda: self._progress("preparing"))
         return save_workspace(
             capture,
@@ -141,5 +141,5 @@ class _BackgroundSave:
             _scope_cache=scope_cache,
             _progress=self._progress,
             _before_publish=self._before_publish,
-            _original=original,
+            _prepared=prepared,
         )

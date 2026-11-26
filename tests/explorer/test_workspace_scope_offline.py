@@ -721,6 +721,108 @@ def test_background_save_reuses_original_only_for_unchanged_scope(
     assert not list(tmp_path.glob(".sabueso-workspace-*"))
 
 
+@pytest.mark.parametrize(
+    "case", ["back", "back_to", "wrong_position", "changed_suffix"]
+)
+def test_background_card_return_keeps_the_original_native_components(
+    tmp_path, monkeypatch, case
+):
+    from sabueso.core.snapshot import canonical_json
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import _point
+
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    card.unknown_stored["synthetic_record"] = {"number": 7}
+    if case == "back_to":
+        session = _Session.from_card(card, tmp_path)
+    else:
+        session = _DeckSession(Deck([card, card]), tmp_path)
+        act(session, "open", item_ref=session.panel()["items"][1]["ref"])
+    content = act(session, "topic", topic="content")
+    entry = next(row for row in content["items"] if row["label"] == "synthetic_record")
+    act(session, "open", item_ref=entry["ref"])
+
+    original = tmp_path / "original.json"
+    save_workspace(_Service(tmp_path, session), original, compression="none")
+    raw = original.read_bytes()
+    full, _, _ = read_workspace(original, tmp_path)
+    action = (
+        {"name": "back_to", "history_index": 0}
+        if case == "back_to"
+        else {"name": "back"}
+    )
+    expected = act(full, **action)
+    owner = _Service(tmp_path)
+    owner.scope_cache = WorkspaceScope(tmp_path)
+    owner.load_reading(raw)
+    owner.load_reading(raw)
+    scoped = act(owner.session, **action)
+    assert semantic(scoped) == semantic(expected)
+    capture = _SaveCapture.detach(owner)
+    assert capture.session.journal == (action,)
+
+    def card_context(bundle):
+        state = bundle["current"]["session"]
+        return state["card"] if state["kind"] == "deck" else state
+
+    before = _workspace._decode(raw)
+    if case == "wrong_position":
+        capture = replace(capture, session=replace(capture.session, identity="foreign"))
+    elif case == "changed_suffix":
+        tampered = _workspace._decode(raw)
+        card_context(tampered)["current"]["offset"] = 40
+        capture = replace(
+            capture,
+            session=replace(
+                capture.session, original=canonical_json(tampered).encode()
+            ),
+        )
+
+    admissions = []
+    restore = _workspace._restore
+
+    def record(*args, **kwargs):
+        admissions.append(args[2])
+        return restore(*args, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail(
+            "A return within the original Card trail must reuse its components."
+        )
+
+    monkeypatch.setattr(_workspace, "_restore", record)
+    monkeypatch.setattr(_workspace, "_compose_workspace", forbidden)
+    job = _BackgroundSave(owner.workspace_state()["state_ref"])
+    destination = tmp_path / "rewound.json.gz"
+    if case == "changed_suffix":
+        with pytest.raises(StorageError, match="Workspace digest mismatch"):
+            job.write(capture, destination, owner.scope_cache)
+        assert not admissions and not destination.exists()
+    elif case == "wrong_position":
+        with pytest.raises(StorageError, match="scoped return point"):
+            job.write(capture, destination, owner.scope_cache)
+        assert len(admissions) == 1 and not destination.exists()
+    else:
+        receipt = job.write(capture, destination, owner.scope_cache)
+        assert (
+            len(admissions) == 1 and receipt["bundle_digest"] != before["bundle_digest"]
+        )
+        after = _workspace._decode(destination.read_bytes())
+        assert all(
+            canonical_json(before[key]) == canonical_json(after[key])
+            for key in ("cards", "decks")
+        )
+        index = 0 if case == "back_to" else len(card_context(before)["history"]) - 1
+        assert card_context(after)["current"] == card_context(before)["history"][index]
+        assert card_context(after)["history"] == card_context(before)["history"][:index]
+        reopened, _, _ = read_workspace(destination, tmp_path)
+        assert semantic(reopened.panel()) == semantic(expected)
+        assert _point(reopened) == _point(full)
+    assert original.read_bytes() == raw
+    assert not list(tmp_path.glob(".sabueso-workspace-*"))
+
+
 def test_cancelled_scoped_action_leaves_cached_back_available(tmp_path, monkeypatch):
     original = original_deck(tmp_path)
     service = _Service(tmp_path)

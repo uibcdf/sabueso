@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse native workspace components on a Card return (2026-11-26)
+
+From `bbbbb17d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the shortened original Card trail and the exact Deck and Card packets.
+The [receipt](../evidence/interactive_scoped_back_save_20261126.json) records
+complete candidate verification and the bounded Linux timings. Git and #124
+record the intermediate `[skip ci]` head. Full exact-head Linux and deferred
+hosted qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse the portable file when saving its original prepared position (2026-11-26)
 
 From `eef9224a`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

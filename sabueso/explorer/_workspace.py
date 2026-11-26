@@ -66,10 +66,12 @@ class _RecentWorkspace:
 
 
 @dataclass(frozen=True)
-class _UnchangedWorkspace:
-    encoded: bytes
-    bundle_digest: str
+class _PreparedWorkspace:
+    bundle: dict
+    payload: bytes | bytearray
     position: str
+    expected_digest: str
+    check_save_closure: bool = False
 
 
 def _require(condition, message):
@@ -437,6 +439,73 @@ def _compose_workspace(service):
     }, None
 
 
+def _rewind_card_context(session, journal):
+    """Select a previous application location already present in the native packet."""
+    if not isinstance(session, dict):
+        return None
+    deck = session.get("kind") == "deck"
+    card = session.get("card") if deck else session
+    if (
+        not _keys(card, {"kind", "current", "history"})
+        or card["kind"] != "card"
+        or not isinstance(card["history"], list)
+    ):
+        return None
+    history = card["history"]
+    index = len(history)
+    for step in journal:
+        if step == {"name": "back"}:
+            previous = index - 1
+        elif _keys(step, {"name", "history_index"}) and step["name"] == "back_to":
+            previous = step["history_index"]
+        else:
+            return None
+        if type(previous) is not int or not 0 <= previous < index:
+            # Returning from a Card to the Deck belongs to the normal composer.
+            return None
+        index = previous
+    rewound = {**card, "current": history[index], "history": history[:index]}
+    return {**session, "card": rewound} if deck else rewound
+
+
+def _prepare_scoped_workspace(encoded, expected_digest, position, journal):
+    """Reuse original components for an unchanged reading or a Card return."""
+    if any(step.get("name") not in {"back", "back_to"} for step in journal):
+        return None
+    try:
+        bundle, payload = _decode_payload(encoded)
+    except (ValueError, RecursionError) as error:
+        raise StorageError(f"Cannot read original workspace: {error}") from error
+    if not journal:
+        return _PreparedWorkspace(bundle, payload, position, expected_digest)
+    del payload
+    if (
+        not _keys(
+            bundle, {"format", "cards", "decks", "current", "history", "bundle_digest"}
+        )
+        or bundle["format"] != FORMAT
+        or bundle["history"] != []
+        or not _keys(bundle["current"], {"session", "resolution"})
+        or bundle["current"]["resolution"] is not None
+    ):
+        return None
+    session = _rewind_card_context(bundle["current"]["session"], journal)
+    if session is None:
+        return None
+    # The new seal omits the suffix of the trail. Check the original seal first.
+    _require(
+        isinstance(bundle["cards"], dict)
+        and isinstance(bundle["decks"], dict)
+        and bundle["bundle_digest"] == expected_digest
+        and _workspace_binding(bundle)[0] == expected_digest,
+        "Workspace digest mismatch.",
+    )
+    body = {key: value for key, value in bundle.items() if key != "bundle_digest"}
+    body["current"] = {"session": session, "resolution": None}
+    bundle, payload = _encode_workspace(body)
+    return _PreparedWorkspace(bundle, payload, position, bundle["bundle_digest"], True)
+
+
 def save_workspace(
     service,
     path,
@@ -447,7 +516,7 @@ def save_workspace(
     _scope_cache=None,
     _progress=None,
     _before_publish=None,
-    _original=None,
+    _prepared=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
     if (
@@ -457,16 +526,13 @@ def save_workspace(
     ):
         raise ArgumentError("Use a nonempty workspace path and boolean overwrite.")
     codec, backend = transport.encoder(compression)
-    if _original is None:
+    if _prepared is None:
         body, point = _compose_workspace(service)
         bundle, raw = _encode_workspace(body)
         expected_digest = bundle["bundle_digest"]
     else:
-        try:
-            bundle, raw = _decode_payload(_original.encoded)
-        except (ValueError, RecursionError) as error:
-            raise StorageError(f"Cannot read original workspace: {error}") from error
-        expected_digest, point = _original.bundle_digest, _original.position
+        bundle, raw = _prepared.bundle, _prepared.payload
+        expected_digest, point = _prepared.expected_digest, _prepared.position
     transport._check("max_decoded_bytes", len(raw), LIMIT)
     logical_usage = (
         [] if _retain_for_reopen and len(raw) <= _RECENT_DECODED_LIMIT else None
@@ -479,7 +545,7 @@ def save_workspace(
         expected_digest,
         _logical_usage=logical_usage,
     )
-    if _original is not None:
+    if _prepared is not None:
         _require(
             admitted[1] is None and not admitted[2],
             "The scoped original contains a source query or query history.",
@@ -490,6 +556,13 @@ def save_workspace(
         _require(
             _point(admitted[0]) == point,
             "The complete reader did not recover the scoped return point.",
+        )
+    if _prepared is not None and _prepared.check_save_closure:
+        session = admitted[0]
+        card = session.card_session if isinstance(session, _DeckSession) else session
+        _require(
+            card is not None and card.current._can_save(),
+            "Required saved explanation/link closure was not retained. Return to a retained view or explicitly start a new local exploration.",
         )
     retain_recent = (
         logical_usage is not None and logical_usage[0] <= _RECENT_LOGICAL_LIMIT

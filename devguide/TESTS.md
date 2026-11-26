@@ -1175,6 +1175,12 @@ For a save from the original position of a prepared scope, verify one complete
 admission, identical decoded portable bytes and the exact captured return point.
 Include gzip and Zstandard originals, refusal of a mismatched digest or position,
 and a save started after navigation that writes the newer position.
+For a return within the original Card trail, cover Back in a repeated Deck
+occurrence and a breadcrumb jump in a standalone Card. Compare both native
+packet maps and their component addresses, the new current position and
+remaining trail. Independently reopen the output. Refuse a mismatched
+captured position and a changed original suffix even when the candidate
+would omit that suffix. A Back that exits to the Deck uses ordinary composition.
 
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and

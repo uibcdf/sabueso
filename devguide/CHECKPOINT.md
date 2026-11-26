@@ -125,8 +125,10 @@ user saves it. Cancel before publication preserves the previous original.
 The [scoped save attribution](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-a-prepared-scope-from-its-original-position)
 locates the added latency in complete recovery before composition. The
 toolbar now saves the original prepared position from its portable payload
-with one complete admission. Saves started after navigation still compose
-the captured newer trail.
+with one complete admission. The [Card return increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-a-return-within-the-original-card-trail)
+also saves an earlier position within the same original Card trail by
+reusing its verified native packets and sealing the shortened application
+trail. Other navigation routes can still use the ordinary composer.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

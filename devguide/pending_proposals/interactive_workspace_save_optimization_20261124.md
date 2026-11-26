@@ -353,10 +353,37 @@ verification. Back still committed during verification in 0.42 s, leaving
 the later position unsaved. Reopening recovered the exact captured view,
 result and Deck occurrence. These are individual trials on one workload.
 
-The next changed-position experiment can test reuse of exact native components
-while independently checking a newly sealed context. First measure a real
-Back or page change and identify which component bytes and retained closure
-actually stay identical. [Phase and receiving receipt](../evidence/interactive_scoped_save_preparation_20261126.json)
+[Phase and receiving receipt](../evidence/interactive_scoped_save_preparation_20261126.json)
+
+### Save a return within the original Card trail
+
+On the public researcher original, Back from the activity result to the
+Card overview used the exact original Deck packet. The ordinary composer
+rebuilt the Card packet and ran two complete admissions. The target was
+already an address in the original Card application trail.
+
+The toolbar can now keep both native packet maps when a prepared workspace
+@1 contains a Card trail and its journal only returns to earlier points in
+that same trail. It verifies the original seal before shortening the trail,
+then independently admits the newly sealed candidate and checks the exact
+captured position and native save closure. The writer includes the original
+native packets and the shorter application trail. A return that leaves the
+Card and actions outside this bounded route use the ordinary composer.
+
+| Prepared reader after Back | Backend save | Complete admissions |
+| --- | ---: | ---: |
+| Original composer | 49.05 s | 2 |
+| Reuse the original components | 21.30 s | 1 |
+
+The Linux Qt/Xvfb save completed in 23.22 s. A second Back committed in
+0.29 s during verification and left the newer position unsaved. Reopening
+returned to the saved Card overview and exact Deck occurrence. The Qt output
+matched the backend candidate. These are individual observations on the same
+workload.
+
+Next, measure whether a pure Card page change can reuse the same components.
+The candidate must preserve typed page bounds, the complete current and Back
+state and the original scientific support. [Back-save receipt](../evidence/interactive_scoped_back_save_20261126.json)
 
 ## Increase format capacity after the measured changes
 
