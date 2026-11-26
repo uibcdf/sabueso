@@ -98,8 +98,11 @@ The [native scalar-length increment](pending_proposals/interactive_workspace_rea
 reduces repeated size computation during format-36 unpacking with the exact
 original logical budget. The [capture verification increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-verified-card-captures-across-native-components)
 reuses checks on exact stored Cards within a complete workspace or Deck
-admission. Continue with the remaining native retained-view costs, installed
-provider receiving and wider workflow coverage before deciding on default use.
+admission. The [retained-view increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#compare-retained-view-cells-and-typed-locations)
+reduces repeated copying and serialization while verifying original literal
+cells, support and typed locations. Continue with remaining native view/result
+costs, installed provider receiving and wider workflow coverage before
+deciding on default use.
 An unaided researcher review of the shortcut remains open.
 
 ## First guided researcher walkthrough — 2026-11-24

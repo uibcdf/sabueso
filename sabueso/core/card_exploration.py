@@ -3032,7 +3032,7 @@ class CardExplorer:
         # cannot redeclare lineage merely by resembling a field node.
         for stop in range(1, len(segments) + 1):
             owner = {**location, "segments": segments[:stop]}
-            node, _ = self.access._resolve(owner)
+            node, _ = self.access._resolve(owner, _detach_location=False)
             store = segments[0]["value"]
             if stop == 2 and store == "source_assertion_store":
                 return [{"basis": "original_assertion", "location": owner}]
@@ -3125,7 +3125,7 @@ class CardExplorer:
             ],
         }
         try:
-            self.access._resolve(location)
+            self.access._resolve(location, _detach_location=False)
         except ArgumentError:
             return {"id": ref, "state": "not_retained", "location": None}
         return {"id": ref, "state": "present", "location": location}

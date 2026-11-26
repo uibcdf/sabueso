@@ -27,6 +27,37 @@ def original_budgets(name):
     )
 
 
+@pytest.mark.parametrize(
+    ("original_value", "changed_value"),
+    [
+        (True, 1),
+        (33, 33.0),
+        (0.0, -0.0),
+        ({"observations": [False, 0]}, {"observations": [0, False]}),
+    ],
+)
+def test_json_cell_comparison_preserves_canonical_value_types(
+    original_value, changed_value
+):
+    from sabueso.core.card_exploration_verification_v35 import _verify_saved_cell
+    from sabueso.core.errors import StorageError
+
+    cell = {
+        "encoding": "json",
+        "value": original_value,
+        "state": "present",
+        "support": [{"basis": "stored_literal", "location": {"segments": []}}],
+    }
+    _verify_saved_cell(dict(cell), cell)
+    for changed in (
+        {**cell, "value": changed_value},
+        {**cell, "support": []},
+        {**cell, "unknown": None},
+    ):
+        with pytest.raises(StorageError, match="original value/unit/support"):
+            _verify_saved_cell(changed, cell)
+
+
 @pytest.mark.parametrize("shared", [False, True])
 def test_observed_question_catalog_without_executed_science_is_saved(
     tmp_path, monkeypatch, shared
@@ -419,14 +450,14 @@ def test_shared_literal_item_checks_exact_record_and_each_occurrence(
         key: value for key, value in item["cells"]["value"].items() if key != "reason"
     }
     calls = []
-    verify_cell = verifier._verify_cell
+    verify_cell = verifier._verify_saved_cell
 
     def count_cell(actual, wanted):
         if wanted == expected:
             calls.append(1)
         return verify_cell(actual, wanted)
 
-    monkeypatch.setattr(verifier, "_verify_cell", count_cell)
+    monkeypatch.setattr(verifier, "_verify_saved_cell", count_cell)
     literal = storage._seal(deepcopy(logical))
     restored = storage._restore(literal, literal["bundle_digest"])
     uncached_count = len(calls)

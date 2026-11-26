@@ -152,6 +152,25 @@ def test_related_revisions_are_preserved_not_merged():
     assert page["node"]["owner"]["card_ref"] == other_pin
 
 
+def test_direct_and_lookup_locations_keep_their_detachment_boundary():
+    access = _card({"a": [41]}).access()
+    location = _location(access, "synthetic", "a", 0)
+    lookup = access._location(location)
+    for reference in (location, lookup):
+        value, detached = access._resolve(reference)
+        assert value == 41
+        borrowed_value, borrowed = access._resolve(reference, _detach_location=False)
+        assert borrowed_value == value and borrowed == detached
+        detached["segments"][-1]["value"] = True
+        assert borrowed["segments"][-1]["value"] == 0
+        assert access._resolve(reference)[0] == 41
+    invalid = _location(access, "synthetic", "a", 0)
+    invalid["segments"][-1]["value"] = True
+    for detach in (True, False):
+        with pytest.raises(ArgumentError, match="segment type"):
+            access._resolve(invalid, _detach_location=detach)
+
+
 @pytest.mark.parametrize("limit", [1, 3, 32, 256])
 @pytest.mark.parametrize("budget", [3072, 4096, 8192])
 def test_page_bounds_membership_and_retry(limit, budget):

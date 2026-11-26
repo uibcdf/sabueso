@@ -507,19 +507,20 @@ class CardAccess:
             }
         )
 
-    def _resolve(self, location):
+    def _resolve(self, location, *, _detach_location=True):
+        """Validate a typed path; callers that only inspect it can borrow it."""
         if not isinstance(location, dict) or location.get("format") != LOCATION_FORMAT:
             raise ArgumentError("location requires a card_access_location@1 mapping.")
         if location.get("kind") == "lookup":
             if set(location) != {"format", "kind", "location_ref"}:
                 raise ArgumentError("A lookup location has unknown members.")
             try:
-                location = deepcopy(self._locations[location["location_ref"]])
+                location = self._locations[location["location_ref"]]
             except (KeyError, TypeError) as exc:
                 raise ArgumentError(
                     "This location is not retained in this access session."
                 ) from exc
-        else:
+        if _detach_location:
             location = deepcopy(location)
         kind = location.get("kind")
         segments = location.get("segments")

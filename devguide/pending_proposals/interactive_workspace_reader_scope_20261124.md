@@ -810,6 +810,38 @@ would be needed to estimate a Qt speedup. All 184 selected offline cases
 pass. Complete native view and result validation remains the larger cost.
 [Capture verification receipt](../evidence/interactive_workspace_capture_verification_20261125.json)
 
+### Compare retained-view cells and typed locations
+
+An instrumented first opening attributes 5.01 s of researcher admission
+and 7.83 s of larger BTS admission to the original format-35 view
+verifier. The generic state checks account for 1.62 and 4.20 s of those
+observations. The larger archive runs 65,906 generic cell checks, while
+typed location resolution accounts for 1.04 s across the whole admission
+including support lookups. These profiled intervals overlap.
+
+During read-only validation, the location walker keeps the original
+format, ownership, pin and type checks and avoids copying the retained
+location after lookup. Public callers keep detached results. Format-35
+verification checks JSON cell membership and exact fields individually.
+Strings, Booleans, integers, null and empty containers have direct
+comparisons only when their types match. Floats and nonempty containers
+keep canonical comparison. Quantity records keep the original
+PyUnitWizard units and value verifier. Each view checks its own state,
+support, display request and source/navigation bindings.
+
+In two alternating fresh-process pairs per original, the BTS median state
+check falls from 3.91 to 3.31 s, and complete view verification from 7.52 to
+6.85 s. Complete backend admission after transport falls from 23.29 to
+22.43 s. On the researcher original, median admission falls from 16.10 to
+15.91 s. Each run preserves the exact displayed result, item order, Deck
+context and logical byte charge. One fresh Linux Qt/Xvfb file-picker pair
+renders the same BTS panel in 27.53 and 26.86 s. The pair checks visible
+parity. The local gate covers 326 distinct cases, including the three
+public SDK243 originals. Two serial attempts reached their elapsed
+ceilings. The bounded partitions and a rerun of the updated test
+counter establish the result on the same production code.
+[Retained-cell and location receipt](../evidence/interactive_workspace_retained_cells_and_paths_20261125.json)
+
 ### Attribute Back with an active model
 
 An instrumented Qt loop repeated Properties and Back on the same

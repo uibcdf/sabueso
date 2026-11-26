@@ -9,6 +9,17 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Compare retained-view cells and typed locations (2026-11-25)
+
+From `7e0918de`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks read-only typed path resolution and format-35 JSON cell verification.
+The [receipt](../evidence/interactive_workspace_retained_cells_and_paths_20261125.json)
+records paired backend admissions on the same two public originals, Qt
+file-picker parity and the selected offline gate. Git and #124 record the
+intermediate `[skip ci]` head.
+Full exact-head Linux and deferred hosted qualification follow the
+[applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse exact Card capture checks during admission (2026-11-25)
 
 From `e6503c68`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

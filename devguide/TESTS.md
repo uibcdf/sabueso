@@ -1178,6 +1178,11 @@ once per admission, that a new admission checks it again, and that each
 component retains independent data and indexes. Include two resealed
 substitutions with the same snapshot pin, one with changed source order and
 one without its quantity seal, and preserve the original logical byte charge.
+For native retained-view verification, include the literal Card access and
+saved knowledge-comparison gates. Check direct and retained lookup locations,
+detachment of returned paths, typed index refusal and exact JSON cell member
+and support checks. Preserve integer, float and Boolean distinctions, both
+floating-point zeros and the independent quantity-record verification.
 
 For the temporary reference reading, select
 `tests/explorer/test_reference_reading_offline.py` with the explorer and package

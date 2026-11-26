@@ -653,11 +653,28 @@ def _verify_links(view):
 
 
 def _equal_literal(value, expected):
-    # These exact scalar types have a one-to-one canonical JSON encoding.
-    # Numeric and structured values retain the canonical comparison.
-    if type(value) is type(expected) and type(value) in (str, bool, type(None)):
-        return value == expected
+    kind = type(value)
+    if kind is type(expected):
+        # These exact scalar types have a one-to-one canonical JSON encoding.
+        # Floats retain the canonical comparison, including signed zero.
+        if kind in (str, bool, int, type(None)):
+            return value == expected
+        if kind in (dict, list) and (not value or not expected):
+            return not value and not expected
     return equal(value, expected)
+
+
+def _verify_saved_cell(actual, expected):
+    if actual.get("encoding") == expected["encoding"] == "json":
+        require(
+            actual.keys() == expected.keys()
+            and all(
+                _equal_literal(actual[key], value) for key, value in expected.items()
+            ),
+            "Saved cell differs from its original value/unit/support binding.",
+        )
+    else:
+        _verify_cell(actual, expected)
 
 
 def _verify_state(view, record, native, access, target_location, literal_items=None):
@@ -791,7 +808,7 @@ def _verify_state(view, record, native, access, target_location, literal_items=N
     )
     for item, ref in zip(items, item_refs):
         entry = item._entry
-        original, owned = access._resolve(entry.location)
+        original, owned = access._resolve(entry.location, _detach_location=False)
         if owned["kind"] == "card":
             require(
                 owned["card_ref"] == access._focal.pin
@@ -947,7 +964,7 @@ def _verify_state(view, record, native, access, target_location, literal_items=N
             # units and support are independently checked against the capture.
             expected.pop("reason", None)
             actual.pop("reason", None)
-            _verify_cell(actual, expected)
+            _verify_saved_cell(actual, expected)
         if checked_item is not None and len(literal_items) < 8192:
             literal_items.add(checked_item)
 
@@ -1542,7 +1559,9 @@ def _verify_views(bundle, nodes, literal_items):
             and view._record_panel in (None, "classification", "coverage"),
             "Unsupported saved profile adapter.",
         )
-        resolved_target = access._resolve(view._selection._target["location"])
+        resolved_target = access._resolve(
+            view._selection._target["location"], _detach_location=False
+        )
         native = _verify_request(view, access, resolved_target, encoded_payload)
         _verify_state(view, record, native, access, resolved_target[1], literal_items)
         _verify_display(view, record)

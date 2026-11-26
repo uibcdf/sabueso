@@ -116,6 +116,11 @@ used by the knowledge-comparison verifier. The observer ended the wider
 selection at its eight-minute ceiling.
 [Retained-view receipt](../evidence/interactive_workspace_retained_view_verification_20261125.json)
 
+The later [first-opening follow-up](interactive_workspace_reader_scope_20261124.md#compare-retained-view-cells-and-typed-locations)
+attributes literal cell and location work on the same public originals.
+Its measured timings cover opening. The save still uses the complete
+admission verifier.
+
 ## What the baseline did
 
 The measured baseline checks the active reading and resolution revisions.
