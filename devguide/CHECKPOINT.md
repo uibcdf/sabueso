@@ -118,8 +118,10 @@ The window can cancel the replacement, and adoption checks whether the
 workspace changed during verification. The
 [background startup increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#show-qt-while-the-command-line-reading-opens)
 uses the same opening operation for `--reading` and keeps Qt available
-after cancellation or a failed original. Background saving remains a
-separate S6.2 work item.
+after cancellation or a failed original. The [background save increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-the-starting-workspace-while-browsing)
+keeps the active reading usable while **Save workspace** writes the
+position captured at the start. Later navigation stays unsaved until the
+user saves it. Cancel before publication preserves the previous original.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

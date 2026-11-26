@@ -5,8 +5,8 @@ import os
 import secrets
 import sqlite3
 from contextlib import closing
-from copy import copy
-from dataclasses import replace
+from copy import copy, deepcopy
+from dataclasses import dataclass, replace
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from types import SimpleNamespace
@@ -681,6 +681,17 @@ class _ScopedReading:
                     pass
         return self._complete()
 
+    def save_source(self):
+        return _ScopedSaveSource(
+            self.original,
+            deepcopy(self.journal),
+            self._identity(),
+            self.reading.output_directory,
+            self.cache,
+            self.proof,
+            self.lease,
+        )
+
     def cached_action(self, body):
         if isinstance(self.reading, _RetainedTrail):
             return body["name"] in ("back", "back_to") or (
@@ -902,13 +913,7 @@ class _ScopedReading:
         return _point(self.reading)
 
     def _replay(self, candidate):
-        for step in self.journal:
-            request = {**step, "revision": candidate.revision}
-            source = request.pop("_drawing_source", None)
-            if source is None:
-                candidate.dispatch(request)
-            else:
-                candidate.dispatch(request, drawing_source=source)
+        _replay_actions(self.journal, candidate)
 
     def _complete(self, *, repair=False):
         bundle = _decode(self.original)
@@ -920,6 +925,50 @@ class _ScopedReading:
         candidate, _, _ = admitted
         self._replay(candidate)
         if _point(candidate) != self._identity():
+            raise StorageError(
+                "The complete reader did not recover the scoped return point."
+            )
+        return candidate
+
+
+def _replay_actions(journal, candidate):
+    for step in journal:
+        request = {**step, "revision": candidate.revision}
+        source = request.pop("_drawing_source", None)
+        if source is None:
+            candidate.dispatch(request)
+        else:
+            candidate.dispatch(request, drawing_source=source)
+
+
+@dataclass(frozen=True)
+class _ScopedSaveSource:
+    """Capture a scoped position without sharing its mutable reader graph."""
+
+    original: bytes
+    journal: tuple
+    identity: str
+    output_directory: Path
+    cache: object
+    proof: tuple | None
+    lease: GenerationLease | None
+
+    def receive(self):
+        if self.cache is not None and self.proof is not None:
+            candidate = self.cache.lookup(self.original, self.proof[1])
+            if candidate is not None:
+                try:
+                    _replay_actions(self.journal, candidate)
+                    if candidate._identity() == self.identity:
+                        return candidate
+                except (ArgumentError, StorageError):
+                    pass
+
+        candidate, _, _ = _restore_reading(
+            _decode(self.original), self.output_directory
+        )
+        _replay_actions(self.journal, candidate)
+        if _point(candidate) != self.identity:
             raise StorageError(
                 "The complete reader did not recover the scoped return point."
             )

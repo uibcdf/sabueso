@@ -170,9 +170,9 @@ def test_original_card_pages_and_history_restore_independently(
     assert path.read_bytes() == raw
 
 
-@pytest.mark.parametrize("recent", [False, True])
+@pytest.mark.parametrize("route", ["complete", "recent", "background"])
 def test_original_query_decisions_choices_and_reading_return_are_inert(
-    tmp_path, monkeypatch, recent
+    tmp_path, monkeypatch, route
 ):
     from sabueso.explorer import _workspace
 
@@ -183,7 +183,7 @@ def test_original_query_decisions_choices_and_reading_return_are_inert(
     act(service.session, "open", item_ref=sources["items"][0]["ref"])
     current = service.session.current.native_payload
     path = tmp_path / "query.json.gz"
-    if recent:
+    if route == "recent":
         service.workspace(
             {
                 "revision": service.session.revision,
@@ -191,12 +191,20 @@ def test_original_query_decisions_choices_and_reading_return_are_inert(
             }
         )
         assert service._recent_workspace is not None
+    elif route == "background":
+        from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+
+        capture = _SaveCapture.detach(service)
+        assert act(service.session, "back")["view_ref"] == sources["view_ref"]
+        _BackgroundSave(service.workspace_state()["state_ref"]).write(
+            capture, path, None
+        )
     else:
         save_workspace(service, path)
     monkeypatch.setattr(
         Card, "__init__", lambda *a, **k: pytest.fail("No current construction")
     )
-    if recent:
+    if route == "recent":
         restored = service
         monkeypatch.setattr(
             _workspace,

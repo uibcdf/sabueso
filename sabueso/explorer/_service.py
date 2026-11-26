@@ -1,4 +1,4 @@
-"""Optional loopback service; one serialized worker owns the captured session."""
+"""Optional loopback service with serialized access to the active reading."""
 
 from __future__ import annotations
 
@@ -145,6 +145,10 @@ class _Service:
         self._workspace_revision = secrets.token_hex(16)
         self._saved_workspace_revision = None
         self._save_phase = None
+        self._background_save = None
+        self._save_executor = ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="sabueso-workspace-save"
+        )
         self._indexed_executor = None
         self._indexed_pending = None
         self.scope_cache = None
@@ -200,6 +204,8 @@ class _Service:
     def action(self, body):
         if self.session is None:
             raise ArgumentError("Open a Card before exploring it.")
+        if isinstance(body, dict) and body.get("name") in ("save", "reopen"):
+            self._require_no_background_save()
         if (
             self._indexed
             and isinstance(body, dict)
@@ -608,21 +614,66 @@ class _Service:
         if workspace:
             self._saved_workspace_revision = self._workspace_revision
 
-    def workspace(self, body, *, reopen=False, _progress=None):
+    def _require_no_background_save(self):
+        if self._background_save is not None:
+            raise ArgumentError("Wait for the current workspace save to finish.")
+
+    def _validate_workspace_request(self, body, *, reopen=False, background=False):
         if self._indexed and self.scope_cache is None:
             raise ArgumentError(
                 "Open the original with the complete reader before saving."
             )
         revisions = {"revision", "resolution_revision"}
+        if background:
+            revisions.add("state_ref")
         fields = (revisions, revisions | {"saved_file"}) if reopen else (revisions,)
         if not isinstance(body, dict) or set(body) not in fields:
             raise ArgumentError("Malformed workspace action.")
         current = self.session.revision if self.session else ""
         resolution = self.resolution.revision if self.resolution else ""
-        if body["revision"] != current or body["resolution_revision"] != resolution:
+        if (
+            body["revision"] != current
+            or body["resolution_revision"] != resolution
+            or background
+            and body["state_ref"] != self._workspace_revision
+        ):
             raise ArgumentError(
                 "The workspace changed; reload before saving or reopening it."
             )
+
+    def _require_workspace_save(self):
+        from ._workspace_scope import MISSING_SOURCE_CLOSURE
+
+        blocker = self._workspace_save_blocker()
+        if blocker == "current_sources_closure":
+            raise StorageError(
+                f"{MISSING_SOURCE_CLOSURE} Return to a retained view before saving."
+            )
+        if blocker == "query_history_sources_closure":
+            raise StorageError(
+                f"{MISSING_SOURCE_CLOSURE} Return to the previous query and "
+                "navigate back from its Sources branch before saving."
+            )
+
+    def _new_workspace_path(self):
+        output = Path(self.output_directory)
+        try:
+            output.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            raise StorageError(
+                f"Cannot create the workspace output: {error}"
+            ) from error
+        return output / f"workspace-{secrets.token_hex(12)}.json.gz"
+
+    def _register_workspace_save(self, path, receipt, revision):
+        self._previous_workspace_saved = self.workspace_saved
+        self.workspace_saved = (path, receipt["bundle_digest"])
+        self._recent_workspace = receipt.get("_recent")
+        self._saved_workspace_revision = revision
+
+    def workspace(self, body, *, reopen=False, _progress=None):
+        self._require_no_background_save()
+        self._validate_workspace_request(body, reopen=reopen)
         if reopen:
             from ._workspace import read_workspace
 
@@ -664,28 +715,9 @@ class _Service:
             self._saved_workspace_revision = self._workspace_revision
         else:
             from ._workspace import save_workspace
-            from ._workspace_scope import MISSING_SOURCE_CLOSURE
 
-            blocker = self._workspace_save_blocker()
-            if blocker == "current_sources_closure":
-                raise StorageError(
-                    f"{MISSING_SOURCE_CLOSURE} Return to a retained view before saving."
-                )
-            if blocker == "query_history_sources_closure":
-                raise StorageError(
-                    f"{MISSING_SOURCE_CLOSURE} Return to the previous query and "
-                    "navigate back from its Sources branch before saving."
-                )
-
-            output = Path(self.output_directory)
-            try:
-                output.mkdir(parents=True, exist_ok=True)
-            except OSError as error:
-                raise StorageError(
-                    f"Cannot create the workspace output: {error}"
-                ) from error
-            path = output / f"workspace-{secrets.token_hex(12)}.json.gz"
-            self._recent_workspace = None
+            self._require_workspace_save()
+            path = self._new_workspace_path()
             receipt = save_workspace(
                 self,
                 path,
@@ -693,10 +725,7 @@ class _Service:
                 _scope_cache=self.scope_cache,
                 _progress=_progress,
             )
-            self._previous_workspace_saved = self.workspace_saved
-            self.workspace_saved = (path, receipt["bundle_digest"])
-            self._recent_workspace = receipt.get("_recent")
-            self._saved_workspace_revision = self._workspace_revision
+            self._register_workspace_save(path, receipt, self._workspace_revision)
             panel = self.panel()
         return self.response(panel)
 
@@ -843,6 +872,7 @@ class _Service:
         async def load(request):
             body = await request.json()
             async with self.lock:
+                self._require_no_background_save()
                 revision = self.session.revision if self.session else ""
                 resolution = self.resolution.revision if self.resolution else ""
                 if (
@@ -862,6 +892,7 @@ class _Service:
                 kind = "reading"
             limit = FILE_OPEN_LIMITS[kind]
             async with self.lock:
+                self._require_no_background_save()
                 revision = self.session.revision if self.session else ""
                 resolution = self.resolution.revision if self.resolution else ""
                 if (
@@ -911,6 +942,7 @@ class _Service:
                 if request.path.endswith("-cancel"):
                     self.reading_open.discard(body["ref"])
                     return web.json_response({"discarded": True})
+                self._require_no_background_save()
                 session, resolution, history, workspace = self.reading_open.finish(
                     body["ref"], self._opening_revisions()
                 )
@@ -972,12 +1004,6 @@ class _Service:
                     }
             return web.json_response(result)
 
-        async def close_queries(application):
-            await self.queries.close()
-            await self.reading_open.close()
-
-        app.on_cleanup.append(close_queries)
-
         async def expire_recent_workspace(destination):
             async with self.lock:
                 if destination == self.workspace_saved:
@@ -985,11 +1011,40 @@ class _Service:
 
         expiry = None
 
-        async def workspace(request):
+        async def close_workers(application):
+            job = self._background_save
+            if job is not None:
+                job.cancel()
+                await asyncio.gather(job.task, return_exceptions=True)
+            if expiry is not None:
+                expiry.cancel()
+            self._save_executor.shutdown()
+            await self.queries.close()
+            await self.reading_open.close()
+
+        app.on_cleanup.append(close_workers)
+
+        def schedule_recent_expiry():
             nonlocal expiry
+            if expiry is not None:
+                expiry.cancel()
+            expiry = None
+            if self._recent_workspace is not None:
+                loop = asyncio.get_running_loop()
+                destination = self.workspace_saved
+
+                def expire():
+                    loop.create_task(expire_recent_workspace(destination))
+
+                expiry = loop.call_later(
+                    max(0, self._recent_workspace.expires - monotonic()), expire
+                )
+
+        async def workspace(request):
             body = await request.json()
             reopen = request.path.endswith("-reopen")
             async with self.lock:
+                self._require_no_background_save()
 
                 def progress(phase):
                     self._save_phase = phase
@@ -1013,24 +1068,67 @@ class _Service:
                 finally:
                     self._save_phase = None
                 if not reopen:
-                    if expiry is not None:
-                        expiry.cancel()
-                    expiry = None
-                    if self._recent_workspace is not None:
-                        loop = asyncio.get_running_loop()
-                        destination = self.workspace_saved
-
-                        def expire():
-                            loop.create_task(expire_recent_workspace(destination))
-
-                        expiry = loop.call_later(
-                            max(0, self._recent_workspace.expires - monotonic()),
-                            expire,
-                        )
+                    schedule_recent_expiry()
             return web.json_response(result)
 
+        async def run_background_save(job, body):
+            from ._workspace_save import _SaveCancelled, _SaveCapture
+
+            try:
+                async with self.lock:
+                    self._validate_workspace_request(body, background=True)
+                    if self._indexed_pending and not self._indexed_pending[0].done():
+                        raise ArgumentError(
+                            "Wait for the current navigation to finish."
+                        )
+                    self._require_workspace_save()
+                    capture, path = await asyncio.to_thread(
+                        lambda: (_SaveCapture.detach(self), self._new_workspace_path())
+                    )
+                loop = asyncio.get_running_loop()
+                receipt = await loop.run_in_executor(
+                    self._save_executor, job.write, capture, path, self.scope_cache
+                )
+                async with self.lock:
+                    self._register_workspace_save(path, receipt, job.revision)
+                    schedule_recent_expiry()
+                    return {
+                        "workspace_saved_file": path.name,
+                        "saved_workspace_revision": job.revision,
+                    }
+            except _SaveCancelled:
+                return {"cancelled": True}
+            finally:
+                self._background_save = None
+
+        async def save_background(request):
+            from ._workspace_save import _BackgroundSave
+
+            body = await request.json()
+            async with self.lock:
+                self._require_no_background_save()
+                self.reading_open.require_slot()
+                self._validate_workspace_request(body, background=True)
+                job = self._background_save = _BackgroundSave(body["state_ref"])
+                job.task = asyncio.create_task(run_background_save(job, body))
+                # Retain the save if its client leaves, and collect failures either way.
+                job.task.add_done_callback(
+                    lambda task: task.exception() if not task.cancelled() else None
+                )
+            return web.json_response(await asyncio.shield(job.task))
+
         async def save_progress(request):
-            return web.json_response({"phase": self._save_phase})
+            job = self._background_save
+            return web.json_response(
+                job.progress() if job is not None else {"phase": self._save_phase}
+            )
+
+        async def cancel_save(request):
+            body = await request.json()
+            job = self._background_save
+            if job is None or body != {"ref": job.ref}:
+                raise ArgumentError("That workspace save is no longer current.")
+            return web.json_response({"cancellation_requested": job.cancel()})
 
         async def layout(request):
             raw = await request.read()
@@ -1072,6 +1170,8 @@ class _Service:
                 web.post("/api/query-cancel", query_job),
                 web.post("/api/query-open", query_job),
                 web.post("/api/workspace-save", workspace),
+                web.post("/api/workspace-save-background", save_background),
+                web.post("/api/workspace-save-cancel", cancel_save),
                 web.get("/api/workspace-save-progress", save_progress),
                 web.get("/api/workspace-state", workspace_state),
                 web.post("/api/workspace-reopen", workspace),

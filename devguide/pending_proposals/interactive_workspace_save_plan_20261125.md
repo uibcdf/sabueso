@@ -133,8 +133,8 @@ The composer assembles and seals the candidate. It runs the complete reader
 on that candidate before encoding and syncing a temporary file and publishing
 the destination atomically. The service updates the saved workspace only after
 the writer succeeds. An eligible save can also prepare the optional cache
-before the service responds. The front end currently marks itself busy and
-the save request holds the service lock across the worker operation.
+before the service responds. The baseline front end marked itself busy and
+the save request held the service lock across the worker operation.
 [Writer](../../sabueso/explorer/_workspace.py)
 [Scoped handoff](../../sabueso/explorer/_workspace_scope.py)
 [Service](../../sabueso/explorer/_service.py)
@@ -217,7 +217,7 @@ reopens, with smaller retention budgets and an expiry.
 | 0. Attribute the waiting time | Measured locally | Current BTS and two smaller paths profiled. The direct composition probe produced the same file as the current writer for the public BTS route |
 | 1. Use the exact Deck packet for one scoped save route | Implemented | Current position and portable bytes match the complete writer. Qt saves and reopens the public BTS fixture with one verified output and the existing guards |
 | 2. Reduce the remaining common verification and assembly costs | Implemented at measured scope | One canonical encoding supplies the output and seal. Independent verification reuses its own canonical representation for the envelope budget |
-| 3. Improve feedback while saving | Implemented | Qt shows verification and writing during the serialized save. The guarded site journey publishes changes and reopens the previously selected file |
+| 3. Improve feedback while saving | Implemented | Qt shows verification and writing. The guarded site journey publishes changes and reopens the previously selected file. [Toolbar background saving](interactive_workspace_save_optimization_20261124.md#save-the-starting-workspace-while-browsing) adds navigation during verification and cancellation before publication |
 | 4. Review wider coverage and capacity | Reviewed | The final native verification is the next shared cost. Broader trail reuse and capacity changes remain conditional |
 
 ### 1. Save the retained Deck sources position with one complete verification
@@ -293,15 +293,10 @@ able to respond while a save holds the current operation lock. The state
 labels should reflect publication and scope readiness at their actual
 completion times. Preserve the current guard for reopening or closing.
 
-If independent interaction during saving becomes a priority, capture an
-immutable reading and workspace revision before the worker starts. Publish
-through the same guarded writer and apply the completion only to the saved
-revision. If the user has navigated since that capture, the newer reading
-remains unsaved. A cancellation before publication must discard the temporary
-output. A completed publication must be reported as saved. Exercise the
-save-and-reopen target and the close path when navigation, failures or
-retries are possible. Measure the time until the window responds separately
-from the time until a file is committed.
+The [toolbar save increment](interactive_workspace_save_optimization_20261124.md#save-the-starting-workspace-while-browsing)
+implements a detached reading and revision for background writing. It records
+interaction latency and file completion separately. The close and replacement
+dialogues continue to wait for the requested save before proceeding.
 
 ### 4. Reassess format capacity and repeat saves
 

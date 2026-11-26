@@ -410,6 +410,7 @@ def save_workspace(
     _retain_for_reopen=False,
     _scope_cache=None,
     _progress=None,
+    _before_publish=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
     if (
@@ -479,6 +480,8 @@ def save_workspace(
             receipt = transport.write(stream, raw, compression, codec, backend, LIMIT)
             stream.flush()
             os.fsync(stream.fileno())
+        if _before_publish is not None:
+            _before_publish()
         if overwrite:
             os.replace(temporary, destination)
         else:

@@ -308,9 +308,9 @@ function App(){
   const [workspaceState,setWorkspaceState]=useState<WorkspaceState|null>(null);
   const [readingOpening,setReadingOpening]=useState<ReadingOpening|null>(null);
   async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);return result;}
-  const guard=useWorkspaceGuard(api,result=>applyReading(result,'stay'));
+  const guard=useWorkspaceGuard(api,result=>applyWorkspace(result,'stay'));
   const [savingWorkspace,setSavingWorkspace]=useState(false);
-  const saveProgress=useWorkspaceSaveProgress(savingWorkspace,api);
+  const {message:saveProgress,cancelRef:saveCancelRef}=useWorkspaceSaveProgress(savingWorkspace,request);
   const queryActive=!!job?.worker_running||job?.state==='running';
   const queryWatch=!!job&&(job.worker_running||job.state==='running'||job.state==='ready');
   const [presentation,setPresentation]=useState<Presentation>({layout:null,error:null});
@@ -318,14 +318,18 @@ function App(){
   useEffect(()=>{let active=true;async function start(){try{
     const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);
     if(token)await api('/auth',{token});
-    const result=await api('/api/panel');if(active){fileOpenLimits.current=result.file_open_limits;setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);applyReading(result);showReference(result.reference??null);setReady(true);
+    const result=await api('/api/panel');if(active){fileOpenLimits.current=result.file_open_limits;setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);applyWorkspace(result);showReference(result.reference??null);setReady(true);
       if(result.reading_open)void adoptInitialReading(result.reading_open,result.linked_sketcher_notice);
       else setMessage(result.linked_sketcher_notice??'Ready to explore retained knowledge.');
     }
   }catch(error){if(active)setMessage(String(error));}}void start();return()=>{active=false;};},[]);
   useEffect(()=>{if(!molecular||molecularBusy)return;let stopped=false,pending=false;const poll=async()=>{if(pending||stopped)return;pending=true;try{const result=await api('/api/molecular');if(!stopped)setMolecular(result.molecular);}catch{}finally{pending=false;}};const timer=setInterval(()=>void poll(),1000);return()=>{stopped=true;clearInterval(timer);};},[!!molecular,molecularBusy]);
   async function molecularAction(reopen=false){if(!molecular||molecularBusy)return;setMolecularBusy(true);try{const result=await api(reopen?'/api/molecular-reopen':'/api/molecular-close',{lifecycle_revision:molecular.lifecycle_revision});setMolecular(result.molecular);setMessage(result.molecular.error??(reopen?'Initial model reopened as a fresh view. Camera, selection and scene were not restored.':'Model runtime closed. Your retained Knowledge remains available.'));}catch(error){setMessage(String(error));}finally{setMolecularBusy(false);}}
-  function applyReading(result:any,intent:ReadingIntent='reset',origin?:Element|null){setWorkspaceState(result.workspace_state??null);setWorkspaceSaved(result.workspace_saved_file??null);showPanel(result.panel,intent,origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);}
+  function applyReading(result:any,intent:ReadingIntent='reset',origin?:Element|null){setWorkspaceState(result.workspace_state??null);showPanel(result.panel,intent,origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);}
+  function applyWorkspace(result:any,intent:ReadingIntent='reset',origin?:Element|null){
+    applyReading(result,intent,origin);
+    setWorkspaceSaved(result.workspace_saved_file??null);
+  }
   useEffect(()=>{if(!job||!queryWatch)return;let stopped=false,pending=false;
     async function poll(){if(pending||stopped)return;pending=true;try{const response=await api('/api/query');const current:QueryJob|null=response.query_job;if(!current||stopped)return;setJob(current);
       if(current.state==='ready'&&!guard.isActive()&&!replacingReading.current&&!attemptedJobs.current.has(current.ref)){attemptedJobs.current.add(current.ref);
@@ -337,10 +341,20 @@ function App(){
   },[job?.ref,queryWatch]);
   async function cancelQuery(){if(!job)return;try{const result=await api('/api/query-cancel',{job_ref:job.ref});setJob(result.query_job);setMessage(result.query_job.worker_running?'Result discarded. An active source request may finish; browsing remains available.':'Query result discarded.');}catch(error){setMessage(String(error));}}
   async function openQueryResult(){if(!job||busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);try{const result=await api('/api/query-open',{job_ref:job.ref,revision:panel?.revision??'',resolution_revision:resolution?.revision??''});applyReading(result,'reset',origin);setJob(result.query_job);setEntryOpen(false);setMessage('Opened the retained source result. No new source query was made.');}catch(error){setMessage(String(error));}finally{setBusy(false);}}
-  async function saveWorkspace(){if(busy)return;const origin=document.activeElement;position.captureCurrent();setBusy(true);setSavingWorkspace(true);
-    try{const result=await api('/api/workspace-save',{revision:panel?.revision??'',resolution_revision:resolution?.revision??''});applyReading(result,'stay',origin);
-      setMessage('Workspace saved: original readings, Card/Deck navigation and source-query history. Pending queries, layout and molecular scene are not included.');}
-    catch(error){setMessage(String(error));}finally{setSavingWorkspace(false);setBusy(false);}}
+  async function saveWorkspace(){if(busy||savingWorkspace||!workspaceState?.can_save)return;setSavingWorkspace(true);
+    try{
+      const result=await request('/api/workspace-save-background',{
+        revision:workspaceState.reading_revision,resolution_revision:workspaceState.resolution_revision,state_ref:workspaceState.state_ref,
+      });
+      if(result.cancelled){setMessage('Workspace save cancelled. Your current reading remains available.');return;}
+      setWorkspaceSaved(result.workspace_saved_file);
+      setWorkspaceState(current=>current&&current.state_ref===result.saved_workspace_revision?{...current,status:'saved'}:current);
+      setMessage('Workspace saved: original readings, Card/Deck navigation and source-query history at the start of saving. Pending queries, layout and molecular scene are separate.');
+    }catch(error){setMessage(String(error));}finally{setSavingWorkspace(false);}}
+  async function cancelWorkspaceSave(){
+    if(!saveCancelRef)return;
+    try{await request('/api/workspace-save-cancel',{ref:saveCancelRef});}catch(error){setMessage(String(error));}
+  }
   async function saveLayout(workspace:SerializedDockview){if(busy)return;setBusy(true);try{const result=await api('/api/layout',{format:'sabueso.presentation_layout@1',renderer:'dockview@8.9.0',workspace});setPresentation(result);setMessage('Presentation layout saved. This does not save Knowledge, query history or the molecular scene.');}catch(error){setMessage(String(error));}finally{setBusy(false);}}
   async function actReference(name:string,extra:Record<string,unknown>={}){
     if(busy||!panel||(!reference&&name!=='pin'))return;
@@ -385,7 +399,7 @@ function App(){
       if(result===null){setMessage('Opening cancelled.');return;}
       opened=true;
       if(intent!=='reset')drawingEpoch.current++;
-      showReference(null);applyReading(result,intent,origin);setMessage(success);
+      showReference(null);applyWorkspace(result,intent,origin);setMessage(success);
     }catch(error){setMessage(String(error));}
     finally{
       replacingReading.current=false;if(exclusive)setBusy(false);
@@ -401,7 +415,7 @@ function App(){
       const result=await finishReadingOpening(initial);
       if(result===null){setMessage('Opening cancelled.');return;}
       showReference(null);
-      applyReading(result);
+      applyWorkspace(result);
       setMessage(notice??'Original reading opened. Choose where to explore.');
     }catch(error){setMessage(String(error));}
     finally{replacingReading.current=false;}
@@ -487,11 +501,12 @@ function App(){
     <button disabled={!ready||busy} aria-expanded={!!panel&&entryOpen} onClick={()=>setEntryOpen(!entryOpen)}>
       {panel&&entryOpen?'Hide source query':'New source query'}
     </button>
-    <button disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
-    <button disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
-    <button disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
-    <button disabled={!ready||busy||!!readingOpening||!workspaceState?.can_save} aria-describedby={workspaceState?.save_blocked?'workspace-save-state':undefined} onClick={()=>void saveWorkspace()}>Save workspace</button>
-    {workspaceSaved&&<button disabled={busy||!!readingOpening} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
+    <button disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
+    <button disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
+    <button disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('reading',event.currentTarget)}>Open reading…</button>
+    <button disabled={!ready||busy||!!readingOpening||savingWorkspace||!workspaceState?.can_save} aria-describedby={workspaceState?.save_blocked?'workspace-save-state':undefined} onClick={()=>void saveWorkspace()}>Save workspace</button>
+    {saveCancelRef&&<button onClick={()=>void cancelWorkspaceSave()}>Cancel workspace save</button>}
+    {workspaceSaved&&<button disabled={busy||!!readingOpening||savingWorkspace} onClick={event=>void reopenWorkspace(event.currentTarget)}>Reopen workspace</button>}
     <input ref={file} type="file" hidden onChange={event=>{
       const selected=event.currentTarget.files?.[0];
       event.currentTarget.value='';
@@ -509,13 +524,13 @@ function App(){
     {entryOpen&&panel&&<section className="query-drawer">{entry}</section>}{resolution&&<ResolutionReport result={resolution} busy={busy||queryActive} choose={ref=>acquire(ref)}/>}
     {!panel?<main className="welcome"><div className="eyebrow">Start an exploration</div><h2>What would you like to learn?</h2>
       <p>Choose an identifier to query public sources, or open a local Card or Deck to explore retained knowledge.</p>{entry}
-      <button className="primary" disabled={!ready||busy||!!readingOpening} onClick={event=>chooseFile('card',event.currentTarget)}>Open a Card JSON file</button><p className="quiet">Opening files and browsing topics makes no source queries. No account required.</p></main>:
+      <button className="primary" disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('card',event.currentTarget)}>Open a Card JSON file</button><p className="quiet">Opening files and browsing topics makes no source queries. No account required.</p></main>:
     <main className="application"><aside><div className="eyebrow">{panel.profile.replaceAll('_',' ')} knowledge</div><h2>{panel.workspace==='deck'?'Choose a member':'Choose a topic'}</h2>
       <form onSubmit={e=>{e.preventDefault();void act('search',{text:query});}}><label htmlFor="search">{panel.workspace==='deck'?'Filter member identifiers or natures':'Search retained content'}</label><div className="search"><input id="search" maxLength={512} value={query} onChange={e=>setQuery(e.target.value)} placeholder="A name, annotation, or term"/><button disabled={busy||!query.trim()}>Search</button></div></form>
       <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
         <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>
       <section className="main-reading" aria-label="Knowledge workspace"><nav className="actions" aria-label="Reading navigation"><button disabled={busy||!panel.can_back} onClick={()=>void act('back')}>Back</button><button disabled={busy} onClick={()=>void act('overview')}>Overview</button><span/>{panel.deck_context!==undefined&&<button disabled={busy} onClick={()=>void act('deck')}>Return to Deck</button>}
-        <button disabled={busy||!!readingOpening||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
+        <button disabled={busy||!!readingOpening||savingWorkspace||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||savingWorkspace||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
         <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord}
           reference={reference&&{panel:reference,busy,act:actReference,position:referencePosition,reference:true,queryBusy:queryActive,queryRecord}}
           manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section></main>}</>;

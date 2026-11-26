@@ -1,6 +1,8 @@
 """Complete-workspace status is independent of native reading/layout saves."""
 
+import asyncio
 import hashlib
+from threading import Event
 
 import pytest
 
@@ -172,3 +174,144 @@ def test_output_failure_keeps_the_reading_available(tmp_path):
         workspace(owner)
     assert owner.panel() == before
     assert owner.workspace_state()["status"] == "unsaved"
+
+
+@pytest.mark.parametrize(
+    "outcome", ["publish", "cancel", "late_cancel", "write_failure"]
+)
+def test_background_save_binds_the_original_position(tmp_path, monkeypatch, outcome):
+    pytest.importorskip("aiohttp")
+    from aiohttp import CookieJar
+    from aiohttp.test_utils import TestClient, TestServer
+
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave
+
+    owner = service(tmp_path)
+    workspace(owner)
+    old_path, old_digest = owner.workspace_saved
+    old_contents = old_path.read_bytes()
+    original = action(owner, "topic", topic="content")
+    checkpoint = owner.workspace_state()
+    started, release = Event(), Event()
+    before_publish = _BackgroundSave._before_publish
+    attempted = []
+
+    def pause(job):
+        attempted.append(job.ref)
+        if outcome == "late_cancel":
+            before_publish(job)
+        started.set()
+        assert release.wait(10), "The save test did not release its owned writer."
+        if outcome != "late_cancel":
+            before_publish(job)
+
+    monkeypatch.setattr(_BackgroundSave, "_before_publish", pause)
+    if outcome == "write_failure":
+        link = _workspace.os.link
+
+        def fail(source, destination, *args, **kwargs):
+            if str(destination).startswith(str(tmp_path / "workspace-")):
+                raise OSError("Synthetic publication failure")
+            return link(source, destination, *args, **kwargs)
+
+        monkeypatch.setattr(_workspace.os, "link", fail)
+
+    async def run():
+        async with TestClient(
+            TestServer(owner.application()), cookie_jar=CookieJar(unsafe=True)
+        ) as client:
+            owner.origin = str(client.make_url("/")).rstrip("/")
+            headers = {"Origin": owner.origin}
+            assert (
+                await client.post("/auth", json={"token": owner.token}, headers=headers)
+            ).status == 200
+
+            async def post(route, body, status=200):
+                response = await asyncio.wait_for(
+                    client.post(f"/api/{route}", json=body, headers=headers), 5
+                )
+                payload = await response.json()
+                assert response.status == status, payload
+                return payload
+
+            async def get(route):
+                response = await asyncio.wait_for(client.get(f"/api/{route}"), 5)
+                return await response.json()
+
+            requested = {
+                "revision": checkpoint["reading_revision"],
+                "resolution_revision": "",
+                "state_ref": checkpoint["state_ref"],
+            }
+            stale = await post(
+                "workspace-save-background", {**requested, "state_ref": "stale"}, 400
+            )
+            assert "workspace changed" in stale["error"]
+            task = asyncio.create_task(
+                post(
+                    "workspace-save-background",
+                    requested,
+                    400 if outcome == "write_failure" else 200,
+                )
+            )
+            try:
+                assert await asyncio.to_thread(started.wait, 5)
+                assert not task.done()
+                progress = await get("workspace-save-progress")
+                assert progress["phase"] == "writing"
+                assert progress["cancel_ref"] == (
+                    None if outcome == "late_cancel" else attempted[0]
+                )
+                repeated = await post("workspace-save-background", requested, 400)
+                assert "current workspace save" in repeated["error"]
+                changed = await post(
+                    "action", {"name": "back", "revision": original["revision"]}
+                )
+                assert changed["panel"]["view_ref"] != original["view_ref"]
+                assert changed["workspace_state"]["status"] == "unsaved"
+                if outcome == "cancel":
+                    assert await post(
+                        "workspace-save-cancel", {"ref": progress["cancel_ref"]}
+                    ) == {"cancellation_requested": True}
+                    assert await get("workspace-save-progress") == {
+                        "phase": "cancelling",
+                        "cancel_ref": None,
+                    }
+                if outcome == "late_cancel":
+                    assert await post(
+                        "workspace-save-cancel", {"ref": attempted[0]}
+                    ) == {"cancellation_requested": False}
+            finally:
+                release.set()
+                saved = await task
+
+            assert await get("workspace-save-progress") == {"phase": None}
+            assert (await get("panel"))["panel"] == changed["panel"]
+            assert (await get("workspace-state"))["workspace_state"] == changed[
+                "workspace_state"
+            ]
+            assert old_path.read_bytes() == old_contents
+            assert not list(tmp_path.glob(".sabueso-workspace-*"))
+            if outcome in {"publish", "late_cancel"}:
+                assert saved["saved_workspace_revision"] == checkpoint["state_ref"]
+                published = tmp_path / saved["workspace_saved_file"]
+                assert published != old_path and published.is_file()
+                reopened = await post(
+                    "workspace-reopen",
+                    {
+                        "revision": changed["panel"]["revision"],
+                        "resolution_revision": "",
+                    },
+                )
+                assert reopened["panel"]["view_ref"] == original["view_ref"]
+                assert reopened["workspace_state"]["status"] == "saved"
+            else:
+                assert owner.workspace_saved == (old_path, old_digest)
+                assert list(tmp_path.glob("workspace-*")) == [old_path]
+                if outcome == "cancel":
+                    assert saved == {"cancelled": True}
+                else:
+                    assert "Synthetic publication failure" in saved["error"]
+
+    asyncio.run(run())

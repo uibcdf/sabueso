@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Save the captured workspace in the background (2026-11-26)
+
+From `89ad799e`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the toolbar's detached save, revision-specific completion, cancellation
+and navigation during verification. The
+[receipt](../evidence/interactive_background_workspace_save_20261126.json)
+records the local application and native Qt checks. Git and #124 record the
+intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Show Qt before the command-line reading is verified (2026-11-26)
 
 From `0554c000`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

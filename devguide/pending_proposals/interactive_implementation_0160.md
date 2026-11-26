@@ -436,6 +436,11 @@ fresh visuals. BTS and the independent molecular dock keep separate resource
 and lifecycle ownership. Broader supported preparation, native platform
 receiving and the researcher exercise remain separate.
 
+The [toolbar save increment](interactive_workspace_save_optimization_20261124.md#save-the-starting-workspace-while-browsing)
+keeps browsing available while verifying and writing the captured workspace.
+Later navigation stays dirty. This covers the background save work item
+within S6.2. The broader resource, recovery and human checks remain open.
+
 ## Current closeout ledger
 
 The 33 microstages currently contain **20 done, 11 partial and 2 todo**. This is

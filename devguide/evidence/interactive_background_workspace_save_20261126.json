@@ -1,0 +1,198 @@
+{
+  "base_commit": "89ad799e279c48bd530c494e91323b3ce9d9c751",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "code_sha256": {
+    "frontend/explorer/src/app.tsx": "dadd3a03a1479ef0c4198200c6d8d5d757e6a807aed1ca7f4bcfdc00bdcc44b0",
+    "frontend/explorer/src/workspace_close.tsx": "3ce7214a203ce3ab65e86959263a0a5b7345cf3488fec867f0c61d0a0d51c846",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "sabueso/explorer/_reference.py": "a904bcdb3c74beadf3ab50e446748c82a30ca2ee13aa94855ef2a80d65363232",
+    "sabueso/explorer/_service.py": "e5ea5dc54c025d48916fe16e488dfac6346ab4a9e950e28c0082d3b9e8879335",
+    "sabueso/explorer/_workspace.py": "2849ca06602548ac71ec83c57304aa9440d65be6259f94d317aa0bd5d6625c0c",
+    "sabueso/explorer/_workspace_save.py": "5a79d01c88e835b26930ad865c0d12399809b91462f7985cfe56d2e3631c1386",
+    "sabueso/explorer/_workspace_scope.py": "23eb2bc769fa58b4c95721c682cf34cf829ab2822221f1739c188c8d50c522a3",
+    "tests/explorer/test_workspace_offline.py": "b570905443e24fbf8dd2a014a6183821cdf8abfc093ac15a0017061372e16702",
+    "tests/explorer/test_workspace_status_offline.py": "6f4341be730658d0be1d08728dfdf60d0ac8f45eff0c2e5977d52840d48d812d"
+  },
+  "scenario": "Single native Linux Qt/Xvfb process-tree trials on the same public researcher workspace in editable MolI_dev@3.14, using software rendering and the exact Card view, result and Deck occurrence. The prepared-cache priming is excluded.",
+  "python_version": "3.14.10",
+  "qt_version": "6.11.2",
+  "qt_driver_sha256": "93adacbe6a7ac4609f17d2ebbd518876fe8aae25177614dd3a1532d9991f1876",
+  "qt": {
+    "complete": {
+      "mode": "complete",
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "checks": {
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "new_position_visible_as_unsaved": true,
+        "native_close_waits_for_active_save": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "cancel_keeps_last_original_and_receipt": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "original_identity": [
+        "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+        0
+      ],
+      "later_identity": [
+        "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+        "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+        0
+      ],
+      "output_sha256": "1bccfc147f054828f74adadabb8b9ae52484dc89394bc6ddaafb765ec213c1b9",
+      "timings_s": {
+        "verifying_s": 15.6594,
+        "back_during_verification_s": 0.4756,
+        "save_s": 34.7004,
+        "reopen_s": 0.6511,
+        "cancel_ack_s": 0.0756,
+        "cancel_done_s": 15.9247
+      },
+      "resources": {
+        "elapsed_s": 92.565,
+        "peak_owned_rss_bytes": 1592676352,
+        "minimum_host_available_bytes": 40716910592,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        },
+        "returncode": 0,
+        "stop_reason": null,
+        "survivors_after_command": []
+      }
+    },
+    "prepared_scope": {
+      "mode": "warm",
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "checks": {
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "new_position_visible_as_unsaved": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "original_identity": [
+        "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+        0
+      ],
+      "later_identity": [
+        "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+        "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f",
+        0
+      ],
+      "output_sha256": "01c6ddc5a5d6a628917bfcb16164ea7c0bdd670f62c80d04720e2b87051be008",
+      "timings_s": {
+        "verifying_s": 32.3276,
+        "back_during_verification_s": 0.5475,
+        "save_s": 50.2557,
+        "reopen_s": 0.3075
+      },
+      "resources": {
+        "elapsed_s": 56.246,
+        "peak_owned_rss_bytes": 1424973824,
+        "minimum_host_available_bytes": 41039142912,
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        },
+        "returncode": 0,
+        "stop_reason": null,
+        "survivors_after_command": []
+      }
+    }
+  },
+  "offline": {
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-m",
+      "not online",
+      "--receptor=llm",
+      "tests/explorer",
+      "tests/core/test_package_data_offline.py",
+      "tests/test_explorer_workspace.py"
+    ],
+    "passed": 290,
+    "summary": "PASS exit=0 | 290 passed | 324.64s | 4 warnings",
+    "resources": {
+      "elapsed_s": 326.003,
+      "peak_owned_rss_bytes": 385949696,
+      "minimum_host_available_bytes": 39933595648,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      },
+      "returncode": 0,
+      "stop_reason": null,
+      "survivors_after_command": []
+    }
+  },
+  "frontend": {
+    "typecheck": {
+      "elapsed_s": 4.555,
+      "peak_owned_rss_bytes": 407207936,
+      "minimum_host_available_bytes": 41536720896,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      },
+      "returncode": 0,
+      "stop_reason": null,
+      "survivors_after_command": []
+    },
+    "build": {
+      "elapsed_s": 1.009,
+      "peak_owned_rss_bytes": 176926720,
+      "minimum_host_available_bytes": 41627648000,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      },
+      "returncode": 0,
+      "stop_reason": null,
+      "survivors_after_command": []
+    }
+  },
+  "scope": {
+    "resource_checks": "Slurm answered but offered no usable node. Each local operation ran serially under sampled memory and CPU limits.",
+    "timing": "Navigation and cancellation acknowledgement are measured independently of the file publication and worker retirement. These individual observations establish responsiveness and give no paired speedup estimate.",
+    "follow_up": "Attribute the longer preparation with the opt-in scoped reader. Its complete original recovery may add work before final admission.",
+    "broader_qualification": "Native graphics, exact-head full Linux validation, deferred hosted validation and human inspection remain open."
+  }
+}

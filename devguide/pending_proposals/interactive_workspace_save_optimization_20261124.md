@@ -293,6 +293,38 @@ including the return to the exact Card after Back. Cache preparation is
 outside the warm timing. The cancellation and malformed-input controls
 each keep the window available for opening another Card. [Startup receipt](../evidence/interactive_background_startup_20261126.json)
 
+### Save the starting workspace while browsing
+
+The toolbar's **Save workspace** detaches the current Card and Deck
+navigation and the already-opened query history. The writer runs composition,
+verification and the portable write on a separate worker. The live reading
+remains navigable once capture finishes. A successful save records the
+captured revision. Later navigation stays unsaved and still triggers the usual
+close or replacement check. **Reopen workspace** uses the captured position.
+
+The progress indicator offers cancellation until the verified temporary file
+is ready for atomic publication. A cancelled or failed write preserves the
+previous original and its receipt. The close or replacement dialog still
+saves the position confirmed in the dialog and waits for its result. The
+portable format and native admission criteria apply to both routes.
+
+The same public researcher reading gave these individual Linux Qt/Xvfb
+observations in seconds. Reopening immediately after the save used the
+eligible verified result.
+
+| Reader | Save to verification | Back during verification | Save to completion | Immediate reopen |
+| --- | ---: | ---: | ---: | ---: |
+| Complete | 15.66 | 0.48 | 34.70 | 0.65 |
+| Prepared scope | 32.33 | 0.55 | 50.26 | 0.31 |
+
+Both paths reopened the captured view, result and Deck occurrence. The
+complete path acknowledged cancellation in 0.08 s and retired the worker
+after 15.92 s. The previous file and receipt survived. The 290 offline cases
+include paused publication, late cancellation, a failed file link and inert
+query history. Profile the prepared scope's longer preparation next, measuring
+complete original recovery separately from candidate composition before
+considering reuse. [Background save receipt](../evidence/interactive_background_workspace_save_20261126.json)
+
 ## Increase format capacity after the measured changes
 
 The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded

@@ -1163,6 +1163,15 @@ and opening a new Card in that same session. Verify the inclusive local file
 limit and normal close/recovery from an admitted reading. See the
 [startup receipt](evidence/interactive_background_startup_20261126.json).
 
+For toolbar background saving, include `tests/explorer/test_workspace_status_offline.py`
+and `tests/explorer/test_workspace_offline.py`. Verify stable workspace
+revision admission, navigation before publication, duplicate writer refusal,
+exact saved-position reopening, query history, cancellation immediately before
+publication and refusal after publication begins. Simulate failed publication
+and verify that the previous original and its receipt remain available. In Qt,
+check Back during verification, native close waiting for the current save,
+the dirty state of later navigation and the output of **Reopen workspace**.
+
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and
 `tests/explorer/test_workspace_status_offline.py`. Verify the exact saved
