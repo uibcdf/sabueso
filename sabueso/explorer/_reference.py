@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from sabueso.core.card_exploration import CardView
+from sabueso.core.card_exploration_storage import _rebind_view_registries
 from sabueso.core.errors import ArgumentError
 
 from ._deck_session import _DeckSession
@@ -45,18 +45,5 @@ def independent_readings(sessions):
 
     # Native registries use object identities internally. Rebind indices to the
     # copies while keeping stable view references and original navigation intact.
-    native_sessions = {
-        id(view._explorer._session): view._explorer._session
-        for view in memo.values()
-        if isinstance(view, CardView)
-    }
-    for native in native_sessions.values():
-        views = native["views"]
-        native["views"] = {id(view): view for view in views.values()}
-        if "automatic_support_views" in native:
-            native["automatic_support_views"] = {
-                id(views[key])
-                for key in native["automatic_support_views"]
-                if key in views
-            }
+    _rebind_view_registries(memo)
     return reference

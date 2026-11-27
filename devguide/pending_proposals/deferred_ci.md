@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse verification of exact format-36 Card graphs (2026-11-27)
+
+From `7d83df5d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks operation-local graph verification and detached Deck member receiving.
+The [receipt](../evidence/interactive_workspace_shared_graph_20261127.json)
+records both BTS controls, byte-equivalent saving, root and capacity tests,
+and the Qt cold, prepared and recent route. Git and #124 record the
+intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Open and save an exact retained Deck activity result (2026-11-26)
 
 From `d1cd11f5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

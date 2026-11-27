@@ -1,0 +1,216 @@
+{
+  "format": "sabueso.workspace_shared_graph_receiving_checkpoint@1",
+  "day_local": "2026-11-27",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "prior_head": "7d83df5d3b59b1d0648d69f845c27592202b3101",
+  "runtime": "Linux with editable Python 3.14.10 MolI_dev@3.14",
+  "verified_source_sha256": {
+    "sabueso/core/card_exploration_storage.py": "584f94ea444bdec7a69744fa802927e07c8dffb985b554f4bded6b4532ca6347",
+    "sabueso/core/card_exploration_verification_v35.py": "98d9d88e4c2fbc7274f317ca81fc9dcc1c55855f895ed902f6b42dbcebd917b8",
+    "sabueso/core/deck_exploration_storage.py": "ef42908e45a179a68d5c8a32536a5a2ab7db123add059cf878bb8e1e4611f223",
+    "sabueso/explorer/_reference.py": "6d152280fbc9e20dc5876ebbf5f289c33a892325ed3a7c1a234c74c23f8afd7d",
+    "sabueso/explorer/_workspace.py": "267126239281ab743c0b4d6394ce441ebc841933236b19f1d3293a55eded71f8",
+    "tests/core/test_card_current_protein_catalog_offline.py": "58f7fc8edd3794a38db8f1ef1db79764427a6c570030f0fa44b38fae410c169d"
+  },
+  "method": {
+    "complete_verification": "Two alternating pairs on the same CPU affinity. In the control, a matching graph uses the independent verifier. The timed phase begins after transport decoding.",
+    "save_and_fresh_reopen": "One pair uses the normal prepared action, native writer and fresh complete reader on the same affinity. The two files match byte for byte.",
+    "qt": "One Linux Qt/Xvfb candidate opens an empty cache, reopens through the picker, saves the changed position and reopens its recent save.",
+    "repair": "An owned prepared generation loses its activity block. The service restores the exact result from the original, replaces the generation and reopens it successfully."
+  },
+  "activity_verification": {
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "logical_bytes": 210602345,
+    "repeated_physical_ids": 29972,
+    "points": [
+      {
+        "panel": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+        "point": "ffd799492f8fb4d10f0d1d012f1ea89d66c12d0f7cd0ad94766f2225335a309c",
+        "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+        "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f"
+      },
+      {
+        "panel": "3239e39dbba2bad5f6bd47a756ffee854b67356e395f7fd8a4a0f60fdefd59d7",
+        "point": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+        "view": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+        "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6"
+      },
+      {
+        "panel": "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+        "point": "ffd799492f8fb4d10f0d1d012f1ea89d66c12d0f7cd0ad94766f2225335a309c",
+        "view": "XV_b5e3f6031ea4798dfb7763e208f62636973b3506d7acd7ac6fc8341f59e8bcc2",
+        "result": "XR_bc5e5a9fbaea446243b41e0cd1b2cd552d08498577fe56c8549ecff62733a80f"
+      }
+    ],
+    "baseline_s": [
+      16.296179910888895,
+      16.496903625084087
+    ],
+    "candidate_s": [
+      12.765020680846646,
+      13.144920881837606
+    ],
+    "baseline_median_s": 16.39654176798649,
+    "candidate_median_s": 12.954970781342126,
+    "candidate_matching_graph_s": [
+      0.3535596539732069,
+      0.33434332185424864
+    ]
+  },
+  "five_entry_deck_control": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "logical_bytes": 260199209,
+    "repeated_physical_ids": 0,
+    "original_and_candidate_verify_s": [
+      22.767945174127817,
+      22.22208884381689
+    ],
+    "views": [
+      {
+        "panel": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+        "point": "f6e99aecca4fefa553c33273d4575f6c2d68ec6b3c45e10e29488ab9fef438b0",
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d"
+      },
+      {
+        "panel": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+        "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+        "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab"
+      },
+      {
+        "panel": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+        "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+        "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4"
+      },
+      {
+        "panel": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+        "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+        "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4"
+      }
+    ],
+    "profile_phases_s": {
+      "workspace_integrity": 1.4707742370665073,
+      "capture_validation": 0.49253731733188033,
+      "restore_checked": 14.074436442693695,
+      "deck_member": 19.7826193140354,
+      "physical_integrity": 2.2732558138668537,
+      "unpack": 5.298696260899305,
+      "logical_header": 0.5962193198502064,
+      "view_state": 3.0986719157081097,
+      "view_support": 0.40594365098513663,
+      "verify_views": 6.684284744784236
+    }
+  },
+  "changed_position_save": {
+    "archive_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "initial_position": "ffd799492f8fb4d10f0d1d012f1ea89d66c12d0f7cd0ad94766f2225335a309c",
+    "saved_position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+    "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+    "view_ref": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+    "occurrence": 0,
+    "member_ref": "DM_72ce691620b831aeb4fce704e62bea0bc158887babdc00278ab94949ee142608",
+    "operations": {
+      "related": "XV_c58b51f4f57ffae2c6e678de2645862ea02ea8acff85c5d88112048bc54da8b5",
+      "explain": "XV_11a33bf9bfc5652a663006ed2f25b820db6ca2a2f50d8740d5597585eba63d2a"
+    },
+    "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "baseline": {
+      "save_s": 21.180073522031307,
+      "fresh_reopen_s": 20.723513740114868,
+      "save_phases": {
+        "matching_graph": {
+          "calls": 1,
+          "seconds": 4.342058673501015e-06
+        },
+        "independent_card_admission": {
+          "calls": 1,
+          "seconds": 8.47359166201204
+        },
+        "deck_admission": {
+          "calls": 1,
+          "seconds": 7.083767554955557
+        },
+        "compose_card": {
+          "calls": 0,
+          "seconds": 0.0
+        },
+        "compose_deck": {
+          "calls": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    "candidate": {
+      "save_s": 17.91135229798965,
+      "fresh_reopen_s": 15.113894748035818,
+      "save_phases": {
+        "matching_graph": {
+          "calls": 1,
+          "seconds": 0.7846410151105374
+        },
+        "independent_card_admission": {
+          "calls": 1,
+          "seconds": 8.853828107006848
+        },
+        "deck_admission": {
+          "calls": 1,
+          "seconds": 3.4058549229521304
+        },
+        "compose_card": {
+          "calls": 0,
+          "seconds": 0.0
+        },
+        "compose_deck": {
+          "calls": 0,
+          "seconds": 0.0
+        }
+      }
+    }
+  },
+  "qt_candidate": {
+    "checks": {
+      "retained_activity_committed": true,
+      "cold_and_prepared_identity_agree": true,
+      "published_progress": true,
+      "duplicate_save_and_file_replacement_disabled": true,
+      "back_committed_before_publication": true,
+      "back_restores_exact_overview": true,
+      "new_position_visible_as_unsaved": true,
+      "late_receipt_keeps_latest_navigation": true,
+      "late_receipt_keeps_dirty_state": true,
+      "reopen_matches_all_original_refs": true,
+      "same_occurrence_after_reopen": true,
+      "exact_overview_return_after_reopen": true,
+      "original_and_result_bytes_unchanged": true,
+      "normal_qt_shutdown": true
+    },
+    "timings_s": {
+      "initial_open_s": 19.786991164,
+      "prepared_picker_s": 0.6060177990000011,
+      "activity_s": 0.1800781969999989,
+      "verifying_s": 2.4549694899999994,
+      "back_during_verification_s": 0.6290461539999996,
+      "save_s": 20.697354357000002,
+      "reopen_s": 0.44576786699999504
+    }
+  },
+  "cache_repair": {
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "result_ref": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+    "view_ref": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+    "occurrence": 0,
+    "repair_s": 16.0050355871208,
+    "warm_reopen_and_activity_s": 0.032629126915708184,
+    "replaced_generation": true,
+    "exact_return": true
+  },
+  "selected_offline": {
+    "native-final": "PASS exit=0 | 134 passed | 125.31s",
+    "explorer-final": "PASS exit=0 | 50 passed | 111.55s"
+  },
+  "resources": {
+    "maximum_owned_rss_bytes": 1379430400,
+    "minimum_host_available_bytes": 39345360896
+  }
+}

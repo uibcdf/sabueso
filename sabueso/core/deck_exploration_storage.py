@@ -275,6 +275,7 @@ def _restore(
     *,
     _result_replay=None,
     _capture_verification=None,
+    _matching_shared_cards=None,
 ):
     _require(
         _keys(
@@ -330,6 +331,7 @@ def _restore(
             component_limit=component_limit,
             _result_replay=_result_replay,
             _capture_verification=_capture_verification,
+            _matching_shared_cards=_matching_shared_cards,
         )
         access = root.explorer.access
         _require(

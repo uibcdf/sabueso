@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-26 (local)**. Start with
+Current working-state checkpoint: **2026-11-27 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
@@ -148,6 +148,11 @@ The [BTS activity continuation](pending_proposals/interactive_workspace_save_opt
 opens the default activity topic from a prepared Deck trail. It binds the
 original Deck occurrence, retains both native packets and saves the changed
 application position. The cache is opt-in.
+The [shared native graph verification](pending_proposals/interactive_workspace_save_optimization_20261124.md#reuse-verification-for-exact-shared-card-graphs)
+reduces full verification on the BTS activity workspace from 16.40 to
+12.95 s. The independently attached Card and its Deck copy use the same
+verified non-root records. Each packet retains its own seals, root checks,
+logical byte charge and detached navigation state.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

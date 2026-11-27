@@ -1179,12 +1179,10 @@ def _verify_profile(view, native, access, target_location):
         _verify_links(view)
 
 
-def _verify_support(bundle, nodes):
+def _verify_root_support(bundle, root):
     from .card_exploration import CardItem
-    from .card_exploration_history import _require_matches
     from .card_exploration_storage import operation_key, required_views
 
-    root = nodes[bundle["root_navigation_ref"]]
     for view in required_views(root):
         for entry in view._selection._entries:
             binding = operation_key(CardItem(view, entry))
@@ -1204,6 +1202,13 @@ def _verify_support(bundle, nodes):
             root._machine_ref == root._selection.selection_ref,
             "Root machine selection is not the retained exact request.",
         )
+
+
+def _verify_support(bundle, nodes):
+    from .card_exploration import CardItem
+    from .card_exploration_history import _require_matches
+
+    _verify_root_support(bundle, nodes[bundle["root_navigation_ref"]])
     sources = {}
     for view in nodes.values():
         for entry in view._selection._entries:

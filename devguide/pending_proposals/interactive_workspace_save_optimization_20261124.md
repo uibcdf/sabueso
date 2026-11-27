@@ -540,6 +540,41 @@ reopened the recent save in 0.49 s. Back reached the exact overview both
 during the save and after reopening.
 [BTS activity receipt](../evidence/interactive_retained_bts_activity_20261126.json)
 
+### Reuse verification for exact shared Card graphs
+
+The attached Card and the Deck member in the public BTS activity file
+share 29,972 of 29,973 physical records. The two fields that differ in
+the logical header select their native roots. The five-entry BTS Deck has
+one format-36 packet and no second eligible graph.
+
+Within one workspace admission, retain a completed graph when exactly one
+independent Card and a Deck are present. For an eligible Deck member,
+verify its physical packet and logical limits before looking up the
+canonical non-root tokens. An exact match receives a detached graph with
+its own capture data, registries and namespace for new lookup addresses.
+Check the member's own root, machine-root and required support closure.
+The workspace still charges the complete logical bytes of both components.
+A changed non-root token or a graph that cannot be copied uses independent
+verification.
+
+| Public BTS activity workload | Independent graphs | Reused verification |
+| --- | ---: | ---: |
+| Complete verification after decoding, median of two runs | 16.40 s | 12.95 s |
+| Save at the changed position, one paired observation | 21.18 s | 17.91 s |
+| Fresh reopening of that output, one paired observation | 20.72 s | 15.11 s |
+
+Both writers reproduce identical original gzip bytes. Full reopening
+preserves the occurrence, activity, Related, Support and Back. A Linux
+Qt/Xvfb candidate opened an empty-cache workspace in 19.79 s, reopened
+the prepared file through the picker in 0.61 s, saved in 20.70 s and
+reopened the recent save in 0.45 s. These Qt values are one observed
+interaction, including Back during verification. Removing one activity block
+from an owned cache caused complete recovery in 16.01 s. The service replaced
+the generation and reopened the same overview and activity in 0.03 s.
+The five-entry Deck follows complete verification in about 22 s with the
+same rendered data and logical charge.
+[Shared graph receipt](../evidence/interactive_workspace_shared_graph_20261127.json)
+
 ## Increase format capacity after the measured changes
 
 The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded

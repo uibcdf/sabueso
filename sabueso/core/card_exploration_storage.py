@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import tempfile
+from copy import Error as CopyError
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -1275,6 +1276,67 @@ class _CaptureVerification:
         return (*result, fingerprint)
 
 
+def _rebind_view_registries(memo):
+    """Reindex detached native view registrations after a graph copy."""
+    sessions = {
+        id(view._explorer._session): view._explorer._session
+        for view in memo.values()
+        if isinstance(view, CardView)
+    }
+    for session in sessions.values():
+        views = session["views"]
+        session["views"] = {id(view): view for view in views.values()}
+        if "automatic_support_views" in session:
+            session["automatic_support_views"] = {
+                id(views[key])
+                for key in session["automatic_support_views"]
+                if key in views
+            }
+
+
+def _shared_graph_key(physical):
+    # Only after unpack has verified all of these typed tokens and their
+    # transitive record addresses. The two omitted fields select the root.
+    header = physical["values"][physical["root"]["value_ref"]]["items"]
+    return canonical_json(
+        [
+            pair
+            for pair in header
+            if pair[0] not in ("root_navigation_ref", "root_view_ref")
+        ]
+    )
+
+
+def _restore_matching_graph(original, bundle, expected_digest, representation, nodes):
+    from .card_exploration_verification_v35 import _verify_root_support
+
+    memo = {}
+    try:
+        detached = deepcopy(original, memo)
+    except (CopyError, RecursionError, TypeError):
+        # The independent reader also supports graphs that cannot be copied.
+        return None
+    _rebind_view_registries(memo)
+    namespaces = {}
+    for value in memo.values():
+        if isinstance(value, CardAccess):
+            if value._nonce not in namespaces:
+                namespaces[value._nonce] = secrets.token_hex(16)
+            value._nonce = namespaces[value._nonce]
+    session = detached._explorer._session
+    original_nodes = session["original_nodes"]
+    root = original_nodes[bundle["root_navigation_ref"]]
+    _verify_root_support(bundle, root)
+    _require(
+        root.view_ref == bundle["root_view_ref"], "Saved root view binding differs."
+    )
+    session["validation"].update(representation)
+    session["validation"]["independent_expected_digest"] = expected_digest is not None
+    if nodes is not None:
+        nodes.update(original_nodes)
+    return root
+
+
 def _restore(
     bundle,
     expected_digest,
@@ -1285,6 +1347,7 @@ def _restore(
     _navigation_nodes=None,
     _result_replay=None,
     _capture_verification=None,
+    _matching_shared_cards=None,
 ):
     from ._saved_result_replay import verification as result_verification
     from .card_display_filter_v2 import FORMAT as FILTER_FORMAT
@@ -1301,6 +1364,7 @@ def _restore(
         expected_digest = bundle.get("bundle_digest")
     representation = None
     replay_component = None
+    graph_key = None
     if (
         isinstance(bundle, dict)
         and bundle.get("format") == "sabueso.card_exploration@16"
@@ -1379,17 +1443,19 @@ def _restore(
 
         SHARED_FORMAT = "sabueso.card_exploration@30"
     if isinstance(bundle, dict) and bundle.get("format") == SHARED_FORMAT:
-        if (
-            _result_replay is not None
-            and SHARED_FORMAT == "sabueso.card_exploration@36"
-        ):
-            replay_component = bundle
+        physical = bundle
         bundle, representation = unpack(
             bundle,
             expected_digest,
             limit=max_logical_bytes,
             component_limit=component_limit,
         )
+        if SHARED_FORMAT == "sabueso.card_exploration@36":
+            if _result_replay is not None:
+                replay_component = physical
+            if _matching_shared_cards is not None and filter_report is None:
+                graph_key = _shared_graph_key(physical)
+        del physical
         owned = (
             True  # Decoded containers are private, including for caller-owned packets.
         )
@@ -1459,6 +1525,16 @@ def _restore(
         else:
             validate_records(bundle, filter_report is not None)
             retained_filters = filter_report is not None
+        if graph_key is not None and graph_key in _matching_shared_cards:
+            view = _restore_matching_graph(
+                _matching_shared_cards[graph_key],
+                bundle,
+                expected_digest,
+                representation,
+                _navigation_nodes,
+            )
+            if view is not None:
+                return view
         with (
             verification(FILTER_RULE if retained_filters else None),
             result_verification(_result_replay, replay_component),
@@ -1473,6 +1549,8 @@ def _restore(
             )
         if filter_report is not None:
             view._explorer._session["validation"].update(filter_report)
+        if graph_key is not None and not _matching_shared_cards:
+            _matching_shared_cards[graph_key] = view
         return view
     except StorageError:
         raise

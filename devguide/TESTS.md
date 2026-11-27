@@ -1216,6 +1216,16 @@ identical. Reopen through the complete reader and check Related, Support and
 Back at the saved occurrence. Also exercise a direct topic open from the
 prepared BTS overview, independent of the Back-and-topic journal.
 
+For shared format-36 Card verification, exercise an independently attached
+Card and a Deck member with identical graph records and different roots.
+Check full physical binding and budgets for both packets, the exact view
+and support for each root, separate captures and navigation registries,
+and new lookup namespace isolation. Include a resealed wrong root, a
+changed physical record under the old address, a distinct non-root token,
+a copy failure and insufficient workspace logical capacity. Independently
+reopen the BTS activity save and verify the five-entry BTS Deck as a
+control with no eligible overlap.
+
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and
 `tests/explorer/test_workspace_status_offline.py`. Verify the exact saved

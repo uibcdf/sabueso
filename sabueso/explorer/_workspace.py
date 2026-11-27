@@ -766,6 +766,7 @@ class _Receiver:
         self.cards, self.decks = {}, {}
         result_replay = SavedResultReplay()
         capture_verification = _CaptureVerification()
+        matching_cards = {} if len(bundle["cards"]) == 1 and bundle["decks"] else None
         for key, component in bundle["cards"].items():
             checksum, sealed_size = bindings["cards"][key]
             _require(key == checksum, "Workspace Card component changed.")
@@ -779,6 +780,7 @@ class _Receiver:
                 _navigation_nodes=nodes,
                 _result_replay=result_replay,
                 _capture_verification=capture_verification,
+                _matching_shared_cards=matching_cards,
             )
             self.cards[key] = nodes
             logical_bytes = root._explorer._session["validation"].get("logical_bytes")
@@ -800,6 +802,7 @@ class _Receiver:
                     remaining,
                     _result_replay=result_replay,
                     _capture_verification=capture_verification,
+                    _matching_shared_cards=matching_cards or None,
                 )
                 if verified_decks is not None:
                     verified_decks[key] = view
