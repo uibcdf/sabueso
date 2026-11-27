@@ -1193,6 +1193,14 @@ admitted once and its full logical cost is charged. Reopen through the full
 reader and compare the assertion, resolved locations and Back. A substituted
 original digest must refuse before the destination is created.
 
+For historical scalar comparison, cover exact JSON types, escaped and Unicode
+strings, large integers, signed zero and rejection of non-finite floats. Run
+native historical receiving for the affected adapters. With the public TcTIM
+prepared workspace, save from the retained ligand-site topic and reopen
+through an independent complete reader. Compare exact result and ordered
+rows, Related, the original source, Support and Back. Fix lookup identifiers
+only in the byte-equivalence control.
+
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and
 `tests/explorer/test_workspace_status_offline.py`. Verify the exact saved

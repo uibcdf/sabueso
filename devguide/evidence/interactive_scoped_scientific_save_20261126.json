@@ -1,0 +1,304 @@
+{
+  "format": "sabueso.scoped_scientific_save_checkpoint@1",
+  "date_local": "2026-11-26",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "8f08f3e58617ad3e7468d156da00ff28f6c5fe24",
+  "runtime": "Linux; editable Python 3.14.10 in MolI_dev@3.14.",
+  "scenario": "The public TcTIM P52270 prepared workspace opens Ligand-site comparisons from its overview and saves the resulting six-row Card reading.",
+  "method": "Three baseline runs followed by three candidate runs with the same affinity. Opening and navigation precede save timing. Independently open every output with source connections refused. The profiler is attribution only. A separate control seeds lookup allocation in the test process for byte equivalence; the performance sample uses production lookup allocation.",
+  "verified_source_sha256": {
+    "sabueso/core/card_exploration_history.py": "d9b047b3f7d85d8f531ea216c41f4c2ea12c8e23f2b752d55bde6e0e05d8e4b9",
+    "tests/core/test_card_saved_sites_offline.py": "187197d76175997e96a35083fac29b8bb956701ad0da6428fdd265a2a398034e"
+  },
+  "verified_reading": {
+    "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+    "view": "XV_76b31a9cda06df87264f3a16e2e817f56021fa7fccb4cbc2085be0ef0e27f34c",
+    "result": "XR_f7aeb3350057b62e6f9c5c85fe5f6af4f90fbe163f62e6b06e05609fba72b3f4",
+    "position": "f757b5afcdfbad839802e58dec5145200495aec51d949cd2425470b91f3acbac",
+    "result_items": 6,
+    "parent_view": "XV_d9ef0ae921f3997ad8a0569768bc419b1ab2ab363102ddffdff288f536bc8339",
+    "parent_offset": 0,
+    "verified_related_ref": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+    "verified_source_ref": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+    "verified_support_ref": "XV_1f1df88e6b2d5ebc20a48820cfc69e2234bbfcce5fb7249b7d852820ed16ae17"
+  },
+  "backend_seconds": {
+    "baseline": {
+      "save_s": {
+        "median": 8.67545360699296,
+        "runs": [
+          8.49677916802466,
+          8.67545360699296,
+          8.883675374090672
+        ]
+      },
+      "match_retained_sites": {
+        "median": 1.43569416529499,
+        "runs": [
+          1.4233716812450439,
+          1.43569416529499,
+          1.4721195462625474
+        ]
+      },
+      "restore_workspace_card": {
+        "median": 5.001873448956758,
+        "runs": [
+          4.923520562006161,
+          5.001873448956758,
+          5.161919211270288
+        ]
+      },
+      "prepare_card": {
+        "median": 2.1410956589970738,
+        "runs": [
+          2.082284279866144,
+          2.1605583720374852,
+          2.1410956589970738
+        ]
+      },
+      "expected_site_result": {
+        "median": 0.12741073709912598,
+        "runs": [
+          0.12665574601851404,
+          0.12741073709912598,
+          0.12946197530254722
+        ]
+      }
+    },
+    "candidate": {
+      "save_s": {
+        "median": 7.828239433933049,
+        "runs": [
+          8.140737307956442,
+          7.793120043119416,
+          7.828239433933049
+        ]
+      },
+      "match_retained_sites": {
+        "median": 0.4342852686531842,
+        "runs": [
+          0.4550516556482762,
+          0.4279436625074595,
+          0.4342852686531842
+        ]
+      },
+      "restore_workspace_card": {
+        "median": 3.8908595987595618,
+        "runs": [
+          4.094204219058156,
+          3.8517049241345376,
+          3.8908595987595618
+        ]
+      },
+      "prepare_card": {
+        "median": 2.3093631458468735,
+        "runs": [
+          2.3093631458468735,
+          2.3154868739657104,
+          2.284197154920548
+        ]
+      },
+      "expected_site_result": {
+        "median": 0.14013016899116337,
+        "runs": [
+          0.14585824613459408,
+          0.14013016899116337,
+          0.13650591601617634
+        ]
+      }
+    }
+  },
+  "additional_scalar_control": "841 pairs matched the baseline boolean result or canonical JSON error.",
+  "byte_equivalence": {
+    "bundle_digest": "sha256:d5ab4de837c3fcabe40580c917dbfe223d33c4666f8f747290927a7a6c6de462",
+    "output_sha256": "d6a22122ef3438fb353370c1e267dd6e67a562e5600f9d7b34fab09862c105df"
+  },
+  "qt_candidate": {
+    "display": "Linux Xvfb software graphics with Qt QWebEngine; one run.",
+    "checks": {
+      "retained_sites_committed": true,
+      "published_progress": true,
+      "duplicate_save_and_file_replacement_disabled": true,
+      "back_committed_before_publication": true,
+      "back_restores_exact_overview": true,
+      "new_position_visible_as_unsaved": true,
+      "late_receipt_keeps_latest_navigation": true,
+      "late_receipt_keeps_dirty_state": true,
+      "reopen_matches_all_original_refs": true,
+      "original_and_result_bytes_unchanged": true,
+      "normal_qt_shutdown": true
+    },
+    "timings_seconds": {
+      "verifying_s": 5.9595746599999995,
+      "back_during_verification_s": 0.45691216299999904,
+      "save_s": 9.259344534,
+      "reopen_s": 0.3810875820000001
+    }
+  },
+  "resources": {
+    "base-1": {
+      "peak_owned_rss_bytes": 219226112,
+      "minimum_host_available_bytes": 41996091392,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "base-2": {
+      "peak_owned_rss_bytes": 203911168,
+      "minimum_host_available_bytes": 41991360512,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "base-3": {
+      "peak_owned_rss_bytes": 229076992,
+      "minimum_host_available_bytes": 41634115584,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "candidate-1": {
+      "peak_owned_rss_bytes": 230567936,
+      "minimum_host_available_bytes": 41475100672,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "candidate-2": {
+      "peak_owned_rss_bytes": 205709312,
+      "minimum_host_available_bytes": 41612787712,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "candidate-3": {
+      "peak_owned_rss_bytes": 204697600,
+      "minimum_host_available_bytes": 41703714816,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "parity-baseline": {
+      "peak_owned_rss_bytes": 204120064,
+      "minimum_host_available_bytes": 41474957312,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    },
+    "parity-candidate": {
+      "peak_owned_rss_bytes": 204087296,
+      "minimum_host_available_bytes": 41183600640,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5
+        ],
+        "native_threads": 1
+      }
+    },
+    "qt-scientific-verified": {
+      "peak_owned_rss_bytes": 1095311360,
+      "minimum_host_available_bytes": 40900308992,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "native-tests": {
+      "peak_owned_rss_bytes": 368209920,
+      "minimum_host_available_bytes": 40899874816,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_threads": 1
+      }
+    },
+    "explorer-tests": {
+      "peak_owned_rss_bytes": 329408512,
+      "minimum_host_available_bytes": 39897546752,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    },
+    "explorer-loopback": {
+      "peak_owned_rss_bytes": 118042624,
+      "minimum_host_available_bytes": 41719644160,
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "selected_offline": {
+    "historical": "PASS exit=0 | 205 passed | 240.28s",
+    "explorer_first_run": "FAIL exit=1 | 4 failed, 81 passed | 334.53s | 1 root cause",
+    "explorer_loopback_retry": "PASS exit=0 | 4 passed | 3.49s",
+    "distinct_passed": 290,
+    "scope": "The workspace run's four loopback cases were refused by the sandbox; the exact four selectors passed with loopback enabled."
+  },
+  "limits": "One public workload. Linux/Xvfb checks the Save, Back and Reopen controls. Complete Linux and hosted gates stay in the deferred CI recovery route."
+}

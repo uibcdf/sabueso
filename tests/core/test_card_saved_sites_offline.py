@@ -16,9 +16,10 @@ from test_card_ligand_site_comparisons_offline import TOPIC, forbidden, protein
 
 import sabueso
 from sabueso.core.card import Card
-from sabueso.core.card_exploration_history import _require_matches
+from sabueso.core.card_exploration_history import _matches, _require_matches
 from sabueso.core.card_exploration_storage import _seal
 from sabueso.core.errors import StorageError
+from sabueso.core.snapshot import canonical_json
 
 
 @pytest.fixture(autouse=True)
@@ -26,6 +27,31 @@ def offline(monkeypatch):
     importlib.import_module("sabueso.core.ligand_explanation")
     monkeypatch.setattr(socket.socket, "connect", forbidden)
     monkeypatch.setattr(socket, "create_connection", forbidden)
+
+
+@pytest.mark.parametrize(
+    "actual, expected",
+    [
+        ("β\n\x00", "β\n\x00"),
+        ("é", "e\u0301"),
+        (True, 1),
+        (False, None),
+        (None, None),
+        (-42, -43),
+        (33, 33.0),
+        (-0.0, 0.0),
+        (2**128, 2**128),
+    ],
+)
+def test_historical_scalar_comparison_preserves_canonical_types(actual, expected):
+    assert _matches({"value": [actual]}, {"value": [expected]}) == (
+        canonical_json(actual) == canonical_json(expected)
+    )
+
+
+def test_historical_scalar_comparison_refuses_non_finite_numbers():
+    with pytest.raises(StorageError, match="value JSON cannot state"):
+        _matches(float("nan"), float("nan"))
 
 
 @pytest.mark.parametrize("kind", ["public", "synthetic", "foreign", "empty"])

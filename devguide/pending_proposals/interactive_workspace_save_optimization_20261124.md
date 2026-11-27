@@ -439,9 +439,45 @@ locations. Compare native content after resolving newly allocated lookup
 identifiers and accounting for the archived Qt baseline's producer version
 label. In Qt, Back returned to the original 32-row page at offset 40 during
 verification in 0.34 s and the saved file reopened at the exact assertion in
-occurrence 1. The measurements are individual observations. Measure a new
-scientific result next to determine which parts of Card admission dominate.
+occurrence 1. The measurements are individual observations.
 [Source detail receipt](../evidence/interactive_scoped_source_detail_save_20261126.json)
+
+### Save a retained ligand-site comparison
+
+Open **Ligand-site comparisons** from the prepared overview of the public
+TcTIM workspace and save its six-row result. The backend measurements start
+after opening and navigating. Each group contains three runs on the same
+Linux/Python 3.14 checkout and CPU affinity. Fresh complete reopening reads
+each output and checks the result, ordered rows, Related, the original source,
+Support and Back with source connections forbidden.
+
+| Backend phase | Baseline median | Candidate median |
+| --- | ---: | ---: |
+| Save from the result | 8.68 s | 7.83 s |
+| Native Card verification, two admissions | 5.00 s | 3.89 s |
+| Historical site comparison within those admissions | 1.44 s | 0.43 s |
+| Prepare the candidate Card | 2.14 s | 2.31 s |
+| Rebuild expected site results | 0.13 s | 0.14 s |
+
+Historical verification compares exact strings, booleans, nulls and matching
+small integer types directly. Other cases keep canonical JSON comparison,
+including integer/float distinctions, signed zero and non-finite rejection.
+Historical rule and quantity predicates still run. The original and candidate
+undergo complete admission. With deterministic lookup identifiers in a
+separate control, both versions produce identical gzip bytes.
+
+One candidate Qt run on Linux/Xvfb saved in 9.26 s, accepted Back to the
+overview during verification in 0.46 s and reopened the saved result in
+0.38 s. It kept the later navigation unsaved after publication. The measured
+comparison is the backend sample; the Qt run checks the interaction.
+
+The remaining cost is concentrated in the native Card predicates and candidate
+preparation. The retained site view and the result of replay have the same
+presentation identity and different explorer instances. An application-trail
+reuse experiment should prove exact native origin, focal capture, support and
+request equivalence before binding an existing node. Run that experiment on
+this case and on the larger BTS workspace before adopting a new save route.
+[Scientific save receipt](../evidence/interactive_scoped_scientific_save_20261126.json)
 
 ## Increase format capacity after the measured changes
 

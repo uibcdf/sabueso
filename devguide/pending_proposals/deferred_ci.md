@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Compare historical save records without re-encoding exact scalars (2026-11-26)
+
+From `8f08f3e5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the historical verifier change and the retained ligand-site save. The
+[receipt](../evidence/interactive_scoped_scientific_save_20261126.json) records
+the scoped public workload, exact-byte control, historical and workspace
+regression gates and the candidate Qt check. Git and #124 record the
+intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse Deck admission when saving a literal source detail (2026-11-26)
 
 From `7942e58d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

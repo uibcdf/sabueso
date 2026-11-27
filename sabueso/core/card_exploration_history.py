@@ -63,6 +63,15 @@ def _matches(actual, expected):
             and len(actual) == len(expected)
             and all(_matches(a, b) for a, b in zip(actual, expected))
         )
+    scalar = type(expected)
+    if type(actual) is scalar:
+        # These exact JSON scalars have an injective canonical spelling.
+        # Keep the serializer for floats (signed zero and non-finite values),
+        # mixed types and integers subject to the JSON encoder's digit limit.
+        if expected is None or scalar in (str, bool):
+            return actual == expected
+        if scalar is int and actual.bit_length() <= 63 and expected.bit_length() <= 63:
+            return actual == expected
     return canonical_json(actual) == canonical_json(expected)
 
 

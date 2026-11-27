@@ -136,6 +136,12 @@ composes the new Card view normally and reuses the unchanged Deck admission
 within that save. It checks the literal assertion, its typed location and the
 return to the exact source page.
 
+The [retained ligand-site save](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-a-retained-ligand-site-comparison)
+reduces repeated scalar serialization during historical verification. The
+public TcTIM backend case saves in a median 7.83 s, down from 8.68 s. A fresh
+reader preserves its six result rows, Related, source, Support and Back.
+Native Card verification and preparation remain the main measured costs.
+
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared
 reopening. Native selection in both directions, camera focus, frame retirement,
