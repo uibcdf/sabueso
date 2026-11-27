@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse the exact original node when saving a retained site result (2026-11-26)
+
+From `ee0f2247`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the retained standalone Card save and the separate BTS experiment.
+The [receipt](../evidence/interactive_retained_site_binding_20261126.json)
+records the original node bindings, paired backend timings and selected
+checks. Git and #124 record the intermediate `[skip ci]` head. Full exact-head
+Linux and deferred hosted qualification follow the
+[applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Compare historical save records without re-encoding exact scalars (2026-11-26)
 
 From `8f08f3e5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

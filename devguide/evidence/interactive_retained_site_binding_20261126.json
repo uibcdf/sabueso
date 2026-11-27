@@ -1,0 +1,138 @@
+{
+  "format": "sabueso.retained_site_binding_checkpoint@1",
+  "date_local": "2026-11-26",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "ee0f22477c81efca6f3e5b7789d3c687ea9455ae",
+  "verified_source_sha256": {
+    "sabueso/explorer/_workspace.py": "7606fa9e4f43b4f0c5b4989997bd9ffe787de8be630b2592d5e96c02c063253c",
+    "sabueso/explorer/_workspace_save.py": "854980fc612aad5585c82ccc7cd06b8db952f738acad68a78fad639345360081",
+    "tests/core/test_card_saved_sites_offline.py": "05b58c89e97c2a323b451f3033fa81dc67e6908e387b0cfefadd09856a6d5040"
+  },
+  "runtime": "Linux; editable Python 3.14.10 in MolI_dev@3.14.",
+  "site_measurement": {
+    "method": "Six fresh guarded processes at the same affinity. The baseline disables the new preparation branch for the exact action. Save timing starts after prepared opening and topic navigation. Fresh full reopening checks the result, ordered rows, Related, source, Support and Back with source connections refused.",
+    "native_packet_maps_equal": true,
+    "final_checkout_single_save_s": 3.119343166006729,
+    "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+    "position": "f757b5afcdfbad839802e58dec5145200495aec51d949cd2425470b91f3acbac",
+    "result": "XR_f7aeb3350057b62e6f9c5c85fe5f6af4f90fbe163f62e6b06e05609fba72b3f4",
+    "count": 6,
+    "actions": {
+      "related": "XV_e205a2e1c49a37e14648997a9fe8f6be05ec0a1de5f2da2cff24671925b7b9a3",
+      "source": "XV_551ffcc0d27a2953601df5d0e6dc074afc830af6335a4daf2ddcd28e5c508577",
+      "explain": "XV_1f1df88e6b2d5ebc20a48820cfc69e2234bbfcce5fb7249b7d852820ed16ae17"
+    },
+    "baseline": {
+      "save_median_s": 8.036670836852863,
+      "save_s": [
+        7.838345225900412,
+        8.036670836852863,
+        10.46279099304229
+      ],
+      "fresh_reopen_s": [
+        2.2619333618786186,
+        2.3296358429361135,
+        2.30996744800359
+      ]
+    },
+    "production": {
+      "save_median_s": 2.9533683070912957,
+      "save_s": [
+        2.9533683070912957,
+        3.010353341931477,
+        2.9526051019784063
+      ],
+      "fresh_reopen_s": [
+        2.106658329954371,
+        2.083867193199694,
+        2.0776687648613006
+      ]
+    }
+  },
+  "qt_site_interaction": {
+    "scope": "One actual Qt/Xvfb software display run.",
+    "timings_seconds": {
+      "verifying_s": 0.5987750390000001,
+      "back_during_verification_s": 0.2161889570000003,
+      "save_s": 4.523657706999999,
+      "reopen_s": 0.3950031429999999
+    },
+    "checks": {
+      "retained_sites_committed": true,
+      "published_progress": true,
+      "duplicate_save_and_file_replacement_disabled": true,
+      "back_committed_before_publication": true,
+      "back_restores_exact_overview": true,
+      "new_position_visible_as_unsaved": true,
+      "late_receipt_keeps_latest_navigation": true,
+      "late_receipt_keeps_dirty_state": true,
+      "reopen_matches_all_original_refs": true,
+      "original_and_result_bytes_unchanged": true,
+      "normal_qt_shutdown": true
+    }
+  },
+  "bts_five_entry_archive": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "tctim_entry_position": 4,
+    "ligand_site_topic": {
+      "status": "not_saved",
+      "reason": "Topic 'ligand_site_comparisons' was not retained with a supported historical verifier."
+    }
+  },
+  "bts_activity_experiment": {
+    "scope": "Public researcher archive. Back from activity and reopening the default activity topic returns to the original application position. The experimental output is byte-identical to the original. Both timings are single backend observations. The route currently falls back to complete reading before saving.",
+    "production": {
+      "scenario": "activity",
+      "variant": "production",
+      "save_s": 37.37417714204639,
+      "reopen_s": 19.428555608028546,
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "input_bytes": 8341212,
+      "output_bytes": 8370285,
+      "position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+      "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "count": 1,
+      "actions": {
+        "related": "XV_c58b51f4f57ffae2c6e678de2645862ea02ea8acff85c5d88112048bc54da8b5",
+        "explain": "XV_11a33bf9bfc5652a663006ed2f25b820db6ca2a2f50d8740d5597585eba63d2a"
+      },
+      "navigation_remained_scoped": false,
+      "stats": {}
+    },
+    "prototype": {
+      "scenario": "activity",
+      "variant": "prototype",
+      "save_s": 23.74564015911892,
+      "reopen_s": 18.212846412090585,
+      "input_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+      "input_bytes": 8341212,
+      "output_bytes": 8341212,
+      "position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+      "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+      "count": 1,
+      "actions": {
+        "related": "XV_c58b51f4f57ffae2c6e678de2645862ea02ea8acff85c5d88112048bc54da8b5",
+        "explain": "XV_11a33bf9bfc5652a663006ed2f25b820db6ca2a2f50d8740d5597585eba63d2a"
+      },
+      "navigation_remained_scoped": false,
+      "stats": {
+        "decode_and_admit_original_s": 21.040435437113047,
+        "presentation_matches": 3,
+        "exact_matches": 1,
+        "original_node": "N161",
+        "prepare_and_bind_s": 1.5500302689615637
+      }
+    }
+  },
+  "selected_offline": {
+    "focused-final": "FAIL exit=1 | 1 failed, 17 passed, 74 deselected | 181.68s | 1 root cause",
+    "site-graph-final": "PASS exit=0 | 2 passed | 14.52s",
+    "adjacent-final": "PASS exit=0 | 46 passed | 118.00s",
+    "distinct_passed": 64,
+    "correction": "The preceding focused gate found an extra transient view in the recent reader. The final native replay avoids the public wrapper's duplicate registration. Both exact and ambiguous cases passed again after the fix."
+  },
+  "resources": {
+    "maximum_owned_rss_bytes": 1146355712,
+    "minimum_host_available_bytes": 39526252544
+  }
+}

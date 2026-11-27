@@ -473,11 +473,40 @@ comparison is the backend sample; the Qt run checks the interaction.
 
 The remaining cost is concentrated in the native Card predicates and candidate
 preparation. The retained site view and the result of replay have the same
-presentation identity and different explorer instances. An application-trail
-reuse experiment should prove exact native origin, focal capture, support and
-request equivalence before binding an existing node. Run that experiment on
-this case and on the larger BTS workspace before adopting a new save route.
+presentation identity and different explorer instances.
 [Scientific save receipt](../evidence/interactive_scoped_scientific_save_20261126.json)
+
+### Reuse an exact ligand-site node
+
+From a verified prepared standalone Card, open the retained ligand-site
+topic directly and save. The writer fully admits the original and finds
+exactly one native match. It compares the serialized view, including the
+original navigation references, request, typed locations and presentation,
+under the same verified access and support registries. It keeps the Card
+packet, seals the changed workspace application trail and checks its new
+context and logical size. Ambiguous matching uses the ordinary writer.
+That fallback replays the action on the reading already admitted by this save.
+
+| Public TcTIM save | Original composition | Exact node binding |
+| --- | ---: | ---: |
+| Backend median, three runs per route | 8.04 s | 2.95 s |
+| Full native Card admissions | 2 | 1 |
+
+The final Linux Qt/Xvfb run completed save in 4.52 s and reopening in 0.40 s.
+Back restored the overview during verification, and reopening restored the
+saved site with its six rows.
+
+The historical five-entry BTS archive returns `not_saved` for the retained
+TcTIM occurrence's ligand-site topic. A separate public BTS researcher
+archive does retain its activity context. Back from activity to the BTS
+overview and reopening the same topic produces three native matches by
+presentation. Two have a different original parent. A private experiment
+selected the remaining exact node and reproduced the initial archive bytes.
+Saving in that experiment took 23.75 s, compared with 37.37 s on the normal
+route. These are single backend observations. The activity action currently
+enters complete reading before a save starts. A production route would first
+need an exact prepared activity continuation, including its Deck occurrence.
+[Exact node receipt](../evidence/interactive_retained_site_binding_20261126.json)
 
 ## Increase format capacity after the measured changes
 

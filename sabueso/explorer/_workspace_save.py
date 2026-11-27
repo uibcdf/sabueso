@@ -2,7 +2,7 @@
 
 import secrets
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import Lock
 
@@ -120,6 +120,7 @@ class _BackgroundSave:
         source = capture.session
         self._progress("preparing")
         prepared = None
+        complete = None
         verified_decks = None
         if (
             isinstance(source, _ScopedSaveSource)
@@ -130,15 +131,20 @@ class _BackgroundSave:
             and capture.resolution is None
             and not capture.resolution_history
         ):
-            prepared = _prepare_scoped_workspace(
+            prepared, complete = _prepare_scoped_workspace(
                 source.original,
                 source.proof[1],
                 source.identity,
                 source.journal,
+                source.output_directory,
+                self._progress,
             )
             if source.source_detail:
                 verified_decks = {}
-        if prepared is None:
+        if complete is not None:
+            self._progress("preparing")
+            capture = replace(capture, session=complete)
+        elif prepared is None:
             capture = capture.receive(lambda: self._progress("preparing"))
         return save_workspace(
             capture,

@@ -590,3 +590,97 @@ def test_saved_comparison_supplied_molecule_transition_preserves_focal_owner(tmp
     path.write_text(json.dumps(_seal(data)))
     with pytest.raises(StorageError):
         sabueso.read_exploration(path)
+
+
+@pytest.mark.parametrize("duplicate", [False, True], ids=["exact", "ambiguous"])
+def test_background_site_save_binds_a_unique_original_node(
+    tmp_path, monkeypatch, duplicate
+):
+    from dataclasses import replace
+
+    from sabueso.explorer import _workspace as workspace
+    from sabueso.explorer._service import _Service
+    from sabueso.explorer._session import _Session
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import WorkspaceScope
+
+    def act(reading, name, **options):
+        return reading.dispatch({"revision": reading.revision, "name": name, **options})
+
+    def semantic(panel):
+        return {
+            key: value
+            for key, value in panel.items()
+            if key not in ("revision", "can_save", "can_pin_reference")
+        }
+
+    explorer = protein().explore()
+    overview = explorer.overview()
+    topic = "ligand_site_comparisons"
+    site = explorer.view(topic)
+    site.items()[0].related()
+    site.items()[0].explain()
+    if duplicate:
+        replace(site)
+    source = tmp_path / "sites.json.gz"
+    workspace.save_workspace(_Service(tmp_path, _Session(overview, tmp_path)), source)
+    original = source.read_bytes()
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(original)
+    start = service.load_reading(original)
+    retained = act(service.session, "topic", topic=topic)
+    assert (
+        service.session.original is original and retained["outcome"]["status"] == "ok"
+    )
+    assert service.workspace_state()["can_save"]
+    capture = _SaveCapture.detach(service)
+    background = _BackgroundSave(service._workspace_revision)
+    original_restore = workspace.restore_card
+    checks = []
+
+    def restore(packet, *args, **kwargs):
+        checks.append(packet["bundle_digest"])
+        return original_restore(packet, *args, **kwargs)
+
+    monkeypatch.setattr(workspace, "restore_card", restore)
+    path = tmp_path / "saved.json.gz"
+    receipt = background.write(capture, path, None)
+    old_bundle = workspace._decode(original)
+    new_bundle = workspace._decode(path.read_bytes())
+    if duplicate:
+        assert len(checks) == 2
+        assert new_bundle["cards"] != old_bundle["cards"]
+    else:
+        assert len(checks) == 1
+        assert new_bundle["cards"] == old_bundle["cards"]
+        assert new_bundle["current"]["session"]["history"] == [
+            old_bundle["current"]["session"]["current"]
+        ]
+        refused = tmp_path / "refused.json.gz"
+        altered = replace(capture, session=replace(capture.session, identity="wrong"))
+        with pytest.raises(StorageError, match="scoped return point"):
+            background.write(altered, refused, service.scope_cache)
+        key, _ = capture.session.proof
+        unbound = replace(
+            capture,
+            session=replace(capture.session, proof=(key, "sha256:" + "0" * 64)),
+        )
+        with pytest.raises(StorageError, match="Workspace digest mismatch"):
+            background.write(unbound, refused, service.scope_cache)
+        assert not refused.exists()
+    reopened, _, _ = workspace.read_workspace(path, tmp_path, receipt["bundle_digest"])
+    recent, _, _ = receipt["_recent"].reading
+    assert len(recent.explorer._session["views"]) == len(
+        reopened.explorer._session["views"]
+    )
+    assert semantic(reopened.panel()) == semantic(retained)
+    ref = retained["items"][0]["ref"]
+    for action in ("related", "explain"):
+        assert semantic(act(reopened, action, item_ref=ref)) == semantic(
+            act(service.session, action, item_ref=ref)
+        )
+        act(reopened, "back")
+        act(service.session, "back")
+    assert semantic(act(reopened, "back")) == semantic(start)
+    assert source.read_bytes() == original

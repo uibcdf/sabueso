@@ -74,6 +74,7 @@ class _PreparedWorkspace:
     position: str
     expected_digest: str
     check_save_closure: bool = False
+    admission: tuple | None = None
 
 
 def _require(condition, message):
@@ -483,16 +484,70 @@ def _replay_card_context(session, journal):
     return {**session, "card": updated} if deck else updated
 
 
-def _prepare_scoped_workspace(encoded, expected_digest, position, journal):
-    """Reuse original components for an unchanged reading or a Card position."""
-    if any(step.get("name") not in _CARD_POSITION_ACTIONS for step in journal):
+def _retained_site_context(receiver, card, original, topic):
+    from sabueso.core.card_exploration_storage import _freeze_view
+
+    from ._literal_scope import site_view
+
+    if card.explorer is None:
         return None
+    component = original["current"]["component"]
+    nodes = receiver.cards[component]
+    names = {id(node): ref for ref, node in nodes.items()}
+    view = card.explorer._topic(topic)
+    # This saved topic creates a replay view. Keep the admitted graph at its
+    # original nodes so a recent reopen sees the same graph as a fresh reader.
+    if id(view) not in names:
+        card.explorer._session["views"].pop(id(view), None)
+    if not site_view(view):
+        return None
+    if any(
+        origin is not None and id(origin) not in names
+        for origin in (view._origin, view.explorer._origin)
+    ):
+        return None
+    expected = canonical_json(_freeze_view(view, names))
+    matches = [
+        ref
+        for ref, node in nodes.items()
+        if site_view(node)
+        and node.result_ref == view.result_ref
+        and node.explorer.access is view.explorer.access
+        and node.explorer._session is view.explorer._session
+        and canonical_json(_freeze_view(node, names)) == expected
+    ]
+    if len(matches) != 1:
+        return None
+    return {
+        "kind": "card",
+        "current": {
+            "component": component,
+            "navigation_ref": matches[0],
+            "view_ref": view.view_ref,
+            "offset": 0,
+            "text_offset": 0,
+        },
+        "history": [*original["history"], original["current"]][-HISTORY_LIMIT:],
+    }
+
+
+def _prepare_scoped_workspace(
+    encoded, expected_digest, position, journal, output_directory, progress
+):
+    """Prepare a candidate or return the complete reading already checked for it."""
+    from ._literal_scope import SITE_TOPIC
+
+    site_topic = journal == ({"name": "topic", "topic": SITE_TOPIC},)
+    if not site_topic and any(
+        step.get("name") not in _CARD_POSITION_ACTIONS for step in journal
+    ):
+        return None, None
     try:
         bundle, payload = _decode_payload(encoded)
     except (ValueError, RecursionError) as error:
         raise StorageError(f"Cannot read original workspace: {error}") from error
     if not journal:
-        return _PreparedWorkspace(bundle, payload, position, expected_digest)
+        return _PreparedWorkspace(bundle, payload, position, expected_digest), None
     del payload
     if (
         not _keys(
@@ -503,22 +558,53 @@ def _prepare_scoped_workspace(encoded, expected_digest, position, journal):
         or not _keys(bundle["current"], {"session", "resolution"})
         or bundle["current"]["resolution"] is not None
     ):
-        return None
-    # The new seal can omit or replace positions. Check the complete original first.
-    _require(
-        isinstance(bundle["cards"], dict)
-        and isinstance(bundle["decks"], dict)
-        and bundle["bundle_digest"] == expected_digest
-        and _workspace_binding(bundle)[0] == expected_digest,
-        "Workspace digest mismatch.",
-    )
-    session = _replay_card_context(bundle["current"]["session"], journal)
+        return None, None
+    if site_topic:
+        record = bundle["current"]["session"]
+        if not isinstance(record, dict) or record.get("kind") != "card":
+            return None, None
+        progress("verifying")
+        receiver = _admit_components(bundle, output_directory, expected_digest, None)
+        card, _ = receiver.context(bundle["current"])
+        session = _retained_site_context(receiver, card, record, SITE_TOPIC)
+        if session is None:
+            from ._workspace_scope import _point
+
+            card.dispatch({**journal[0], "revision": card.revision})
+            _require(
+                _point(card) == position,
+                "The complete reader did not recover the scoped return point.",
+            )
+            return None, card
+    else:
+        # The new seal can omit or replace positions. Check the original first.
+        _require(
+            isinstance(bundle["cards"], dict)
+            and isinstance(bundle["decks"], dict)
+            and bundle["bundle_digest"] == expected_digest
+            and _workspace_binding(bundle)[0] == expected_digest,
+            "Workspace digest mismatch.",
+        )
+        session = _replay_card_context(bundle["current"]["session"], journal)
     if session is None:
-        return None
+        return None, None
     body = {key: value for key, value in bundle.items() if key != "bundle_digest"}
     body["current"] = {"session": session, "resolution": None}
     bundle, payload = _encode_workspace(body)
-    return _PreparedWorkspace(bundle, payload, position, bundle["bundle_digest"], True)
+    admission = None
+    if site_topic:
+        # The candidate keeps the admitted packet maps verbatim. Check its
+        # new application context and account for its new canonical envelope.
+        logical = receiver.component_logical_bytes + len(payload)
+        transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
+        reading, resolution = receiver.context(bundle["current"])
+        admission = (reading, resolution, []), logical
+    return (
+        _PreparedWorkspace(
+            bundle, payload, position, bundle["bundle_digest"], True, admission
+        ),
+        None,
+    )
 
 
 def save_workspace(
@@ -555,13 +641,18 @@ def save_workspace(
     )
     if _progress is not None:
         _progress("verifying")
-    admitted = _restore_reading(
-        bundle,
-        service.output_directory,
-        expected_digest,
-        _logical_usage=logical_usage,
-        _verified_decks=_verified_decks,
-    )
+    if _prepared is not None and _prepared.admission is not None:
+        admitted, logical = _prepared.admission
+        if logical_usage is not None:
+            logical_usage.append(logical)
+    else:
+        admitted = _restore_reading(
+            bundle,
+            service.output_directory,
+            expected_digest,
+            _logical_usage=logical_usage,
+            _verified_decks=_verified_decks,
+        )
     if _prepared is not None:
         _require(
             admitted[1] is None and not admitted[2],
@@ -634,6 +725,7 @@ class _Receiver:
         from sabueso.core.card_exploration_storage import _CaptureVerification
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
 
+        outer_logical = logical
         self.output_directory = output_directory
         self.retained_sources = bundle["format"] == RETAINED_SOURCES_FORMAT
         self.cards, self.decks = {}, {}
@@ -680,6 +772,7 @@ class _Receiver:
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
             self.decks[key] = view
         self.logical_bytes = logical
+        self.component_logical_bytes = logical - outer_logical
 
     def card_state(self, state):
         _require(
@@ -815,14 +908,7 @@ def _workspace_binding(bundle):
     return checksum, logical + len(_seal_prefix(checksum)) - 1, bindings
 
 
-def _restore(
-    bundle,
-    output_directory,
-    expected_digest=None,
-    *,
-    _logical_usage=None,
-    _verified_decks=None,
-):
+def _admit_components(bundle, output_directory, expected_digest, verified_decks):
     _require(
         _keys(
             bundle, {"format", "cards", "decks", "current", "history", "bundle_digest"}
@@ -845,7 +931,20 @@ def _restore(
         and (expected_digest is None or expected_digest == actual),
         "Workspace digest mismatch.",
     )
-    receiver = _Receiver(bundle, output_directory, logical, bindings, _verified_decks)
+    return _Receiver(bundle, output_directory, logical, bindings, verified_decks)
+
+
+def _restore(
+    bundle,
+    output_directory,
+    expected_digest=None,
+    *,
+    _logical_usage=None,
+    _verified_decks=None,
+):
+    receiver = _admit_components(
+        bundle, output_directory, expected_digest, _verified_decks
+    )
     session, resolution = receiver.context(bundle["current"])
     history = [receiver.context(context) for context in bundle["history"]]
     if _logical_usage is not None:

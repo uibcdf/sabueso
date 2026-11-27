@@ -1201,6 +1201,13 @@ through an independent complete reader. Compare exact result and ordered
 rows, Related, the original source, Support and Back. Fix lookup identifiers
 only in the byte-equivalence control.
 
+For exact retained site saving, check that a single topic open from a prepared
+standalone Card keeps the original component address and admits the packet
+once. Reopen recent and fresh, comparing the site, support operations and
+exact Back. An ambiguous original node uses ordinary composition. A mismatched
+original digest or captured return point refuses before publication. Keep the
+original-file budget and candidate logical byte accounting in force.
+
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and
 `tests/explorer/test_workspace_status_offline.py`. Verify the exact saved
