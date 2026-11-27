@@ -566,6 +566,43 @@ def test_current_shared_reader_checks_each_physical_seal(change):
         current.unpack(packet)
 
 
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ("duplicate", "Repeated or unordered shared mapping key"),
+        ("unordered", "Repeated or unordered shared mapping key"),
+        ("nonstring", "Invalid shared mapping entries"),
+        ("extra_reference_key", "Unknown or malformed shared value reference"),
+        ("missing_reference", "Unknown or malformed shared value reference"),
+    ],
+)
+def test_current_shared_reader_checks_resealed_mapping_tokens(change, message):
+    from sabueso.core import card_exploration_shared_values_v12 as current
+
+    source = _current_codec_original(current, {"β": 1, "α": "value"})
+    packet = current.pack(source, threshold=0, min_saving=-(10**9))
+    original = packet["values"].pop(packet["root"]["value_ref"])
+    items = original["items"]
+    if change == "duplicate":
+        items.append(deepcopy(items[-1]))
+    elif change == "unordered":
+        items[-2], items[-1] = items[-1], items[-2]
+    elif change == "nonstring":
+        items[-1][0] = 7
+    else:
+        objects = next(token for key, token in items if key == "objects")
+        if change == "extra_reference_key":
+            objects["surplus"] = True
+        else:
+            objects["value_ref"] = "SV_" + digest("missing")
+    ref = "SV_" + digest(canonical_json(original))
+    packet["root"]["value_ref"] = ref
+    packet["values"][ref] = original
+    packet = _seal(packet)
+    with pytest.raises(StorageError, match=message):
+        current.unpack(packet, packet["bundle_digest"])
+
+
 def test_current_cached_packing_preserves_logical_budget():
     from sabueso.core import card_exploration_shared_values_v12 as current
 

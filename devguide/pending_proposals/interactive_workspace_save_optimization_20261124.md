@@ -615,6 +615,51 @@ byte charge. The profiler attributes about 5 s to physical unpacking and
 its integrity work, a larger target than the measured comparison gain.
 [Timing and receiving receipt](../evidence/interactive_workspace_view_cost_20261127.json)
 
+### Reuse canonical encoding and visit shared mapping keys once
+
+The five-entry public BTS Deck has one format-36 Card with 140,982 physical
+records and 611,327 collection entries. Its native packet charges
+124,728,653 logical bytes. Four matched repeats per variant use the same
+parsed packet and verify its exact digest and logical byte count each time.
+
+| Native packet phase, median | Parent | One mapping pass | Mapping pass and reused encoder |
+| --- | ---: | ---: | ---: |
+| Physical integrity | 2.11 s | 2.14 s | 1.91 s |
+| Logical checks and reconstruction | 2.16 s | 1.93 s | 1.90 s |
+| Complete unpack | 4.27 s | 4.12 s | 3.81 s |
+
+The mapping pass checks each key's type, strict ascending order and UTF-8
+length together. Reference tokens still require exactly one key and a
+known target. Dependency traversal still charges every occurrence and
+checks the graph before reconstruction. The canonical JSON writer reuses
+its configured standard-library encoder. Each call retains its own
+encoding state and the same sorted, compact UTF-8 representation.
+
+Two matched pairs of complete admissions reduce median verification
+after decoding from 24.01 to 23.03 s. Native unpacking within that
+measurement falls from 5.44 to 4.86 s. The workspace keeps the same
+260,199,209 logical bytes and exact initial Deck, second TcTIM,
+Sources and second-page panels.
+
+| Backend Sources round trip, one paired run | Parent | Candidate |
+| --- | ---: | ---: |
+| Initial complete opening and preparation | 26.67 s | 23.79 s |
+| Save at offset 40 in the second TcTIM occurrence | 32.60 s | 32.87 s |
+| Independently reopen the saved file | 27.74 s | 28.31 s |
+
+Both writers produce the same 19,590,956 gzip bytes. An independent
+reader confirms the saved panel, its exact occurrence and Back to the
+Card and Deck. This pair shows mixed timing for saving and reopening.
+The retained BTS activity workspace also reproduces its previously
+recorded bytes and keeps Related, Support and Back. Linux Qt exercises
+the large Deck through its real picker, prepared reading, Sources,
+toolbar save, reopening and normal close.
+
+The next attribution target is repeated serialization across the
+workspace envelope, Deck seal and native Card pool. Measure those
+boundaries together so that reuse still proves each original address.
+[Shared-packet receipt](../evidence/interactive_workspace_unpack_cost_20261127.json)
+
 ## Increase format capacity after the measured changes
 
 The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded

@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Canonical encoding and shared-packet receiving (2026-11-27)
+
+From `298260a8`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the configured canonical encoder and the format-36 mapping pass.
+The [receipt](../evidence/interactive_workspace_unpack_cost_20261127.json)
+binds the selected local storage, transport, workspace and Qt checks
+to the tested source. Git and #124 record the intermediate `[skip ci]` head.
+Exact-head Linux and hosted qualification follow the
+[applicable recovery routes](../TESTS.md#recovering-deferred-ci).
+
 ### Saved-view cost and prepared-reader operational review (2026-11-27)
 
 This documentation checkpoint keeps the runtime at `c5fffca7`. The

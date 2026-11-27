@@ -44,18 +44,18 @@ ITEM_ID = re.compile(r"(?:SA_[^\s@#]+(?: +[^\s@#]+)*|REL_[^\s@#]+)\Z")
 #: Stored keys that are not part of the snapshot content.
 DERIVED = ("quantities",)
 ORDERLESS = ("source_assertion_store", "relationship_store")
+_CANONICAL_ENCODER = json.JSONEncoder(
+    sort_keys=True,
+    separators=(",", ":"),
+    ensure_ascii=False,
+    allow_nan=False,
+)
 
 
 def canonical_json(data: Any) -> str:
     """Sorted keys, no whitespace, UTF-8 text; NaN and infinities are refused."""
     try:
-        return json.dumps(
-            data,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-            allow_nan=False,
-        )
+        return _CANONICAL_ENCODER.encode(data)
     except ValueError as exc:
         raise StorageError(f"A card holds a value JSON cannot state ({exc}).") from exc
 

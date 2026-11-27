@@ -160,7 +160,12 @@ current verifier after the matched large Deck timing and byte-equivalence
 checks. The [operational review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
 receives the second TcTIM occurrence through Qt, saves the second Sources
 page and checks Back through the Card and Deck. The prepared route remains
-opt-in. Profile the shared physical integrity and unpacking phases next.
+opt-in.
+The [shared-packet increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#reuse-canonical-encoding-and-visit-shared-mapping-keys-once)
+checks mapping keys in one pass and reuses the configured canonical JSON
+encoder. Median verification of the large BTS Deck after decoding falls
+from 24.01 to 23.03 s in two pairs. The original physical seals, logical
+byte charge and saved occurrence are checked in both versions.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

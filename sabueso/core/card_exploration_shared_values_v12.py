@@ -381,13 +381,12 @@ def unpack(
 
     def reference(token):
         if type(token) is dict:
+            target = token.get("value_ref")
             _require(
-                set(token) == {"value_ref"}
-                and type(token["value_ref"]) is str
-                and token["value_ref"] in values,
+                len(token) == 1 and type(target) is str and target in values,
                 "Unknown or malformed shared value reference.",
             )
-            return token["value_ref"]
+            return target
         scalar_size(token)
         return None
 
@@ -410,26 +409,25 @@ def unpack(
                 "Invalid shared collection.",
             )
             items = record["items"]
+            size = 2 + max(0, len(items) - 1)
             if kind == "mapping":
-                _require(
-                    all(
-                        type(p) is list and len(p) == 2 and type(p[0]) is str
-                        for p in items
-                    ),
-                    "Invalid shared mapping entries.",
-                )
-                keys = [p[0] for p in items]
-                _require(
-                    keys == sorted(set(keys)),
-                    "Repeated or unordered shared mapping key.",
-                )
-                tokens = [p[1] for p in items]
-                size = (
-                    2 + max(0, len(items) - 1) + sum(scalar_size(k) + 1 for k in keys)
-                )
+                previous = None
+                tokens = []
+                for pair in items:
+                    _require(
+                        type(pair) is list and len(pair) == 2 and type(pair[0]) is str,
+                        "Invalid shared mapping entries.",
+                    )
+                    name, token = pair
+                    _require(
+                        previous is None or name > previous,
+                        "Repeated or unordered shared mapping key.",
+                    )
+                    previous = name
+                    size += scalar_size(name) + 1
+                    tokens.append(token)
             else:
                 tokens = items
-                size = 2 + max(0, len(items) - 1)
         else:
             raise StorageError("Unsupported shared value kind.")
         refs = []

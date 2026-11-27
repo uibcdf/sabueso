@@ -1258,6 +1258,11 @@ For format-36 scalar-length reuse, select
 and native Deck gates. Check repeated Unicode keys, integers and
 booleans, both floating-point zeros, identical expanded byte counts,
 one-byte-over-budget refusal and a separate cache for each decode.
+For the canonical encoder and format-36 mapping traversal, compare frozen
+writer bytes and physical seals, and check nested ordered Unicode keys.
+Reseal malformed mappings with duplicate, descending or non-string keys
+and malformed or absent reference targets. Keep the full native and
+workspace logical charges and exercise plain and compressed transport.
 For shared capture verification, select the native Deck and complete,
 scoped and indexed workspace readers plus the shared-value and composition
 gates. Check that an exact capture runs schema, quantity and snapshot checks
