@@ -1,0 +1,230 @@
+{
+  "format": "sabueso.retained_bts_activity_checkpoint@1",
+  "date_local": "2026-11-26",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "baseline": "d1cd11f5741674b15fa278f67b2b8dc4ff0e3016",
+  "verified_source_sha256": {
+    "sabueso/explorer/_workspace.py": "ac8836d106625bbf9bfb8495c749e977b5645d36d929142a85612d18304b1486",
+    "sabueso/explorer/_workspace_scope.py": "c810ffe4d65ef59c85933981cc5b94cb73a3bae53acdf20d03eea06b4c9fd6d8",
+    "tests/core/test_card_molecule_activity_exploration_offline.py": "3869624240044f8cbd5829bb738108c3078b75bd13969820f365903d12a0e4af"
+  },
+  "scenario": "Open the default activity at the BTS overview in a prepared public researcher Deck. Persist a changed application position and independently reopen the archive. Compare exact result, occurrence, Related, Support and Back with source connections blocked.",
+  "method": "Linux/Python 3.14.10 editable development environment. Two observations per route. Baseline 1 used the prior commit; baseline 2 disabled activity continuation on the candidate. The second pair used identical CPU affinity. The first pair used different pairs of cores on the same shared host. Qt is one candidate observation with software graphics under Xvfb.",
+  "preparation": {
+    "archive_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "overview_navigation_ref": "N100",
+    "activity_navigation_ref": "N161",
+    "entry_position": 0,
+    "native_card_count": 1,
+    "native_deck_count": 1
+  },
+  "identities": {
+    "archive_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "occurrence": 0,
+    "member_ref": "DM_72ce691620b831aeb4fce704e62bea0bc158887babdc00278ab94949ee142608",
+    "initial_position": "ffd799492f8fb4d10f0d1d012f1ea89d66c12d0f7cd0ad94766f2225335a309c",
+    "saved_position": "c0322ea348d3d9ea5be12f13970be4dc206a3dde6b37dcbf68ddaa5fbce5c003",
+    "view_ref": "XV_2a21f7434201d091b05969ed2af9f0666d3eb699ed08d9a658120d86fb2aebf7",
+    "result": "XR_853042c30120f4a57051a0c0a204b030dccdf7d159ee4f478f6b278a468d7ac6",
+    "rows": 1,
+    "operations": {
+      "related": "XV_c58b51f4f57ffae2c6e678de2645862ea02ea8acff85c5d88112048bc54da8b5",
+      "explain": "XV_11a33bf9bfc5652a663006ed2f25b820db6ca2a2f50d8740d5597585eba63d2a"
+    }
+  },
+  "medians_seconds": {
+    "cold_open_s": {
+      "baseline": 19.70836897357367,
+      "candidate": 19.483739031478763
+    },
+    "warm_open_s": {
+      "baseline": 0.03135881037451327,
+      "candidate": 0.03119893348775804
+    },
+    "activity_s": {
+      "baseline": 18.743521881988272,
+      "candidate": 0.0009694105247035623
+    },
+    "save_s": {
+      "baseline": 36.61852038896177,
+      "candidate": 21.3877668264322
+    },
+    "fresh_reopen_s": {
+      "baseline": 19.692340633482672,
+      "candidate": 18.576952360454015
+    }
+  },
+  "backend_runs": {
+    "baseline": [
+      {
+        "output_sha256": "a9ed71e9adbdf7727a4ad1755c406af25ddd7f3c09492845038b0e0943289681",
+        "cold_open_s": 19.634057216113433,
+        "warm_open_s": 0.03160261386074126,
+        "activity_s": 18.633656061952934,
+        "save_s": 35.999891384039074,
+        "fresh_reopen_s": 19.461992329917848,
+        "save_phases": {
+          "independent_card_admission": {
+            "calls": 1,
+            "seconds": 9.167063154978678
+          },
+          "deck_admission": {
+            "calls": 1,
+            "seconds": 6.7917240601964295
+          },
+          "compose_card": {
+            "calls": 1,
+            "seconds": 11.6343979309313
+          },
+          "compose_deck": {
+            "calls": 1,
+            "seconds": 0.3551682538818568
+          }
+        },
+        "preserved_native_packets": {
+          "cards": false,
+          "decks": true
+        },
+        "archive_bytes_reproduced": false,
+        "encoded_bytes": 8371185,
+        "remained_prepared": false
+      },
+      {
+        "output_sha256": "aef0c0a355c201d15161dd91e994fd09d0f22352017bd7b27d05b7d43103dc53",
+        "cold_open_s": 19.782680731033906,
+        "warm_open_s": 0.03111500688828528,
+        "activity_s": 18.85338770202361,
+        "save_s": 37.237149393884465,
+        "fresh_reopen_s": 19.922688937047496,
+        "save_phases": {
+          "independent_card_admission": {
+            "calls": 1,
+            "seconds": 9.240770039148629
+          },
+          "deck_admission": {
+            "calls": 1,
+            "seconds": 6.707044054986909
+          },
+          "compose_card": {
+            "calls": 1,
+            "seconds": 12.638286395929754
+          },
+          "compose_deck": {
+            "calls": 1,
+            "seconds": 0.3499333681538701
+          }
+        },
+        "preserved_native_packets": {
+          "cards": false,
+          "decks": true
+        },
+        "archive_bytes_reproduced": false,
+        "encoded_bytes": 8371300,
+        "remained_prepared": false
+      }
+    ],
+    "candidate": [
+      {
+        "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "cold_open_s": 20.139623899944127,
+        "warm_open_s": 0.0308948359452188,
+        "activity_s": 0.0006769772153347731,
+        "save_s": 21.807624036911875,
+        "fresh_reopen_s": 18.190141195897013,
+        "save_phases": {
+          "independent_card_admission": {
+            "calls": 1,
+            "seconds": 8.619142988929525
+          },
+          "deck_admission": {
+            "calls": 1,
+            "seconds": 7.3015667831059545
+          },
+          "compose_card": {
+            "calls": 0,
+            "seconds": 0.0
+          },
+          "compose_deck": {
+            "calls": 0,
+            "seconds": 0.0
+          }
+        },
+        "preserved_native_packets": {
+          "cards": true,
+          "decks": true
+        },
+        "archive_bytes_reproduced": true,
+        "encoded_bytes": 8341212,
+        "remained_prepared": true
+      },
+      {
+        "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "cold_open_s": 18.8278541630134,
+        "warm_open_s": 0.03150303103029728,
+        "activity_s": 0.0012618438340723515,
+        "save_s": 20.96790961595252,
+        "fresh_reopen_s": 18.963763525011018,
+        "save_phases": {
+          "independent_card_admission": {
+            "calls": 1,
+            "seconds": 8.459876743145287
+          },
+          "deck_admission": {
+            "calls": 1,
+            "seconds": 6.909740352071822
+          },
+          "compose_card": {
+            "calls": 0,
+            "seconds": 0.0
+          },
+          "compose_deck": {
+            "calls": 0,
+            "seconds": 0.0
+          }
+        },
+        "preserved_native_packets": {
+          "cards": true,
+          "decks": true
+        },
+        "archive_bytes_reproduced": true,
+        "encoded_bytes": 8341212,
+        "remained_prepared": true
+      }
+    ]
+  },
+  "qt_candidate": {
+    "checks": {
+      "retained_activity_committed": true,
+      "published_progress": true,
+      "duplicate_save_and_file_replacement_disabled": true,
+      "back_committed_before_publication": true,
+      "back_restores_exact_overview": true,
+      "new_position_visible_as_unsaved": true,
+      "late_receipt_keeps_latest_navigation": true,
+      "late_receipt_keeps_dirty_state": true,
+      "reopen_matches_all_original_refs": true,
+      "same_occurrence_after_reopen": true,
+      "exact_overview_return_after_reopen": true,
+      "original_and_result_bytes_unchanged": true,
+      "normal_qt_shutdown": true
+    },
+    "timings_seconds": {
+      "activity_s": 0.13457254199999988,
+      "verifying_s": 1.5984960490000004,
+      "back_during_verification_s": 0.42471223100000044,
+      "save_s": 23.547218669000003,
+      "reopen_s": 0.4855716639999991
+    }
+  },
+  "selected_offline": {
+    "focused-final": "PASS exit=0 | 8 passed | 101.77s",
+    "adjacent": "PASS exit=0 | 46 passed | 118.05s"
+  },
+  "resources": {
+    "maximum_owned_rss_bytes": 1318486016,
+    "minimum_host_available_bytes": 39017271296,
+    "workers": "Two admitted logical CPUs and a 4 GiB process-tree observer per command."
+  }
+}

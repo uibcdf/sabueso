@@ -1208,6 +1208,14 @@ exact Back. An ambiguous original node uses ordinary composition. A mismatched
 original digest or captured return point refuses before publication. Keep the
 original-file budget and candidate logical byte accounting in force.
 
+For retained Deck activity, begin on a prepared trail with a repeated Card
+and return to its overview. Open the recorded activity, reject a continuation
+from another occurrence of the same Card and save to a different application
+position from the original. Keep the native Card and Deck component maps
+identical. Reopen through the complete reader and check Related, Support and
+Back at the saved occurrence. Also exercise a direct topic open from the
+prepared BTS overview, independent of the Back-and-topic journal.
+
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and
 `tests/explorer/test_workspace_status_offline.py`. Verify the exact saved

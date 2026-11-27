@@ -23,15 +23,16 @@ from ._deck_session import _DeckSession
 from ._scope_generations import GenerationLease, ScopeGenerations, _file
 from ._session import HISTORY_LIMIT, _Session
 from ._workspace import (
-    FORMAT as ORIGINAL_FORMAT,
-)
-from ._workspace import (
+    ACTIVITY_TOPIC,
     LIMIT,
     RETAINED_SOURCES,
     RETAINED_SOURCES_FORMAT,
     _decode,
     _restore_reading,
     _retained_sources_record,
+)
+from ._workspace import (
+    FORMAT as ORIGINAL_FORMAT,
 )
 from ._workspace_index import _digest, _Index, _store
 
@@ -105,33 +106,63 @@ def _store_scope(connection, views):
     return scope
 
 
-def _retain_continuations(connection, prepared, point, location):
-    properties = any(
-        topic["name"] == PROPERTIES_TOPIC for topic in point["panel"]["topics"]
+def _retain_continuation(connection, prepared, point, key, action, *, source=None):
+    candidate = prepared.fork()
+    try:
+        panel = candidate.dispatch(
+            {**action, "revision": candidate.revision}, drawing_source=source
+        )
+    except (ArgumentError, StorageError):
+        return
+    if key == ACTIVITY_TOPIC and panel["outcome"]["status"] != "ok":
+        return
+    point[key] = _store(
+        connection,
+        {
+            "action": action,
+            "location": source,
+            "origin": point["identity"],
+            "destination": {"panel": panel, "identity": _point(candidate)},
+        },
     )
 
-    def retain(key, action, *, source=None):
-        candidate = prepared.fork()
-        try:
-            panel = candidate.dispatch(
-                {**action, "revision": candidate.revision}, drawing_source=source
-            )
-        except (ArgumentError, StorageError):
-            return
-        point[key] = _store(
+
+def _retain_continuations(connection, prepared, point, location):
+    if location is not None:
+        _retain_continuation(
             connection,
-            {
-                "action": action,
-                "location": source,
-                "origin": point["identity"],
-                "destination": {"panel": panel, "identity": _point(candidate)},
-            },
+            prepared,
+            point,
+            "drawing_source",
+            {"name": "drawing_source"},
+            source=location,
+        )
+    if any(topic["name"] == PROPERTIES_TOPIC for topic in point["panel"]["topics"]):
+        _retain_continuation(
+            connection,
+            prepared,
+            point,
+            PROPERTIES_TOPIC,
+            {"name": "topic", "topic": PROPERTIES_TOPIC},
         )
 
-    if location is not None:
-        retain("drawing_source", {"name": "drawing_source"}, source=location)
-    if properties:
-        retain(PROPERTIES_TOPIC, {"name": "topic", "topic": PROPERTIES_TOPIC})
+
+def _retain_activity(connection, prepared, point):
+    if (
+        isinstance(prepared, _DeckSession)
+        and prepared.card_session.current._route_catalog
+        and any(
+            topic["name"] == ACTIVITY_TOPIC and topic["availability"] == "retained"
+            for topic in point["panel"]["topics"]
+        )
+    ):
+        _retain_continuation(
+            connection,
+            prepared,
+            point,
+            ACTIVITY_TOPIC,
+            {"name": "topic", "topic": ACTIVITY_TOPIC},
+        )
 
 
 def _retain_sources(connection, prepared, point, state, scopes):
@@ -228,6 +259,7 @@ def _retained_trail(connection, reading, *, drawing_location=None):
         following = reader.current
         if prepared is not None:
             _retain_sources(connection, prepared, point, state, scopes)
+            _retain_activity(connection, prepared, point)
             if step == 0:
                 _retain_continuations(connection, prepared, point, location)
     return _store(connection, list(reversed(points)))
@@ -516,9 +548,27 @@ class _RetainedTrail:
             raise StorageError(
                 "The cached continuation differs from its original binding."
             )
+        destination = continuation["destination"]
+        if key == ACTIVITY_TOPIC:
+            current = point["panel"].get("deck_context")
+            opened = destination["panel"].get("deck_context")
+            if (
+                not isinstance(current, dict)
+                or not isinstance(opened, dict)
+                or destination["panel"]["outcome"]["status"] != "ok"
+                or any(
+                    name not in opened
+                    or name not in current
+                    or canonical_json(opened[name]) != canonical_json(current[name])
+                    for name in ("deck", "card", "entry_position", "member_ref")
+                )
+            ):
+                raise StorageError(
+                    "The activity result belongs to a different Deck occurrence."
+                )
         self.points = [
             *self.points[: self.position + 1],
-            continuation["destination"],
+            destination,
         ]
         self.position += 1
 
@@ -603,9 +653,9 @@ class _RetainedTrail:
             if drawing_source is None:
                 raise _NeedsCompleteReading
             self._open_continuation(name, {"name": name}, location=drawing_source)
-        elif name == "topic" and request["topic"] == PROPERTIES_TOPIC:
+        elif name == "topic" and request["topic"] in (PROPERTIES_TOPIC, ACTIVITY_TOPIC):
             self._open_continuation(
-                PROPERTIES_TOPIC, {"name": "topic", "topic": PROPERTIES_TOPIC}
+                request["topic"], {"name": "topic", "topic": request["topic"]}
             )
         elif name == "ligand_card":
             expected = self.points[self.position].get("ligand_card_next")
@@ -739,7 +789,7 @@ class _ScopedReading:
                 self.cached_action(body)
                 or name in ("drawing_source", "ligand_card")
                 or name == "topic"
-                and topic in ("sources", PROPERTIES_TOPIC)
+                and topic in ("sources", PROPERTIES_TOPIC, ACTIVITY_TOPIC)
             )
         card = reading.card_session if isinstance(reading, _DeckSession) else reading
         site = card is not None and _literal_scope.site_view(card.current)

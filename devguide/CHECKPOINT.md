@@ -144,8 +144,10 @@ Native Card verification and preparation remain the main measured costs.
 The [exact retained site binding](pending_proposals/interactive_workspace_save_optimization_20261124.md#reuse-an-exact-ligand-site-node)
 keeps the verified native Card packet after a single topic open in a prepared
 standalone Card. The median backend save is 2.95 s in the paired workload.
-The larger BTS activity reading has separate proof of an exact original
-node and remains on the ordinary application save route.
+The [BTS activity continuation](pending_proposals/interactive_workspace_save_optimization_20261124.md#open-and-save-retained-bts-activity)
+opens the default activity topic from a prepared Deck trail. It binds the
+original Deck occurrence, retains both native packets and saves the changed
+application position. The cache is opt-in.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

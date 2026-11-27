@@ -242,6 +242,109 @@ def test_complete_native_context_and_explicit_identity_are_retained(
     assert before == (molecule.to_dict(), target.to_dict())
 
 
+def test_prepared_workspace_reopens_and_saves_exact_activity_occurrence(
+    pair, tmp_path, monkeypatch
+):
+    from sabueso.core import deck_exploration_storage
+    from sabueso.core.errors import StorageError
+    from sabueso.explorer import _workspace as workspace
+    from sabueso.explorer._deck_session import _DeckSession
+    from sabueso.explorer._service import _Service
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import WorkspaceScope
+
+    def act(reader, name, **options):
+        return reader.dispatch({"name": name, "revision": reader.revision, **options})
+
+    def semantic(panel):
+        return {
+            key: value
+            for key, value in panel.items()
+            if key not in ("revision", "can_save", "can_pin_reference")
+        }
+
+    molecule, target = pair
+    initial = _DeckSession(Deck([molecule, target, molecule]), tmp_path)
+    first, _, repeated = initial.panel()["items"]
+    act(initial, "open", item_ref=repeated["ref"])
+    activity = act(initial, "topic", topic=TOPIC)
+    assert activity["outcome"]["status"] == "ok" and activity["items"]
+    act(initial, "back")
+    act(initial, "topic", topic="content")
+    path = tmp_path / "before.json.gz"
+    workspace.save_workspace(_Service(tmp_path, initial), path)
+    raw = path.read_bytes()
+
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    full = service.session
+    service.load_reading(raw)
+    scoped = service.session
+    assert service._indexed
+    root = scoped._identity()
+    overview = act(scoped, "back")
+    assert semantic(overview) == semantic(act(full, "back"))
+    expected = act(full, "topic", topic=TOPIC)
+
+    # Same Card pin, wrong occurrence. The continuation must refuse it even
+    # when its action and starting point agree with the verified overview.
+    trail = scoped.reading
+    point = trail.points[trail.position]
+    address = point[TOPIC]
+    fetch = trail.reader.fetch
+    altered = deepcopy(fetch(address))
+    binding = altered["destination"]["panel"]["deck_context"]
+    for position, member in [(0, first), (2.0, repeated)]:
+        binding.update(entry_position=position, member_ref=member["ref"])
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                trail.reader,
+                "fetch",
+                lambda key, **kwargs: (
+                    altered if key == address else fetch(key, **kwargs)
+                ),
+            )
+            with pytest.raises(StorageError, match="different Deck occurrence"):
+                trail._open_continuation(TOPIC, {"name": "topic", "topic": TOPIC})
+    assert semantic(trail.panel()) == semantic(overview)
+
+    seen = []
+    restore_deck = deck_exploration_storage._restore
+
+    def count_deck(*args, **kwargs):
+        seen.append("deck")
+        return restore_deck(*args, **kwargs)
+
+    monkeypatch.setattr(deck_exploration_storage, "_restore", count_deck)
+    opened = act(scoped, "topic", topic=TOPIC)
+    assert seen == [] and scoped.original is raw
+    assert scoped._identity() != root
+    assert semantic(opened) == semantic(expected)
+    assert opened["deck_context"]["member_ref"] == repeated["ref"]
+    assert opened["deck_context"]["entry_position"] == 2
+    saved = tmp_path / "after.json.gz"
+    receipt = _BackgroundSave(service._workspace_revision).write(
+        _SaveCapture.detach(service), saved, service.scope_cache
+    )
+    assert seen == ["deck"]
+    old = workspace._decode(raw)
+    new = workspace._decode(saved.read_bytes())
+    assert old["cards"] == new["cards"] and old["decks"] == new["decks"]
+    assert old["current"] != new["current"]
+    reopened, _, _ = workspace.read_workspace(saved, tmp_path, receipt["bundle_digest"])
+    assert semantic(reopened.panel()) == semantic(opened)
+    ref = opened["items"][0]["ref"]
+    for name in ("related", "explain"):
+        assert semantic(act(reopened, name, item_ref=ref)) == semantic(
+            act(full, name, item_ref=ref)
+        )
+        act(reopened, "back")
+        act(full, "back")
+    assert semantic(act(reopened, "back")) == semantic(overview)
+    assert path.read_bytes() == raw
+
+
 @pytest.mark.parametrize(
     "molecule_name,paper,count", [("bts", BTS_PAPER, 9), ("benz", BENZ_PAPER, 459)]
 )

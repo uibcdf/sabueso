@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Open and save an exact retained Deck activity result (2026-11-26)
+
+From `d1cd11f5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the activity continuation, occurrence checks and changed-position save.
+The [receipt](../evidence/interactive_retained_bts_activity_20261126.json)
+records the public BTS workload and selected gates. Git and #124 record
+the intermediate `[skip ci]` head. Full exact-head Linux and deferred hosted
+qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse the exact original node when saving a retained site result (2026-11-26)
 
 From `ee0f2247`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

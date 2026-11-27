@@ -33,6 +33,7 @@ FORMAT = "sabueso.explorer_workspace@1"
 RETAINED_SOURCES_FORMAT = "sabueso.explorer_workspace@2"
 WORKSPACE_FORMATS = (FORMAT, RETAINED_SOURCES_FORMAT)
 RETAINED_SOURCES = "retained_deck_sources"
+ACTIVITY_TOPIC = "activity_context"
 LIMIT = transport.BYTE_LIMIT
 LOGICAL_LIMIT = 268435456
 # Retention is optional and uses a smaller allowance than ordinary admission.
@@ -484,7 +485,7 @@ def _replay_card_context(session, journal):
     return {**session, "card": updated} if deck else updated
 
 
-def _retained_site_context(receiver, card, original, topic):
+def _retained_topic_context(receiver, card, original, topic):
     from sabueso.core.card_exploration_storage import _freeze_view
 
     from ._literal_scope import site_view
@@ -499,7 +500,17 @@ def _retained_site_context(receiver, card, original, topic):
     # original nodes so a recent reopen sees the same graph as a fresh reader.
     if id(view) not in names:
         card.explorer._session["views"].pop(id(view), None)
-    if not site_view(view):
+    if topic == ACTIVITY_TOPIC:
+        from sabueso.core.card_exploration_molecule_activity import is_view
+
+        eligible = is_view
+    else:
+        eligible = site_view
+    if (
+        view._record_panel != topic
+        or not eligible(view)
+        or view.outcome["status"] != "ok"
+    ):
         return None
     if any(
         origin is not None and id(origin) not in names
@@ -510,10 +521,13 @@ def _retained_site_context(receiver, card, original, topic):
     matches = [
         ref
         for ref, node in nodes.items()
-        if site_view(node)
+        if node._record_panel == topic
+        and eligible(node)
         and node.result_ref == view.result_ref
-        and node.explorer.access is view.explorer.access
-        and node.explorer._session is view.explorer._session
+        and node._origin is view._origin
+        and node._explorer._origin is view._explorer._origin
+        and node._explorer.access is view._explorer.access
+        and node._explorer._session is view._explorer._session
         and canonical_json(_freeze_view(node, names)) == expected
     ]
     if len(matches) != 1:
@@ -537,8 +551,17 @@ def _prepare_scoped_workspace(
     """Prepare a candidate or return the complete reading already checked for it."""
     from ._literal_scope import SITE_TOPIC
 
-    site_topic = journal == ({"name": "topic", "topic": SITE_TOPIC},)
-    if not site_topic and any(
+    activity_topic = (
+        bool(journal)
+        and journal[-1] == {"name": "topic", "topic": ACTIVITY_TOPIC}
+        and all(step.get("name") in ("back", "back_to") for step in journal[:-1])
+    )
+    topic = None
+    if activity_topic:
+        topic = ACTIVITY_TOPIC
+    elif journal == ({"name": "topic", "topic": SITE_TOPIC},):
+        topic = SITE_TOPIC
+    if topic is None and any(
         step.get("name") not in _CARD_POSITION_ACTIONS for step in journal
     ):
         return None, None
@@ -559,23 +582,35 @@ def _prepare_scoped_workspace(
         or bundle["current"]["resolution"] is not None
     ):
         return None, None
-    if site_topic:
+    if topic is not None:
         record = bundle["current"]["session"]
-        if not isinstance(record, dict) or record.get("kind") != "card":
+        if not isinstance(record, dict) or record.get("kind") != (
+            "deck" if activity_topic else "card"
+        ):
+            return None, None
+        positioned = _replay_card_context(record, journal[:-1])
+        if positioned is None:
             return None, None
         progress("verifying")
         receiver = _admit_components(bundle, output_directory, expected_digest, None)
-        card, _ = receiver.context(bundle["current"])
-        session = _retained_site_context(receiver, card, record, SITE_TOPIC)
+        original, _ = receiver.context(bundle["current"])
+        if activity_topic:
+            reader = receiver.session(positioned) if len(journal) > 1 else original
+            card = _retained_topic_context(
+                receiver, reader.card_session, positioned["card"], topic
+            )
+            session = {**positioned, "card": card} if card is not None else None
+        else:
+            session = _retained_topic_context(receiver, original, positioned, topic)
         if session is None:
-            from ._workspace_scope import _point
+            from ._workspace_scope import _point, _replay_actions
 
-            card.dispatch({**journal[0], "revision": card.revision})
+            _replay_actions(journal, original)
             _require(
-                _point(card) == position,
+                _point(original) == position,
                 "The complete reader did not recover the scoped return point.",
             )
-            return None, card
+            return None, original
     else:
         # The new seal can omit or replace positions. Check the original first.
         _require(
@@ -592,7 +627,7 @@ def _prepare_scoped_workspace(
     body["current"] = {"session": session, "resolution": None}
     bundle, payload = _encode_workspace(body)
     admission = None
-    if site_topic:
+    if topic is not None:
         # The candidate keeps the admitted packet maps verbatim. Check its
         # new application context and account for its new canonical envelope.
         logical = receiver.component_logical_bytes + len(payload)

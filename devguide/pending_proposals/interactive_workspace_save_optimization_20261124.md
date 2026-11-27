@@ -508,6 +508,38 @@ enters complete reading before a save starts. A production route would first
 need an exact prepared activity continuation, including its Deck occurrence.
 [Exact node receipt](../evidence/interactive_retained_site_binding_20261126.json)
 
+### Open and save retained BTS activity
+
+The prepared Deck trail now records the default activity continuation at
+its retained overview. Reading verifies the action, the original point
+and the exact Deck, Card and entry occurrence. The writer admits the original
+components once, binds the new current record to a unique native node, and
+checks the new application trail before publication. Direct topic opening
+and Back within the active Card followed by activity use this path. Other
+activity operations continue through ordinary reading and saving.
+
+The measured input starts at the BTS overview. It is derived from the public
+researcher archive by moving the application position one step back and
+resealing the envelope. The original native packets are preserved.
+Saving after opening activity produces a different application position
+from that input and reproduces the starting researcher archive byte for
+byte. A fresh complete reader checks the result, Related, Support and
+the exact overview return with source connections disabled.
+
+| Public BTS journey | Previous route | Prepared activity |
+| --- | ---: | ---: |
+| Backend topic selection, median of two runs | 18.74 s | 0.001 s |
+| Backend save, median of two runs | 36.62 s | 21.39 s |
+| Native Card and Deck composition during save | 1 each | 0 |
+
+The backend timings start after prepared reopening. The complete save still
+verifies the sealed original and both native components. Fresh complete
+reopening takes about 19 s in the measured case.
+One Linux Qt/Xvfb run opened activity in 0.13 s, saved in 23.55 s and
+reopened the recent save in 0.49 s. Back reached the exact overview both
+during the save and after reopening.
+[BTS activity receipt](../evidence/interactive_retained_bts_activity_20261126.json)
+
 ## Increase format capacity after the measured changes
 
 The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded
