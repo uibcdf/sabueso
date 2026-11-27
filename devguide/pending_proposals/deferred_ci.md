@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse the enclosed Deck's canonical bytes (2026-11-27)
+
+From `5f497fe3`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks one canonical encoding for both the workspace and Deck digests.
+The [receipt](../evidence/interactive_workspace_layered_wire_20261127.json)
+binds the local standalone, workspace, corruption and Qt checks to the
+tested source. Git and #124 record the intermediate `[skip ci]` head.
+Complete exact-head Linux and deferred hosted qualification follow the
+[applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Canonical encoding and shared-packet receiving (2026-11-27)
 
 From `298260a8`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

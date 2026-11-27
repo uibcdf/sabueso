@@ -755,7 +755,9 @@ def save_workspace(
 
 
 class _Receiver:
-    def __init__(self, bundle, output_directory, logical, bindings, verified_decks):
+    def __init__(
+        self, bundle, output_directory, logical, bindings, deck_bindings, verified_decks
+    ):
         from sabueso.core._saved_result_replay import SavedResultReplay
         from sabueso.core.card_exploration_storage import _CaptureVerification
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
@@ -803,6 +805,7 @@ class _Receiver:
                     _result_replay=result_replay,
                     _capture_verification=capture_verification,
                     _matching_shared_cards=matching_cards or None,
+                    _wire_binding=deck_bindings.get(key),
                 )
                 if verified_decks is not None:
                     verified_decks[key] = view
@@ -908,8 +911,10 @@ class _Receiver:
         return session, resolution
 
 
-def _workspace_binding(bundle):
+def _workspace_binding(bundle, *, deck_bindings=None):
     """Hash canonical component bytes into their addresses and the envelope."""
+    from sabueso.core.deck_exploration_storage import _bind_enclosed_deck
+
     outer = hashlib.sha256()
     logical = 0
     bindings = {"cards": {}, "decks": {}}
@@ -933,7 +938,15 @@ def _workspace_binding(bundle):
         for key in sorted(value):
             append(member_separator + canonical_json(key).encode("utf-8") + b":")
             member_separator = b","
-            wire = canonical_json(value[key]).encode("utf-8")
+            component = value[key]
+            if name == "decks" and deck_bindings is not None:
+                deck = _bind_enclosed_deck(component, append)
+                if deck is not None:
+                    address, receipt = deck
+                    bindings[name][key] = (address, receipt.sealed_size)
+                    deck_bindings[key] = receipt
+                    continue
+            wire = canonical_json(component).encode("utf-8")
             bindings[name][key] = (
                 "sha256:" + hashlib.sha256(wire).hexdigest(),
                 len(wire),
@@ -963,13 +976,16 @@ def _admit_components(bundle, output_directory, expected_digest, verified_decks)
         and len(bundle["history"]) <= 32,
         "Invalid workspace component/history collection.",
     )
-    actual, logical, bindings = _workspace_binding(bundle)
+    deck_bindings = {}
+    actual, logical, bindings = _workspace_binding(bundle, deck_bindings=deck_bindings)
     _require(
         bundle["bundle_digest"] == actual
         and (expected_digest is None or expected_digest == actual),
         "Workspace digest mismatch.",
     )
-    return _Receiver(bundle, output_directory, logical, bindings, verified_decks)
+    return _Receiver(
+        bundle, output_directory, logical, bindings, deck_bindings, verified_decks
+    )
 
 
 def _restore(

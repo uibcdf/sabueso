@@ -8,9 +8,11 @@ data. Byte/logical ceilings are not whole-process memory guarantees.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 from sabueso._private.argdigest import arg_digest
@@ -25,6 +27,56 @@ from .snapshot import SNAPSHOT_ID, canonical_json, digest
 
 FORMAT = "sabueso.deck_exploration@1"
 VIEW_LIMIT = 1024
+_SEALED_MEMBERS = {
+    "format",
+    "metadata",
+    "inputs",
+    "capture_ref",
+    "cards",
+    "views",
+    "root_view_ref",
+    "application",
+    "bundle_digest",
+}
+
+
+@dataclass(frozen=True)
+class _DeckWireBinding:
+    bundle: dict
+    unsealed_digest: str
+    sealed_size: int
+
+
+def _bind_enclosed_deck(bundle, append):
+    """Feed canonical Deck bytes to the workspace and compute both Deck digests."""
+    if (
+        type(bundle) is not dict
+        or bundle.keys() != _SEALED_MEMBERS
+        or bundle["format"] != FORMAT
+    ):
+        return None
+    # The closed schema sorts application and bundle_digest before every
+    # remaining member. Serialize the large Card-bearing suffix only once.
+    prefix = b'{"application":' + canonical_json(bundle["application"]).encode() + b","
+    seal = b'"bundle_digest":' + canonical_json(bundle["bundle_digest"]).encode() + b","
+    suffix = canonical_json(
+        {k: v for k, v in bundle.items() if k not in ("application", "bundle_digest")}
+    ).encode()
+    tail = memoryview(suffix)[1:]
+    unsealed = hashlib.sha256(prefix)
+    unsealed.update(tail)
+    sealed = hashlib.sha256()
+    for part in (prefix, seal, tail):
+        sealed.update(part)
+        append(part)
+    return (
+        "sha256:" + sealed.hexdigest(),
+        _DeckWireBinding(
+            bundle,
+            "sha256:" + unsealed.hexdigest(),
+            len(prefix) + len(seal) + len(tail),
+        ),
+    )
 
 
 def _require(condition, message):
@@ -276,29 +328,24 @@ def _restore(
     _result_replay=None,
     _capture_verification=None,
     _matching_shared_cards=None,
+    _wire_binding=None,
 ):
     _require(
-        _keys(
-            bundle,
-            {
-                "format",
-                "metadata",
-                "inputs",
-                "capture_ref",
-                "cards",
-                "views",
-                "root_view_ref",
-                "application",
-                "bundle_digest",
-            },
-        )
-        and bundle["format"] == FORMAT,
+        _keys(bundle, _SEALED_MEMBERS) and bundle["format"] == FORMAT,
         "Unknown or malformed Deck reading format.",
     )
-    canonical = canonical_json(
-        {k: v for k, v in bundle.items() if k != "bundle_digest"}
-    )
-    actual = digest(canonical)
+    if _wire_binding is None:
+        canonical = canonical_json(
+            {k: v for k, v in bundle.items() if k != "bundle_digest"}
+        ).encode("utf-8")
+        actual = "sha256:" + hashlib.sha256(canonical).hexdigest()
+        # One comma and the canonical seal field complete the object.
+        logical = len(canonical) + len(canonical_json({"bundle_digest": actual})) - 1
+        del canonical
+    else:
+        _require(_wire_binding.bundle is bundle, "Foreign Deck wire binding.")
+        actual = _wire_binding.unsealed_digest
+        logical = _wire_binding.sealed_size
     _require(
         bundle["bundle_digest"] == actual
         and (expected_digest is None or expected_digest == actual),
@@ -313,10 +360,6 @@ def _restore(
         "Invalid original Deck inputs.",
     )
     readers, overviews, captures = {}, {}, {}
-    # Adding the seal contributes its canonical field and one comma to the body.
-    seal = canonical_json({"bundle_digest": actual})
-    logical = len(canonical.encode("utf-8")) + len(seal) - 1
-    del canonical
     transport._check("max_logical_bytes", logical, max_logical_bytes)
     if _capture_verification is None:
         _capture_verification = _CaptureVerification()

@@ -1,0 +1,218 @@
+{
+  "format": "sabueso.workspace_layered_wire_checkpoint@1",
+  "day_local": "2026-11-27",
+  "prior_head": "5f497fe39b7c46f84c9f41737264d4a0d2b4f3c6",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "runtime": "Linux, editable MolI_dev@3.14, Python 3.14.10. Qt uses Xvfb and software rendering.",
+  "verified_source_sha256": {
+    "sabueso/core/deck_exploration_storage.py": "64438f19e76bad5089d617bd4d32ae071faf52d731cfefa2ddfe16a6abb3e6ab",
+    "sabueso/explorer/_workspace.py": "e90842ca4d1bbfdbb67fa8c3c0438b7d87764ea87723f977b4289b7a4e28f7da",
+    "tests/explorer/test_workspace_offline.py": "c8eacc6862b6574e73cb562475dd10f3402e3ece90b579c5ff913f41ea969ee5"
+  },
+  "isolated_canonical_wire": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "deck_bytes": 64561969,
+    "native_values": 140982,
+    "native_seal_s": 1.7450313630979508,
+    "trials": [
+      {
+        "mode": "parent",
+        "workspace": 1.3102282441686839,
+        "deck_repeat": 1.2508013329934329,
+        "total": 2.5610295771621168
+      },
+      {
+        "mode": "one_encoding",
+        "combined": 1.4867240390740335,
+        "total": 1.4867240390740335
+      },
+      {
+        "mode": "one_encoding",
+        "combined": 1.477705494966358,
+        "total": 1.477705494966358
+      },
+      {
+        "mode": "parent",
+        "workspace": 1.3050029040314257,
+        "deck_repeat": 1.2483436330221593,
+        "total": 2.553346537053585
+      },
+      {
+        "mode": "parent",
+        "workspace": 1.30486103403382,
+        "deck_repeat": 1.2707797458861023,
+        "total": 2.5756407799199224
+      },
+      {
+        "mode": "one_encoding",
+        "combined": 1.476843022974208,
+        "total": 1.476843022974208
+      }
+    ],
+    "median_s": {
+      "parent": 2.5610295771621168,
+      "one_encoding": 1.477705494966358
+    },
+    "resources": {
+      "elapsed_s": 18.393,
+      "peak_owned_rss_bytes": 558292992,
+      "minimum_host_available_bytes": 44414119936
+    }
+  },
+  "complete_admission": {
+    "method": "Exact parent Deck and workspace source alternates with the candidate on a fixed two-CPU affinity. Timings start after transport decoding.",
+    "logical_bytes": 260199209,
+    "panel_sha256": [
+      "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+      "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+      "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+      "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b"
+    ],
+    "runs": {
+      "parent-1": {
+        "complete_after_decode_s": 21.643607755191624,
+        "decode_s": 2.701086428016424,
+        "workspace_envelope_s": 1.4341060230508447,
+        "native_card_integrity_s": 1.878308376064524,
+        "elapsed_s": 28.431,
+        "peak_owned_rss_bytes": 507731968,
+        "minimum_host_available_bytes": 43192127488
+      },
+      "candidate-1": {
+        "complete_after_decode_s": 20.220354357967153,
+        "decode_s": 2.691622376907617,
+        "workspace_envelope_s": 1.6263383789919317,
+        "native_card_integrity_s": 1.9454344988334924,
+        "elapsed_s": 26.934,
+        "peak_owned_rss_bytes": 508637184,
+        "minimum_host_available_bytes": 43085275136
+      },
+      "candidate-2": {
+        "complete_after_decode_s": 20.45167469396256,
+        "decode_s": 2.8121621950995177,
+        "workspace_envelope_s": 1.7128983167931437,
+        "native_card_integrity_s": 1.9631232619285583,
+        "elapsed_s": 27.203,
+        "peak_owned_rss_bytes": 514486272,
+        "minimum_host_available_bytes": 43024736256
+      },
+      "parent-2": {
+        "complete_after_decode_s": 21.61607905011624,
+        "decode_s": 2.678450387902558,
+        "workspace_envelope_s": 1.4364677490666509,
+        "native_card_integrity_s": 1.9477087678387761,
+        "elapsed_s": 28.441,
+        "peak_owned_rss_bytes": 509673472,
+        "minimum_host_available_bytes": 43059433472
+      }
+    },
+    "median_s": {
+      "parent": 21.629843402653933,
+      "candidate": 20.336014525964856
+    }
+  },
+  "portable_roundtrip": {
+    "method": "One matched backend pair verifies the second TcTIM occurrence, saves its Sources page at offset 40, completely reopens and exercises Back to Card and Deck.",
+    "exact_result": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "output_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+      "bytes_written": 19590956,
+      "point_digests": [
+        "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+        "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+        "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+        "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b"
+      ]
+    },
+    "timing": {
+      "parent": {
+        "initial_complete_s": 24.106354149989784,
+        "prepared_open_s": 0.05936793587170541,
+        "navigate_s": 0.2547756861895323,
+        "save_s": 31.145580444019288,
+        "fresh_complete_s": 26.472388609079644,
+        "elapsed_s": 86.654,
+        "peak_owned_rss_bytes": 730083328,
+        "minimum_host_available_bytes": 42978873344
+      },
+      "candidate": {
+        "initial_complete_s": 22.26305705192499,
+        "prepared_open_s": 0.06965365912765265,
+        "navigate_s": 0.23928975383751094,
+        "save_s": 30.753136405954137,
+        "fresh_complete_s": 25.131135421106592,
+        "elapsed_s": 82.892,
+        "peak_owned_rss_bytes": 753999872,
+        "minimum_host_available_bytes": 43233218560
+      }
+    }
+  },
+  "linux_qt": {
+    "timings": {
+      "shell": 2.995762158,
+      "open": 24.43884779,
+      "prepared_picker": 0.6388459140000013,
+      "occurrence": 0.4598024480000022,
+      "first_useful": 0.48814387599999826,
+      "first_useful_from_picker": 26.074880788,
+      "next_page": 0.5173766909999976,
+      "source": 0.3598706619999975,
+      "back": 0.36635993699999747,
+      "save": 29.68586866,
+      "picker_reopen": 0.5849882730000027,
+      "back_after_reopen": 0.1694841860000015,
+      "back_to_deck": 0.07736874200000603
+    },
+    "panel_sha256": {
+      "opened": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+      "prepared": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+      "occurrence": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+      "first_useful": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+      "next_page": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "source": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+      "back": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "saved": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "reopened": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "back_after_reopen": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+      "back_to_deck": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92"
+    },
+    "normal_shutdown": true,
+    "elapsed_s": 65.798,
+    "peak_owned_rss_bytes": 1702387712,
+    "minimum_host_available_bytes": 42978873344
+  },
+  "selected_offline_gates": {
+    "workspace-layer-final": {
+      "result": "PASS exit=0 | 11 passed, 27 deselected | 16.77s",
+      "elapsed_s": 17.636,
+      "peak_owned_rss_bytes": 181157888,
+      "minimum_host_available_bytes": 43059433472
+    },
+    "native-deck-regressions": {
+      "result": "PASS exit=0 | 32 passed | 93.18s",
+      "elapsed_s": 93.962,
+      "peak_owned_rss_bytes": 243699712,
+      "minimum_host_available_bytes": 43728748544
+    },
+    "scoped-deck-regressions": {
+      "result": "PASS exit=0 | 5 passed, 34 deselected | 31.40s",
+      "elapsed_s": 32.236,
+      "peak_owned_rss_bytes": 236924928,
+      "minimum_host_available_bytes": 43757813760
+    }
+  },
+  "retained_activity_control": {
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "timings": {
+      "initial_complete_s": 14.693949117092416,
+      "prepared_open_s": 0.03272274602204561,
+      "navigate_s": 0.0008677069563418627,
+      "save_s": 16.324494551168755,
+      "fresh_complete_s": 13.517738548805937
+    },
+    "elapsed_s": 47.596,
+    "peak_owned_rss_bytes": 560852992,
+    "minimum_host_available_bytes": 43201236992
+  }
+}

@@ -166,6 +166,12 @@ checks mapping keys in one pass and reuses the configured canonical JSON
 encoder. Median verification of the large BTS Deck after decoding falls
 from 24.01 to 23.03 s in two pairs. The original physical seals, logical
 byte charge and saved occurrence are checked in both versions.
+The [enclosed Deck increment](pending_proposals/interactive_workspace_save_optimization_20261124.md#reuse-canonical-deck-bytes-across-workspace-and-deck-checks)
+uses one canonical encoding for the workspace address and native Deck seal.
+Two matched pairs put complete verification after decoding at 20.34 s,
+down from 21.63 s in the same run. Both readers produce the same saved
+bytes and native logical charges. The independent Card pool still verifies
+its own physical records.
 
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared

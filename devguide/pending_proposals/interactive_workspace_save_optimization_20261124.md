@@ -660,6 +660,49 @@ workspace envelope, Deck seal and native Card pool. Measure those
 boundaries together so that reuse still proves each original address.
 [Shared-packet receipt](../evidence/interactive_workspace_unpack_cost_20261127.json)
 
+### Reuse canonical Deck bytes across workspace and Deck checks
+
+The five-entry BTS workspace encloses a 64,561,969-byte canonical Deck.
+The old complete reader serializes that Deck for its workspace address
+and then serializes its unsealed body for the native Deck digest.
+Across three isolated pairs, the combined cost falls from 2.56 to 1.48 s
+when the two readers share the encoding. The native format-36 Card pool
+also has a separate physical verification pass. It takes 1.75 s in the
+isolated attribution.
+
+For an enclosed Deck @1 with the exact member set, construct its sorted
+canonical prefix, seal field and Card-bearing suffix once. The workspace
+checksum and the sealed component address receive all three segments. The
+native Deck digest receives the prefix and suffix and is checked against
+the original declaration. The reader carries only the calculated digest
+and sealed length, bound to the same decoded Deck during this admission.
+Standalone Deck files compute their own seal. Each native Card runs its
+own receiving checks, and the sealed Deck and native components still
+contribute their original logical charges.
+
+In two matched pairs on the large Deck, median verification after transport
+decoding falls from about 21.63 to 20.34 s. Both readers charge 260,199,209
+logical bytes and yield the exact opening panel, second TcTIM occurrence and
+its Sources page at offset 40. Synthetic cases coherently reseal each outer
+layer around changed input and verify rejection by the corresponding
+workspace, address, Deck or Card check. An exact logical budget accepts
+and a one-byte smaller budget rejects.
+
+| Public BTS backend round trip, one matched pair | Parent | Candidate |
+| --- | ---: | ---: |
+| Initial complete opening and preparation | 24.11 s | 22.26 s |
+| Save the second TcTIM Sources page | 31.15 s | 30.75 s |
+| Independent complete reopen of that save | 26.47 s | 25.13 s |
+
+The paired saves reproduce the same 19,590,956 gzip bytes and recover the
+exact Sources page and its two Back steps. Linux Qt checks the same
+original through the real picker, prepared reopening, source inspection,
+save and normal close. The separate BTS activity control reproduces its
+established bytes and confirms Related, Support and Back. The next
+measurement is the potential to share native Card record encodings with
+the enclosing hashes while still verifying each record's own address.
+[Layered wire receipt](../evidence/interactive_workspace_layered_wire_20261127.json)
+
 ## Increase format capacity after the measured changes
 
 The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded

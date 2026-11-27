@@ -425,16 +425,30 @@ def test_workspace_substitutions_are_refused_before_replacing_reading(tmp_path, 
 
 
 def test_workspace_binding_matches_canonical_seal_and_component_sizes():
+    from sabueso.core.deck_exploration_storage import FORMAT as DECK_FORMAT
+    from sabueso.core.deck_exploration_storage import _seal as seal_deck
     from sabueso.explorer._workspace import (
         FORMAT,
         _encode_workspace,
         _workspace_binding,
     )
 
+    deck = seal_deck(
+        {
+            "format": DECK_FORMAT,
+            "application": {"description": 'β🙂,"bundle_digest":"only text"'},
+            "metadata": {"typed": [True, False, 0, -0.0]},
+            "cards": {},
+            "capture_ref": "",
+            "inputs": [],
+            "root_view_ref": "",
+            "views": [],
+        }
+    )
     body = {
         "history": [],
         "format": FORMAT,
-        "decks": {"b": {"sequence": ["deux", "β", "🙂"]}},
+        "decks": {"b": {"sequence": ["deux", "β", "🙂"]}, "c": deck},
         "current": {"m": None},
         "cards": {
             "z": {"value": [1, 1.0, -0.0]},
@@ -442,13 +456,83 @@ def test_workspace_binding_matches_canonical_seal_and_component_sizes():
         },
     }
     bundle, original = _encode_workspace(body)
-    actual, size, components = _workspace_binding(bundle)
+    deck_bindings = {}
+    actual, size, components = _workspace_binding(bundle, deck_bindings=deck_bindings)
     assert actual == bundle["bundle_digest"] and size == len(original)
+    assert (actual, size, components) == _workspace_binding(bundle)
+    assert set(deck_bindings) == {"c"}
+    receipt = deck_bindings["c"]
+    assert receipt.bundle is deck
+    assert receipt.unsealed_digest == deck["bundle_digest"]
+    assert receipt.sealed_size == len(canonical_json(deck).encode("utf-8"))
     for group, bindings in components.items():
         assert bindings == {
             key: (digest(canonical_json(value)), len(canonical_json(value).encode()))
             for key, value in body[group].items()
         }
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ("envelope", "Workspace digest mismatch"),
+        ("address", "Workspace Deck component changed"),
+        ("deck", "Deck reading digest mismatch"),
+        ("member", "Exploration digest differs"),
+    ],
+)
+def test_enclosed_deck_rechecks_each_layer_before_replacing_reading(
+    tmp_path, change, message
+):
+    from sabueso.explorer._workspace import _encode_workspace
+
+    card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
+    service = _Service(tmp_path, _DeckSession(Deck([card, card]), tmp_path))
+    path = tmp_path / "deck.json"
+    save_workspace(service, path, compression="none")
+    bundle = json.loads(path.read_bytes())
+    before = service.panel()
+    address, deck = next(iter(bundle["decks"].items()))
+    if change == "member":
+        next(iter(deck["cards"].values()))["bundle_digest"] = digest("wrong Card")
+        deck["bundle_digest"] = digest(
+            canonical_json({k: v for k, v in deck.items() if k != "bundle_digest"})
+        )
+    else:
+        deck["metadata"]["typed"] = [True, 1, 1.0, -0.0]
+    if change in ("deck", "member"):
+        replacement = digest(canonical_json(deck))
+        bundle["decks"] = {replacement: deck}
+        bundle["current"]["session"]["component"] = replacement
+    if change == "envelope":
+        payload = canonical_json(bundle).encode("utf-8")
+    else:
+        _, payload = _encode_workspace(
+            {k: v for k, v in bundle.items() if k != "bundle_digest"}
+        )
+    with pytest.raises(StorageError, match=message):
+        service.load_reading(payload)
+    assert service.panel() == before
+
+
+def test_enclosed_deck_charges_the_exact_workspace_logical_limit(tmp_path, monkeypatch):
+    from sabueso.core.errors import ArgumentError
+    from sabueso.explorer import _workspace
+
+    card = Card()
+    card.unknown_stored["label"] = "α🙂"
+    service = _Service(tmp_path, _DeckSession(Deck([card, card]), tmp_path))
+    path = tmp_path / "deck.json"
+    save_workspace(service, path, compression="none")
+    bundle = json.loads(path.read_bytes())
+    usage = []
+    _workspace._restore_reading(bundle, tmp_path, _logical_usage=usage)
+    monkeypatch.setattr(_workspace, "LOGICAL_LIMIT", usage[0])
+    revived, _, _ = read_workspace(path, tmp_path)
+    assert revived.panel()["count"] == 2
+    monkeypatch.setattr(_workspace, "LOGICAL_LIMIT", usage[0] - 1)
+    with pytest.raises(ArgumentError, match="max_logical_bytes"):
+        read_workspace(path, tmp_path)
 
 
 @pytest.mark.parametrize("group", ["cards", "decks"])

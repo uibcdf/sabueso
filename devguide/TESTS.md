@@ -1253,6 +1253,11 @@ writer and recheck the address of each native component. Include non-ASCII
 text, signed zero, adjacent numeric kinds and a newly sealed envelope that
 retains an old Card or Deck address after changing its bytes. The inner
 native and total logical-size gates still apply.
+For shared canonical Deck bytes, compare the workspace digest and component
+address with the independent encoding. Include a Unicode application field
+with a seal-like string and numeric types. Exercise workspace, component,
+Deck and native Card rejection independently, standalone Deck receiving,
+and the exact logical ceiling with a one-byte-smaller refusal.
 For format-36 scalar-length reuse, select
 `tests/core/test_exploration_shared_values_offline.py` with the workspace
 and native Deck gates. Check repeated Unicode keys, integers and
