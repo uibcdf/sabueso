@@ -939,6 +939,111 @@ def test_background_card_page_save_keeps_native_packets_and_exact_back(
     assert not list(tmp_path.glob(".sabueso-workspace-*"))
 
 
+@pytest.mark.parametrize("original_digest_matches", [True, False])
+def test_background_source_detail_save_verifies_the_unchanged_deck_once(
+    tmp_path, monkeypatch, original_digest_matches
+):
+    from sabueso.core import deck_exploration_storage
+    from sabueso.core.snapshot import canonical_json
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import _point
+
+    card = Card(
+        meta={"card_id": "sabueso:protein:test:source-detail", "entity_type": "protein"}
+    )
+    for number in range(2):
+        card.source_assertion_store.add(
+            make_source_assertion(
+                "names.canonical_name",
+                f"Source {number}",
+                "fixture",
+                str(number),
+                "fixture",
+            )
+        )
+    initial = _DeckSession(Deck([card, card]), tmp_path)
+    act(initial, "open", item_ref=initial.panel()["items"][1]["ref"])
+    sources = act(initial, "topic", topic="sources")
+    selected = sources["items"][1]["ref"]
+    act(initial, "open", item_ref=selected)
+    act(initial, "back")
+    original = tmp_path / "source-detail.json"
+    save_workspace(_Service(tmp_path, initial), original, compression="none")
+    raw = original.read_bytes()
+    expected, _, _ = read_workspace(original, tmp_path)
+    source = expected.panel()
+    detail = act(expected, "open", item_ref=selected)
+    owner = _Service(tmp_path)
+    owner.scope_cache = WorkspaceScope(tmp_path)
+    owner.load_reading(raw)
+    owner.load_reading(raw)
+    assert semantic(act(owner.session, "open", item_ref=selected)) == semantic(detail)
+    assert owner.workspace_state()["can_save"]
+    capture = _SaveCapture.detach(owner)
+    assert capture.session.source_detail
+    if original_digest_matches:
+        ordinary = replace(
+            capture, session=replace(capture.session, source_detail=False)
+        )
+        reference = tmp_path / "ordinary.json.gz"
+        _BackgroundSave(owner.workspace_state()["state_ref"]).write(
+            ordinary, reference, None
+        )
+    else:
+        key, _ = capture.session.proof
+        capture = replace(
+            capture, session=replace(capture.session, proof=(key, "sha256:" + "0" * 64))
+        )
+
+    original_restore = deck_exploration_storage._restore
+    admitted = []
+
+    def count(bundle, *args, **kwargs):
+        admitted.append(bundle["bundle_digest"])
+        return original_restore(bundle, *args, **kwargs)
+
+    monkeypatch.setattr(deck_exploration_storage, "_restore", count)
+    output = tmp_path / "out.json.gz"
+    job = _BackgroundSave(owner.workspace_state()["state_ref"])
+    if original_digest_matches:
+        # Leave cache publication out of the count. It has its own exact reader.
+        job.write(capture, output, None)
+        assert len(admitted) == 1
+        before, after = _workspace._decode(raw), _workspace._decode(output.read_bytes())
+        assert canonical_json(before["decks"]) == canonical_json(after["decks"])
+        assert before["cards"] != after["cards"]
+        restored, _, _ = read_workspace(output, tmp_path)
+        ordinary, _, _ = read_workspace(reference, tmp_path)
+        assert semantic(restored.panel()) == semantic(detail)
+        assert (
+            restored.card_session.current.native_payload
+            == expected.card_session.current.native_payload
+        )
+        assert _point(restored) == _point(expected)
+        assert _point(restored) == _point(ordinary)
+
+        def resolved_locations(session):
+            view = session.card_session.current
+            selection = view._selection
+            return tuple(
+                view.explorer.access._resolve(address)[1]
+                for address in (
+                    selection._target["location"],
+                    selection._context_location,
+                )
+            )
+
+        assert resolved_locations(restored) == resolved_locations(ordinary)
+        assert semantic(act(restored, "back")) == semantic(source)
+    else:
+        with pytest.raises(StorageError, match="Workspace digest mismatch"):
+            job.write(capture, output, None)
+        assert not admitted and not output.exists()
+    assert original.read_bytes() == raw
+    assert not list(tmp_path.glob(".sabueso-workspace-*"))
+
+
 def test_cancelled_scoped_action_leaves_cached_back_available(tmp_path, monkeypatch):
     original = original_deck(tmp_path)
     service = _Service(tmp_path)

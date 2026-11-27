@@ -43,6 +43,14 @@ PROPERTIES_TOPIC = "properties"
 MISSING_SOURCE_CLOSURE = "Required saved explanation/link closure was not retained."
 
 
+def _source_detail_journal(journal):
+    return (
+        bool(journal)
+        and journal[-1].get("name") == "open"
+        and all(step.get("name") == "page" for step in journal[:-1])
+    )
+
+
 def _receiving_revision(*, drawing_source=False):
     """Invalidate editable checkouts when the receiving implementation changes."""
     digest = hashlib.sha256(FORMAT.encode())
@@ -682,6 +690,15 @@ class _ScopedReading:
         return self._complete()
 
     def save_source(self):
+        deck = self.reading if isinstance(self.reading, _DeckSession) else None
+        card = deck.card_session if deck is not None else None
+        source_detail = bool(
+            card is not None
+            and _source_detail_journal(self.journal)
+            and card.history
+            and _literal_scope.source_view(card.history[-1][0], entire_store=True)
+            and _literal_scope.source_view(card.current)
+        )
         return _ScopedSaveSource(
             self.original,
             deepcopy(self.journal),
@@ -692,6 +709,7 @@ class _ScopedReading:
             self.lease,
             not isinstance(self.reading, _DeckSession)
             or self.reading.card_session is not None,
+            source_detail,
         )
 
     def cached_action(self, body):
@@ -809,7 +827,7 @@ class _ScopedReading:
         self.lease = None
         return panel
 
-    def complete_for_save(self):
+    def complete_for_save(self, *, _verified_decks=None):
         if _sources_missing_save_closure(self):
             raise StorageError(
                 f"{MISSING_SOURCE_CLOSURE} Return to a retained view before saving."
@@ -818,7 +836,9 @@ class _ScopedReading:
             candidate = self.reading.fork()
             candidate.read_only = False
             return candidate
-        return self._complete()
+        if _verified_decks is None:
+            return self._complete()
+        return self._complete(_verified_decks=_verified_decks)
 
     def retained_save_candidate(self):
         reading = self.reading
@@ -917,9 +937,31 @@ class _ScopedReading:
     def _replay(self, candidate):
         _replay_actions(self.journal, candidate)
 
-    def _complete(self, *, repair=False):
+    def _complete(self, *, repair=False, _verified_decks=None):
         bundle = _decode(self.original)
-        admitted = _restore_reading(bundle, self.reading.output_directory)
+        expected_digest = None
+        if _verified_decks is not None:
+            state = bundle["current"]["session"]
+            # Only the independently restored active Card is changed by these
+            # actions. A retained Deck-member Card would share its native graph.
+            if (
+                bundle["format"] == ORIGINAL_FORMAT
+                and not bundle["history"]
+                and bundle["current"]["resolution"] is None
+                and state["kind"] == "deck"
+                and isinstance(state["card"], dict)
+                and state["card"]["kind"] == "card"
+                and _source_detail_journal(self.journal)
+            ):
+                expected_digest = self.proof[1]
+            else:
+                _verified_decks = None
+        admitted = _restore_reading(
+            bundle,
+            self.reading.output_directory,
+            expected_digest,
+            _verified_decks=_verified_decks,
+        )
         if repair and self.cache is not None:
             self.cache.remember(
                 _digest(self.original), bundle, admitted, rejected=self.lease.path.name
@@ -955,6 +997,7 @@ class _ScopedSaveSource:
     proof: tuple | None
     lease: GenerationLease | None
     inside_card: bool
+    source_detail: bool
 
     def receive(self):
         if self.cache is not None and self.proof is not None:
@@ -968,7 +1011,9 @@ class _ScopedSaveSource:
                     pass
 
         candidate, _, _ = _restore_reading(
-            _decode(self.original), self.output_directory
+            _decode(self.original),
+            self.output_directory,
+            self.proof[1] if self.proof is not None else None,
         )
         _replay_actions(self.journal, candidate)
         if _point(candidate) != self.identity:

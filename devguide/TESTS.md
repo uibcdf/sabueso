@@ -1186,6 +1186,12 @@ and a Unicode text page. Verify the typed offsets, exact visible rows or
 text, original packet addresses and exact Back. Cover a journal combining
 paging and Back, a boolean offset rejected by the reading, and an out-of-range
 offset rejected by complete candidate admission.
+For an opened literal source detail, use a workspace @1 with an independent
+active Card at a repeated Deck occurrence. Check that the original and
+candidate Card packets are independently admitted, the unchanged Deck is
+admitted once and its full logical cost is charged. Reopen through the full
+reader and compare the assertion, resolved locations and Back. A substituted
+original digest must refuse before the destination is created.
 
 For workspace saving from the opt-in scoped reader, include
 `tests/explorer/test_workspace_scope_offline.py` and

@@ -407,9 +407,41 @@ newer position unsaved. Reopening restored all 32 rows of the saved second
 page in order and the exact Deck occurrence. The candidate Qt and backend
 outputs have the same portable payload.
 
-Opening a new result or source assertion can extend the captured native
-closure. Measure that save separately before proposing any reuse for it.
 [Card page receipt](../evidence/interactive_scoped_page_save_20261126.json)
+
+### Save an opened source assertion
+
+Open the first assertion on the second Sources page of the public TcTIM
+Deck, then save at the detail. The first control can display the assertion
+in both readers and reports that its explanation and link closure is missing.
+The saveable control uses the same frozen Card and visits that assertion once
+before making its original workspace. Its second occurrence and ordered
+source page are identical to those in the first control.
+
+The saveable path needs a new Card packet for the new active view and return
+point. The Deck packet is identical. The toolbar composes the Card through
+the ordinary writer and reuses the independently admitted Deck only inside
+the same save. This path requires an independent active Card packet in a
+prepared workspace @1 and a journal confined to paging the original list and
+opening one literal detail. Candidate admission checks the full new seal,
+the exact Deck component address, logical cost and Card-to-Deck binding. It
+fully admits the new Card packet. A fresh reader verifies the whole output.
+
+| Public TcTIM source detail | Before | After |
+| --- | ---: | ---: |
+| Backend save | 16.66 s | 14.01 s |
+| Linux Qt/Xvfb save | 18.84 s | 14.65 s |
+| Native Deck admissions per save | 2 | 1 |
+| Active native Card admissions per save | 2 | 2 |
+
+The fresh result matches the literal assertion and its resolved typed
+locations. Compare native content after resolving newly allocated lookup
+identifiers and accounting for the archived Qt baseline's producer version
+label. In Qt, Back returned to the original 32-row page at offset 40 during
+verification in 0.34 s and the saved file reopened at the exact assertion in
+occurrence 1. The measurements are individual observations. Measure a new
+scientific result next to determine which parts of Card admission dominate.
+[Source detail receipt](../evidence/interactive_scoped_source_detail_save_20261126.json)
 
 ## Increase format capacity after the measured changes
 

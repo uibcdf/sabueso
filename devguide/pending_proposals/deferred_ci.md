@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Reuse Deck admission when saving a literal source detail (2026-11-26)
+
+From `7942e58d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks reuse of the exact Deck admission within one save, while retaining the
+ordinary Card composer. The [receipt](../evidence/interactive_scoped_source_detail_save_20261126.json)
+records the public fixture, native validation counts and matched Qt checks.
+Git and #124 record the intermediate `[skip ci]` head. Full exact-head Linux
+and hosted qualification follow the [applicable routes](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse native workspace packets for Card pages (2026-11-26)
 
 From `47a9bb86`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

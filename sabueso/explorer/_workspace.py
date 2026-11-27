@@ -325,10 +325,11 @@ def _restore_deck_sources(session, position, record):
 
 
 class _Composer:
-    def __init__(self):
+    def __init__(self, verified_decks=None):
         self.cards, self.decks, self.native = {}, {}, {}
         self.physical = 0
         self.format = FORMAT
+        self.verified_decks = verified_decks
 
     def _retain(self, target, bundle):
         raw = canonical_json(bundle)
@@ -387,7 +388,11 @@ class _Composer:
                 raise ArgumentError(
                     "Open the original with the complete reader before saving."
                 )
-            session = complete()
+            session = (
+                complete()
+                if self.verified_decks is None
+                else complete(_verified_decks=self.verified_decks)
+            )
         if isinstance(session, _Session):
             return self.card_session(session)
         _require(isinstance(session, _DeckSession), "Unsupported application context.")
@@ -416,7 +421,7 @@ class _Composer:
         return {"session": self.session(session), "resolution": _resolution(resolution)}
 
 
-def _compose_workspace(service):
+def _compose_workspace(service, verified_decks=None):
     candidate = getattr(service.session, "retained_save_candidate", None)
     if (
         candidate is not None
@@ -426,7 +431,7 @@ def _compose_workspace(service):
         retained = candidate()
         if retained is not None:
             return retained
-    composer = _Composer()
+    composer = _Composer(verified_decks)
     current = composer.context(service.session, service.resolution)
     history = [
         composer.context(session, resolution)
@@ -527,6 +532,7 @@ def save_workspace(
     _progress=None,
     _before_publish=None,
     _prepared=None,
+    _verified_decks=None,
 ):
     """Internal application saving; original Card/Deck formats stay unchanged."""
     if (
@@ -537,7 +543,7 @@ def save_workspace(
         raise ArgumentError("Use a nonempty workspace path and boolean overwrite.")
     codec, backend = transport.encoder(compression)
     if _prepared is None:
-        body, point = _compose_workspace(service)
+        body, point = _compose_workspace(service, _verified_decks)
         bundle, raw = _encode_workspace(body)
         expected_digest = bundle["bundle_digest"]
     else:
@@ -554,6 +560,7 @@ def save_workspace(
         service.output_directory,
         expected_digest,
         _logical_usage=logical_usage,
+        _verified_decks=_verified_decks,
     )
     if _prepared is not None:
         _require(
@@ -622,7 +629,7 @@ def save_workspace(
 
 
 class _Receiver:
-    def __init__(self, bundle, output_directory, logical, bindings):
+    def __init__(self, bundle, output_directory, logical, bindings, verified_decks):
         from sabueso.core._saved_result_replay import SavedResultReplay
         from sabueso.core.card_exploration_storage import _CaptureVerification
         from sabueso.core.deck_exploration_storage import _restore as restore_deck
@@ -658,13 +665,17 @@ class _Receiver:
             _require(key == checksum, "Workspace Deck component changed.")
             remaining = LOGICAL_LIMIT - logical
             transport._check("max_logical_bytes", logical + 1, LOGICAL_LIMIT)
-            view = restore_deck(
-                component,
-                None,
-                remaining,
-                _result_replay=result_replay,
-                _capture_verification=capture_verification,
-            )
+            view = verified_decks.get(key) if verified_decks is not None else None
+            if view is None:
+                view = restore_deck(
+                    component,
+                    None,
+                    remaining,
+                    _result_replay=result_replay,
+                    _capture_verification=capture_verification,
+                )
+                if verified_decks is not None:
+                    verified_decks[key] = view
             logical += view._owner._logical_receiving_bytes
             transport._check("max_logical_bytes", logical, LOGICAL_LIMIT)
             self.decks[key] = view
@@ -804,7 +815,14 @@ def _workspace_binding(bundle):
     return checksum, logical + len(_seal_prefix(checksum)) - 1, bindings
 
 
-def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=None):
+def _restore(
+    bundle,
+    output_directory,
+    expected_digest=None,
+    *,
+    _logical_usage=None,
+    _verified_decks=None,
+):
     _require(
         _keys(
             bundle, {"format", "cards", "decks", "current", "history", "bundle_digest"}
@@ -827,7 +845,7 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
         and (expected_digest is None or expected_digest == actual),
         "Workspace digest mismatch.",
     )
-    receiver = _Receiver(bundle, output_directory, logical, bindings)
+    receiver = _Receiver(bundle, output_directory, logical, bindings, _verified_decks)
     session, resolution = receiver.context(bundle["current"])
     history = [receiver.context(context) for context in bundle["history"]]
     if _logical_usage is not None:
@@ -836,12 +854,21 @@ def _restore(bundle, output_directory, expected_digest=None, *, _logical_usage=N
 
 
 def _restore_reading(
-    bundle, output_directory, expected_digest=None, *, _logical_usage=None
+    bundle,
+    output_directory,
+    expected_digest=None,
+    *,
+    _logical_usage=None,
+    _verified_decks=None,
 ):
     """Validate the decoded original using the same verifier for both entry points."""
     try:
         return _restore(
-            bundle, output_directory, expected_digest, _logical_usage=_logical_usage
+            bundle,
+            output_directory,
+            expected_digest,
+            _logical_usage=_logical_usage,
+            _verified_decks=_verified_decks,
         )
     except (StorageError, ArgumentError):
         raise

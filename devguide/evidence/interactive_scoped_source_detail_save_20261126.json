@@ -1,0 +1,526 @@
+{
+  "base_commit": "7942e58d4cab93c8611954b56216fbd799e5c49d",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "scenario": "The second TcTIM Deck occurrence, its second Sources page and the first literal assertion on that page. The timed input includes the native support for this detail. Times are individual guarded runs, with opening and priming outside the measured save. Qt ran with Linux/Xvfb software rendering.",
+  "fixture": {
+    "file": "temp_data/frozen_cards/schema_0.3.0__P52270.json",
+    "sha256": "a29574c8a8c3ae004e9e493c8c38fc1f1d60b7fdf95f56e4390f1a905c9d2ef3",
+    "workspace_sha256": "d3a8ff1b7e4aab4d47dd258254720b7bb6e31f48ca5117d26a7960087a796833"
+  },
+  "python": "3.14.10",
+  "qt": {
+    "baseline": {
+      "mode": "warm",
+      "input_sha256": "d3a8ff1b7e4aab4d47dd258254720b7bb6e31f48ca5117d26a7960087a796833",
+      "checks": {
+        "exact_source_committed": true,
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "back_restores_exact_source_page": true,
+        "new_position_visible_as_unsaved": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "timings": {
+        "verifying_s": 11.83024549,
+        "back_during_verification_s": 0.42750100999999996,
+        "save_s": 18.842325999,
+        "reopen_s": 0.33898778500000115
+      },
+      "starting_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 40,
+        "ordered_rows_sha256": "89a6a610faff243edbb233da5ef04e09c27f0ee5d98543239a8c37953bee1b14"
+      },
+      "source_ref": "XI_5b588b2703bd7cb3e92ab56d48d257e0b22fc18475220790b77a913314b3cec8",
+      "parent_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 40,
+        "rows": 32,
+        "ordered_rows_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+      },
+      "original_identity": {
+        "view": "XV_ceff47454e642b3845f0b6650af03b71469164e3ea2773824957f5ca4b57640a",
+        "result": "XR_8bbe5ecf108920f693e5137808107c9a785e05d53b1cafe12babda1941a3ddc3",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 6,
+        "ordered_rows_sha256": "2e227d19197687dac2d37cd50f14d830959fda7c1b291fba5457a76be5c8a224"
+      },
+      "later_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 40,
+        "rows": 32,
+        "ordered_rows_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+      },
+      "output_sha256": "174e129a000a83feec193b2cb785752d178368b098369cec4b2e0c23c85584f5",
+      "producer_version": "0.14.0+310.gda861abc",
+      "resources": {
+        "elapsed_s": 25.658,
+        "peak_owned_rss_bytes": 1230082048,
+        "minimum_host_available_bytes": 41577349120,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate": {
+      "mode": "warm",
+      "input_sha256": "d3a8ff1b7e4aab4d47dd258254720b7bb6e31f48ca5117d26a7960087a796833",
+      "checks": {
+        "exact_source_committed": true,
+        "published_progress": true,
+        "duplicate_save_and_file_replacement_disabled": true,
+        "back_committed_before_publication": true,
+        "back_uses_same_occurrence": true,
+        "back_restores_exact_source_page": true,
+        "new_position_visible_as_unsaved": true,
+        "late_receipt_keeps_latest_navigation": true,
+        "late_receipt_keeps_dirty_state": true,
+        "reopen_matches_all_original_refs": true,
+        "original_and_result_bytes_unchanged": true,
+        "normal_qt_shutdown": true
+      },
+      "timings": {
+        "verifying_s": 10.878855722,
+        "back_during_verification_s": 0.33473234799999957,
+        "save_s": 14.653588526999998,
+        "reopen_s": 0.3195262720000028
+      },
+      "starting_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 40,
+        "ordered_rows_sha256": "89a6a610faff243edbb233da5ef04e09c27f0ee5d98543239a8c37953bee1b14"
+      },
+      "source_ref": "XI_5b588b2703bd7cb3e92ab56d48d257e0b22fc18475220790b77a913314b3cec8",
+      "parent_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 40,
+        "rows": 32,
+        "ordered_rows_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+      },
+      "original_identity": {
+        "view": "XV_ceff47454e642b3845f0b6650af03b71469164e3ea2773824957f5ca4b57640a",
+        "result": "XR_8bbe5ecf108920f693e5137808107c9a785e05d53b1cafe12babda1941a3ddc3",
+        "occurrence": 1,
+        "offset": 0,
+        "rows": 6,
+        "ordered_rows_sha256": "2e227d19197687dac2d37cd50f14d830959fda7c1b291fba5457a76be5c8a224"
+      },
+      "later_identity": {
+        "view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+        "result": "XR_f5300b2e94ebaa1f7ac49db14373c6248a1d9d3533c69105fc4959ad68ba5b35",
+        "occurrence": 1,
+        "offset": 40,
+        "rows": 32,
+        "ordered_rows_sha256": "3887a57423f0bb8388ca866a75c871d1a6546819590278f76c87472bfd7006c2"
+      },
+      "output_sha256": "6155fe6bdf19c314a0629bd3f77e0fed16c0fa280de4bd6be248ece4a96515c2",
+      "producer_version": "0.14.0+307.g132c2ca6",
+      "resources": {
+        "elapsed_s": 20.796,
+        "peak_owned_rss_bytes": 1230041088,
+        "minimum_host_available_bytes": 41694830592,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "qt_version": "6.11.2",
+  "code_sha256": {
+    "sabueso/explorer/_workspace.py": "4385c57c2216543e90582ac13353604c91eee720e63cfd72d8268b4b6f65bdac",
+    "sabueso/explorer/_workspace_scope.py": "7ea7c83b021198cf5b791353ffb9928605a5ec46d7341ad28dbef777a6b56d6c",
+    "sabueso/explorer/_workspace_save.py": "e416bd81069824b5e205c14e1943f6f31b7dba764d6a57c4ddf0a0c5133d5b1b",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "tests/explorer/test_workspace_scope_offline.py": "202ec81bc9b5eb4ccce044b20ffc23f10d2caf933b997b5d9b678875595df436"
+  },
+  "harness_sha256": {
+    "seed.py": "f7172228463ec88a5c3a0b4b661d66b1d70d7e98965b2581dd10fde2f8da2e4d",
+    "measure.py": "6e79d1f629441a7eb2c83143f91294b49cd6269609b21132936833fb67b759c7",
+    "qt.mjs": "b2b98161fbaa39fd06e9f4c91a052ea0e57ccbd68dbf942a427792e26162b690"
+  },
+  "backend": {
+    "baseline": {
+      "mode": "scoped",
+      "action": "detail",
+      "save_s": 16.65972466696985,
+      "capture_s": 0.002723356941714883,
+      "phases": {
+        "scoped_lookup": {
+          "calls": 1,
+          "inclusive_s": 0.014651641016826034,
+          "exclusive_s": 0.014651641016826034
+        },
+        "detach_receive": {
+          "calls": 1,
+          "inclusive_s": 0.03455724800005555,
+          "exclusive_s": 0.019905606983229518
+        },
+        "try_retained": {
+          "calls": 1,
+          "inclusive_s": 5.140900611877441e-06,
+          "exclusive_s": 5.140900611877441e-06
+        },
+        "decode_payload": {
+          "calls": 1,
+          "inclusive_s": 0.8959046031814069,
+          "exclusive_s": 0.8959046031814069
+        },
+        "decode_original": {
+          "calls": 1,
+          "inclusive_s": 0.8959217490628362,
+          "exclusive_s": 1.7145881429314613e-05
+        },
+        "restore_workspace_card": {
+          "calls": 2,
+          "inclusive_s": 4.995207812869921,
+          "exclusive_s": 4.995207812869921
+        },
+        "restore_deck": {
+          "calls": 2,
+          "inclusive_s": 5.321754632052034,
+          "exclusive_s": 5.321754632052034
+        },
+        "restore": {
+          "calls": 2,
+          "inclusive_s": 11.140800096094608,
+          "exclusive_s": 0.8238376511726528
+        },
+        "restore_original": {
+          "calls": 1,
+          "inclusive_s": 5.376157806022093,
+          "exclusive_s": 8.360017091035843e-06
+        },
+        "complete_original": {
+          "calls": 1,
+          "inclusive_s": 6.31476259091869,
+          "exclusive_s": 0.042683035833761096
+        },
+        "prepare_deck": {
+          "calls": 1,
+          "inclusive_s": 0.1796551200095564,
+          "exclusive_s": 0.1796551200095564
+        },
+        "prepare_card": {
+          "calls": 1,
+          "inclusive_s": 2.5224896729923785,
+          "exclusive_s": 2.5224896729923785
+        },
+        "compose_context": {
+          "calls": 1,
+          "inclusive_s": 10.066206792136654,
+          "exclusive_s": 1.0492994082160294
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.41866085794754326,
+          "exclusive_s": 0.41866085794754326
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 0.31413470720872283,
+          "exclusive_s": 0.31413470720872283
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.04782217089086771,
+          "exclusive_s": 0.04782217089086771
+        }
+      },
+      "input_sha256": "d3a8ff1b7e4aab4d47dd258254720b7bb6e31f48ca5117d26a7960087a796833",
+      "output_sha256": "775e3f4f047c253f4c7720bffe396cd846606e5406e37f523a7f08c2d0958ac5",
+      "input_bytes": 1240010,
+      "output_bytes": 1262946,
+      "bundle_digest": "sha256:2c29af3a565909e75747d249f5f886b3771e3787b95aea1f6b1077b34753ea46",
+      "view": "XV_ceff47454e642b3845f0b6650af03b71469164e3ea2773824957f5ca4b57640a",
+      "result": "XR_8bbe5ecf108920f693e5137808107c9a785e05d53b1cafe12babda1941a3ddc3",
+      "occurrence": 1,
+      "position": "3c150f90e3c837f3c21fa1ce0f5f1c9abbe1bc832ad48ebe09bcf69df105ad3a",
+      "offset": 0,
+      "source_ref": "XI_5b588b2703bd7cb3e92ab56d48d257e0b22fc18475220790b77a913314b3cec8",
+      "parent_view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+      "parent_offset": 40,
+      "source_payload_sha256": "15d4c520727b861b45ac272194316e8a705c6774b10d80bef42dbc5564dbe446",
+      "resources": {
+        "elapsed_s": 38.132,
+        "peak_owned_rss_bytes": 319680512,
+        "minimum_host_available_bytes": 42147483648,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "candidate": {
+      "mode": "scoped",
+      "action": "detail",
+      "save_s": 14.010041754925624,
+      "capture_s": 0.0030901709105819464,
+      "phases": {
+        "scoped_lookup": {
+          "calls": 1,
+          "inclusive_s": 0.014435190008953214,
+          "exclusive_s": 0.014435190008953214
+        },
+        "detach_receive": {
+          "calls": 1,
+          "inclusive_s": 0.03580503212288022,
+          "exclusive_s": 0.021369842113927007
+        },
+        "try_retained": {
+          "calls": 1,
+          "inclusive_s": 4.86103817820549e-06,
+          "exclusive_s": 4.86103817820549e-06
+        },
+        "decode_payload": {
+          "calls": 1,
+          "inclusive_s": 0.8682920918799937,
+          "exclusive_s": 0.8682920918799937
+        },
+        "decode_original": {
+          "calls": 1,
+          "inclusive_s": 0.8683062188792974,
+          "exclusive_s": 1.412699930369854e-05
+        },
+        "restore_workspace_card": {
+          "calls": 2,
+          "inclusive_s": 4.742274693213403,
+          "exclusive_s": 4.742274693213403
+        },
+        "restore_deck": {
+          "calls": 1,
+          "inclusive_s": 2.876916289096698,
+          "exclusive_s": 2.876916289096698
+        },
+        "restore": {
+          "calls": 2,
+          "inclusive_s": 8.429988640826195,
+          "exclusive_s": 0.8107976585160941
+        },
+        "restore_original": {
+          "calls": 1,
+          "inclusive_s": 5.455444389954209,
+          "exclusive_s": 8.519971743226051e-06
+        },
+        "complete_original": {
+          "calls": 1,
+          "inclusive_s": 6.372923664981499,
+          "exclusive_s": 0.04917305614799261
+        },
+        "prepare_deck": {
+          "calls": 1,
+          "inclusive_s": 0.18298647599294782,
+          "exclusive_s": 0.18298647599294782
+        },
+        "prepare_card": {
+          "calls": 1,
+          "inclusive_s": 2.5649714739993215,
+          "exclusive_s": 2.5649714739993215
+        },
+        "compose_context": {
+          "calls": 1,
+          "inclusive_s": 10.210458614863455,
+          "exclusive_s": 1.0895769998896867
+        },
+        "encode_candidate": {
+          "calls": 1,
+          "inclusive_s": 0.4068607760127634,
+          "exclusive_s": 0.4068607760127634
+        },
+        "compress_write": {
+          "calls": 1,
+          "inclusive_s": 0.30551978712901473,
+          "exclusive_s": 0.30551978712901473
+        },
+        "cache_publication": {
+          "calls": 1,
+          "inclusive_s": 0.046844306867569685,
+          "exclusive_s": 0.046844306867569685
+        }
+      },
+      "input_sha256": "d3a8ff1b7e4aab4d47dd258254720b7bb6e31f48ca5117d26a7960087a796833",
+      "output_sha256": "4049b0cd5a093a2860d9dd995a3c727664034e2eb84d08535fe16b1e44c0ba97",
+      "input_bytes": 1240010,
+      "output_bytes": 1262959,
+      "bundle_digest": "sha256:6debfac675aa9276ecdc0c9de311b574160d07f193e722ef4ff9d6ec7c83953d",
+      "view": "XV_ceff47454e642b3845f0b6650af03b71469164e3ea2773824957f5ca4b57640a",
+      "result": "XR_8bbe5ecf108920f693e5137808107c9a785e05d53b1cafe12babda1941a3ddc3",
+      "occurrence": 1,
+      "position": "3c150f90e3c837f3c21fa1ce0f5f1c9abbe1bc832ad48ebe09bcf69df105ad3a",
+      "offset": 0,
+      "source_ref": "XI_5b588b2703bd7cb3e92ab56d48d257e0b22fc18475220790b77a913314b3cec8",
+      "parent_view": "XV_7c92b649b3a22c6b8e86caeb7600da1950c7b3cd80f2e1a604244164a26fdc46",
+      "parent_offset": 40,
+      "source_payload_sha256": "15d4c520727b861b45ac272194316e8a705c6774b10d80bef42dbc5564dbe446",
+      "resources": {
+        "elapsed_s": 21.642,
+        "peak_owned_rss_bytes": 324923392,
+        "minimum_host_available_bytes": 42061459456,
+        "stop_reason": null,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "fresh_reader": {
+    "witnesses": {
+      "position": "3c150f90e3c837f3c21fa1ce0f5f1c9abbe1bc832ad48ebe09bcf69df105ad3a",
+      "source_payload_sha256": "15d4c520727b861b45ac272194316e8a705c6774b10d80bef42dbc5564dbe446",
+      "back_offset": 40,
+      "rows": 32,
+      "occurrence": 1
+    },
+    "resources": {
+      "elapsed_s": 8.035,
+      "peak_owned_rss_bytes": 201736192,
+      "minimum_host_available_bytes": 41924030464,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          2
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "comparison": "The two outputs in each tool run have identical native objects and views after resolving the allocated lookup identifiers. The archived Qt baseline also has a distinct producer version string. All original seals remain intact.",
+  "unretained_control": {
+    "witnesses": {
+      "scoped": {
+        "source": "XI_5b588b2703bd7cb3e92ab56d48d257e0b22fc18475220790b77a913314b3cec8",
+        "view": "XV_ceff47454e642b3845f0b6650af03b71469164e3ea2773824957f5ca4b57640a",
+        "result": "XR_8bbe5ecf108920f693e5137808107c9a785e05d53b1cafe12babda1941a3ddc3",
+        "save_blocked": "current_sources_closure"
+      },
+      "full": {
+        "source": "XI_5b588b2703bd7cb3e92ab56d48d257e0b22fc18475220790b77a913314b3cec8",
+        "view": "XV_ceff47454e642b3845f0b6650af03b71469164e3ea2773824957f5ca4b57640a",
+        "result": "XR_8bbe5ecf108920f693e5137808107c9a785e05d53b1cafe12babda1941a3ddc3",
+        "save_blocked": "current_sources_closure"
+      }
+    },
+    "resources": {
+      "elapsed_s": 12.341,
+      "peak_owned_rss_bytes": 255053824,
+      "minimum_host_available_bytes": 41966579712,
+      "stop_reason": null,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          0
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "offline": {
+    "distinct_passed": 102,
+    "groups": {
+      "scope": {
+        "passed": 39,
+        "summary": "PASS exit=0 | 39 passed | 224.72s",
+        "modules": [
+          "tests/explorer/test_workspace_scope_offline.py"
+        ],
+        "resources": {
+          "elapsed_s": 225.854,
+          "peak_owned_rss_bytes": 326975488,
+          "minimum_host_available_bytes": 41332785152,
+          "stop_reason": null,
+          "survivors_after_command": [],
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              0,
+              1
+            ],
+            "native_threads": 1
+          }
+        }
+      },
+      "adjacent": {
+        "passed": 63,
+        "summary": "PASS exit=0 | 63 passed | 126.68s",
+        "modules": [
+          "tests/explorer/test_workspace_offline.py",
+          "tests/explorer/test_workspace_status_offline.py",
+          "tests/explorer/test_reading_upload_offline.py",
+          "tests/explorer/test_reference_reading_offline.py",
+          "tests/core/test_package_data_offline.py"
+        ],
+        "resources": {
+          "elapsed_s": 127.873,
+          "peak_owned_rss_bytes": 285106176,
+          "minimum_host_available_bytes": 41332785152,
+          "stop_reason": null,
+          "survivors_after_command": [],
+          "limits": {
+            "owned_rss_bytes": 4294967296,
+            "host_available_bytes": 17179869184,
+            "cpu_affinity": [
+              2,
+              3
+            ],
+            "native_threads": 1
+          }
+        }
+      }
+    }
+  },
+  "remaining": "The tested reuse is restricted to a prepared v1 workspace and one independent active Card opening a literal source detail. Other new views use normal composition. Full exact-head Linux and hosted checks remain deferred."
+}

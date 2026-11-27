@@ -120,6 +120,7 @@ class _BackgroundSave:
         source = capture.session
         self._progress("preparing")
         prepared = None
+        verified_decks = None
         if (
             isinstance(source, _ScopedSaveSource)
             and (not source.journal or source.inside_card)
@@ -130,8 +131,13 @@ class _BackgroundSave:
             and not capture.resolution_history
         ):
             prepared = _prepare_scoped_workspace(
-                source.original, source.proof[1], source.identity, source.journal
+                source.original,
+                source.proof[1],
+                source.identity,
+                source.journal,
             )
+            if source.source_detail:
+                verified_decks = {}
         if prepared is None:
             capture = capture.receive(lambda: self._progress("preparing"))
         return save_workspace(
@@ -142,4 +148,5 @@ class _BackgroundSave:
             _progress=self._progress,
             _before_publish=self._before_publish,
             _prepared=prepared,
+            _verified_decks=verified_decks,
         )
