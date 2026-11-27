@@ -357,6 +357,39 @@ one literal assertion and return to the same Deck position. Also reopen
 the saved active researcher reading and observe its retained view and
 Back. Record the human observations alongside the automated timings.
 
+### Operational review of prepared reading
+
+Keep prepared reading opt-in after the saved-view comparison increment.
+The first opening of a portable original still verifies it completely and
+can prepare a local generation. Reopening through the picker can use
+that generation. The public five-entry Deck journey checks both openings,
+then visits the second TcTIM occurrence, enters Sources, saves at offset
+40 and opens the new portable file through the picker. Back returns to
+the same Card occurrence and then the original Deck. The backend also
+opens that output with independent complete verification.
+
+In one Linux Qt/Xvfb run with the existing verifier, the first picker
+opening took 27.83 s and the prepared picker took 0.57 s. From the
+prepared Deck, opening the second TcTIM occurrence and its Sources
+panel took 0.44 s and 0.54 s respectively. Saving the second Sources
+page took 33.82 s, and opening that saved file through the prepared
+picker took 0.56 s. The independent complete backend reopen of those
+same bytes took 28.63 s. These are observations on one public Deck.
+
+The local failure cases cover a missing prepared block, a changed original,
+a bad manifest and interrupted publication. A bad local generation can be
+rebuilt from the verified original. If that original fails verification,
+the service retains the current reading. The portable save remains the
+input for independent complete receiving.
+The four selected recovery cases passed. The broader offline batch reached
+its time limit without a receptor result.
+
+Use this route in the next unaided inspection. Record time to the first
+requested source as well as picker time, and exercise the same route
+with a fresh output directory. Default adoption remains open pending
+broader workload and provider coverage and the human observations.
+[Timing and receiving receipt](../evidence/interactive_workspace_view_cost_20261127.json)
+
 ### Cache repair and retirement
 
 The managed cache replaces a rejected generation after complete admission of

@@ -9,6 +9,15 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Saved-view cost and prepared-reader operational review (2026-11-27)
+
+This documentation checkpoint keeps the runtime at `c5fffca7`. The
+[receipt](../evidence/interactive_workspace_view_cost_20261127.json)
+records the timing trials, paired portable bytes, Linux Qt and cache
+recovery. Git and [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+record the intermediate `[skip ci]` head. The previously deferred code
+gates follow the [same recovery route](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse verification of exact format-36 Card graphs (2026-11-27)
 
 From `7d83df5d`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

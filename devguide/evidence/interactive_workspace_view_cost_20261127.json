@@ -1,0 +1,732 @@
+{
+  "format": "sabueso.workspace_view_cost_checkpoint@1",
+  "day_local": "2026-11-27",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "verified_runtime_head": "c5fffca73317cd75490ace2cc67714e1ba5eda20",
+  "python": "3.14.10",
+  "runtime": "Linux, editable MolI_dev@3.14. Qt runs use Xvfb and software rendering.",
+  "trial_patch_sha256": "5849fc7d0e1f0b88d7160b8ce471cab3e72eb3a1d32770844004112527f6fd25",
+  "method": {
+    "matched_verification": "Exact parent verifier source versus direct, depth-bounded typed comparison. Alternating order on the same pair of CPUs. The timers start after workspace decoding.",
+    "end_to_end_backend": "One paired round trip per public original after complete initial admission and preparation. Final reopening independently verifies the portable output through the complete backend.",
+    "qt": "One actual Linux Qt run per verifier. Empty output directory, first complete opening, prepared picker reopen, second TcTIM occurrence, Sources offset 40, original source, Back, Save workspace, picker reopen, Back through Card and Deck, and normal window close.",
+    "decision": "The existing verifier remains in main. The observed timing spread covers the small median gain. Prepared mode remains opt-in."
+  },
+  "deck": {
+    "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "input_bytes": 19590793,
+    "logical_bytes": 260199209,
+    "exact_points": [
+      {
+        "panel": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+        "point": "f6e99aecca4fefa553c33273d4575f6c2d68ec6b3c45e10e29488ab9fef438b0",
+        "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+        "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d"
+      },
+      {
+        "panel": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+        "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+        "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab"
+      },
+      {
+        "panel": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+        "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+        "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4"
+      },
+      {
+        "panel": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+        "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+        "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4"
+      }
+    ]
+  },
+  "initial_diagnostic": {
+    "timing": {
+      "decode_s": 2.6713817638810724,
+      "verification_s": 23.00289473007433,
+      "verify_views_s": 7.216662738006562,
+      "view_state_s": 3.4634707579389215,
+      "unpack_s": 4.995315745938569,
+      "physical_integrity_s": 2.142445452976972
+    },
+    "literal_checks": {
+      "candidates": 20833,
+      "json_cells": 65906,
+      "added": 8192,
+      "hits": 6335,
+      "missed_repeated_checks": 2667
+    },
+    "json_comparisons": [
+      [
+        "dict",
+        "dict",
+        28114
+      ],
+      [
+        "list",
+        "list",
+        57656
+      ],
+      [
+        "str",
+        "str",
+        17090
+      ],
+      [
+        "NoneType",
+        "NoneType",
+        19
+      ]
+    ],
+    "common_comparison_shapes": [
+      [
+        [
+          "list",
+          1
+        ],
+        39406
+      ],
+      [
+        [
+          "str",
+          null
+        ],
+        17090
+      ],
+      [
+        [
+          "dict",
+          4
+        ],
+        9988
+      ],
+      [
+        [
+          "list",
+          4
+        ],
+        9598
+      ],
+      [
+        [
+          "dict",
+          5
+        ],
+        7468
+      ],
+      [
+        [
+          "list",
+          5
+        ],
+        4800
+      ],
+      [
+        [
+          "dict",
+          1
+        ],
+        3989
+      ],
+      [
+        [
+          "dict",
+          3
+        ],
+        2956
+      ],
+      [
+        [
+          "list",
+          0
+        ],
+        2398
+      ],
+      [
+        [
+          "dict",
+          2
+        ],
+        1734
+      ],
+      [
+        [
+          "list",
+          6
+        ],
+        1322
+      ],
+      [
+        [
+          "dict",
+          7
+        ],
+        1122
+      ],
+      [
+        [
+          "dict",
+          9
+        ],
+        732
+      ],
+      [
+        [
+          "dict",
+          10
+        ],
+        72
+      ]
+    ],
+    "variants": {
+      "baseline": {
+        "verification_s": 24.376173726050183,
+        "verify_views_s": 7.628096541855484
+      },
+      "recursive": {
+        "verification_s": 22.797266088891774,
+        "verify_views_s": 6.084687672089785
+      },
+      "encoder": {
+        "verification_s": 22.897476725047454,
+        "verify_views_s": 7.051919747842476
+      },
+      "larger": {
+        "verification_s": 24.486955574946478,
+        "verify_views_s": 7.4830693521071225
+      }
+    },
+    "native_replay": {
+      "observe": {
+        "verification_s": 24.02445968799293,
+        "native_counts": {
+          "bioactivities": {
+            "evaluations": 6,
+            "duplicate_input_ignoring_labels": 5,
+            "duplicate_exact": 1,
+            "key_21a60179b": 1
+          }
+        },
+        "timings": {
+          "evaluate_s": 1.233590726973489
+        }
+      },
+      "candidate": {
+        "verification_s": 26.74673759099096,
+        "native_counts": {
+          "bioactivities": {
+            "evaluations": 6,
+            "duplicate_input_ignoring_labels": 5,
+            "duplicate_exact": 1,
+            "key_21a60179b": 1
+          }
+        },
+        "timings": {
+          "evaluate_s": 1.2824294411111623,
+          "clone_s": 0.012836631154641509
+        }
+      }
+    }
+  },
+  "matched_admission": {
+    "runs": [
+      {
+        "run": "parent-1",
+        "decode_s": 2.809002675116062,
+        "verification_s": 23.504696551943198,
+        "verify_views_s": 7.110926706111059,
+        "view_state_s": 3.243268731981516,
+        "unpack_s": 5.204513580072671,
+        "physical_integrity_s": 2.3030127310194075,
+        "elapsed_s": 30.489,
+        "peak_owned_rss_bytes": 509534208,
+        "minimum_host_available_bytes": 43235315712
+      },
+      {
+        "run": "candidate-1",
+        "decode_s": 2.8429603870026767,
+        "verification_s": 24.06120984395966,
+        "verify_views_s": 7.366255606990308,
+        "view_state_s": 3.252811948535964,
+        "unpack_s": 5.417727828025818,
+        "physical_integrity_s": 2.447273500962183,
+        "elapsed_s": 30.958,
+        "peak_owned_rss_bytes": 508588032,
+        "minimum_host_available_bytes": 42697580544
+      },
+      {
+        "run": "candidate-2",
+        "decode_s": 2.8519658360164613,
+        "verification_s": 23.517646136926487,
+        "verify_views_s": 7.065144828055054,
+        "view_state_s": 3.1840083431452513,
+        "unpack_s": 5.247140173101798,
+        "physical_integrity_s": 2.2979306939523667,
+        "elapsed_s": 30.474,
+        "peak_owned_rss_bytes": 509493248,
+        "minimum_host_available_bytes": 42399342592
+      },
+      {
+        "run": "parent-2",
+        "decode_s": 2.9029756060335785,
+        "verification_s": 24.58876049797982,
+        "verify_views_s": 7.500754745909944,
+        "view_state_s": 3.4214289132505655,
+        "unpack_s": 5.255506034940481,
+        "physical_integrity_s": 2.320532134035602,
+        "elapsed_s": 31.745,
+        "peak_owned_rss_bytes": 528052224,
+        "minimum_host_available_bytes": 42228404224
+      }
+    ],
+    "median_by_verifier": {
+      "parent": {
+        "verification_s": 24.04672852496151,
+        "verify_views_s": 7.305840726010501,
+        "view_state_s": 3.3323488226160407
+      },
+      "candidate": {
+        "verification_s": 23.789427990443073,
+        "verify_views_s": 7.215700217522681,
+        "view_state_s": 3.2184101458406076
+      }
+    }
+  },
+  "backend_round_trips": {
+    "deck": {
+      "parent": {
+        "mode": "parent",
+        "scenario": "deck",
+        "timings": {
+          "initial_complete_s": 26.47964272997342,
+          "prepared_open_s": 0.06657795002683997,
+          "navigate_s": 0.29244465101510286,
+          "save_s": 36.8805777200032,
+          "fresh_complete_s": 28.63397607509978
+        },
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "output_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+        "bytes_written": 19590956,
+        "point_digests": [
+          "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+          "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+          "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b"
+        ],
+        "source_count": 40,
+        "elapsed_s": 97.259,
+        "peak_owned_rss_bytes": 700219392,
+        "minimum_host_available_bytes": 43118755840
+      },
+      "candidate": {
+        "mode": "candidate",
+        "scenario": "deck",
+        "timings": {
+          "initial_complete_s": 26.420744525967166,
+          "prepared_open_s": 0.06341781816445291,
+          "navigate_s": 0.2686843019910157,
+          "save_s": 33.381941821891814,
+          "fresh_complete_s": 30.695784758077934
+        },
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "output_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+        "bytes_written": 19590956,
+        "point_digests": [
+          "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+          "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+          "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b"
+        ],
+        "source_count": 40,
+        "elapsed_s": 95.472,
+        "peak_owned_rss_bytes": 699895808,
+        "minimum_host_available_bytes": 42560380928
+      }
+    },
+    "activity": {
+      "parent": {
+        "mode": "parent",
+        "scenario": "activity",
+        "timings": {
+          "initial_complete_s": 16.306379270972684,
+          "prepared_open_s": 0.03508065198548138,
+          "navigate_s": 0.001473607961088419,
+          "save_s": 18.26245354907587,
+          "fresh_complete_s": 15.482118644984439
+        },
+        "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+        "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "bytes_written": 8341212,
+        "point_digests": [
+          "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+          "3239e39dbba2bad5f6bd47a756ffee854b67356e395f7fd8a4a0f60fdefd59d7"
+        ],
+        "source_count": 1,
+        "elapsed_s": 53.671,
+        "peak_owned_rss_bytes": 555962368,
+        "minimum_host_available_bytes": 43651293184
+      },
+      "candidate": {
+        "mode": "candidate",
+        "scenario": "activity",
+        "timings": {
+          "initial_complete_s": 16.09761901688762,
+          "prepared_open_s": 0.03129168809391558,
+          "navigate_s": 0.000781764043495059,
+          "save_s": 18.62937805103138,
+          "fresh_complete_s": 16.23073932598345
+        },
+        "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+        "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+        "bytes_written": 8341212,
+        "point_digests": [
+          "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+          "3239e39dbba2bad5f6bd47a756ffee854b67356e395f7fd8a4a0f60fdefd59d7"
+        ],
+        "source_count": 1,
+        "elapsed_s": 54.677,
+        "peak_owned_rss_bytes": 556150784,
+        "minimum_host_available_bytes": 43218673664
+      }
+    },
+    "sites": {
+      "parent": {
+        "mode": "parent",
+        "scenario": "sites",
+        "timings": {
+          "initial_complete_s": 3.079900181852281,
+          "prepared_open_s": 0.022777996957302094,
+          "navigate_s": 0.07561627007089555,
+          "save_s": 3.2014925610274076,
+          "fresh_complete_s": 2.1892989999614656
+        },
+        "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+        "output_sha256": "2f9886cbc0b077b167d4ae710ef1e3171353fda10743ef747a8e88027c423c63",
+        "bytes_written": 1663486,
+        "point_digests": [
+          "fac63e5a78187f0fc030d02f2a137d464c6139f474ae6b0203fb2fba26059a4f",
+          "ad500906976e22e19467bce460ff545eb076da762233b412be74ab7c626caa17"
+        ],
+        "source_count": 6,
+        "elapsed_s": 9.826,
+        "peak_owned_rss_bytes": 179453952,
+        "minimum_host_available_bytes": 44176052224
+      },
+      "candidate": {
+        "mode": "candidate",
+        "scenario": "sites",
+        "timings": {
+          "initial_complete_s": 3.3354913380462676,
+          "prepared_open_s": 0.0214058430865407,
+          "navigate_s": 0.07250783289782703,
+          "save_s": 3.2843646698165685,
+          "fresh_complete_s": 2.3327382560819387
+        },
+        "input_sha256": "0777081dc5d6f34e186d635e8f66e7a676770110be99dc67247c8e83e5883ee5",
+        "output_sha256": "2f9886cbc0b077b167d4ae710ef1e3171353fda10743ef747a8e88027c423c63",
+        "bytes_written": 1663486,
+        "point_digests": [
+          "fac63e5a78187f0fc030d02f2a137d464c6139f474ae6b0203fb2fba26059a4f",
+          "ad500906976e22e19467bce460ff545eb076da762233b412be74ab7c626caa17"
+        ],
+        "source_count": 6,
+        "elapsed_s": 10.075,
+        "peak_owned_rss_bytes": 174116864,
+        "minimum_host_available_bytes": 44147638272
+      }
+    }
+  },
+  "qt_round_trips": {
+    "parent": {
+      "timings": {
+        "shell": 3.1965468539999997,
+        "open": 27.828542045,
+        "prepared_picker": 0.5729663720000026,
+        "occurrence": 0.43709474500000217,
+        "first_useful": 0.5391622040000003,
+        "first_useful_from_picker": 29.520735878999997,
+        "next_page": 0.4556561010000005,
+        "source": 0.3625399449999968,
+        "back": 0.39514428600000245,
+        "save": 33.820982106,
+        "picker_reopen": 0.5629506370000017,
+        "back_after_reopen": 0.2658517319999955,
+        "back_to_deck": 0.05390958700000192
+      },
+      "snapshots": {
+        "opened": {
+          "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "title": "Deck members",
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "count": 5,
+          "indexed": false,
+          "reference_enabled": true,
+          "occurrence": null
+        },
+        "prepared": {
+          "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "title": "Deck members",
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "count": 5,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": null
+        },
+        "occurrence": {
+          "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+          "title": "Card overview",
+          "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+          "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+          "count": 21,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "first_useful": {
+          "sha256": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "next_page": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "source": {
+          "sha256": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+          "title": "ChEMBL \u00b7 CHEMBL5834 \u00b7 relationships.has_bioactivity",
+          "view": "XV_9c7453a3e94ca0a22bfd31b845e2780048883cf2d518a1a4367ac7e93ef77810",
+          "result": "XR_4e59b9ada34c98763e792d0b8ba1c124dde1a67e88e9c48c785d56502d565205",
+          "count": 7,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "back": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "saved": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "reopened": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "back_after_reopen": {
+          "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+          "title": "Card overview",
+          "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+          "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+          "count": 21,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "back_to_deck": {
+          "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "title": "Deck members",
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "count": 5,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": null
+        }
+      },
+      "saved_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+      "elapsed_s": 73.766,
+      "peak_owned_rss_bytes": 1681510400,
+      "minimum_host_available_bytes": 43364585472
+    },
+    "candidate": {
+      "timings": {
+        "shell": 3.141275326,
+        "open": 27.732069229,
+        "prepared_picker": 0.6237366350000011,
+        "occurrence": 0.4257561480000004,
+        "first_useful": 0.42889960100000096,
+        "first_useful_from_picker": 29.256571705,
+        "next_page": 0.46553476899999807,
+        "source": 0.3504620700000014,
+        "back": 0.4314255009999979,
+        "save": 33.830367925000004,
+        "picker_reopen": 0.6288461749999987,
+        "back_after_reopen": 0.21713250700000208,
+        "back_to_deck": 0.24781842700000561
+      },
+      "snapshots": {
+        "opened": {
+          "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "title": "Deck members",
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "count": 5,
+          "indexed": false,
+          "reference_enabled": true,
+          "occurrence": null
+        },
+        "prepared": {
+          "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "title": "Deck members",
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "count": 5,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": null
+        },
+        "occurrence": {
+          "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+          "title": "Card overview",
+          "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+          "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+          "count": 21,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "first_useful": {
+          "sha256": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "next_page": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "source": {
+          "sha256": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+          "title": "ChEMBL \u00b7 CHEMBL5834 \u00b7 relationships.has_bioactivity",
+          "view": "XV_9c7453a3e94ca0a22bfd31b845e2780048883cf2d518a1a4367ac7e93ef77810",
+          "result": "XR_4e59b9ada34c98763e792d0b8ba1c124dde1a67e88e9c48c785d56502d565205",
+          "count": 7,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "back": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "saved": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "reopened": {
+          "sha256": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+          "title": "Source statements",
+          "view": "XV_5a5398be60189d370dab29cfaf91d71ab56e11493c77becb44c40383670ead2a",
+          "result": "XR_09c8b8118bacd7be0e9721076dd370aab109f4e3ba781681151b2d462891ecf4",
+          "count": 598,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "back_after_reopen": {
+          "sha256": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+          "title": "Card overview",
+          "view": "XV_34d4fcd5fb7bf9081e3ed524ce4dc6a81ce2e7504d0a158d6c5f39a6337f4081",
+          "result": "XR_b43e87cf9988af122d3e271d1975df2c131ced4d1a711b9add03a6b08c7648ab",
+          "count": 21,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": 4
+        },
+        "back_to_deck": {
+          "sha256": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+          "title": "Deck members",
+          "view": "DV_c3c83a42c620c1b99c8f33e0429944402d89e4465e8d8bd9b54d35a802e63d71",
+          "result": "DX_8f59fc688b8d6335f340963dd64b59693778e9efc62e05cad08a719f6f4d087d",
+          "count": 5,
+          "indexed": true,
+          "reference_enabled": true,
+          "occurrence": null
+        }
+      },
+      "saved_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+      "elapsed_s": 73.406,
+      "peak_owned_rss_bytes": 1676881920,
+      "minimum_host_available_bytes": 42697580544
+    }
+  },
+  "local_regression_gates": {
+    "saved-knowledge-reseal": {
+      "result": "PASS exit=0 | 32 passed, 44 deselected | 40.08s",
+      "runtime": "trial",
+      "elapsed_s": 40.791,
+      "peak_owned_rss_bytes": 196145152,
+      "minimum_host_available_bytes": 43581100032
+    },
+    "prepared-recovery-final": {
+      "result": "PASS exit=0 | 4 passed, 35 deselected | 10.56s",
+      "runtime": "existing",
+      "elapsed_s": 11.593,
+      "peak_owned_rss_bytes": 216899584,
+      "minimum_host_available_bytes": 44064735232
+    },
+    "prepared-storage-regressions": {
+      "result": "elapsed ceiling",
+      "runtime": "existing",
+      "returncode": 0,
+      "elapsed_s": 220.157,
+      "peak_owned_rss_bytes": 334307328,
+      "minimum_host_available_bytes": 43364585472,
+      "stop_reason": "elapsed ceiling"
+    }
+  }
+}

@@ -154,6 +154,14 @@ reduces full verification on the BTS activity workspace from 16.40 to
 verified non-root records. Each packet retains its own seals, root checks,
 logical byte charge and detached navigation state.
 
+The [saved-view cost study](pending_proposals/interactive_workspace_save_optimization_20261124.md#measure-typed-comparison-during-saved-view-verification)
+measures a typed comparison trial and two cache experiments. It retains the
+current verifier after the matched large Deck timing and byte-equivalence
+checks. The [operational review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
+receives the second TcTIM occurrence through Qt, saves the second Sources
+page and checks Back through the Card and Deck. The prepared route remains
+opt-in. Profile the shared physical integrity and unpacking phases next.
+
 The [optional installed 1BRS profile](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview)
 receives the exact Card, assertion and occurrence with complete and prepared
 reopening. Native selection in both directions, camera focus, frame retirement,

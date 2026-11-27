@@ -22,6 +22,14 @@ verification. Advance smaller independently verifiable scopes before selecting
 default use or a portable writer. Preserve the exact original format as the
 compatibility reference. [Prototype results](pending_proposals/interactive_workspace_lazy_loading_20261124.md#received-scopes-and-timings)
 
+The 2026-11-27 operational review confirms this choice for the current
+prepared reader. Linux Qt receives the public Deck through a complete
+opening and a prepared reopen, then saves and returns from the exact
+Sources page. Automated recovery covers an invalid local cache and an
+invalid original. Default use requires broader workload, provider and
+unaided researcher observations.
+[Operational review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
+
 ## Use 0.16.0 as the internal inspection milestone (2026-11-24)
 
 Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use the

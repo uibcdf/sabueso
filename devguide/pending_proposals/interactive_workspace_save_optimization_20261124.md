@@ -575,6 +575,46 @@ The five-entry Deck follows complete verification in about 22 s with the
 same rendered data and logical charge.
 [Shared graph receipt](../evidence/interactive_workspace_shared_graph_20261127.json)
 
+### Measure typed comparison during saved-view verification
+
+On the five-entry public BTS Deck, the profiling run attributes 7.22 s to
+saved views, including 3.46 s in their generic state checks. The existing
+literal proof set recorded 6,335 hits. Lifting its cap experimentally cost
+about as much as the bounded verifier. The six historical bioactivity
+evaluations offered one exact duplicate. A replay cache with detached
+results also cost at least as much as the original replay.
+
+A format-35 trial compared small typed lists and objects directly, keeping
+canonical JSON comparison for floats, mixed types and deeper records.
+Format 36 exercised the same path after its independent physical checks.
+The verifier was tested in parent, trial, trial, parent order on the same
+CPU affinity. Its timing starts after decoding.
+
+| Public five-entry BTS Deck | Existing comparison | Typed trial |
+| --- | ---: | ---: |
+| Complete verification, median of two | 24.05 s | 23.79 s |
+| Saved-view verification, median of two | 7.31 s | 7.22 s |
+| Guarded backend open and preparation, one pair | 26.48 s | 26.42 s |
+| Backend save at Sources offset 40, one pair | 36.88 s | 33.38 s |
+| Independent complete reopen of the output, one pair | 28.63 s | 30.70 s |
+
+The small verification difference is within the spread of the trials.
+Keep the existing comparator. The three matched backend journeys saved
+identical gzip bytes in each pair and preserved original panels and Back.
+The large Deck checked the second TcTIM occurrence and its Sources page.
+The smaller controls checked the retained BTS activity with Related and
+Support, and the six retained TcTIM site rows. The trial and existing
+reader also received the large Deck journey in Linux Qt. The preparation,
+navigation and recovery findings are in the [prepared-reader checkpoint](interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading).
+
+For another cold-opening experiment, measure repeated work in the shared
+physical integrity and unpack phases. The five-entry Deck charges 260.20 MB
+of logical data from a 19.59 MB gzip file. Measure which calculations can be
+reused while still proving each physical address, typed value and logical
+byte charge. The profiler attributes about 5 s to physical unpacking and
+its integrity work, a larger target than the measured comparison gain.
+[Timing and receiving receipt](../evidence/interactive_workspace_view_cost_20261127.json)
+
 ## Increase format capacity after the measured changes
 
 The original BTS envelope is 61.57 MiB decoded against a 64 MiB limit. Decoded
