@@ -9,6 +9,16 @@ contract or release gate.
 
 ## Exploration route and recovered code checkpoints (#148)
 
+### Share enclosed native Card encoding (2026-11-28)
+
+From `55dda8c5`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+tracks the shared format-36 encoding, exact native charges and enclosing
+seals. The [receipt](../evidence/interactive_workspace_native_wire_20261128.json)
+binds the two public originals, corruption controls and selected local
+gates to the tested source. Git and #124 record the intermediate
+`[skip ci]` head. Complete exact-head Linux and hosted validation retain
+the [existing recovery route](../TESTS.md#recovering-deferred-ci).
+
 ### Reuse the enclosed Deck's canonical bytes (2026-11-27)
 
 From `5f497fe3`, [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124)

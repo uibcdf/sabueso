@@ -566,6 +566,32 @@ def test_current_shared_reader_checks_each_physical_seal(change):
         current.unpack(packet)
 
 
+def test_enclosed_card_wire_keeps_bytes_and_original_packet(monkeypatch):
+    from sabueso.core import card_exploration_shared_values_v12 as current
+
+    source = _current_codec_original(current, {"α": [-0.0, 0.0, True, 1, 1.0]})
+    packet = _seal(current.pack(source, threshold=0, min_saving=-(10**9)))
+    wire, binding = current._bind_enclosed_card(packet)
+    assert wire == canonical_json(packet).encode("utf-8")
+    restored, report = current.unpack(packet)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("An admitted wire must not encode the same records again")
+
+    monkeypatch.setattr(current, "_physical_digests", unexpected)
+    observed, received = current.unpack(packet, _wire_binding=binding)
+    assert canonical_json(observed) == canonical_json(restored)
+    assert received == report
+    with pytest.raises(StorageError, match="Foreign Card wire binding"):
+        current.unpack(deepcopy(packet), _wire_binding=binding)
+    with pytest.raises(StorageError, match="integrity binding differs"):
+        current.unpack(packet, digest("different origin"), _wire_binding=binding)
+    with pytest.raises(ArgumentError, match="max_logical_bytes"):
+        current.unpack(
+            packet, limit=received["logical_bytes"] - 1, _wire_binding=binding
+        )
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [

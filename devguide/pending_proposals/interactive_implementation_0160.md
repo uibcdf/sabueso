@@ -11,7 +11,8 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 
 ## Resume here
 
-**Development resumes on 2026-11-23** through Forgejo and `MolI_dev@3.14`.
+Use Forgejo and `MolI_dev@3.14`. The [2026-11-28 resume checkpoint](../CHECKPOINT.md#resume-after-the-2026-11-28-checkpoint)
+records the current persistence increment and the next researcher exercise.
 The [temporary reference reading](interactive_reference_reading_0160.md) now
 supports independent navigation beside the main reading. The
 [first guided researcher walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24)
@@ -51,7 +52,7 @@ first independent task at bounded scope. The subsequent reference increment
 covers independent source and Deck navigation. Main ledger states are
 **20 done / 11 partial / 2 todo**.
 
-Current workspace checkpoint: **2026-11-23 (local)**. The following earlier
+Earlier workspace checkpoint dated **2026-11-23 (local)**. The following earlier
 fixed-cohort receiving remains dated **2026-11-16 (UTC)** and does not qualify
 the newer routine development environment. Earlier owned-workspace adoption starts from
 `78c0958edd7dddd057829e2160216da0559d715d`; its
@@ -359,7 +360,7 @@ delivers. Start feedback when the first useful slice exists, not only at the end
 | ID | State | Deliverable and completion check |
 | --- | --- | --- |
 | S6.1 | `partial` | The [first guided researcher walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24) receives the protein fact, source-linked BTS drawing, and same reading on reopen. The structural instance-to-Card route required guidance. Further task-based and unaided review remains open |
-| S6.2 | `partial` | Guarded composition reduces the matched backend save from 94.28 to 57.93 s, with read/verify about 29.7 s and native original/refusal/Deck receiving. Separate installed model profiles receive eight cycles on two public inputs and twelve cycles over 611.49 s on 1TCD, with bounded OS-memory attribution. The #763/#766 correction now receives both larger originals and actual installed Qt on isolated fixed source. Agree workload/session targets, arrange controlled provider adoption and complete broader scaling/native/human observations; no workload budget or general scaling claim is established |
+| S6.2 | `partial` | The [current workspace receipt](../evidence/interactive_workspace_native_wire_20261128.json) receives the large BTS Deck and retained activity with exact seals, logical charges and return positions. Median verification of the large Deck after decoding is 19.76 s in the latest paired trials. Earlier installed model profiles receive eight cycles on two public inputs and twelve cycles over 611.49 s on 1TCD. Next, measure first useful reading during unaided use and continue broader workload, provider and native receiving. Default prepared reading and general workload qualification remain open |
 | S6.3 | `partial` | The [twenty-journey inventory](functional_inventory_review_0160.md) maps accepted behavior to implementation, regressions, original saved compatibility and explicit remainders. Complete mapped 3D/2D receiving and actual human observations, reconsider #192 aggregation and #194 macOS scope, then receive the version decision; no 0.15.0 deferral silently extends |
 | S6.4 | `todo` | Record functional-milestone acceptance separately from exact-source CI, installed artifacts, supported platforms and publication. Complete the applicable existing release route only for the authorized candidate and actual claimed GUI/core scope |
 

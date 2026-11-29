@@ -212,8 +212,20 @@ def test_workspace_reuses_exact_graph_for_a_distinct_deck_root(tmp_path, monkeyp
         return result
 
     monkeypatch.setattr(storage, "_restore_matching_graph", bound)
+    physical = shared._physical_digests
+    encoded = []
+
+    def encode_once(packet, values, *, wire=None):
+        encoded.append((packet["bundle_digest"], wire is not None))
+        return physical(packet, values, wire=wire)
+
+    monkeypatch.setattr(shared, "_physical_digests", encode_once)
     usage = []
     restored, _, _ = workspace._restore_reading(bundle, tmp_path, _logical_usage=usage)
+    assert encoded == [
+        (active["bundle_digest"], True),
+        (member_packet["bundle_digest"], True),
+    ]
     assert len(reused) == 1 and reused[0] is restored.explorer._saved_overviews[capture]
     assert (
         restored.card_session.current.view_ref == source.card_session.current.view_ref

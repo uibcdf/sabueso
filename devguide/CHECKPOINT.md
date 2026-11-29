@@ -1,9 +1,35 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint: **2026-11-27 (local)**. Start with
+Current working-state checkpoint is **2026-11-28 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
+
+## Resume after the 2026-11-28 checkpoint
+
+Use the Forgejo `main` branch and the editable checkout in `MolI_dev@3.14`.
+The latest persistence work shares the canonical bytes of an enclosed
+format-36 Card across its physical verification and the enclosing Deck
+and workspace hashes. The [reader receipt](evidence/interactive_workspace_native_wire_20261128.json)
+records the two public originals, their exact logical charges and
+navigation, and the scope of the selected local tests.
+
+1. Run the [unaided prepared-reader exercise](pending_proposals/interactive_workspace_reader_scope_20261124.md#pending-human-inspection)
+   when a researcher is available. Start with a fresh output directory.
+   Record first opening and time to the first requested source. Reopen
+   with the same directory, find the second TcTIM occurrence, use Sources
+   and Back, save and reopen the exact position. Repeat with the retained
+   BTS activity view and record where the researcher needs help.
+2. Use those observations to prioritize usability and persistence work.
+   Until the session can take place, continue with automated receiving
+   across broader saved workloads and provider cases under S6.2. The
+   [operational review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
+   owns the opt-in reading and default-adoption evidence.
+3. Track broader provider acceptance and exact-head qualification in
+   the [0.16.0 closeout rows](pending_proposals/interactive_implementation_0160.md#s6--acceptance-and-version-closeout).
+   The inspected tag below records the internal milestone.
+   [Deferred validation](pending_proposals/deferred_ci.md) records
+   the local checks and recovery route for current development commits.
 
 ## Internal 0.16.0 inspection milestone — 2026-11-24
 

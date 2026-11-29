@@ -473,38 +473,64 @@ def test_workspace_binding_matches_canonical_seal_and_component_sizes():
 
 
 @pytest.mark.parametrize(
-    ("change", "message"),
+    ("change", "shared", "message"),
     [
-        ("envelope", "Workspace digest mismatch"),
-        ("address", "Workspace Deck component changed"),
-        ("deck", "Deck reading digest mismatch"),
-        ("member", "Exploration digest differs"),
+        ("envelope", False, "Workspace digest mismatch"),
+        ("address", False, "Workspace Deck component changed"),
+        ("deck", False, "Deck reading digest mismatch"),
+        ("member", False, "Exploration digest differs"),
+        ("member", True, "Shared exploration integrity binding differs"),
+        ("pool_digest", True, "Shared exploration integrity binding differs"),
+        ("record", True, "Shared exploration value digest differs"),
+        ("record_and_envelope", True, "Workspace digest mismatch"),
     ],
 )
 def test_enclosed_deck_rechecks_each_layer_before_replacing_reading(
-    tmp_path, change, message
+    tmp_path, monkeypatch, change, shared, message
 ):
+    from sabueso.core import card_exploration_shared_values_v12 as shared_values
     from sabueso.explorer._workspace import _encode_workspace
 
+    if shared:
+        pack = shared_values.pack
+
+        def force_shared(bundle, limit):
+            return pack(bundle, limit, threshold=0, min_saving=-(10**9))
+
+        monkeypatch.setattr(shared_values, "pack", force_shared)
     card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})
     service = _Service(tmp_path, _DeckSession(Deck([card, card]), tmp_path))
     path = tmp_path / "deck.json"
     save_workspace(service, path, compression="none")
     bundle = json.loads(path.read_bytes())
     before = service.panel()
-    address, deck = next(iter(bundle["decks"].items()))
-    if change == "member":
-        next(iter(deck["cards"].values()))["bundle_digest"] = digest("wrong Card")
+    (deck,) = bundle["decks"].values()
+    (member,) = deck["cards"].values()
+    if shared:
+        assert member["format"] == shared_values.FORMAT
+    if change in ("member", "pool_digest", "record", "record_and_envelope"):
+        if change == "member":
+            member["bundle_digest"] = digest("wrong Card")
+        elif change == "pool_digest":
+            member["digests"]["values"] = digest("wrong pool")
+            member["bundle_digest"] = digest(
+                canonical_json(
+                    {k: v for k, v in member.items() if k != "bundle_digest"}
+                )
+            )
+        else:
+            record = next(iter(member["values"].values()))
+            record["kind"] = "changed without updating its address"
         deck["bundle_digest"] = digest(
             canonical_json({k: v for k, v in deck.items() if k != "bundle_digest"})
         )
     else:
         deck["metadata"]["typed"] = [True, 1, 1.0, -0.0]
-    if change in ("deck", "member"):
+    if change in ("deck", "member", "pool_digest", "record"):
         replacement = digest(canonical_json(deck))
         bundle["decks"] = {replacement: deck}
         bundle["current"]["session"]["component"] = replacement
-    if change == "envelope":
+    if change in ("envelope", "record_and_envelope"):
         payload = canonical_json(bundle).encode("utf-8")
     else:
         _, payload = _encode_workspace(

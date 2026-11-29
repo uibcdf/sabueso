@@ -698,10 +698,40 @@ The paired saves reproduce the same 19,590,956 gzip bytes and recover the
 exact Sources page and its two Back steps. Linux Qt checks the same
 original through the real picker, prepared reopening, source inspection,
 save and normal close. The separate BTS activity control reproduces its
-established bytes and confirms Related, Support and Back. The next
-measurement is the potential to share native Card record encodings with
-the enclosing hashes while still verifying each record's own address.
+established bytes and confirms Related, Support and Back.
 [Layered wire receipt](../evidence/interactive_workspace_layered_wire_20261127.json)
+
+### Share enclosed Card record bytes across the three verification layers
+
+The isolated prototype shares native Card record encodings with the
+enclosing Deck and workspace hashes. It reproduces their canonical
+lengths and addresses, each record address and each native seal. In three
+pairs after decoding, median encoding and integrity work falls from
+3.49 to 2.44 s on the five-entry public BTS Deck and from 1.46 to 1.07 s
+on the public retained activity workspace.
+
+The complete workspace reader now encodes each eligible format-36
+packet once. It checks each physical record address and feeds the same
+sealed bytes into the enclosing hashes. Only the calculated native
+digests follow that exact decoded Card to the native reader. That reader
+checks its expected digest, declared field and packet seals, logical
+expansion and component limits before reconstructing the graph. An
+unusable encoding takes the independent native verification route and
+preserves the earlier workspace and Deck error ordering. Standalone
+Card and Deck reads compute their own seals.
+
+| Public original, two matched pairs | Parent verification | Candidate verification | Exact logical workspace bytes |
+| --- | ---: | ---: | ---: |
+| Five-entry BTS Deck | 20.77 s | 19.76 s | 260,199,209 |
+| Retained BTS activity | 12.12 s | 11.93 s | 210,602,345 |
+
+These medians start after transport decoding. Both trials retain the
+same rendered panels, positions and logical charges. Native checks
+reject a changed record address, a changed field seal, a changed packet
+seal and a proof bound to another decoded object. The large source-page
+and retained activity journeys keep their original portable bytes.
+Resume with the [researcher and receiving checkpoint](../CHECKPOINT.md#resume-after-the-2026-11-28-checkpoint).
+[Native wire receipt](../evidence/interactive_workspace_native_wire_20261128.json)
 
 ## Increase format capacity after the measured changes
 

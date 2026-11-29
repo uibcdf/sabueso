@@ -1348,6 +1348,7 @@ def _restore(
     _result_replay=None,
     _capture_verification=None,
     _matching_shared_cards=None,
+    _wire_binding=None,
 ):
     from ._saved_result_replay import verification as result_verification
     from .card_display_filter_v2 import FORMAT as FILTER_FORMAT
@@ -1444,11 +1445,15 @@ def _restore(
         SHARED_FORMAT = "sabueso.card_exploration@30"
     if isinstance(bundle, dict) and bundle.get("format") == SHARED_FORMAT:
         physical = bundle
+        wire_options = (
+            {"_wire_binding": _wire_binding} if _wire_binding is not None else {}
+        )
         bundle, representation = unpack(
             bundle,
             expected_digest,
             limit=max_logical_bytes,
             component_limit=component_limit,
+            **wire_options,
         )
         if SHARED_FORMAT == "sabueso.card_exploration@36":
             if _result_replay is not None:

@@ -1258,6 +1258,12 @@ address with the independent encoding. Include a Unicode application field
 with a seal-like string and numeric types. Exercise workspace, component,
 Deck and native Card rejection independently, standalone Deck receiving,
 and the exact logical ceiling with a one-byte-smaller refusal.
+For enclosed format-36 Card encoding, verify that each physical packet
+is encoded once per admission for both the direct Card and the Deck
+member. Check exact canonical bytes, typed values, foreign wire proofs,
+invalid independent digests and the original logical budget. Reseal
+outer layers around an altered Card record or seal, and check that
+an invalid workspace still reports its own failure first.
 For format-36 scalar-length reuse, select
 `tests/core/test_exploration_shared_values_offline.py` with the workspace
 and native Deck gates. Check repeated Unicode keys, integers and

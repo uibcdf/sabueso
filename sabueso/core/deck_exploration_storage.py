@@ -45,6 +45,7 @@ class _DeckWireBinding:
     bundle: dict
     unsealed_digest: str
     sealed_size: int
+    card_bindings: dict
 
 
 def _bind_enclosed_deck(bundle, append):
@@ -55,27 +56,52 @@ def _bind_enclosed_deck(bundle, append):
         or bundle["format"] != FORMAT
     ):
         return None
-    # The closed schema sorts application and bundle_digest before every
-    # remaining member. Serialize the large Card-bearing suffix only once.
-    prefix = b'{"application":' + canonical_json(bundle["application"]).encode() + b","
-    seal = b'"bundle_digest":' + canonical_json(bundle["bundle_digest"]).encode() + b","
-    suffix = canonical_json(
-        {k: v for k, v in bundle.items() if k not in ("application", "bundle_digest")}
-    ).encode()
-    tail = memoryview(suffix)[1:]
-    unsealed = hashlib.sha256(prefix)
-    unsealed.update(tail)
-    sealed = hashlib.sha256()
-    for part in (prefix, seal, tail):
-        sealed.update(part)
-        append(part)
+    from .card_exploration_shared_values_v12 import _bind_enclosed_card
+
+    unsealed, sealed = hashlib.sha256(), hashlib.sha256()
+    size = 0
+    card_bindings = {}
+
+    def emit(wire, *, include_in_body=True):
+        nonlocal size
+        sealed.update(wire)
+        if include_in_body:
+            unsealed.update(wire)
+        size += len(wire)
+        append(wire)
+
+    emit(b"{")
+    for index, name in enumerate(sorted(bundle)):
+        value = bundle[name]
+        # Application sorts before bundle_digest, so both objects already have
+        # a preceding field when writing the rest of the Deck.
+        in_body = name != "bundle_digest"
+        emit(
+            (b"," if index else b"") + canonical_json(name).encode() + b":",
+            include_in_body=in_body,
+        )
+        if (
+            name != "cards"
+            or type(value) is not dict
+            or any(type(key) is not str for key in value)
+        ):
+            emit(canonical_json(value).encode(), include_in_body=in_body)
+            continue
+        emit(b"{")
+        for member_index, key in enumerate(sorted(value)):
+            emit((b"," if member_index else b"") + canonical_json(key).encode() + b":")
+            bound = _bind_enclosed_card(value[key])
+            if bound is None:
+                emit(canonical_json(value[key]).encode())
+            else:
+                emit(bound[0])
+                card_bindings[key] = bound[1]
+                del bound
+        emit(b"}")
+    emit(b"}")
     return (
         "sha256:" + sealed.hexdigest(),
-        _DeckWireBinding(
-            bundle,
-            "sha256:" + unsealed.hexdigest(),
-            len(prefix) + len(seal) + len(tail),
-        ),
+        _DeckWireBinding(bundle, "sha256:" + unsealed.hexdigest(), size, card_bindings),
     )
 
 
@@ -375,6 +401,11 @@ def _restore(
             _result_replay=_result_replay,
             _capture_verification=_capture_verification,
             _matching_shared_cards=_matching_shared_cards,
+            _wire_binding=(
+                _wire_binding.card_bindings.get(key)
+                if _wire_binding is not None
+                else None
+            ),
         )
         access = root.explorer.access
         _require(

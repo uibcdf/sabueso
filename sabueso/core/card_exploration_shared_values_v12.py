@@ -7,6 +7,7 @@ Original exploration verifiers receive the complete logical views unchanged.
 
 import hashlib
 import math
+from dataclasses import dataclass
 from functools import lru_cache
 from json.encoder import encode_basestring
 
@@ -21,6 +22,16 @@ PACK_THRESHOLD = 16 * 1024**2
 MIN_SAVING = 1024**2
 TEXT_THRESHOLD = 256
 MEMO_LIMIT = 4096
+_SEALED_MEMBERS = {
+    "format",
+    "producer",
+    "representation",
+    "logical_bytes",
+    "root",
+    "values",
+    "digests",
+    "bundle_digest",
+}
 BASE_FORMATS = {"sabueso.card_exploration@35"}
 BASE_MEMBERS = {
     "format",
@@ -288,57 +299,102 @@ def sealed_size(bundle):
     )
 
 
-def _physical_digests(bundle, values):
+@dataclass(frozen=True)
+class _SharedWireBinding:
+    bundle: dict
+    members: dict
+    digest: str
+
+
+def _bind_enclosed_card(bundle):
+    """Return one canonical encoding and its physical checks for this packet."""
+    if (
+        type(bundle) is not dict
+        or bundle.keys() != _SEALED_MEMBERS
+        or bundle["format"] != FORMAT
+        or bundle["representation"] != RULE
+    ):
+        return None
+    values = bundle["values"]
+    if (
+        type(values) is not dict
+        or not values
+        or any(type(key) is not str for key in values)
+    ):
+        return None
+    wire = bytearray()
+    try:
+        members, actual = _physical_digests(bundle, values, wire=wire)
+    except StorageError:
+        # The whole workspace must still be checked before the native reader
+        # reports a malformed record. Publish only a complete encoding.
+        return None
+    return wire, _SharedWireBinding(bundle, members, actual)
+
+
+def _physical_digests(bundle, values, *, wire=None):
     """Verify record seals and hash the same canonical bytes into both bindings."""
     members = {}
     outer = hashlib.new(ALGORITHM, b"{")
+    if wire is not None:
+        # The closed format places the sealed digest first and values last.
+        wire.extend(
+            b'{"bundle_digest":'
+            + canonical_json(bundle["bundle_digest"]).encode("utf-8")
+            + b","
+        )
     separator = b""
     for key in sorted(bundle.keys() - {"bundle_digest", "values"}):
         field = canonical_json(bundle[key]).encode("utf-8")
         if key != "digests":
             members[key] = f"{ALGORITHM}:{hashlib.new(ALGORITHM, field).hexdigest()}"
-        outer.update(separator + encode_basestring(key).encode("utf-8") + b":")
+        prefix = separator + encode_basestring(key).encode("utf-8") + b":"
+        outer.update(prefix)
         outer.update(field)
+        if wire is not None:
+            wire.extend(prefix)
+            wire.extend(field)
         separator = b","
 
     # The closed outer key set places values last. Each verified value ID is
     # ASCII without JSON escapes, so the entry can reuse the encoded record.
     outer.update(b',"values":{')
+    if wire is not None:
+        wire.extend(b',"values":{')
     pool = hashlib.new(ALGORITHM, b"{")
     separator = b""
     for key in sorted(values):
         record = values[key]
         _require(type(record) is dict, "Shared exploration value digest differs.")
-        wire = canonical_json(record).encode("utf-8")
-        expected = f"SV_{ALGORITHM}:{hashlib.new(ALGORITHM, wire).hexdigest()}"
+        record_wire = canonical_json(record).encode("utf-8")
+        expected = f"SV_{ALGORITHM}:{hashlib.new(ALGORITHM, record_wire).hexdigest()}"
         _require(key == expected, "Shared exploration value digest differs.")
-        entry = separator + b'"' + expected.encode("ascii") + b'":' + wire
+        entry = separator + b'"' + expected.encode("ascii") + b'":' + record_wire
         pool.update(entry)
         outer.update(entry)
+        if wire is not None:
+            wire.extend(entry)
         separator = b","
     pool.update(b"}")
     outer.update(b"}}")
+    if wire is not None:
+        wire.extend(b"}}")
     members["values"] = f"{ALGORITHM}:{pool.hexdigest()}"
     return members, f"{ALGORITHM}:{outer.hexdigest()}"
 
 
 def unpack(
-    bundle, expected_digest=None, *, limit=LOGICAL_LIMIT, component_limit=64 * 1024**2
+    bundle,
+    expected_digest=None,
+    *,
+    limit=LOGICAL_LIMIT,
+    component_limit=64 * 1024**2,
+    _wire_binding=None,
 ):
     """Verify the physical DAG and its logical work budget before reconstruction."""
     _require(
         type(bundle) is dict
-        and set(bundle)
-        == {
-            "format",
-            "producer",
-            "representation",
-            "logical_bytes",
-            "root",
-            "values",
-            "digests",
-            "bundle_digest",
-        }
+        and bundle.keys() == _SEALED_MEMBERS
         and bundle["format"] == FORMAT
         and bundle["representation"] == RULE,
         "Unsupported shared exploration representation.",
@@ -358,7 +414,11 @@ def unpack(
         type(values) is dict and values and all(type(key) is str for key in values),
         "Missing or malformed shared exploration values.",
     )
-    members, actual = _physical_digests(bundle, values)
+    if _wire_binding is None:
+        members, actual = _physical_digests(bundle, values)
+    else:
+        _require(_wire_binding.bundle is bundle, "Foreign Card wire binding.")
+        members, actual = _wire_binding.members, _wire_binding.digest
     _require(
         members == bundle["digests"]
         and actual == bundle["bundle_digest"]

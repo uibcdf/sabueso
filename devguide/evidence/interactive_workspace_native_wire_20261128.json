@@ -1,0 +1,230 @@
+{
+  "format": "sabueso.workspace_native_wire_checkpoint@1",
+  "day_local": "2026-11-28",
+  "prior_head": "55dda8c55abe3b17a0f1f126cb76ae684cc79d06",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "runtime": "Linux, editable MolI_dev@3.14, Python 3.14.10. Qt uses Xvfb and software rendering.",
+  "verified_source_sha256": {
+    "sabueso/core/card_exploration_shared_values_v12.py": "2c3690c27387d767d081d3b3563d834df14a925f6678a0017217e371caee7330",
+    "sabueso/core/card_exploration_storage.py": "ffee237c63e9279c0c0a56c38882bfaae8e1b2b663d3d7b2add26505d80bec0b",
+    "sabueso/core/deck_exploration_storage.py": "d32119dfcb9dfa4d7c3da65e5618f886d403fbed8911aff4cfb33dcda72b8fc9",
+    "sabueso/explorer/_workspace.py": "bc1b11ac97501885ceb3cc95e3be871a3f0de4b33ee8550deba7e05751dafff3",
+    "tests/core/test_exploration_shared_values_offline.py": "7fd2b0ca2e1d0b00e5f81dd02f08a94cbbf5f03ff385c75cc8bccc677c9b4aa5",
+    "tests/core/test_card_current_protein_catalog_offline.py": "adab903f5d97b8203ef97f89809fb40f28ff74527f692d324270923ed062b66f",
+    "tests/explorer/test_workspace_offline.py": "7cf1b7eed32881afc018d50857b5b117d7ff26d699e711fa6a01b2f69c5dc82f"
+  },
+  "method": {
+    "isolated": "Three matched pairs on a decoded public original. The prototype compares exact layer seals, record addresses and emitted lengths.",
+    "complete": "Two matched pairs per original on fixed CPU affinity. Each fresh interpreter starts the verification clock after portable decoding.",
+    "qt": "Candidate Linux/Xvfb run through the real picker, second TcTIM occurrence, Sources page at offset 40, Save workspace, prepared reopening, Back and normal close.",
+    "activity": "Candidate complete open, prepared activity selection, save, independent complete reopen, Related, Support and exact Back."
+  },
+  "public_admissions": {
+    "deck": {
+      "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+      "input_bytes": 19590793,
+      "logical_bytes": 260199209,
+      "panel_sha256": [
+        "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+        "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+        "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+        "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b"
+      ],
+      "isolated_encoding_trial": {
+        "input_sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+        "workspace_digest": "sha256:cda7cc2d952c0fd9238944d3c4d82181d628f82a7151376b2cb015eb2876ec1d",
+        "workspace_canonical_bytes": 64562385,
+        "deck_seals": 1,
+        "shared_card_seals": 1,
+        "trials_s": {
+          "current": [
+            3.4001462480518967,
+            3.4916993479710072,
+            3.495754578150809
+          ],
+          "reuse_native_records": [
+            2.4355146628804505,
+            2.4211910201702267,
+            2.451229118043557
+          ]
+        },
+        "median_s": {
+          "current": 3.4916993479710072,
+          "reuse_native_records": 2.4355146628804505
+        }
+      },
+      "complete_admission_trials": {
+        "parent-1": {
+          "verify_s": 21.607006140053272,
+          "decode_s": 2.8663676341529936,
+          "elapsed_s": 28.719,
+          "peak_owned_rss_bytes": 509636608,
+          "minimum_host_available_bytes": 45866700800
+        },
+        "candidate-1": {
+          "verify_s": 20.247122603934258,
+          "decode_s": 2.866504935082048,
+          "elapsed_s": 26.954,
+          "peak_owned_rss_bytes": 514461696,
+          "minimum_host_available_bytes": 45746638848
+        },
+        "candidate-2": {
+          "verify_s": 19.273739122785628,
+          "decode_s": 2.7458761560264975,
+          "elapsed_s": 25.951,
+          "peak_owned_rss_bytes": 514084864,
+          "minimum_host_available_bytes": 46264573952
+        },
+        "parent-2": {
+          "verify_s": 19.926440184004605,
+          "decode_s": 2.7537290330510587,
+          "elapsed_s": 26.712,
+          "peak_owned_rss_bytes": 509620224,
+          "minimum_host_available_bytes": 46270918656
+        }
+      },
+      "median_complete_verification_s": {
+        "parent": 20.76672316202894,
+        "candidate": 19.760430863359943
+      }
+    },
+    "activity": {
+      "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+      "input_bytes": 8341150,
+      "logical_bytes": 210602345,
+      "panel_sha256": [
+        "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+        "3239e39dbba2bad5f6bd47a756ffee854b67356e395f7fd8a4a0f60fdefd59d7",
+        "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb"
+      ],
+      "isolated_encoding_trial": {
+        "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+        "workspace_digest": "sha256:f7c66283560f1ee921f13ba8fee73f3c99098efa4a31aab850a5eb5f06861703",
+        "workspace_canonical_bytes": 31813188,
+        "deck_seals": 1,
+        "shared_card_seals": 2,
+        "trials_s": {
+          "current": [
+            1.421886907890439,
+            1.4929409129545093,
+            1.4647732640150934
+          ],
+          "reuse_native_records": [
+            1.0650130352005363,
+            1.060350351035595,
+            1.0901717990636826
+          ]
+        },
+        "median_s": {
+          "current": 1.4647732640150934,
+          "reuse_native_records": 1.0650130352005363
+        }
+      },
+      "complete_admission_trials": {
+        "parent-1": {
+          "verify_s": 12.202174716861919,
+          "decode_s": 1.149136720923707,
+          "elapsed_s": 15.872,
+          "peak_owned_rss_bytes": 317239296,
+          "minimum_host_available_bytes": 46385106944
+        },
+        "candidate-1": {
+          "verify_s": 11.870998174883425,
+          "decode_s": 1.139891783008352,
+          "elapsed_s": 15.618,
+          "peak_owned_rss_bytes": 318013440,
+          "minimum_host_available_bytes": 46252707840
+        },
+        "candidate-2": {
+          "verify_s": 11.980684065958485,
+          "decode_s": 1.1507602708879858,
+          "elapsed_s": 15.618,
+          "peak_owned_rss_bytes": 317902848,
+          "minimum_host_available_bytes": 46245330944
+        },
+        "parent-2": {
+          "verify_s": 12.045999923953786,
+          "decode_s": 1.1399798640049994,
+          "elapsed_s": 15.622,
+          "peak_owned_rss_bytes": 316133376,
+          "minimum_host_available_bytes": 46425612288
+        }
+      },
+      "median_complete_verification_s": {
+        "parent": 12.124087320407853,
+        "candidate": 11.925841120420955
+      }
+    }
+  },
+  "linux_qt": {
+    "saved_sha256": "fcac6be6bbd0eefb2646da8f2600d4b61b778a421d9f8f168ef69734fd197b0e",
+    "panel_sha256": {
+      "opened": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+      "prepared": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92",
+      "occurrence": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+      "first_useful": "9da5a245e23df3a0d7c7d91fe64e6fc20bc2943ae2dc4a5a0ebc8f992c548b3c",
+      "next_page": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "source": "51e61cda91f7d3b883592f6eccb54ece64cb95e4ce7f806df5a3980ff26104b9",
+      "back": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "saved": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "reopened": "e2c91e7e4723aa3901d9d631a98def503c5df9f55ef5f5f5d09b0ea4718e2d0b",
+      "back_after_reopen": "eaa7738cf5e46bf32e9b5d2b1ee5e04efe9e46906d796aaa90aa396883c0b091",
+      "back_to_deck": "c1e691f9e01686ea0f4d0f39d2b0cff366474611c8343cc67a2eaf819ede1d92"
+    },
+    "timings": {
+      "shell": 3.235715871,
+      "open": 24.883211745,
+      "prepared_picker": 0.5253378500000035,
+      "occurrence": 0.475951427,
+      "first_useful": 0.48193519300000115,
+      "first_useful_from_picker": 26.470254828,
+      "next_page": 0.44778043699999764,
+      "source": 0.3582237590000004,
+      "back": 0.38930567499999963,
+      "save": 31.446181476,
+      "picker_reopen": 0.5419217129999961,
+      "back_after_reopen": 0.1564978259999989,
+      "back_to_deck": 0.19757070499999826
+    },
+    "normal_shutdown": true,
+    "elapsed_s": 67.835,
+    "peak_owned_rss_bytes": 1671512064,
+    "minimum_host_available_bytes": 45856387072
+  },
+  "activity_round_trip": {
+    "mode": "candidate",
+    "scenario": "activity",
+    "timings": {
+      "initial_complete_s": 14.178923872066662,
+      "prepared_open_s": 0.03066186886280775,
+      "navigate_s": 0.0012207080144435167,
+      "save_s": 16.662124042166397,
+      "fresh_complete_s": 13.086857186164707
+    },
+    "input_sha256": "9a15008f87e3ad7ade67cd1ea07197536936fbb1bdcea130eb777653b4a58ab2",
+    "output_sha256": "4f21d68e981be777f3eed82c24f64c1b95f135f05b4c459bb87933db7fb0e24e",
+    "bytes_written": 8341212,
+    "point_digests": [
+      "37dd68485e9fd707799d3ed34929bf55fd0f78e62cab1b58ea34af08d41a7fdb",
+      "3239e39dbba2bad5f6bd47a756ffee854b67356e395f7fd8a4a0f60fdefd59d7"
+    ],
+    "source_count": 1,
+    "elapsed_s": 47.188,
+    "peak_owned_rss_bytes": 563027968,
+    "minimum_host_available_bytes": 46540570624
+  },
+  "selected_offline_gates": {
+    "enclosed-regressions": {
+      "result": "PASS exit=0 | 74 passed, 84 deselected | 51.16s",
+      "elapsed_s": 52.136,
+      "peak_owned_rss_bytes": 254730240,
+      "minimum_host_available_bytes": 46245085184
+    },
+    "standalone-deck": {
+      "result": "PASS exit=0 | 32 passed | 97.24s",
+      "elapsed_s": 98.227,
+      "peak_owned_rss_bytes": 238731264,
+      "minimum_host_available_bytes": 45855952896
+    }
+  }
+}
