@@ -12,11 +12,12 @@ updated through 2026-11-12. The target is 0.15.0, confirmed on 2026-10-24.
 The maintainer explicitly defers the independent/uncoached researcher session
 until after 0.15.0; it remains `not_reviewed` and supplies no participant acceptance.
 Full Card exploration and the other B7 acceptance dimensions retain their scope.
-Release consolidation, candidate selection and publication remain paused. The current
+At this draft's checkpoint, release consolidation, candidate selection and publication
+remained paused. The
 [scope](../../devguide/pending_proposals/release_consolidation_0150.md) and
 [completion inventory](../../devguide/pending_proposals/card_exploration_completion_0150.md)
-override the earlier preparation order. `release_plan.toml` still describes published
-0.14.0. No candidate artifact, new tag, schema freeze or release qualification
+override the earlier preparation order. The 0.14.0 release plan applied at the time.
+No candidate artifact, new tag, schema freeze or release qualification
 is established by this draft.
 
 ## Explicit milestone limitation: grouped ligand flags (#192)

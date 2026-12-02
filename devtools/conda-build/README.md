@@ -142,9 +142,19 @@ current 0.9.0-based Ackredit editable satisfies the public minimum, with runtime
 distribution agreement and a passing pip check (2026-10-04). Provider #81 records
 the earlier Git-version mismatch and receiving confirmation.
 
+## Forgejo source candidate 0.16.0
+
+The [0.16.0 release notes](release_notes_0.16.0.md) describe the Explorer,
+the frozen Card schema and the source delivery scope. The preliminary
+compatibility writer uses a local `linux-64` recipe restricted to Python 3.14.
+Its installed source, package and public input checks are recorded in the
+[schema-freeze receipt](receipts/sabueso_0.16.0_local_schema_freeze_2026-12-02.json).
+The source candidate uses exact-commit validation under the
+[interim MolI policy](https://git.uibcdf.org/MolI/MolI/src/branch/main/devguide/policies/interim_linux_validation_and_conda.md).
+
 ## Published 0.14.0 (#134)
 
-The current `release_plan.toml` selects 0.14.0 and the staged route;
+The 0.14.0 release used the staged route;
 `release_notes_0.14.0.md` states the consolidation scope and known limits. The
 installed matrix now includes taxonomy observation and unchanged residue,
 isoform/sequence, supplied-file, notebook and public HK2 regressions, alongside

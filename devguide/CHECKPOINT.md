@@ -1,9 +1,26 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-01 (local)**. Start with
+Current working-state checkpoint is **2026-12-02 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
+
+## Prepare the 0.16.0 Forgejo source release
+
+The functional candidate follows the Linux desktop checks below. On Ixtlilton
+the public offline suite at `4043ff26` ran all 10,587 selected cases, including
+373 failures. The recovery at `463df2cb` supplies the capture index to the
+historical test fixtures, corrects the saved-workspace reseal and current
+ligand assertions, and rejects malformed exploration formats before dispatch.
+The targeted recovery passed 206 cases before its agreed time limit, including
+all 19 ordinary cases. The 167 remaining cases belong to exact-candidate
+validation.
+
+The preliminary installed Conda writer freezes schema `0.3.14`. The
+[0.16.0 release notes](../devtools/conda-build/release_notes_0.16.0.md)
+describe the source scope. Forgejo publication requires the complete offline
+gate for this candidate under the interim Linux x86-64 and Python 3.14 policy.
+[Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
 
 ## Resume after the 2026-12-01 checkpoint
 
@@ -3773,8 +3790,8 @@ applicable API/test guidance in the same change.
 | Scope | Current state and evidence |
 | --- | --- |
 | Published package | **0.14.0**, source/tag `78623d0`; installed OS/Python gates, public install and Zenodo archive are recorded in the [release receipt](../devtools/conda-build/receipts/sabueso_0.14.0_public_2026-10-09.json) |
-| Published schema | **0.3.13**; published versions, shapes and frozen Cards remain immutable |
-| Development schema | **0.3.14**, unpublished, 1,985 recorded paths; see [SCHEMA](SCHEMA.md), migrations and the shape gate |
+| Public Conda package schema | **0.3.13** in Sabueso 0.14.0 |
+| Forgejo source candidate schema | **0.3.14**, frozen for 0.16.0, with 1,985 recorded paths; see [SCHEMA](SCHEMA.md) |
 | Packet mapping | Current development default **`packet_aspects@16`**, as declared in `sabueso/core/packets.py`; original mappings retain their own meanings. Packet mapping, Card schema and exploration file format are separate versions |
 | Clean pre-reader LIVE source | `1145ea3` / SDK202: LIVE shared literature; [1,202 selected cases](evidence/literature_live_checkpoint_20261107.json), plus separately scoped post-commit controls. Its genuine capture precedes independent saved reading |
 | Earlier complete local baseline | `7ec81ce`: 9,276 distinct passed with [exact hashes](evidence/destination_checkpoint_20261106.json) against transferred parent `0e4d7d4a80e3a32437acea25204bef80b185f981`. This historical result does not qualify the current reader |
@@ -3784,7 +3801,7 @@ applicable API/test guidance in the same change.
 | Current local shared saved reader | Semantic @19 / sharing @20: [9,466 distinct passing local cases](evidence/literature_saved_checkpoint_20261107.json), exact 19-phase composition and preserved older formats. Copied literature/Bio receiving passes; exact-head hosted, installed-artifact and independent human acceptance remain open |
 | Machine migration | All 10,654 declared payload files were restored and independently hash-verified, including 37 protected originals. Both ZIPs and auxiliary staging were removed at the maintainer's request. Retained manifests/receipts remain local; the active released receptor checkout is now `../pytest-receptor-1.2.0` |
 | Hosted receiving | Latest read-only metadata observation, 2026-11-07 03:27 UTC: corrected `896eaf8` run `42311030582` has 13 successful jobs and four queued macOS jobs; overall conclusion remains pending. This observation starts no CI and does not supply missing full logs or qualify newer code. The earlier `7ec81ce` Windows encoding failure and its original receipts remain preserved |
-| Release target | **0.15.0**, the full agreed exploration design and validated human experience; [consolidation](pending_proposals/release_consolidation_0150.md) remains paused. No release/tag/freeze/staging is authorized |
+| Release target | **0.16.0** for the Forgejo source release. Public package delivery and the other native platform lanes remain pending |
 
 ## Latest implementation and qualification
 

@@ -6641,6 +6641,7 @@
     "recovery_inputs": {
      "repository": [
       "temp_data/frozen_cards/schema_0.3.13__P60174.json",
+      "temp_data/frozen_cards/schema_0.3.14__P60174.json",
       "temp_data/uniprot_isoforms/P60174-1.fasta",
       "temp_data/uniprot_isoforms/P60174-3.fasta",
       "temp_data/uniprot_isoforms/P60174-4.fasta",

@@ -1,7 +1,7 @@
-version = "0.14.0"
+version = "0.16.0"
 route = "staged"
-reason = "A substantial consolidation release after 0.13.0: bounded native source and supplied-file access, explicit sequence/residue knowledge, independent protein/molecule/disease journeys, clinical bibliography, and conservative source-state and taxonomy integrity fixes. Freeze additive card schema 0.3.13 from a clean installed preliminary local Conda candidate. Retain protected originals outside publication and distinguish native access from card enrichment and live qualification. Ackredit >=0.9.0 and the qualified public minimum closure remain unchanged. Require exact-SHA CI/governance and all Linux/macOS-arm64/Windows x Python 3.11-3.14 installed gates for one immutable staging archive before publication. Complete private consumer routes (#132), SQLite connection lifetime (#133) and broader acquisition/bibliography coverage (#108) remain explicit limitations."
-decision_by = "Maintainer-approved substantial release preparation on 2026-10-09; plan prepared by Codex; stable publication follows exact-artifact gates"
+reason = "The interactive Card and Deck Explorer and the frozen Card schema 0.3.14 warrant a substantial release. The maintainer authorized a Forgejo source tag after exact-source validation under the interim Linux x86-64 and Python 3.14 policy. Public artifact delivery retains the staged route, exact-commit workflow gates and installed-package qualification."
+decision_by = "Maintainer approval for Forgejo source delivery, 2026-12-02; public artifact delivery remains pending"
 required_workflows = [
   ".github/workflows/ci.yml",
   ".github/workflows/moli-governance.yml",
