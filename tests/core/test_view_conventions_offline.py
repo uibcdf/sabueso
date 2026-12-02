@@ -11,7 +11,9 @@ import warnings
 import pytest
 
 from sabueso import ligand_deck, resolve_protein_card
+from sabueso.core.card_access import LOCATION_FORMAT
 from sabueso.core.labels import molecule_label
+from sabueso.core.snapshot import SNAPSHOT_ID
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.db.chembl import FixtureChEMBLClient
 from sabueso.tools.db.interpro import FixtureInterProClient
@@ -70,6 +72,11 @@ def _offending(node, path=""):
                 and REF.match(value)
                 and not key.endswith("_ref")
                 and key not in EXEMPT
+                and not (
+                    key == "snapshot_id"
+                    and node.get("format") == LOCATION_FORMAT
+                    and SNAPSHOT_ID.fullmatch(value)
+                )
             ):
                 yield here
             yield from _offending(value, here)

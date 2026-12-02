@@ -347,7 +347,11 @@ def test_opt_in_crossing_comparison_and_tables_explain_the_same_count_scope(
     explanation = c.explain_ligand(
         molecule.id, deck, measurement_rule=RULE, counting_rule=counting_rule
     )
-    assert explanation["rule"]["rule"] == "ligand_deck_explanation@4"
+    assert explanation["rule"]["rule"] == "ligand_deck_explanation@6"
+    parameters = explanation["rule"]["parameters"]
+    assert parameters["measurement_rule"] == RULE
+    assert parameters["counting_rule"] == counting_rule
+    assert parameters["investigation_flag_rule"] == "ligand_investigation_flag@1"
     assert explanation["items"][0]["item"] == view["items"][0]
     compared = c.compare_ligands(
         deck, c, deck, measurement_rule=RULE, counting_rule=counting_rule

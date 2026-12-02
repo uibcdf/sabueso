@@ -19,6 +19,7 @@ import pytest
 
 import sabueso
 from sabueso.core.card import Card
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_exploration_storage import _restore, _seal
 from sabueso.core.errors import ArgumentError, StorageError
 from sabueso.core.snapshot import canonical_json
@@ -97,7 +98,7 @@ class Original:
     def access(self, name):
         state = self.case(name)["access_state"]
         captures = {
-            key: SimpleNamespace(
+            key: _Capture(
                 pin=row["pin"],
                 snapshot=row["snapshot"],
                 data=self.value(row["data_ref"]),

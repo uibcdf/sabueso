@@ -15,6 +15,7 @@ import pytest
 from test_card_sequence_change_original_offline import CASES
 from test_card_sequence_change_original_offline import original as original
 
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_sequence_change_history_v1 import restore_result, verify_result
 from sabueso.core.snapshot import canonical_json
 
@@ -294,7 +295,7 @@ def original_accesses(original, name):
     accesses = {}
     for key, state in states.items():
         captures = {
-            ref: SimpleNamespace(
+            ref: _Capture(
                 pin=capture["pin"],
                 snapshot=capture["snapshot"],
                 data=deepcopy(original.ref(capture["data_ref"])),

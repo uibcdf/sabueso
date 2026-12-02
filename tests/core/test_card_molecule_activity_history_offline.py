@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from sabueso.core.card_capture import _Capture
 from sabueso.core.errors import StorageError
 from sabueso.core.snapshot import canonical_json
 
@@ -113,7 +114,7 @@ class Original:
         state = case["access_states"][focal]
         keys = list(dict.fromkeys([*state["inputs"], *state["captures"]]))
         captures = {
-            key: SimpleNamespace(
+            key: _Capture(
                 pin=state["captures"][key]["pin"],
                 snapshot=state["captures"][key]["snapshot"],
                 data=self.value(state["captures"][key]["data_ref"]),
@@ -190,7 +191,7 @@ class MultiFocalOriginal(Original):
         keys = list(dict.fromkeys([*state["inputs"], *state["captures"]]))
         return SimpleNamespace(
             _captures={
-                key: SimpleNamespace(
+                key: _Capture(
                     pin=state["captures"][key]["pin"],
                     snapshot=state["captures"][key]["snapshot"],
                     data=self.value(state["captures"][key]["data_ref"]),

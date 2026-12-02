@@ -1377,8 +1377,12 @@ def _restore(
 
     _require(type(owned) is bool, "Internal bundle ownership requires a boolean.")
     transport.byte_budget("max_logical_bytes", max_logical_bytes)
+    _require(
+        isinstance(bundle, dict) and type(bundle.get("format")) is str,
+        "Unsupported exploration format.",
+    )
     investigation_report = None
-    if isinstance(bundle, dict) and bundle.get("format") in ENVELOPES:
+    if bundle["format"] in ENVELOPES:
         bundle, investigation_report = unwrap_investigation(bundle, expected_digest)
         expected_digest = bundle.get("bundle_digest")
     filter_report = None

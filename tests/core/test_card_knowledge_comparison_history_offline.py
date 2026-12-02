@@ -11,6 +11,7 @@ from test_card_knowledge_comparison_original_offline import CASES
 from test_card_knowledge_comparison_original_offline import original as original
 
 from sabueso.core.card_access import _handle
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_knowledge_comparison_history_v1 import (
     ADAPTER,
     restore_result,
@@ -83,7 +84,7 @@ def root_result(original, name):
         _focal_key=row["focal"],
         _inputs=original.ref(row["fields"]["inputs"]),
         _captures={
-            key: SimpleNamespace(
+            key: _Capture(
                 pin=value["pin"],
                 snapshot=value["snapshot"],
                 data=deepcopy(original.ref(value["data_ref"])),
@@ -213,8 +214,6 @@ def test_frozen_source_manifest_names_actual_clean_producer():
 
 
 def original_accesses(original, name):
-    from sabueso.core.card_capture import _Capture
-
     case = original.case(name)
     states = original.accesses(case)
     inputs = {}

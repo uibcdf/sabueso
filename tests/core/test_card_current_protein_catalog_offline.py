@@ -170,7 +170,8 @@ def test_workspace_reuses_exact_graph_for_a_distinct_deck_root(tmp_path, monkeyp
     member = source.panel()["items"][1]["ref"]
     source.dispatch({"name": "open", "item_ref": member, "revision": source.revision})
     source.dispatch({"name": "topic", "topic": "content", "revision": source.revision})
-    body, _ = workspace._compose_workspace(_Service(tmp_path, source))
+    body, _, _ = workspace._compose_workspace(_Service(tmp_path, source))
+    del body["bundle_digest"]
     (active,) = body["cards"].values()
     (deck,) = body["decks"].values()
     nav = body["current"]["session"]

@@ -145,7 +145,9 @@ def public_originals():
         deck = Deck([bts, benz])
         native["ligands"] = serialized_native(target.ligands(deck))
         native["ligand_explanations"] = {
-            name: serialized_native(target.explain_ligand(card.id, deck))
+            name: serialized_native(
+                target.explain_ligand(card.id, deck, investigation_flag_rule=None)
+            )
             for name, card in (("bts", bts), ("benz", benz))
         }
     return {
@@ -1326,7 +1328,9 @@ def test_native_crossing_cache_keeps_each_publicly_navigated_focal_molecule(
     before = [card.to_dict() for card in (first, target, second)]
     oracles = {
         card.pinned_ref(): serialized_native(
-            target.explain_ligand(card.id, Deck([first, second]))
+            target.explain_ligand(
+                card.id, Deck([first, second]), investigation_flag_rule=None
+            )
         )
         for card in (first, second)
     }
