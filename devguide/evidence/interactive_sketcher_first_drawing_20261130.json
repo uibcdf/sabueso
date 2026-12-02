@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Development-only first-drawing probe and existing application HTTP regression in the Linux editable checkout. No GUI or artifact publication.",
+  "environment": {
+    "name": "MolI_dev@3.14",
+    "python": "3.14.10",
+    "node": "v24.22.3"
+  },
+  "validator": {
+    "provider_commit": "bfd6901bd0995336fc1091d11259b0e6371f0b9f",
+    "build_input": "git archive of package.json, tsconfig.json and src",
+    "function": "receiveMolecularPreparation",
+    "entry_sha256": "15f6d064f364c97accd279ea4e08d3455caf8d2546fd3be4b9d40e6521593013",
+    "esm_files": 41,
+    "esm_filename_digest_map_sha256": "e35b494ae4fd7d471300264a6b37b734fcb1c90daa18756e46a7ebbd84441fda",
+    "also_receives_prior_pga_envelope": true
+  },
+  "currently_admitted_visual_zip": {
+    "sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "index_sha256": "29612b5ec333222ccb57d46cfcfa414feea26578c3eb3d979f8964cdfebf8f4f",
+    "request_bound_validation_export_available": false
+  },
+  "pinned_worker_sha256": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3",
+  "admitted": {
+    "sulfate": {
+      "card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:703be23a228c6f87f28b2caf85244129807ef694296a91b8e18ca3323bffd514",
+      "source_assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "source_generation": "a29589dffcb8f05b606dc792e983ab3be8f8e1c49c8b2c3daf422eb057fae2cd",
+      "response_sha256": "b9250c328da06cfaccf681c847f495316ea80cb868c91724ccfe3ea185a6de80",
+      "atoms": 5,
+      "bonds": 4,
+      "provider": {
+        "name": "RDKit",
+        "version": "2026.09.2",
+        "route": "python-rdkit-source"
+      }
+    },
+    "revised_sulfate": {
+      "card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:80bb19eaa21b2856edd08b11e3ae59ec78e3afed0c95c2953372561e5f9c151e",
+      "source_assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "source_generation": "59f2ff7a93314b0d382967884fd707b865d1c70972a4f9e199926b27f757ce85",
+      "response_sha256": "463fb3c1ef05d44a629dcc8a142d3c879cb627e959725097dce4dc8f2a512b97",
+      "atoms": 5,
+      "bonds": 4,
+      "provider": {
+        "name": "RDKit",
+        "version": "2026.09.2",
+        "route": "python-rdkit-source"
+      }
+    },
+    "pga": {
+      "card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:7e29c67c0a47bffe20f33b0db724d1dc967f3bb348753df43201222d18947366",
+      "source_assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "source_generation": "a149890418139d2ae6b2829aa1aac6b3af01db4e67839d416fc49499ff29a235",
+      "response_sha256": "3df9208d67a0faefdf599c2048a8ebcaf9b931f650a52fa8ef698f8f67969e8b",
+      "atoms": 9,
+      "bonds": 8,
+      "provider": {
+        "name": "RDKit",
+        "version": "2026.09.2",
+        "route": "python-rdkit-source"
+      }
+    }
+  },
+  "source_controls": {
+    "unlinked_assertion_refused": true,
+    "wrong_card_identity_refused": true,
+    "missing_stereo_refused": true,
+    "competing_declaration_refused": true
+  },
+  "response_controls": {
+    "different_card_with_same_source_text": true,
+    "different_ligand": true,
+    "wrong_document_id": true,
+    "wrong_source_assertion": true,
+    "wrong_source_generation": true,
+    "wrong_source_text": true,
+    "wrong_context": true,
+    "wrong_depiction_generation": true,
+    "dangling_bond": true,
+    "nonfinite_coordinate": true,
+    "wrong_export_type": true
+  },
+  "trust_boundary_control": "The provider validator accepted an unrelated well-formed graph with the correct echoed identity. Chemistry remains delegated to the qualified pinned provider runtime.",
+  "existing_worker_http_regression": {
+    "bts_same_document_and_source": true,
+    "pga_card_and_both_occurrences_and_scoped_reopen_match": true,
+    "stale_job_retired_and_stale_revision_refused": true,
+    "portable_unchanged_sha256": "40aa4d20a3805966fb832fabe9720b5b0ab222d93daf5e31bcfbeb785725e97a"
+  },
+  "selected_offline_tests_passed": 27,
+  "application_status": "The general route is a local probe. Explorer continues requiring its admitted BTS and PGA drawing profiles. A supported renderer artifact and application receiving of the full envelope are pending."
+}

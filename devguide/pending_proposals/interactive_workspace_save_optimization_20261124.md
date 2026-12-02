@@ -106,9 +106,9 @@ header alone, after shared-value expansion.
 
 ## 2. Assemble the workspace from canonical component bytes
 
-The current save workflow prepares native packets, serializes and
-decodes each into detached JSON, and serializes those components again to derive
-their workspace keys and account for bytes. It subsequently serializes the
+The measured baseline prepared native packets, serialized and
+decoded each into detached JSON, and serialized those components again to derive
+their workspace keys and account for bytes. It subsequently serialized the
 envelope to seal it and to write it. Admission derives the workspace digest,
 canonical size and nested component names separately. Preserve the exact digest
 calculation on every external receiving path. Within one operation, multiple
@@ -136,6 +136,10 @@ probe's 3.20 and 1.39 s reductions describe outer assembly only. Native packet
 preparation, verification and compression still contribute to measured save
 time. Verify peak process memory on the actual path since retained fragments
 and an assembled envelope can coexist. [Exact-byte probe](../evidence/interactive_workspace_save_analysis_20261124.json)
+
+The [composer follow-up](#assemble-the-normalized-workspace-once) uses the
+normalized component bytes for the portable envelope and preserves independent
+admission.
 
 ## 3. Reduce repeated native work where identity is exact
 
@@ -442,6 +446,110 @@ verification in 0.34 s and the saved file reopened at the exact assertion in
 occurrence 1. The measurements are individual observations.
 [Source detail receipt](../evidence/interactive_scoped_source_detail_save_20261126.json)
 
+### Save after returning from a source assertion
+
+From Sources in a prepared workspace @1 with an independently attached Card,
+open an assertion and return to its list. The portable save retains the
+visited detail in the Card graph, including when a page change precedes the
+visit. The normal writer still builds and verifies the new Card packet. It
+reuses the original Deck's admission for that save after checking the output
+seal, Deck address, logical cost and Card-to-Deck binding.
+
+On the five-entry public Deck at the second HsTIM occurrence, two paired
+backend runs on Linux/Python 3.14 gave medians of 44.32 s on the ordinary
+path and 37.56 s with Deck reuse, including cache preparation after writing.
+Native Deck admissions fell from two to one. Both paths admitted the active
+Card twice. Fresh readers recovered offset 40, the assertion and its
+resolved locations, and the exact Card and Deck return points. The four
+outputs carry the same Deck address and logical byte charge.
+
+An automated Linux Qt run from the editable checkout saved in 60.53 s with
+the public 1TCD model active. The reading and viewport camera stayed in place.
+A fresh complete Qt reader recovered the Sources page, assertion and Back
+trail with the model absent. The Qt time is a single observation.
+
+One instrumented backend save spent 28.23 s composing the workspace,
+including 9.44 s admitting the original and 9.12 s preparing the Card.
+It then spent 6.12 s verifying the candidate and 1.90 s writing gzip.
+[Sources return receipt](../evidence/interactive_sources_return_save_20261129.json)
+
+### Assemble the normalized workspace once
+
+After the native Card and Deck packets cross the JSON normalization boundary,
+the composer retains each canonical UTF-8 component once. It uses those bytes
+for the address, decoded-byte accounting and the sealed workspace envelope.
+For a saved query, it serializes any original components absent from that
+composition using their canonical JSON. The complete receiver still checks
+the envelope and native content before publication.
+
+A scoped Sources save can inspect the original for a retained shortcut before
+falling back to complete composition. The same decoded bundle now reaches the
+complete receiver within that save, which validates it and replays the scoped
+journal with the original occurrence and page offsets.
+
+After returning from a Sources assertion at the second HsTIM entry of the
+public five-occurrence Deck, two paired Linux/Python 3.14 backend runs gave
+save medians of 38.10 s and 35.01 s. Envelope assembly fell from 1.20 s to
+0.20 s and peak process RSS moved from 761 MiB to 711 MiB. The original was
+decoded once per save. Native Card preparation still took about 9 s. Reopening
+checked the canonical output, the original Deck address, the assertion's
+typed locations and the exact Sources, Card and Deck return points.
+
+The automated Linux Qt run saved in 45.70 s with public 1TCD active and kept
+the viewport and camera. A fresh complete Qt reader recovered the same Back
+trail with the model absent. The Qt time is a single observation.
+[Workspace composition receipt](../evidence/interactive_workspace_composition_20261129.json)
+
+### Reuse the native Card size before sealing
+
+In the public HsTIM Sources return, the initial profile attributed 4.59 s to
+native packing, 1.75 s to preparing views and 1.17 s to a separate size walk.
+The format-36 packer already measures the original and the packed candidate.
+The writer uses the chosen size and adds the exact seal overhead before
+applying the existing decoded-byte limit. This also covers a format-35
+fallback when the original is below the packing threshold or when sharing
+saves too little. The logical-byte limit and independent admission still apply.
+
+In two paired Linux/Python 3.14 backend runs, median Card preparation moved
+from 8.51 s to 7.42 s. The separate size walk took 1.19 s in the baseline.
+Median total save time was 33.22 s and 33.26 s in the same runs.
+
+For the same fixed HsTIM graph, both writers produce the same 22,021,595
+sealed bytes. Complete readers recover the same typed assertion locations,
+Deck address and Back trail from the independently saved workspaces. An
+installed local Linux wheel passed the 113-case codec module outside the
+checkout. Automated Qt on that wheel saved with the public 1TCD camera
+active and reopened the same reading in a fresh complete application.
+[Native Card size receipt](../evidence/interactive_native_card_size_20261129.json)
+
+### Shorten format-36 packing lookups
+
+The writer uses compact typed keys for previously encoded physical records.
+A literal string stays distinct from a reference to the same address.
+Booleans and floats keep their type markers and floats retain signed zero.
+Logical size measurement reads a cached scalar length once per lookup and
+checks the same ceiling as each container grows.
+
+Two fresh Linux/Python 3.14 processes compared alternating writer orders on
+the fixed HsTIM Card captured inside each process. The eight measurements
+gave median packing CPU times of 5.46 s and 5.12 s. Each comparison produced
+identical sealed bytes and recovered the complete logical graph. The sealed
+packet has 53,548 physical records, 22,021,595 physical bytes and a logical
+charge of 30,312,687 bytes.
+
+In the four complete backend saves, median packing CPU time moved from
+4.97 s to 4.56 s. Total save medians were 35.59 s and 35.45 s. Independent
+complete readers checked the assertion, typed locations and original Back
+trail for all four files.
+
+The local sdist, wheel and installation retain the exact source files and
+seven `SOURCE.json` resources. The 114-case codec module passes from the
+installed wheel outside the checkout. Automated Qt preserves the 1TCD
+camera during saving and recovers the reading in a fresh complete process.
+The first reopen reaches the harness's 15-second initial render limit.
+The retry passes with a 45-second allowance and the same content checks.
+[Format-36 packing receipt](../evidence/interactive_format36_packing_20261129.json)
+
 ### Save a retained ligand-site comparison
 
 Open **Ligand-site comparisons** from the prepared overview of the public
@@ -539,6 +647,44 @@ One Linux Qt/Xvfb run opened activity in 0.13 s, saved in 23.55 s and
 reopened the recent save in 0.49 s. Back reached the exact overview both
 during the save and after reopening.
 [BTS activity receipt](../evidence/interactive_retained_bts_activity_20261126.json)
+
+### Save the retained BTS assay
+
+The background writer can save the direct route from original activity
+records to their retained context and assay. It admits the original workspace
+and replays both actions. Each destination must resolve to its original native
+node and exact parent in the admitted Card component. The new portable
+workspace uses the same Card and Deck packets and independently checks the
+new application trail, expected position, save closure and logical byte charge.
+A route without that binding uses ordinary composition.
+
+On the same public BTS input, one matched backend run per version put saving
+at 66.93 s before the change and 29.50 s with the reused packets. The earlier
+writer spent 26.32 s verifying the original and 26.78 s verifying the
+recomposed candidate. The new writer admits the native components once, in
+24.63 s. An independent complete reopen preserves the assay, its original
+Deck occurrence and both Back steps. One automated Qt save takes 29.97 s
+on the same original and produces the same portable bytes as the measured
+backend save. A fresh complete Qt reopen takes 27.35 s. The 18 selected
+offline cases pass in three separately bounded runs. [Receiving receipt](../evidence/interactive_prepared_assay_save_20261128.json)
+
+### Save a query with an unchanged prepared return point
+
+The background writer can carry the original Card and Deck packets and
+application position into the first query's return history. It binds the
+original bytes to the checked cache receipt, composes the newly acquired
+Card and query report, and fully verifies the resulting workspace once.
+Publication requires that the verified return position match the captured
+point. A moved return position or a candidate outside the reuse budget uses
+ordinary composition.
+
+The two public receiving cases are a MONDO term and a PDB CCD component.
+Both save the original packets and return from a freshly opened query report
+to the same native link, repeated occurrence and filtered Deck. On the
+same prepared inputs, one backend run per version measured 7.06 to 3.52 s
+for MONDO and 8.99 to 4.40 s for PDB CCD. The automated Qt toolbar saves
+took 5.38 s and 6.87 s with the prepared cache.
+[Receiving receipt](../evidence/interactive_prepared_record_queries_20261129.json)
 
 ### Reuse verification for exact shared Card graphs
 
@@ -730,7 +876,7 @@ same rendered panels, positions and logical charges. Native checks
 reject a changed record address, a changed field seal, a changed packet
 seal and a proof bound to another decoded object. The large source-page
 and retained activity journeys keep their original portable bytes.
-Resume with the [researcher and receiving checkpoint](../CHECKPOINT.md#resume-after-the-2026-11-28-checkpoint).
+Resume with the [researcher and receiving checkpoint](../CHECKPOINT.md#resume-after-the-2026-11-29-checkpoint).
 [Native wire receipt](../evidence/interactive_workspace_native_wire_20261128.json)
 
 ## Increase format capacity after the measured changes

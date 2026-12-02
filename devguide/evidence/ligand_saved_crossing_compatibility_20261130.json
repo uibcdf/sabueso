@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/125",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Saved native crossing verification under the historical last-wins calculation. New live grouping remains a separate scientific decision.",
+  "implementation_sha256": {
+    "sabueso/core/card_exploration_molecule_activity.py": "f4076feca8f76516dedac02332c191a61f1a25a3fad1b2f9ac3a46d9c1f2c80a",
+    "sabueso/core/card_molecule_activity_history_v1.py": "a79ab489802ef12aa9de768bd0328105d9174f940ccb29e693976f552acbdc3f"
+  },
+  "exact_pre_change_synthetic_file": {
+    "file_sha256": "80eb72675ed0712845b258a9ded04593c686bb4b14f8116621112615807f81d2",
+    "view_ref": "XV_45b019495bfe2204071eb19772b66c532620b704422324f0ec42ced8d5787f02",
+    "result_ref": "XR_6482715e7dc362ed792e357b5987ea503a7c173002e9ca9fad72332a47f91062",
+    "back_view_ref": "XV_ce7479e2d828594962b92efb0e70fb6c34a07e75fe886dc91b6fc2f3e87d3ec4",
+    "payload_sha256": "0ba817551aabe0cb33871e66c1c263eeb263bfb31895e2b0b65b0cbd7d8f01ad",
+    "source_retained": true,
+    "previously_refused_seed": 1,
+    "qualified_reader_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_file_preserved": true,
+    "resaved_copy_sha256": "140fc7dba5938d10440f6dcf11a4d6cafa2417a03f05dfc418f918f1fdd5344c",
+    "resave_reopened_in_different_process": true
+  },
+  "pytest_gates": {
+    "saved_ligand_flag_order_offline": "2 passed including opposite order, resave, impossible combination and exact scalar types",
+    "public_focal_crossing_isolation": "3 passed",
+    "genuine_sdk216_original_saved_file": "1 passed"
+  },
+  "remaining": "Agree the scientific meaning of newly grouped values in live crossings and site summaries under #125."
+}

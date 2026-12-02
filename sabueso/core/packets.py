@@ -575,7 +575,7 @@ def _facts(aspect: str, card: Any, *, mapping: str = ASPECT_MAPPING) -> Dict[str
 
             native = ligand_sites_view(card)
         else:
-            native = card.ligand_sites()
+            native = card.ligand_sites(investigation_flag_rule=None)
         return {**native, **_fields(card, ["annotations.kinase_pocket"])}
     if aspect == "bioactivities":
         return card.bioactivities(

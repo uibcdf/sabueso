@@ -5,14 +5,13 @@ records share storage only; equal records never establish molecular identity.
 Original exploration verifiers receive the complete logical views unchanged.
 """
 
-import hashlib
 import math
-from dataclasses import dataclass
 from functools import lru_cache
 from json.encoder import encode_basestring
 
+from . import _shared_exploration_wire as shared_wire
 from .errors import ArgumentError, StorageError
-from .snapshot import ALGORITHM, canonical_json, digest
+from .snapshot import canonical_json, digest
 
 FORMAT = "sabueso.card_exploration@36"
 RULE = "shared_exploration_values@12"
@@ -22,16 +21,6 @@ PACK_THRESHOLD = 16 * 1024**2
 MIN_SAVING = 1024**2
 TEXT_THRESHOLD = 256
 MEMO_LIMIT = 4096
-_SEALED_MEMBERS = {
-    "format",
-    "producer",
-    "representation",
-    "logical_bytes",
-    "root",
-    "values",
-    "digests",
-    "bundle_digest",
-}
 BASE_FORMATS = {"sabueso.card_exploration@35"}
 BASE_MEMBERS = {
     "format",
@@ -103,18 +92,18 @@ def measure(value, limit=LOGICAL_LIMIT):
 
     def visit(node):
         if not isinstance(node, (dict, list, tuple)):
-            _require(
-                node is None or isinstance(node, (str, bool, int, float)),
-                "Unsupported shared exploration scalar.",
-            )
+            if node is not None and not isinstance(node, (str, bool, int, float)):
+                raise StorageError("Unsupported shared exploration scalar.")
             key = (type(node), float(node).hex() if isinstance(node, float) else node)
-            if key not in scalars:
-                scalars[key] = _scalar_size(node)
-            return scalars[key]
+            size = scalars.get(key)
+            if size is None:
+                size = scalars[key] = _scalar_size(node)
+            return size
         identity = id(node)
         if identity in memo:
             return memo[identity]
-        _require(identity not in active, "Cyclic logical exploration value.")
+        if identity in active:
+            raise StorageError("Cyclic logical exploration value.")
         active.add(identity)
         if isinstance(node, dict):
             _require(
@@ -124,12 +113,14 @@ def measure(value, limit=LOGICAL_LIMIT):
             size = 2 + max(0, len(node) - 1)
             for key, child in node.items():
                 size += visit(key) + 1 + visit(child)
-                _check_size(size, limit)
+                if limit is not None and size > limit:
+                    _check_size(size, limit)
         else:
             size = 2 + max(0, len(node) - 1)
             for child in node:
                 size += visit(child)
-                _check_size(size, limit)
+                if limit is not None and size > limit:
+                    _check_size(size, limit)
         active.remove(identity)
         memo[identity] = size
         return size
@@ -145,7 +136,12 @@ def measure(value, limit=LOGICAL_LIMIT):
 
 
 def pack(
-    bundle, limit=LOGICAL_LIMIT, *, threshold=PACK_THRESHOLD, min_saving=MIN_SAVING
+    bundle,
+    limit=LOGICAL_LIMIT,
+    *,
+    threshold=PACK_THRESHOLD,
+    min_saving=MIN_SAVING,
+    _sealed_bytes=None,
 ):
     """Encode a large unsealed original bundle; smaller bundles keep their format."""
     _require(bundle.get("format") in BASE_FORMATS, "Unsupported original format.")
@@ -153,9 +149,15 @@ def pack(
         not ({"digests", "bundle_digest"} & set(bundle)),
         "Shared packing requires an unsealed original bundle.",
     )
+
+    def sized(packet, unsealed_bytes):
+        if _sealed_bytes is not None:
+            _sealed_bytes.append(sealed_size(packet, _unsealed_bytes=unsealed_bytes))
+        return packet
+
     logical_bytes = measure(bundle, limit)
     if logical_bytes <= threshold:
-        return bundle
+        return sized(bundle, logical_bytes)
     # Keep exact physical-encoding work local to this packing call.
     cached_text_size = lru_cache(maxsize=MEMO_LIMIT)(_scalar_size)
     values, memo = {}, {}
@@ -166,20 +168,21 @@ def pack(
     record_refs = OrderedDict()
 
     def token_key(token):
-        if token is None:
-            return ("null",)
         kind = type(token)
-        if kind is bool or kind is int or kind is str:
-            return (kind.__name__, token)
+        if kind is str or kind is int:
+            return token
+        if token is None:
+            return ()
+        if kind is bool:
+            return (bool, token)
         if kind is float:
             # Numeric equality must not merge signed zero or numeric kinds.
-            return ("float", token.hex())
-        if (
-            kind is dict
-            and set(token) == {"value_ref"}
-            and type(token["value_ref"]) is str
-        ):
-            return ("reference", token["value_ref"])
+            return (float, token.hex())
+        if kind is dict and len(token) == 1:
+            ref = token.get("value_ref")
+            if type(ref) is str:
+                # A literal string can contain the same address.
+                return (ref,)
         return None
 
     def record_key(record):
@@ -207,7 +210,8 @@ def pack(
 
     def encode(value):
         nonlocal pool_fields_size
-        if not isinstance(value, (dict, list, tuple)):
+        container = isinstance(value, (dict, list, tuple))
+        if not container:
             if (
                 not isinstance(value, str)
                 or (
@@ -252,8 +256,8 @@ def pack(
                 _scalar_size(ref) + 1 + len(encoded_record.encode("utf-8"))
             )
         token = {"value_ref": ref}
-        if isinstance(value, (dict, list, tuple)):
-            memo[id(value)] = token
+        if container:
+            memo[identity] = token
         return token
 
     root = encode(bundle)
@@ -279,15 +283,17 @@ def pack(
         + 2
         + pool_size
     )
-    return packed if logical_bytes - physical_size >= min_saving else bundle
+    if logical_bytes - physical_size >= min_saving:
+        return sized(packed, physical_size)
+    return sized(bundle, logical_bytes)
 
 
-def sealed_size(bundle):
+def sealed_size(bundle, *, _unsealed_bytes=None):
     """Exact canonical size including integrity fields, before allocating that text."""
     placeholder = digest("")
     digests = {key: placeholder for key in bundle}
     return (
-        measure(bundle, None)
+        (measure(bundle, None) if _unsealed_bytes is None else _unsealed_bytes)
         + _scalar_size("digests")
         + 1
         + measure(digests, None)
@@ -297,90 +303,6 @@ def sealed_size(bundle):
         + _scalar_size(placeholder)
         + 1
     )
-
-
-@dataclass(frozen=True)
-class _SharedWireBinding:
-    bundle: dict
-    members: dict
-    digest: str
-
-
-def _bind_enclosed_card(bundle):
-    """Return one canonical encoding and its physical checks for this packet."""
-    if (
-        type(bundle) is not dict
-        or bundle.keys() != _SEALED_MEMBERS
-        or bundle["format"] != FORMAT
-        or bundle["representation"] != RULE
-    ):
-        return None
-    values = bundle["values"]
-    if (
-        type(values) is not dict
-        or not values
-        or any(type(key) is not str for key in values)
-    ):
-        return None
-    wire = bytearray()
-    try:
-        members, actual = _physical_digests(bundle, values, wire=wire)
-    except StorageError:
-        # The whole workspace must still be checked before the native reader
-        # reports a malformed record. Publish only a complete encoding.
-        return None
-    return wire, _SharedWireBinding(bundle, members, actual)
-
-
-def _physical_digests(bundle, values, *, wire=None):
-    """Verify record seals and hash the same canonical bytes into both bindings."""
-    members = {}
-    outer = hashlib.new(ALGORITHM, b"{")
-    if wire is not None:
-        # The closed format places the sealed digest first and values last.
-        wire.extend(
-            b'{"bundle_digest":'
-            + canonical_json(bundle["bundle_digest"]).encode("utf-8")
-            + b","
-        )
-    separator = b""
-    for key in sorted(bundle.keys() - {"bundle_digest", "values"}):
-        field = canonical_json(bundle[key]).encode("utf-8")
-        if key != "digests":
-            members[key] = f"{ALGORITHM}:{hashlib.new(ALGORITHM, field).hexdigest()}"
-        prefix = separator + encode_basestring(key).encode("utf-8") + b":"
-        outer.update(prefix)
-        outer.update(field)
-        if wire is not None:
-            wire.extend(prefix)
-            wire.extend(field)
-        separator = b","
-
-    # The closed outer key set places values last. Each verified value ID is
-    # ASCII without JSON escapes, so the entry can reuse the encoded record.
-    outer.update(b',"values":{')
-    if wire is not None:
-        wire.extend(b',"values":{')
-    pool = hashlib.new(ALGORITHM, b"{")
-    separator = b""
-    for key in sorted(values):
-        record = values[key]
-        _require(type(record) is dict, "Shared exploration value digest differs.")
-        record_wire = canonical_json(record).encode("utf-8")
-        expected = f"SV_{ALGORITHM}:{hashlib.new(ALGORITHM, record_wire).hexdigest()}"
-        _require(key == expected, "Shared exploration value digest differs.")
-        entry = separator + b'"' + expected.encode("ascii") + b'":' + record_wire
-        pool.update(entry)
-        outer.update(entry)
-        if wire is not None:
-            wire.extend(entry)
-        separator = b","
-    pool.update(b"}")
-    outer.update(b"}}")
-    if wire is not None:
-        wire.extend(b"}}")
-    members["values"] = f"{ALGORITHM}:{pool.hexdigest()}"
-    return members, f"{ALGORITHM}:{outer.hexdigest()}"
 
 
 def unpack(
@@ -394,7 +316,7 @@ def unpack(
     """Verify the physical DAG and its logical work budget before reconstruction."""
     _require(
         type(bundle) is dict
-        and bundle.keys() == _SEALED_MEMBERS
+        and bundle.keys() == shared_wire._SEALED_MEMBERS
         and bundle["format"] == FORMAT
         and bundle["representation"] == RULE,
         "Unsupported shared exploration representation.",
@@ -415,7 +337,7 @@ def unpack(
         "Missing or malformed shared exploration values.",
     )
     if _wire_binding is None:
-        members, actual = _physical_digests(bundle, values)
+        members, actual = shared_wire._physical_digests(bundle, values)
     else:
         _require(_wire_binding.bundle is bundle, "Foreign Card wire binding.")
         members, actual = _wire_binding.members, _wire_binding.digest

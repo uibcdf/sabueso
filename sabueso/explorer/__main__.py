@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -28,6 +29,11 @@ def main():
         help="Reuse verified local workspaces through the read-only scope cache",
     )
     parser.add_argument(
+        "--experimental-recovery",
+        action="store_true",
+        help="Keep a private verified recovery checkpoint under the output directory",
+    )
+    parser.add_argument(
         "--experimental-model",
         type=Path,
         help="Development MolSysViewer preview of a supplied local model; no Card correspondence is inferred",
@@ -36,6 +42,16 @@ def main():
         "--sketcher-handoff",
         type=Path,
         help="Verified local MolSysSketcher BTS development ZIP for exact public captures",
+    )
+    parser.add_argument(
+        "--sketcher-preparer",
+        type=Path,
+        help="Verified MolSysSketcher worker for optional retained ligand preparation",
+    )
+    parser.add_argument(
+        "--experimental-sketcher-renderer",
+        type=Path,
+        help="Verified local renderer ZIP or resource prefix for first-time CCD preparation",
     )
     parser.add_argument(
         "--linked-sketcher-handoff",
@@ -53,6 +69,16 @@ def main():
     args = parser.parse_args()
     if args.experimental_scope and args.experimental_index:
         parser.error("Choose either the indexed prototype or the scoped reader.")
+    if args.experimental_recovery and (os.name != "posix" or args.experimental_index):
+        parser.error(
+            "Experimental recovery requires a POSIX host and a workspace reader."
+        )
+    if args.sketcher_preparer and (os.name != "posix" or not args.sketcher_handoff):
+        parser.error(
+            "The Sketcher worker requires a POSIX host and --sketcher-handoff."
+        )
+    if args.experimental_sketcher_renderer and not args.sketcher_preparer:
+        parser.error("The experimental renderer requires --sketcher-preparer.")
     if args.experimental_index and (
         not args.reading
         or args.experimental_model
@@ -81,19 +107,29 @@ def main():
         ]
         if args.experimental_scope:
             command.append("--experimental-scope")
+        if args.experimental_recovery:
+            command.append("--experimental-recovery")
         for key in (
             "card",
             "reading",
             "deck",
             "experimental_model",
             "sketcher_handoff",
+            "sketcher_preparer",
+            "experimental_sketcher_renderer",
             "linked_sketcher_handoff",
             "experimental_index",
         ):
             path = getattr(args, key)
             if path:
                 command.extend([f"--{key.replace('_', '-')}", str(path.resolve())])
-        process = subprocess.Popen(command)
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.PIPE
+            if args.experimental_recovery or args.sketcher_preparer
+            else None,
+        )
+        clean_close = False
         try:
             deadline = time.monotonic() + 60
             while not bootstrap.exists():
@@ -107,7 +143,7 @@ def main():
                     )
                 time.sleep(0.05)
             configuration = json.loads(bootstrap.read_text())
-            _window(
+            clean_close = _window(
                 configuration["url"],
                 args.debug_port,
                 args.capture_directory,
@@ -115,7 +151,16 @@ def main():
                 molecular_origin=configuration.get("molecular_origin"),
             )
         finally:
-            if process.poll() is None:
+            if process.stdin is not None:
+                try:
+                    if clean_close and process.poll() is None:
+                        from ._workspace_recovery import CLEAN_CLOSE
+
+                        process.stdin.write(CLEAN_CLOSE)
+                    process.stdin.close()
+                except BrokenPipeError:
+                    pass
+            elif process.poll() is None:
                 process.terminate()
             try:
                 process.wait(timeout=8)

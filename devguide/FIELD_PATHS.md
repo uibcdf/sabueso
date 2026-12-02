@@ -34,6 +34,15 @@ in exploration format @9, not a Card field or SourceAssertion. The native
 `sequence_context` and Card schema/shape are unchanged; see
 [the model design](pending_proposals/card_model_structural_navigation.md#fragment-continuation-acceptance--2026-11-05).
 
+Unpublished schema 0.3.14 retains RCSB's original `nonpolymer_entities` response
+at `source_assertion_store[].asserted_value.ligand_investigation_inputs.nonpolymer_entities`
+when supplied (Forgejo #125). The array and its
+`nonpolymer_entity_instances[].rcsb_nonpolymer_instance_validation_score`
+records keep native values and ordering. The existing
+`asserted_value.nonpolymer_entities` and RCSB ligand qualifiers remain the mapped
+entity summaries used by the @1 flag rule. Inspect the original input through
+Sources on the owning `relationships.has_structure` assertion.
+
 Unpublished schema 0.3.14 optionally retains RCSB nonpolymer entity and instance
 input at `source_assertion_store[].asserted_value.assembly_component_inputs.nonpolymer_entities`
 (#173). This is the original value of the dedicated GraphQL alias

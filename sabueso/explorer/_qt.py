@@ -19,6 +19,7 @@ def _window(
             raise ValueError("Invalid local development debug port")
         os.environ["QTWEBENGINE_REMOTE_DEBUGGING"] = f"127.0.0.1:{debug_port}"
     from PySide6.QtCore import QCoreApplication, QEvent, QTimer, QUrl
+    from PySide6.QtGui import QAction, QKeySequence
     from PySide6.QtWebEngineCore import (
         QWebEnginePage,
         QWebEngineProfile,
@@ -66,6 +67,7 @@ def _window(
         def __init__(self):
             super().__init__()
             self.close_allowed = False
+            self.normal_close = False
             self.check_pending = False
             self.close_generation = 0
             self.close_poll = QTimer(self)
@@ -74,6 +76,33 @@ def _window(
             self.close_watchdog = QTimer(self)
             self.close_watchdog.setSingleShot(True)
             self.close_watchdog.timeout.connect(self.unavailable_close)
+            zoom_in = QKeySequence.keyBindings(QKeySequence.StandardKey.ZoomIn)
+            equal = QKeySequence("Ctrl+=")
+            if equal not in zoom_in:
+                zoom_in.append(equal)
+            zoom_out = QKeySequence.keyBindings(QKeySequence.StandardKey.ZoomOut)
+            self.zoom_actions = []
+            for label, keys, step in (
+                ("Zoom in", zoom_in, 0.1),
+                ("Zoom out", zoom_out, -0.1),
+                ("Actual size", [QKeySequence("Ctrl+0")], 0),
+            ):
+                action = QAction(label, self)
+                action.setShortcuts(keys)
+                action.triggered.connect(lambda _checked, delta=step: self.zoom(delta))
+                self.addAction(action)
+                self.zoom_actions.append(action)
+
+        def zoom(self, step):
+            factor = round(self.zoomFactor() + step, 2) if step else 1.0
+            self.setZoomFactor(min(2.0, max(0.8, factor)))
+
+        def contextMenuEvent(self, event):
+            menu = self.createStandardContextMenu()
+            menu.addSeparator()
+            menu.addMenu("Zoom").addActions(self.zoom_actions)
+            menu.exec(event.globalPos())
+            menu.deleteLater()
 
         def closeEvent(self, event):
             if self.close_allowed:
@@ -106,6 +135,7 @@ def _window(
             self.close_watchdog.stop()
             if state == "ready":
                 self.close_poll.stop()
+                self.normal_close = True
                 self.close_allowed = True
                 self.close()
             elif state == "pending":
@@ -128,6 +158,7 @@ def _window(
                 QMessageBox.StandardButton.Cancel,
             )
             if answer == QMessageBox.StandardButton.Discard:
+                self.normal_close = True
                 self.close_allowed = True
                 self.close()
 
@@ -179,6 +210,7 @@ def _window(
     try:
         app.exec()
     finally:
+        normal_close = view.normal_close
         view.close_allowed = True
         view.check_pending = False
         view.close_generation += 1
@@ -190,3 +222,4 @@ def _window(
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
         profile.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    return normal_close

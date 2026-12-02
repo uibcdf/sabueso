@@ -1,0 +1,615 @@
+{
+  "date": "2026-11-29",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "wheel": {
+    "name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "sha256": "4cdc8743b46875a3cdee90f49c7137275f46f68cb3372d6b3e7e28e7b8c445c8",
+    "sabueso_import": "/tmp/sabueso-installed-viewer.xhHv0eiJ/installed/lib/python3.14/site-packages/sabueso/__init__.py"
+  },
+  "python": "3.14.10",
+  "pyside6": "6.11.2",
+  "providers": {
+    "initial_and_traced_card": {
+      "molsysviewer": {
+        "metadata_version": "0.24.0+501.g2a58c31d",
+        "import_path": "/fast_data/home/diego/repos@MolI/molsysviewer/molsysviewer/__init__.py",
+        "source_head": "4aa8e3aa947b6fbe6298c26c8b41e9069215bed8",
+        "tracked_worktree": [
+          " M docs/content/developer/addons.md",
+          " M molsysviewer/colors.py",
+          " M molsysviewer/js/src/managers/viewer-controller.ts",
+          " M molsysviewer/js/src/ui/result-plot-overlay.ts",
+          " M molsysviewer/result_plots.py",
+          " M molsysviewer/viewer.js",
+          " M tests/test_color_layers.py"
+        ],
+        "runtime_manifest_sha256": "59019ec55f7568cd41ca044f65b8d929d2e89f5d7e77ae825b8f6858ddb9bf87",
+        "files": 1051
+      },
+      "molsysmt": {
+        "metadata_version": "0.23.0+1045.gbe9aadc06",
+        "import_path": "/fast_data/home/diego/repos@MolI/molsysmt/molsysmt/__init__.py",
+        "source_head": "b8208fe8dafcef58795870b156d80de8072ebd1b",
+        "tracked_worktree": [],
+        "runtime_manifest_sha256": "fbe81a7ed74572b59047dc9dd4cf8012788d1fd2807db9b9a594d670bd1e1f80",
+        "files": 3514
+      }
+    },
+    "final_card_and_saved_deck": {
+      "molsysviewer": {
+        "metadata_version": "0.24.0+501.g2a58c31d",
+        "import_path": "/fast_data/home/diego/repos@MolI/molsysviewer/molsysviewer/__init__.py",
+        "source_head": "86f450e0205b16ddc780bd5bba497c6872139b4b",
+        "tracked_worktree": [],
+        "runtime_manifest_sha256": "47677ac293cdc6ebe3ac66585bccf38689ff24566d6723fee483c62edf7dbdb3",
+        "files": 1051
+      },
+      "molsysmt": {
+        "metadata_version": "0.23.0+1045.gbe9aadc06",
+        "import_path": "/fast_data/home/diego/repos@MolI/molsysmt/molsysmt/__init__.py",
+        "source_head": "a8bf1f17a94032216e7dcd9b924b2fdba6892375",
+        "tracked_worktree": [],
+        "runtime_manifest_sha256": "e992bbe570cfd2514e6dec327cbbc82715f57aa503bd7081eb0b697f2f8224f7",
+        "files": 3537
+      }
+    },
+    "observed_changes_between_trials": {
+      "molsysviewer": {
+        "files_with_changed_fingerprints": 12,
+        "earliest_file_mtime": 1796008755.7944982,
+        "latest_file_mtime": 1796008755.8534987
+      },
+      "molsysmt": {
+        "files_with_changed_fingerprints": 48,
+        "earliest_file_mtime": 1796008756.0384998,
+        "latest_file_mtime": 1796008756.0454998
+      }
+    },
+    "last_traced_sample_wall": 1796008676.233934,
+    "first_later_sample_wall": 1796008780.5014174
+  },
+  "observer_sources_sha256": {
+    "development_receiver": "992747804a1b95bf08de8698e3b9d751511814db071b1626786ba2cb8de146c7",
+    "offscreen_card_receiver": "cf10e34171ce3580a43adf0450fc9122e5e5f99ad9f592ae433a13b8d7669631",
+    "saved_deck_receiver": "9060d46c56fb792742203ca6a19af627507a577c89c57ab405625cd38d71b922"
+  },
+  "initial_card_attempt": {
+    "failed_check": "independent_camera_and_selection_retained",
+    "cycles": [
+      {
+        "cycle": 1,
+        "closed_listener_retired": true,
+        "independent_view_retained": true,
+        "new_runtime_draws": true,
+        "initial_copy_binding": true,
+        "stale_capability_refused": true,
+        "timings": {
+          "close_elapsed_s": 0.0731886369999993,
+          "reopen_to_draw_elapsed_s": 2.806322736000002,
+          "settled_knowledge_response_s": 0.016099999904632567
+        }
+      },
+      {
+        "cycle": 2,
+        "closed_listener_retired": true,
+        "independent_view_retained": true,
+        "new_runtime_draws": true,
+        "initial_copy_binding": true,
+        "stale_capability_refused": true,
+        "timings": {
+          "close_elapsed_s": 0.07383753200000137,
+          "reopen_to_draw_elapsed_s": 2.459653596,
+          "settled_knowledge_response_s": 0.016
+        }
+      },
+      {
+        "cycle": 3,
+        "closed_listener_retired": true,
+        "independent_view_retained": true,
+        "new_runtime_draws": true,
+        "initial_copy_binding": true,
+        "stale_capability_refused": true,
+        "timings": {
+          "close_elapsed_s": 0.0728911700000026,
+          "reopen_to_draw_elapsed_s": 2.4933843930000004,
+          "settled_knowledge_response_s": 0.01689999985694885
+        }
+      }
+    ],
+    "resources": {
+      "elapsed_s": 51.356,
+      "returncode": 1,
+      "peak_owned_rss_bytes": 3204722688,
+      "minimum_host_available_bytes": 44485775360,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "camera_timing_control": {
+    "first_ready_camera": {
+      "mode": "perspective",
+      "fov": 0.7853981633974483,
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "radius": 0,
+      "radiusMax": 10,
+      "fog": 15,
+      "clipFar": true,
+      "minNear": 1,
+      "minFar": 0
+    },
+    "baseline_camera": {
+      "mode": "perspective",
+      "fov": 0.7853981633974483,
+      "position": [
+        14.994602336176236,
+        52.05167768382352,
+        179.30733052142833
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "target": [
+        14.994602336176236,
+        52.05167768382352,
+        55.81150165467509
+      ],
+      "radius": 42.22834525959202,
+      "radiusMax": 42.22834525959202,
+      "fog": 15,
+      "clipFar": true,
+      "minNear": 1,
+      "minFar": 0
+    },
+    "baseline_selection": [],
+    "final_camera": {
+      "mode": "perspective",
+      "fov": 0.7853981633974483,
+      "position": [
+        14.994602336176236,
+        52.05167768382352,
+        179.30733052142833
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "target": [
+        14.994602336176236,
+        52.05167768382352,
+        55.81150165467509
+      ],
+      "radius": 42.22834525959202,
+      "radiusMax": 42.22834525959202,
+      "fog": 15,
+      "clipFar": true,
+      "minNear": 1,
+      "minFar": 0
+    },
+    "final_selection": []
+  },
+  "final_card": {
+    "checks": {
+      "real_canvas_and_renderer": true,
+      "actual_floating_group_observed": true,
+      "reset_returns_to_main_grid": true,
+      "same_live_viewport": true,
+      "camera_survives_layout": true,
+      "selection_survives_layout": true,
+      "no_inferred_correspondence": true,
+      "reading_survives_layout": true,
+      "molecular_presentation_saved_without_scene": true,
+      "saving_layout_keeps_live_model": true,
+      "caller_mutation_is_separate": true,
+      "closed_runtime_releases_view": true,
+      "closed_origin_is_not_listening": true,
+      "independent_live_view_survives_close": true,
+      "closed_view_keeps_reading": true,
+      "reload_does_not_open_model": true,
+      "closed_reading_reload_keeps_exact_context": true,
+      "occupied_origin_is_visible": true,
+      "failed_reopen_preserves_reading": true,
+      "reopened_layout_keeps_reading_space": true,
+      "old_runtime_capability_is_refused": true,
+      "new_runtime_retains_initial_copy": true,
+      "new_runtime_is_explicit": true,
+      "new_runtime_actually_draws": true,
+      "knowledge_service_usable_after_reopen": true,
+      "three_distinct_runtime_cycles": true,
+      "independent_camera_and_selection_retained": true,
+      "caller_was_not_reread": true,
+      "original_source_remains_readable": true,
+      "native_capture": true,
+      "original_inputs_unchanged": true,
+      "no_script_errors": true
+    },
+    "errors": [],
+    "graphics": {
+      "webgl": true,
+      "width": 470,
+      "height": 526,
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2080 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "error": 0
+    },
+    "input_sha256": {
+      "card": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b",
+      "model": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+    },
+    "lifecycle": {
+      "cycles": 3,
+      "registrations_before": 1,
+      "registrations_after": 1,
+      "camera_before": {
+        "mode": "perspective",
+        "fov": 0.7853981633974483,
+        "position": [
+          -68.92934119637448,
+          83.52315650853004,
+          140.76759307852592
+        ],
+        "up": [
+          0.10259940540207413,
+          0.9615252229742218,
+          -0.2548383950575601
+        ],
+        "target": [
+          14.994602336176236,
+          52.05167768382352,
+          55.81150165467509
+        ],
+        "radius": 42.22834525959202,
+        "radiusMax": 42.22834525959202,
+        "fog": 15,
+        "clipFar": true,
+        "minNear": 1,
+        "minFar": 0
+      },
+      "camera_after": {
+        "mode": "perspective",
+        "fov": 0.7853981633974483,
+        "position": [
+          -68.92934119637448,
+          83.52315650853004,
+          140.76759307852592
+        ],
+        "up": [
+          0.10259940540207413,
+          0.9615252229742218,
+          -0.2548383950575601
+        ],
+        "target": [
+          14.994602336176236,
+          52.05167768382352,
+          55.81150165467509
+        ],
+        "radius": 42.22834525959202,
+        "radiusMax": 42.22834525959202,
+        "fog": 15,
+        "clipFar": true,
+        "minNear": 1,
+        "minFar": 0
+      }
+    },
+    "peer_observations": {
+      "first_ready_camera": {
+        "mode": "perspective",
+        "fov": 0.7853981633974483,
+        "position": [
+          0,
+          0,
+          100
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "radius": 0,
+        "radiusMax": 10,
+        "fog": 15,
+        "clipFar": true,
+        "minNear": 1,
+        "minFar": 0
+      },
+      "baseline_camera": {
+        "mode": "perspective",
+        "fov": 0.7853981633974483,
+        "position": [
+          14.994602336176236,
+          52.05167768382352,
+          179.30733052142833
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "target": [
+          14.994602336176236,
+          52.05167768382352,
+          55.81150165467509
+        ],
+        "radius": 42.22834525959202,
+        "radiusMax": 42.22834525959202,
+        "fog": 15,
+        "clipFar": true,
+        "minNear": 1,
+        "minFar": 0
+      },
+      "baseline_selection": [],
+      "final_camera": {
+        "mode": "perspective",
+        "fov": 0.7853981633974483,
+        "position": [
+          14.994602336176236,
+          52.05167768382352,
+          179.30733052142833
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "target": [
+          14.994602336176236,
+          52.05167768382352,
+          55.81150165467509
+        ],
+        "radius": 42.22834525959202,
+        "radiusMax": 42.22834525959202,
+        "fog": 15,
+        "clipFar": true,
+        "minNear": 1,
+        "minFar": 0
+      },
+      "final_selection": []
+    },
+    "runtime_cycles": [
+      {
+        "cycle": 1,
+        "closed_listener_retired": true,
+        "independent_view_retained": true,
+        "new_runtime_draws": true,
+        "initial_copy_binding": true,
+        "stale_capability_refused": true,
+        "timings": {
+          "close_elapsed_s": 0.10312563299999965,
+          "reopen_to_draw_elapsed_s": 2.931392810000001,
+          "settled_knowledge_response_s": 0.016600000143051147
+        }
+      },
+      {
+        "cycle": 2,
+        "closed_listener_retired": true,
+        "independent_view_retained": true,
+        "new_runtime_draws": true,
+        "initial_copy_binding": true,
+        "stale_capability_refused": true,
+        "timings": {
+          "close_elapsed_s": 0.07379199099999824,
+          "reopen_to_draw_elapsed_s": 2.5601259279999975,
+          "settled_knowledge_response_s": 0.016700000047683714
+        }
+      },
+      {
+        "cycle": 3,
+        "closed_listener_retired": true,
+        "independent_view_retained": true,
+        "new_runtime_draws": true,
+        "initial_copy_binding": true,
+        "stale_capability_refused": true,
+        "timings": {
+          "close_elapsed_s": 0.06823162900000171,
+          "reopen_to_draw_elapsed_s": 2.4614444469999945,
+          "settled_knowledge_response_s": 0.02040000009536743
+        }
+      }
+    ],
+    "state": "passed",
+    "resources": {
+      "elapsed_s": 49.558,
+      "returncode": 0,
+      "peak_owned_rss_bytes": 3055661056,
+      "minimum_host_available_bytes": 43315150848,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "initial_deck_probe": {
+    "observation": "The harness expected an explicit false for the full panel's optional indexed marker. Normalize the missing marker to false; both full and prepared reruns verify the real model and reading.",
+    "reading_and_model_ready_seconds": 20.807084816000003,
+    "resources": {
+      "elapsed_s": 25.714,
+      "returncode": 1,
+      "peak_owned_rss_bytes": 2061242368,
+      "minimum_host_available_bytes": 43096793088,
+      "survivors_after_command": [],
+      "limits": {
+        "owned_rss_bytes": 4294967296,
+        "host_available_bytes": 17179869184,
+        "cpu_affinity": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "native_threads": 1
+      }
+    }
+  },
+  "deck_cache_preparation": {
+    "elapsed_seconds": 12.423563055926934,
+    "view_ref": "XV_5c26a859cd8eb6a9e1ea435531f90ca55a430de5e99c95cf2f6641c9a908217d",
+    "entry": 4,
+    "offset": 40
+  },
+  "saved_deck": {
+    "complete": {
+      "condition": "complete",
+      "input_sha256": {
+        "archive": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+        "model": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+      },
+      "checks": {
+        "source_and_back_keep_live_model": true,
+        "closed_model_keeps_exact_sources_and_original_assertion": true,
+        "closed_origin_retired": true,
+        "fresh_view_keeps_initial_file_and_exact_reading": true,
+        "back_to_repeated_card_and_deck_with_reopened_model": true
+      },
+      "seconds": {
+        "reading": 16.769904233000002,
+        "reading_and_model_ready": 19.793085319000003,
+        "close": 0.10641302699999869,
+        "reopen_to_draw": 2.50398113
+      },
+      "page_errors": [],
+      "graphics": {
+        "width": 470,
+        "height": 526,
+        "error": 0,
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2080 Ti/PCIe/SSE2, OpenGL ES 3.2)"
+      },
+      "panels_sha256": [
+        "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+        "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+        "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+        "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+      ],
+      "outcome": "passed",
+      "application_log": {
+        "name": "deck-application",
+        "byte_limit": 262144,
+        "retained_bytes": 1152,
+        "suppressed_bytes": 0,
+        "startup_error": null
+      },
+      "resources": {
+        "elapsed_s": 28.125,
+        "returncode": 0,
+        "peak_owned_rss_bytes": 2298957824,
+        "minimum_host_available_bytes": 43859787776,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "prepared": {
+      "condition": "prepared",
+      "input_sha256": {
+        "archive": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+        "model": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+      },
+      "checks": {
+        "source_and_back_keep_live_model": true,
+        "closed_model_keeps_exact_sources_and_original_assertion": true,
+        "closed_origin_retired": true,
+        "fresh_view_keeps_initial_file_and_exact_reading": true,
+        "back_to_repeated_card_and_deck_with_reopened_model": true
+      },
+      "seconds": {
+        "reading": 5.620825785,
+        "reading_and_model_ready": 8.472787923,
+        "close": 0.1024379540000009,
+        "reopen_to_draw": 2.650588813999999
+      },
+      "page_errors": [],
+      "graphics": {
+        "width": 470,
+        "height": 526,
+        "error": 0,
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2080 Ti/PCIe/SSE2, OpenGL ES 3.2)"
+      },
+      "panels_sha256": [
+        "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+        "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+        "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+        "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+      ],
+      "outcome": "passed",
+      "application_log": {
+        "name": "deck-application",
+        "byte_limit": 262144,
+        "retained_bytes": 1152,
+        "suppressed_bytes": 0,
+        "startup_error": null
+      },
+      "resources": {
+        "elapsed_s": 15.565,
+        "returncode": 0,
+        "peak_owned_rss_bytes": 2033479680,
+        "minimum_host_available_bytes": 44507836416,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "offline_receptor": "PASS exit=0 | 13 passed | 1.91s",
+  "scope": "Local installed Sabueso with editable current MolSysViewer and MolSysMT. Linux Qt offscreen with measured ANGLE/NVIDIA WebGL rendering. Explicitly unestablished correspondence. The peer selection observed was empty. Participant testing stays deferred.",
+  "retained_probe_root": {
+    "path": "/tmp/sabueso-installed-viewer.xhHv0eiJ",
+    "owner": "MolI/sabueso#124",
+    "review_trigger": "Review at the next installed Viewer or S6.2 evidence checkpoint."
+  }
+}

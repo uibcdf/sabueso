@@ -56,7 +56,7 @@ def _bind_enclosed_deck(bundle, append):
         or bundle["format"] != FORMAT
     ):
         return None
-    from .card_exploration_shared_values_v12 import _bind_enclosed_card
+    from ._shared_exploration_wire import _bind_enclosed_card
 
     unsealed, sealed = hashlib.sha256(), hashlib.sha256()
     size = 0

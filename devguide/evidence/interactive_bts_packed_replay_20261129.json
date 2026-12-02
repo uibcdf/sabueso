@@ -1,0 +1,413 @@
+{
+  "date": "2026-11-29",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "candidate_sources_sha256": {
+    "sabueso/core/card_exploration_storage.py": "080b12d2feccff6499b507fc6b98210ae7955809bb4a25aba62524d65b77c7ed",
+    "tests/core/test_card_molecule_activity_binding_offline.py": "e0f8f05d056676126043ae1bdcf83e9abf1ee21e2d13e4ed86fdd3a92b0c3a62",
+    "tests/core/test_card_saved_molecule_activity_exact_offline.py": "ccc9363251b64bf84e7b54d7f1f4c53d238806a057c19fc26bb4ba70d70b0294"
+  },
+  "environment": {
+    "name": "MolI_dev@3.14",
+    "python": "3.14.10",
+    "sabueso_version": "0.16.0+55.g7be8e899",
+    "sabueso_import": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+    "package_installation": "editable checkout verified outside checkout",
+    "platform": "Linux",
+    "pyside6": "6.11.2"
+  },
+  "input": {
+    "workload": "public BTS activity workspace",
+    "encoded_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+    "attached_card_and_deck_member_format": "sabueso.card_exploration@24",
+    "matching_scientific_wires_for_exact_captures_and_ordered_inputs": 6,
+    "assay": "CHEMBL5138431",
+    "saved_assay_encoded_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0"
+  },
+  "baseline_profile": {
+    "wall_seconds": 47.150557884946465,
+    "overlapping_cprofile_functions": [
+      {
+        "function": "card_exploration_storage.py:1566 _restore_checked",
+        "calls": 5,
+        "self_seconds": 0.022634847000000003,
+        "cumulative_seconds": 36.140692027
+      },
+      {
+        "function": "_saved_result_replay.py:43 expected",
+        "calls": 12,
+        "self_seconds": 6.186700000000001e-05,
+        "cumulative_seconds": 15.978953609000001
+      },
+      {
+        "function": "snapshot.py:55 canonical_json",
+        "calls": 662728,
+        "self_seconds": 0.3003966,
+        "cumulative_seconds": 14.475371559000001
+      },
+      {
+        "function": "card_exploration_shared_values_v6.py:422 verify_header",
+        "calls": 2,
+        "self_seconds": 0.00039822400000000003,
+        "cumulative_seconds": 9.258213239
+      },
+      {
+        "function": "card_exploration_shared_values_v6.py:215 unpack",
+        "calls": 2,
+        "self_seconds": 1.156994563,
+        "cumulative_seconds": 6.279145101
+      }
+    ]
+  },
+  "comparison": {
+    "method": "Fresh headless complete openings pinned to CPU 5, baseline-candidate-candidate-baseline. Baseline disables only format-24 result replay in the same source. Native library thread pools are set to one. The source resolver and socket connection calls are refused.",
+    "arms": {
+      "baseline": {
+        "wall_median_seconds": 27.311789930448867,
+        "native_admission_median_seconds": 26.170049986452796,
+        "peak_rss_kib": [
+          326488,
+          326912
+        ]
+      },
+      "candidate": {
+        "wall_median_seconds": 24.691890737507492,
+        "native_admission_median_seconds": 23.54175476555247,
+        "peak_rss_kib": [
+          339648,
+          341312
+        ]
+      }
+    },
+    "samples": [
+      {
+        "mode": "timed",
+        "name": "baseline-first",
+        "workload": "bts",
+        "wall_seconds": 27.998665503924713,
+        "cpu_seconds": 27.990768255,
+        "native_admission_seconds": 26.798818087903783,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 326912,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      },
+      {
+        "mode": "timed",
+        "name": "candidate-first",
+        "workload": "bts",
+        "wall_seconds": 25.020175920100883,
+        "cpu_seconds": 25.008434155,
+        "native_admission_seconds": 23.897069375030696,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 339648,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      },
+      {
+        "mode": "timed",
+        "name": "candidate-second",
+        "workload": "bts",
+        "wall_seconds": 24.363605554914102,
+        "cpu_seconds": 24.352532282,
+        "native_admission_seconds": 23.18644015607424,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 341312,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      },
+      {
+        "mode": "timed",
+        "name": "baseline-second",
+        "workload": "bts",
+        "wall_seconds": 26.624914356973022,
+        "cpu_seconds": 26.612189005,
+        "native_admission_seconds": 25.54128188500181,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 326488,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      }
+    ]
+  },
+  "missing_trail_block_control": [
+    {
+      "mode": "cold",
+      "total": {
+        "wall_seconds": 25.3062908470165,
+        "cpu_seconds": 25.297072943
+      },
+      "timed_calls": [
+        {
+          "phase": "cache_lookup",
+          "wall_seconds": 0.020514657953754067,
+          "cpu_seconds": 0.020516580999999978
+        },
+        {
+          "phase": "transport_decode",
+          "wall_seconds": 0.2800111051183194,
+          "cpu_seconds": 0.279941757
+        },
+        {
+          "phase": "workspace_binding",
+          "wall_seconds": 0.6919500860385597,
+          "cpu_seconds": 0.6917367580000002
+        },
+        {
+          "phase": "attached_card",
+          "wall_seconds": 12.442243818892166,
+          "cpu_seconds": 12.438084832000001
+        },
+        {
+          "phase": "deck",
+          "wall_seconds": 10.012788273859769,
+          "cpu_seconds": 10.008727591
+        },
+        {
+          "phase": "component_admission",
+          "wall_seconds": 23.155666382052004,
+          "cpu_seconds": 23.147224705000003
+        },
+        {
+          "phase": "generation_retirement",
+          "wall_seconds": 0.00012732995674014091,
+          "cpu_seconds": 0.0001270459999993534
+        },
+        {
+          "phase": "prepare_cache_manifest",
+          "wall_seconds": 1.0371698911767453,
+          "cpu_seconds": 1.0366462299999988
+        },
+        {
+          "phase": "cache_publication",
+          "wall_seconds": 1.0406772838905454,
+          "cpu_seconds": 1.040150951000001
+        },
+        {
+          "phase": "cache_preparation",
+          "wall_seconds": 1.0422796118073165,
+          "cpu_seconds": 1.0417326740000021
+        }
+      ],
+      "generation_replaced": false,
+      "fresh_prepared_open_native_admissions": 0,
+      "exact_journey_matches": true,
+      "peak_rss": "339612 kB",
+      "owned_swap": "0 kB"
+    },
+    {
+      "mode": "repair",
+      "total": {
+        "wall_seconds": 25.785670125856996,
+        "cpu_seconds": 25.775181468
+      },
+      "timed_calls": [
+        {
+          "phase": "cache_lookup",
+          "wall_seconds": 0.023106786888092756,
+          "cpu_seconds": 0.023108479000000015
+        },
+        {
+          "phase": "transport_decode",
+          "wall_seconds": 0.27572912513278425,
+          "cpu_seconds": 0.27565780400000006
+        },
+        {
+          "phase": "workspace_binding",
+          "wall_seconds": 0.6874518839176744,
+          "cpu_seconds": 0.6870688079999998
+        },
+        {
+          "phase": "attached_card",
+          "wall_seconds": 12.746468026190996,
+          "cpu_seconds": 12.741026119
+        },
+        {
+          "phase": "deck",
+          "wall_seconds": 10.171441819053143,
+          "cpu_seconds": 10.167488676
+        },
+        {
+          "phase": "component_admission",
+          "wall_seconds": 23.614082891028374,
+          "cpu_seconds": 23.604297113
+        },
+        {
+          "phase": "validate_rejected_generation",
+          "wall_seconds": 0.0027149738743901253,
+          "cpu_seconds": 0.002715085000001949
+        },
+        {
+          "phase": "generation_retirement",
+          "wall_seconds": 0.001023429911583662,
+          "cpu_seconds": 0.0010235809999983303
+        },
+        {
+          "phase": "prepare_cache_manifest",
+          "wall_seconds": 1.0815377610269934,
+          "cpu_seconds": 1.0810703150000016
+        },
+        {
+          "phase": "cache_publication",
+          "wall_seconds": 1.0850758720189333,
+          "cpu_seconds": 1.084605915000001
+        },
+        {
+          "phase": "cache_preparation",
+          "wall_seconds": 1.0902647809125483,
+          "cpu_seconds": 1.0897937189999993
+        }
+      ],
+      "generation_replaced": true,
+      "fresh_prepared_open_native_admissions": 0,
+      "exact_journey_matches": true,
+      "peak_rss": "340540 kB",
+      "owned_swap": "0 kB"
+    }
+  ],
+  "linux_qt": {
+    "platform": "Qt WebEngine (Linux offscreen software)",
+    "page_errors": [],
+    "routes": {
+      "bts": {
+        "checks": {
+          "prepared_assay_and_both_back_steps": true,
+          "saved_assay_and_original_return": true
+        },
+        "seconds": {
+          "prepared_open": 0.5305969030000001,
+          "prepared_journey": 0.6649054350000005,
+          "complete_saved_reopen": 24.849614475
+        }
+      }
+    },
+    "outcome": "passed"
+  },
+  "twelve_query_control": {
+    "mode": "timed",
+    "name": "candidate-chain",
+    "workload": "chain",
+    "wall_seconds": 5.029683159897104,
+    "cpu_seconds": 5.029525009,
+    "native_admission_seconds": 4.514424029970542,
+    "cpu_affinity": [
+      9
+    ],
+    "scientific_materializations": [],
+    "peak_rss_kib": 165384,
+    "major_faults": 0,
+    "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+    "journey": [
+      "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+      "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+      "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+      "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+      "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+      "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+      "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+      "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+      "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+      "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+      "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+      "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+      "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+      "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+      "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+      "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+    ]
+  },
+  "offline_receptor_gates": [
+    {
+      "gate": "legacy-replay-rerun",
+      "summary": "PASS exit=0 | 2 passed, 24 deselected | 424.00s"
+    },
+    {
+      "gate": "workspace-selected",
+      "summary": "PASS exit=0 | 107 passed | 479.34s | 1 warnings"
+    },
+    {
+      "gate": "legacy-semantic",
+      "summary": "PASS exit=0 | 7 passed, 122 deselected | 4.02s"
+    }
+  ],
+  "gate_selection": "The broader SDK243 matrix was stopped during the original-file checks. The selected scope reruns its exact shared-result regression together with native Deck and workspace tests.",
+  "test_fixture_repair": "The earlier Card record-position change required a field the SDK211/SDK218 test facade lacked. Hydrating the fixture through the existing _Capture dataclass restores the original writer receiving checks without altering archived bytes.",
+  "receiving_harness": {
+    "path": "/tmp/sabueso-bts-native.9vCaDB2N",
+    "owner": "MolI/sabueso#124",
+    "review_trigger": "Review after the next reproduction or S6.2 evidence review."
+  },
+  "scope": "Local editable backend and automated Linux Qt. Participant testing stays deferred."
+}

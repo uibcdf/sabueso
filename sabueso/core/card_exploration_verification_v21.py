@@ -55,6 +55,15 @@ def _verify_request(view, access):
 
 
 def verify_bundle(bundle, expected_digest):
+    _verify_header(bundle, lambda: _verify_seal(bundle, expected_digest))
+
+
+def verify_projection(bundle):
+    """Verify a header projected from an independently bound original packet."""
+    _verify_header(bundle, None)
+
+
+def _verify_header(bundle, verify_seal):
     from .card_exploration_molecule_activity import (
         ADAPTERS as EXTENDED_ADAPTERS,
     )
@@ -100,9 +109,9 @@ def verify_bundle(bundle, expected_digest):
         "navigation",
         "capabilities",
         "presentation_metadata",
-        "digests",
-        "bundle_digest",
     }
+    if verify_seal is not None:
+        names.update(("digests", "bundle_digest"))
     extended = bundle["format"] == EXTENDED_FORMAT
     if extended:
         require(
@@ -148,22 +157,8 @@ def verify_bundle(bundle, expected_digest):
         ),
         "The required historical verifier is unavailable.",
     )
-    actual = digest(
-        canonical_json(
-            {key: value for key, value in bundle.items() if key != "bundle_digest"}
-        )
-    )
-    require(
-        actual == bundle["bundle_digest"]
-        and (expected_digest is None or actual == expected_digest),
-        "Exploration digest differs from its retained/expected binding.",
-    )
-    members = {
-        key: digest(canonical_json(value))
-        for key, value in bundle.items()
-        if key not in ("digests", "bundle_digest")
-    }
-    require(members == bundle["digests"], "Exploration member digest differs.")
+    if verify_seal is not None:
+        verify_seal()
     require(
         bundle["capabilities"]["scientific_saved_adapters"]
         == list(
@@ -223,6 +218,25 @@ def verify_bundle(bundle, expected_digest):
             key == _handle("XR_", {"adapter": "literal_metadata@1", "value": value}),
             "Retained metadata identity differs.",
         )
+
+
+def _verify_seal(bundle, expected_digest):
+    actual = digest(
+        canonical_json(
+            {key: value for key, value in bundle.items() if key != "bundle_digest"}
+        )
+    )
+    require(
+        actual == bundle["bundle_digest"]
+        and (expected_digest is None or actual == expected_digest),
+        "Exploration digest differs from its retained/expected binding.",
+    )
+    members = {
+        key: digest(canonical_json(value))
+        for key, value in bundle.items()
+        if key not in ("digests", "bundle_digest")
+    }
+    require(members == bundle["digests"], "Exploration member digest differs.")
 
 
 def _verify_links(view):

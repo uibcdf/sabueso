@@ -14,12 +14,16 @@ import sabueso
 from sabueso.core.card import Card
 from sabueso.core.knowledge_store import KnowledgeStore
 from sabueso.core.migration import SCHEMA_CHANGES
+from sabueso.core.snapshot import canonical_json
 from sabueso.mappings.rcsb_structures import map_structure_entities
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import rcsb
 
 DATA = Path("temp_data/rcsb_nonpolymer_instances")
 ALIAS = "assembly_nonpolymer_entities"
+INVESTIGATION = "ligand_investigation_inputs"
+SCORES = "rcsb_nonpolymer_instance_validation_score"
+FLAG = "is_subject_of_investigation"
 
 
 def forbidden(*args, **kwargs):
@@ -85,6 +89,9 @@ def test_original_record_identity_order_revision_and_null_survive_mapping(identi
     assert source["asserted_value"]["assembly_component_inputs"] == {
         "nonpolymer_entities": before[ALIAS]
     }
+    assert source["asserted_value"][INVESTIGATION] == {
+        "nonpolymer_entities": before["nonpolymer_entities"]
+    }
     assert source["asserted_value"]["accession_info"] == before["rcsb_accession_info"]
     assert source["id"] in mapped["relationships"][0]["source_assertion_ids"]
     assert original == before
@@ -101,6 +108,132 @@ def test_original_record_identity_order_revision_and_null_survive_mapping(identi
         assert ids["comp_id"] == "PGA" and ids["auth_seq_id"] == "549"
     elif identifier == "2V5B":
         assert before[ALIAS] is None  # Not a declaration of an empty assembly.
+
+
+def _bts_instances(native):
+    (entity,) = (
+        row
+        for row in native["nonpolymer_entities"]
+        if row["rcsb_nonpolymer_entity_container_identifiers"]["nonpolymer_comp_id"]
+        == "BTS"
+    )
+    return entity["nonpolymer_entity_instances"]
+
+
+def _mixed_investigation_flags(native):
+    instances = _bts_instances(native)
+    negative = {FLAG: "N", "is_subject_of_investigation_provenance": None}
+    instances.extend(
+        [
+            {SCORES: [negative, dict(negative), None, {FLAG: None}, {}]},
+            {SCORES: []},
+            {SCORES: None},
+            {},
+            None,
+        ]
+    )
+    return native
+
+
+def test_native_validation_scores_preserve_conflicts_and_detach_from_caller():
+    original = entry("1SUX")
+    changed = _mixed_investigation_flags(deepcopy(original))
+    expected = deepcopy(changed["nonpolymer_entities"])
+    baseline = map_structure_entities(original, "fixed retrieval")
+    mapped = map_structure_entities(changed, "fixed retrieval")
+    source = mapped["source_assertions"][0]
+    assert source["id"] != baseline["source_assertions"][0]["id"]
+    assert source["id"] in mapped["relationships"][0]["source_assertion_ids"]
+    assert (
+        mapped["relationships"][0]["qualifiers"]
+        == baseline["relationships"][0]["qualifiers"]
+    )
+    assert canonical_json(changed["nonpolymer_entities"]) == canonical_json(expected)
+    _bts_instances(changed).clear()
+    retained = source["asserted_value"][INVESTIGATION]
+    assert canonical_json(retained) == canonical_json({"nonpolymer_entities": expected})
+    instances = _bts_instances(retained)
+    assert instances[0][SCORES][0][FLAG] == "Y"
+    assert instances[1][SCORES][0][FLAG] == "N"
+    assert instances[1][SCORES][0] == instances[1][SCORES][1]
+
+
+@pytest.mark.parametrize(
+    "value", [None, [], {}, "synthetic malformed", False, 0, [None]]
+)
+def test_retained_investigation_scope_distinguishes_missing_and_literal_values(value):
+    native = entry()
+    native["nonpolymer_entities"] = value
+    mapped = map_structure_entities(native, "fixed retrieval")
+    assert canonical_json(
+        mapped["source_assertions"][0]["asserted_value"][INVESTIGATION]
+    ) == (canonical_json({"nonpolymer_entities": value}))
+    del native["nonpolymer_entities"]
+    legacy = map_structure_entities(native, "fixed retrieval")
+    stated = legacy["source_assertions"][0]["asserted_value"]
+    assert INVESTIGATION not in stated
+    assert "assembly_component_inputs" in stated
+    assert (
+        mapped["relationships"][0]["qualifiers"]
+        == legacy["relationships"][0]["qualifiers"]
+    )
+
+
+def test_frozen_card_and_migration_keep_their_original_investigation_scope():
+    path = Path("temp_data/frozen_cards/schema_0.3.9__P52270.json")
+    original = path.read_bytes()
+    old = Card.from_dict(json.loads(original))
+    before = old.to_dict()
+    migrated = sabueso.migrate_card(before)
+    for card in (old, migrated):
+        assert all(
+            INVESTIGATION not in value["asserted_value"]
+            for value in card.source_assertion_store.to_list()
+            if value["source"]["name"] == "RCSB PDB"
+        )
+    assert old.to_dict() == before and path.read_bytes() == original
+
+
+def test_card_and_saved_reading_reopen_exact_native_flag_rows(tmp_path, monkeypatch):
+    class InMemoryRCSB(rcsb.FixtureRCSBClient):
+        def fetch_structure(self, pdb_id):
+            native, retrieved_at = super().fetch_structure(pdb_id)
+            return _mixed_investigation_flags(native), retrieved_at
+
+    card, _ = sabueso.resolve_protein_card(
+        "P52270",
+        resolver=EntityResolver(
+            FixtureUniProtClient("temp_data"), rcsb_client=InMemoryRCSB(str(DATA))
+        ),
+        structures=["1SUX"],
+    )
+    raw = assertion(card)["asserted_value"][INVESTIGATION]
+    card_path = tmp_path / "card.json"
+    card.to_json(card_path)
+    loaded = Card.from_json(card_path)
+    assert loaded.pinned_ref() == card.pinned_ref()
+    assert canonical_json(
+        assertion(loaded)["asserted_value"][INVESTIGATION]
+    ) == canonical_json(raw)
+
+    explorer = loaded.explore()
+    location = explorer.access._card_location(
+        segments=[
+            {"type": "Key", "value": "source_assertion_store"},
+            {"type": "Record", "value": assertion(loaded)["id"]},
+            {"type": "Key", "value": "asserted_value"},
+            {"type": "Key", "value": INVESTIGATION},
+        ]
+    )
+    view = explorer.inspect(locator=location)
+    path = tmp_path / "flag-source-reading.json.gz"
+    receipt = view.save(path, compression="gzip")
+    monkeypatch.setattr(Card, "from_dict", forbidden)
+    restored = sabueso.read_exploration(path, expected_digest=receipt["bundle_digest"])
+    assert restored.view_ref == view.view_ref
+    assert canonical_json(restored.native_payload) == canonical_json(raw)
+    instances = _bts_instances(restored.native_payload)
+    assert [instances[index][SCORES][0][FLAG] for index in (0, 1)] == ["Y", "N"]
 
 
 @pytest.mark.parametrize(

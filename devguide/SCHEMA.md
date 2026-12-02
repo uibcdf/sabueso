@@ -48,6 +48,14 @@ changing glossary reconstruction, Card serialization or pins. See
 
 ## Schema Location
 - **Formal schemas, by version** (`schemas/card_schema_<version>.yaml`):
+  - Unpublished `0.3.14` retains the native RCSB response at
+    `asserted_value.ligand_investigation_inputs.nonpolymer_entities` when the
+    response includes that field (Forgejo #125). It preserves source order,
+    duplicates and validation score values, including explicit nulls and
+    missing members. The @1 flag rule reads the projected entity summaries.
+    The @2 rule reads the native input. Refresh obtains a new source capture.
+    Migration leaves historical assertions as recorded. See the
+    [source reading](pending_bugs/ligand_investigation_flag_ordering.md#retain-native-validation-scores).
   - Unpublished `0.3.14` optionally retains original RCSB nonpolymer identifiers
     (#173) at `asserted_value.assembly_component_inputs.nonpolymer_entities`.
     A dedicated GraphQL alias preserves requested null/empty/unsupported input

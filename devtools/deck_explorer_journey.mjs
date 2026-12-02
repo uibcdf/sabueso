@@ -6,10 +6,14 @@ import crypto from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {connectNative} from './standalone_probe/cdp_driver.mjs';
+import {receiveActivityReading} from './standalone_probe/receive_activity_reading.mjs';
 import {receiveDeckPosition} from './standalone_probe/receive_position.mjs';
 import {receiveReference} from './standalone_probe/receive_reference.mjs';
 import {receiveReadingUpload} from './standalone_probe/receive_reading_upload.mjs';
+import {receiveRetained} from './standalone_probe/receive_retained_drawing.mjs';
 import {receiveSketcher} from './standalone_probe/receive_sketcher.mjs';
+import {receiveSketcherPreparation} from './standalone_probe/receive_sketcher_preparation.mjs';
+import {receiveSketcherJobs} from './standalone_probe/receive_sketcher_jobs.mjs';
 import {receiveLinkedSketcher} from './standalone_probe/receive_linked_sketcher.mjs';
 import {reopenExplorerReading,replaceExplorerFile} from './standalone_probe/select_explorer_file.mjs';
 const args=process.argv.slice(2), option=name=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};
@@ -23,18 +27,23 @@ async function until(fn,label){const end=Date.now()+60000;while(Date.now()<end){
 function launch(command,parameters,name,env){const log=fs.openSync(path.join(output,`${name}.log`),'wx');logs.push(log);const child=spawn(command,parameters,{env,cwd:args.includes('--application-root')?option('--application-root'):undefined,stdio:['ignore',log,log,'pipe']});children.push(child);return child;}
 let browser;
 try{
-  const env={...process.env,LIBGL_ALWAYS_SOFTWARE:'1',LIBGL_DRIVERS_PATH:'/usr/lib/x86_64-linux-gnu/dri',QT_QPA_PLATFORM:'xcb',QTWEBENGINE_CHROMIUM_FLAGS:'--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu-compositing --num-raster-threads=1'};
+  const offscreen=args.includes('--offscreen');
+  const env={...process.env,LIBGL_ALWAYS_SOFTWARE:'1',LIBGL_DRIVERS_PATH:'/usr/lib/x86_64-linux-gnu/dri',QT_QPA_PLATFORM:offscreen?'offscreen':'xcb',QTWEBENGINE_CHROMIUM_FLAGS:'--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu-compositing --num-raster-threads=1'};
   if(args.includes('--application-root'))env.PYTHONPATH=path.resolve(option('--application-root'));
-  const xvfb=launch('Xvfb',['-displayfd','3','-screen','0','1280x900x24','-nolisten','tcp'],'xvfb',env);
-  let display='';xvfb.stdio[3].on('data',chunk=>{display+=chunk.toString();});
-  await until(()=>/^\d+\n/.test(display),'Xvfb');env.DISPLAY=`:${display.trim()}`;
+  if(!offscreen){
+    const xvfb=launch('Xvfb',['-displayfd','3','-screen','0','1280x900x24','-nolisten','tcp'],'xvfb',env);
+    let display='';xvfb.stdio[3].on('data',chunk=>{display+=chunk.toString();});
+    await until(()=>/^\d+\n/.test(display),'Xvfb');env.DISPLAY=`:${display.trim()}`;
+  }
   const server=net.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const port=server.address().port;await new Promise(resolve=>server.close(resolve));
   const model=option('--model');
   const handoff=option('--sketcher-handoff');
+  const preparer=option('--sketcher-preparer');
+  const renderer=option('--experimental-sketcher-renderer');
   const linked=option('--linked-sketcher-handoff');
   const scoped=args.includes('--experimental-scope');
-  launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')||readingUpload?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),...(handoff?['--sketcher-handoff',path.resolve(handoff)]:[]),...(linked?['--linked-sketcher-handoff',path.resolve(linked)]:[]),...(scoped?['--experimental-scope']:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
+  const application=launch(option('--python')||'python',['-m','sabueso.explorer',...(args.includes('--empty')||readingUpload?[]:[args.includes('--reading')?'--reading':'--deck',card]),...(model?['--experimental-model',path.resolve(model)]:[]),...(handoff?['--sketcher-handoff',path.resolve(handoff)]:[]),...(preparer?['--sketcher-preparer',path.resolve(preparer)]:[]),...(renderer?['--experimental-sketcher-renderer',path.resolve(renderer)]:[]),...(linked?['--linked-sketcher-handoff',path.resolve(linked)]:[]),...(scoped?['--experimental-scope']:[]),'--output-directory',path.join(output,'readings'),'--debug-port',String(port),'--capture-directory',output],'application',env);
   await until(async()=>{try{browser=await connectNative(`http://127.0.0.1:${port}`);return true;}catch{return false;}},'actual Qt application');
   const page=browser.contexts()[0].pages()[0];page.on('pageerror',error=>result.errors.push(String(error)));
   if(args.includes('--empty')){await page.waitForFunction(()=>!!document.querySelector('.welcome button:not(:disabled)'));result.checks.empty_entry_visible=true;const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[card]});}
@@ -42,10 +51,24 @@ try{
   const current=()=>page.evaluate(()=>({ref:document.querySelector('[data-view-ref]').dataset.viewRef,result:document.querySelector('[data-view-ref]').dataset.resultRef,text:document.querySelector('[data-testid="reading-text"]').textContent}));
   if(readingUpload){
     await receiveReadingUpload(page,result,output,card);
+  }else if(args.includes('--receive-activity-reading')){
+    if(offscreen||!args.includes('--reading'))throw new Error('Use the owned Xvfb display and a saved activity publication reading');
+    await receiveActivityReading(page,result,output,{python:option('--python')||'python',env});
+  }else if(args.includes('--receive-retained-drawing')){
+    await receiveRetained(page,result,output);
   }else if(args.includes('--receive-reference')){
     await receiveReference(page,result,output,Boolean(model));
   }else if(args.includes('--receive-sketcher')){
     await receiveSketcher(page,result,output);
+  }else if(option('--receive-sketcher-preparation')){
+    await receiveSketcherPreparation(page,result,output,{
+      python:option('--python')||'python',archive:option('--receive-sketcher-preparation'),
+    });
+  }else if(args.includes('--receive-sketcher-jobs')){
+    await receiveSketcherJobs(page,result,{
+      application:application.pid, model:!!model,
+      missing:args.includes('--preparer-unavailable'), refused:args.includes('--preparer-refused'),
+    });
   }else if(args.includes('--receive-linked-sketcher')){
     await receiveLinkedSketcher(page,result,output,{linked,scoped,model,absent:args.includes('--linked-unavailable')});
   }else if(args.includes('--resume-scientific')){
@@ -62,7 +85,7 @@ try{
   }else if(args.includes('--receive-scientific')){
     const manifest=JSON.parse(fs.readFileSync(option('--manifest'),'utf8'));
     const state=()=>page.evaluate(async()=>await(await fetch('/api/panel')).json());
-    async function clickItem(item,related=false){if(!item)throw new Error('Missing original scientific destination');const before=await current();await page.locator('[data-item-ref="'+item.ref+'"] .item-actions button:nth-child('+(related?2:1)+')').click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,before.ref);return await state();}
+    async function clickItem(item,related=false){if(!item)throw new Error('Missing original scientific destination');const before=await current();const row='[data-item-ref="'+item.ref+'"]';await page.locator(!related&&item.activity_destination?row+'[data-reading-control="open_activity_destination"]':row+' .item-actions button:nth-child('+(related?2:1)+')').click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef!==ref,before.ref);return await state();}
     async function back(ref){await page.getByRole('button',{name:'Back',exact:true}).click();await page.waitForFunction(old=>document.querySelector('[data-view-ref]').dataset.viewRef===old,ref);}
     const root=await current();result.checks.five_explicit_input_occurrences=(await state()).panel.items.length===5;
     await page.locator('#search').focus();await page.send('Input.insertText',{text:'protein'});await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('.items .item').length===2);const selected=await state();

@@ -61,9 +61,17 @@ class _SaveCapture:
         return cls(session, resolution, tuple(history), service.output_directory)
 
     def receive(self, check):
+        sessions = (self.session, *(source for source, _ in self.resolution_history))
+        scoped = sum(isinstance(session, _ScopedSaveSource) for session in sessions)
+        originals = {} if scoped > 1 else None
+
         def receive(source):
             check()
-            return source.receive() if isinstance(source, _ScopedSaveSource) else source
+            return (
+                source.receive(originals=originals)
+                if isinstance(source, _ScopedSaveSource)
+                else source
+            )
 
         return type(self)(
             receive(self.session),
@@ -114,12 +122,16 @@ class _BackgroundSave:
             self._check()
             self._publishing = True
 
-    def write(self, capture, path, scope_cache):
-        from ._workspace import _prepare_scoped_workspace, save_workspace
+    def write(self, capture, path, scope_cache, retain_for_reopen=True):
+        from ._workspace import (
+            _prepare_scoped_query_workspace,
+            _prepare_scoped_workspace,
+            save_workspace,
+        )
 
         source = capture.session
         self._progress("preparing")
-        prepared = None
+        prepared = _prepare_scoped_query_workspace(capture, self._progress)
         complete = None
         verified_decks = None
         if (
@@ -128,6 +140,7 @@ class _BackgroundSave:
             and source.proof is not None
             and source.lease is not None
             and source.lease.close.alive
+            and source.history_index is None
             and capture.resolution is None
             and not capture.resolution_history
         ):
@@ -149,7 +162,7 @@ class _BackgroundSave:
         return save_workspace(
             capture,
             path,
-            _retain_for_reopen=True,
+            _retain_for_reopen=retain_for_reopen,
             _scope_cache=scope_cache,
             _progress=self._progress,
             _before_publish=self._before_publish,

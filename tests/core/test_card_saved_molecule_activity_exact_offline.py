@@ -132,6 +132,65 @@ def logical_exact_original(saved_exact_original):
     return logical
 
 
+def test_packed_original_reuses_scientific_replay_within_one_admission(
+    saved_exact_original, logical_exact_original, monkeypatch
+):
+    from test_card_molecule_activity_binding_offline import block_current
+
+    from sabueso.core import card_exploration_molecule_activity as molecule_activity
+    from sabueso.core._saved_result_replay import SavedResultReplay
+    from sabueso.core.card_exploration_shared_values_v6 import FORMAT, pack
+
+    original = saved_exact_original["raw"]
+    if original["format"] != FORMAT:
+        original = storage._seal(
+            pack(logical_exact_original, None, threshold=0, min_saving=-(10**8))
+        )
+    other = storage._seal(
+        {
+            **original,
+            "producer": {**original["producer"], "scope": "Separate packed component."},
+        }
+    )
+    assert other["bundle_digest"] != original["bundle_digest"]
+    block_current(monkeypatch)
+
+    def refuse_reseal(*args, **kwargs):
+        pytest.fail("Receiving a verified @24 packet must not reseal its projection.")
+
+    monkeypatch.setattr(storage, "_seal", refuse_reseal)
+    calls = []
+    materialize = molecule_activity.expected_result
+
+    def count(*args, **kwargs):
+        calls.append(1)
+        return materialize(*args, **kwargs)
+
+    monkeypatch.setattr(molecule_activity, "expected_result", count)
+    replay = SavedResultReplay()
+
+    def receive(packet, expected_digest):
+        return storage._restore(
+            packet,
+            expected_digest,
+            max_logical_bytes=None,
+            component_limit=None,
+            _result_replay=replay,
+        )
+
+    first = receive(original, original["bundle_digest"])
+    first_count = len(calls)
+    assert first_count > 0
+    with pytest.raises(StorageError, match="Shared exploration integrity binding"):
+        receive(other, original["bundle_digest"])
+    second = receive(other, other["bundle_digest"])
+    assert len(calls) == first_count
+    assert first.view_ref == second.view_ref == logical_exact_original["root_view_ref"]
+    assert second.explorer.access is not first.explorer.access
+    assert second.validation["physical_bundle_digest"] == other["bundle_digest"]
+    assert second.validation["logical_bytes"] == first.validation["logical_bytes"]
+
+
 @pytest.mark.parametrize(
     "change",
     (

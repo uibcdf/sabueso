@@ -1,0 +1,114 @@
+{
+  "format": "sabueso.prepared_activity_assay_receiving@1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "candidate_source_sha256": {
+    "sabueso/explorer/_workspace_scope.py": "bea8d7cf437fd896bb2208b929a2d29de0b46b7de81d33268835d109a6a213a2",
+    "tests/explorer/test_workspace_scope_offline.py": "e9f522aa5e6674849515dba3c36ba1a3b1a280b37945081fd1e03db200bbb3da"
+  },
+  "environment": "MolI_dev@3.14, Python 3.14.10, Linux software-rendered Qt WebEngine offscreen",
+  "public_inputs": {
+    "deck": {
+      "encoded_bytes": 541772,
+      "encoded_sha256": "sha256:d465968206bc83433cf04c3d5d3df59fea64637e802192a1587168d2230b2d6c"
+    },
+    "activity": {
+      "encoded_bytes": 6378625,
+      "encoded_sha256": "sha256:71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22"
+    }
+  },
+  "base_reading": {
+    "prepared_open": true,
+    "after_opening_activity_context": "complete",
+    "related_seconds": 24.486309899948537,
+    "assay_open_seconds": 0.010551246115937829,
+    "complete_reader_calls": [
+      {
+        "seconds": 24.432666755048558,
+        "repair": false
+      }
+    ],
+    "exact_back": true
+  },
+  "candidate_backend": {
+    "prepared_open_s": 0.04324448690749705,
+    "related_s": 0.001127889845520258,
+    "assay_s": 0.0007440219633281231,
+    "complete_read_calls": 0,
+    "exact_back": true
+  },
+  "qt": {
+    "observation_scope": "One automated run per version on the same immutable input bytes and local environment.",
+    "base_seconds": {
+      "deck_first": 3.367860941,
+      "deck_prepared": 0.4997041559999998,
+      "deck_prepared_to_source": 1.000084233999999,
+      "save_tcTIM_position": 11.761944385,
+      "reopen_saved_tcTIM_position": 0.6328991080000015,
+      "activity_first": 26.419584323,
+      "activity_prepared": 0.5360386849999995,
+      "activity_prepared_to_assay": 26.381866878
+    },
+    "candidate_seconds": {
+      "deck_first": 3.621571167,
+      "deck_prepared": 0.4961825060000001,
+      "deck_prepared_to_source": 1.0116443549999994,
+      "save_tcTIM_position": 11.852883661999998,
+      "reopen_saved_tcTIM_position": 0.6142212399999989,
+      "activity_first": 27.191847658,
+      "activity_prepared": 0.5405948499999941,
+      "activity_prepared_to_assay": 0.36253367699999944
+    },
+    "checks": {
+      "cold_deck_verified_and_cache_prepared": true,
+      "second_tcTIM_occurrence_original_source_and_back": true,
+      "separate_qt_host_reopens_exact_occurrence": true,
+      "prepared_bts_activity_unit_source_and_back": true,
+      "portable_inputs_unchanged": true
+    }
+  },
+  "selected_offline": {
+    "command_scope": "Activity/assay regression, scoped Properties and Sources, cache recovery, scoped public sites and three portable workspace replay routes.",
+    "passed": 15,
+    "seconds": 116.07,
+    "warnings": [
+      "Expected truncation warning from the one-record public activity control."
+    ]
+  },
+  "status": "Local automated receiving. Interactive tests with participants are deferred.",
+  "background_save_followup": {
+    "test_source_sha256": {
+      "tests/explorer/test_workspace_scope_offline.py": "72976309cf56f99de03bac071b1e8d41b0dcf17b5267477ebb1bf44c4be1188d"
+    },
+    "receptor": {
+      "node": "tests/explorer/test_workspace_scope_offline.py::test_prepared_activity_context_and_assay_keep_exact_deck_occurrence",
+      "passed": 1,
+      "seconds": 64.93,
+      "warnings": [
+        "Expected truncation warning from the one-record public activity control."
+      ]
+    },
+    "qt": {
+      "source": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+      "platform": "Qt WebEngine (Linux offscreen software)",
+      "timing": "Single observed worker per condition, measured until the rendered view",
+      "checks": {
+        "prepared_assay_visible": true,
+        "toolbar_saved_assay_and_kept_position": true,
+        "independent_complete_reader_preserved_assay_context_activity_and_occurrence": true,
+        "original_and_published_workspace_unchanged": true
+      },
+      "seconds": {
+        "first_open": 27.958604051,
+        "prepared_open": 0.5159999260000041,
+        "prepared_to_assay": 0.3683877639999992,
+        "background_save": 62.69860049100001,
+        "independent_complete_reopen": 26.70931711199999
+      },
+      "page_errors": [],
+      "saved_assay_sha256": "3a309040f7cb31c5ddf44acc3427a7898890e6c40c5284ca060e644cf9a3462d",
+      "saved_assay_encoded_bytes": 6405447,
+      "observation_scope": "One automated Qt capture from the prepared assay and a separate complete Qt reopen. The runtime source hash is unchanged from the candidate above."
+    }
+  }
+}

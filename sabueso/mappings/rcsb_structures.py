@@ -431,6 +431,12 @@ def _date(value: str | None) -> str | None:
     return value[:10] if value else None
 
 
+def _nonpolymer_rows(value):
+    """Project object rows while leaving the original collection intact."""
+    if isinstance(value, (list, tuple)):
+        yield from (row for row in value if isinstance(row, dict))
+
+
 def _ligand(entity: Dict[str, Any]) -> Dict[str, Any]:
     """A ligand of the entry, with the PDB "subject of investigation" flag.
 
@@ -441,12 +447,15 @@ def _ligand(entity: Dict[str, Any]) -> Dict[str, Any]:
     states nothing.
     """
     flags, provenance = set(), set()
-    for instance in entity.get("nonpolymer_entity_instances") or []:
-        for score in instance.get("rcsb_nonpolymer_instance_validation_score") or []:
+    for instance in _nonpolymer_rows(entity.get("nonpolymer_entity_instances")):
+        for score in _nonpolymer_rows(
+            instance.get("rcsb_nonpolymer_instance_validation_score")
+        ):
             if score.get("is_subject_of_investigation") in ("Y", "N"):
                 flags.add(score["is_subject_of_investigation"])
-            if score.get("is_subject_of_investigation_provenance"):
-                provenance.add(score["is_subject_of_investigation_provenance"])
+            origin = score.get("is_subject_of_investigation_provenance")
+            if isinstance(origin, str) and origin:
+                provenance.add(origin)
     return {
         "comp_id": (
             entity.get("rcsb_nonpolymer_entity_container_identifiers") or {}
@@ -542,8 +551,9 @@ def map_structure_entities(
     contact_inputs, contacts, contact_scope = map_contacts(
         entry.get("polymer_entities")
     )
+    nonpolymer_entities = entry.get("nonpolymer_entities")
     ligands = sorted(
-        (_ligand(n) for n in entry.get("nonpolymer_entities") or []),
+        (_ligand(row) for row in _nonpolymer_rows(nonpolymer_entities)),
         key=lambda lig: (lig["comp_id"] or "", lig["description"] or ""),
     )
     for ligand in ligands:
@@ -624,6 +634,10 @@ def map_structure_entities(
             "assemblies": assemblies,
             "primary_citation": primary_citation,
         }
+        if "nonpolymer_entities" in entry:
+            stated["ligand_investigation_inputs"] = {
+                "nonpolymer_entities": deepcopy(nonpolymer_entities)
+            }
         if any(
             key in assembly
             for assembly in entry.get("assemblies") or []

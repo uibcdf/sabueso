@@ -306,7 +306,7 @@ def test_prepared_workspace_reopens_and_saves_exact_activity_occurrence(
                 ),
             )
             with pytest.raises(StorageError, match="different Deck occurrence"):
-                trail._open_continuation(TOPIC, {"name": "topic", "topic": TOPIC})
+                trail._open_continuation(address, {"name": "topic", "topic": TOPIC})
     assert semantic(trail.panel()) == semantic(overview)
 
     seen = []

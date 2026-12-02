@@ -1,0 +1,308 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/125",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Synthetic provenance, permutation and saved controls plus selected original-reader baselines. No live grouping meaning adopted.",
+  "public_api_permutations": {
+    "script": "devtools/audit_ligand_investigation_flags.py",
+    "full_matrix_sha256": "17cfdb2795a413553d463513022ff0f7cdc1fd472d19f71a993524e5afb8e87f",
+    "ordered_inputs": 39,
+    "input_multisets": 19,
+    "order_dependent_crossing_groups": [
+      {
+        "counts_true_false_null": [
+          0,
+          1,
+          1
+        ],
+        "possible_scalar_values": [
+          false,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          0,
+          2,
+          1
+        ],
+        "possible_scalar_values": [
+          false,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          0,
+          1,
+          2
+        ],
+        "possible_scalar_values": [
+          false,
+          null
+        ]
+      }
+    ],
+    "order_dependent_site_groups": [
+      {
+        "counts_true_false_null": [
+          1,
+          1,
+          0
+        ],
+        "possible_scalar_values": [
+          true,
+          false
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          1,
+          0,
+          1
+        ],
+        "possible_scalar_values": [
+          true,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          0,
+          1,
+          1
+        ],
+        "possible_scalar_values": [
+          false,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          2,
+          1,
+          0
+        ],
+        "possible_scalar_values": [
+          true,
+          false
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          2,
+          0,
+          1
+        ],
+        "possible_scalar_values": [
+          true,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          1,
+          2,
+          0
+        ],
+        "possible_scalar_values": [
+          true,
+          false
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          1,
+          1,
+          1
+        ],
+        "possible_scalar_values": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          1,
+          0,
+          2
+        ],
+        "possible_scalar_values": [
+          true,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          0,
+          2,
+          1
+        ],
+        "possible_scalar_values": [
+          false,
+          null
+        ]
+      },
+      {
+        "counts_true_false_null": [
+          0,
+          1,
+          2
+        ],
+        "possible_scalar_values": [
+          false,
+          null
+        ]
+      }
+    ],
+    "explicit_null_and_missing_have_same_grouped_flag": true,
+    "original_declared_occurrence_order_and_assertion_unchanged": true
+  },
+  "two_ccd_codes_same_structure_and_explicit_anchor": {
+    "0": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:38f3e5b3edbb72f81b6ab4c13a48c8fce4b7af6a6f21d3bc93b640dc4c760d1d",
+      "crossing_flag": true,
+      "crossing_lists_structure_of_interest": true,
+      "site_flags": {
+        "pdb.ligand:BTS": true,
+        "pdb.ligand:SO4": false
+      },
+      "original_assertion_id": "SA_RCSB PDB_1SUX_d06962c8d9bdd9b6"
+    },
+    "1": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:38f3e5b3edbb72f81b6ab4c13a48c8fce4b7af6a6f21d3bc93b640dc4c760d1d",
+      "crossing_flag": false,
+      "crossing_lists_structure_of_interest": false,
+      "site_flags": {
+        "pdb.ligand:BTS": true,
+        "pdb.ligand:SO4": false
+      },
+      "original_assertion_id": "SA_RCSB PDB_1SUX_d06962c8d9bdd9b6"
+    },
+    "2": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:38f3e5b3edbb72f81b6ab4c13a48c8fce4b7af6a6f21d3bc93b640dc4c760d1d",
+      "crossing_flag": false,
+      "crossing_lists_structure_of_interest": false,
+      "site_flags": {
+        "pdb.ligand:BTS": true,
+        "pdb.ligand:SO4": false
+      },
+      "original_assertion_id": "SA_RCSB PDB_1SUX_d06962c8d9bdd9b6"
+    },
+    "3": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:38f3e5b3edbb72f81b6ab4c13a48c8fce4b7af6a6f21d3bc93b640dc4c760d1d",
+      "crossing_flag": false,
+      "crossing_lists_structure_of_interest": false,
+      "site_flags": {
+        "pdb.ligand:BTS": true,
+        "pdb.ligand:SO4": false
+      },
+      "original_assertion_id": "SA_RCSB PDB_1SUX_d06962c8d9bdd9b6"
+    },
+    "4": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:38f3e5b3edbb72f81b6ab4c13a48c8fce4b7af6a6f21d3bc93b640dc4c760d1d",
+      "crossing_flag": true,
+      "crossing_lists_structure_of_interest": true,
+      "site_flags": {
+        "pdb.ligand:BTS": true,
+        "pdb.ligand:SO4": false
+      },
+      "original_assertion_id": "SA_RCSB PDB_1SUX_d06962c8d9bdd9b6"
+    },
+    "5": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:38f3e5b3edbb72f81b6ab4c13a48c8fce4b7af6a6f21d3bc93b640dc4c760d1d",
+      "crossing_flag": true,
+      "crossing_lists_structure_of_interest": true,
+      "site_flags": {
+        "pdb.ligand:BTS": true,
+        "pdb.ligand:SO4": false
+      },
+      "original_assertion_id": "SA_RCSB PDB_1SUX_d06962c8d9bdd9b6"
+    }
+  },
+  "saved_site_controls": {
+    "true-false": {
+      "flags": [
+        true,
+        false
+      ],
+      "wire_sha256": "613274d8db06d5f53713e03055e84761f0f2c89848b07d2f41e8f91ccb2e666a",
+      "format": "sabueso.card_exploration@3",
+      "view_ref": "XV_386398d93f112020a2e33a835e72209e527fc1bf38983849b725caabbb5fb756",
+      "result_ref": "XR_66669c18d2b0831e97e7923dffb68b13e3164ee2575348bbc892bcbaa8f32370",
+      "assertion_id": "SA_RCSB PDB_1SUX_b9f2cbacef1c779f",
+      "legacy_site_flag": false,
+      "live_science_forbidden_on_reopen": true,
+      "source_values_preserved": true
+    },
+    "false-true": {
+      "flags": [
+        false,
+        true
+      ],
+      "wire_sha256": "88d759e94b6dff973439fa6a962146f672204956c95c0a988a5f50e26858104c",
+      "format": "sabueso.card_exploration@3",
+      "view_ref": "XV_1ec278aa5b5364e1280c98b53d0599ecb33129f7a22a66efd50a9ac81e8dba95",
+      "result_ref": "XR_7d41b66fd000b60737707ae885cbd4bba53468e0f7ea3b63710be9bb79d7ea96",
+      "assertion_id": "SA_RCSB PDB_1SUX_5ea5e78075510319",
+      "legacy_site_flag": true,
+      "live_science_forbidden_on_reopen": true,
+      "source_values_preserved": true
+    },
+    "false-null": {
+      "flags": [
+        false,
+        null
+      ],
+      "wire_sha256": "1131549ce4a47292054e74326ce919e03ea921bbc51eee58c8e5cda902d2541b",
+      "format": "sabueso.card_exploration@3",
+      "view_ref": "XV_5d23f161a27de30e4ec67e6a9f55abfba0d1b8a8d4da7518b9ed3ccdbbcfd359",
+      "result_ref": "XR_55deb7e5a7583781bff3795e32eb6169e142f51fbb1613f55e9c195ac9248640",
+      "assertion_id": "SA_RCSB PDB_1SUX_1ec28a48febc44a4",
+      "legacy_site_flag": null,
+      "live_science_forbidden_on_reopen": true,
+      "source_values_preserved": true
+    },
+    "null-false": {
+      "flags": [
+        null,
+        false
+      ],
+      "wire_sha256": "d1325ed653bf916e6128940f6ea4c38a7041b4ce17cf7ddb099d81bd1f8e7c21",
+      "format": "sabueso.card_exploration@3",
+      "view_ref": "XV_0f02b126474f8887cb0601225387e3ebb61cf3e148425a052f545f2708f2cc35",
+      "result_ref": "XR_1c2a0599bfda4cadb4d612b98af6a489c828c9bd0cc3277072e8329f61f1db4f",
+      "assertion_id": "SA_RCSB PDB_1SUX_ab6f914eec87dfa1",
+      "legacy_site_flag": false,
+      "live_science_forbidden_on_reopen": true,
+      "source_values_preserved": true
+    }
+  },
+  "saved_crossing_control": {
+    "synthetic": true,
+    "format": "sabueso.card_exploration@23",
+    "file_sha256": "80eb72675ed0712845b258a9ded04593c686bb4b14f8116621112615807f81d2",
+    "producer_hash_seed": 0,
+    "receiver_seed_0": {
+      "reopened": true,
+      "flag": true,
+      "view_ref": "XV_45b019495bfe2204071eb19772b66c532620b704422324f0ec42ced8d5787f02"
+    },
+    "receiver_seed_1": {
+      "reopened": false,
+      "error": "Saved original native wrapper location differs from its original molecule binding."
+    }
+  },
+  "offline_pytest": {
+    "ligand_sites_explanations_and_saved_sites": {
+      "passed": 115,
+      "warnings": "Two existing UniChem enrichment warnings in public fixture controls."
+    },
+    "original_sdk205_multiple_aliases": {
+      "passed": 1,
+      "encoded_sha256_verified": "61a5556a3d9cc75485a321c707341f2233954606b14c2e917bd5cd627b3d123f"
+    }
+  },
+  "remaining": "Maintainer decision on the new grouped flag and original-reader compatibility fix for the observed hash-seed rejection."
+}

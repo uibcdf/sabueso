@@ -1,0 +1,520 @@
+{
+  "date": "2026-11-29",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source": {
+    "module_sha256": {
+      "sabueso/explorer/_workspace_scope.py": "5747b253b6a1b89d93f425b5f0721ad196851527799260b0b49bb434d8f8e8fa",
+      "sabueso/explorer/_workspace_save.py": "f2dd55d34acf09515dd2456c8f7e84fc77670d092601073c7eb454607ea9dd83",
+      "sabueso/explorer/_workspace.py": "e49b6294e1529a4b7c08800a55707444ad48f6557b33a7b1017f31d5befd5b60",
+      "tests/explorer/test_workspace_scope_offline.py": "9b43fcce259dd019dd6dfe6c1960537005a195e91fc45e3650c64ed77836eeab"
+    },
+    "sabueso": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+    "editable": true,
+    "version": "0.16.0+55.g7be8e899",
+    "python": "3.14.10",
+    "pyside6": "6.11.2"
+  },
+  "input": {
+    "public_saved_deck": "five original occurrences, second HsTIM occurrence",
+    "archive_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+    "format": "sabueso.explorer_workspace@1",
+    "entry_position": 4,
+    "offset": 40
+  },
+  "backend": {
+    "scope": "Separate Linux editable processes in paired order, CPU 5, one native thread, 4 GiB address space limit, source connections forbidden. Saving includes cache preparation. The control disables only Deck-admission reuse.",
+    "harness": "/tmp/sabueso-sources-return.j0mkf6in/measure.py",
+    "runs": [
+      {
+        "case": "before-a",
+        "wall_seconds": 42.53573117288761,
+        "cpu_seconds": 42.514921086,
+        "peak_rss_bytes": 793088000,
+        "spans": [
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 3.9282177090644836,
+            "cpu_seconds": 3.926502169999999
+          },
+          {
+            "phase": "sabueso.core.deck_exploration_storage._restore",
+            "wall_seconds": 2.9653093919623643,
+            "cpu_seconds": 2.963749818
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 8.850385047961026,
+            "cpu_seconds": 8.846163967999999
+          },
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 4.666603931225836,
+            "cpu_seconds": 4.664360628999997
+          },
+          {
+            "phase": "sabueso.core.deck_exploration_storage._restore",
+            "wall_seconds": 4.655562703032047,
+            "cpu_seconds": 4.652190464999997
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 11.380335464840755,
+            "cpu_seconds": 11.373854142000003
+          }
+        ],
+        "bundle_digest": "sha256:71d2d84c3e6fdd5c2dab82b9723b53e12a5b44295c9b4803c60300517c9d1c18",
+        "transport": {
+          "format": "exploration_transport@1",
+          "compression": "gzip",
+          "encoded_bytes": 14980676,
+          "decoded_bytes": 51676432,
+          "encoded_sha256": "sha256:4e2ef35b2b116abd0cf3dccb4357f1474c1eb94ce23945450c39ac24879b07ce",
+          "decoded_sha256": "sha256:0393bff469fe80667e2c4cb03b3312cb3759cf310a38cf83a4eeb45f311b37b3",
+          "backend": {
+            "module": "zlib",
+            "version": "1.3.2",
+            "level": 6
+          }
+        },
+        "input_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9"
+      },
+      {
+        "case": "after-a",
+        "wall_seconds": 37.88584130303934,
+        "cpu_seconds": 37.868616488,
+        "peak_rss_bytes": 801116160,
+        "spans": [
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 3.983268682844937,
+            "cpu_seconds": 3.981654708999999
+          },
+          {
+            "phase": "sabueso.core.deck_exploration_storage._restore",
+            "wall_seconds": 3.1769069000147283,
+            "cpu_seconds": 3.1753481929999996
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 9.221924148965627,
+            "cpu_seconds": 9.217789888999999
+          },
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 4.234314401866868,
+            "cpu_seconds": 4.232353431
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 6.445382209029049,
+            "cpu_seconds": 6.442500525999996
+          }
+        ],
+        "bundle_digest": "sha256:dd0f30e41f94eb20ab81177e13f87f9b58d31a3daba94a5302d06048b8334fcb",
+        "transport": {
+          "format": "exploration_transport@1",
+          "compression": "gzip",
+          "encoded_bytes": 14979957,
+          "decoded_bytes": 51676432,
+          "encoded_sha256": "sha256:546838726898fcf93a6a608eef26e2d00bab002fda97f2aef7ad6e3960186ac6",
+          "decoded_sha256": "sha256:85f14cf3356aaa5d2f054b05ed6171f905e535fd5a5d7c05b1e98c6763d8be53",
+          "backend": {
+            "module": "zlib",
+            "version": "1.3.2",
+            "level": 6
+          }
+        },
+        "input_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9"
+      },
+      {
+        "case": "after-b",
+        "wall_seconds": 37.23392955888994,
+        "cpu_seconds": 37.21711962,
+        "peak_rss_bytes": 793600000,
+        "spans": [
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 3.9895094439852983,
+            "cpu_seconds": 3.9878172219999994
+          },
+          {
+            "phase": "sabueso.core.deck_exploration_storage._restore",
+            "wall_seconds": 2.9088654110673815,
+            "cpu_seconds": 2.9077251299999993
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 8.930249870056286,
+            "cpu_seconds": 8.926524356000002
+          },
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 4.154415504075587,
+            "cpu_seconds": 4.152497468
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 6.229332976043224,
+            "cpu_seconds": 6.226520961999999
+          }
+        ],
+        "bundle_digest": "sha256:f9eaf36592eca490ec9c6f00871d37632589618648dc70f21221f9f01594d4c4",
+        "transport": {
+          "format": "exploration_transport@1",
+          "compression": "gzip",
+          "encoded_bytes": 14980571,
+          "decoded_bytes": 51676432,
+          "encoded_sha256": "sha256:7ce59a3f10a5a584928ecc00a552f05b5146f8e3f2942237f1c0b1dfda4a5f84",
+          "decoded_sha256": "sha256:52b7f86488f7fe03513475747de4369bb6486b050bfa70c546c24b0b37c9f873",
+          "backend": {
+            "module": "zlib",
+            "version": "1.3.2",
+            "level": 6
+          }
+        },
+        "input_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9"
+      },
+      {
+        "case": "before-b",
+        "wall_seconds": 46.09997133677825,
+        "cpu_seconds": 46.074992726,
+        "peak_rss_bytes": 803409920,
+        "spans": [
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 4.33680525701493,
+            "cpu_seconds": 4.334627137
+          },
+          {
+            "phase": "sabueso.core.deck_exploration_storage._restore",
+            "wall_seconds": 3.274770764168352,
+            "cpu_seconds": 3.2731402880000005
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 9.82775381510146,
+            "cpu_seconds": 9.822625292000001
+          },
+          {
+            "phase": "sabueso.explorer._workspace.restore_card",
+            "wall_seconds": 5.034445225028321,
+            "cpu_seconds": 5.0317508790000005
+          },
+          {
+            "phase": "sabueso.core.deck_exploration_storage._restore",
+            "wall_seconds": 5.163531854050234,
+            "cpu_seconds": 5.159835909000002
+          },
+          {
+            "phase": "sabueso.explorer._workspace._admit_components",
+            "wall_seconds": 12.497691113036126,
+            "cpu_seconds": 12.490079004000002
+          }
+        ],
+        "bundle_digest": "sha256:6d3c730eab1949d39ec03a8d38b975e3cc17c9de371808d36ef7118d1e45d792",
+        "transport": {
+          "format": "exploration_transport@1",
+          "compression": "gzip",
+          "encoded_bytes": 14980784,
+          "decoded_bytes": 51676432,
+          "encoded_sha256": "sha256:583df1ecc15b1e51cbe8cec88affc763a01bdc151a382ca732667d8e6066da1e",
+          "decoded_sha256": "sha256:a0305b871e6985131939dac8dee55bbf58857d384a211e2336f32eea680b67f8",
+          "backend": {
+            "module": "zlib",
+            "version": "1.3.2",
+            "level": 6
+          }
+        },
+        "input_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9"
+      }
+    ],
+    "median_wall_seconds": {
+      "before": 44.31785125483293,
+      "after": 37.55988543096464
+    },
+    "diagnostic_candidate_run": {
+      "case": "attribution",
+      "wall_seconds": 37.772146596806124,
+      "cpu_seconds": 37.770081922,
+      "peak_rss_bytes": 801058816,
+      "spans": [
+        {
+          "phase": "sabueso.explorer._workspace.restore_card",
+          "wall_seconds": 4.156529868021607,
+          "cpu_seconds": 4.156415755000001
+        },
+        {
+          "phase": "sabueso.core.deck_exploration_storage._restore",
+          "wall_seconds": 3.1541133711580187,
+          "cpu_seconds": 3.1540071590000007
+        },
+        {
+          "phase": "sabueso.explorer._workspace._admit_components",
+          "wall_seconds": 9.438909678952768,
+          "cpu_seconds": 9.438627156
+        },
+        {
+          "phase": "sabueso.explorer._workspace.prepare_deck_bundle",
+          "wall_seconds": 0.6217778790742159,
+          "cpu_seconds": 0.6217145350000006
+        },
+        {
+          "phase": "sabueso.explorer._workspace.prepare_card_bundle",
+          "wall_seconds": 9.12422712915577,
+          "cpu_seconds": 9.123920039000001
+        },
+        {
+          "phase": "sabueso.explorer._workspace._compose_workspace",
+          "wall_seconds": 28.23390516312793,
+          "cpu_seconds": 28.233006253
+        },
+        {
+          "phase": "sabueso.explorer._workspace._encode_workspace",
+          "wall_seconds": 1.2029257589019835,
+          "cpu_seconds": 1.2028759729999976
+        },
+        {
+          "phase": "sabueso.explorer._workspace.restore_card",
+          "wall_seconds": 4.103150079026818,
+          "cpu_seconds": 4.102961979
+        },
+        {
+          "phase": "sabueso.explorer._workspace._admit_components",
+          "wall_seconds": 6.121236858889461,
+          "cpu_seconds": 6.120998093000001
+        },
+        {
+          "phase": "sabueso.core.exploration_transport.write",
+          "wall_seconds": 1.895483136875555,
+          "cpu_seconds": 1.894683323999999
+        },
+        {
+          "phase": "WorkspaceScope.remember",
+          "wall_seconds": 0.08456978504545987,
+          "cpu_seconds": 0.08452528699999817
+        }
+      ],
+      "bundle_digest": "sha256:927c4b6a6a50abdabdc1df499fa6fbc125ab656590760a699c97baac7c04e985",
+      "transport": {
+        "format": "exploration_transport@1",
+        "compression": "gzip",
+        "encoded_bytes": 14980249,
+        "decoded_bytes": 51676432,
+        "encoded_sha256": "sha256:f1ec558b4dc496b9d12e046b2db874eede1b263144771002d48869f45051d0bf",
+        "decoded_sha256": "sha256:8623609cd0c4285ff9ef40d51c97a22a2a9c7360ca501467a6a575fd3f1578ee",
+        "backend": {
+          "module": "zlib",
+          "version": "1.3.2",
+          "level": 6
+        }
+      },
+      "input_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9"
+    },
+    "independent_complete_reopen": [
+      {
+        "case": "save-before-a.json.gz",
+        "sha256": "4e2ef35b2b116abd0cf3dccb4357f1474c1eb94ce23945450c39ac24879b07ce",
+        "cards": [
+          "sha256:e7a58856f59ddfc585b351989a8586924a091a4a26abea2bdca0e03263c07bd6"
+        ],
+        "decks": [
+          "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+        ],
+        "logical_bytes": 149162074,
+        "native_sha256": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+        "resolved_locations_sha256": [
+          "1515cb468c16bfaf35d0dc8ec4361c51d148b57699ca3203e918adaee609f6de",
+          "1d75ae551b512a892353414f1c241a2cd6ad6434b8a6251bc200a9e239940213"
+        ],
+        "retained_visits": 6,
+        "panels": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ]
+      },
+      {
+        "case": "save-after-a.json.gz",
+        "sha256": "546838726898fcf93a6a608eef26e2d00bab002fda97f2aef7ad6e3960186ac6",
+        "cards": [
+          "sha256:b89b6b04c3439a7f204bc2000bf82d603da06477d4eb722cbc56c0919054b1e6"
+        ],
+        "decks": [
+          "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+        ],
+        "logical_bytes": 149162074,
+        "native_sha256": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+        "resolved_locations_sha256": [
+          "1515cb468c16bfaf35d0dc8ec4361c51d148b57699ca3203e918adaee609f6de",
+          "1d75ae551b512a892353414f1c241a2cd6ad6434b8a6251bc200a9e239940213"
+        ],
+        "retained_visits": 6,
+        "panels": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ]
+      },
+      {
+        "case": "save-after-b.json.gz",
+        "sha256": "7ce59a3f10a5a584928ecc00a552f05b5146f8e3f2942237f1c0b1dfda4a5f84",
+        "cards": [
+          "sha256:b62c89d1995ecf6ebbb5694684e98383bc404aac715f3a67ab89684b4d6edcc4"
+        ],
+        "decks": [
+          "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+        ],
+        "logical_bytes": 149162074,
+        "native_sha256": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+        "resolved_locations_sha256": [
+          "1515cb468c16bfaf35d0dc8ec4361c51d148b57699ca3203e918adaee609f6de",
+          "1d75ae551b512a892353414f1c241a2cd6ad6434b8a6251bc200a9e239940213"
+        ],
+        "retained_visits": 6,
+        "panels": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ]
+      },
+      {
+        "case": "save-before-b.json.gz",
+        "sha256": "583df1ecc15b1e51cbe8cec88affc763a01bdc151a382ca732667d8e6066da1e",
+        "cards": [
+          "sha256:656a3d82fb2ba14684c58990034207552cd46d3c1f5ff62c1a581a8f3681f092"
+        ],
+        "decks": [
+          "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+        ],
+        "logical_bytes": 149162074,
+        "native_sha256": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+        "resolved_locations_sha256": [
+          "1515cb468c16bfaf35d0dc8ec4361c51d148b57699ca3203e918adaee609f6de",
+          "1d75ae551b512a892353414f1c241a2cd6ad6434b8a6251bc200a9e239940213"
+        ],
+        "retained_visits": 6,
+        "panels": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ]
+      }
+    ],
+    "panel_sha256_order": [
+      "sources",
+      "assertion",
+      "overview",
+      "deck"
+    ],
+    "resolved_locations_sha256_order": [
+      "target",
+      "context"
+    ]
+  },
+  "qt": {
+    "scope": "Single automated Linux editable run with public 1TCD, then a fresh Qt process with complete reading and model absent. CPU affinity 6 and 7, sampled 4 GiB process-tree ceiling.",
+    "harness_sha256": "2e28d0e876009c1b2922e2140e10bb84595d8b044ef90d17dd9bf6a412a7225a",
+    "save": {
+      "reading": {
+        "condition": "prepared",
+        "input_sha256": {
+          "archive": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+          "model": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+        },
+        "checks": {
+          "save_keeps_same_live_viewport_camera_and_reading": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 6.652602718,
+          "reading_and_model": 10.904200614,
+          "save": 60.530228454
+        },
+        "page_errors": [],
+        "graphics": {
+          "width": 470,
+          "height": 526,
+          "error": 0,
+          "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2080 Ti/PCIe/SSE2, OpenGL ES 3.2)"
+        },
+        "saved": {
+          "file": "/tmp/sabueso-sources-return.j0mkf6in/qt-readings/workspace-4b415d862ee3ffc95243fc04.json.gz",
+          "sha256": "04122d4c1219db8274769b666cbdac5efe6103ea416e78068183c65281b5a6d0",
+          "bytes": 14980264
+        },
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 1077,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "peak_owned_rss_bytes": 2536873984,
+      "survivors": []
+    },
+    "reopen": {
+      "reading": {
+        "condition": "reopen",
+        "input_sha256": {
+          "archive": "04122d4c1219db8274769b666cbdac5efe6103ea416e78068183c65281b5a6d0",
+          "model": null
+        },
+        "checks": {
+          "new_session_has_no_viewport": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 15.716489755
+        },
+        "page_errors": [],
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 847,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "peak_owned_rss_bytes": 1441046528,
+      "survivors": []
+    }
+  },
+  "selected_offline_gate": {
+    "tests": [
+      "tests/explorer/test_workspace_scope_offline.py",
+      "tests/explorer/test_workspace_status_offline.py"
+    ],
+    "receptor": "llm",
+    "passed": 55,
+    "elapsed_seconds": 390.65,
+    "warnings": [
+      "Expected enrichment truncation in the single-activity ChEMBL fixture control."
+    ]
+  },
+  "limits": "Independent complete opening compared typed locations and logical contents. Operational location handles and encoded Card bytes differ between saves. Participant testing remains deferred.",
+  "retained_local_resources": {
+    "path": "/tmp/sabueso-sources-return.j0mkf6in",
+    "owner": "MolI/sabueso#124",
+    "review_trigger": "Next maintained S6.2 workspace-save qualification. Keep one control and candidate for backend inspection and the actual Qt output."
+  }
+}

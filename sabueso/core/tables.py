@@ -148,6 +148,7 @@ def _bioactivities(view: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def _ligands(view: Dict[str, Any]) -> List[Dict[str, Any]]:
+    investigation = view.get("investigation_flag_aggregation")
     rows = []
     for item in view["items"]:
         bio = item.get("bioactivity") or {}
@@ -196,6 +197,11 @@ def _ligands(view: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ),
                 "structures": len(item["structures"]),
                 "structures_of_interest": _join(item["structures_of_interest"]),
+                **(
+                    {"investigation_flag_rule": investigation["rule"]}
+                    if investigation is not None
+                    else {}
+                ),
                 "observed_in": _join(item["observed_in"]),
                 "records": _join(item["records"]),
             }

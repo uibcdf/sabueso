@@ -9,16 +9,17 @@ import {useWorkspaceGuard,useWorkspaceSaveProgress,WorkspaceSaveStatus,workspace
 import {withoutReference} from './reference_layout';
 import {comparisonLayout} from './comparison_layout';
 import {LigandDrawing, type Drawing} from './ligand_drawing';
-import {LinkedDrawing, type LinkedDrawingBinding} from './linked_drawing';
+import {LinkedDrawing, linkedPreviewHost, type LinkedDrawingBinding} from './linked_drawing';
 
 type PreviewCell={column:string;text:string;state:string;reason:string|null;filterable:boolean;quantity:null|{field:string;unit:string;record:unknown}};
 type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement_relation?:string};
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
+type ActivitySource={heading:string;fields:{label:string;text:string}[]};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
 type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;linked_drawing?:LinkedDrawingBinding;drawingEpoch?:number;
-  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
-  offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
+  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;activity_destination?:'assay_context'|'publication_context';related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
+  activity_source?:ActivitySource|null;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
@@ -36,6 +37,15 @@ const openingMessages:Record<ReadingOpening['phase'],string>={
 };
 type FileMode='card'|'deck'|'reading';
 type FileOpenLimits=Record<FileMode,number>;
+type Recovery={status:'offered'|'writing'|'ready'|'earlier'|'idle'|'unavailable';error:string|null};
+const recoveryMessages:Record<Recovery['status'],string>={
+  offered:'A recovery checkpoint from a previous session is available.',
+  writing:'Preparing a verified recovery checkpoint…',
+  ready:'Recovery checkpoint ready for the current reading.',
+  earlier:'The recovery checkpoint is from an earlier reading position.',
+  idle:'Waiting to make a recovery checkpoint.',
+  unavailable:'Recovery is unavailable.',
+};
 const fileFilters:Record<FileMode,string>={
   card:'.json,application/json',
   deck:'.jsonl',
@@ -92,26 +102,18 @@ function Reading(){
   }
   const singleItem=panel.items.length===1?panel.items[0]:null;
   const leadMeasurement=singleItem?featuredMeasurement(singleItem):undefined;
-  return <article ref={readingRef} className="reading" data-reading-pane={reference?'reference':'primary'} data-view-ref={panel.view_ref} data-result-ref={panel.result_ref} data-reading-control="reading" tabIndex={-1} aria-label={reference?'Reference reading':'Knowledge reading'}>
-    {panel.deck_context&&<p className="deck-entry" data-testid="deck-entry">Deck entry: occurrence {panel.deck_context.entry_position+1}. Return to Deck keeps your original selection.</p>}
-    <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
-    <ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy} select={index=>void act('back_to',{history_index:index})}/>
-    <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}/>
-    {panel.ligand_card&&(panel.ligand_card.state==='available'
-      ?<button className="specific-action" data-reading-control="ligand_card" disabled={busy} onClick={()=>void act('ligand_card')}>Open ligand Card</button>
-      :<p className="quiet">{ligandCardStatus[panel.ligand_card.state]}</p>)}
-    {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
-      drawing={panel.drawing} visible={!!panel.orientation} busy={busy} openSource={()=>void act('drawing_source')}/>}
-    {!reference&&panel.linked_drawing&&<LinkedDrawing
-      key={JSON.stringify([panel.drawingEpoch,panel.linked_drawing.card_ref,panel.linked_drawing.snapshot_id,panel.linked_drawing.deck_occurrence])}
-      binding={panel.linked_drawing} visible={!!data} busy={busy} openSource={()=>void act('drawing_source')}/>}
-    {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
-    {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
-    {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
-      <span className="cell-label">{field.label}</span><strong>{field.state.startsWith('retained')?field.text:field.state.replaceAll('_',' ')}</strong><span className="cell-state">{field.state.replaceAll('_',' ')}</span>
-      <span className="quiet">{field.sources.length?field.sources.map(source=>source.text).join(' · '):field.support_state.replaceAll('_',' ')}</span>
-      <button data-reading-control="orientation_field" data-reading-field={field.path} disabled={busy||!field.can_open} onClick={()=>void act('orientation_field',{path:field.path})}>Inspect original field</button></div>)}</section>}
-    <details className="original-reading" open={!data&&(!panel.items.length||!!panel.full_text)}><summary data-reading-control="original_scope">Original reading and scope</summary><pre className="reading-text" data-testid="reading-text">{preview(panel.text)}</pre></details>
+  const activityDestinations=panel.items.filter(item=>item.activity_destination&&item.open_label);
+  const quickDestinations=activityDestinations.filter(item=>!activityDestinations
+    .some(other=>other!==item&&other.activity_destination===item.activity_destination));
+  const compactActivity=activityDestinations.length>0;
+  const activitySource=panel.activity_source;
+  const foldDetails=compactActivity||!!activitySource;
+  const foldHistory=foldDetails||!!singleItem?.preview?.measurement_relation;
+  const trail=<ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy}
+    select={index=>void act('back_to',{history_index:index})}/>;
+  const content=<>
+    <details className="original-reading" data-reading-disclosure={foldDetails?'original_scope':undefined}
+      open={!data&&(!panel.items.length||!!panel.full_text)}><summary data-reading-control="original_scope">Original reading and scope</summary><pre className="reading-text" data-testid="reading-text">{preview(panel.text)}</pre></details>
     {panel.full_text&&<section aria-label="Complete retained text"><h3>{panel.full_text.kind==='sequence'?'Retained primary sequence':'Complete retained text'}</h3>
       {panel.full_text.kind==='sequence'?<><p className="quiet">Positions below index the retained sequence text. They are not mapped structure or isoform coordinates.</p><div className="sequence-strip" data-testid="sequence-strip">{Array.from({length:Math.ceil(panel.full_text.text.length/60)},(_,i)=><div className="sequence-line" key={i}><span>{panel.full_text!.offset+i*60+1}</span><code>{panel.full_text!.text.slice(i*60,i*60+60).match(/.{1,10}/g)?.join(' ')}</code></div>)}</div></>:<pre className="reading-text" data-testid="full-text">{panel.full_text.text}</pre>}
       <nav className="pagination" aria-label="Complete text pages"><button data-reading-control="previous_text" disabled={busy||!panel.full_text.has_previous} onClick={()=>void act('text_page',{offset:panel.full_text!.offset-4096})}>Previous text</button>
@@ -135,15 +137,66 @@ function Reading(){
       })}</section>}
     <nav className="pagination" aria-label="Reading pages"><button data-reading-control="previous_page" disabled={busy||!panel.has_previous} onClick={()=>void(panel.workspace==='deck'?act('deck_previous'):act('page',{offset:panel.offset-40}))}>Previous page</button>
       <span>{panel.count?`${panel.offset+1}–${panel.offset+panel.items.length} of ${panel.count} items`:'No retained items in this reading'}</span><button data-reading-control="next_page" disabled={busy||!panel.has_next} onClick={()=>void(panel.workspace==='deck'?act('deck_next'):act('page',{offset:panel.offset+40}))}>Next page</button></nav>
+  </>;
+  return <article ref={readingRef} className="reading" data-reading-pane={reference?'reference':'primary'} data-view-ref={panel.view_ref} data-result-ref={panel.result_ref} data-reading-control="reading" tabIndex={-1} aria-label={reference?'Reference reading':'Knowledge reading'}>
+    {panel.deck_context&&<p className="deck-entry" data-testid="deck-entry">Deck entry: occurrence {panel.deck_context.entry_position+1}. Return to Deck keeps your original selection.</p>}
+    <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
+    {!foldHistory&&trail}
+    <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}
+      shortTitle={compactActivity?'Activity sources':activitySource?.heading}/>
+    {panel.ligand_card&&(panel.ligand_card.state==='available'
+      ?<button className="specific-action" data-reading-control="ligand_card" disabled={busy} onClick={()=>void act('ligand_card')}>Open ligand Card</button>
+      :<p className="quiet">{ligandCardStatus[panel.ligand_card.state]}</p>)}
+    {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
+      drawing={panel.drawing} revision={panel.revision} visible={!!panel.orientation} busy={busy}
+      request={request} openSource={()=>void act('drawing_source')}/>}
+    {!reference&&panel.linked_drawing&&<LinkedDrawing
+      key={JSON.stringify([panel.drawingEpoch,panel.linked_drawing.card_ref,panel.linked_drawing.snapshot_id,panel.linked_drawing.deck_occurrence])}
+      binding={panel.linked_drawing} visible={!!data} busy={busy} openSource={()=>void act('drawing_source')}
+      returnToDeck={()=>void act('deck')}/>}
+    {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
+    {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
+    {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
+      <span className="cell-label">{field.label}</span><strong>{field.state.startsWith('retained')?field.text:field.state.replaceAll('_',' ')}</strong><span className="cell-state">{field.state.replaceAll('_',' ')}</span>
+      <span className="quiet">{field.sources.length?field.sources.map(source=>source.text).join(' · '):field.support_state.replaceAll('_',' ')}</span>
+      <button data-reading-control="orientation_field" data-reading-field={field.path} disabled={busy||!field.can_open} onClick={()=>void act('orientation_field',{path:field.path})}>Inspect original field</button></div>)}</section>}
+    {quickDestinations.length>0&&
+      <div className="activity-destinations" role="group" aria-label="Activity sources">
+        {quickDestinations.map(item=><button key={item.ref} data-item-ref={item.ref}
+          data-reading-control="open_activity_destination" disabled={busy}
+          onClick={()=>void act('open',{item_ref:item.ref})}>{item.open_label}</button>)}
+      </div>}
+    {activitySource&&<dl className="activity-source-facts">
+      {activitySource.fields.map(field=><div key={field.label}>
+        <dt>{field.label}</dt><dd>{field.text}</dd>
+      </div>)}
+    </dl>}
+    {foldDetails?
+      <details className="activity-details" data-reading-disclosure="activity_details">
+        <summary data-reading-control="activity_details">
+          {compactActivity?'Activity details':'Original details'} ({panel.count} {panel.count===1?'item':'items'})
+        </summary>
+        {content}
+      </details>:content}
+    {foldHistory&&!!panel.trail?.length&&<details className="activity-history" data-reading-disclosure="activity_history">
+      <summary data-reading-control="activity_history">Reading history</summary>
+      {trail}
+    </details>}
   </article>;
 }
-function Orientation(){const {panel}=useSession();return <article className="reading orientation"><div className="eyebrow">Your context</div><h2>Explore at your own pace</h2>
-  <p>Choose a topic, open an item, or inspect the statements behind it. Back returns to your previous reading.</p>
-  <p>These views read retained knowledge. Opening a topic does not refresh sources.</p>
-  <h3>Molecular representation</h3><MolecularSummary/>
-  <h3>Current scope</h3><p>{panel.profile.replaceAll('_',' ')} · {panel.mode==='saved'?'original saved context':'captured Card context'}</p>
-  <p>Missing or unqueried information does not establish a negative scientific result.</p>
-  {panel.saved_file&&<p>Last saved reading: <strong>{panel.saved_file}</strong></p>}</article>;}
+function Orientation(){
+  const {panel}=useSession();
+  return <article className="reading orientation" aria-label="Reading context">
+    <h2>Current scope</h2><p>{panel.profile.replaceAll('_',' ')} · {panel.mode==='saved'?'original saved context':'captured Card context'}</p>
+    <h3>Molecular representation</h3><MolecularSummary/>
+    {panel.saved_file&&<p>Last saved reading: <strong>{panel.saved_file}</strong></p>}
+    <details className="reading-help"><summary>Reading help</summary>
+      <p>Choose a topic, open an item, or inspect the statements behind it. Back returns to your previous reading.</p>
+      <p>These views read retained knowledge. Opening a topic does not refresh sources.</p>
+      <p>Missing or unqueried information does not establish a negative scientific result.</p>
+    </details>
+  </article>;
+}
 function MolecularSummary(){const model=useContext(MolecularContext);return model?<><p>Initial model input: {model.initial_file_name}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
 function MolecularView(){const model=useContext(MolecularContext);return <section className="molecular-panel"><div className="molecular-caption"><strong>Experimental molecular preview</strong><span>Correspondence with the current Card: not established.</span>{model&&<span>{model.initial_file_name} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}</div>{model?.client_url?<iframe title="Live local molecular model" data-testid="molecular-frame" allow="xr-spatial-tracking" src={model.client_url}/>:<p>{model?.status==='closed'?'Model runtime closed. Use Reopen initial model to start a fresh view.':model?.status==='opening'?'Opening the captured initial model…':'Molecular preview unavailable.'}</p>}</section>;}
 function ReferenceReading(){
@@ -306,8 +359,9 @@ function App(){
   const [job,setJob]=useState<QueryJob|null>(null),attemptedJobs=useRef(new Set<string>());
   const [workspaceSaved,setWorkspaceSaved]=useState<string|null>(null);
   const [workspaceState,setWorkspaceState]=useState<WorkspaceState|null>(null);
+  const [recovery,setRecovery]=useState<Recovery|null>(null);
   const [readingOpening,setReadingOpening]=useState<ReadingOpening|null>(null);
-  async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);return result;}
+  async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);if(result.recovery)setRecovery(result.recovery);return result;}
   const guard=useWorkspaceGuard(api,result=>applyWorkspace(result,'stay'));
   const [savingWorkspace,setSavingWorkspace]=useState(false);
   const {message:saveProgress,cancelRef:saveCancelRef}=useWorkspaceSaveProgress(savingWorkspace,request);
@@ -324,6 +378,18 @@ function App(){
     }
   }catch(error){if(active)setMessage(String(error));}}void start();return()=>{active=false;};},[]);
   useEffect(()=>{if(!molecular||molecularBusy)return;let stopped=false,pending=false;const poll=async()=>{if(pending||stopped)return;pending=true;try{const result=await api('/api/molecular');if(!stopped)setMolecular(result.molecular);}catch{}finally{pending=false;}};const timer=setInterval(()=>void poll(),1000);return()=>{stopped=true;clearInterval(timer);};},[!!molecular,molecularBusy]);
+  useEffect(()=>{
+    if(!recovery||busy)return;
+    let active=true;
+    let timer:ReturnType<typeof setTimeout>;
+    async function poll(){
+      try{const result=await request('/api/recovery');if(active)setRecovery(result.recovery);}
+      catch{/* The normal service status handles disconnection. */}
+      finally{if(active)timer=setTimeout(()=>void poll(),1000);}
+    }
+    timer=setTimeout(()=>void poll(),1000);
+    return()=>{active=false;clearTimeout(timer);};
+  },[!!recovery,busy]);
   async function molecularAction(reopen=false){if(!molecular||molecularBusy)return;setMolecularBusy(true);try{const result=await api(reopen?'/api/molecular-reopen':'/api/molecular-close',{lifecycle_revision:molecular.lifecycle_revision});setMolecular(result.molecular);setMessage(result.molecular.error??(reopen?'Initial model reopened as a fresh view. Camera, selection and scene were not restored.':'Model runtime closed. Your retained Knowledge remains available.'));}catch(error){setMessage(String(error));}finally{setMolecularBusy(false);}}
   function applyReading(result:any,intent:ReadingIntent='reset',origin?:Element|null){setWorkspaceState(result.workspace_state??null);showPanel(result.panel,intent,origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);}
   function applyWorkspace(result:any,intent:ReadingIntent='reset',origin?:Element|null){
@@ -471,6 +537,17 @@ function App(){
       revision:state.reading_revision,resolution_revision:state.resolution_revision,saved_file:savedFile,
     }),'Reopening the original workspace…','Original workspace reopened. No sources queried; layout and molecular model are separate.',{reopening:true});
   }
+  function openRecovery(origin:HTMLElement){
+    return replaceReading(origin,state=>api('/api/recovery-open',{
+      revision:state.reading_revision,resolution_revision:state.resolution_revision,state_ref:state.state_ref,
+    }),'Opening the verified recovery checkpoint…','Workspace recovered. Use Save workspace to keep a portable file.');
+  }
+  async function discardRecovery(){
+    setBusy(true);
+    try{await api('/api/recovery-discard',{});setMessage('Recovery checkpoint discarded.');}
+    catch(error){setMessage(String(error));}
+    finally{setBusy(false);}
+  }
   function reopenSaved(origin:HTMLElement){
     if(!panel?.saved_file)return;
     const revision=panel.revision;
@@ -516,6 +593,13 @@ function App(){
   </header>
     <div role="status" className={!saveProgress&&message.startsWith('Error')?'status error':'status'} aria-live="polite">{saveProgress??message}</div>
     <WorkspaceSaveStatus state={workspaceState}/>{guard.dialog}
+    {recovery&&(recovery.status!=='idle'||workspaceState?.status==='unsaved')&&<section className="query-progress" aria-label="Workspace recovery" data-recovery-state={recovery.status}>
+      <div><strong role="status">{recoveryMessages[recovery.status]}</strong>{recovery.error&&<span role="alert">{recovery.error}</span>}</div>
+      {recovery.status==='offered'&&<>
+        <button disabled={busy||savingWorkspace||!!readingOpening} onClick={event=>void openRecovery(event.currentTarget)}>Recover workspace</button>
+        <button disabled={busy||savingWorkspace||!!readingOpening} onClick={()=>void discardRecovery()}>Discard checkpoint</button>
+      </>}
+    </section>}
     {readingOpening&&<section className="query-progress" aria-label="Original reading opening"><div aria-live="polite">
       <strong>{readingOpening.state==='discarded'?'Opening cancelled. Verification is finishing.':openingMessages[readingOpening.phase]}</strong>
     </div>{readingOpening.state==='working'&&<button onClick={()=>void cancelReadingOpening()}>Cancel opening</button>}</section>}
@@ -533,6 +617,8 @@ function App(){
         <button disabled={busy||!!readingOpening||savingWorkspace||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||savingWorkspace||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
         <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord}
           reference={reference&&{panel:reference,busy,act:actReference,position:referencePosition,reference:true,queryBusy:queryActive,queryRecord}}
-          manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section></main>}</>;
+          manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section>
+      <div id={linkedPreviewHost}/>
+    </main>}</>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

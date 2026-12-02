@@ -1,0 +1,231 @@
+{
+  "format": "sabueso.1brs_molsysviewer_review@1",
+  "date": "2026-12-01",
+  "owners": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/149",
+    "https://git.uibcdf.org/MolI/molsysviewer/issues/358"
+  ],
+  "scope": "Source and byte review plus standalone diagnostic copies in Linux Qt/Xvfb. Each copy used the same public 1BRS input and measured 513 px in the inner viewer. The candidate copies ran outside the Sabueso handoff admission path.",
+  "admitted_1brs": {
+    "viewer_commit": "2a58c31d1eb6a190401d6b77f86d6e738992526e",
+    "viewer_commit_date": "2026-11-19",
+    "viewer_sha256": "6d252c5b8c244cc4027b80373b8d07e25818c3ce4a95fff35558a2b631b93dbd",
+    "handoff_manifest_sha256": "506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9",
+    "controller_options": {
+      "hasInitialStructures": true
+    }
+  },
+  "current_checkout": {
+    "local_head": "acf2edd211def5e3c9180a6c6849566694f3a894",
+    "verified_forgejo_main": "3d817eae0ef1da7cba31e593c9805c97de0793b8",
+    "local_ahead_commits": 5,
+    "runtime_source_and_javascript_equal": true,
+    "viewer_sha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+    "shared_dock_inset_fix": "628a19518048245bdbebdc7f0720979e0413f4a1"
+  },
+  "independent_preview": {
+    "route": "Editable Python MolSysViewer RemoteSessionService(render_on=\"client\") from MolI_dev@3.14",
+    "package_metadata_version": "0.24.0+501.g2a58c31d",
+    "browser_initial_panel_mode": "drawer",
+    "support": "Unsupported post-1.0 preview in provider public API documentation"
+  },
+  "prototype_options": {
+    "current-integrated": {
+      "panelModeStyle": "integrated",
+      "hasAuthority": false,
+      "launcher": "diagnostic button"
+    },
+    "current-split": {
+      "panelModeStyle": "split",
+      "hasAuthority": false,
+      "launcher": "diagnostic button"
+    }
+  },
+  "cases": {
+    "original": {
+      "sha256": "6d252c5b8c244cc4027b80373b8d07e25818c3ce4a95fff35558a2b631b93dbd",
+      "initial": {
+        "viewWidth": 513,
+        "closeX": [
+          0,
+          26
+        ],
+        "closeTitle": "",
+        "closeText": ">",
+        "sharedStudio": false,
+        "docked": false,
+        "studioExpanded": false,
+        "canvasX": 0,
+        "canvasWidth": 513
+      },
+      "forward": {
+        "sourceIndex": 431,
+        "viewIndex": 29
+      },
+      "reverse": {
+        "group": "THR 42",
+        "sourceIndex": 2400
+      },
+      "expanded": {
+        "viewWidth": 513,
+        "closeX": [
+          560,
+          586
+        ],
+        "closeTitle": "",
+        "closeText": "<",
+        "sharedStudio": false,
+        "docked": false,
+        "studioExpanded": true,
+        "canvasX": 560,
+        "canvasWidth": 0
+      },
+      "collapseReachable": false
+    },
+    "current-default": {
+      "sha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+      "initial": {
+        "viewWidth": 513,
+        "closeX": [
+          0,
+          26
+        ],
+        "closeTitle": "",
+        "closeText": ">",
+        "sharedStudio": false,
+        "docked": false,
+        "studioExpanded": false,
+        "canvasX": 0,
+        "canvasWidth": 513
+      },
+      "forward": {
+        "sourceIndex": 431,
+        "viewIndex": 29
+      },
+      "reverse": {
+        "group": "THR 42",
+        "sourceIndex": 2400
+      },
+      "expanded": {
+        "viewWidth": 513,
+        "closeX": [
+          560,
+          586
+        ],
+        "closeTitle": "",
+        "closeText": "<",
+        "sharedStudio": false,
+        "docked": false,
+        "studioExpanded": true,
+        "canvasX": 560,
+        "canvasWidth": 0
+      },
+      "collapseReachable": false
+    },
+    "current-integrated": {
+      "sha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+      "initial": {
+        "viewWidth": 513,
+        "closeX": [
+          0,
+          0
+        ],
+        "closeTitle": "Close (Esc)",
+        "closeText": "",
+        "sharedStudio": true,
+        "docked": false,
+        "studioExpanded": false,
+        "canvasX": 0,
+        "canvasWidth": 513
+      },
+      "forward": {
+        "sourceIndex": 431,
+        "viewIndex": 29
+      },
+      "reverse": {
+        "group": "THR 42",
+        "sourceIndex": 2400
+      },
+      "expanded": {
+        "viewWidth": 513,
+        "closeX": [
+          444,
+          466
+        ],
+        "closeTitle": "Close (Esc)",
+        "closeText": "",
+        "sharedStudio": true,
+        "docked": false,
+        "studioExpanded": true,
+        "canvasX": 0,
+        "canvasWidth": 513
+      },
+      "collapseReachable": true,
+      "selectionRetainedOnClose": true
+    },
+    "current-split": {
+      "sha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+      "initial": {
+        "viewWidth": 513,
+        "closeX": [
+          0,
+          0
+        ],
+        "closeTitle": "Close (Esc)",
+        "closeText": "",
+        "sharedStudio": true,
+        "docked": true,
+        "studioExpanded": false,
+        "canvasX": 0,
+        "canvasWidth": 513
+      },
+      "forward": {
+        "sourceIndex": 431,
+        "viewIndex": 29
+      },
+      "reverse": {
+        "group": "THR 42",
+        "sourceIndex": 2400
+      },
+      "expanded": {
+        "viewWidth": 513,
+        "closeX": [
+          234,
+          256
+        ],
+        "closeTitle": "Close (Esc)",
+        "closeText": "",
+        "sharedStudio": true,
+        "docked": true,
+        "studioExpanded": true,
+        "canvasX": 267,
+        "canvasWidth": 246
+      },
+      "collapseReachable": true,
+      "selectionRetainedOnClose": true
+    }
+  },
+  "state": "passed",
+  "local_evidence": {
+    "path": "build/visual-receiving-20261201/viewer-audit",
+    "capture_sha256": {
+      "original": "92192bfe27f7e012e8f56c80c1f9d279ca5f045cab57270da583ef8284a2dc82",
+      "current-default": "85db66a6ec56e439d5bc2c4f8c21c549df1310af3fb97e05c3cbfe1fe98c0003",
+      "current-integrated": "e07b98c50c9ac3262be347641da09b91ccdbcec39ecf31b165867b3b7db03b8a",
+      "current-split": "1f94f9dd774b5076a1dd10f4d458a103f09772de6b65ef89fe789df7c9f5926b"
+    },
+    "review_trigger": "When a new versioned linked handoff is offered for Sabueso admission."
+  },
+  "native_default": {
+    "viewer_mode": "standard",
+    "controls_mode": "compact",
+    "config_panel_mode_style": null,
+    "source": "public 1TCD",
+    "launch": "molsysviewer.standalone_qt",
+    "defaultMode": "integrated",
+    "studioCloseTitle": "Close (Esc)",
+    "studioCloseVisible": true,
+    "legacyAngleText": "",
+    "screenshot_sha256": "75d159916e5bb06f76dc877fdae8424bb5c677c62f5b627181bb5ac041bb7d8d"
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "format": "sabueso.linux_visual_receiving@1",
+  "date": "2026-12-01",
+  "owners": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/124",
+    "https://git.uibcdf.org/MolI/sabueso/issues/149"
+  ],
+  "scope": "Editable Linux checkout, actual Qt 6.11.2 through Xvfb 1280x900, software rendering, Python 3.14.10 in MolI_dev@3.14.",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "application_sha256": {
+    "sabueso/explorer/_assets/app.js": "9db39f05b6eebd621affca89c4ed21356d754fde88589790b4c23a17c3c0ca43",
+    "sabueso/explorer/_service.py": "32174db6bda31b383cc6e6517eb93358fe48566379e2933228803f9c736a7859",
+    "sabueso/explorer/_qt.py": "ef75da00b3231ae67dd607152790cff0e07cee0c472cf2ef664e93b050d4d3fa",
+    "sabueso/explorer/_sketcher.py": "74086b74e2c61fc4446a4aead4f1b3da37b7c4bbae01a374e016583a0279bd0f",
+    "sabueso/explorer/_linked_sketcher.py": "73952c269294ead95d53239c0374b3866d95690d0e5c2ad7f87a17f6810e3511"
+  },
+  "provider_assets_sha256": {
+    "bts_drawing_zip": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "worker_zipapp": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3",
+    "staged_sketcher_manifest": "7778057968f2f475a248f96042018096bbc2de313530337f0fcfb33385f25831",
+    "linked_1brs_binding": "91d4c0d554f31af1df8417581a1a97913e41244c47b7c3b24a353888181c8a53",
+    "linked_1brs_checksums": "1351ba764a9e3ad2c5808b8cb6816b7034bde843330ed7c58c2bd4ec6f71cfa4",
+    "independent_1tcd_model": "6a67597ad4d07d36fad72c7059a80b2297dc1218291b06261cae1f072e3c204d",
+    "saved_bts_publication": "4207ce25b86d56c0fbcd9bc97c923b77b120a184e1a3b52f0fb4462e2b26367c"
+  },
+  "staged_sketcher_commit": "8a602281b132f7a91aadd5cdb7235344b8c75df6",
+  "linked_overlay_zip_sha256": "a3cdd24c70f2af10071a4f433cf4f3dd11f3d50530dd686b8b09521930a9ffed",
+  "linked_site_manifest_digest": "506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9",
+  "held_reload_probe": {
+    "provider_checkout": "400f57c84b7881f5d8bd0a3fdac20e13febed637",
+    "reader": "experimental prepared",
+    "warmup_cycles": 2,
+    "measured_cycles": 1,
+    "notes": "The provider probe scope string uses installed handoff resources. Sabueso here runs editable."
+  },
+  "journeys": {
+    "p52270": {
+      "scope": "Actual Qt nature-specific original overview, native cell values/units, sequence or source graph, source and exact history; Linux/Xvfb only",
+      "checks": {
+        "native_profile_overview": true,
+        "original_overview_field_opens": true,
+        "exact_trail_return": true,
+        "sequence_preserves_exact_text": true,
+        "sequence_positions_scope_explicit": true,
+        "native_annotation_cells_visible": true,
+        "original_source_remains_accessible": true,
+        "native_return_overview_retained": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b",
+      "state": "passed"
+    },
+    "bts": {
+      "scope": "Linux Qt product: supervised MolSysSketcher preparation for retained BTS",
+      "checks": {
+        "cancel_reaps_provider_and_keeps_reading_and_drawing": true,
+        "timeout_reaps_provider_and_keeps_selection_and_camera": true,
+        "leaving_first_occurrence_retires_its_preparation": true,
+        "retried_preparation_draws_exact_bts_in_the_repeated_occurrence": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "0a484069ab9bb420abf5a69874c15a3bfe760bfa7b37549eba72b1a7b84384d0",
+      "state": "passed"
+    },
+    "retained-drawings": {
+      "scope": "Linux Qt with the admitted staged native renderer and exact public PGA and SO4 Card occurrences",
+      "checks": {
+        "pga_initial_drawing_state": true,
+        "pga_prepares_original_declaration": true,
+        "pga_keyboard_selection_and_zoom": true,
+        "pga_exact_source_and_back_keep_selection_and_zoom": true,
+        "pga_second_occurrence_prepares_independently": true,
+        "so4_initial_drawing_state": true,
+        "so4_prepares_original_declaration": true,
+        "so4_keyboard_selection_and_zoom": true,
+        "so4_exact_source_and_back_keep_selection_and_zoom": true,
+        "so4_second_occurrence_prepares_independently": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "controls": {
+        "pga": {
+          "source": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+          "atoms": 9,
+          "bonds": 8,
+          "occurrences": [
+            "DM_d30d1e05d6a7ce59e6aec358529fee782df34bbf89ff9c71ba38c66dd1a24770",
+            "DM_e3485e3aaa1414263fb4cff92993480b03de94d3ab3bf8758a3a1eb9e79a0068"
+          ]
+        },
+        "so4": {
+          "source": "SA_PDB CCD_SO4_5d5d442b314ca471",
+          "atoms": 5,
+          "bonds": 4,
+          "occurrences": [
+            "DM_07fae558dcad59352961fcd15a56af7a90395ffe4bf31b91067e9961629d60ae",
+            "DM_5804a849e3fd5e05a2a9f942437bdbfd7b2735923a137513afdbc7408b7e11ab"
+          ]
+        }
+      },
+      "input_sha256": "5426ee757c9a2dbb0197764d24ec85a68108220e6e2d6c48bc001dd12c1585eb",
+      "state": "passed"
+    },
+    "linked-1brs": {
+      "scope": "Actual Linux Qt Card/Deck with the installed 1BRS profile and the independent BTS handoff",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "native_3d_pointer_selects_original_role": true,
+        "frame_retires_2d_selection": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+      "state": "passed"
+    },
+    "1brs-held-reload": {
+      "scope": "Installed Sabueso 1BRS linked preview and repeated exact source return",
+      "checks": {
+        "linked_preview_retires_after_each_source_return": true,
+        "native_close_preserves_card_and_compares_held_reload": true,
+        "independent_model_survives_every_linked_close": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "heldReloadAtNativeClose": {
+        "previewPagehide": 1,
+        "viewerPagehide": 1,
+        "viewerDisposeCalls": 1,
+        "viewerDisposeCompleted": 1,
+        "commandsAfterClose": []
+      },
+      "input_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+      "state": "passed"
+    },
+    "bts-scientific": {
+      "scope": "Actual Qt public P52270 to source-bound BTS identity, native activity quantity, original assay/full publication, whole workspace reopening and exact repeated Deck entry return; Linux/Xvfb software only",
+      "checks": {
+        "five_explicit_input_occurrences": true,
+        "repeated_protein_entry": true,
+        "source_identity_opens_supplied_ligand": true,
+        "entry_occurrence_stays_protein": true,
+        "original_activity_quantity_has_unit": true,
+        "original_assay_context_opens": true,
+        "original_full_publication_opens": true,
+        "original_publication_and_entry_restore": true,
+        "original_scientific_back_survives_reopening": true,
+        "exact_filtered_deck_return": true,
+        "all_original_occurrences_survive": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "save_workspace_elapsed_s": 34.375495205,
+      "reopen_workspace_elapsed_s": 0.2999129180000018,
+      "input_sha256": "c5c33b82c2fa0c9b981d444fa4f93dbd9bf02dde30944c75a783a781279ac241",
+      "state": "passed"
+    },
+    "bts-scientific-restart": {
+      "scope": "Actual independent Qt startup from original whole workspace; publication, exact Card trail, repeated Deck occurrence, filtered selection and Deck Back; Linux/Xvfb software only",
+      "checks": {
+        "independent_startup_is_original": true,
+        "original_publication_and_entry_retained": true,
+        "exact_scientific_trail_retained": true,
+        "exact_filtered_deck_and_occurrences": true,
+        "original_deck_history_retained": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "4207ce25b86d56c0fbcd9bc97c923b77b120a184e1a3b52f0fb4462e2b26367c",
+      "state": "passed"
+    }
+  },
+  "launcher_window_smoke": "Native 1280x900 Sabueso window observed over X11; independent child session ended with the owning probe.",
+  "observation": "In the initial linked receiver, the THR 42 target was outside the nested viewport when sampled after opening Studio. The screenshot taken at failure shows the control visible. Waiting for a real hit-tested control after scroll and rendering makes the complete journey pass.",
+  "local_bundle": {
+    "path": "build/visual-receiving-20261201",
+    "review_trigger": "First participant follow-up or superseding supported provider delivery.",
+    "captures_sha256": {
+      "1brs-after-close.png": "6e9702de0e669566333f51a78257c7c57a864966e03320d7deee4443f8ded212",
+      "bts-scientific-restart.png": "a8809c1c2292d5d5203fe84f4bbe342a0fbebd80c9adb4b9e4f0abf188771698",
+      "bts-scientific-return.png": "4cc99704b579f2850b319537800dd0df89e9dcbcecbfa4dc10ecbbcd2c6ea0ef",
+      "bts.png": "d19a80d418087c1dffe6191f901444237922f935734b8baa2dec474acc397e4a",
+      "linked-drawing.png": "3ecded497699f948239c0e18de178b17e5958599c2fc0fba46c7242320c20843",
+      "linked-native-selection.png": "deef296f0cf494f570329cded754ef5d41bbcf68c866b6b2c2fb6a1278079580",
+      "p52270.png": "9e0c8a94f5d81de6c868ff43621c4fdd450a4349c758adcd6b35c3daa6320737",
+      "pga-drawing.png": "ad12f3d285c867e2f2655299addd45b4a587ac488c85342b4e72f067dc76ebd4",
+      "so4-before-preparation.png": "dae8745b2eafb2f522cf55f7ed9bf919ffe59b4d65257851b975df019de12b16",
+      "so4-drawing.png": "fd8477d6647268552fb09f358abb2ed98f92cbe41057bfb4dcd61239f2c4bab4",
+      "1brs-initial-pointer-sample.png": "0b56f0520e2d38e0d01e5f85a91553b3dbb8e5d9ef5e8cff5886205afeefe66a"
+    }
+  },
+  "open": {
+    "participant": "Ready for resumption from a graphical session. This SSH connection has no session display.",
+    "native_at_spi": "The QtGui features header sets QT_FEATURE_accessibility_atspi_bridge=-1. MolSysSketcher #22 owns native event and speech receiving.",
+    "native_windows_and_macos": "Deferred indefinitely per Sabueso #126."
+  },
+  "offline_test_gate": {
+    "selected": [
+      "tests/explorer/test_linked_sketcher_offline.py",
+      "tests/explorer/test_sketcher_preparation_offline.py"
+    ],
+    "result": "23 passed with the real local loopback available",
+    "first_attempt": "The sandbox denied an aiohttp listener. One child cancellation also timed out in that run and passed in the local focused gate."
+  }
+}

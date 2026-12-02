@@ -244,7 +244,10 @@ For active trails outside that scope, the cache stores up to
 16 admitted application positions and their native identity. Back reopens
 those exact positions. A new action that needs additional data resumes the
 complete original at the recorded position before applying the action.
-Saved query history uses the complete reader.
+The prepared cache can also reopen saved query histories, including
+literal source reports and the reading associated with each context.
+When a reading exceeds the prepared scope or the local budget, opening
+uses complete admission.
 
 [Local scope implementation](../../sabueso/explorer/_workspace_scope.py)
 [Native scope implementation](../../sabueso/explorer/_literal_scope.py)
@@ -347,10 +350,331 @@ Related action moved from 0.35 to 0.39 s. The journey from selecting the file
 through the original assertion moved from 1.62 to 1.35 s.
 [Site operations receipt](../evidence/interactive_workspace_site_operations_20261125.json)
 
+### Open a retained activity context and assay
+
+The opt-in reader now prepares the recorded links from the visible activity
+rows of a saved Deck reading. The original activity context and its retained
+assay endpoints carry the exact action, origin and Deck occurrence. A missing
+or changed block uses the complete original reader and repairs the local
+generation. Other destinations use the complete reader when they are outside
+the prepared scope.
+
+On the same public BTS workspace, one automated Linux Qt run per version put
+prepared opening at 0.54 s in both versions. The path from the activity
+records to the assay changed from 26.38 to 0.36 s. The earlier backend spent
+24.43 s completing the original admission when opening the activity context.
+The new prepared route reads both panels with complete admission forbidden in
+the diagnostic. A scoped regression uses an exact repeated Deck occurrence and
+checks both Back actions and recovery from a missing assay block.
+The background writer also receives the prepared assay as a save position.
+It independently verifies the portable output and recovers the assay, the
+activity context and the original record list at the same Deck occurrence.
+[Receiving receipt](../evidence/interactive_prepared_activity_assay_20261128.json)
+
+### Return to the assay after prepared reopening
+
+When the saved Deck assay has a recorded activity context and preceding
+activity list in its Back trail, complete admission prepares the visible
+activity links at that exact list position. Reopening with the prepared
+generation can then go Back twice and follow the same original links at
+the same Deck occurrence.
+
+One matched backend run per version returned to the assay in 27.23 s
+and 1.7 ms respectively. The earlier route reread the complete original.
+The new route kept the prepared reader and both versions received
+byte-identical portable output. A fresh automated Linux Qt session
+opened the saved assay in 0.55 s, returned from the activity list to the
+assay in 0.38 s and verified both exact Back steps again. The two selected
+offline groups passed 11 cases, including the repeated Deck occurrence.
+[Receiving receipt](../evidence/interactive_prepared_assay_restart_20261128.json)
+
+### Query a record from a prepared Deck
+
+Open a retained link at the second occurrence of a public Card in a filtered
+Deck. Query the MONDO parent `MONDO:0000940` from `MONDO:0001444` and the
+PDB chemical component `BTS` from the retained P52270 structure context.
+The receiver checks each link on its original visible page. Each explicit
+query uses its declared fixture client once. The complete and prepared
+routes preserve the same original link and Back trail and receive the same
+source outcomes.
+
+In automated Linux Qt, prepared openings took 0.39 s for MONDO and 0.41 s
+for PDB CCD. Fresh sessions opened the saved workspaces in 6.04 s and 5.44 s
+via the complete reader. Each exact query report remained readable, and
+**Return to previous query** and **Back** restored the original occurrence
+and filtered Deck. The fresh sessions issued no source queries.
+[Receiving receipt](../evidence/interactive_prepared_record_queries_20261129.json)
+
+### Reopen a saved query with its original return
+
+Private scope format `@10` keeps the acquired Card's reading, the original
+query report and the single previous reading with no report of its own.
+The active Card and previous reading each keep their position in the
+portable workspace. Back, reference copies and complete fallback use
+the position belonging to the selected reading. A missing report block
+triggers complete admission and a replacement cache generation. The
+portable workspace format stays the same.
+
+After an unchanged prepared opening, saving verifies both recorded
+positions and the original query report before writing the original
+portable payload. Both tested gzip files are reproduced byte for byte.
+Saving after returning to the prior reading saves that current position
+and its native trail.
+
+The comparison reuses the two portable query outputs from the earlier
+MONDO and PDB CCD receiving. A fresh service and Qt session receive each
+report and return to the exact repeated Deck occurrence and filter without
+source access. In one Qt opening per condition, MONDO moved from 9.40 to
+1.08 s and PDB CCD from 8.77 to 0.58 s. First preparation still receives
+the complete originals.
+[Receiving receipt](../evidence/interactive_prepared_query_reopen_20261129.json)
+
+### Reopen and save a chain of queries
+
+Private scope format `@11` keeps the workspace's ordered query contexts.
+A context can have a reading, a report, or both. Two reports can refer to the
+same saved reading when a source query returns a report without a Card.
+The directory stores an exact repeated application scope once and restores
+an independent reading position for each context. Reports preserve their
+original answers and source choices. A missing historical report block
+triggers complete admission and replacement of the cache generation.
+
+An unchanged save verifies the original workspace once and preserves its
+portable payload. After returning to an earlier context, a save from
+unchanged retained readings keeps the earlier contexts and the original
+native packets they reference. If an edited reading needs complete replay,
+the background writer shares one admission of the same original across
+all its captured positions before verifying the new workspace.
+
+The public chain adds CCD `BTS` and PDB `1TCD` to the original MONDO
+reading. The PDB report preserves the CCD reading. Three returns recover
+the CCD report, MONDO report and original filtered Deck in order without a
+source request. In one automated Linux Qt opening per condition, complete
+opening took 5.62 s and prepared opening took 0.75 s. Saving after two
+returns took 4.12 s and a fresh complete opening verified the remaining
+MONDO report and exact Deck return. The offline control also covers a
+historical report with no reading, repeated reading isolation and cache repair.
+[Receiving receipt](../evidence/interactive_prepared_query_history_20261129.json)
+
+### Compare larger saved workloads from the checkout and a wheel
+
+The public activity workspace has 6,378,625 encoded bytes and 27,253,269
+decoded bytes. The other workload extends the public MONDO, CCD and PDB
+chain to twelve original query reports using frozen clients. Use the
+same portable inputs in the editable checkout and a separate Linux
+environment with Sabueso installed from the local diagnostic wheel.
+The installed environment uses the dependencies from `MolI_dev@3.14`.
+
+Each backend phase starts a fresh Python process. Observe the complete
+reader, first preparation and three prepared openings on a fixed CPU
+per workload. Record elapsed opening time, peak process RSS and the
+managed SQLite cache size. Delete the BTS trail block and a historical
+query report block in the owned caches and check their replacement
+generations. After recovery, save the original BTS assay and the query
+history after six returns. Verify both outputs in an independent complete
+reader. Automated Linux Qt also receives the prepared and saved routes.
+
+The comparison keeps the original report texts, Deck occurrence, filters
+and Back trail in its checks. Backend source connectors and Qt source
+entry points are disabled during receiving. The receipt records the wheel
+digest, package location, individual measurements and exact saved bytes.
+
+| Input and environment | Complete open | First preparation | Prepared open, median of three |
+| --- | ---: | ---: | ---: |
+| BTS, editable checkout | 29.14 s | 29.60 s | 27 ms |
+| BTS, installed wheel | 27.96 s | 33.74 s | 48 ms |
+| Twelve-query history, editable checkout | 5.32 s | 5.60 s | 160 ms |
+| Twelve-query history, installed wheel | 4.96 s | 5.23 s | 61 ms |
+
+The original cache directories occupy 1.66 MiB for BTS and 0.87 MiB for
+the twelve-query history after first preparation. The measured BTS repair
+takes 28.85 s in the checkout and 60.33 s in the installed run. A repeat
+with a copy of the installed cache that also contains the saved assay
+takes 47.79 s. Each repair recovers the same reading and replaces the
+rejected generation. The cause of the elapsed difference is open.
+[Receiving receipt](../evidence/interactive_s62_saved_workloads_20261129.json)
+
+#### Attribute BTS cache repair cost
+
+Repeat first preparation and missing-trail repair on the same BTS bytes
+and installed Linux wheel, in four fresh processes on one fixed CPU.
+Use cold, repair, repair, cold order and start the repairs from copies of
+the same cache generation. Record elapsed time and process CPU separately.
+
+| Opening | Elapsed | Native admission | Cache preparation |
+| --- | ---: | ---: | ---: |
+| First preparation, two observations | 26.71–27.49 s | 24.35–25.09 s | 1.35 s |
+| Repair, two observations | 27.28–28.03 s | 24.91–25.60 s | 1.32–1.39 s |
+
+Every opening makes one native admission. Each repair replaces the rejected
+generation and a fresh prepared opening follows the original assay and both
+Back steps without another admission. Process CPU is within 24 ms of elapsed
+time in the four openings. The earlier 48–60 s elapsed range did not recur.
+Those runs lack phase and CPU timings, so the earlier difference remains
+unattributed.
+[Timing receipt](../evidence/interactive_bts_cache_repair_cost_20261129.json)
+
+#### Reuse exact scientific replay in packed BTS originals
+
+The attached Card and a Deck member in the public BTS activity workspace
+use historical format @24. Both bind the same captured Cards, ordered inputs
+and all six original scientific result records. An instrumented complete
+opening counts 12 historical materializations. They account for 15.98 s of
+cumulative profiler time, with overlapping calls and profiler overhead.
+
+Use the existing admission-local result replay for verified @24 packets.
+Each packet independently checks its physical records and logical limits
+before looking up an expectation by the exact capture and result tokens.
+The original result wire, manifest, views, root and navigation are verified
+for each packet.
+
+| Public BTS opening, two fresh processes per variant | Previous replay scope | With packed @24 replay |
+| --- | ---: | ---: |
+| Complete opening, median | 27.31 s | 24.69 s |
+| Native admission, median | 26.17 s | 23.54 s |
+| Historical materializations per opening | 12 | 6 |
+| Sampled peak RSS | 319 MiB | 332–333 MiB |
+
+The two variants alternate on one CPU. The comparison disables @24 replay
+only in the baseline processes. All openings preserve the original Deck
+occurrence, activity, Related, assay CHEMBL5138431 and both Back steps with
+source clients blocked.
+
+First preparation takes 25.31 s in a separate editable run. Deleting the
+active trail block triggers one complete admission in a fresh process and
+finishes repair in 25.79 s, including 1.09 s of cache preparation. The next
+fresh service opens the replacement without another admission. In automated
+Linux Qt, the repaired opening takes 0.53 s and the independently saved
+assay opens in 24.85 s through the complete reader. Both render the original
+assay, Deck occurrence and Back trail. The twelve-query control also
+preserves all 16 backend reading points.
+
+The 116 selected offline cases pass. The workspace gate reports the
+intentional truncation of its single-activity ChEMBL fixture. The
+SDK211/SDK218 test facade now uses the production capture dataclass for
+typed record locations. Both packed SDK218 orderings verify replay and
+reject a foreign expected digest.
+[Native replay receipt](../evidence/interactive_bts_packed_replay_20261129.json)
+
+#### Verify packed BTS headers after the physical checks
+
+The format-24 decoder verifies the original packet seal, each shared record
+address and the complete logical charge before reconstructing its format-23
+payload. The header path then created and checked two temporary seals, one
+for the format-23 header projection and one for its format-21 projection.
+Pass the already verified packed data to the historical header predicates.
+They still check format, producer, capabilities, object membership and the
+origin manifest. The complete native views and original navigation are then
+checked against the decoded packet. Literal format-21 and format-23 readers
+verify their own supplied seals through their original entry points.
+
+| Public BTS opening, median of two fresh processes | Temporary header seals | Verified packed projection |
+| --- | ---: | ---: |
+| Complete process CPU | 25.21 s | 15.86 s |
+| CPU for both header projections | 9.78 s | 0.94 s |
+| Peak RSS | 331 MiB | 300 MiB |
+
+The four processes run in candidate, baseline, baseline, candidate order on
+one CPU. One baseline takes 43.37 s elapsed with 25.27 s of CPU. In the
+adjacent pair with under 1 ms of measured scheduler delay in each process,
+elapsed time moves from 25.15 to 16.06 s. All samples charge 151,560,547
+logical bytes and preserve the same Deck occurrence, Related panel, assay
+CHEMBL5138431 and both Back steps. The twelve-query control retains all
+16 reading points.
+
+The editable service repairs a missing active trail block in 16.44 s.
+A fresh backend opens the repaired cache in 53 ms. Saving the original
+assay reproduces the previously verified gzip file byte for byte. An
+independent complete reopen receives its assay, occurrence and both Back
+steps. Automated Linux Qt opens the repaired reading in 0.51 s and the
+saved assay through the complete reader in 17.05 s. Four selected SDK216
+and SDK218 cases pass, including the refusal of a resealed origin policy
+or changed view membership.
+[Packed header receipt](../evidence/interactive_bts_packed_headers_20261129.json)
+
+#### Share enclosed format-24 Card record encodings
+
+The public BTS attached Card and Deck member each contain 23,385 physical
+records. The existing format-36 encoder produces the exact canonical
+bytes, packet digest and member digests for both historical format-24
+packets. In isolated measurements, the sum of the median CPU times for
+the two packets falls from 1.52 to 0.69 s.
+
+Use the common encoder for recognized packed Cards inside a workspace
+or its Deck. The encoded records feed their individual addresses, the
+pool and packet seals and the enclosing hashes. The native decoder
+checks the calculated binding against the same packet, its declared
+seals and any independent expected digest. The original logical charges
+and all header, scientific and navigation checks apply. If a record
+address differs, the enclosing reader computes the full workspace seal
+before native admission diagnoses the record.
+
+| Public BTS complete opening, median of two fresh processes | Independent encoding | Shared encoding |
+| --- | ---: | ---: |
+| Elapsed | 14.09 s | 13.59 s |
+| CPU | 14.08 s | 13.59 s |
+| Peak RSS | 300 MiB | 295 MiB |
+
+All four processes run on one CPU in baseline, candidate, candidate,
+baseline order. Each charges 151,560,547 logical bytes and preserves
+the exact original Deck occurrence, assay CHEMBL5138431 and both Back steps
+with source access blocked. The twelve-query control retains all 16
+reading points.
+
+The public cache repairs its missing trail block in 14.18 s. Saving the
+assay reproduces the previously verified gzip bytes, and independent
+complete reopening receives the original assay and Back trail. Automated
+Linux Qt opens the repaired reading in 0.53 s and the saved assay through
+the complete reader in 14.22 s. All 121 selected offline cases pass. The
+two deliberately altered public packets are rejected at their original
+record addresses after resealing the containing documents. An invalid
+workspace seal takes precedence in both controls.
+[Packed wire receipt](../evidence/interactive_bts_packed_wire_20261129.json)
+
+#### Receive the packed readers from a local wheel
+
+Build a local wheel from the current working sources and install it in a
+separate Linux Python 3.14 environment using the dependencies from
+`MolI_dev@3.14`. Verify the import outside both source trees and compare
+the package files in the wheel, in the working checkout and after
+installation. Versioningit generates the installed version file. The
+other package entries match the checkout, including the shared wire
+encoder, explorer assets and seven historical source manifests.
+
+Receive the historical BTS activity, the twelve-query history and the
+public five-entry Deck with a repeated HsTIM. The latter is the retained
+51,579,685-byte decoded Sources workspace recorded in the November 28
+S6.2 backend observations. It charges 148,699,421 logical bytes. The
+64,562,385-byte BTS Deck remains pending recovery for installed
+qualification.
+
+| Installed Linux backend, one observation per condition | Complete opening | Repair | Prepared reopening |
+| --- | ---: | ---: | ---: |
+| Historical BTS activity | 13.92 s | 14.79 s | 0.023 s |
+| Twelve-query history | 4.57 s | 5.04 s | 0.059 s |
+| Five-entry public Deck | 12.02 s | 11.51 s | 0.112 s |
+
+Fresh processes exercise each condition. The larger Deck repairs a
+missing active panel block. Its prepared route reads Sources offset 40
+at the second HsTIM occurrence, reopens the exact assertion and returns to
+the Card and Deck without another complete admission. The backend
+compares the original source payload and the four panels with the
+previous verified receipt.
+
+All three saves match their existing verified gzip counterparts byte for
+byte. Automated Linux Qt opens each repaired cache in 0.52–0.55 s (the
+BTS sample takes 0.53 s) and independently reopens the saved files
+through the complete reader. For the larger Deck, the prepared and
+complete routes display the same Sources page, assertion, Card overview
+and five-entry Deck. Eight packed-wire cases pass against the installed
+wheel from a copied test file outside the checkout.
+[Installed reader receipt](../evidence/interactive_installed_packed_readers_20261129.json)
+
 ### Pending human inspection
 
-The maintainer deferred the opt-in reader walkthrough on 2026-11-24.
-Automated receiving and cache work can continue. When the walkthrough
+The maintainer deferred the opt-in reader walkthrough on 2026-11-24 and
+confirmed the deferral of interactive participant testing on 2026-11-28.
+Automated receiving and cache work continue. When the walkthrough
 resumes, use the same original and output directory for the initial
 preparation and the later reopen. Follow an occurrence into P52270, open
 one literal assertion and return to the same Deck position. Also reopen
@@ -1021,7 +1345,7 @@ regression. Keep the instrumentation scope explicit in further Qt runs.
 | Demonstrate a narrow local scope | Measured for BTS | Exact detached overview, two source pages, original assertion and Back in six trials, within the diagnostic capabilities above |
 | 1. Implement the opt-in literal slice | Implemented and measured | App-owned generation, exact BTS occurrences, original assertions and Back. Regressions cover full fallback mid-trail, missing blocks and Back after cancellation |
 | 2. Receive the normal reopening paths | Implemented | Qt file picker with the public originals. Service controls reopen the latest save after expiry and the earlier selected save. Real active workspace restores its current view and original Deck context |
-| 3. Expand supported retained views | Implemented at bounded scope | Exact saved active trail and single-capture site result, Related, original source and Back. Complete reader for saved query history and actions outside the prepared scope |
+| 3. Expand supported retained views | Implemented at bounded scope | Exact saved active trail and single-capture site result, Related, original source and Back. Prepared query histories preserve each report and its reading. Out-of-scope readings and actions use complete admission |
 | Repair and retire managed cache generations | Implemented at bounded scope | Complete recovery, cached reopen, interrupted publication and retirement with live leases held across processes |
 | Save and reopen through the original writer | Implemented at bounded scope | Complete portable save from scoped navigation, guarded replacement and independent receiving of saved results |
 | Save a large retained Deck sources page | Implemented at bounded scope | The original Deck stores the retained capture once. The exact member occurrence, source page and Back trail round-trip independently |

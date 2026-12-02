@@ -7,6 +7,7 @@ from typing import Any, Dict, List
 from sabueso._private.argdigest import arg_digest
 
 from .assembly_requests import DEFAULT_OPERATION_BUDGET
+from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
 from .relationship_store import Relationship, RelationshipStore
@@ -1108,24 +1109,41 @@ class Card:
             self, structure_ref, relationship_id, expand_operations, operation_budget
         )
 
-    def ligand_sites(self) -> Dict[str, Any]:
-        """Residues each ligand contacts, next to the protein's annotated sites."""
+    @arg_digest()
+    def ligand_sites(
+        self,
+        *,
+        investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
+        skip_digestion: bool = False,
+    ) -> Dict[str, Any]:
+        """Residues each ligand contacts, next to the protein's annotated sites.
+
+        The default ``ligand_investigation_flag@1`` groups retained entity
+        declarations. Select ``ligand_investigation_flag@2`` for retained RCSB
+        instance scores, or ``None`` for the legacy projection.
+        """
         from .ligand_sites import ligand_sites_view
 
-        return ligand_sites_view(self)
+        return ligand_sites_view(self, investigation_flag_rule=investigation_flag_rule)
 
     @arg_digest()
     def explain_ligand_site(
-        self, ligand_site_ref: str, skip_digestion: bool = False
+        self,
+        ligand_site_ref: str,
+        skip_digestion: bool = False,
+        *,
+        investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """Explain a native site relationship's class and contacts at this card pin.
 
-        ``ligand_site_explanation@1`` retains selected annotations, their support
-        and structure-instance context without acquisition, mutation or new credit.
+        The explanation retains selected annotations, their support and the
+        source locations, conflicts and unknown inputs of the selected flag rule.
         """
         from .ligand_explanation import explain_ligand_site
 
-        return explain_ligand_site(self, ligand_site_ref)
+        return explain_ligand_site(
+            self, ligand_site_ref, investigation_flag_rule=investigation_flag_rule
+        )
 
     @arg_digest()
     def ligands(
@@ -1139,6 +1157,7 @@ class Card:
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
         target_scope_rule: str = "bioactivity_target_scope@1",
+        investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """This protein crossed with a deck of SmallMoleculeCards (``ligand_deck``).
 
@@ -1149,6 +1168,7 @@ class Card:
         not establish independent experiments under the opt-in @2 policy.
         Pass the same ``target_scope_rule`` for coherent copied-record selection;
         its opt-in @2 retains exclusions and original source/mapping diagnostics.
+        Group investigation flags with entity declarations by default.
         """
         from .ligands import ligands_view
 
@@ -1161,6 +1181,7 @@ class Card:
             classification_rule=classification_rule,
             measurement_rule=measurement_rule,
             target_scope_rule=target_scope_rule,
+            investigation_flag_rule=investigation_flag_rule,
         )
 
     @arg_digest()
@@ -1176,15 +1197,14 @@ class Card:
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
         target_scope_rule: str = "bioactivity_target_scope@1",
+        investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """Explain this protein's crossing with an exact molecule card id in a deck.
 
-        Default ``ligand_deck_explanation@3`` retains protein/molecule pins, source-stated
+        The explanation retains protein/molecule pins, source-stated
         identities, measured classes, structural/site support and deck membership.
         It records exact counted group/record ids and the selected counting rule.
-        Explicit classification @3 retains original ligand explanation @2.
-        Opt-in target scope @2 uses explanation @5 and retains the same original
-        target-selection diagnostics as the activity/ligand view.
+        The selected flag rule and target scope retain their own input diagnostics.
         Duplicate members remain explicit; no identifier resolution or acquisition occurs.
         """
         from .ligand_explanation import explain_ligand
@@ -1199,6 +1219,7 @@ class Card:
             classification_rule=classification_rule,
             measurement_rule=measurement_rule,
             target_scope_rule=target_scope_rule,
+            investigation_flag_rule=investigation_flag_rule,
         )
 
     @arg_digest()
@@ -1215,6 +1236,7 @@ class Card:
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
         target_scope_rule: str = "bioactivity_target_scope@1",
+        investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """Molecules related to this protein and to ``other``, side by side.
 
@@ -1234,6 +1256,7 @@ class Card:
             classification_rule=classification_rule,
             measurement_rule=measurement_rule,
             target_scope_rule=target_scope_rule,
+            investigation_flag_rule=investigation_flag_rule,
         )
 
     @arg_digest()

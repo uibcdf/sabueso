@@ -1,0 +1,193 @@
+{
+  "format": "sabueso.prepared_assay_save_checkpoint@1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "candidate_source_sha256": {
+    "sabueso/explorer/_workspace.py": "8229068d8223cb74cbcb8fa910d526c84ab0c594df2adcafad8a8367fc695deb",
+    "sabueso/explorer/_workspace_scope.py": "bea8d7cf437fd896bb2208b929a2d29de0b46b7de81d33268835d109a6a213a2",
+    "sabueso/explorer/_workspace_save.py": "854980fc612aad5585c82ccc7cd06b8db952f738acad68a78fad639345360081",
+    "tests/explorer/test_workspace_scope_offline.py": "0c96c8643bd8d9511b941da886dfe132e3db41df8a7421071db306077549db19"
+  },
+  "runtime": "Editable MolI_dev@3.14 with Python 3.14.10 on Linux. The Qt observations use an offscreen software renderer.",
+  "backend": {
+    "method": "One matched native run per route using the same public activity archive. Each runs on the same single CPU with source connections refused. Phase timings are nested. Separate complete reopen runs after the save clock.",
+    "baseline": {
+      "route": "baseline",
+      "sdk_version": "0.16.0+55.g7be8e899",
+      "archive_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "capture_seconds": 6.521795876324177e-05,
+      "save_seconds": 66.93426915491,
+      "independent_complete_reopen_seconds": 28.51267354306765,
+      "stages": [
+        {
+          "name": "prepare_scoped_save",
+          "seconds": 8.941162377595901e-06
+        },
+        {
+          "name": "recover_captured_reading",
+          "seconds": 0.02821723697707057
+        },
+        {
+          "name": "decode_original",
+          "seconds": 1.6332570870872587
+        },
+        {
+          "name": "admit_native_components",
+          "seconds": 26.32041540602222
+        },
+        {
+          "name": "verify_recovered_original",
+          "seconds": 26.32135620410554
+        },
+        {
+          "name": "compose_new_native_components",
+          "seconds": 36.635450368979946
+        },
+        {
+          "name": "seal_candidate_workspace",
+          "seconds": 0.6071495870128274
+        },
+        {
+          "name": "admit_native_components",
+          "seconds": 26.779615077888593
+        },
+        {
+          "name": "verify_candidate_workspace",
+          "seconds": 26.78108832403086
+        },
+        {
+          "name": "encode_portable_output",
+          "seconds": 0.9058797091711313
+        },
+        {
+          "name": "prepare_local_reopen",
+          "seconds": 1.9499114751815796
+        }
+      ],
+      "logical_units": "seconds, nested spans",
+      "card_packet_map_reused": false,
+      "deck_packet_map_reused": true,
+      "portable_output": {
+        "format": "exploration_transport@1",
+        "compression": "gzip",
+        "encoded_bytes": 6406029,
+        "decoded_bytes": 27318944,
+        "encoded_sha256": "sha256:a0edb622678ae6982be05b050be764e206b46cc9f6807e25582d40d64a27373a",
+        "decoded_sha256": "sha256:aa2ced8a75971bd823bbba36a982035a0d0e55e57f14b7c94947a6c29b63cc9f",
+        "backend": {
+          "module": "zlib",
+          "version": "1.3.2",
+          "level": 6
+        }
+      },
+      "exact_assay_occurrence_and_back": true,
+      "peak_rss_kib": 627896,
+      "writer_source_sha256": "bc1b11ac97501885ceb3cc95e3be871a3f0de4b33ee8550deba7e05751dafff3"
+    },
+    "candidate": {
+      "route": "candidate",
+      "sdk_version": "0.16.0+55.g7be8e899",
+      "archive_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "capture_seconds": 5.02800103276968e-05,
+      "save_seconds": 29.5027353100013,
+      "independent_complete_reopen_seconds": 28.432295201113448,
+      "stages": [
+        {
+          "name": "decode_original",
+          "seconds": 1.4659684458747506
+        },
+        {
+          "name": "admit_native_components",
+          "seconds": 24.629584818147123
+        },
+        {
+          "name": "seal_candidate_workspace",
+          "seconds": 0.6912197161000222
+        },
+        {
+          "name": "prepare_scoped_save",
+          "seconds": 26.823337571928278
+        },
+        {
+          "name": "encode_portable_output",
+          "seconds": 0.9518492398783565
+        },
+        {
+          "name": "prepare_local_reopen",
+          "seconds": 1.7024046930018812
+        }
+      ],
+      "logical_units": "seconds, nested spans",
+      "card_packet_map_reused": true,
+      "deck_packet_map_reused": true,
+      "portable_output": {
+        "format": "exploration_transport@1",
+        "compression": "gzip",
+        "encoded_bytes": 6378713,
+        "decoded_bytes": 27253707,
+        "encoded_sha256": "sha256:d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+        "decoded_sha256": "sha256:63d284ff4b63fb7c1d4ee7608222e2f0c178601a6cbdf99eb61748e1f075f461",
+        "backend": {
+          "module": "zlib",
+          "version": "1.3.2",
+          "level": 6
+        }
+      },
+      "exact_assay_occurrence_and_back": true,
+      "peak_rss_kib": 629780,
+      "writer_source_sha256": "8229068d8223cb74cbcb8fa910d526c84ab0c594df2adcafad8a8367fc695deb"
+    }
+  },
+  "qt": {
+    "previous_background_save_seconds": 62.69860049100001,
+    "candidate": {
+      "source": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+      "platform": "Qt WebEngine (Linux offscreen software)",
+      "timing": "Single observed worker per condition, measured until the rendered view",
+      "checks": {
+        "prepared_assay_visible": true,
+        "toolbar_saved_assay_and_kept_position": true,
+        "independent_complete_reader_preserved_assay_context_activity_and_occurrence": true,
+        "original_and_published_workspace_unchanged": true
+      },
+      "seconds": {
+        "first_open": 27.063260636,
+        "prepared_open": 0.5217858589999996,
+        "prepared_to_assay": 0.35660557699999845,
+        "background_save": 29.965859816,
+        "independent_complete_reopen": 27.350981488000006
+      },
+      "page_errors": [],
+      "saved_assay_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+      "saved_assay_encoded_bytes": 6378713
+    },
+    "method": "Individual toolbar observations on the same original. The new portable output receives an independent complete Qt reopen and exact Back."
+  },
+  "offline": {
+    "selected_cases_passed": 18,
+    "attempts": [
+      {
+        "scope": "Combined selection",
+        "timeout_seconds": 205,
+        "outcome": "Elapsed limit before a complete receptor result."
+      },
+      {
+        "scope": "Prepared activity assay and exact save/return",
+        "passed": 1,
+        "seconds": 69.17
+      },
+      {
+        "scope": "Unchanged scopes and Card return or page changes",
+        "passed": 13,
+        "seconds": 113.21
+      },
+      {
+        "scope": "Literal source detail and retained ligand sites",
+        "passed": 4,
+        "seconds": 39.62
+      }
+    ],
+    "warning": "The one-record public activity fixture intentionally reports the incomplete target response."
+  },
+  "status": "Local working-tree evidence. Interactive participant tests remain deferred."
+}

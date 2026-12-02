@@ -1,0 +1,611 @@
+{
+  "date": "2026-11-29",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "package": {
+    "name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "sha256": "4cdc8743b46875a3cdee90f49c7137275f46f68cb3372d6b3e7e28e7b8c445c8",
+    "bytes": 2611762,
+    "installed_package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso",
+    "installed_shared_wire": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/core/_shared_exploration_wire.py",
+    "python": "3.14.10",
+    "version": "0.16.0+55.g7be8e899.dirty",
+    "archive_matches_checkout_except_generated_version": true,
+    "entries": 966,
+    "source_manifests": [
+      "sabueso/core/_clinical_history_v1/SOURCE.json",
+      "sabueso/core/_disease_association_history_v1/SOURCE.json",
+      "sabueso/core/_knowledge_comparison_history_v1/SOURCE.json",
+      "sabueso/core/_molecule_activity_history_v1/SOURCE.json",
+      "sabueso/core/_protein_context_history_v1/SOURCE.json",
+      "sabueso/core/_sequence_change_history_v1/SOURCE.json",
+      "sabueso/core/_variant_history_v1/SOURCE.json"
+    ],
+    "source_sha256_manifest": "404bce4b14baf70d60ef61f73a2f020cd54bdbf0c7e85403b0bfab95fdb1747f",
+    "dependencies": {
+      "ackredit": {
+        "version": "0.12.2+6.g7b4814d",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      },
+      "argdigest": {
+        "version": "0.17.1+10.g39e10ff",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      },
+      "depdigest": {
+        "version": "0.15.2+7.g60179c1",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      },
+      "pyunitwizard": {
+        "version": "0.29.5+5.g4b68ca4",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      },
+      "smonitor": {
+        "version": "0.23.0+7.g0319f65",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      },
+      "aiohttp": {
+        "version": "3.14.5",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      },
+      "PySide6": {
+        "version": "6.11.2",
+        "metadata_root": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages"
+      }
+    }
+  },
+  "method": "Non-editable local wheel installed without network in a separate Linux environment. Runtime dependencies come from MolI_dev@3.14. Verify package bytes against the working checkout and installed files outside both source trees. Each backend condition starts a new source-blocked Python process. The Qt driver uses the real picker and loopback server.",
+  "cases": {
+    "bts": {
+      "original_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "original_bytes": 6378625,
+      "decoded_bytes": 27253269,
+      "saved_reference_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+      "saved_output_is_byte_identical_to_reference": true,
+      "observations": {
+        "complete": {
+          "phase": "complete",
+          "case": "bts",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 13.924435053020716,
+          "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+          "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "indexed_at_opening": false,
+          "repair": null,
+          "journey": [
+            "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+            "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+            "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+          ],
+          "journey_seconds": 0.3047534949146211,
+          "managed_cache_bytes": 0,
+          "peak_rss_kib": 301868
+        },
+        "cold": {
+          "phase": "cold",
+          "case": "bts",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 14.714460066054016,
+          "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+          "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "indexed_at_opening": false,
+          "repair": null,
+          "journey": [
+            "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+            "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+            "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+          ],
+          "journey_seconds": 0.2806591971311718,
+          "managed_cache_bytes": 1745425,
+          "peak_rss_kib": 303704
+        },
+        "repair": {
+          "phase": "repair",
+          "case": "bts",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 14.794602213893086,
+          "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+          "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "indexed_at_opening": false,
+          "repair": {
+            "rejected_generation": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-5c0d47567515848ab0f18dd1",
+            "deleted_block": "fd1b90784a6c95026751580c9795be39232e34b991b982ca7a6ebc960c725ed4",
+            "replacement_generation": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-5a113244fb5cdb802255423c"
+          },
+          "journey": [
+            "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+            "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+            "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+          ],
+          "journey_seconds": 0.29478554194793105,
+          "managed_cache_bytes": 1745425,
+          "peak_rss_kib": 303768
+        },
+        "warm1": {
+          "phase": "warm1",
+          "case": "bts",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 0.023330004885792732,
+          "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+          "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "indexed_at_opening": true,
+          "repair": null,
+          "journey": [
+            "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+            "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+            "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+          ],
+          "journey_seconds": 0.003451294032856822,
+          "managed_cache_bytes": 1745425,
+          "peak_rss_kib": 71464
+        },
+        "save": {
+          "phase": "save",
+          "case": "bts",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 0.02407758985646069,
+          "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+          "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "indexed_at_opening": true,
+          "repair": null,
+          "journey": [
+            "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+            "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+            "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+          ],
+          "journey_seconds": 0.0026509661693125963,
+          "saved_position": "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d",
+          "save_seconds": 16.936598944012076,
+          "saved_archive_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+          "managed_cache_bytes": 3589154,
+          "peak_rss_kib": 370636
+        },
+        "verify": {
+          "phase": "verify",
+          "case": "bts",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 14.486708536976948,
+          "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+          "initial": "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d",
+          "indexed_at_opening": false,
+          "repair": null,
+          "saved_archive_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+          "managed_cache_bytes": 0,
+          "peak_rss_kib": 308264
+        }
+      }
+    },
+    "chain": {
+      "original_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+      "original_bytes": 884947,
+      "decoded_bytes": 14007059,
+      "saved_reference_sha256": "419e4ec644036a73ac3d6fbe3bc07a7afa98ff6ef1400c3a18c773a9ebd2135e",
+      "saved_output_is_byte_identical_to_reference": true,
+      "observations": {
+        "complete": {
+          "phase": "complete",
+          "case": "chain",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 4.569178040139377,
+          "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+          "initial": "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+          "indexed_at_opening": false,
+          "repair": null,
+          "journey": [
+            "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+            "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+            "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+            "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+            "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+            "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+            "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+            "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+            "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+            "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+            "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+            "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+            "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+            "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+            "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+            "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+          ],
+          "journey_seconds": 0.0872679881285876,
+          "managed_cache_bytes": 0,
+          "peak_rss_kib": 165268
+        },
+        "cold": {
+          "phase": "cold",
+          "case": "chain",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 4.848189988872036,
+          "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+          "initial": "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+          "indexed_at_opening": false,
+          "repair": null,
+          "journey": [
+            "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+            "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+            "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+            "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+            "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+            "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+            "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+            "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+            "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+            "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+            "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+            "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+            "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+            "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+            "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+            "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+          ],
+          "journey_seconds": 0.08523688511922956,
+          "managed_cache_bytes": 913937,
+          "peak_rss_kib": 173888
+        },
+        "repair": {
+          "phase": "repair",
+          "case": "chain",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 5.0441053179092705,
+          "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+          "initial": "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+          "indexed_at_opening": false,
+          "repair": {
+            "rejected_generation": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-112682183eb7b04b6eba48ce",
+            "deleted_block": "dcdadc88654e061584a02d42fb9668f50e140cf18450651de2c5a4d66c266f37",
+            "replacement_generation": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-978c19fd88a3023cb37b5de4"
+          },
+          "journey": [
+            "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+            "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+            "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+            "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+            "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+            "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+            "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+            "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+            "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+            "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+            "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+            "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+            "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+            "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+            "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+            "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+          ],
+          "journey_seconds": 0.09016834199428558,
+          "managed_cache_bytes": 913937,
+          "peak_rss_kib": 174548
+        },
+        "warm1": {
+          "phase": "warm1",
+          "case": "chain",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 0.059097104938700795,
+          "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+          "initial": "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+          "indexed_at_opening": true,
+          "repair": null,
+          "journey": [
+            "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+            "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+            "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+            "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+            "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+            "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+            "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+            "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+            "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+            "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+            "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+            "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+            "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+            "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+            "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+            "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+          ],
+          "journey_seconds": 0.06094162189401686,
+          "managed_cache_bytes": 913937,
+          "peak_rss_kib": 63676
+        },
+        "save": {
+          "phase": "save",
+          "case": "chain",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 0.05908357398584485,
+          "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+          "initial": "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+          "indexed_at_opening": true,
+          "repair": null,
+          "journey": [
+            "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+            "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+            "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+            "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+            "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+            "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+            "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+            "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+            "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+            "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+            "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+            "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+            "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+            "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+            "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+            "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+          ],
+          "journey_seconds": 0.01722350693307817,
+          "saved_position": "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+          "save_seconds": 4.515277063008398,
+          "saved_archive_sha256": "419e4ec644036a73ac3d6fbe3bc07a7afa98ff6ef1400c3a18c773a9ebd2135e",
+          "managed_cache_bytes": 1520674,
+          "peak_rss_kib": 174344
+        },
+        "verify": {
+          "phase": "verify",
+          "case": "chain",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "version": "0.16.0+55.g7be8e899.dirty",
+          "open_seconds": 3.6813516300171614,
+          "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+          "initial": "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+          "indexed_at_opening": false,
+          "repair": null,
+          "saved_archive_sha256": "419e4ec644036a73ac3d6fbe3bc07a7afa98ff6ef1400c3a18c773a9ebd2135e",
+          "managed_cache_bytes": 0,
+          "peak_rss_kib": 149888
+        }
+      }
+    },
+    "large": {
+      "original_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+      "original_bytes": 14943123,
+      "decoded_bytes": 51579685,
+      "saved_reference_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+      "saved_output_is_byte_identical_to_reference": true,
+      "observations": {
+        "complete": {
+          "profile": "installed",
+          "stage": "complete",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "python": "3.14.10",
+          "input_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+          "opening_seconds": {
+            "elapsed": 12.024050734937191,
+            "cpu": 12.023689545
+          },
+          "indexed_at_opening": false,
+          "opening_native_logical_bytes": [
+            148699421
+          ],
+          "initial_panel": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "source_page": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "repair": null,
+          "source_payload": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+          "source_and_back_seconds": 0.08741952409036458,
+          "back": [
+            "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+            "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+          ],
+          "source_detail": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "peak_rss_kib": 394752
+        },
+        "cold": {
+          "profile": "installed",
+          "stage": "cold",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "python": "3.14.10",
+          "input_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+          "opening_seconds": {
+            "elapsed": 12.364006940973923,
+            "cpu": 12.363573596
+          },
+          "indexed_at_opening": false,
+          "opening_native_logical_bytes": [
+            148699421
+          ],
+          "initial_panel": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "source_page": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "repair": null,
+          "source_payload": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+          "source_and_back_seconds": 0.08049046201631427,
+          "back": [
+            "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+            "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+          ],
+          "source_detail": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "peak_rss_kib": 394780
+        },
+        "repair": {
+          "profile": "installed",
+          "stage": "repair",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "python": "3.14.10",
+          "input_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+          "opening_seconds": {
+            "elapsed": 11.513915307819843,
+            "cpu": 11.508443399999999
+          },
+          "indexed_at_opening": false,
+          "opening_native_logical_bytes": [
+            148699421
+          ],
+          "initial_panel": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "source_page": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "repair": {
+            "rejected_generation": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-d1cd1783fd4995c6ed121a6f",
+            "removed_active_panel": "c263ecdbbf007b9c2ab81cf6b6fac65e27019a3e30ba10cdcd86532159409654",
+            "replacement_generation": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-0b98a58ba63160095d7d603f"
+          },
+          "source_payload": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+          "source_and_back_seconds": 0.08311590482480824,
+          "back": [
+            "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+            "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+          ],
+          "source_detail": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "peak_rss_kib": 397652
+        },
+        "warm": {
+          "profile": "installed",
+          "stage": "warm",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "python": "3.14.10",
+          "input_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+          "opening_seconds": {
+            "elapsed": 0.11181722511537373,
+            "cpu": 0.11180412299999998
+          },
+          "indexed_at_opening": true,
+          "opening_native_logical_bytes": [],
+          "initial_panel": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "source_page": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "repair": null,
+          "source_payload": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+          "source_and_back_seconds": 0.07423792290501297,
+          "back": [
+            "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+            "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+          ],
+          "source_detail": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "peak_rss_kib": 96756
+        },
+        "save": {
+          "profile": "installed",
+          "stage": "save",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "python": "3.14.10",
+          "input_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+          "opening_seconds": {
+            "elapsed": 0.11436077696271241,
+            "cpu": 0.11432371900000005
+          },
+          "indexed_at_opening": true,
+          "opening_native_logical_bytes": [],
+          "initial_panel": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "source_page": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "repair": null,
+          "save_seconds": 16.82795422198251,
+          "save_native_logical_bytes": [
+            148699202
+          ],
+          "saved_archive_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+          "peak_rss_kib": 484364
+        },
+        "verify": {
+          "profile": "installed",
+          "stage": "verify",
+          "package": "/tmp/sabueso-installed-bts.t0z81IJk/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+          "python": "3.14.10",
+          "input_sha256": "cc7bd7478ceb350140520778573419ac942e5de9437ec5a7d536cc8278a90532",
+          "opening_seconds": {
+            "elapsed": 12.481310112169012,
+            "cpu": 12.47457278
+          },
+          "indexed_at_opening": false,
+          "opening_native_logical_bytes": [
+            148699202
+          ],
+          "initial_panel": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "source_page": "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "repair": null,
+          "source_payload": "20ae8b922365147ec9440b8cecd8bf86c50752d29f5b260145e06e1df4943eed",
+          "source_and_back_seconds": 0.08775709895417094,
+          "back": [
+            "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+            "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+          ],
+          "source_detail": "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "saved_archive_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+          "peak_rss_kib": 409460
+        }
+      }
+    }
+  },
+  "linux_qt": {
+    "platform": "Qt WebEngine (Linux offscreen software)",
+    "page_errors": [],
+    "routes": {
+      "bts": {
+        "checks": {
+          "prepared_assay_and_both_back_steps": true,
+          "saved_assay_and_original_return": true
+        },
+        "seconds": {
+          "prepared_open": 0.5308225319999997,
+          "prepared_journey": 0.6900399299999994,
+          "complete_saved_reopen": 14.186220576
+        }
+      },
+      "chain": {
+        "checks": {
+          "prepared_reports_and_original_deck": true,
+          "saved_earlier_report_and_original_deck": true
+        },
+        "seconds": {
+          "prepared_open": 0.5193283679999986,
+          "prepared_journey": 2.1476562059999997,
+          "complete_saved_reopen": 4.4139755910000025
+        }
+      },
+      "large": {
+        "checks": {
+          "exact_retained_assertion_at_repeated_occurrence": true,
+          "same_sources_assertion_card_and_deck_as_prepared": true
+        },
+        "seconds": {
+          "prepared_open": 0.5458999629999962,
+          "prepared_sources_and_back": 0.967760073999998,
+          "complete_saved_reopen": 12.446992648
+        }
+      }
+    },
+    "outcome": "passed"
+  },
+  "initial_qt_attempt": {
+    "receipt": {
+      "platform": "Qt WebEngine (Linux offscreen software)",
+      "page_errors": [],
+      "routes": {
+        "bts": {
+          "checks": {},
+          "seconds": {
+            "prepared_open": 0.4954614299999998
+          }
+        }
+      },
+      "outcome": "failed",
+      "error": "Page condition timed out"
+    },
+    "rerun": "Wait for enabled navigation controls before pointer input and capture action state on timeout."
+  },
+  "offline_receptor": {
+    "summary": "PASS exit=0 | 8 passed, 102 deselected | 0.30s",
+    "test_file": "test_exploration_shared_values_offline.py (copied outside the checkout)",
+    "scope": "Format-24 and format-36 native wire receipt, canonical bytes, individual physical seals, foreign packet and logical limit controls."
+  },
+  "pending_original": {
+    "sha256": "2b9a4d23a6cb868f52a3dfe8a675f03ec146309eadca9e46923bf589b5875d2b",
+    "decoded_bytes": 64562385,
+    "state": "Exact older BTS Deck remains pending recovery for installed qualification."
+  },
+  "scope": "Local Linux package and automated Qt receiving. Participant testing stays deferred.",
+  "retained_wheel_and_harness": {
+    "path": "/tmp/sabueso-installed-bts.t0z81IJk",
+    "owner": "MolI/sabueso#124",
+    "review_trigger": "Review at the next installed workspace evidence review or when the measured wheel is superseded."
+  }
+}

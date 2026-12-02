@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/125",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Explicit live Card API trial. Default rule and saved exploration adapters retain their original interpretation.",
+  "rule": "ligand_investigation_flag@1",
+  "implementation_sha256": {
+    "sabueso/core/ligand_investigation.py": "3035081c54ccab18c2ad3f3ce0e25e5529dc368a92e953b7f527503167894f5d",
+    "sabueso/core/ligand_sites.py": "76c0a1fe8b5b43a9abe47cb25a1ebc951218dc2048fd1f109fe047534f5efca9",
+    "sabueso/core/ligands.py": "dd045b1ca524d25ac8bfe7d744a5b16756d5d67d1688b4e96849f50dd512031b",
+    "sabueso/core/ligand_explanation.py": "f69afcd482c91cf929b0cc1bf37290aecaa6807047d2ac23ff2984fb092e103c",
+    "sabueso/core/card.py": "a367b19a5b82e89e13ab2e15f9d41501b1ea1b57dada9cd22c7528dc84c37ad1",
+    "sabueso/_private/argdigest/argument/investigation_flag_rule.py": "f707004ccfbd7034e042d95e277c87c3a87ff9baeba87c6e77b731dccc1e06ea"
+  },
+  "checks": {
+    "ordered_single_component_sequences": 39,
+    "native_methods": [
+      "ligands",
+      "explain_ligand",
+      "compare_ligands",
+      "ligand_sites",
+      "explain_ligand_site"
+    ],
+    "occurrence_locations_resolve_to_original_source_rows": true,
+    "qualifier_conflict_carries_both_exact_supporting_assertions": true,
+    "unsupported_mapped_qualifier_contributes_unknown": true,
+    "missing_null_unrecognized_distinguished": true,
+    "foreign_subject_does_not_enter_the_group": true,
+    "exact_rule_selector_with_and_without_digest": true,
+    "public_original": {
+      "capture": "temp_data/frozen_cards/schema_0.3.9__P52270.json",
+      "capture_sha256": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b",
+      "structure": "pdb:1SUX",
+      "component": "pdb.ligand:BTS",
+      "source_declaration": "nonpolymer_entities",
+      "grouped_value": true,
+      "default_roundtrip_equal": true
+    },
+    "synthetic_alias_group": {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:1aa248ee150afc426dfc4215a1f71416f075d87fd5407fceb301d4272ea2aeea",
+      "group": {
+        "conflict": true,
+        "declarations": [
+          {
+            "component_ref": "pdb.ligand:BTS",
+            "location": {
+              "card_ref": "sabueso:protein:uniprot:P52270@sha256:1aa248ee150afc426dfc4215a1f71416f075d87fd5407fceb301d4272ea2aeea",
+              "format": "card_access_location@1",
+              "kind": "card",
+              "segments": [
+                {
+                  "type": "Key",
+                  "value": "source_assertion_store"
+                },
+                {
+                  "type": "Record",
+                  "value": "SA_RCSB PDB_1SUX_7cbbaf654b9e7906"
+                },
+                {
+                  "type": "Key",
+                  "value": "asserted_value"
+                },
+                {
+                  "type": "Key",
+                  "value": "ligands"
+                },
+                {
+                  "type": "Index",
+                  "value": 0
+                }
+              ],
+              "snapshot_id": "sha256:1aa248ee150afc426dfc4215a1f71416f075d87fd5407fceb301d4272ea2aeea"
+            },
+            "relationship_id": "REL_22f9c2e7d3c2b615",
+            "source_assertion_id": "SA_RCSB PDB_1SUX_7cbbaf654b9e7906",
+            "state": "declared",
+            "value": true
+          },
+          {
+            "component_ref": "pdb.ligand:SO4",
+            "location": {
+              "card_ref": "sabueso:protein:uniprot:P52270@sha256:1aa248ee150afc426dfc4215a1f71416f075d87fd5407fceb301d4272ea2aeea",
+              "format": "card_access_location@1",
+              "kind": "card",
+              "segments": [
+                {
+                  "type": "Key",
+                  "value": "source_assertion_store"
+                },
+                {
+                  "type": "Record",
+                  "value": "SA_RCSB PDB_1SUX_7cbbaf654b9e7906"
+                },
+                {
+                  "type": "Key",
+                  "value": "asserted_value"
+                },
+                {
+                  "type": "Key",
+                  "value": "ligands"
+                },
+                {
+                  "type": "Index",
+                  "value": 1
+                }
+              ],
+              "snapshot_id": "sha256:1aa248ee150afc426dfc4215a1f71416f075d87fd5407fceb301d4272ea2aeea"
+            },
+            "relationship_id": "REL_22f9c2e7d3c2b615",
+            "source_assertion_id": "SA_RCSB PDB_1SUX_7cbbaf654b9e7906",
+            "state": "declared",
+            "value": false
+          }
+        ],
+        "unknown_count": 0,
+        "value": true
+      },
+      "molecule_card_ref": "sabueso:small_molecule:inchikey:ABCDEFGHIJKLMN-AAAAAAAAAA-N@sha256:0c5f206bfca29b42bbd7ca588395ebb3c27d0b7184610d56f413dc12b8a1828e",
+      "structures_of_interest": [
+        "pdb:1SUX"
+      ],
+      "equal_across_reader_hash_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "saved_crossing_control": {
+      "file_sha256": "80eb72675ed0712845b258a9ded04593c686bb4b14f8116621112615807f81d2",
+      "view_ref": "XV_45b019495bfe2204071eb19772b66c532620b704422324f0ec42ced8d5787f02",
+      "result_ref": "XR_6482715e7dc362ed792e357b5987ea503a7c173002e9ca9fad72332a47f91062",
+      "back_view_ref": "XV_ce7479e2d828594962b92efb0e70fb6c34a07e75fe886dc91b6fc2f3e87d3ec4",
+      "payload_sha256": "0ba817551aabe0cb33871e66c1c263eeb263bfb31895e2b0b65b0cbd7d8f01ad",
+      "source_retained": true
+    }
+  },
+  "offline_pytest": {
+    "passed": 187,
+    "new_opt_in_cases": 44,
+    "warnings": "Two existing UniChem enrichment warnings in public native controls."
+  },
+  "remaining": "Approval of default scientific semantics and an explicit versioned saved adapter for any adoption in Explorer."
+}

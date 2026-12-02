@@ -1,0 +1,514 @@
+{
+  "format": "sabueso.bts_cache_repair_cost@1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "wheel": {
+    "name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "sha256": "81b783a5ae734f3d86ae54e7f5582820e5d73ed942e8ad4320ba5604182bb099",
+    "checkout_package_files_verified": 964,
+    "scope": "Non-editable local diagnostic wheel in a separate Linux virtual environment inheriting the MolI_dev@3.14 dependencies. Python 3.14.10 and PySide6 6.11.2."
+  },
+  "previous_receipt": "devguide/evidence/interactive_s62_saved_workloads_20261129.json",
+  "previous_receipt_sha256": "cfe21db057ac426367f88ce43c6c5b89179723a4e3615c301fdcf012b1fae88d",
+  "input": {
+    "path": "/tmp/sabueso-qt-review.J5MyhCBz/review/02-bts-activity.json.gz",
+    "sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+    "encoded_bytes": 6378625,
+    "decoded_bytes": 27253269
+  },
+  "older_installed_repair_seconds": [
+    60.32839511916973,
+    47.791115917032585
+  ],
+  "method": "Four fresh installed-wheel processes outside the checkout in cold, repair, repair, cold order. Each is pinned to CPU 5 with one native thread and a 4 GiB address-space ceiling. The two repairs start from copies of the same generation with its locally owned active trail block removed. Timing includes the normal service preparation and installation path. Recorded spans are nested. Panel and source-route verification runs after the timed opening. Source access is forbidden.",
+  "runs": [
+    {
+      "label": "cold-a",
+      "mode": "cold",
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "total": {
+        "wall_seconds": 27.487167516024783,
+        "cpu_seconds": 27.470179760999997
+      },
+      "progress": [
+        {
+          "phase": "decoding",
+          "wall_since_start": 1.8696067854762077e-05,
+          "cpu_since_start": 1.7358999999994573e-05
+        },
+        {
+          "phase": "decoding",
+          "wall_since_start": 0.005188446957617998,
+          "cpu_since_start": 0.005188454999999981
+        },
+        {
+          "phase": "verifying",
+          "wall_since_start": 1.010014336090535,
+          "cpu_since_start": 1.009319387
+        },
+        {
+          "phase": "preparing_reopen",
+          "wall_since_start": 26.103168640984222,
+          "cpu_since_start": 26.087204295
+        }
+      ],
+      "timed_calls": [
+        {
+          "phase": "cache_lookup",
+          "wall_seconds": 0.020991169847548008,
+          "cpu_seconds": 0.020993199999999934
+        },
+        {
+          "phase": "transport_decode",
+          "wall_seconds": 0.2696676501072943,
+          "cpu_seconds": 0.26952515099999996
+        },
+        {
+          "phase": "workspace_binding",
+          "wall_seconds": 0.6535236870404333,
+          "cpu_seconds": 0.6531532930000001
+        },
+        {
+          "phase": "attached_card",
+          "wall_seconds": 11.570218476932496,
+          "cpu_seconds": 11.563743156000001
+        },
+        {
+          "phase": "deck",
+          "wall_seconds": 12.867970776045695,
+          "cpu_seconds": 12.859555384999998
+        },
+        {
+          "phase": "component_admission",
+          "wall_seconds": 25.092180500971153,
+          "cpu_seconds": 25.076913309
+        },
+        {
+          "phase": "generation_retirement",
+          "wall_seconds": 0.0001204248983412981,
+          "cpu_seconds": 0.0001201200000018332
+        },
+        {
+          "phase": "prepare_cache_manifest",
+          "wall_seconds": 1.3415559940040112,
+          "cpu_seconds": 1.3405387490000003
+        },
+        {
+          "phase": "cache_publication",
+          "wall_seconds": 1.345483518205583,
+          "cpu_seconds": 1.3444644180000012
+        },
+        {
+          "phase": "cache_preparation",
+          "wall_seconds": 1.347148358821869,
+          "cpu_seconds": 1.3461287259999999
+        }
+      ],
+      "start_system": {
+        "task_schedstat_ns": [
+          "521474458",
+          "512903",
+          "18"
+        ],
+        "vm": {
+          "VmHWM": "57688 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 17,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=6.00 avg60=5.84 avg300=7.08 total=21929444682\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2595251791\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2500259026"
+      },
+      "end_system": {
+        "task_schedstat_ns": [
+          "27992041455",
+          "17320218",
+          "623"
+        ],
+        "vm": {
+          "VmHWM": "326688 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 622,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=13.07 avg60=8.95 avg300=7.74 total=21933368340\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2595254096\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2500261205"
+      },
+      "generation_before": null,
+      "generation_after": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-0f251ee334916dc09e46184f2ed9692c6d550109b9246c64a3f5ace6b0b2575b-0cc60b418633dcdd153dc433",
+      "original_and_prepared_journeys_match": true
+    },
+    {
+      "label": "repair-a",
+      "mode": "repair",
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "total": {
+        "wall_seconds": 28.03198812995106,
+        "cpu_seconds": 28.008979038
+      },
+      "progress": [
+        {
+          "phase": "decoding",
+          "wall_since_start": 1.680688001215458e-05,
+          "cpu_since_start": 1.5299000000079666e-05
+        },
+        {
+          "phase": "decoding",
+          "wall_since_start": 0.004796441877260804,
+          "cpu_since_start": 0.004749493000000049
+        },
+        {
+          "phase": "verifying",
+          "wall_since_start": 1.0087415950838476,
+          "cpu_since_start": 1.007947207
+        },
+        {
+          "phase": "preparing_reopen",
+          "wall_since_start": 26.61036943900399,
+          "cpu_since_start": 26.58866655
+        }
+      ],
+      "timed_calls": [
+        {
+          "phase": "cache_lookup",
+          "wall_seconds": 0.02224892796948552,
+          "cpu_seconds": 0.022250202000000052
+        },
+        {
+          "phase": "transport_decode",
+          "wall_seconds": 0.268338805064559,
+          "cpu_seconds": 0.268167154
+        },
+        {
+          "phase": "workspace_binding",
+          "wall_seconds": 0.6676562069915235,
+          "cpu_seconds": 0.6671863080000002
+        },
+        {
+          "phase": "attached_card",
+          "wall_seconds": 11.81296680890955,
+          "cpu_seconds": 11.803653168
+        },
+        {
+          "phase": "deck",
+          "wall_seconds": 13.119599180994555,
+          "cpu_seconds": 13.108483981000001
+        },
+        {
+          "phase": "component_admission",
+          "wall_seconds": 25.600663047051057,
+          "cpu_seconds": 25.579756188999998
+        },
+        {
+          "phase": "validate_rejected_generation",
+          "wall_seconds": 0.0024607889354228973,
+          "cpu_seconds": 0.002461081999999948
+        },
+        {
+          "phase": "generation_retirement",
+          "wall_seconds": 0.0009319931268692017,
+          "cpu_seconds": 0.0009321630000016512
+        },
+        {
+          "phase": "prepare_cache_manifest",
+          "wall_seconds": 1.377602654043585,
+          "cpu_seconds": 1.376367675000001
+        },
+        {
+          "phase": "cache_publication",
+          "wall_seconds": 1.381148248910904,
+          "cpu_seconds": 1.3798629079999998
+        },
+        {
+          "phase": "cache_preparation",
+          "wall_seconds": 1.3858222090639174,
+          "cpu_seconds": 1.3845360520000014
+        }
+      ],
+      "start_system": {
+        "task_schedstat_ns": [
+          "514525456",
+          "533269",
+          "17"
+        ],
+        "vm": {
+          "VmHWM": "58876 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 16,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=13.24 avg60=9.12 avg300=7.79 total=21933549442\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2595254113\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2500261222"
+      },
+      "end_system": {
+        "task_schedstat_ns": [
+          "28523855295",
+          "23358471",
+          "778"
+        ],
+        "vm": {
+          "VmHWM": "327748 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 777,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=10.91 avg60=9.26 avg300=7.92 total=21936289967\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2595285683\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2500290501"
+      },
+      "generation_before": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-0f251ee334916dc09e46184f2ed9692c6d550109b9246c64a3f5ace6b0b2575b-0cc60b418633dcdd153dc433",
+      "generation_after": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-0f251ee334916dc09e46184f2ed9692c6d550109b9246c64a3f5ace6b0b2575b-20f0bb3ef4634491599473ca",
+      "original_and_prepared_journeys_match": true
+    },
+    {
+      "label": "repair-b",
+      "mode": "repair",
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "total": {
+        "wall_seconds": 27.28408637898974,
+        "cpu_seconds": 27.261994629
+      },
+      "progress": [
+        {
+          "phase": "decoding",
+          "wall_since_start": 1.758313737809658e-05,
+          "cpu_since_start": 1.603900000002323e-05
+        },
+        {
+          "phase": "decoding",
+          "wall_since_start": 0.00462704012170434,
+          "cpu_since_start": 0.004626112000000071
+        },
+        {
+          "phase": "verifying",
+          "wall_since_start": 1.0095446561463177,
+          "cpu_since_start": 1.0086806350000002
+        },
+        {
+          "phase": "preparing_reopen",
+          "wall_since_start": 25.92494490905665,
+          "cpu_since_start": 25.903939916
+        }
+      ],
+      "timed_calls": [
+        {
+          "phase": "cache_lookup",
+          "wall_seconds": 0.022734982892870903,
+          "cpu_seconds": 0.02273638
+        },
+        {
+          "phase": "transport_decode",
+          "wall_seconds": 0.26815896900370717,
+          "cpu_seconds": 0.26796885300000006
+        },
+        {
+          "phase": "workspace_binding",
+          "wall_seconds": 0.6619010248687118,
+          "cpu_seconds": 0.6613954059999998
+        },
+        {
+          "phase": "attached_card",
+          "wall_seconds": 11.823591753840446,
+          "cpu_seconds": 11.813958238
+        },
+        {
+          "phase": "deck",
+          "wall_seconds": 12.42859873501584,
+          "cpu_seconds": 12.418607078
+        },
+        {
+          "phase": "component_admission",
+          "wall_seconds": 24.914548475993797,
+          "cpu_seconds": 24.894409974000002
+        },
+        {
+          "phase": "validate_rejected_generation",
+          "wall_seconds": 0.0023777559399604797,
+          "cpu_seconds": 0.002377921000000782
+        },
+        {
+          "phase": "generation_retirement",
+          "wall_seconds": 0.0010748589411377907,
+          "cpu_seconds": 0.001075024000002145
+        },
+        {
+          "phase": "prepare_cache_manifest",
+          "wall_seconds": 1.3164816959761083,
+          "cpu_seconds": 1.3153942460000003
+        },
+        {
+          "phase": "cache_publication",
+          "wall_seconds": 1.3197665880434215,
+          "cpu_seconds": 1.3186778009999998
+        },
+        {
+          "phase": "cache_preparation",
+          "wall_seconds": 1.324440878117457,
+          "cpu_seconds": 1.323351984000002
+        }
+      ],
+      "start_system": {
+        "task_schedstat_ns": [
+          "514772125",
+          "540667",
+          "19"
+        ],
+        "vm": {
+          "VmHWM": "58664 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 18,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=10.20 avg60=9.19 avg300=7.91 total=21936463554\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2595287897\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2500291969"
+      },
+      "end_system": {
+        "task_schedstat_ns": [
+          "27777146409",
+          "22453532",
+          "700"
+        ],
+        "vm": {
+          "VmHWM": "327592 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 699,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=3.59 avg60=7.32 avg300=7.58 total=21937664576\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.16 avg60=0.05 avg300=0.01 total=2595345857\nfull avg10=0.16 avg60=0.05 avg300=0.01 total=2500347190"
+      },
+      "generation_before": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-0f251ee334916dc09e46184f2ed9692c6d550109b9246c64a3f5ace6b0b2575b-0cc60b418633dcdd153dc433",
+      "generation_after": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-0f251ee334916dc09e46184f2ed9692c6d550109b9246c64a3f5ace6b0b2575b-05740bdd9f6073e472904cac",
+      "original_and_prepared_journeys_match": true
+    },
+    {
+      "label": "cold-b",
+      "mode": "cold",
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "total": {
+        "wall_seconds": 26.707473461981863,
+        "cpu_seconds": 26.687776907
+      },
+      "progress": [
+        {
+          "phase": "decoding",
+          "wall_since_start": 1.712096855044365e-05,
+          "cpu_since_start": 1.5831999999993407e-05
+        },
+        {
+          "phase": "decoding",
+          "wall_since_start": 0.004765803925693035,
+          "cpu_since_start": 0.004724546999999912
+        },
+        {
+          "phase": "verifying",
+          "wall_since_start": 0.9697858688887209,
+          "cpu_since_start": 0.9689927809999999
+        },
+        {
+          "phase": "preparing_reopen",
+          "wall_since_start": 25.322127874940634,
+          "cpu_since_start": 25.303460839000003
+        }
+      ],
+      "timed_calls": [
+        {
+          "phase": "cache_lookup",
+          "wall_seconds": 0.018935062922537327,
+          "cpu_seconds": 0.01893610000000001
+        },
+        {
+          "phase": "transport_decode",
+          "wall_seconds": 0.2575021949596703,
+          "cpu_seconds": 0.2573771410000001
+        },
+        {
+          "phase": "workspace_binding",
+          "wall_seconds": 0.6313577329274267,
+          "cpu_seconds": 0.6308353290000002
+        },
+        {
+          "phase": "attached_card",
+          "wall_seconds": 11.302543882047758,
+          "cpu_seconds": 11.294497192
+        },
+        {
+          "phase": "deck",
+          "wall_seconds": 12.416928781894967,
+          "cpu_seconds": 12.407634364000002
+        },
+        {
+          "phase": "component_admission",
+          "wall_seconds": 24.351371012162417,
+          "cpu_seconds": 24.333498956
+        },
+        {
+          "phase": "generation_retirement",
+          "wall_seconds": 0.000133835943415761,
+          "cpu_seconds": 0.000133439999999041
+        },
+        {
+          "phase": "prepare_cache_manifest",
+          "wall_seconds": 1.3442615119274706,
+          "cpu_seconds": 1.3432325430000027
+        },
+        {
+          "phase": "cache_publication",
+          "wall_seconds": 1.3476382968947291,
+          "cpu_seconds": 1.3466082569999998
+        },
+        {
+          "phase": "cache_preparation",
+          "wall_seconds": 1.3494264958426356,
+          "cpu_seconds": 1.3483951340000004
+        }
+      ],
+      "start_system": {
+        "task_schedstat_ns": [
+          "511301838",
+          "532271",
+          "18"
+        ],
+        "vm": {
+          "VmHWM": "57636 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 17,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=3.84 avg60=7.24 avg300=7.57 total=21937782368\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.13 avg60=0.05 avg300=0.01 total=2595345964\nfull avg10=0.13 avg60=0.05 avg300=0.01 total=2500347294"
+      },
+      "end_system": {
+        "task_schedstat_ns": [
+          "27199465183",
+          "20053230",
+          "679"
+        ],
+        "vm": {
+          "VmHWM": "326724 kB",
+          "VmSwap": "0 kB"
+        },
+        "involuntary_context_switches": 678,
+        "voluntary_context_switches": 0,
+        "major_faults": 0,
+        "cpu_pressure": "some avg10=1.70 avg60=5.44 avg300=7.10 total=21938488815\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "io_pressure": "some avg10=0.00 avg60=0.03 avg300=0.00 total=2595350413\nfull avg10=0.00 avg60=0.03 avg300=0.00 total=2500351549"
+      },
+      "generation_before": null,
+      "generation_after": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-0f251ee334916dc09e46184f2ed9692c6d550109b9246c64a3f5ace6b0b2575b-c1a41d3b0e9c8554e341c4cc",
+      "original_and_prepared_journeys_match": true
+    }
+  ],
+  "observation": "Both repairs and both cold preparations admit the original workspace once. Repairs spend 24.91 to 25.60 s admitting the original and 1.32 to 1.39 s preparing the cache. The previously observed 48 to 60 s elapsed range did not recur. The previous runs lacked equivalent per-stage CPU and elapsed measurements.",
+  "retention": {
+    "measure_script": "/tmp/sabueso-bts-repair.eX74OuTC/measure.py",
+    "wheel": "/tmp/sabueso-s62-workload.6TgM2RJh/wheel/sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "review_trigger": "Next native admission benchmark or a repeat of the earlier repair latency."
+  }
+}

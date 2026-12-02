@@ -1,0 +1,169 @@
+{
+  "format": "sabueso.workspace_recovery_receiving@1",
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source": {
+    "sha256": {
+      "sabueso/explorer/__main__.py": "881f719e6fc324f86b07d202622fef22863fbe6233eeb06eb89310f3ea223dd9",
+      "sabueso/explorer/_qt.py": "ef75da00b3231ae67dd607152790cff0e07cee0c472cf2ef664e93b050d4d3fa",
+      "sabueso/explorer/_service.py": "5aaa0b5353b63227d8d776e5f54993a15bd3654cd7ffcf2f7aaf9f412c2999da",
+      "sabueso/explorer/_workspace_recovery.py": "c4e7fba182d6fb14f381243958c2dc5a27024fbb608df2f28c9c2cdf90ec1e85",
+      "sabueso/explorer/_workspace_save.py": "b86987504d147e67a589f9c9d00e844bba5a9ada3dd49bdf1a27df8140a7bb67",
+      "sabueso/explorer/_assets/app.js": "35f42e7843cf593f0367aeb27e08ab39856ac4e10fdc8d3bbf42fff9d7fa5e8f",
+      "frontend/explorer/src/app.tsx": "d8155b3a0ae72bad0ad4b85b27102bad649bc782128326411064a982b35baedc",
+      "frontend/explorer/package-lock.json": "e7529d2d599c89014cc2b372d3d6e4c3c78fec0d168c3df509daaafaae189328",
+      "devtools/workspace_recovery_journey.mjs": "b973f12eb9a1c37167039167ce910cba2103768a627f228916c1072f1cd27bca",
+      "tests/explorer/test_workspace_recovery_offline.py": "e0ab5789e22d6155332ba2308c351b4e15fa2415e552aa216b669f6af5097f8f"
+    },
+    "python": "3.14.10",
+    "pyside6": "6.11.2",
+    "editable": true
+  },
+  "input": {
+    "public_workload": "Saved HsTIM Sources in a five-occurrence public Deck.",
+    "archive_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+    "entry_position": 4,
+    "sources_offset": 40
+  },
+  "frontend": {
+    "lockfile_install": "npm ci",
+    "node": "24.22.3",
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "wheel": {
+    "wheel": "/tmp/sabueso-recovery.KAGKEafk/wheel/sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "wheel_sha256": "d93214eca663f9d4b07eba054563ad7a9cecaf65d834cc79b3c417973a717cce",
+    "package": "/tmp/sabueso-recovery.KAGKEafk/installed/lib/python3.14/site-packages/sabueso",
+    "version": "0.16.0+55.g7be8e899.dirty",
+    "verified_package_files": 967
+  },
+  "qt": {
+    "scope": "Automated Linux offscreen Qt. The receiver kills the owned host and observes its service retiring. Capture includes the last verified workspace position. Checkout observation precedes the final refinement for completed scoped navigation. The local wheel binds the final source and compiled assets and inherits the MolI_dev@3.14 dependencies.",
+    "checkout": {
+      "archive_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+      "checks": {
+        "initial_saved_workspace_needs_no_checkpoint": true,
+        "abrupt_host_exit_retires_backend_and_preserves_checkpoint": true,
+        "unsaved_assertion_native_scope_occurrence_page_and_back_recovered": true,
+        "normal_discard_retires_checkpoint_and_preserves_portable_file": true
+      },
+      "seconds": {
+        "checkpoint_after_navigation": 31.021725145000005,
+        "recover_after_choice": 14.140461217000004
+      },
+      "page_errors": [],
+      "checkpoint_sha256": "82ac2868ccf9337d4cfb962ba51ab67b31375a2de9020c2a44400b802c14f580",
+      "outcome": "passed",
+      "logs": [
+        {
+          "name": "after-crash",
+          "byte_limit": 262144,
+          "retained_bytes": 974,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        },
+        {
+          "name": "before-crash",
+          "byte_limit": 262144,
+          "retained_bytes": 847,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      ],
+      "elapsed_seconds": 69.895,
+      "peak_owned_rss_bytes": 1779744768,
+      "surviving_owned_processes": []
+    },
+    "installed_wheel": {
+      "archive_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+      "checks": {
+        "initial_saved_workspace_needs_no_checkpoint": true,
+        "abrupt_host_exit_retires_backend_and_preserves_checkpoint": true,
+        "unsaved_assertion_native_scope_occurrence_page_and_back_recovered": true,
+        "normal_discard_retires_checkpoint_and_preserves_portable_file": true
+      },
+      "seconds": {
+        "checkpoint_after_navigation": 30.974676155,
+        "recover_after_choice": 13.895529322000002
+      },
+      "page_errors": [],
+      "checkpoint_sha256": "eda92f270bc617952a83dd6027b51f9b3c1278f24a647df83f97d82af2887819",
+      "outcome": "passed",
+      "logs": [
+        {
+          "name": "after-crash",
+          "byte_limit": 262144,
+          "retained_bytes": 974,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        },
+        {
+          "name": "before-crash",
+          "byte_limit": 262144,
+          "retained_bytes": 888,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      ],
+      "elapsed_seconds": 68.82,
+      "peak_owned_rss_bytes": 1776353280,
+      "surviving_owned_processes": []
+    }
+  },
+  "selected_offline_gates": {
+    "receptor": "llm",
+    "marker": "not online",
+    "groups": [
+      {
+        "tests": [
+          "tests/explorer/test_workspace_recovery_offline.py",
+          "tests/explorer/test_workspace_status_offline.py",
+          "tests/explorer/test_bootstrap_offline.py",
+          "tests/explorer/test_reading_upload_offline.py"
+        ],
+        "passed": 33,
+        "elapsed_seconds": 27.38
+      },
+      {
+        "tests": [
+          "tests/explorer/test_queries_offline.py",
+          "tests/explorer/test_record_queries_offline.py",
+          "tests/explorer/test_reference_reading_offline.py",
+          "tests/explorer/test_deck_session_offline.py"
+        ],
+        "passed": 58,
+        "elapsed_seconds": 132.39
+      },
+      {
+        "tests": [
+          "tests/core/test_package_data_offline.py"
+        ],
+        "passed": 2,
+        "elapsed_seconds": 0.13
+      },
+      {
+        "tests": [
+          "tests/explorer/test_workspace_offline.py",
+          "tests/explorer/test_workspace_scope_offline.py"
+        ],
+        "passed": 87,
+        "elapsed_seconds": 474.21,
+        "warnings": [
+          "EnrichmentTruncatedWarning for the ChEMBL limit in test_workspace_scope_offline.py:311."
+        ]
+      }
+    ]
+  },
+  "initial_checks": [
+    "The first checkout gate found that the unowned-directory check could see SQLite\u2019s own lease journal. The recovery marker now precedes lock acquisition.",
+    "The next gate distinguished the live-to-saved mode change. The recovery control now checks the live native payload and exact Back separately from identity against a complete reader of the sealed checkpoint."
+  ],
+  "limits": "Experimental and opt-in. Recovery covers the last published stable checkpoint. These receipts qualify Linux process exit and the tested portable workspace scope. Participant review remains deferred.",
+  "retained_resources": {
+    "path": "/tmp/sabueso-recovery.KAGKEafk",
+    "owner": "MolI/sabueso#124",
+    "review": "Retain the local wheel and proof until the next S5.3 native qualification."
+  }
+}
