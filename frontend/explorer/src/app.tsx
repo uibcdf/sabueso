@@ -15,11 +15,12 @@ type PreviewCell={column:string;text:string;state:string;reason:string|null;filt
 type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement_relation?:string};
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type ActivitySource={heading:string;fields:{label:string;text:string}[]};
+type PublicationAssay={ref:string;label:string;state:string};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
 type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;linked_drawing?:LinkedDrawingBinding;drawingEpoch?:number;
   topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;activity_destination?:'assay_context'|'publication_context';related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
-  activity_source?:ActivitySource|null;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
+  activity_source?:ActivitySource|null;publication_assays?:PublicationAssay[]|null;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
@@ -171,6 +172,13 @@ function Reading(){
         <dt>{field.label}</dt><dd>{field.text}</dd>
       </div>)}
     </dl>}
+    {panel.publication_assays&&<div className="activity-destinations" role="group" aria-label="Assays in this activity reading">
+      {panel.publication_assays.length===0&&<p className="quiet">This activity reading has no retained assay link.</p>}
+      {panel.publication_assays.map(assay=>assay.state==='available'?
+        <button key={assay.ref} data-item-ref={assay.ref} data-reading-control="publication_assay" disabled={busy}
+          onClick={()=>void act('publication_assay',{item_ref:assay.ref})}>{assay.label}</button>:
+        <p key={assay.ref} className="quiet">{assay.label} · {assay.state==='not_saved'?'Detail outside the saved reading':assay.state==='ambiguous'?'Ambiguous retained context':'Detail unavailable in the retained activity'}</p>)}
+    </div>}
     {foldDetails?
       <details className="activity-details" data-reading-disclosure="activity_details">
         <summary data-reading-control="activity_details">

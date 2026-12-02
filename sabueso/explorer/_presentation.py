@@ -7,6 +7,8 @@ are explicitly incomplete; Open and Sources keep the exact native bindings.
 
 from __future__ import annotations
 
+import re
+
 from sabueso.core.card_exploration_render import preview
 
 CELL_LIMIT = 8
@@ -151,6 +153,66 @@ def activity_source_summary(view, native):
         if type(value := data.get(key)) in (str, int) and value != ""
     ]
     return {"heading": heading, "fields": fields} if fields else None
+
+
+def publication_assay_options(view):
+    """Return assay links from this publication's original activity link panel."""
+    from sabueso.core.card_exploration_molecule_activity import LINK_RULE, is_context
+    from sabueso.core.card_molecule_activity_operations_v1 import has_item_operation
+
+    if not is_context(view) or view._context_override["activity_context"] != (
+        "publication_context"
+    ):
+        return None
+    parent = view.back()
+    if not (
+        parent._link_panel
+        and is_context(parent)
+        and parent._context_override["activity_context"] == "links"
+    ):
+        return None
+    options = []
+    for item in parent.items():
+        link = item._entry.value
+        if link.get("rule") != LINK_RULE or link["role"] != "assay_context":
+            continue
+        state, label = link["availability"], "Assay context"
+        if state == "available":
+            native, _ = parent.explorer.access._resolve(
+                link["candidates"][0]["location"]
+            )
+            rows = native if isinstance(native, list) else [native]
+            assays = [
+                assay
+                for row in rows
+                if isinstance(row, dict)
+                and isinstance(assay := row.get("assay", row), dict)
+                and assay
+            ]
+            if not assays:
+                state = "missing_prerequisite"
+            elif len(assays) == 1:
+                identifier = assays[0].get("id")
+                if isinstance(identifier, str) and identifier:
+                    label = (
+                        "Assay · "
+                        + (
+                            "ChEMBL · "
+                            if re.fullmatch(r"CHEMBL[0-9]+", identifier)
+                            else ""
+                        )
+                        + preview(identifier, limit=80)
+                    )
+            else:
+                label = f"Assay context · {len(assays)} retained records"
+            if (
+                state == "available"
+                and parent.explorer.mode == "saved"
+                and not has_item_operation(item, "open")
+            ):
+                state = "not_saved"
+        options.append((item, {"ref": item.item_ref, "label": label, "state": state}))
+    return options
 
 
 def orientation(view):

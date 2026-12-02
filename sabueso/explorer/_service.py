@@ -53,6 +53,7 @@ REFERENCE_ACTIONS = {
     "open",
     "orientation_field",
     "page",
+    "publication_assay",
     "related",
     "text_page",
     "topic",

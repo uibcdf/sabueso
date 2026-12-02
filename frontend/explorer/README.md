@@ -140,6 +140,13 @@ fields before the original details. **Reading history** still provides the
 original return points. Back restores open disclosures and the corresponding
 reading position. These views use the original item actions and save formats.
 
+A publication reached through retained molecule activity can open the original
+assay from that activity in the same reading pane. The action follows the
+publication's native originating activity links. An original workspace with an
+unvisited assay reports that the detail is outside the saved reading. Back
+restores the same article and Deck occurrence, including the action's focus.
+[Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153)
+
 The Qt window and the Python service have separate lifetimes. One worker
 serializes Knowledge actions; the GUI remains independent. Optional imports go
 through DepDigest. The presently received development floors are PySide6 6.11.2

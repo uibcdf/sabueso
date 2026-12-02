@@ -237,6 +237,25 @@ def _retain_activity_links(connection, prepared, point):
         point["activity_items"] = {"related": links}
 
 
+def _retain_publication_assays(connection, prepared, point):
+    if not isinstance(prepared, _DeckSession):
+        return
+    continuations = {}
+    for option in point["panel"].get("publication_assays") or ():
+        if option["state"] != "available":
+            continue
+        ref = option["ref"]
+        action = {"name": "publication_assay", "item_ref": ref}
+        step = _prepare_continuation(prepared, point, action)
+        if (
+            step is not None
+            and step[1]["destination"]["panel"]["outcome"]["status"] == "ok"
+        ):
+            continuations[ref] = _store(connection, step[1])
+    if continuations:
+        point["publication_assays"] = continuations
+
+
 def _retain_sources(connection, prepared, point, state, scopes):
     if not any(
         topic["name"] == "sources" and topic.get("availability") == "retained"
@@ -352,6 +371,7 @@ def _retained_trail(connection, reading, *, drawing_location=None):
         if prepared is not None:
             _retain_sources(connection, prepared, point, state, scopes)
             _retain_activity(connection, prepared, point)
+            _retain_publication_assays(connection, prepared, point)
             if step == 0:
                 _retain_continuations(connection, prepared, point, location)
             if step == 0 or reader.current is assay_origin:
@@ -772,6 +792,7 @@ class _RetainedTrail:
             "topic": {"topic"},
             "open": {"item_ref"},
             "related": {"item_ref"},
+            "publication_assay": {"item_ref"},
             "page": {"offset"},
             "text_page": {"offset"},
         }.get(name, set())
@@ -797,6 +818,19 @@ class _RetainedTrail:
                 raise ArgumentError("Choose an item from the current page.")
             addresses = point.get("activity_items", {}).get(name, {})
             self._open_continuation(addresses.get(ref), {"name": name, "item_ref": ref})
+        elif name == "publication_assay":
+            ref = request["item_ref"]
+            if not isinstance(ref, str) or not any(
+                option["ref"] == ref and option["state"] == "available"
+                for option in point["panel"].get("publication_assays") or ()
+            ):
+                raise ArgumentError(
+                    "Choose an available assay from this publication's retained activity."
+                )
+            self._open_continuation(
+                point.get("publication_assays", {}).get(ref),
+                {"name": name, "item_ref": ref},
+            )
         elif name == "ligand_card":
             expected = self.points[self.position].get("ligand_card_next")
             if (
@@ -943,7 +977,14 @@ class _ScopedReading:
                 return self.cached_action(body) or name in ("open", "page", "text_page")
             return (
                 self.cached_action(body)
-                or name in ("drawing_source", "ligand_card", "open", "related")
+                or name
+                in (
+                    "drawing_source",
+                    "ligand_card",
+                    "open",
+                    "related",
+                    "publication_assay",
+                )
                 or name == "topic"
                 and topic in ("sources", PROPERTIES_TOPIC, ACTIVITY_TOPIC)
             )

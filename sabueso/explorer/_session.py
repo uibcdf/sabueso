@@ -48,6 +48,7 @@ class _Session:
             item_actions,
             item_preview,
             orientation,
+            publication_assay_options,
             relationship_graph,
             text_kind,
         )
@@ -65,6 +66,7 @@ class _Session:
                 for entry in catalog._selected
             ]
         native = view.native_payload
+        assay_options = publication_assay_options(view)
         capabilities = view.capabilities
         full_text = None
         if isinstance(native, str):
@@ -89,6 +91,9 @@ class _Session:
             "topics": topics,
             "orientation": orientation(view),
             "activity_source": activity_source_summary(view, native),
+            "publication_assays": None
+            if assay_options is None
+            else [option for _, option in assay_options],
             "ligand_card": ligand_card(view),
             "graph": association_graph(view, visible) or relationship_graph(visible),
             "association_scope": association_scope(view, native),
@@ -149,6 +154,7 @@ class _Session:
             "back_to": {"history_index"},
             "orientation_field": {"path"},
             "ligand_card": set(),
+            "publication_assay": {"item_ref"},
         }
         if drawing_source is not None:
             fields["drawing_source"] = set()
@@ -242,6 +248,20 @@ class _Session:
             from sabueso.core.card_ligand_component_links_v1 import open_card
 
             destination = open_card(self.current)
+        elif name == "publication_assay":
+            from ._presentation import publication_assay_options
+
+            for item, option in publication_assay_options(self.current) or ():
+                if (
+                    option["ref"] == request["item_ref"]
+                    and option["state"] == "available"
+                ):
+                    destination = item.open()
+                    break
+            if destination is None:
+                raise ArgumentError(
+                    "Choose an available assay from this publication's retained activity."
+                )
         elif name == "orientation_field":
             from sabueso.core.card_orientation_v1 import reading
 

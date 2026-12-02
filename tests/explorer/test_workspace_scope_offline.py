@@ -279,15 +279,10 @@ def test_scoped_properties_keep_the_original_result_and_back(
     assert path.read_bytes() == raw
 
 
-def test_prepared_activity_context_and_assay_keep_exact_deck_occurrence(
-    tmp_path, monkeypatch
-):
+def bts_activity_links(tmp_path, monkeypatch):
     import socket
 
     import sabueso
-    from sabueso.core.snapshot import canonical_json
-    from sabueso.explorer import _workspace
-    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
     from sabueso.resolver import EntityResolver, FixtureUniProtClient
     from sabueso.tools.card.small_molecule import build_molecule_cards
     from sabueso.tools.db import _http
@@ -334,6 +329,21 @@ def test_prepared_activity_context_and_assay_keep_exact_deck_occurrence(
     records = act(seed, "open", item_ref=groups["items"][0]["ref"])
     request = {"item_ref": records["items"][0]["ref"]}
     links = act(seed, "related", **request)
+    return seed, repeated, request, links
+
+
+def test_prepared_activity_context_and_assay_keep_exact_deck_occurrence(
+    tmp_path, monkeypatch
+):
+    from sabueso.core.snapshot import canonical_json
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+
+    seed, repeated, request, links = bts_activity_links(tmp_path, monkeypatch)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Prepared reading must keep the admitted scope")
+
     assay_ref = next(
         row["ref"]
         for row in links["items"]
@@ -452,6 +462,167 @@ def test_prepared_activity_context_and_assay_keep_exact_deck_occurrence(
     repaired = service.scope_cache.lookup(raw)
     assert repaired is not None and repaired.lease.path != damaged
     assert path.read_bytes() == raw
+
+
+def test_saved_publication_opens_exact_assay_and_returns_to_article(
+    tmp_path, monkeypatch
+):
+    seed, repeated, _, links = bts_activity_links(tmp_path, monkeypatch)
+    assay_ref = next(
+        row["ref"]
+        for row in links["items"]
+        if row.get("activity_destination") == "assay_context"
+    )
+    publication_ref = next(
+        row["ref"]
+        for row in links["items"]
+        if row.get("activity_destination") == "publication_context"
+    )
+    earlier_assay = act(seed, "open", item_ref=assay_ref)
+    act(seed, "back")
+    article = act(seed, "open", item_ref=publication_ref)
+    assert {"label": "PubMed ID", "text": "35189560"} in article["activity_source"][
+        "fields"
+    ]
+    assert article["publication_assays"] == [
+        {
+            "ref": assay_ref,
+            "label": "Assay · ChEMBL · CHEMBL5138431",
+            "state": "available",
+        }
+    ]
+    with pytest.raises(ArgumentError, match="Choose an available assay"):
+        act(seed, "publication_assay", item_ref=publication_ref)
+    assert seed.revision == article["revision"]
+    path = tmp_path / "article.json.gz"
+    save_workspace(_Service(tmp_path, seed), path)
+    raw = path.read_bytes()
+
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    complete = service.session
+    article = complete.panel()
+    expected = act(complete, "publication_assay", item_ref=assay_ref)
+    assert expected["view_ref"] == earlier_assay["view_ref"]
+    assert expected["deck_context"]["member_ref"] == repeated["ref"]
+    assert {"label": "Assay ID", "text": "CHEMBL5138431"} in expected[
+        "activity_source"
+    ]["fields"]
+    with pytest.raises(ArgumentError, match="Deck reading changed"):
+        complete.dispatch(
+            {
+                "name": "publication_assay",
+                "item_ref": assay_ref,
+                "revision": article["revision"],
+            }
+        )
+    assert semantic(act(complete, "back")) == semantic(article)
+    opened = tmp_path / "assay-from-article.json.gz"
+    act(complete, "publication_assay", item_ref=assay_ref)
+    receipt = save_workspace(_Service(tmp_path, complete), opened)
+    reopened, _, _ = read_workspace(opened, tmp_path, receipt["bundle_digest"])
+    assert semantic(reopened.panel()) == semantic(expected)
+    assert semantic(act(reopened, "back")) == semantic(article)
+
+    service.load_reading(raw)
+    scoped = service.session
+
+    def no_full_read(*args, **kwargs):
+        pytest.fail("The prepared assay action should use the verified continuation")
+
+    monkeypatch.setattr(scoped, "_complete", no_full_read)
+    assert semantic(act(scoped, "publication_assay", item_ref=assay_ref)) == semantic(
+        expected
+    )
+    assert semantic(act(scoped, "back")) == semantic(article)
+    deck = act(scoped, "deck")
+    assert [row["ref"] for row in deck["items"]][2] == repeated["ref"]
+    assert path.read_bytes() == raw
+
+
+def test_saved_publication_reports_when_assay_detail_is_outside_the_archive(
+    tmp_path, monkeypatch
+):
+    seed, _, _, links = bts_activity_links(tmp_path, monkeypatch)
+    publication_ref = next(
+        row["ref"]
+        for row in links["items"]
+        if row.get("activity_destination") == "publication_context"
+    )
+    publication = act(seed, "open", item_ref=publication_ref)
+    path = tmp_path / "article-without-assay-detail.json.gz"
+    receipt = save_workspace(_Service(tmp_path, seed), path)
+    reopened, _, _ = read_workspace(path, tmp_path, receipt["bundle_digest"])
+    options = reopened.panel()["publication_assays"]
+    assert len(options) == 1
+    assert options[0]["state"] == "not_saved"
+    assert reopened.panel()["view_ref"] == publication["view_ref"]
+    assert {"label": "PubMed ID", "text": "35189560"} in reopened.panel()[
+        "activity_source"
+    ]["fields"]
+    with pytest.raises(ArgumentError, match="Choose an available assay"):
+        act(reopened, "publication_assay", item_ref=options[0]["ref"])
+    assert reopened.panel()["view_ref"] == publication["view_ref"]
+
+
+def test_publication_keeps_multiple_assay_links_selectable(tmp_path, monkeypatch):
+    from sabueso.core.card_access import _Entry
+
+    seed, _, _, links = bts_activity_links(tmp_path, monkeypatch)
+    publication_ref = next(
+        row["ref"]
+        for row in links["items"]
+        if row.get("activity_destination") == "publication_context"
+    )
+    act(seed, "open", item_ref=publication_ref)
+    card = seed.card_session
+    article = card.current
+    parent = article.back()
+    source = next(
+        entry.value
+        for entry in parent._selected
+        if entry.value["role"] == "assay_context"
+    )
+    # Supply a second exact link as a synthetic multiplicity control. The public
+    # BTS capture and its first actual assay remain unchanged.
+    access = parent.explorer.access
+    location = access._object_location([{"assay": {"id": "CHEMBL2"}}])
+    link = {**source, "candidates": [{**source["candidates"][0], "location": location}]}
+    extra = _Entry(access._object_location(link), "synthetic-assay", link)
+    entries = (*parent._selected, extra)
+    parent = replace(
+        parent,
+        _selected=entries,
+        _selection=replace(parent._selection, _entries=entries),
+    )
+    card.current = replace(article, _origin=parent)
+
+    options = seed.panel()["publication_assays"]
+    assert [item["label"] for item in options] == [
+        "Assay · ChEMBL · CHEMBL5138431",
+        "Assay · ChEMBL · CHEMBL2",
+    ]
+    assert len({item["ref"] for item in options}) == 2
+    for option, expected in zip(options, ("CHEMBL5138431", "CHEMBL2"), strict=True):
+        destination = act(seed, "publication_assay", item_ref=option["ref"])
+        assert {"label": "Assay ID", "text": expected} in destination[
+            "activity_source"
+        ]["fields"]
+        assert act(seed, "back")["publication_assays"] == options
+
+    no_assays = tuple(
+        entry for entry in entries if entry.value["role"] != "assay_context"
+    )
+    parent = replace(
+        parent,
+        _selected=no_assays,
+        _selection=replace(parent._selection, _entries=no_assays),
+    )
+    card.current = replace(article, _origin=parent)
+    assert seed.panel()["publication_assays"] == []
+    with pytest.raises(ArgumentError, match="Choose an available assay"):
+        act(seed, "publication_assay", item_ref=options[0]["ref"])
 
 
 def test_scoped_file_open_and_mid_trail_fallback(tmp_path, monkeypatch):
