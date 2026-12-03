@@ -278,6 +278,37 @@ def _deck_member(session, position):
     return session.current.items()[session.current._positions.index(position)]
 
 
+def _bound_deck_comparison(session, member, card):
+    """Check the ordered pair when a comparison owns a separate capture."""
+    from sabueso.core.card_exploration_knowledge_comparison import is_result
+
+    root = card.history[0][0] if card.history else card.current
+    result = root._selection._scientific
+    if not is_result(result):
+        return None
+    inputs = result.native["inputs"]
+    first, second = inputs["self"], inputs["other"]
+    pair = (first, second)
+    if root.explorer.access._inputs != pair:
+        return None
+    owner = session.explorer
+    if (
+        first != member.context["card_ref"]
+        or first == second
+        or not any(owner._inputs[pos] == second for pos in session.current._positions)
+    ):
+        return False
+    return all(
+        access._inputs == pair
+        and set(access._captures) == set(pair)
+        and all(
+            access._captures[pin].ordered_digest == owner._captures[pin].ordered_digest
+            for pin in pair
+        )
+        for access in (root.explorer.access, card.current.explorer.access)
+    )
+
+
 def _retained_sources(session):
     """Refer to the exact sources page of an already retained Deck member."""
     card = session.card_session
@@ -1179,13 +1210,19 @@ class _Receiver:
         member = _deck_member(session, position)
         card = self.card_session(record["card"])
         owner, access = session.explorer, card.current._explorer.access
+        comparison = _bound_deck_comparison(session, member, card)
+        if comparison is None:
+            comparison = (
+                tuple(access._inputs) == owner._inputs
+                and set(access._captures) == set(owner._captures)
+                and all(
+                    access._captures[k].ordered_digest
+                    == owner._captures[k].ordered_digest
+                    for k in owner._captures
+                )
+            )
         _require(
-            tuple(access._inputs) == owner._inputs
-            and set(access._captures) == set(owner._captures)
-            and all(
-                access._captures[k].ordered_digest == owner._captures[k].ordered_digest
-                for k in owner._captures
-            ),
+            comparison,
             "The Card trail belongs to a different Deck capture.",
         )
         session.visit, session.card_session, session.entry_position = (

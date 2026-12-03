@@ -10,6 +10,9 @@ from __future__ import annotations
 import re
 
 from sabueso.core.card_exploration_render import preview
+from sabueso.core.card_knowledge_comparison_dispatch import (
+    ADAPTER as COMPARISON_ADAPTER,
+)
 
 CELL_LIMIT = 8
 TEXT_LIMIT = 240
@@ -52,7 +55,72 @@ def _cell(item, name, cell):
     return result
 
 
-def item_preview(item):
+def knowledge_comparison(view):
+    """Show the exact input pins on the comparison and its original readings."""
+    seen = set()
+    while view is not None and id(view) not in seen:
+        result = view._selection._scientific
+        if result is not None:
+            if result.wire.get("context", {}).get("adapter") != COMPARISON_ADAPTER:
+                return None
+            inputs = result.native["inputs"]
+            return {
+                "first": inputs["self"],
+                "second": inputs["other"],
+                "rule": result.native["rule"]["rule"],
+            }
+        seen.add(id(view))
+        view = view._origin or view._explorer._origin
+    return None
+
+
+def _comparison_field_preview(item):
+    row = item._entry.value["item"]
+    status = row["status"]
+    states = {
+        "only_self": "Present in the first capture",
+        "only_other": "Present in the second capture",
+        "ambiguous": "Ambiguous identity candidates",
+    }
+    display = []
+    for side, column, missing_status in (
+        ("self", "first_value", "only_other"),
+        ("other", "second_value", "only_self"),
+    ):
+        value = row[side]
+        missing = status == missing_status
+        if missing:
+            text = "No value recorded in this capture"
+        elif (
+            isinstance(value, dict)
+            and value.keys() == {"value", "unit"}
+            and isinstance(value["unit"], str)
+        ):
+            text = f"{preview(value['value'], TEXT_LIMIT)} {preview(value['unit'])}"
+        else:
+            text = preview(value, TEXT_LIMIT)
+        display.append(
+            {
+                "column": column,
+                "text": text,
+                "state": "not_stated" if missing else "present",
+                "reason": None,
+                "filterable": False,
+                "quantity": None,
+            }
+        )
+    cells = item.cells
+    state = _cell(item, "state", cells["state"])
+    state["text"] = states.get(status, status.replace("_", " "))
+    if row.get("ambiguous") and status != "ambiguous":
+        state["text"] += " · Ambiguous identity candidates"
+    display.append(state)
+    return {"cells": display, "cell_count": len(cells), "complete": False}
+
+
+def item_preview(item, comparison=None):
+    if comparison and item.kind == "knowledge_field":
+        return _comparison_field_preview(item)
     cells = item.cells
     names = [name for name in cells if name not in ("label", "kind", "type")]
     from ._association_presentation import applies
@@ -74,7 +142,7 @@ def item_preview(item):
     return result
 
 
-def item_actions(item):
+def item_actions(item, comparison=None):
     """Name existing actions from their original role or typed source location."""
     from ._record_queries import reference_query
 
@@ -82,6 +150,15 @@ def item_actions(item):
         link = item._entry.value
         if link["availability"] != "available":
             return {}
+        if comparison and link.get("rule") == "knowledge_comparison_links@1":
+            if link["role"] == "source" and len(link["candidates"]) == 1:
+                capture = link["candidates"][0].get("capture")
+                for side in ("first", "second"):
+                    if capture == comparison[side]:
+                        return {
+                            "display_label": f"{side.capitalize()} capture · {item.label}",
+                            "open_label": "Open original source",
+                        }
         if link.get("rule") == "molecule_activity_context_links@1":
             labels = {
                 "assay_context": "Open original assay",
@@ -96,6 +173,8 @@ def item_actions(item):
             record = reference_query(link["target_ref"])
             if record and record["kind"] == "pdb_ligand":
                 return {"open_label": "Open retained ligand"}
+    elif comparison and item.kind == "knowledge_field":
+        return {"related_label": "Original sources"}
     elif (
         item._view._record_panel == "activity_context"
         and item.kind == "activity_context_record"

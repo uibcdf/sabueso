@@ -47,6 +47,7 @@ class _Session:
             activity_source_summary,
             item_actions,
             item_preview,
+            knowledge_comparison,
             orientation,
             publication_assay_options,
             relationship_graph,
@@ -66,6 +67,7 @@ class _Session:
                 for entry in catalog._selected
             ]
         native = view.native_payload
+        comparison = knowledge_comparison(view)
         assay_options = publication_assay_options(view)
         capabilities = view.capabilities
         full_text = None
@@ -91,6 +93,7 @@ class _Session:
             "topics": topics,
             "orientation": orientation(view),
             "activity_source": activity_source_summary(view, native),
+            **({"knowledge_comparison": comparison} if comparison else {}),
             "publication_assays": None
             if assay_options is None
             else [option for _, option in assay_options],
@@ -107,9 +110,9 @@ class _Session:
                     "ref": item.item_ref,
                     "label": item.label,
                     "kind": item.kind,
-                    "preview": item_preview(item),
+                    "preview": item_preview(item, comparison),
                     "query_record": item_query(view, item),
-                    **item_actions(item),
+                    **item_actions(item, comparison),
                 }
                 for item in visible
             ],

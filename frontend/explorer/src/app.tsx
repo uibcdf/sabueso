@@ -16,10 +16,15 @@ type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
 type ActivitySource={heading:string;fields:{label:string;text:string}[]};
 type PublicationAssay={ref:string;label:string;state:string};
+type CardComparison={first:string;second:string;rule:string};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
+type ReadingItem={ref:string;label:string;kind:string;open_label?:string;activity_destination?:'assay_context'|'publication_context';related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null;comparison_candidate?:boolean};
+type DeckChoice=Pick<ReadingItem,'ref'|'label'|'kind'|'display_label'>;
+type DeckComparisonPicker={first:DeckChoice|null;choose:(item:ReadingItem)=>void};
 type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;linked_drawing?:LinkedDrawingBinding;drawingEpoch?:number;
-  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;activity_destination?:'assay_context'|'publication_context';related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
+  topics:{name:string;description:string;availability?:string}[];items:ReadingItem[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
+  can_compare?:boolean;knowledge_comparison?:CardComparison|null;
   activity_source?:ActivitySource|null;publication_assays?:PublicationAssay[]|null;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
@@ -53,7 +58,7 @@ const fileFilters:Record<FileMode,string>={
   reading:'.json,.gz,.zst,application/json',
 };
 const MolecularContext=createContext<Molecular|null>(null);
-type Session={panel:Panel;busy:boolean;act:(name:string,extra?:Record<string,unknown>)=>Promise<void>;queryBusy:boolean;queryRecord:(ref:string)=>Promise<void>;position:ReadingPositionMemory;reference?:boolean};
+type Session={panel:Panel;busy:boolean;act:(name:string,extra?:Record<string,unknown>)=>Promise<void>;queryBusy:boolean;queryRecord:(ref:string)=>Promise<void>;position:ReadingPositionMemory;reference?:boolean;deckPicker?:DeckComparisonPicker|null};
 const Context=createContext<Session|null>(null);
 const ReferenceContext=createContext<Session|null>(null);
 function useSession(){return useContext(Context)!;}
@@ -92,7 +97,7 @@ const ligandCardStatus = {
   structure_support_unavailable:'The captured structure source does not resolve this instance.',
 };
 function Reading(){
-  const {panel,busy,act,queryBusy,queryRecord,position,reference}=useSession(),[display,setDisplay]=useState<'cards'|'table'|'graph'>('cards');
+  const {panel,busy,act,queryBusy,queryRecord,position,reference,deckPicker}=useSession(),[display,setDisplay]=useState<'cards'|'table'|'graph'>('cards');
   const readingRef=useReadingPosition(panel,position);
   const [expanded,setExpanded]=useState(true);
   const data=panel.orientation,primary=data?.fields[0],mode=display==='graph'&&!panel.graph?'cards':display;
@@ -125,12 +130,17 @@ function Reading(){
     {mode==='graph'&&panel.graph?<SourceGraph graph={panel.graph}/>:panel.items.length>0&&<section aria-label="Explore this reading" className={'items '+(mode==='table'?'table-items':'')}>
       {panel.items.map(item=>{
         const featured=featuredMeasurement(item);
+        const chosen=deckPicker?.first?.ref===item.ref;
+        const selecting=deckPicker&&item.comparison_candidate;
+        const openLabel=selecting?(chosen?'Clear first Card':deckPicker.first?'Compare with this Card':'Choose first Card'):item.open_label??'Open';
+        const cannotChoose=!!deckPicker&&(!selecting||(!chosen&&deckPicker.first?.label===item.label));
         return <div className="item" key={item.ref} data-item-ref={item.ref}>
         <div className="item-body"><span className="kind">{item.kind.replaceAll('_',' ')}</span><strong>{item.display_label??item.label}</strong>{item.display_label&&<details className="original-reference"><summary>Exact original reference</summary><code>{item.label}</code></details>}{item.membership_preview&&<details className="membership-preview"><summary>Why included? · {item.membership_preview.state.replaceAll('_',' ')}</summary><p>{item.membership_preview.scope}</p><pre>{item.membership_preview.text}</pre>{!item.membership_preview.complete&&<p>Preview limited to 2048 characters. Original membership and metadata retains the complete basis.</p>}</details>}
           {featured&&featured!==leadMeasurement&&<ValueCell cell={featured} itemRef={item.ref} relation={item.preview?.measurement_relation}/>}
           {item.preview&&(expanded||mode==='table')&&<><div className="cell-grid">{item.preview.cells.filter(cell=>cell!==featured).map(cell=><ValueCell key={cell.column} cell={cell} itemRef={item.ref}/>)}</div>{!item.preview.complete&&<p className="quiet">Showing {item.preview.cells.length} of {item.preview.cell_count} fields. Open the item for its complete retained content.</p>}</>}
         </div><div className="item-actions">
-          <button className={item.open_label?'specific-action':undefined} data-reading-control="open" disabled={busy} onClick={()=>void act('open',{item_ref:item.ref})}>{item.open_label??'Open'}</button>
+          <button className={item.open_label||selecting?'specific-action':undefined} data-reading-control="open" disabled={busy||cannotChoose}
+            onClick={()=>selecting?deckPicker.choose(item):void act('open',{item_ref:item.ref})}>{openLabel}</button>
           <button className={item.related_label?'specific-action':undefined} data-reading-control="related" disabled={busy||!panel.can_related} onClick={()=>void act('related',{item_ref:item.ref})}>{item.related_label??'Sources / questions'}</button>
           {!reference&&item.query_record&&<button data-reading-control="query_record" disabled={busy||queryBusy} title={'Query a fresh record for '+item.query_record.reference+'; keep this original reading'} onClick={()=>void queryRecord(item.ref)}>Query referenced record</button>}
           {!reference&&panel.can_explain&&<button data-reading-control="explain" disabled={busy} data-action="explain" onClick={()=>void act('explain',{item_ref:item.ref})}>Support</button>}
@@ -180,6 +190,7 @@ function Reading(){
           onClick={()=>void act('publication_assay',{item_ref:assay.ref})}>{assay.label}</button>:
         <p key={assay.ref} className="quiet">{assay.label} · {assay.state==='not_saved'?'Detail outside the saved reading':assay.state==='ambiguous'?'Ambiguous retained context':'Detail unavailable in the retained activity'}</p>)}
     </div>}
+    {panel.knowledge_comparison&&<ComparisonCaptures comparison={panel.knowledge_comparison}/>}
     {foldDetails?
       <details className="activity-details" data-reading-disclosure="activity_details">
         <summary data-reading-control="activity_details">
@@ -192,6 +203,22 @@ function Reading(){
       {trail}
     </details>}
   </article>;
+}
+
+function ComparisonCaptures({comparison}:{comparison:CardComparison}){
+  const label=(pin:string)=>pin.split('@')[0].replace(/^sabueso:protein:/,'');
+  return <section aria-label="Compared Card captures">
+    <dl className="activity-source-facts">
+      <div><dt>First capture</dt><dd>{label(comparison.first)}</dd></div>
+      <div><dt>Second capture</dt><dd>{label(comparison.second)}</dd></div>
+      <div><dt>Comparison rule</dt><dd>{comparison.rule}</dd></div>
+    </dl>
+    <details className="original-reference" data-reading-disclosure="comparison_inputs">
+      <summary data-reading-control="comparison_inputs">Exact capture pins</summary>
+      <p>First capture <code>{comparison.first}</code></p>
+      <p>Second capture <code>{comparison.second}</code></p>
+    </details>
+  </section>;
 }
 function Orientation(){
   const {panel}=useSession();
@@ -233,7 +260,7 @@ function addReference(api:DockviewApi){
   api.addPanel({id:'reference',component:'reference',title:'Reference',tabComponent:'reference',renderer:'always',
     ...(anchor?{position:{referencePanel:anchor,direction:'right'}}:{})});
 }
-function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,manageReference,molecular,molecularBusy,molecularAction,presentation,saveLayout,notice}:{panel:Panel;busy:boolean;act:Session['act'];queryBusy:boolean;queryRecord:Session['queryRecord'];position:ReadingPositionMemory;reference:Session|null;manageReference:(name:'pin'|'close')=>Promise<void>;molecular:Molecular|null;molecularBusy:boolean;molecularAction:(reopen?:boolean)=>Promise<void>;presentation:Presentation;saveLayout:(layout:SerializedDockview)=>Promise<void>;notice:(message:string)=>void}){
+function Workspace({panel,busy,act,queryBusy,queryRecord,position,deckPicker,reference,manageReference,molecular,molecularBusy,molecularAction,presentation,saveLayout,notice}:{panel:Panel;busy:boolean;act:Session['act'];queryBusy:boolean;queryRecord:Session['queryRecord'];position:ReadingPositionMemory;deckPicker:DeckComparisonPicker|null;reference:Session|null;manageReference:(name:'pin'|'close')=>Promise<void>;molecular:Molecular|null;molecularBusy:boolean;molecularAction:(reopen?:boolean)=>Promise<void>;presentation:Presentation;saveLayout:(layout:SerializedDockview)=>Promise<void>;notice:(message:string)=>void}){
   const dock=useRef<DockviewApi|null>(null);
   const dockElement=useRef<HTMLDivElement>(null);
   const layoutFrame=useRef(0);
@@ -303,7 +330,7 @@ function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,mana
   function floatReference(){const a=dock.current,p=a?.getPanel('reference');if(a&&p)a.addFloatingGroup(p,{width:650,height:520,position:{left:100,top:90}});}
   function reset(){const a=dock.current;if(!a)return;const m=a.getPanel('molecular');if(m){const root=a.addGroup({direction:'left'});m.api.moveTo({group:root,position:'center'});const r=a.getPanel('reading')??a.addPanel({id:'reading',component:'reading',title:'Knowledge',renderer:'always'});r.api.moveTo({group:m.api.group,position:'right'});const c=a.getPanel('orientation')??a.addPanel({id:'orientation',component:'orientation',title:'Context'});c.api.moveTo({group:r.api.group,position:'bottom'});a.getPanel('reference')?.api.moveTo({group:r.api.group,position:'right'});}else{a.clear();ready({api:a} as DockviewReadyEvent,false);}}
 
-  return <MolecularContext.Provider value={molecular}><Context.Provider value={{panel,busy,act,queryBusy,queryRecord,position}}><ReferenceContext.Provider value={reference}>
+  return <MolecularContext.Provider value={molecular}><Context.Provider value={{panel,busy,act,queryBusy,queryRecord,position,deckPicker}}><ReferenceContext.Provider value={reference}>
     <div className="workspace-tools">
       <span>{comparing?'Side-by-side readings':'Arrange your workspace'}</span>
       <button disabled={busy} title={comparing?'Save the usual workspace arrangement':'Save the workspace arrangement'}
@@ -345,6 +372,7 @@ function ResolutionReport({result,busy,choose}:{result:Resolution;busy:boolean;c
 }
 function App(){
   const [panel,setPanel]=useState<Panel|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Opening your workspace…'),[query,setQuery]=useState('');
+  const [deckComparison,setDeckComparison]=useState<{viewRef:string;first:DeckChoice|null}|null>(null);
   const file=useRef<HTMLInputElement>(null);
   const fileSelection=useRef<{mode:FileMode;origin:HTMLElement|null}>({mode:'card',origin:null});
   const replacingReading=useRef(false);
@@ -356,6 +384,7 @@ function App(){
   const drawingEpoch=useRef(0);
   function showPanel(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){
     if(intent==='reset')drawingEpoch.current++;
+    setDeckComparison(current=>intent!=='reset'&&next?.can_compare&&current?.viewRef===next.view_ref?current:null);
     position.prepare(next,intent,origin);
     setPanel(next?.drawing||next?.linked_drawing ? {...next,drawingEpoch:drawingEpoch.current} : next);
   }
@@ -455,6 +484,18 @@ function App(){
     try{const result=await api('/api/action',{name,revision:panel.revision,...extra});if(result.indexed_cancelled){setMessage('Indexed navigation cancelled.');return;}showPanel(result.panel,['back','back_to','deck'].includes(name)?'return':name==='save'?'stay':'visit',origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setMessage(name==='save'?(panel.workspace==='deck'?'Deck reading saved: original members, metadata, selection and Back history. Layout, source queries and molecular scene are not included.':panel.deck_context!==undefined?'Card reading and captured Cards saved. Deck membership, selection and layout are not saved in this file.':'Reading saved. Reopen it to inspect the original capture.'):'Ready.');}
     catch(error){setMessage(String(error));try{const current=await api('/api/panel');showPanel(current.panel,'stay');setResolution(current.resolution??null);setCanReturnQuery(current.can_return_query??false);}catch{setMessage('The reading service is unavailable. Reopen the application to continue.');}}
     finally{setIndexedPending(false);setBusy(false);}}
+  const deckPicker:DeckComparisonPicker|null=panel?.can_compare&&deckComparison?.viewRef===panel.view_ref?{
+    first:deckComparison.first,
+    choose:item=>{
+      if(!item.comparison_candidate)return;
+      const first=deckComparison.first;
+      if(!first||item.ref===first.ref){
+        setDeckComparison({...deckComparison,first:first?null:{ref:item.ref,label:item.label,kind:item.kind,display_label:item.display_label}});
+      }else if(item.label!==first.label){
+        void act('compare_cards',{first_ref:first.ref,second_ref:item.ref});
+      }
+    },
+  }:null;
   function chooseFile(mode:FileMode,origin:HTMLElement){
     const input=file.current;
     if(!input)return;
@@ -623,8 +664,13 @@ function App(){
       <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
         <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>
       <section className="main-reading" aria-label="Knowledge workspace"><nav className="actions" aria-label="Reading navigation"><button disabled={busy||!panel.can_back} onClick={()=>void act('back')}>Back</button><button disabled={busy} onClick={()=>void act('overview')}>Overview</button><span/>{panel.deck_context!==undefined&&<button disabled={busy} onClick={()=>void act('deck')}>Return to Deck</button>}
+        {panel.can_compare&&<button disabled={busy} aria-pressed={!!deckPicker}
+          onClick={()=>setDeckComparison(deckPicker?null:{viewRef:panel.view_ref,first:null})}>{deckPicker?'Cancel Card comparison':'Compare captured Cards'}</button>}
         <button disabled={busy||!!readingOpening||savingWorkspace||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||savingWorkspace||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
-        <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord}
+        {deckPicker&&<p className="quiet" aria-live="polite">{deckPicker.first
+          ?`First capture: ${deckPicker.first.display_label??deckPicker.first.label} · ${deckPicker.first.kind}. Choose a different captured protein Card.`
+          :'Choose the first captured protein Card.'}</p>}
+        <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord} deckPicker={deckPicker}
           reference={reference&&{panel:reference,busy,act:actReference,position:referencePosition,reference:true,queryBusy:queryActive,queryRecord}}
           manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section>
       <div id={linkedPreviewHost}/>

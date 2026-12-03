@@ -40,6 +40,10 @@ def _member_presentation(item):
     }
 
 
+def _protein_pin(item):
+    return item.get("card_ref") if item.get("nature") == "protein" else None
+
+
 class _DeckSession:
     def __init__(self, deck, output_directory):
         self.explorer = deck.explore()
@@ -145,6 +149,49 @@ class _DeckSession:
         result.card_session = self.card_session.fork() if self.card_session else None
         return result
 
+    def _comparison_available(self):
+        if self.metadata_open or self.explorer.mode != "live":
+            return False
+        first = None
+        for position in self.current._positions:
+            capture = self.explorer._captures[self.explorer._inputs[position]]
+            if not capture.pin or capture.data["meta"].get("entity_type") != "protein":
+                continue
+            if first is None:
+                first = capture.pin
+            elif capture.pin != first:
+                return True
+        return False
+
+    def _compare(self, first_ref, second_ref):
+        from sabueso.core.card_access import CardAccess
+        from sabueso.core.card_exploration import CardExplorer
+
+        if self.metadata_open or self.explorer.mode != "live":
+            raise ArgumentError("Open the original Deck to start a comparison.")
+        if not all(isinstance(ref, str) for ref in (first_ref, second_ref)):
+            raise ArgumentError("Choose two exact Deck occurrences.")
+        first = self.current.member(first_ref)
+        second = self.current.member(second_ref)
+        pins = (_protein_pin(first.context), _protein_pin(second.context))
+        if not all(pins) or pins[0] == pins[1]:
+            raise ArgumentError("Choose two distinct captured protein Cards.")
+
+        # The comparison owns its ordered pair and its reading history. The
+        # Deck keeps its original capture, ordering, page and entry context.
+        captures = {pin: self.explorer._captures[pin] for pin in pins}
+        access = CardAccess._from_captures(captures, pins, pins[0])
+        comparison = CardExplorer._from_access(access).answer(
+            "knowledge_differences", options={"other_ref": pins[1]}
+        )
+        visit = first.open()
+        reader = _Session(comparison, self.output_directory)
+        self.visit, self.card_session, self.entry_position = (
+            visit,
+            reader,
+            first.position,
+        )
+
     def panel(self):
         if self.card_session is not None:
             panel = self.card_session.panel()
@@ -160,6 +207,7 @@ class _DeckSession:
             )
             return panel
         page = self.current.page(limit=40, max_bytes=1048576, cursor=self.cursor)
+        can_compare = self._comparison_available()
         text = f"{self.current.context['selected_count']} selected from {self.explorer.context['input_count']} retained input occurrences. Choose a member to explore its original Card; membership and metadata remain separately inspectable."
         if self.metadata_open:
             text = json.dumps(self.current.inspect(), ensure_ascii=False, indent=2)
@@ -175,6 +223,7 @@ class _DeckSession:
             "mode": self.explorer.mode,
             "profile": "deck",
             "topics": [],
+            **({"can_compare": True} if can_compare else {}),
             "items": []
             if self.metadata_open
             else [
@@ -183,6 +232,11 @@ class _DeckSession:
                     "label": item.get("card_ref") or f"Member {item['position'] + 1}",
                     "kind": f"occurrence {item['position'] + 1}",
                     **_member_presentation(item),
+                    **(
+                        {"comparison_candidate": True}
+                        if can_compare and _protein_pin(item)
+                        else {}
+                    ),
                 }
                 for item in page["items"]
             ],
@@ -222,6 +276,7 @@ class _DeckSession:
             return self.panel()
         fields = {
             "open": {"item_ref"},
+            "compare_cards": {"first_ref", "second_ref"},
             "search": {"text"},
             "sort": {"column", "descending"},
             "back": set(),
@@ -261,6 +316,8 @@ class _DeckSession:
             reader = _Session(visit.overview(), self.output_directory)
             self.visit, self.card_session = visit, reader
             self.entry_position = member.position
+        elif name == "compare_cards":
+            self._compare(request["first_ref"], request["second_ref"])
         elif name == "metadata":
             self.metadata_open = True
         elif name == "back":

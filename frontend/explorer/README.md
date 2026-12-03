@@ -234,6 +234,13 @@ original filter/order/page; following a destination never selects an arbitrary
 occurrence for it. The `--cross-member` development receiver uses a public MONDO
 Chagas disease/parent Deck and checks the entire original-source/save/return flow.
 
+In an open Deck, **Compare captured Cards** lets you pick two distinct protein
+captures from its current selection. The first choice stays available across
+pages of that selection. The comparison shows the two exact pins, typed stored
+values and declared units under `card_knowledge_diff@2`. Use **Original sources**
+on a field to open support labeled by capture. Save workspace retains the
+comparison and its reading trail, and Return to Deck restores the original
+selection and page.
 
 Save Deck reading (from the outer member/metadata view) now writes an independent
 original Deck reading. It retains complete Deck metadata, all original member
