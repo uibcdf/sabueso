@@ -120,6 +120,7 @@ operation, exact source/parent return and measured horizontal overflow in Qt.
 Reading scroll and last qualified control now have session-local memory keyed by
 native reading/page/history and declared Deck occurrence. New visits start at the
 top; Back and indexed returns restore a matching position/control when available.
+The original-reading disclosure has its own state at each reading point.
 Hidden/missing controls fall back to the reading container, and layout changes
 can clamp scroll. A response does not steal focus from another active control.
 The cache is bounded to 256 points and is cleared for new file/query contexts;

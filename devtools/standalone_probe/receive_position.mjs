@@ -7,7 +7,11 @@ export async function receivePosition(page,result){
   const sources=await state(),item=sources.items[Math.min(5,sources.items.length-1)];
   if(!item)throw new Error('Position receiving needs retained original statements');
   const target=page.locator('[data-item-ref="'+item.ref+'"] .item-actions button');
+  const originalScope='[data-reading-pane="primary"] details.original-reading';
+  const scopeOpen=()=>page.locator(originalScope).evaluate(details=>details.open);
+  const toggleScope=()=>page.locator(originalScope+' > summary').click();
   const position=()=>page.evaluate(()=>{const root=document.querySelector('[data-view-ref]'),active=document.activeElement;return {top:root.scrollTop,left:root.scrollLeft,focused_item:active?.closest('[data-item-ref]')?.getAttribute('data-item-ref')??null,heading_focused:active===root.querySelector('.reading-title'),reading_focused:active===root};});
+  if(await scopeOpen())await toggleScope();
   await target.focus();await delay(120);const parent=await position();
   result.position={source_item_ref:item.ref,parent_view_ref:sources.view_ref,parent};
   result.checks.position_control_is_scrolled_parent=parent.top>20&&parent.focused_item===item.ref;
@@ -15,8 +19,11 @@ export async function receivePosition(page,result){
   const child=await state(),opened=await position();result.position.opened=opened;
   result.checks.new_reading_starts_at_top=opened.top<=1;
   result.checks.new_reading_focuses_heading=opened.heading_focused;
+  if(!await scopeOpen())await toggleScope();
+  result.checks.source_detail_exposes_original_scope=await scopeOpen();
   await page.getByRole('button',{name:'Back',exact:true}).click();await page.waitForFunction(ref=>document.querySelector('[data-view-ref]').dataset.viewRef===ref,sources.view_ref);await delay(120);
   const returned=await state(),restored=await position();result.position.restored=restored;
+  result.checks.back_restores_the_parent_original_scope=!(await scopeOpen());
   result.checks.back_restores_parent_scroll=Math.abs(restored.top-parent.top)<=3&&Math.abs(restored.left-parent.left)<=1;
   result.checks.back_restores_original_item_focus=restored.focused_item===item.ref;
   result.checks.position_return_keeps_native_reading=returned.result_ref===sources.result_ref&&returned.text===sources.text;

@@ -110,11 +110,12 @@ function Reading(){
   const activitySource=panel.activity_source;
   const foldDetails=compactActivity||!!activitySource;
   const foldHistory=foldDetails||!!singleItem?.preview?.measurement_relation;
+  const originalReadingOpen=!foldDetails&&!data&&(!panel.items.length||!!panel.full_text);
   const trail=<ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy}
     select={index=>void act('back_to',{history_index:index})}/>;
   const content=<>
-    <details className="original-reading" data-reading-disclosure={foldDetails?'original_scope':undefined}
-      open={!data&&(!panel.items.length||!!panel.full_text)}><summary data-reading-control="original_scope">Original reading and scope</summary><pre className="reading-text" data-testid="reading-text">{preview(panel.text)}</pre></details>
+    <details className="original-reading" data-reading-disclosure="original_scope"
+      data-reading-default-open={originalReadingOpen?'true':undefined} open={originalReadingOpen}><summary data-reading-control="original_scope">Original reading and scope</summary><pre className="reading-text" data-testid="reading-text">{preview(panel.text)}</pre></details>
     {panel.full_text&&<section aria-label="Complete retained text"><h3>{panel.full_text.kind==='sequence'?'Retained primary sequence':'Complete retained text'}</h3>
       {panel.full_text.kind==='sequence'?<><p className="quiet">Positions below index the retained sequence text. They are not mapped structure or isoform coordinates.</p><div className="sequence-strip" data-testid="sequence-strip">{Array.from({length:Math.ceil(panel.full_text.text.length/60)},(_,i)=><div className="sequence-line" key={i}><span>{panel.full_text!.offset+i*60+1}</span><code>{panel.full_text!.text.slice(i*60,i*60+60).match(/.{1,10}/g)?.join(' ')}</code></div>)}</div></>:<pre className="reading-text" data-testid="full-text">{panel.full_text.text}</pre>}
       <nav className="pagination" aria-label="Complete text pages"><button data-reading-control="previous_text" disabled={busy||!panel.full_text.has_previous} onClick={()=>void act('text_page',{offset:panel.full_text!.offset-4096})}>Previous text</button>

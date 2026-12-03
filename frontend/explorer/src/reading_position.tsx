@@ -60,7 +60,8 @@ export function useReadingPosition(point:Point,memory:ReadingPositionMemory){
     const position=memory.read(key),intent=memory.intent;
     memory.attach(root,key);
     root.querySelectorAll<HTMLDetailsElement>(disclosureSelector).forEach(disclosure=>{
-      disclosure.open=position?.disclosures.includes(disclosure.dataset.readingDisclosure!)??false;
+      disclosure.open=position?.disclosures.includes(disclosure.dataset.readingDisclosure!)
+        ??(disclosure.dataset.readingDefaultOpen==='true');
     });
     root.scrollTop=position?.top??0;root.scrollLeft=position?.left??0;
     const remember=()=>memory.remember(root,key);
