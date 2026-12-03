@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 
 from depdigest import dep_digest
 
+from ._qt_announcements import connect_inspector_announcements
+
 
 @dep_digest("PySide6")
 def _window(
@@ -170,6 +172,7 @@ def _window(
     profile.setUrlRequestInterceptor(interceptor)
     page = Page(profile, view)
     view.setPage(page)
+    connect_inspector_announcements(page, view, url)
     page.windowCloseRequested.connect(view.close)
     view.resize(1280, 900)
     view.setWindowTitle("Sabueso — Molecular knowledge explorer")

@@ -1,6 +1,8 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 
+import {announceSketcherSelection, sketcherAnnouncement} from './sketcher_announcements';
+
 export const linkedPreviewHost = 'linked-preview-host';
 
 export type LinkedDrawingBinding = {
@@ -21,6 +23,7 @@ export function LinkedDrawing({binding, visible, busy, openSource, returnToDeck}
   const [open, setOpen] = useState(false);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const restoreFocus = useRef(false);
   const host = open ? document.getElementById(linkedPreviewHost) : null;
   useLayoutEffect(() => {
@@ -30,6 +33,37 @@ export function LinkedDrawing({binding, visible, busy, openSource, returnToDeck}
       openButton.current?.focus();
     }
   }, [open, visible]);
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    if (!open || !visible || !frame) return;
+    const expected = new URL(binding.url, location.href).href;
+    let source: Document | null = null;
+
+    function forward(event: Event) {
+      const message: unknown = (event as CustomEvent).detail;
+      if (frame?.isConnected && frameRef.current === frame &&
+          event.target === source && source === frame.contentDocument &&
+          event.cancelable && !event.defaultPrevented && typeof message === 'string' &&
+          announceSketcherSelection(message)) {
+        event.preventDefault();
+      }
+    }
+
+    function bind() {
+      source?.removeEventListener(sketcherAnnouncement, forward);
+      const current = frame?.contentDocument;
+      source = current?.URL === expected ? current : null;
+      source?.addEventListener(sketcherAnnouncement, forward);
+    }
+
+    frame.addEventListener('load', bind);
+    bind();
+    return () => {
+      frame.removeEventListener('load', bind);
+      source?.removeEventListener(sketcherAnnouncement, forward);
+    };
+  }, [binding.url, open, visible]);
 
   const reference = <button data-reading-control="drawing_source" disabled={busy} onClick={openSource}>
     Open retained 1BRS reference
@@ -57,7 +91,7 @@ export function LinkedDrawing({binding, visible, busy, openSource, returnToDeck}
         <button data-reading-control="return_to_deck" disabled={busy} onClick={returnToDeck}>Return to Deck</button>
       </div>
       <div className="linked-drawing">
-        <iframe title="Linked interaction and structure" src={binding.url}/>
+        <iframe ref={frameRef} title="Linked interaction and structure" src={binding.url}/>
       </div>
     </section>, host)}
   </>;

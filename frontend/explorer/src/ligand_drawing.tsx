@@ -1,4 +1,6 @@
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
+
+import {announceSketcherSelection} from './sketcher_announcements';
 
 type DrawingDocument = {provider: {name: string; version: string}};
 
@@ -34,6 +36,10 @@ type MolecularView = {
 };
 type SketcherModule = {
   createMolecularSvgView(host: HTMLElement, options: {instanceId: string}): MolecularView;
+  createMolecularInspector?(host: HTMLElement, view: MolecularView, options: {
+    search: boolean;
+    announceSelection: (message: string) => boolean;
+  }): {dispose(): void};
   receiveMolecularPreparation?(result: unknown, request: unknown): {document: DrawingDocument};
 };
 
@@ -126,11 +132,13 @@ export function LigandDrawing({drawing, revision, visible, busy, openSource, req
   const [input] = useState(drawing);
   const instanceId = useId();
   const host = useRef<HTMLDivElement>(null);
+  const inspectorHost = useRef<HTMLDivElement>(null);
   const view = useRef<MolecularView | null>(null);
   const renderer = useRef<SketcherModule | null>(null);
   const [document, setDocument] = useState(input.document);
   const [status, setStatus] = useState('loading');
   const [selection, setSelection] = useState<Inspection | null>(null);
+  const [inspectorAvailable, setInspectorAvailable] = useState(false);
 
   useEffect(() => {
     let retired = false;
@@ -145,6 +153,7 @@ export function LigandDrawing({drawing, revision, visible, busy, openSource, req
         const current = module.createMolecularSvgView(host.current, {instanceId});
         view.current = current;
         renderer.current = module;
+        setInspectorAvailable(typeof module.createMolecularInspector === 'function');
         unsubscribe = current.subscribeSelection(pick => {
           if (retired) return;
           try {
@@ -173,6 +182,23 @@ export function LigandDrawing({drawing, revision, visible, busy, openSource, req
     };
   }, [input, instanceId]);
 
+  useLayoutEffect(() => {
+    const target = inspectorHost.current;
+    const current = view.current;
+    const module = renderer.current;
+    if (!visible || !inspectorAvailable || !target || !current || !module?.createMolecularInspector) return;
+    try {
+      const inspector = module.createMolecularInspector(target, current, {
+        search: true,
+        announceSelection: message => target.isConnected &&
+          getComputedStyle(target).visibility === 'visible' && announceSketcherSelection(message),
+      });
+      return () => inspector.dispose();
+    } catch {
+      setInspectorAvailable(false);
+    }
+  }, [visible, inspectorAvailable]);
+
   const ready = status === 'accepted';
   async function apply(job: PreparationJob, requested: unknown) {
     const current = view.current;
@@ -199,11 +225,12 @@ export function LigandDrawing({drawing, revision, visible, busy, openSource, req
       <button disabled={!ready} onClick={() => view.current?.fit()}>Fit drawing</button>
       <button disabled={busy || (!!input.document && !selection)} data-reading-control="drawing_source" onClick={openSource}>Open original drawing source</button>
     </nav>
-    <p role="status" className="quiet drawing-selection">
+    <p role="status" hidden={ready && inspectorAvailable} className="quiet drawing-selection">
       {status === 'loading' ? 'Loading the drawing tools…' : status === 'unprepared' ? 'Choose Prepare drawing to depict the retained declaration.' :
         !ready ? 'Drawing unavailable for this retained reading.' :
         selection ? `Selected ${selection.kind} ${selection.semantic.id} · drawing ${selection.depiction.id}` : 'Choose an atom or bond to inspect its source.'}
     </p>
+    <div ref={inspectorHost}/>
     {visible && drawing.preparation && (drawing.preparation.error
       ? <p role="status" className="quiet" data-preparation-state="unavailable">{drawing.preparation.error}</p>
       : <DrawingPreparation key={revision} revision={revision} busy={busy || (!ready && status !== 'unprepared')}

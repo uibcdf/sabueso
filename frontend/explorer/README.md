@@ -304,6 +304,13 @@ can prepare its drawing on demand. The original declaration is available before
 preparation.
 [Experimental receiving](../../devguide/pending_proposals/interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
 
+The verified renderer can expose the MolSysSketcher molecular inspector. A
+linked 1BRS handoff can supply the interaction inspector inside its preview.
+With Qt accessibility active, the Explorer submits their changed selection
+text as a polite native announcement. The inspectors retain browser
+announcements when native accessibility is unavailable. Leaving or closing
+the preview retires its connection to the current reading.
+
 Whole-workspace saving now composes native packets in memory, without intermediate
 Card/Deck files. Complete independent original verification remains mandatory
 before atomic publication; original formats and scientific meanings stay fixed.
