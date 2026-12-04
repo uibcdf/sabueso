@@ -70,3 +70,31 @@ def test_model_admission_is_bounded_and_disposable(tmp_path, monkeypatch, case):
         asyncio.run(model.close())
     assert source.read_bytes() == raw
     assert directory is None or not directory.exists()
+
+
+@pytest.mark.parametrize(
+    ("filename", "entry", "size", "accepted"),
+    [
+        ("input.h5bdm", "benzene_ensemble", 256, True),
+        ("input.h5bdm", "benzene_ensemble", 257, False),
+        ("input.h5bdm", None, 129, False),
+        ("input.h5bdm", " ", 128, False),
+        ("input.pdb", "benzene_ensemble", 128, False),
+    ],
+)
+def test_named_study_limit_requires_an_explicit_h5bdm_entry(
+    tmp_path, monkeypatch, filename, entry, size, accepted
+):
+    monkeypatch.setattr(_molecular, "ENCODED_LIMIT", 128)
+    monkeypatch.setattr(_molecular, "NAMED_STUDY_LIMIT", 256)
+    source = tmp_path / filename
+    source.write_bytes(b"x" * size)
+    model = _molecular._Molecular(source, entry=entry)
+    try:
+        if accepted:
+            assert model._capture().read_bytes() == source.read_bytes()
+        else:
+            with pytest.raises(ArgumentError):
+                model._capture()
+    finally:
+        asyncio.run(model.close())

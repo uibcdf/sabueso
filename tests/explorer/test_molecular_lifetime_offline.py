@@ -83,18 +83,19 @@ def model(tmp_path):
     return _Molecular(path)
 
 
+@pytest.mark.parametrize("entry", [None, "benzene_reference_only"])
 def test_saved_docking_uses_the_owned_view_and_original_copy_on_reopen(
-    tmp_path, provider, monkeypatch
+    tmp_path, provider, monkeypatch, entry
 ):
     async def run():
         original = b"synthetic input for the provider boundary"
         path = tmp_path / "saved.H5BDM"
         path.write_bytes(original)
-        retained = _Molecular(path)
+        retained = _Molecular(path, entry=entry)
         loads = []
 
-        def load_saved_docking(target, view):
-            loads.append((target.suffix, target.read_bytes(), view))
+        def load_saved_docking(target, view, *, entry):
+            loads.append((target.suffix, target.read_bytes(), view, entry))
 
         monkeypatch.setattr(_molecular, "_load_saved_docking", load_saved_docking)
         try:
@@ -107,10 +108,11 @@ def test_saved_docking_uses_the_owned_view_and_original_copy_on_reopen(
             assert retained.origin == first_origin
             assert first_view.closed and retained.view is not first_view
             assert loads == [
-                (".h5bdm", original, first_view),
-                (".h5bdm", original, retained.view),
+                (".h5bdm", original, first_view, entry),
+                (".h5bdm", original, retained.view, entry),
             ]
             assert retained.descriptor()["correspondence"] == "not_established"
+            assert retained.descriptor()["initial_entry_name"] == entry
         finally:
             await retained.close()
 

@@ -29,7 +29,7 @@ type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_c
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
-type Molecular={status:string;lifecycle_revision:string;can_close:boolean;can_reopen:boolean;error:string|null;initial_file_name:string;initial_input_digest:string;client_url:string|null;correspondence:'not_established';initial_renderer_ready:boolean|null;initial_structure_received:boolean|null;active_selection_indices:number[]|null};
+type Molecular={status:string;lifecycle_revision:string;can_close:boolean;can_reopen:boolean;error:string|null;initial_file_name:string;initial_entry_name?:string|null;initial_input_digest:string;client_url:string|null;correspondence:'not_established';initial_renderer_ready:boolean|null;initial_structure_received:boolean|null;active_selection_indices:number[]|null};
 type Presentation={layout:null|{format:string;renderer:string;workspace:SerializedDockview};error:string|null};
 type ReadingOpening={
   ref:string;
@@ -233,14 +233,14 @@ function Orientation(){
     </details>
   </article>;
 }
-function MolecularSummary(){const model=useContext(MolecularContext);return model?<><p>Initial model input: {model.initial_file_name}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
+function MolecularSummary(){const model=useContext(MolecularContext);return model?<><p>Initial model input: {model.initial_file_name}{model.initial_entry_name&&<> · {model.initial_entry_name}</>}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
 function MolecularView({standalone=false}:{standalone?:boolean}){
   const model=useContext(MolecularContext);
   return <section className="molecular-panel">
     <div className="molecular-caption">
       <strong>Experimental molecular preview</strong>
       {!standalone&&<span>Correspondence with the current Card: not established.</span>}
-      {model&&<span>{model.initial_file_name} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}
+      {model&&<span>{model.initial_file_name}{model.initial_entry_name&&<> · {model.initial_entry_name}</>} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}
       {standalone&&model?.error&&<span role="alert">{model.error}</span>}
     </div>
     {model?.client_url?<iframe title="Live local molecular model" data-testid="molecular-frame" allow="xr-spatial-tracking" src={model.client_url}/>:

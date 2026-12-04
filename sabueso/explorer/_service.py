@@ -1393,7 +1393,9 @@ async def _run(args, resolver=None):
         if model:
             from sabueso.explorer._molecular import _Molecular
 
-            service.molecular = _Molecular(model)
+            service.molecular = _Molecular(
+                model, entry=getattr(args, "experimental_model_entry", None)
+            )
             try:
                 await service.molecular.start()
             except Exception as error:
@@ -1462,6 +1464,7 @@ def _main():
     parser.add_argument("--experimental-recovery", action="store_true")
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
+    parser.add_argument("--experimental-model-entry")
     parser.add_argument("--sketcher-handoff", type=Path)
     parser.add_argument("--sketcher-preparer", type=Path)
     parser.add_argument("--experimental-sketcher-renderer", type=Path)

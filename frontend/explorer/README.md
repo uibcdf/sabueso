@@ -191,6 +191,19 @@ captures the original file for reopening. The fresh view restores the
 archive's pose, frame and interactions. Edits to the display filter belong
 to the live view. [Development receiving](https://git.uibcdf.org/MolI/sabueso/issues/154)
 
+For a named entry in a BindingMT H5BDM study, supply its exact name. For
+example, open the reference-only benzene entry in the saved 181L study.
+
+```bash
+python -m sabueso.explorer --experimental-model /path/to/study.h5bdm \
+  --experimental-model-entry benzene_reference_only \
+  --output-directory /path/to/readings
+```
+
+An explicit entry uses a 128 MiB encoded limit. Sabueso captures the full
+archive and reopens that copy at the same named entry. BindingMT validates
+the entry and opens its stored scene and analyses.
+
 Use the native Interactions panel to inspect the saved observations. The
 embedded client's content policy currently blocks the Docking Explorer
 pose table. [MolSysViewer #390](https://git.uibcdf.org/MolI/molsysviewer/issues/390)
