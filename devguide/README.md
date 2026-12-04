@@ -41,6 +41,10 @@ anything: the remote repository does not contain the whole local state.
 
 ## Shared development data
 
+Develop code, documentation and tracked fixtures in the checkout for `main`
+or a temporary Forgejo branch. Put the reusable test inputs, benchmark data
+and validation artifacts kept outside Git in the team's shared data tree.
+
 Use the active MolI site profile to locate Sabueso's off-Git development data.
 On Ixtlilton the directory is `/fast_data_2/MolI/sabueso/local_data`.
 The `/storage/ssd-work/MolI` mount reaches the same data. Access is shared
@@ -73,6 +77,7 @@ file. The listed digests pin the contents used for those checkpoints.
 | `explorer/sketcher-receiving-0.16.0` | Repeated BTS Deck used in the Sketcher receiving checks. [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149) | 22,806 | `f249e95ecc893fc619683e4bb2a440856c79e743d2130baeb20757d927a19b9f` |
 | `explorer/researcher-workflows-0.17.0` | Verified BTS source and TcTIM/HsTIM comparison workspaces with their Qt receipts. [Sabueso 0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0) · [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 4,755,761 | `877a0fcec771df34bc3913982022a3017a99ea377002508203bd05984e19aaf5` |
 | `bindingmt/h5bdm-receiving-2026-12-04` | Reconstructed 3PTB inputs and controls, plus Sabueso's Qt and native receipts for the exact 3PTB and 181L archives. BindingMT owns those original archives. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154) | 27,107,659 | `3d60e7e2fde46eff9b4faca081ae5568e1c103502c2e488ae0e385bfeaa2a9f5` |
+| `validation/0.16.0-linux-2026-12-02` | Linux source-tag qualification, Receptor streams and selectors, workspace recovery receipts, and the internal diagnostic wheel and preliminary Linux Conda artifact. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) | 87,225,690 | `61e826c66aa7871fa12870ac8e9b982d0da608e95910046b1031b6ccc4b08df7` |
 
 Verify the pinned manifest and its files before a receiving run. For example,
 from the checkout, verify the 0.17.0 workspaces as follows.
@@ -91,12 +96,13 @@ from the checkout, verify the 0.17.0 workspaces as follows.
 Keep deposited revisions immutable. Record the source revision, provenance,
 usage terms, checksum and owning issue with each new bundle. Review old
 bundles with their owner when a new provider delivery supersedes them. Use
-the owning component's shared copy for provider inputs, and put writable
-test results, build environments and temporary copies in owned scratch.
-Frozen fixtures in `temp_data/` and `tests/core/data/` follow the existing
-[fixture delivery policy](sources/FIXTURE_DELIVERY.md). Keep confidential
-pilot data with the authorized project. Use the versioned private storage
-route for approved archival copies. [MolI #73](https://git.uibcdf.org/MolI/MolI/issues/73)
+the owning component's shared copy for provider inputs. Put writable test
+outputs and regenerable caches in an ignored local path or owned scratch
+when they only serve the current work. At closeout, place reusable receipts
+and outputs in the shared data tree and remove owned temporary copies once
+they are no longer useful. Frozen fixtures in `temp_data/` and
+`tests/core/data/` follow the [fixture delivery policy](sources/FIXTURE_DELIVERY.md).
+Keep confidential pilot data with the authorized project. [MolI #73](https://git.uibcdf.org/MolI/MolI/issues/73)
 
 ## Current development boundary
 
