@@ -76,6 +76,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
             "entity_types": ("protein",),
         },
         {
+            "path": "source_assertion_store[].asserted_value.ligand_investigation_inputs",
+            "filled_by": "structures",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "relationships.has_structure.assemblies[].generation",
             "filled_by": "structures",
             "explicit_only": True,

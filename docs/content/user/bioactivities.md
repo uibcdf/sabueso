@@ -229,10 +229,12 @@ others, mostly crystallisation additives and ions, are listed in
 catalytic metal may not be flagged. Pass `structure_ligands="all"` to keep every ligand. Resolve a single molecule with
 `sabueso.resolve_molecule_card("pdb.ligand:BTS")` (or `chembl:<id>`, `inchikey:<key>`).
 
-Grouped investigation flags have a [known occurrence-order limitation](sites_and_interfaces.md#ligand-binding-sites-pdbe-kb)
-explicitly deferred for the 0.15.0 milestone (#192). Inspect original declarations
-and their source support when distinguishing negative from unknown or mixed
-flags; the grouped scalar is not a reconciled relevance assessment.
+The 0.16.0 ligand crossing groups flags with `ligand_investigation_flag@1`.
+`structures_of_interest` lists structures with a supported positive declaration
+for the molecule's explicitly linked PDB components. `investigation_flags`
+keeps conflicting negatives, unresolved inputs and exact source locations.
+The [site comparison](sites_and_interfaces.md#ligand-binding-sites-pdbe-kb)
+describes the rule and the explicit instance-score option.
 
 The readers released in 0.13.0 explain that crossing and a stored site:
 
@@ -260,8 +262,9 @@ Release 0.12.0 counts source records in `bioactivity.measurements`. To reproduce
 that numeric policy in development, pass
 `counting_rule="ligand_measurement_count@1"` to `ligands`, `compare_ligands` or
 `explain_ligand`. Both policies retain the new `records` field and
-`measurement_counting` metadata. The current explanation uses `ligand_deck_explanation@3`
-and lists exact counted group/record ids beside the pinned source support.
+`measurement_counting` metadata. With the default investigation rule the
+explanation is `ligand_deck_explanation@6`. It lists exact counted group and
+record IDs beside the pinned source support.
 Load historical card/deck pins separately; the count policy is explicit and changes
 no stored card, measurement grouping, class voters or attribution.
 

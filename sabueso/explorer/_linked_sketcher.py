@@ -9,7 +9,14 @@ from sabueso.core.errors import ArgumentError
 from ._sketcher import _drawing_access
 
 URL = "/api/sketcher/linked/"
-_HANDOFF_SHA256 = "ff797e2591fb5905398ff1767f890b409ea047591d0e58b93894d1ef11e4fc53"
+_HANDOFF_DIGESTS = frozenset(
+    {
+        "ff797e2591fb5905398ff1767f890b409ea047591d0e58b93894d1ef11e4fc53",
+        "506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9",
+        "52273eff7f7a1f9cdc962453c99a164fd081e876b4e4cdaaf7f10b6322476a6c",
+        "886bf28b17be3e0382a5f2ce7c7b7e59495dcb178d37150dcbb58605f353927b",
+    }
+)
 _EXAMPLE_FILES = {
     "index.html",
     "structure.html",
@@ -58,10 +65,8 @@ class _LinkedSketcher:
         ):
             raise ArgumentError("Choose the linked 1BRS Deck binding JSON.")
         raw = _read(root, "handoff-manifest.json", 65536)
-        if (
-            binding["handoffSha256"] != _HANDOFF_SHA256
-            or _digest(raw) != _HANDOFF_SHA256
-        ):
+        admitted = binding["handoffSha256"]
+        if admitted not in _HANDOFF_DIGESTS or _digest(raw) != admitted:
             raise ArgumentError("Choose the verified MolSysSketcher 1BRS handoff.")
         manifest = json.loads(raw)
         assets = {}

@@ -17,6 +17,7 @@ import pytest
 from test_card_disease_association_original_offline import CASES
 from test_card_disease_association_original_offline import original as original
 
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_disease_association_history_v1 import (
     expected_result,
     restore_result,
@@ -101,7 +102,7 @@ def original_access(original, name):
     case = original.case(name)
     stored = original.accesses(case)[case["root_access_node"]]
     captures = {
-        key: SimpleNamespace(
+        key: _Capture(
             pin=row["pin"],
             snapshot=row["snapshot"],
             data=deepcopy(original.ref(row["data_ref"])),

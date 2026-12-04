@@ -138,6 +138,65 @@ full offline checkpoint. Replay the entire original in independent receiving;
 never regenerate it or reduce the public 493 records or 9/459-link contexts.
 Current source, scope and next action belong to CHECKPOINT.
 
+The [investigation flag audit](pending_bugs/ligand_investigation_flag_ordering.md#permutations-and-saved-readings--2026-11-30)
+reproduces both grouped flag paths without source acquisition. Run
+`python devtools/audit_ligand_investigation_flags.py --output "$matrix_json"`
+with an unused output path. For a future fix, verify every occurrence
+permutation, original source support and the explicit CCD alias case across
+different Python hash seeds. Exercise the saved crossing produced from one
+seed in a fresh reader with another seed. Retain the recorded flag and original
+source trail. Keep genuine original site and molecule-activity receiver checks
+alongside these synthetic cases.
+The [retained public audit](pending_bugs/ligand_investigation_flag_ordering.md#measure-the-impact-on-retained-public-cards)
+uses the normal Card APIs and verifies the exact declaration locations.
+Run `python -B devtools/audit_public_ligand_investigation_flags.py --output "$receipt"`
+with an unused output path. Compare the output across two
+`PYTHONHASHSEED` values. Keep comparisons on frozen Cards and Cards rebuilt
+from public fixtures distinct from the synthetic RCSB projection control.
+The original public receipt predates native score retention. In current
+captures, the synthetic conflict changes the retained source assertion while
+the projected grouped flag stays positive.
+
+`test_saved_ligand_flag_order_offline.py` covers the independent saved receiver,
+true/false/null type checks, resaving and refusal when two structures require
+incompatible orders. Also run the genuine SDK216 saved file and the live
+crossing isolation control for exact molecule captures.
+
+`test_ligand_investigation_offline.py` checks the `@1` default
+on all 39 ordered input cases, a cross-component alias conflict, canonical
+subject scope, unavailable source support, and a retained public RCSB Card.
+Run the native sites and crossing suites, saved-site receiver and historical
+crossing regression alongside it. Verify the selector both with ArgDigest and
+with digestion skipped. The public audit requests the legacy baseline explicitly.
+
+The instance rule in the same module covers all 39 ordered score inputs,
+literal score locations, duplicates, native gaps, historical summaries,
+foreign source records, explicit CCD aliases and the normal RCSB capture path.
+
+`test_saved_ligand_investigation_offline.py` covers the default Explorer
+investigation reading and its original @37 binding. Reopen public and synthetic
+captures with the current Card constructor, live site engine and network
+blocked. Check the derived value, conflict, unknown count, exact source
+row, original Back, resave, and resealed declaration and navigation
+substitutions. A default @3 comparison remains readable and reports the
+new request as `not_saved`.
+
+The same saved investigation module covers the molecule–structure @38 crossing
+through `CardView.ligand_investigation`. Compare with the direct versioned rule
+for an explicitly linked CCD alias conflict, an unknown, a repeated Card and a
+different capture of the same molecule. Reopen with live crossing, Card
+construction and network blocked. Check the target capture's exact source rows,
+Back, resave and refusals of fully resealed occurrence, source and crossing
+substitutions. Check the genuine SDK216 file alongside these cases. Save both
+the original and opted-in combinations after following a molecule target link
+to the protein's site comparison to verify the shared result cache.
+
+The @39 cases in the same module save and reopen selected instance readings
+for sites and crossings. Compare against the direct @2 APIs. Check original
+scalar score locations, unknown historical captures, repeated Deck positions,
+Back, and retention of both rule versions in a mixed file. Reject resealed
+score-location, rule, occurrence, navigation and envelope substitutions.
+
 Complete original molecule file journeys use
 `test_card_saved_molecule_activity_originals_offline.py`: all 29 SDK205 and three
 SDK208 scenarios, plus twelve transition/literal/destination/cache boundary controls.
@@ -924,7 +983,7 @@ these technical checks.
 
 | Changed behavior | Select these test files / gates |
 | --- | --- |
-| Current exact packing caches | Complete `test_exploration_shared_values_offline.py`, `test_card_assembly_machine_retention_offline.py` and `test_card_saved_knowledge_comparison_offline.py`. Preserve pre-optimization SDK251 canonical byte hashes, Boolean/integer/float/signed-zero distinctions, Unicode, literal reference lookalikes, occurrences/entities/units, nonpositive/tiny/normal private memo limits, full logical budgets, unsupported/cyclic input and collision refusals. Receive all genuine SDK243 source/access/finite-request controls and fully resealed semantic refusals without weakening predicates. Include `test_declared_shared_values_run_without_checkout_files` in `test_installed_receiving_scope_offline.py`: keep its declared complete child count aligned and require actual client/scratch placement outside checkout under controlled `TMPDIR`, with an explicit UTF-8 child wire. Repeat the complete changed 96-case shared-values module outside checkout and from a separate diagnostic wheel; inspect actual wheel/sdist/installed implementation bytes and all seven SOURCE resources. Time whole sessions separately in fresh ABBA processes over fixed inputs; no noisy test speed threshold or global performance claim. Keep the [scoped provisional workload targets](DECISIONS.md#agree-a-scoped-provisional-structural-workload-budget-2026-11-11), shared-machine guards, exact-candidate/platform qualification and independent B7 acceptance separate (#167/#148/#112) |
+| Current exact packing caches | Complete `test_exploration_shared_values_offline.py`, `test_card_assembly_machine_retention_offline.py` and `test_card_saved_knowledge_comparison_offline.py`. Preserve pre-optimization SDK251 canonical byte hashes, Boolean/integer/float/signed-zero distinctions, Unicode, literal reference lookalikes, occurrences/entities/units, nonpositive/tiny/normal private memo limits, full logical budgets, unsupported/cyclic input and collision refusals. Receive all genuine SDK243 source/access/finite-request controls and fully resealed semantic refusals without weakening predicates. Include `test_declared_shared_values_run_without_checkout_files` in `test_installed_receiving_scope_offline.py`: keep its declared complete child count aligned and require actual client/scratch placement outside checkout under controlled `TMPDIR`, with an explicit UTF-8 child wire. Repeat the complete 114-case shared-values module outside checkout and from a separate diagnostic wheel; inspect actual wheel/sdist/installed implementation bytes and all seven SOURCE resources. Time whole sessions separately in fresh ABBA processes over fixed inputs; no noisy test speed threshold or global performance claim. Keep the [scoped provisional workload targets](DECISIONS.md#agree-a-scoped-provisional-structural-workload-budget-2026-11-11), shared-machine guards, exact-candidate/platform qualification and independent B7 acceptance separate (#167/#148/#112) |
 | Current protein menus and molecular target catalogs | Complete `test_card_current_protein_catalog_offline.py` and all `test_card_molecule_activity_exploration_offline.py` cases, including molecule → supplied target → measured molecules. Preserve current descriptors, original source/back/request scope, units and frozen molecule science; refuse resealed label/membership/focal changes and keep source-owned lookalikes literal. Repeat complete old protein/sequence saved modules to prove explicit earlier session formats are not upgraded. Check @35/@36 without science and explicit `not_saved` routes. Both installed routes copy/select the complete new module; local copied receiving remains separate from installed/hosted qualification (#148/#112) |
 | Sequence source-context display saving | Complete `test_card_sequence_context_display_offline.py` and the public `test_protein_context_review_journey_offline.py`; filter/sort/presentation/chained/empty contexts without an opened menu, original source/back/request continuity, independent @35/@36 reading/resave, a resealed positive and altered operand/membership/source-cell refusals. Include complete current comparison saved reading, older sequence/protein saved modules, human/access/shared-value and installed-payload scope checks. Both installed routes copy/select the new complete modules and the example; actual installed/hosted qualification stays separate (#148/#112) |
 | Schema-alignment CLI status | Complete `test_schema_alignment.py` and a separate `python tools/validate_schema.py` invocation. Isolated subprocess inputs must fail for either/both mismatches and unrelated wildcard prefixes, while alignment and allowed descendants pass. This changes the developer gate, not the Card schema (#112) |
@@ -988,6 +1047,7 @@ these technical checks.
 | Relationship derivation applications | `test_derivation_applications_offline.py`, relationships, extraction/structure mentions, RCSB lineage, quantities, packet terms, Card access/exploration/saved and migration/schema cases; distinct input sets/rules/parameters/engine/output scopes, exact deduplication, premerged conflicts, caller isolation, sealed original-output quantities, unchanged legacy loading/migration and independent inert saved reading. Shape/schema and exact-SHA CI/governance qualify the additive unpublished keys (#156) |
 | RCSB contact identity/lineage | `test_rcsb_contact_lineage_offline.py`, owning ligand sites/explanation/deck, RCSB acquisition/structure/inventory, migration/refresh and exploration/saved cases; original-input replay, unidentified instances, equal labels across contexts, ambiguous axes, conflicting flags, quantities, inert history and explicit migration gaps. Run shape/schema gates and exact-SHA CI/governance for the stored optional lineage (#148) |
 | Original RCSB nonpolymer instance inputs | `test_rcsb_nonpolymer_inputs_offline.py`, original assembly capture, RCSB acquisition/batch/structures/contact lineage, native assembly and human/saved routes, migration/refresh/persistence/schema/quantity and fixture-delivery cases. Check exact wire and query digest, separate alias/null/missing scope, native versus author IDs, literal duplicate/unsupported values, no qualifier substitution, legacy pins, inert migration and original saved inspection. Record shape; source capture alone does not qualify native physical membership (#173) |
+| Original RCSB ligand investigation inputs | `test_rcsb_nonpolymer_inputs_offline.py` checks the primary nonpolymer response, independent of the assembly alias, with public fixtures and a synthetic BTS conflict. Verify literal Y/N, duplicate scores, nulls and absence, the current qualifier projection, immutable historical Cards and migration, Card serialization and independent saved source reading. Run schema/shape and owning ligand plus RCSB acquisition and mapping gates (Forgejo #125) |
 | RCSB original assembly generation | `test_rcsb_assembly_generation_offline.py`, RCSB acquisition/batch/structures, contact lineage, quaternary source/interpretation/saved exploration, migration/refresh/schema and fixture-delivery cases; unchanged complete wire versus decoded capture, source parent/order/revision/support, literal null/empty/malformed/duplicate/foreign fields, unexpanded expressions, old assertion pins and inert human/agent reading. Run shape/schema and exact-SHA CI/governance; original inputs alone do not qualify physical membership (#173) |
 | Native symbolic assembly operations | `test_assembly_generation_offline.py`, original RCSB-generation/contact/structure and quaternary source cases, argument discovery, region receiving, diagnostic capture and Card-access tests. Check conservative grammar, right-to-left product convention, exact string IDs/duplicates, factored giant counts, all-request refusal before expansion, deliberate positive/None budgets, skipped digestion, source/focal/revision scope, original locations, legacy gaps and Card immutability. Whole-Card/transport memory and original saved scientific adapters remain separate (#173/#174) |
 | Native entry-operator key binding | `test_assembly_operator_binding_offline.py` plus the native symbolic integration selection above. Check exact entry/assertion keys, repeated parent projections, duplicate/conflicting/malformed descriptors, missing/null/empty inputs, padded IDs, compact giant ranges, original typed locations, no revision pooling, unchanged explicit generation @1, and operator input/candidate/reference-text refusal before capture or expansion. Declared tuples remain available independently of binding; component membership and geometry stay uncomputed (#173) |
@@ -1216,6 +1276,53 @@ identical. Reopen through the complete reader and check Related, Support and
 Back at the saved occurrence. Also exercise a direct topic open from the
 prepared BTS overview, independent of the Back-and-topic journal.
 
+For a prepared Deck trail starting at original activity records, open the
+recorded activity context and retained assay from the visible rows. Compare
+the panels, native units, Deck occurrence and both Back steps with the complete
+reader. Refuse to call the complete reader during the valid prepared route.
+Remove an assay block and check complete recovery, the replacement cache
+generation and original file bytes.
+Save from the prepared assay through the background writer. Verify the new
+original with an independent complete reader, including the full assay panel,
+the exact Deck occurrence, the activity context and both Back steps.
+Assert one admission of the original components, exact packet maps in the
+saved workspace, and refusal to publish for a different captured position.
+Open the saved assay in a fresh prepared reader, use Back twice and follow
+the same recorded activity links. Verify the original assay and occurrence
+and both Back steps again with complete admission forbidden.
+
+For a query started from an unchanged prepared reading, save the acquired
+Card and report through the background writer. Check that the original
+return context and native packets survive one complete candidate admission.
+Verify refusal for a mismatched return point and ordinary receiving after
+moving the reading or exceeding the reuse budget. Open the new workspace
+in a fresh reader and compare the report, link, Deck occurrence and filter.
+
+For a prepared reopening of a saved query with one prior reading, compare the
+literal report, acquired Card and exact Deck return against complete receiving.
+Check fresh picker and direct workspace reopening, reference fallback on both
+positions, save of the unchanged bytes in one complete admission, and save
+after returning to the prior reading. Remove the report block and verify
+complete recovery, generation replacement and zero new source requests.
+
+For several saved queries, include an original report without a reading and
+two different reports that retain the same Card. Compare exact report order,
+choices and each independent return. Verify a byte-identical unchanged
+gzip save and a save after earlier returns that contains only the original
+packets used by the retained contexts. Move a reading and check one shared
+admission of the original during replay. Remove a historical report block
+and verify that complete recovery restores the full history.
+
+For broader prepared workload qualification, receive the same public BTS
+activity and longer query-history archives in the editable checkout and
+with a locally installed wheel. Start fresh processes for the complete
+reader, empty-cache preparation and repeated prepared openings. Record
+peak process RSS and managed cache size. Remove an owned cache block,
+save from the repaired generation and require exact return through a
+fresh complete reader. Check the rendered prepared and saved paths in
+Qt. The [workload receipt](evidence/interactive_s62_saved_workloads_20261129.json)
+records the Linux and dependency scope.
+
 For shared format-36 Card verification, exercise an independently attached
 Card and a Deck member with identical graph records and different roots.
 Check full physical binding and budgets for both packets, the exact view
@@ -1243,6 +1350,12 @@ Card and an exact repeated Deck occurrence, refusal of an off-page item
 and early refusal when the original save closure is absent. Verify that an
 unsupported action still restores the complete original reading. The
 private scope cache format changes independently of the portable workspace.
+For a prepared workspace @1 with an attached Card, save after opening a
+Sources assertion and after returning to its list, including an intervening
+page change before opening the assertion. Check one native Deck admission,
+the original Deck component, the retained visit, the resolved assertion
+locations and the exact Back trail after complete reopening. Reject an
+incorrect original digest before publishing an output.
 For the Sources save notice, verify current and previous-query blockers,
 unchanged unsaved status, disabled workspace saving and preserved output.
 Exercise the workspace bar, closing and replacement with the actual Qt
@@ -1253,17 +1366,32 @@ writer and recheck the address of each native component. Include non-ASCII
 text, signed zero, adjacent numeric kinds and a newly sealed envelope that
 retains an old Card or Deck address after changing its bytes. The inner
 native and total logical-size gates still apply.
+For composer-side byte reuse, compare the written envelope to the canonical
+serializer. Include native numeric keys whose order changes after JSON
+normalization, tuple values and query workspaces with original components
+alongside newly composed packets. For a scoped Sources save that falls back
+to complete composition, count one read of the original and require complete
+reopening with exact locations and Back.
+For the format-36 writer's decoded-byte check, compare its measured sealed
+size to canonical UTF-8 for a packed packet and both format-35 fallbacks.
+Include Unicode and typed scalars. Verify that the exact limit is accepted
+and a one-byte-smaller limit refuses the write before sealing. Compare the
+sealed packet from the same public Card capture with the previous writer.
+For the format-36 packing cache, put a literal string with an exact physical
+record address next to an actual reference to that record. Require both to
+reopen with distinct native types. Check the exact logical-byte boundary
+and the frozen typed packets at zero, tiny and normal memo capacities.
 For shared canonical Deck bytes, compare the workspace digest and component
 address with the independent encoding. Include a Unicode application field
 with a seal-like string and numeric types. Exercise workspace, component,
 Deck and native Card rejection independently, standalone Deck receiving,
 and the exact logical ceiling with a one-byte-smaller refusal.
-For enclosed format-36 Card encoding, verify that each physical packet
-is encoded once per admission for both the direct Card and the Deck
-member. Check exact canonical bytes, typed values, foreign wire proofs,
-invalid independent digests and the original logical budget. Reseal
-outer layers around an altered Card record or seal, and check that
-an invalid workspace still reports its own failure first.
+For enclosed format-24 and format-36 Card encoding, verify that each
+physical packet is encoded once per admission for both the direct Card
+and the Deck member. Check exact canonical bytes, typed values, foreign
+wire bindings, invalid independent digests and the original logical
+budget. Reseal outer layers around an altered Card record or seal, and
+check that an invalid workspace reports its own failure first.
 For format-36 scalar-length reuse, select
 `tests/core/test_exploration_shared_values_offline.py` with the workspace
 and native Deck gates. Check repeated Unicode keys, integers and
@@ -1281,6 +1409,16 @@ once per admission, that a new admission checks it again, and that each
 component retains independent data and indexes. Include two resealed
 substitutions with the same snapshot pin, one with changed source order and
 one without its quantity seal, and preserve the original logical byte charge.
+For historical @24 scientific replay, receive two separately sealed SDK218
+packets with exact capture and result tokens. Retain separate native
+addresses, access objects, logical charges and expected-digest refusal.
+Confirm that the public BTS workspace coalesces its six historical
+expectations and preserves the original assay and both Back steps.
+For packed @24 header verification, forbid synthetic seals during a
+complete packed receive. Reseal an altered origin policy or view
+membership and confirm refusal by the historical predicates. Include the
+genuine SDK216 legacy receive and preserve the independent @24 digest,
+workspace logical charge, and original BTS assay save bytes.
 For native retained-view verification, include the literal Card access and
 saved knowledge-comparison gates. Check direct and retained lookup locations,
 detachment of returned paths, typed index refusal and exact JSON cell member
@@ -1351,6 +1489,15 @@ unit to be visible before the technical fields. Compact cards retain the
 measurement, while Table retains the native preview order. The presentation
 gate covers the ligand-like literal key control.
 
+Use `devtools/deck_explorer_journey.mjs --receive-activity-reading --reading`
+with the saved public BTS publication as the `--deck` input on owned Xvfb.
+The receiver uses `xwininfo` and XTest for native keyboard focus and shortcuts.
+Verify the original citation and assay summaries, both direct destinations
+in the first activity view, Ctrl++ and Ctrl+= with native focus, zoom out and
+reset, and access at 200%. Expanding Activity details exposes the original
+ordered page and the exact native outcome for an absent action. Verify Back,
+focus and disclosure state after both successful and absent destinations.
+
 For the opt-in local MolSysSketcher handoff, build and typecheck the frontend
 and select the service, bootstrap, Card/Deck session, reference, workspace,
 presentation layout and package data modules. Run
@@ -1363,15 +1510,120 @@ session-only reference cleared. Qualify refusal for a changed ZIP and for the
 same original assertion in a different Card capture. Reproduce provider
 preparation through the sibling source tooling in the shared development env.
 
+For the private P1.2 worker, use
+`--receive-sketcher-preparation <verified-pyz>` with the BTS ZIP and a Deck
+containing the public BTS Card twice. The
+[Linux receiver](pending_proposals/interactive_2d_component_0160.md#prepare-retained-bts-in-the-linux-qt-receiver)
+checks the exact prepared document in Qt, typed malformed input and the
+original source and Back across independent occurrence bindings. This
+qualifies the developer receiver. Application job cancellation, timeout
+and companion installation have separate controls.
+
+For Explorer-owned preparations, run
+`tests/explorer/test_sketcher_preparation_offline.py` and
+`devtools/deck_explorer_journey.mjs --receive-sketcher-jobs --offscreen`
+with `--sketcher-handoff`, `--sketcher-preparer` and the repeated public BTS Deck.
+Use a local 1TCD model to verify the independent dock. The Qt receiver pauses
+only its own provider to exercise cancellation, timeout and navigation to the
+next occurrence. A second run points the worker at an absent archive and adds
+`--preparer-unavailable`. Use `--preparer-refused` with the earlier
+zipapp to receive the changed pin. Run the current worker and prior-worker
+control with a private wheel and verify the noneditable import outside the
+checkout. [Artifact receiving](pending_proposals/interactive_2d_component_0160.md#receive-the-updated-worker-from-a-private-wheel)
+Assert the exact old drawing and navigation on
+failure and an admitted fresh drawing after retry. Typed malformed output,
+origin and revision refusal, response caps, pinned byte admission and reaping
+before reuse also have offline controls.
+
+For the second retained preparation profile, run
+`test_public_pga_preparation_reuses_the_exact_retained_declaration` in the
+same test module. Use the verified BTS ZIP and worker with the exact public
+PGA Card and a PGA/SO4/PGA Deck. Check the complete worker result, refusal
+for the unsupported member and a stale revision, and original assertion
+navigation and Back at each supported occurrence. Save the third member and
+repeat that route through prepared reopening. The Linux diagnostic wheel
+must contain the admitted PGA profile and pass the same service route.
+[Headless receiving](pending_proposals/interactive_2d_component_0160.md#prepare-a-second-retained-ligand-without-a-desktop-session)
+
+For first-time drawing validation, use Node 24, the admitted zipapp and a
+trusted local build of the tested Sketcher revision exposing
+`receiveMolecularPreparation`. Run the two probes in `MolI_dev@3.14` with an
+unused request path. The Python script constructs native Cards from the
+public CCD fixtures. The Node script reports three successful requests,
+source and response refusals, and the structurally valid wrong-graph control.
+
+```bash
+python devtools/prepare_retained_sketcher_probe.py "$requests_json"
+node devtools/standalone_probe/receive_retained_preparation.mjs \
+  "$requests_json" "$sketcher_preparer_pyz" "$(command -v python)" \
+  "$sketcher_dist/index.js"
+```
+
+[First-drawing receiving](pending_proposals/interactive_2d_component_0160.md#validate-a-first-drawing-against-its-retained-declaration)
+
+Package the clean `bfd6901bd0995336fc1091d11259b0e6371f0b9f` build's compiled
+JavaScript as a reproducible renderer ZIP. The first-drawing probe receipt
+records the ESM digest and the application receipt records the ZIP digest.
+Use the installed TypeScript 5.9.3 compiler for the recorded build.
+
+```bash
+python - "$sketcher_dist" "$renderer_zip" <<'PY'
+import sys
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo
+
+dist = Path(sys.argv[1])
+with ZipFile(sys.argv[2], "x") as bundle:
+    for path in sorted(dist.glob("*.js")):
+        entry = ZipInfo(path.name)
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        bundle.writestr(entry, path.read_bytes())
+PY
+```
+
+With the original BTS ZIP and admitted worker, repeat receiving through the
+Explorer service with `--experimental-sketcher-renderer`. Check authentic
+module bytes, initial job request, full current result, cancellation and stale
+revision refusal. Verify exact source and Back for standalone SO4 and repeated
+Deck members, including prepared reopening. The original BTS and PGA profiles
+must still receive their exact documents. Run the frontend typecheck and build.
+[Experimental application receiving](pending_proposals/interactive_2d_component_0160.md#receive-a-first-drawing-through-explorer)
+
+For the staged Conda resource path, build the clean
+`8a602281b132f7a91aadd5cdb7235344b8c75df6` export using TypeScript 5.9.3 and run
+the provider's `devtools/stage-conda-assets.mjs "$renderer_prefix" 0.0.0` from
+that export with Node 24. Use the MolSysSuite generic resource inspector on the
+complete staged prefix and a relocated copy. Pass the prefix itself to
+`--experimental-sketcher-renderer`. Verify exact served ESM bytes, refusal for
+modified inventory or resources, the first SO4 preparation, cancellation and
+prepared reopening. Repeat from a locally installed Sabueso wheel. The historical
+archive remains an installation and compatibility control.
+[Conda prefix receiving](pending_proposals/interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
+
 For the optional installed 1BRS profile, include
 `tests/explorer/test_linked_sketcher_offline.py` with the service and scoped
-workspace tests. Run `devtools/deck_explorer_journey.mjs` with the original
+workspace tests. Run the [headless admission](pending_proposals/interactive_2d_component_0160.md#admit-the-updated-1brs-overlay-in-the-reading-service)
+to verify the updated manifest, authenticated resource bytes and exact
+source/Back in complete and prepared reading. Repeat from a noneditable
+diagnostic wheel with the same portable reading. Change a served controller
+script in an isolated copy and require the integrity diagnostic, absent
+linked resources, and exact assertion and Back through ordinary Sources in
+both readers. For graphical receiving,
+run `devtools/deck_explorer_journey.mjs` with the original
 review Deck, the BTS ZIP, `--linked-sketcher-handoff <binding>` and
 `--receive-linked-sketcher`. Repeat with `--experimental-scope` and an
 independent model. Check native bidirectional selection, focus, frame
 retirement, source/Back, reopening through the picker, starting a new
-preview and declining the repeated Deck occurrence. The independent model
-and BTS module must preserve their own lifetimes and input binding. Repeat
+preview and declining the repeated Deck occurrence. In a 1280×900 window,
+the preview occupies the workspace while Save remains reachable. Open and
+close Studio with real pointer input, and verify its expanded toggle fits
+inside the measured 3D viewport. Check that closing the preview returns focus
+to its Card control and that its own Return to Deck retires the frame. The
+independent model and BTS module must preserve their own lifetimes and input
+binding. With `1brs-native-controls@1`, verify that pointer hover reveals the
+native top-right controls in the original canvas and use the native panel icon
+to open Studio. Repeat
 with `--linked-unavailable` and a missing or changed asset manifest to check
 that the original Card remains readable. Use the
 [installed 1BRS receiving instructions](pending_proposals/interactive_2d_component_0160.md#optional-1brs-interaction-and-structure-preview).
@@ -1897,6 +2149,18 @@ inspection already received in the source gate. Bind source/wheel/sdist/install
 payloads and complete receptor integrity; interrupted or cleanup-failed runs are
 not passes. See the [close scope](pending_proposals/interactive_workspace_close_0160.md).
 
+For opt-in recovery, run `tests/explorer/test_workspace_recovery_offline.py`
+with the workspace status, bootstrap and original-opening gates. Exercise an
+exclusive owner, a refused caller path, a stale revision, corrupt checkpoint,
+discard, verified reopening and a navigation change during publication. Check
+that an explicit workspace save retires the active checkpoint. Run
+`devtools/workspace_recovery_journey.mjs <python> <gzipped-workspace> <new-output>`
+under the resource observer. Use a public repeated-occurrence Deck retained at
+Sources with an openable assertion. Check abrupt exit of the owned Qt host,
+owned service retirement, exact assertion and Back after relaunch, and normal
+discard with the portable file intact. Repeat the Qt path with a local wheel
+and check the compiled frontend, without scheduling participant tests.
+
 Add `--replacement-deck <small native Deck JSONL>` to the same receiver for
 file-picker replacement. Use a small Card with a navigable content topic and
 the existing `--fixtures temp_data` option to cover a pending query ready
@@ -2318,6 +2582,8 @@ keep the declared public model and Card byte-identical. The reopened view uses
 the initial copy and does not restore scene/camera/selection. An empty selection
 cannot qualify nonempty selection/picking. Close/reopen uses only the exact
 previously admitted origin, without broadening native/CSP policy.
+Observe the fitted camera before comparing it across view lifetimes. The
+initial structure acknowledgment can precede the camera fit.
 
 Allow for both windows in the resource estimate; the initial double-window
 software profile uses four CPUs and a monitored 4 GiB ceiling, separately from

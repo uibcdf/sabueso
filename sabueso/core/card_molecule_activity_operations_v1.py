@@ -164,6 +164,20 @@ def has_support_closure(view):
     )
 
 
+def _item_operation(item, operation):
+    view = item._view
+    source = _source(view)
+    if source is not None:
+        return view._explorer._session.get(MEMBER, {}).get(
+            _key(source, operation, item._entry.key)
+        )
+
+
+def has_item_operation(item, operation):
+    """Check whether an exact item operation was recorded, without replaying it."""
+    return _item_operation(item, operation) is not None
+
+
 def saved_machine_view(selection):
     """Find the exact retained request, including a legitimate focal rebind."""
     access = selection._access
@@ -198,12 +212,7 @@ def saved_item(item, operation):
     from .card_exploration_storage import not_saved
 
     view, session = item._view, item._view._explorer._session
-    source = _source(view)
-    record = (
-        session.get(MEMBER, {}).get(_key(source, operation, item._entry.key))
-        if source is not None
-        else None
-    )
+    record = _item_operation(item, operation)
     if record is None:
         return not_saved(
             view._explorer,

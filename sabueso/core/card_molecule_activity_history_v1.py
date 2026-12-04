@@ -4,6 +4,7 @@ Expected results only check retained knowledge; they never replace it. This
 module admits no saved format and uses no current Card, science or source client.
 """
 
+from collections import Counter, defaultdict
 from copy import deepcopy
 from dataclasses import dataclass, field
 
@@ -93,6 +94,98 @@ def verify_result(access, ref, wire):
     ):
         raise StorageError("Molecule activity result differs from original predicates.")
     return wire
+
+
+def _replayable_structure_flags(contributors, recorded):
+    """Check that a single original last-wins order yields all recorded flags."""
+    if not isinstance(recorded, dict) or recorded.keys() != contributors.keys():
+        return False
+
+    # Walk the possible original order backwards. A record can be next only
+    # if it agrees with every unresolved structure in which it participates.
+    # Choosing it removes those constraints and can only unlock other records.
+    winners, blockers, locked = defaultdict(list), {}, Counter()
+    for structure, contributions in contributors.items():
+        expected = canonical_json(recorded[structure])
+        matching, different = [], []
+        for record, value in contributions.items():
+            if canonical_json(value) == expected:
+                matching.append(record)
+            else:
+                different.append(record)
+        if not matching:
+            return False
+        if different:
+            blockers[structure] = different
+            locked.update(different)
+            for record in matching:
+                winners[record].append(structure)
+
+    ready = [record for record in winners if not locked[record]]
+    while ready and blockers:
+        for structure in winners[ready.pop()]:
+            for record in blockers.pop(structure, ()):
+                locked[record] -= 1
+                if locked[record] == 0 and record in winners:
+                    ready.append(record)
+    return not blockers
+
+
+def crossing_with_retained_structure_flags(result, pin, expected, recorded):
+    """Rebuild the expected wrapper for a possible original alias order."""
+    from ._molecule_activity_history_v1.inputs import _CapturedCard
+    from ._molecule_activity_history_v1.ligands import _structure_ligands
+
+    # Preserve the frozen producer's per-component reduction. Only its final
+    # join over a set of identity-linked records varied across processes.
+    by_record = _structure_ligands(_CapturedCard(result.target_access(pin)._focal))
+    native = expected["native_payload"]
+    items = []
+    flags_by_capture = {}
+    try:
+        originals = recorded["native_payload"]["items"]
+        if not isinstance(originals, list):
+            raise TypeError("Expected a list of saved crossing items.")
+        for item, saved in zip(native["items"], originals, strict=True):
+            crossing = item["crossing_inputs"]
+            selected = saved["crossing_inputs"]["structure_flags"]
+            capture = item["molecule_card_ref"]
+            canonical = canonical_json(selected)
+            if capture in flags_by_capture:
+                if flags_by_capture[capture] != canonical:
+                    raise StorageError(
+                        "Repeated native crossings differ for the same capture."
+                    )
+            else:
+                contributors = defaultdict(dict)
+                for record in crossing["records"]:
+                    for structure, flag in by_record.get(record, {}).items():
+                        contributors[structure][record] = flag
+                if not _replayable_structure_flags(contributors, selected):
+                    raise StorageError(
+                        "Saved structure flags cannot follow an original component order."
+                    )
+                flags_by_capture[capture] = canonical
+            of_interest = sorted(
+                structure for structure, flag in selected.items() if flag
+            )
+            items.append(
+                {
+                    **item,
+                    "item": {**item["item"], "structures_of_interest": of_interest},
+                    "crossing_inputs": {
+                        **crossing,
+                        "structure_flags": deepcopy(selected),
+                        "item": {
+                            **crossing["item"],
+                            "structures_of_interest": of_interest,
+                        },
+                    },
+                }
+            )
+    except (KeyError, TypeError, ValueError) as error:
+        raise StorageError("Incomplete saved crossing structure flags.") from error
+    return {**expected, "native_payload": {**native, "items": items}}
 
 
 @dataclass(frozen=True)

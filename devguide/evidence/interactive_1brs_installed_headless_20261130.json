@@ -1,0 +1,135 @@
+{
+  "format": "sabueso.linked_sketcher_installed_headless@1",
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source_sha256": {
+    "sabueso/explorer/_linked_sketcher.py": "73952c269294ead95d53239c0374b3866d95690d0e5c2ad7f87a17f6810e3511",
+    "sabueso/explorer/_service.py": "f0698fa700686f9f234f2cf902133ad20637187d27571ae721cf8a655ba23bbc",
+    "sabueso/explorer/_workspace_scope.py": "67c920ecca2e96eb5b76474a6e232669492192c3a6c0ac0347f033239560e7bc",
+    "tests/explorer/test_linked_sketcher_offline.py": "6e4b2daae7c21ecf51cae9174c2425e8f283fe978bee90b2918cc1e8755eee3b"
+  },
+  "editable_receiving_sha256": "c46b5e0e6e858d7a2704c78796635badddb1a94edc6b2d989a2aed54f1b6fe3a",
+  "installation": {
+    "wheel_name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "wheel_sha256": "7b6ed035e3e6abe05d9078fc2156b6a339278364202474938c83eb3ef5c5280f",
+    "package_path": "/tmp/sabueso-1brs-wheel.Fti8N4kS/installed/lib/python3.14/site-packages/sabueso",
+    "noneditable": true,
+    "version": "0.16.0+55.g7be8e899.dirty",
+    "package_files_verified": 968,
+    "python": "3.14.10",
+    "aiohttp": "3.14.5",
+    "copied_test_sha256": "6e4b2daae7c21ecf51cae9174c2425e8f283fe978bee90b2918cc1e8755eee3b"
+  },
+  "build_unit": {
+    "allowed_cpus": "6,7",
+    "cpu_quota_percent": 100,
+    "memory_max_mib": 768,
+    "tasks_max": 32,
+    "runtime_max_seconds": 45,
+    "observed_runtime_seconds": 2.609,
+    "observed_memory_peak_mib": 73.2,
+    "exit": 0
+  },
+  "service_unit": {
+    "allowed_cpus": "6,7",
+    "cpu_quota_percent": 150,
+    "memory_max_mib": 1536,
+    "tasks_max": 48,
+    "runtime_max_seconds": 100,
+    "observed_runtime_seconds": 12.339,
+    "observed_memory_peak_mib": 137.3,
+    "exit": 0
+  },
+  "provider_delivery": {
+    "producer_commit": "6db9253b6e1f9ea06c34874abb533d29629e57ff",
+    "controller_source": "d8e4d8c2a2f3168ccb39cdc7c356330f201872be",
+    "overlay_sha256": "a3cdd24c70f2af10071a4f433cf4f3dd11f3d50530dd686b8b09521930a9ffed",
+    "original_manifest_sha256": "ff797e2591fb5905398ff1767f890b409ea047591d0e58b93894d1ef11e4fc53",
+    "updated_manifest_sha256": "506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9",
+    "verified_zip_members": 5,
+    "verified_manifest_members_each": 67,
+    "deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "binding_sha256": "91d4c0d554f31af1df8417581a1a97913e41244c47b7c3b24a353888181c8a53"
+  },
+  "changed_asset_control": {
+    "path": "structure.mjs",
+    "original_sha256": "ef427be586220f35dbba48b9843d7d1b0935d28eda3a665bce816a2b2b38dcf3",
+    "changed_sha256": "3fb06aa822dbc7d8ef676a180291b56f2d208c47a0a70d18c7972a8994b31f81",
+    "mutation": "One newline appended in a private copy.",
+    "binding_and_manifest_unchanged": true
+  },
+  "receiving": {
+    "installed_package_path": "/tmp/sabueso-1brs-wheel.Fti8N4kS/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+    "original_binding_remains_admitted": true,
+    "complete_and_prepared_match": true,
+    "fallback_complete_and_prepared_match": true,
+    "portable_original_unchanged_sha256": "4e5c1b2b381c298088cd2f5493edbe6b8ee9f80b2192b48e7ba14d0f7ba38409",
+    "input_deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "readers": {
+      "complete": {
+        "authenticated_overlay_assets_verified": 34,
+        "first_occurrence": 1,
+        "repeated_occurrence": 2,
+        "source_assertion_id": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+        "source_view_ref": "XV_9affc35e8fa8eb07ae1f8afcab96fee074abe96530d7e4d454708f2863f84db0",
+        "source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+        "returned_card_view_ref": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+        "returned_deck_view_ref": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+        "refuses_stale_source_action": true,
+        "refuses_unlinked_occurrence_without_navigation": true,
+        "prepared": false
+      },
+      "prepared": {
+        "authenticated_overlay_assets_verified": 34,
+        "first_occurrence": 1,
+        "repeated_occurrence": 2,
+        "source_assertion_id": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+        "source_view_ref": "XV_9affc35e8fa8eb07ae1f8afcab96fee074abe96530d7e4d454708f2863f84db0",
+        "source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+        "returned_card_view_ref": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+        "returned_deck_view_ref": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+        "refuses_stale_source_action": true,
+        "refuses_unlinked_occurrence_without_navigation": true,
+        "prepared": true
+      },
+      "fallback_complete": {
+        "changed_asset_notice": true,
+        "preview_assets_withheld": true,
+        "direct_preview_source_refused": true,
+        "ordinary_source_assertion_id": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+        "ordinary_source_view_ref": "XV_6e83b6785a17e8aaa93f5c599cb44df5fb0838a9f2bd54bd7a56bae751b2c169",
+        "ordinary_source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+        "returned_card_view_ref": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+        "returned_deck_view_ref": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+        "prepared": false
+      },
+      "fallback_prepared": {
+        "changed_asset_notice": true,
+        "preview_assets_withheld": true,
+        "direct_preview_source_refused": true,
+        "ordinary_source_assertion_id": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+        "ordinary_source_view_ref": "XV_6e83b6785a17e8aaa93f5c599cb44df5fb0838a9f2bd54bd7a56bae751b2c169",
+        "ordinary_source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+        "returned_card_view_ref": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+        "returned_deck_view_ref": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+        "prepared": true
+      }
+    },
+    "six_service_processes_exited_cleanly": true
+  },
+  "offline": {
+    "test_copied_outside_checkout": "tests/explorer/test_linked_sketcher_offline.py",
+    "receptor": "llm",
+    "marker": "not online",
+    "passed": 6,
+    "elapsed_seconds": 0.33
+  },
+  "scope": "Private wheel installed outside the checkout with provisioned MolI_dev@3.14 dependencies. Headless CLI and authenticated HTTP only. The linked graphical lifecycle remains due.",
+  "retained_resources": {
+    "path": "/tmp/sabueso-1brs-wheel.Fti8N4kS",
+    "owner": "MolI/sabueso#149",
+    "review": "Keep the wheel, test environment, verified sites, portable reading and receipts until installed graphical receiving resumes.",
+    "receiving_script_sha256": "e092c71c1772f1673d5297a23466b6741cb6044d0c20894c249644bf19cce998"
+  }
+}

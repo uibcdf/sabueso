@@ -1,0 +1,1697 @@
+{
+  "frozen_cards": [
+    {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:17a12a06b0e26cc6b837b14283294bcae796551f9eb0f42de7a776aff18d8169",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1SUX"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1SUX"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 2
+      },
+      "input": "frozen_cards/schema_0.3.0__P52270.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.0__P52270.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:117049fa934edb8e8541b2ab29ca768bd413c806526d88265771227a35ea505a",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.10__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.10__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:e3a4f4afa70091bf3004ec1531b506d34802754ee1e7dd97d34e8787859dec1f",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.11__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.11__P60174.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:3f0db37f2450aad22c9846ad286e88db20d3fcb693cd5c431fd8b61adf1d1cee",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.12__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.12__P60174.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:d2144237e13059cb4fd7bfae98b0806012c5181db2fddfe4791c4ab1c389c9b2",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.13__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.13__P60174.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:9debb51ec95dbca6aef4c32e83a4c92944f2f5da146769eedb6d54de4ea54b96",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1SUX"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1SUX"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 2
+      },
+      "input": "frozen_cards/schema_0.3.1__P52270.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.1__P52270.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:25306b7c8ca379304866a772d9b5e4341da4fd6a5280f96361dc33372296e0a7",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1SUX"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1SUX"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 2
+      },
+      "input": "frozen_cards/schema_0.3.2__P52270.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.2__P52270.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:HEX",
+          "site_relationship_id": "REL_1cc4bf5ac0a5fb70"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:SO4",
+          "site_relationship_id": "REL_28efff78563c9e0a"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PGE",
+          "site_relationship_id": "REL_2da00ad32b25024b"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PEG",
+          "site_relationship_id": "REL_3ded3e847f531fb5"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:BTS",
+          "site_relationship_id": "REL_51dbaa166269c170"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_624cf9665477ce5d"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:af5039c39ebed0c07eec7d616c56640db4212bcaa9ab158385b45302223c8c43",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.3__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.3__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:8685c0dc2a4d8f3a932030843a0a0be556a13f953e9da7a5a2e44728ebc081e6",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1SUX"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1SUX"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 3,
+          "default_member": true,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 7
+      },
+      "input": "frozen_cards/schema_0.3.4__P52270.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.4__P52270.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:HEX",
+          "site_relationship_id": "REL_1cc4bf5ac0a5fb70"
+        },
+        {
+          "changes": {},
+          "compared": 3,
+          "component_ref": "pdb.ligand:SO4",
+          "site_relationship_id": "REL_28efff78563c9e0a"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGE",
+          "site_relationship_id": "REL_2da00ad32b25024b"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PEG",
+          "site_relationship_id": "REL_3ded3e847f531fb5"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:BTS",
+          "site_relationship_id": "REL_51dbaa166269c170"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_624cf9665477ce5d"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:8d4818d5bccc0987f6932a6155a27810ce923a884bfd2a2b6ef890e50e20c66d",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.5__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.5__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:2f501fd547ee8134bedd122c864149ae667c383457f9b850b51c693b66ac12e5",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.6__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.6__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:c62321b76866957e888682d763d130d29142e64b07549761bda9b38628cb3de8",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.7__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.7__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:5c0323d1998c78ef348d8f1ed7b6b03f998788025081691364ec77219decad65",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "frozen_cards/schema_0.3.8__P60174.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.8__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:e722cd3d919e053eb1af777e9e8d3818de52adf5f518bf5008a0e067fb21367f",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1SUX"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1SUX"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 3,
+          "default_member": true,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 7
+      },
+      "input": "frozen_cards/schema_0.3.9__P52270.json",
+      "input_files": [
+        "frozen_cards/schema_0.3.9__P52270.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:HEX",
+          "site_relationship_id": "REL_1cc4bf5ac0a5fb70"
+        },
+        {
+          "changes": {},
+          "compared": 3,
+          "component_ref": "pdb.ligand:SO4",
+          "site_relationship_id": "REL_28efff78563c9e0a"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGE",
+          "site_relationship_id": "REL_2da00ad32b25024b"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PEG",
+          "site_relationship_id": "REL_3ded3e847f531fb5"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:BTS",
+          "site_relationship_id": "REL_51dbaa166269c170"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_624cf9665477ce5d"
+        }
+      ]
+    }
+  ],
+  "input_sha256": {
+    "O75716.json": "5c109850372c4896d64e47874e9ae3bb30cfaf0d8bbcb2f0ad8d826f00cbd6b6",
+    "P00648.json": "c458a6a0faff06a4e4ff64ebc623d8274363141ac7778f8a53ed3a71fb19a17c",
+    "P52270.json": "3f3784c45734794f0eefe20cb2402eb479f4fff791f272c53fb883fce705c7e0",
+    "P60174.json": "25b200a9f5f22f24d68d7f64445b447770b1875126829b1de2f9e7e01cc6acdd",
+    "Q9Y2T5.json": "0a79d8b0180bf265110ef16fe63353f947bdb03d4c99fee5e36353d57f9d9878",
+    "frozen_cards/schema_0.3.0__P52270.json": "a29574c8a8c3ae004e9e493c8c38fc1f1d60b7fdf95f56e4390f1a905c9d2ef3",
+    "frozen_cards/schema_0.3.10__P60174.json": "f82c7a976c476718f9382b7a237030912a8e7d423a12aad5de686309d5106cf7",
+    "frozen_cards/schema_0.3.11__P60174.json": "1b690eb4b7e3fd3794a4ace7d7623d8194eecab1f67e6bf106b040f0f95d8b30",
+    "frozen_cards/schema_0.3.12__P60174.json": "bfd5007365209b19e45b59c064338c40afcb65ae04834198de393484fdd24b2f",
+    "frozen_cards/schema_0.3.13__P60174.json": "f44dc762f25f1c280707e083f8718ef5390a98540bcd1fd2a306a7f7de38cd15",
+    "frozen_cards/schema_0.3.1__P52270.json": "46effe79c5c7762252e80e78aeb0b8dd2ddf9229b87aaf5e4fd76196af9b8ec3",
+    "frozen_cards/schema_0.3.2__P52270.json": "2a8721c2c76de2a78d3209e9b14cb15b07c9a418ad0307fd6a0fd429c90931b5",
+    "frozen_cards/schema_0.3.3__P60174.json": "3ab22177885ea0041eb08b307d0e382eee525a81677e7f9a3e639959fc2dddd5",
+    "frozen_cards/schema_0.3.4__P52270.json": "70471f155ab27fb43a4674b22be158a3697c7107239401ee8fa89aab2b10000e",
+    "frozen_cards/schema_0.3.5__P60174.json": "2b91e8fd9aa432cf1b790e0f3ce9446e48e8d827e4c079758e7127e074c405af",
+    "frozen_cards/schema_0.3.6__P60174.json": "c9bdf4e1a24936810696c3c69d3ec22dadfb3dd8a369835e35646414efa0dea0",
+    "frozen_cards/schema_0.3.7__P60174.json": "e1fdfbdb1b561de3fbdf2ca61abfa0d6d7b698706470c81f1ded9dbe9d260cf4",
+    "frozen_cards/schema_0.3.8__P60174.json": "d1961fc8bd956916f507d204d9597a9403578cd5ae727a250f46f9597744d551",
+    "frozen_cards/schema_0.3.9__P52270.json": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b",
+    "pdb_ccd/BTS.json": "12ec33e38ebf5a0fbfaf0d960610807228a279b7d3bca531cd035fe4afb3a5c8",
+    "pdb_ccd/PGA.json": "cb20c741d17c319e2a0eadcfc2625f199cbde294232df0dc6f077b6de8e44bbc",
+    "pdb_ccd/SO4.json": "24b2b07830efaf0e0e4895944da349e02d9929ad814fbf1d65bdf415048d493c",
+    "pdbe_kb/ligand_sites__P52270.json": "7c373f4b42d54cc152fdae0d48e661cc6ac9d5e36ec6e8e29487edb888f5ba30",
+    "pdbe_kb/ligand_sites__P60174.json": "217ed0db6c46dcd4896408638ca233e47fda1cfac5050078847507fe58434ff5",
+    "rcsb/1BRS.json": "c9ab629490a41b7dd09ff86e289c1da91194dc85f5a3a6c3bef1075fcd5ddccb",
+    "rcsb/1HTI.json": "0d47519747d8ac67cb49cc20ba2ee31d0c1788ba70652a9f6c700b7c4ff9fe77",
+    "rcsb/1KLG.json": "ac801c2adffc4231a34a9b1bc53a4e2dfa901424e02b74fd384cbd0d0e2c54bb",
+    "rcsb/1SUX.json": "e6834ff644d5746849c8731ccc4744bef7a934829207e08cc004184068102749",
+    "rcsb/1TCD.json": "70744826ccce0fb19d3247e2af425fdec6339b0b737473504dce1b5a41172805",
+    "rcsb/1WYI.json": "ea399fce5b69a5da484ba6e347e7060b2841f3435a23a9aff1610d2160cf4b91",
+    "rcsb/2BUJ.json": "2b24290dc62a3061cd1a75d71f34242718e4a7d2f97c477fe2c5773bbde34640",
+    "rcsb/2OMA.json": "d8ae7f0e0dc940b3563d293a762171cab230c3df207cb1ca0c6b0b4d1d696034",
+    "rcsb/2V5B.json": "aa082499ae36aa7751d51e64ec8a042d443b73c54ec55568e785a579c13ac21d",
+    "rcsb/2VOM.json": "b795e63431ca404aecebc196d8abb9e1aec6af348dae862a26e2cf1441b5f6a8",
+    "rcsb/3Q37.json": "4562d76518f33245b9e718563c19d0b85ba4f552f2fefa2ecd94779bb204c1d7",
+    "rcsb/4HHP.json": "4f996f1566cb28da0e63903f5376b16457614d1623d0018f83fdb3fa7de578bd",
+    "rcsb/4UNK.json": "e9bdc2807283da377aafb23a8349d064adeb4fe22dcb9c19337b5dbdf8850338",
+    "rcsb/6LI0.json": "f45bc07497d025333f3c52ac20f6c37a843bf4a87e7fa1ae9a6d11aee0b37e94",
+    "rcsb_assembly_generation/rcsb/1HTI.json": "d2682b680956b5339c5d561e01a3788ac94ff99af4976e41ab7267840573501b",
+    "rcsb_assembly_generation/rcsb/1SUX.json": "66915346e70e67867d51886dbeea8968d162f0dc8b29209723d3371f371cf624",
+    "rcsb_assembly_generation/rcsb/2V5B.json": "63ac09cd4792fa46e02def5139505a0cb1a9f6559596410050a3da33ec7593d1",
+    "rcsb_nonpolymer_instances/rcsb/1HTI.json": "ac80645e1f9fb5e649c58a063946c5ded312223ea19ee6021d893d14949df3e1",
+    "rcsb_nonpolymer_instances/rcsb/1SUX.json": "3ff35948cc8d70cfeae011839ccaa08e3b5b6e658e83d74c5b14a3ec56e706e1",
+    "rcsb_nonpolymer_instances/rcsb/2V5B.json": "e7df8e6c603694f2b3fa4afe69381f910052b4e9f61cdc42fa41d101c09698cf",
+    "rcsb_structural_context/rcsb/1TCD.json": "0a02f6cf552d646e01fda40b1685bd342ff7c51fd0dd53c0596aaf4688e73fd7"
+  },
+  "molecule_deck": [
+    {
+      "card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+      "component": "BTS"
+    },
+    {
+      "card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+      "component": "PGA"
+    },
+    {
+      "card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+      "component": "SO4"
+    }
+  ],
+  "raw_rcsb_entries": [
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/1BRS.json",
+      "native_scores_by_component": {},
+      "structure": "1BRS"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/1HTI.json",
+      "native_scores_by_component": {
+        "PGA": {
+          "Y": 1
+        }
+      },
+      "structure": "1HTI"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/1KLG.json",
+      "native_scores_by_component": {},
+      "structure": "1KLG"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/1SUX.json",
+      "native_scores_by_component": {
+        "BTS": {
+          "Y": 1
+        },
+        "SO4": {
+          "N": 7
+        }
+      },
+      "structure": "1SUX"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/1TCD.json",
+      "native_scores_by_component": {},
+      "structure": "1TCD"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/1WYI.json",
+      "native_scores_by_component": {},
+      "structure": "1WYI"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/2BUJ.json",
+      "native_scores_by_component": {
+        "CL": {
+          "N": 2
+        },
+        "STU": {
+          "Y": 4
+        }
+      },
+      "structure": "2BUJ"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/2OMA.json",
+      "native_scores_by_component": {
+        "PEG": {
+          "N": 3
+        },
+        "PGE": {
+          "N": 1
+        },
+        "SO4": {
+          "N": 9
+        }
+      },
+      "structure": "2OMA"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/2V5B.json",
+      "native_scores_by_component": {},
+      "structure": "2V5B"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/2VOM.json",
+      "native_scores_by_component": {},
+      "structure": "2VOM"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/3Q37.json",
+      "native_scores_by_component": {},
+      "structure": "3Q37"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/4HHP.json",
+      "native_scores_by_component": {
+        "GOL": {
+          "N": 2
+        },
+        "SO4": {
+          "N": 1
+        }
+      },
+      "structure": "4HHP"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/4UNK.json",
+      "native_scores_by_component": {},
+      "structure": "4UNK"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb/6LI0.json",
+      "native_scores_by_component": {
+        "EN6": {
+          "Y": 1
+        },
+        "FLC": {
+          "N": 1
+        },
+        "FMN": {
+          "N": 1
+        },
+        "OLC": {
+          "N": 17
+        },
+        "PEG": {
+          "N": 8
+        }
+      },
+      "structure": "6LI0"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_assembly_generation/rcsb/1HTI.json",
+      "native_scores_by_component": {
+        "PGA": {
+          "Y": 1
+        }
+      },
+      "structure": "1HTI"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_assembly_generation/rcsb/1SUX.json",
+      "native_scores_by_component": {
+        "BTS": {
+          "Y": 1
+        },
+        "SO4": {
+          "N": 7
+        }
+      },
+      "structure": "1SUX"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_assembly_generation/rcsb/2V5B.json",
+      "native_scores_by_component": {},
+      "structure": "2V5B"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_nonpolymer_instances/rcsb/1HTI.json",
+      "native_scores_by_component": {
+        "PGA": {
+          "Y": 1
+        }
+      },
+      "structure": "1HTI"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_nonpolymer_instances/rcsb/1SUX.json",
+      "native_scores_by_component": {
+        "BTS": {
+          "Y": 1
+        },
+        "SO4": {
+          "N": 7
+        }
+      },
+      "structure": "1SUX"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_nonpolymer_instances/rcsb/2V5B.json",
+      "native_scores_by_component": {},
+      "structure": "2V5B"
+    },
+    {
+      "components_with_positive_and_negative_scores": [],
+      "file": "rcsb_structural_context/rcsb/1TCD.json",
+      "native_scores_by_component": {},
+      "structure": "1TCD"
+    }
+  ],
+  "rebuilt_cards": [
+    {
+      "card_ref": "sabueso:protein:uniprot:O75716@sha256:d24267da29e0af478e62beeb276ff992bb0f8ace18b433f55c47ec175290c15e",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 2
+      },
+      "input": "O75716",
+      "input_files": [
+        "O75716.json",
+        "rcsb/2BUJ.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P00648@sha256:ed2f0951d9f89bc7330d05231c2b5741f1436e46884775b09c3c5bab50c93d0c",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {},
+      "input": "P00648",
+      "input_files": [
+        "P00648.json",
+        "rcsb/1BRS.json"
+      ],
+      "site_comparisons": []
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P52270@sha256:3038a0ce80f1eef7e0c66b0b6aca0e1fac289aafebd3e61c1915cd0c9d883bfb",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1SUX"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1SUX"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 3,
+          "default_member": true,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 7
+      },
+      "input": "P52270",
+      "input_files": [
+        "P52270.json",
+        "rcsb/1SUX.json",
+        "rcsb/1TCD.json",
+        "rcsb/2OMA.json",
+        "rcsb/2V5B.json",
+        "rcsb/3Q37.json",
+        "rcsb/4HHP.json",
+        "pdbe_kb/ligand_sites__P52270.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:HEX",
+          "site_relationship_id": "REL_1cc4bf5ac0a5fb70"
+        },
+        {
+          "changes": {},
+          "compared": 3,
+          "component_ref": "pdb.ligand:SO4",
+          "site_relationship_id": "REL_28efff78563c9e0a"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGE",
+          "site_relationship_id": "REL_2da00ad32b25024b"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PEG",
+          "site_relationship_id": "REL_3ded3e847f531fb5"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:BTS",
+          "site_relationship_id": "REL_51dbaa166269c170"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_624cf9665477ce5d"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:P60174@sha256:b61e5b057d6e00370e9542eb5ca525c8f182fdc532644de9280a72fc96645916",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "default_member": true,
+          "default_structures_of_interest": [
+            "pdb:1HTI"
+          ],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": true,
+          "opt_in_structures_of_interest": [
+            "pdb:1HTI"
+          ]
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 1
+      },
+      "input": "P60174",
+      "input_files": [
+        "P60174.json",
+        "rcsb/1HTI.json",
+        "rcsb/1KLG.json",
+        "rcsb/1WYI.json",
+        "rcsb/2VOM.json",
+        "rcsb/4UNK.json",
+        "pdbe_kb/ligand_sites__P60174.json"
+      ],
+      "site_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:K",
+          "site_relationship_id": "REL_05902631f5756c53"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:IPA",
+          "site_relationship_id": "REL_24ef3b4d7855388d"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:DXX",
+          "site_relationship_id": "REL_755e349a1e02d7cd"
+        },
+        {
+          "changes": {},
+          "compared": 1,
+          "component_ref": "pdb.ligand:PGA",
+          "site_relationship_id": "REL_8cb78061b8d2ed14"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:NA",
+          "site_relationship_id": "REL_92d33f7759c778a7"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:GOL",
+          "site_relationship_id": "REL_959dac1f9ce8c5ef"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:G3P",
+          "site_relationship_id": "REL_a92cbc818ecb15b6"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:BR",
+          "site_relationship_id": "REL_a992d31450a4516e"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:CA",
+          "site_relationship_id": "REL_c4fffc7dbf95c0fe"
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "component_ref": "pdb.ligand:PO4",
+          "site_relationship_id": "REL_f4b349002cc5e882"
+        }
+      ]
+    },
+    {
+      "card_ref": "sabueso:protein:uniprot:Q9Y2T5@sha256:68835798c50e4251c6f55f9d49a73d4fe535cc3d024805ad194f01b0c6aef47c",
+      "crossing_comparisons": [
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N@sha256:2aa7798a2c7b00ef6d4e36c6ce332b6cd409e408890ed0477e890cf3da043e3a",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:34b2f845011b86105e6e55f67bb3e72b876bd47e2e1364c44519b75e591337ed",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        },
+        {
+          "changes": {},
+          "compared": 0,
+          "default_member": false,
+          "default_structures_of_interest": [],
+          "molecule_card_ref": "sabueso:small_molecule:inchikey:QAOWNCQODCNURD-UHFFFAOYSA-L@sha256:a8a3fcc38186048632716765c3aa712ce437eb9d69767eb5a245fa36c11b43d2",
+          "opt_in_member": false,
+          "opt_in_structures_of_interest": []
+        }
+      ],
+      "declaration_states": {
+        "declared": 5
+      },
+      "input": "Q9Y2T5",
+      "input_files": [
+        "Q9Y2T5.json",
+        "rcsb/6LI0.json"
+      ],
+      "site_comparisons": []
+    }
+  ],
+  "rule": "ligand_investigation_flag@1",
+  "synthetic_projection_control": {
+    "added_score": {
+      "is_subject_of_investigation": "N",
+      "is_subject_of_investigation_provenance": null
+    },
+    "complete_mapping_unchanged": true,
+    "component": "BTS",
+    "copied_fixture": "rcsb/1SUX.json",
+    "mapped_flag": true,
+    "native_flags": [
+      "Y",
+      "N"
+    ],
+    "synthetic": true
+  }
+}

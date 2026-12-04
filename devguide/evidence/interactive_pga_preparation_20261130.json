@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Local working tree and a private noneditable diagnostic Linux wheel. No graphical session, external source queries or release.",
+  "public_source": {
+    "provider": "wwPDB Chemical Component Dictionary, served by RCSB PDB",
+    "component": "PGA",
+    "name": "2-phosphoglycolic acid",
+    "fixture": "temp_data/pdb_ccd/PGA.json",
+    "fixture_sha256": "cb20c741d17c319e2a0eadcfc2625f199cbde294232df0dc6f077b6de8e44bbc",
+    "license": "CC0-1.0",
+    "card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:7e29c67c0a47bffe20f33b0db724d1dc967f3bb348753df43201222d18947366",
+    "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+    "descriptor": "rcsb_chem_comp_descriptor.SMILES_stereo"
+  },
+  "drawing_profile": {
+    "resource": "sabueso/explorer/_assets/pga_drawing.json",
+    "sha256": "0fbf8094b0bbfe22d5de9209ef1759603dbcc8f35b7f74d96ac072662205a738",
+    "preparer_commit": "152737795d4e53ef7664130000cacecfda609af9",
+    "request_sha256": "0ed6285ad765759f9d5bc30dafb2e25d3212450838684a3b8188731076c66b0c",
+    "version_1_worker_stdout_sha256": "3d3e18c4777261018cdd32ae21ca8c80f11f044bdfd24c48911dcb4c11dfbdd0",
+    "document": "pga-retained-smiles",
+    "atoms": 9,
+    "bonds": 8
+  },
+  "node": {
+    "module": "prepareSuppliedMolecule",
+    "runtime": "v24.22.3",
+    "accepted": true,
+    "original_and_context_equal": true,
+    "atoms": 9,
+    "bonds": 8
+  },
+  "installed_wheel": {
+    "wheel": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "wheel_sha256": "22f60ca842d691dab51f2aefc47544708c3ede12142fcaca8e6c31b288418217",
+    "profile_sha256": "0fbf8094b0bbfe22d5de9209ef1759603dbcc8f35b7f74d96ac072662205a738",
+    "noneditable": true,
+    "python": "3.14.10",
+    "rdkit": "2026.9.2"
+  },
+  "editable_import_verified_outside_checkout": true,
+  "checkout_and_installed_http_checks_match": true,
+  "portable_files_unchanged_through_reopening_sha256": {
+    "checkout": "6577fb2c36e26e0a3f1da607e6be1e94be6a1fa880f90ce42a2697eec3cad534",
+    "installed": "3b728542113da331a6334f3f76c536cc2a1d9923aa6b70c4e56fa1fa7d0a2a1c"
+  },
+  "http": {
+    "standalone_card": {
+      "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "occurrence": null,
+      "source_view_ref": "XV_dd3eb776a203361ccab48dd5817120a002fd91da1e527ce17cbc119d31becc5b",
+      "returned_view_ref": "XV_7e09070fe87bbbc85e648c1da179357836178474d2913d5c6e9a5752db5bb23a",
+      "returned_result_ref": "XR_15fc9f88b7d817c834c1ef343371d359d679815df415fe7a8668e98128529cef",
+      "indexed": false
+    },
+    "first_occurrence": {
+      "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "occurrence": "DM_7a5ce936fb41e98cb019ca61be4cdb40f99c78a9e1f0a34c02ff9c14ebc046de",
+      "source_view_ref": "XV_767eeba02b9b2ac91e9b11d6679accc5fc4a0fba0f036adce970195816ee39ab",
+      "returned_view_ref": "XV_b0254c2dce9ca76e35313a4a1ea36c869c5ddaa3ba3b81cc65dafb4574b48c99",
+      "returned_result_ref": "XR_8fe99bd64f73663d75d62dbff64e13d9d867ef716c08030a1e3b7994e357ad3e",
+      "indexed": false
+    },
+    "repeated_occurrence": {
+      "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "occurrence": "DM_88c4527343cf5e306a4ea4f2d98db593d575dfd843d05148c3668b6246725657",
+      "source_view_ref": "XV_767eeba02b9b2ac91e9b11d6679accc5fc4a0fba0f036adce970195816ee39ab",
+      "returned_view_ref": "XV_b0254c2dce9ca76e35313a4a1ea36c869c5ddaa3ba3b81cc65dafb4574b48c99",
+      "returned_result_ref": "XR_8fe99bd64f73663d75d62dbff64e13d9d867ef716c08030a1e3b7994e357ad3e",
+      "indexed": false
+    },
+    "unsupported_card": "SO4",
+    "stale_job_retired_and_stale_revision_refused": true,
+    "prepared_occurrence": {
+      "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "occurrence": "DM_88c4527343cf5e306a4ea4f2d98db593d575dfd843d05148c3668b6246725657",
+      "source_view_ref": "XV_767eeba02b9b2ac91e9b11d6679accc5fc4a0fba0f036adce970195816ee39ab",
+      "returned_view_ref": "XV_b0254c2dce9ca76e35313a4a1ea36c869c5ddaa3ba3b81cc65dafb4574b48c99",
+      "returned_result_ref": "XR_8fe99bd64f73663d75d62dbff64e13d9d867ef716c08030a1e3b7994e357ad3e",
+      "indexed": true
+    },
+    "bts_control": {
+      "assertion_id": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+      "occurrence": "DM_36da4eb5ad762f781824343a2f1b6d9633e1faeb7694c393741470a37355d969",
+      "source_view_ref": "XV_f7ff1b30b1a6e29c9a7e670dec670e7636c9e6832b5d101441d0d50de6bab28a",
+      "returned_view_ref": "XV_8c258243e890e348955bd59ac51e9f2d30e413aed325afe0e9adc2b455272a2b",
+      "returned_result_ref": "XR_8eb914024dce717a37dc22cedb3501afe65617d9c5eb8bc456235700fc867311",
+      "indexed": false,
+      "same_document_as_before": true
+    },
+    "all_five_service_processes_exited_cleanly": true,
+    "pga_deck_sha256": "34fa430ef60d3e77700159c4cf76939478b97b6696c1b979474d394a060dc049",
+    "pga_card_sha256": "eb2ae3e7f88b4e3f90d2d910f1afc12ff712d028986db866eaeee9e16a725ab9",
+    "verified_module_sha256": "29612b5ec333222ccb57d46cfcfa414feea26578c3eb3d979f8964cdfebf8f4f",
+    "visual_archive_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "worker_sha256": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3"
+  },
+  "selected_offline_tests_passed": 24,
+  "remaining": [
+    "Qualification of the native PGA drawing lifecycle when a desktop session becomes available.",
+    "Acceptance of other retained declarations and supported companion distribution."
+  ]
+}

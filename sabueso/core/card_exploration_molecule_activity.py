@@ -31,6 +31,7 @@ from .card_exploration_literature import _literal_selection, _literal_state
 from .card_molecule_activity_history_v1 import (
     ADAPTER,
     TOPIC,
+    crossing_with_retained_structure_flags,
     expected_result,
     expected_selection,
     options_for_activity_context,
@@ -185,24 +186,29 @@ def register_bundle(bundle, objects, access):
         ref = navigation["source_result_ref"]
         if ref not in retained:
             continue
-        _, location = view._explorer.access._resolve(
-            view._selection._target["location"]
-        )
-        record = {
-            "focal": view._explorer.access._focal_key,
-            "source_result_ref": ref,
-            "target_card_ref": navigation["target_card_ref"],
-            "inputs": list(view._explorer.access._inputs),
-            "policies": _policies(navigation["scientific_options"]),
-            "navigation": deepcopy(navigation),
-            "location": location,
-        }
+        record = crossing_binding(view)
+        location = record["location"]
         require(
             location["kind"] == "result" and location["result_ref"] in objects,
             "Native crossing wrapper is outside the retained object closure.",
         )
         crossings[_handle("MX_", record)] = record
     bundle["molecule_activity_crossings"] = crossings
+
+
+def crossing_binding(view):
+    """Bind a native crossing to its original clicked link and captured input order."""
+    navigation = view._context_override["molecule_activity_navigation"]
+    access = view._explorer.access
+    return {
+        "focal": access._focal_key,
+        "source_result_ref": navigation["source_result_ref"],
+        "target_card_ref": navigation["target_card_ref"],
+        "inputs": list(access._inputs),
+        "policies": _policies(navigation["scientific_options"]),
+        "navigation": deepcopy(navigation),
+        "location": access._resolve(view._selection._target["location"])[1],
+    }
 
 
 def verify_objects(bundle, accesses):
@@ -304,16 +310,26 @@ def verify_objects(bundle, accesses):
         )
         _, location = original.native_crossing(pin)
         wrapper = original._access._objects[location["result_ref"]]
-        same(record["location"], location, "original native wrapper location")
+        saved_location = record["location"]
         require(
-            location["result_ref"] in bundle["objects"],
+            isinstance(saved_location, dict)
+            and isinstance(saved_location.get("result_ref"), str)
+            and saved_location["result_ref"] in bundle["objects"],
             "Original native wrapper is missing.",
         )
-        same(
-            bundle["objects"][location["result_ref"]],
-            wrapper,
-            "complete native crossing and exact wrapper owner",
-        )
+        saved_wrapper = bundle["objects"][saved_location["result_ref"]]
+        if canonical_json(saved_location) != canonical_json(location):
+            wrapper = crossing_with_retained_structure_flags(
+                original, pin, wrapper, saved_wrapper
+            )
+            location = {
+                **location,
+                "result_ref": _handle(
+                    "XR_", {"adapter": "literal_metadata@1", "value": wrapper}
+                ),
+            }
+        same(saved_location, location, "original native wrapper location")
+        same(saved_wrapper, wrapper, "complete native crossing and exact wrapper owner")
 
 
 def retained_result(access, ref, bundle):

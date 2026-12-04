@@ -5,7 +5,7 @@ display policy; it changes no Card field, scientific classification or source
 assertion. Original Card schema 0.3.14 and saved scientific formats stay fixed.
 See [the display/history boundary](pending_bugs/retained_display_filter.md).
 
-Unpublished 0.3.14 optionally adds `native_reference_context` on
+Schema 0.3.14 optionally adds `native_reference_context` on
 `has_predicted_structure`, under `alphafold_modelcif_reference_context@1` (#148).
 It retains original focal assertion IDs, coherent source revisions, derived
 checksums and interval comparisons separately from declaration@1. Literal
@@ -15,7 +15,7 @@ atomic/experimental equivalence and isoform membership remain unestablished.
 Historical Cards are not backfilled, and API/packet/default whole-model meanings
 stay fixed. See the [reference context](pending_proposals/alphafold_archive_fragment_control.md#native-original-reference-context--2026-11-05).
 
-Unpublished 0.3.14 adds optional native AlphaFold ModelCIF metadata (#148).
+Schema 0.3.14 adds optional native AlphaFold ModelCIF metadata (#148).
 `asserted_value.modelcif_metadata` preserves literal columns and scalar/loop
 membership, with original file/extraction receipts in `source_metadata`.
 `has_predicted_structure.qualifiers.native_modelcif` records the derived
@@ -48,7 +48,20 @@ changing glossary reconstruction, Card serialization or pins. See
 
 ## Schema Location
 - **Formal schemas, by version** (`schemas/card_schema_<version>.yaml`):
-  - Unpublished `0.3.14` optionally retains original RCSB nonpolymer identifiers
+  - `0.3.14` is frozen for Sabueso 0.16.0. Its
+    [reference HsTIM Card](../temp_data/frozen_cards/schema_0.3.14__P60174.json)
+    comes from the installed preliminary Linux x86-64 Conda package on
+    Python 3.14. The [release notes](../devtools/conda-build/release_notes_0.16.0.md)
+    record its delivery scope.
+  - `0.3.14` retains the native RCSB response at
+    `asserted_value.ligand_investigation_inputs.nonpolymer_entities` when the
+    response includes that field (Forgejo #125). It preserves source order,
+    duplicates and validation score values, including explicit nulls and
+    missing members. The @1 flag rule reads the projected entity summaries.
+    The @2 rule reads the native input. Refresh obtains a new source capture.
+    Migration leaves historical assertions as recorded. See the
+    [source reading](pending_bugs/ligand_investigation_flag_ordering.md#retain-native-validation-scores).
+  - `0.3.14` optionally retains original RCSB nonpolymer identifiers
     (#173) at `asserted_value.assembly_component_inputs.nonpolymer_entities`.
     A dedicated GraphQL alias preserves requested null/empty/unsupported input
     separately from old ligand summaries where the scope was not requested.
@@ -56,7 +69,7 @@ changing glossary reconstruction, Card serialization or pins. See
     remain literal; migration never fills them. Current scientific rules remain
     unchanged by this source addition. The [opt-in native key rule](pending_proposals/assembly_nonpolymer_binding.md)
     is versioned separately; see [the source contract](pending_proposals/rcsb_nonpolymer_inputs.md).
-  - Unpublished `0.3.14` also retains optional original RCSB assembly generation
+  - `0.3.14` also retains optional original RCSB assembly generation
     (#173): `has_structure.qualifiers.assemblies[].generation` contains native
     generator/operator fields when present, with null/empty/malformed values and
     duplicates unchanged. Its supporting assertion stores the complete unsorted
@@ -65,9 +78,9 @@ changing glossary reconstruction, Card serialization or pins. See
     acquisition records a new basis. Generated physical membership and contact
     reconciliation remain separate pending capabilities; see
     [the original source contract](pending_proposals/rcsb_assembly_generation.md).
-  - `0.3.14` is unpublished development (#138/#139). Optional gnomAD variant assertion
-    `source_metadata.coordinate_scope` records `assembly`, `basis`,
-    `native_assembly_echo` and `rule`. `gnomad_query_coordinates@1` records GRCh38
+  - In `0.3.14`, optional gnomAD variant assertion `source_metadata.coordinate_scope`
+    records `assembly`, `basis`, `native_assembly_echo` and `rule` (#138/#139).
+    `gnomad_query_coordinates@1` records GRCh38
     as the current client query/mapping contract; the source does not echo an
     assembly and this is not independent native-release verification. Source values
     and biological card fields are unchanged. Migration records the missing context
@@ -406,7 +419,7 @@ implemented in `sabueso/core/relationship_store.py`.
 A Relationship is first-class, traceable knowledge:
 - **Fields:** `id`, `subject_ref`, `predicate`, `object_ref`, `qualifiers`, and, when
   present, `qualifier_conflicts`, `source_assertion_ids`, `derivation` and optional
-  `derivation_applications` (unpublished 0.3.14, #156).
+  `derivation_applications` (schema 0.3.14, #156).
 - **Predicates (vocabulary):**
   - identity: `same_as`, `possibly_same_as`, `isoform_of`, `superseded_by`. For small
     molecules (#25), `same_as` links a source record (`chembl:<id>`,

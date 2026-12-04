@@ -10,6 +10,7 @@ import pytest
 
 import sabueso
 from sabueso.core.snapshot import canonical_json
+from sabueso.core.source_assertion_store import generate_source_assertion_id
 from sabueso.mappings.rcsb_structures import map_structure_entities
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import rcsb
@@ -134,11 +135,25 @@ def test_duplicates_foreign_identity_and_unexpanded_products_keep_original_locat
 
 
 @pytest.mark.parametrize("identifier", LEGACY_PINS)
-def test_legacy_assertions_keep_exact_original_pins_without_backfill(identifier):
+def test_fresh_mapping_preserves_the_legacy_assembly_assertion_projection(identifier):
     legacy = json.loads(Path(f"temp_data/rcsb/{identifier}.json").read_text())
     mapped = map_structure_entities(legacy, "fixed legacy retrieval")
+    # The historical digest covers the previous projection of the same wire.
+    # A fresh capture also retains the native nonpolymer response in its identity.
+    projection = deepcopy(mapped["source_assertions"])
+    for assertion in projection:
+        original = assertion["asserted_value"].pop("ligand_investigation_inputs")
+        assert original == {"nonpolymer_entities": legacy["nonpolymer_entities"]}
+        previous_id = generate_source_assertion_id(
+            assertion["source"]["name"],
+            assertion["source"]["record_id"],
+            assertion["field_path"],
+            assertion["asserted_value"],
+        )
+        assert previous_id != assertion["id"]
+        assertion["id"] = previous_id
     assert (
-        hashlib.sha256(canonical_json(mapped["source_assertions"]).encode()).hexdigest()
+        hashlib.sha256(canonical_json(projection).encode()).hexdigest()
         == LEGACY_PINS[identifier]
     )
     assert all(

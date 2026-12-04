@@ -700,7 +700,8 @@ not promise card enrichment, live availability or public-package delivery.
   nothing, change no card or credit and do not resolve aliases or explain ligand
   deck/site aggregation. The existing scientific rules and stored schema are unchanged.
   Since 0.13.0, `explain_ligand_site(ligand_site_ref)` selects the native `REL_` id
-  from `ligand_sites()` (`ligand_site_explanation@1`). It retains the actual
+  from `ligand_sites()`. The 0.16.0 default uses `ligand_site_explanation@2`
+  with `ligand_investigation_flag@1`. It retains the actual
   `annotated_site_overlap@3` result with explicit canonical/uncomputed scope, selected annotation fields, alternatives,
   conflicts, original support, numbering and stored structural-instance context.
   No stored annotation/overlap is not external absence; absent instance data keeps
@@ -725,6 +726,9 @@ not promise card enrichment, live availability or public-package delivery.
   Actual identity links, class selection, names, measured groups, sites, structure
   flags and deck membership remain visible. Duplicate deck members are retained
   as multiple `items` with partial status, never selected by snapshot/order.
+  The 0.16.0 default groups retained entity flags with `ligand_investigation_flag@1`
+  and names the crossing explanation `ligand_deck_explanation@6`. Select the
+  instance rule `ligand_investigation_flag@2` explicitly when reading native scores.
   The deck's native snapshot id and metadata locate its supplied contents; they
   are not invented KnowledgeStore deck references. Load a saved named/pinned deck
   separately for historical reads. Missing support is partial, missing items are

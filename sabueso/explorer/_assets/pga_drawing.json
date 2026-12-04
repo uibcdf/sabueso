@@ -1,0 +1,388 @@
+{
+  "component_id": "PGA",
+  "card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:7e29c67c0a47bffe20f33b0db724d1dc967f3bb348753df43201222d18947366",
+  "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+  "source_sha256": "cb20c741d17c319e2a0eadcfc2625f199cbde294232df0dc6f077b6de8e44bbc",
+  "original": {
+    "chem_comp": {
+      "formula": "C2 H5 O6 P",
+      "formula_weight": 156.031,
+      "id": "PGA",
+      "name": "2-PHOSPHOGLYCOLIC ACID",
+      "pdbx_release_status": "REL",
+      "type": "non-polymer"
+    },
+    "rcsb_chem_comp_descriptor": {
+      "InChI": "InChI=1S/C2H5O6P/c3-2(4)1-8-9(5,6)7/h1H2,(H,3,4)(H2,5,6,7)",
+      "InChIKey": "ASCFNMCAHFUBCO-UHFFFAOYSA-N",
+      "SMILES": "C(C(=O)O)OP(=O)(O)O",
+      "SMILES_stereo": "C(C(=O)O)OP(=O)(O)O"
+    }
+  },
+  "document": {
+    "schemaVersion": 1,
+    "kind": "prepared-molecule",
+    "id": "pga-retained-smiles",
+    "original": {
+      "format": "smiles",
+      "data": "C(C(=O)O)OP(=O)(O)O",
+      "source": {
+        "owner": "sabueso-retained-source",
+        "id": "pdb.ligand:PGA/rcsb_chem_comp_descriptor/SMILES_stereo",
+        "generation": "cb20c741d17c319e2a0eadcfc2625f199cbde294232df0dc6f077b6de8e44bbc"
+      }
+    },
+    "context": {
+      "molecule": {
+        "owner": "PDB-CCD",
+        "id": "PGA",
+        "generation": "cb20c741d17c319e2a0eadcfc2625f199cbde294232df0dc6f077b6de8e44bbc"
+      },
+      "chemicalState": "retained-SMILES_stereo",
+      "structure": "no-physical-structure",
+      "preparation": {
+        "owner": "molsyssketcher-rdkit",
+        "id": "pga-retained-smiles",
+        "generation": "1"
+      }
+    },
+    "provider": {
+      "name": "RDKit",
+      "version": "2026.09.2",
+      "build": "Linux|7.0.0-1019-azure|UNIX|GNU|64-bit",
+      "route": "python-rdkit-source",
+      "options": {
+        "parser": {
+          "sanitize": true,
+          "removeHs": false,
+          "parseName": false,
+          "allowCXSMILES": false
+        },
+        "layout": {
+          "canonOrient": true,
+          "clearConfs": true,
+          "nFlipsPerSample": 0,
+          "nSample": 0,
+          "sampleSeed": 0,
+          "permuteDeg4Nodes": false,
+          "bondLength": -1.0,
+          "forceRDKit": true,
+          "useRingTemplates": false,
+          "usePathAngleExpansion": true
+        },
+        "preparation": {
+          "kekulize": true,
+          "addChiralHs": false,
+          "wedgeBonds": true,
+          "forceCoords": false,
+          "wavyBonds": false
+        },
+        "drawingCoordinates": "nonphysical",
+        "verification": "sanitized-owned-drawing-copy",
+        "molBlockExport": {
+          "basis": "sanitized-owned-drawing-copy",
+          "kekulize": true
+        },
+        "maxAtoms": 256
+      }
+    },
+    "atoms": [
+      {
+        "id": "atom:0",
+        "providerIndex": 0,
+        "element": "C",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 2
+      },
+      {
+        "id": "atom:1",
+        "providerIndex": 1,
+        "element": "C",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 0
+      },
+      {
+        "id": "atom:2",
+        "providerIndex": 2,
+        "element": "O",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 0
+      },
+      {
+        "id": "atom:3",
+        "providerIndex": 3,
+        "element": "O",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 1
+      },
+      {
+        "id": "atom:4",
+        "providerIndex": 4,
+        "element": "O",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 0
+      },
+      {
+        "id": "atom:5",
+        "providerIndex": 5,
+        "element": "P",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 0
+      },
+      {
+        "id": "atom:6",
+        "providerIndex": 6,
+        "element": "O",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 0
+      },
+      {
+        "id": "atom:7",
+        "providerIndex": 7,
+        "element": "O",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 1
+      },
+      {
+        "id": "atom:8",
+        "providerIndex": 8,
+        "element": "O",
+        "isotope": null,
+        "formalCharge": 0,
+        "hydrogenCount": 1
+      }
+    ],
+    "bonds": [
+      {
+        "id": "bond:0",
+        "providerIndex": 0,
+        "atoms": [
+          "atom:0",
+          "atom:1"
+        ]
+      },
+      {
+        "id": "bond:1",
+        "providerIndex": 1,
+        "atoms": [
+          "atom:1",
+          "atom:2"
+        ]
+      },
+      {
+        "id": "bond:2",
+        "providerIndex": 2,
+        "atoms": [
+          "atom:1",
+          "atom:3"
+        ]
+      },
+      {
+        "id": "bond:3",
+        "providerIndex": 3,
+        "atoms": [
+          "atom:0",
+          "atom:4"
+        ]
+      },
+      {
+        "id": "bond:4",
+        "providerIndex": 4,
+        "atoms": [
+          "atom:4",
+          "atom:5"
+        ]
+      },
+      {
+        "id": "bond:5",
+        "providerIndex": 5,
+        "atoms": [
+          "atom:5",
+          "atom:6"
+        ]
+      },
+      {
+        "id": "bond:6",
+        "providerIndex": 6,
+        "atoms": [
+          "atom:5",
+          "atom:7"
+        ]
+      },
+      {
+        "id": "bond:7",
+        "providerIndex": 7,
+        "atoms": [
+          "atom:5",
+          "atom:8"
+        ]
+      }
+    ],
+    "depiction": {
+      "generation": "1",
+      "profile": "supplied-bijective@1",
+      "coordinates": "drawing",
+      "axes": "x-right-y-up",
+      "atoms": [
+        {
+          "id": "display-atom:0",
+          "atomId": "atom:0",
+          "origin": "mapped",
+          "x": 0.7874259854358898,
+          "y": -0.49099025303098265,
+          "label": ""
+        },
+        {
+          "id": "display-atom:1",
+          "atomId": "atom:1",
+          "origin": "mapped",
+          "x": 2.204792759220492,
+          "y": 3.885780586188048e-16,
+          "label": ""
+        },
+        {
+          "id": "display-atom:2",
+          "atomId": "atom:2",
+          "origin": "mapped",
+          "x": 2.488266113977412,
+          "y": 1.4729707590929493,
+          "label": "O"
+        },
+        {
+          "id": "display-atom:3",
+          "atomId": "atom:3",
+          "origin": "mapped",
+          "x": 3.3386861782481736,
+          "y": -0.9819805060619653,
+          "label": "OH"
+        },
+        {
+          "id": "display-atom:4",
+          "atomId": "atom:4",
+          "origin": "mapped",
+          "x": -0.34646743359179155,
+          "y": 0.49099025303098304,
+          "label": "O"
+        },
+        {
+          "id": "display-atom:5",
+          "atomId": "atom:5",
+          "origin": "mapped",
+          "x": -1.7638342073763935,
+          "y": -1.1102230246251565e-16,
+          "label": "P"
+        },
+        {
+          "id": "display-atom:6",
+          "atomId": "atom:6",
+          "origin": "mapped",
+          "x": -2.254824460407377,
+          "y": 1.417366773784602,
+          "label": "O"
+        },
+        {
+          "id": "display-atom:7",
+          "atomId": "atom:7",
+          "origin": "mapped",
+          "x": -1.2728439543454102,
+          "y": -1.4173667737846027,
+          "label": "OH"
+        },
+        {
+          "id": "display-atom:8",
+          "atomId": "atom:8",
+          "origin": "mapped",
+          "x": -3.181200981160996,
+          "y": -0.4909902530309834,
+          "label": "OH"
+        }
+      ],
+      "bonds": [
+        {
+          "id": "display-bond:0",
+          "bondId": "bond:0",
+          "atoms": [
+            "display-atom:0",
+            "display-atom:1"
+          ],
+          "style": "single"
+        },
+        {
+          "id": "display-bond:1",
+          "bondId": "bond:1",
+          "atoms": [
+            "display-atom:1",
+            "display-atom:2"
+          ],
+          "style": "double"
+        },
+        {
+          "id": "display-bond:2",
+          "bondId": "bond:2",
+          "atoms": [
+            "display-atom:1",
+            "display-atom:3"
+          ],
+          "style": "single"
+        },
+        {
+          "id": "display-bond:3",
+          "bondId": "bond:3",
+          "atoms": [
+            "display-atom:0",
+            "display-atom:4"
+          ],
+          "style": "single"
+        },
+        {
+          "id": "display-bond:4",
+          "bondId": "bond:4",
+          "atoms": [
+            "display-atom:4",
+            "display-atom:5"
+          ],
+          "style": "single"
+        },
+        {
+          "id": "display-bond:5",
+          "bondId": "bond:5",
+          "atoms": [
+            "display-atom:5",
+            "display-atom:6"
+          ],
+          "style": "double"
+        },
+        {
+          "id": "display-bond:6",
+          "bondId": "bond:6",
+          "atoms": [
+            "display-atom:5",
+            "display-atom:7"
+          ],
+          "style": "single"
+        },
+        {
+          "id": "display-bond:7",
+          "bondId": "bond:7",
+          "atoms": [
+            "display-atom:5",
+            "display-atom:8"
+          ],
+          "style": "single"
+        }
+      ],
+      "coverage": {
+        "status": "complete",
+        "missing": []
+      }
+    }
+  }
+}

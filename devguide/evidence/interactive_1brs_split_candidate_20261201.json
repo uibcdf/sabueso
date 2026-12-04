@@ -1,0 +1,174 @@
+{
+  "format": "sabueso.linked_1brs_split_candidate@1",
+  "date": "2026-12-01",
+  "status": "local candidate with exact pin in an isolated checkout copy",
+  "owner_issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "candidate": {
+    "stager_checkout_commit": "1a1105d137b02e8e686e3954f82367c2e279d827",
+    "viewer_commit": "acf2edd211def5e3c9180a6c6849566694f3a894",
+    "viewer_sha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+    "viewer_layout": "split",
+    "viewer_python_authority": false,
+    "original_handoff_sha256": "506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9",
+    "handoff_sha256": "f0fb33b5724c7506c0a34cb1a8aac01fcbd1aec5afad41b738b48fc9d620bd06",
+    "prepared_source_sha256": "90478b3da6ec8cb15a889571d5a6cfdbfd3d0c7a2c2bd414441261930e82db43",
+    "deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "binding_sha256": "2ad5a44d31c4c6be27eca325a5bf4b238641a6d576abd328e2e35be6c4ad3c67",
+    "review_seed_sha256": "0f5031fa3b0202454407a8cdb442a6bc631bcc42b69cf33feb407f05c71c12fd",
+    "manufacture_reproduced_byte_for_byte": true,
+    "regular_checkout_refuses_candidate": true,
+    "candidate_copy_refuses_modified_resource": true
+  },
+  "qt_complete": {
+    "state": "passed",
+    "checks": {
+      "no_link_at_deck_root": true,
+      "bts_uses_original_zip_module": true,
+      "exact_original_binding": true,
+      "preview_waits_for_user": true,
+      "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+      "linked_uses_verified_installed_module": true,
+      "native_2d_pointer_maps_source_atom_431": true,
+      "original_assertion_opens": true,
+      "source_back_retains_model_and_selection": true,
+      "focus_moves_camera_and_preserves_selection": true,
+      "shared_studio_with_visible_canvas": true,
+      "expanded_studio_toggle_fits_inside_3d_view": true,
+      "native_3d_pointer_selects_original_role": true,
+      "native_pointer_can_collapse_studio_and_keep_the_link": true,
+      "frame_retires_2d_selection": true,
+      "preview_close_unmounts_only_its_frame": true,
+      "preview_close_restores_focus_to_the_card": true,
+      "preview_restart_has_fresh_state": true,
+      "workspace_picker_reopen_binds_exact_occurrence": true,
+      "workspace_reopen_retires_preview": true,
+      "reopened_assertion_remains_exact": true,
+      "return_to_deck_releases_the_open_preview": true,
+      "repeat_occurrence_declines_link": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "errors": [],
+    "studio_geometry": {
+      "layout": "split",
+      "viewportWidth": 649,
+      "left": 301.5,
+      "right": 323.5,
+      "closeTitle": "Close (Esc)",
+      "canvasWidth": 314,
+      "canvasLeft": 335
+    }
+  },
+  "qt_scoped_first_run": {
+    "state": "failed",
+    "checks": {
+      "no_link_at_deck_root": true,
+      "bts_uses_original_zip_module": true,
+      "exact_original_binding": true,
+      "preview_waits_for_user": true,
+      "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+      "linked_uses_verified_installed_module": true,
+      "native_2d_pointer_maps_source_atom_431": true,
+      "original_assertion_opens": true,
+      "source_back_retains_model_and_selection": true,
+      "focus_moves_camera_and_preserves_selection": true,
+      "shared_studio_with_visible_canvas": true,
+      "expanded_studio_toggle_fits_inside_3d_view": true,
+      "native_3d_pointer_selects_original_role": true,
+      "native_pointer_can_collapse_studio_and_keep_the_link": true,
+      "frame_retires_2d_selection": true,
+      "independent_3d_dock_keeps_unbound_model": true,
+      "preview_close_unmounts_only_its_frame": true,
+      "preview_close_restores_focus_to_the_card": true,
+      "preview_restart_has_fresh_state": true,
+      "workspace_picker_reopen_binds_exact_occurrence": true,
+      "workspace_reopen_retires_preview": true
+    },
+    "errors": [
+      "Error: Page condition timed out"
+    ],
+    "studio_geometry": {
+      "layout": "split",
+      "viewportWidth": 649,
+      "left": 301.5,
+      "right": 323.5,
+      "closeTitle": "Close (Esc)",
+      "canvasWidth": 314,
+      "canvasLeft": 335
+    },
+    "observed": "First scoped run passed 21 checks. After reopening the saved workspace, the 1BRS frame stayed on Opening model for the probe's timeout."
+  },
+  "qt_scoped_held_reload": {
+    "state": "passed",
+    "checks": {
+      "linked_preview_retires_after_each_source_return": true,
+      "native_close_preserves_card_and_compares_held_reload": true,
+      "independent_model_survives_every_linked_close": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "errors": [],
+    "teardown": {
+      "previewPagehide": 1,
+      "viewerPagehide": 1,
+      "viewerDisposeCalls": 1,
+      "viewerDisposeCompleted": 1,
+      "commandsAfterClose": []
+    }
+  },
+  "offline_linked_sketcher_pytest": {
+    "passed": 6
+  },
+  "nauta": {
+    "mapped_explorer_windows": 1,
+    "reading": "P00648",
+    "interactive_studio_confirmation": "pending"
+  },
+  "local_evidence_directory": "build/visual-receiving-20261201/1brs-split-candidate",
+  "studio_selection_capture_sha256": "589e26f8687dfc779287f29c2df23e8f7d5a2334ca5371050c4a2fb077dcf3cf",
+  "qt_scoped_retry": {
+    "state": "passed",
+    "checks": {
+      "no_link_at_deck_root": true,
+      "bts_uses_original_zip_module": true,
+      "exact_original_binding": true,
+      "preview_waits_for_user": true,
+      "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+      "linked_uses_verified_installed_module": true,
+      "native_2d_pointer_maps_source_atom_431": true,
+      "original_assertion_opens": true,
+      "source_back_retains_model_and_selection": true,
+      "focus_moves_camera_and_preserves_selection": true,
+      "shared_studio_with_visible_canvas": true,
+      "expanded_studio_toggle_fits_inside_3d_view": true,
+      "native_3d_pointer_selects_original_role": true,
+      "native_pointer_can_collapse_studio_and_keep_the_link": true,
+      "frame_retires_2d_selection": true,
+      "independent_3d_dock_keeps_unbound_model": true,
+      "preview_close_unmounts_only_its_frame": true,
+      "preview_close_restores_focus_to_the_card": true,
+      "preview_restart_has_fresh_state": true,
+      "workspace_picker_reopen_binds_exact_occurrence": true,
+      "workspace_reopen_retires_preview": true,
+      "reopened_assertion_remains_exact": true,
+      "return_to_deck_releases_the_open_preview": true,
+      "repeat_occurrence_declines_link": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "errors": [],
+    "studio_geometry": {
+      "layout": "split",
+      "viewportWidth": 649,
+      "left": 301.5,
+      "right": 323.5,
+      "closeTitle": "Close (Esc)",
+      "canvasWidth": 314,
+      "canvasLeft": 335
+    },
+    "conditions": "Run alone with 2560 MiB MemoryHigh and 3072 MiB MemoryMax. Cause of first timeout not established."
+  }
+}

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Set
 
+from . import ligand_investigation
 from .bioactivities import CLASS_ORDER
 from .labels import molecule_label
 from .relationship_store import make_derivation
@@ -70,6 +71,7 @@ def ligands_view(
     classification_rule: str = "bioactivity_class@4",
     measurement_rule: str = "measurement_identity@1",
     target_scope_rule: str = "bioactivity_target_scope@1",
+    investigation_flag_rule: str | None = None,
     _support=None,
 ) -> Dict[str, Any]:
     """Per molecule of ``deck``: its bioactivity on ``card`` and its structures.
@@ -85,6 +87,9 @@ def ligands_view(
     """
     if counting_rule not in {"ligand_measurement_count@1", COUNTING_RULE}:
         raise ValueError(f"Unknown ligand counting rule: {counting_rule!r}")
+    investigation_flag_rule = ligand_investigation.validate_rule(
+        investigation_flag_rule
+    )
     bio = card.bioactivities(
         include_indirect=include_indirect,
         thresholds=thresholds,
@@ -96,7 +101,14 @@ def ligands_view(
     excluded: Dict[str, int] = {}
     for x in bio["excluded"]:
         excluded[x["molecule_ref"]] = excluded.get(x["molecule_ref"], 0) + 1
-    in_structures = _structure_ligands(card)
+    declarations = (
+        ligand_investigation.declarations_by_component(
+            card, rule=investigation_flag_rule
+        )
+        if investigation_flag_rule
+        else None
+    )
+    in_structures = _structure_ligands(card) if declarations is None else {}
     sites = {}
     if card.relationships("has_ligand_site"):
         from .ligand_sites import ligand_sites_view
@@ -109,7 +121,14 @@ def ligands_view(
     for index, molecule_card in enumerate(deck.cards):
         records = _records(molecule_card)
         measured = [by_molecule[r] for r in sorted(records) if r in by_molecule]
-        seen = {s: f for r in records for s, f in in_structures.get(r, {}).items()}
+        investigation = None
+        if declarations is None:
+            seen = {s: f for r in records for s, f in in_structures.get(r, {}).items()}
+        else:
+            investigation = ligand_investigation.summarize(declarations, records)
+            seen = {
+                structure: group["value"] for structure, group in investigation.items()
+            }
         structures = sorted(seen)
         n_excluded = sum(excluded.get(r, 0) for r in records)
         own_sites = [sites[r] for r in sorted(records) if r in sites]
@@ -175,6 +194,11 @@ def ligands_view(
                 "excluded_measurements": n_excluded,
                 "structures": structures,
                 "structures_of_interest": sorted(s for s, f in seen.items() if f),
+                **(
+                    {"investigation_flags": investigation}
+                    if investigation is not None
+                    else {}
+                ),
                 "sites": [
                     {
                         k: site[k]
@@ -220,7 +244,18 @@ def ligands_view(
     items.sort(key=_rank)
     # Structure ligands count as molecules of the protein only where the PDB declares them
     # subject of investigation; additives and ions stay out of ``unmatched``.
-    of_interest = {r for r, flags in in_structures.items() if any(flags.values())}
+    if declarations is None:
+        of_interest = {r for r, flags in in_structures.items() if any(flags.values())}
+    else:
+        of_interest = {
+            ref
+            for ref, structures in declarations.items()
+            if any(
+                row["state"] == "declared" and row["value"] is True
+                for rows in structures.values()
+                for row in rows
+            )
+        }
     referenced = set(by_molecule) | set(excluded) | of_interest
     if _support is not None:
         _support.update(decisions=decisions, bioactivity=bio, site_lookup=sites)
@@ -234,6 +269,17 @@ def ligands_view(
             else {}
         ),
         "classification": bio["classification"],
+        **(
+            {
+                "investigation_flag_aggregation": ligand_investigation.derivation(
+                    card,
+                    *(molecule.pinned_ref() for molecule in deck.cards),
+                    rule=investigation_flag_rule,
+                )
+            }
+            if investigation_flag_rule
+            else {}
+        ),
         "measurement_counting": make_derivation(
             counting_rule,
             inputs=[card.pinned_ref(), *[c.pinned_ref() for c in deck.cards]],
@@ -274,6 +320,7 @@ def compare_ligands(
     classification_rule: str = "bioactivity_class@4",
     measurement_rule: str = "measurement_identity@1",
     target_scope_rule: str = "bioactivity_target_scope@1",
+    investigation_flag_rule: str | None = None,
 ) -> Dict[str, Any]:
     """Molecules related to both proteins, side by side, and those related to only one.
 
@@ -290,6 +337,7 @@ def compare_ligands(
         classification_rule=classification_rule,
         measurement_rule=measurement_rule,
         target_scope_rule=target_scope_rule,
+        investigation_flag_rule=investigation_flag_rule,
     )
     mine = {i["molecule_ref"]: i for i in mine_view["items"]}
     view = ligands_view(
@@ -301,6 +349,7 @@ def compare_ligands(
         classification_rule=classification_rule,
         measurement_rule=measurement_rule,
         target_scope_rule=target_scope_rule,
+        investigation_flag_rule=investigation_flag_rule,
     )
     theirs = {i["molecule_ref"]: i for i in view["items"]}
 
@@ -312,6 +361,8 @@ def compare_ligands(
             "sites",
             "observed_in",
         )
+        if investigation_flag_rule:
+            keys = (*keys, "investigation_flags")
         return {k: entry[k] for k in keys}
 
     shared = [
@@ -336,6 +387,16 @@ def compare_ligands(
             "self": mine_view["measurement_counting"],
             "other": view["measurement_counting"],
         },
+        **(
+            {
+                "investigation_flag_aggregation": {
+                    "self": mine_view["investigation_flag_aggregation"],
+                    "other": view["investigation_flag_aggregation"],
+                }
+            }
+            if investigation_flag_rule
+            else {}
+        ),
         **(
             {
                 "target_selection": {

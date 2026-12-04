@@ -105,7 +105,7 @@ def test_independent_reader_preserves_original_comparison_support_units_and_cita
         report["proteins"]["subject"]["example_shared_ligand_explanation"]["rule"][
             "rule"
         ]
-        == "ligand_deck_explanation@3"
+        == "ligand_deck_explanation@6"
     )
     observations = load(bundle / "original.observations.json")
     (partial,) = [

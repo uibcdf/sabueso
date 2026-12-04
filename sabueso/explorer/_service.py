@@ -12,6 +12,7 @@ import os
 import secrets
 import signal
 import stat
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
@@ -52,6 +53,7 @@ REFERENCE_ACTIONS = {
     "open",
     "orientation_field",
     "page",
+    "publication_assay",
     "related",
     "text_page",
     "topic",
@@ -133,6 +135,7 @@ class _Service:
         self.resolution_history = []
         self.molecular = None
         self.sketcher = None
+        self.sketcher_preparation = None
         self.linked_sketcher = None
         self.linked_sketcher_notice = None
         self.molecular_lock = asyncio.Lock()
@@ -152,13 +155,21 @@ class _Service:
         self._indexed_executor = None
         self._indexed_pending = None
         self.scope_cache = None
+        self.recovery = None
 
     @property
     def _indexed(self):
         return getattr(self.session, "read_only", False)
 
-    def _workspace_changed(self):
+    def _workspace_changed(self, *, replacement=False):
         self._workspace_revision = secrets.token_hex(16)
+        if self.sketcher_preparation is not None:
+            self.sketcher_preparation.reading_changed()
+        if replacement and self.recovery is not None:
+            self.recovery.retire_current()
+
+    def _preparation_revision(self):
+        return self._workspace_revision, self.session.revision if self.session else ""
 
     def _workspace_save_blocker(self):
         from ._workspace_scope import _sources_missing_save_closure
@@ -216,7 +227,9 @@ class _Service:
         if body["name"] == "reopen":
             self.reference = None
         if body["name"] != "save":
-            self._workspace_changed()
+            self._workspace_changed(replacement=body["name"] == "reopen")
+        elif self.sketcher_preparation is not None:
+            self.sketcher_preparation.reading_changed()
         return panel
 
     def _drawing_arguments(self, body):
@@ -299,6 +312,10 @@ class _Service:
                 if self.sketcher is not None:
                     drawing = self.sketcher.describe(self.session, panel)
                     if drawing is not None:
+                        if self.sketcher_preparation is not None:
+                            drawing["preparation"] = {
+                                "error": self.sketcher_preparation.error
+                            }
                         panel = {**panel, "drawing": drawing}
                 if self.linked_sketcher is not None:
                     linked = self.linked_sketcher.describe(self.session, panel)
@@ -319,6 +336,11 @@ class _Service:
             "workspace_saved_file": self.workspace_saved[0].name
             if self.workspace_saved
             else None,
+            **(
+                {"recovery": self.recovery.descriptor(self._workspace_revision)}
+                if self.recovery is not None
+                else {}
+            ),
         }
 
     def _query_request(self, body, *, choice=False, link=False):
@@ -515,7 +537,7 @@ class _Service:
         self.resolution = None
         self.resolution_history = []
         self._recent_workspace = None
-        self._workspace_changed()
+        self._workspace_changed(replacement=True)
         return panel
 
     def load_deck(self, raw):
@@ -531,7 +553,7 @@ class _Service:
         self.resolution = None
         self.resolution_history = []
         self._recent_workspace = None
-        self._workspace_changed()
+        self._workspace_changed(replacement=True)
         return panel
 
     def load_reading(self, raw):
@@ -554,9 +576,13 @@ class _Service:
             raw = _read_original_file(original)
             if progress is not None:
                 progress("decoding")
-        cached = self.scope_cache.lookup(raw) if self.scope_cache is not None else None
+        cached = (
+            self.scope_cache.lookup_workspace(raw)
+            if self.scope_cache is not None
+            else None
+        )
         if cached is not None:
-            return cached, None, [], True
+            return (*cached, True)
         decoded, _ = transport.read(
             io.BytesIO(raw),
             encoded_limit=transport.BYTE_LIMIT,
@@ -603,14 +629,16 @@ class _Service:
             self.workspace_saved,
         )
 
-    def _install_reading(self, session, resolution, history, *, workspace):
+    def _install_reading(
+        self, session, resolution, history, *, workspace, recovered=False
+    ):
         self.session = session
         self.reference = None
         self.resolution, self.resolution_history = resolution, history
         self.workspace_saved = None
         self._previous_workspace_saved = None
         self._recent_workspace = None
-        self._workspace_changed()
+        self._workspace_changed(replacement=not recovered)
         if workspace:
             self._saved_workspace_revision = self._workspace_revision
 
@@ -670,6 +698,8 @@ class _Service:
         self.workspace_saved = (path, receipt["bundle_digest"])
         self._recent_workspace = receipt.get("_recent")
         self._saved_workspace_revision = revision
+        if self.recovery is not None and revision == self._workspace_revision:
+            self.recovery.retire_current()
 
     def workspace(self, body, *, reopen=False, _progress=None):
         self._require_no_background_save()
@@ -711,7 +741,7 @@ class _Service:
                 history,
             )
             self.reference = None
-            self._workspace_changed()
+            self._workspace_changed(replacement=True)
             self._saved_workspace_revision = self._workspace_revision
         else:
             from ._workspace import save_workspace
@@ -802,6 +832,37 @@ class _Service:
                 body=self.sketcher.modules[name], content_type="text/javascript"
             )
 
+        async def start_sketcher_preparation(request):
+            preparation = self.sketcher_preparation
+            if preparation is None or self.sketcher is None:
+                raise web.HTTPNotFound()
+            body = await request.json()
+            async with self.lock:
+                if (
+                    self.session is None
+                    or not isinstance(body, dict)
+                    or set(body) != {"revision"}
+                    or body["revision"] != self.session.revision
+                ):
+                    raise ArgumentError("The drawing reading changed. Open it again.")
+                if self._indexed_pending and not self._indexed_pending[0].done():
+                    raise ArgumentError("Wait for the current navigation to finish.")
+                panel = await asyncio.to_thread(self.panel)
+                source = await asyncio.to_thread(
+                    self.sketcher.preparation_request, self.session, panel
+                )
+                return web.json_response(preparation.start(*source), status=202)
+
+        async def sketcher_preparation(request):
+            preparation = self.sketcher_preparation
+            if preparation is None:
+                raise web.HTTPNotFound()
+            ref = request.match_info["ref"]
+            if request.method == "POST":
+                return web.json_response(preparation.cancel(ref))
+            async with self.lock:
+                return web.json_response(preparation.status(ref))
+
         async def linked_sketcher_asset(request):
             name = request.match_info["name"]
             async with self.lock:
@@ -868,6 +929,43 @@ class _Service:
             async with self.lock:
                 result = self.workspace_state()
             return web.json_response({"workspace_state": result})
+
+        async def recovery(request):
+            store = self.recovery
+            if store is None:
+                raise web.HTTPNotFound()
+            if request.method == "GET":
+                return web.json_response(
+                    {"recovery": store.descriptor(self._workspace_revision)}
+                )
+            body = await request.json()
+            async with self.lock:
+                if request.path.endswith("-discard"):
+                    if body != {}:
+                        raise ArgumentError("Invalid recovery discard request.")
+                    store.discard_offer()
+                    return web.json_response(
+                        {"recovery": store.descriptor(self._workspace_revision)}
+                    )
+                if self.reading_open.descriptor() is not None:
+                    raise ArgumentError(
+                        "Finish opening the current file before recovery."
+                    )
+                self._require_no_background_save()
+                self._validate_workspace_request(body, background=True)
+
+                from ._workspace import read_workspace
+
+                source = store.require_offer()
+                session, resolution, history = await asyncio.to_thread(
+                    read_workspace, source, self.output_directory
+                )
+                result = await asyncio.to_thread(session.panel) if session else None
+                self._install_reading(
+                    session, resolution, history, workspace=False, recovered=True
+                )
+                store.adopted(self._workspace_revision)
+                return web.json_response(self.response(result))
 
         async def load(request):
             body = await request.json()
@@ -1012,6 +1110,10 @@ class _Service:
         expiry = None
 
         async def close_workers(application):
+            if self.sketcher_preparation is not None:
+                await self.sketcher_preparation.close()
+            if self.recovery is not None:
+                await self.recovery.stop()
             job = self._background_save
             if job is not None:
                 job.cancel()
@@ -1045,6 +1147,8 @@ class _Service:
             reopen = request.path.endswith("-reopen")
             async with self.lock:
                 self._require_no_background_save()
+                if self.recovery is not None:
+                    self.recovery.cancel()
 
                 def progress(phase):
                     self._save_phase = phase
@@ -1109,6 +1213,8 @@ class _Service:
                 self._require_no_background_save()
                 self.reading_open.require_slot()
                 self._validate_workspace_request(body, background=True)
+                if self.recovery is not None:
+                    self.recovery.cancel()
                 job = self._background_save = _BackgroundSave(body["state_ref"])
                 job.task = asyncio.create_task(run_background_save(job, body))
                 # Retain the save if its client leaves, and collect failures either way.
@@ -1174,12 +1280,18 @@ class _Service:
                 web.post("/api/workspace-save-cancel", cancel_save),
                 web.get("/api/workspace-save-progress", save_progress),
                 web.get("/api/workspace-state", workspace_state),
+                web.get("/api/recovery", recovery),
+                web.post("/api/recovery-open", recovery),
+                web.post("/api/recovery-discard", recovery),
                 web.post("/api/workspace-reopen", workspace),
                 web.get("/api/molecular", molecular),
                 web.post("/api/molecular-close", molecular_action),
                 web.post("/api/molecular-reopen", molecular_action),
                 web.post("/api/layout", layout),
                 web.get("/api/sketcher/module/{name}", sketcher_module),
+                web.post("/api/sketcher/prepare", start_sketcher_preparation),
+                web.get("/api/sketcher/prepare/{ref}", sketcher_preparation),
+                web.post("/api/sketcher/prepare/{ref}/cancel", sketcher_preparation),
                 web.get(LINKED_SKETCHER_URL + "{name:.+}", linked_sketcher_asset),
             ]
         )
@@ -1194,12 +1306,45 @@ async def _run(args, resolver=None):
     service = _Service(args.output_directory, resolver=resolver)
     runner, bootstrap_owned = None, None
     index = getattr(args, "experimental_index", None)
+    preparer = getattr(args, "sketcher_preparer", None)
+    renderer = getattr(args, "experimental_sketcher_renderer", None)
+    sketcher = getattr(args, "sketcher_handoff", None)
+    if renderer and not (preparer and sketcher):
+        raise ArgumentError(
+            "The experimental renderer requires a Sketcher handoff and worker."
+        )
+    recovery = getattr(args, "experimental_recovery", False)
+    host_pipe, clean_close = None, False
+    if preparer or recovery:
+        from ._workspace_recovery import CLEAN_CLOSE
+
+        host_pipe = sys.stdin.fileno()
+
+        def retire_host():
+            nonlocal clean_close
+            loop.remove_reader(host_pipe)
+            try:
+                clean_close = os.read(host_pipe, 1) == CLEAN_CLOSE
+            finally:
+                stop.set()
+
+        loop.add_reader(host_pipe, retire_host)
     try:
-        sketcher = getattr(args, "sketcher_handoff", None)
+        if recovery:
+            from ._workspace_recovery import _WorkspaceRecovery
+
+            service.recovery = _WorkspaceRecovery(args.output_directory)
+            service.recovery.open()
         if sketcher:
             from ._sketcher import _Sketcher
 
-            service.sketcher = _Sketcher(sketcher)
+            service.sketcher = _Sketcher(sketcher, renderer)
+        if preparer:
+            from ._sketcher_preparation import _SketcherPreparation
+
+            service.sketcher_preparation = _SketcherPreparation(
+                preparer, service._preparation_revision
+            )
         linked = getattr(args, "linked_sketcher_handoff", None)
         if linked:
             from ._linked_sketcher import _LinkedSketcher
@@ -1279,8 +1424,12 @@ async def _run(args, resolver=None):
         if args.reading and index is None:
             # The first request observes the job after this event-loop turn.
             service.reading_open.start(args.reading, service._opening_revisions())
+        if service.recovery is not None:
+            service.recovery.start(service)
         await stop.wait()
     finally:
+        if host_pipe is not None:
+            loop.remove_reader(host_pipe)
         if service._indexed_pending is not None:
             service._indexed_pending[1].set()
         try:
@@ -1288,9 +1437,15 @@ async def _run(args, resolver=None):
                 await runner.cleanup()
         finally:
             try:
+                if service.sketcher_preparation:
+                    await service.sketcher_preparation.close()
                 if service.molecular:
                     await service.molecular.close()
             finally:
+                if service.recovery is not None:
+                    if clean_close:
+                        service.recovery.retire_current()
+                    service.recovery.release()
                 _remove_bootstrap(args.bootstrap, bootstrap_owned)
                 if service._indexed_executor is not None:
                     service._indexed_executor.shutdown(wait=True)
@@ -1304,9 +1459,12 @@ def _main():
     inputs.add_argument("--reading", type=Path)
     parser.add_argument("--experimental-index", type=Path)
     parser.add_argument("--experimental-scope", action="store_true")
+    parser.add_argument("--experimental-recovery", action="store_true")
     inputs.add_argument("--deck", type=Path)
     parser.add_argument("--experimental-model", type=Path)
     parser.add_argument("--sketcher-handoff", type=Path)
+    parser.add_argument("--sketcher-preparer", type=Path)
+    parser.add_argument("--experimental-sketcher-renderer", type=Path)
     parser.add_argument("--linked-sketcher-handoff", type=Path)
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--bootstrap", type=Path, required=True)

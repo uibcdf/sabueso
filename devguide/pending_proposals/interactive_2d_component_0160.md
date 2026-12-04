@@ -70,9 +70,11 @@ The resulting `handoff-manifest.json` must match its recorded SHA-256
 Set that value as `handoffSha256` in the binding and place the binding beside
 the staged manifest. The earlier prototype's manifest has its own digest.
 
-In the Card overview, choose **Open interaction preview**. **Open retained
-1BRS reference** opens the original assertion. Back returns to the same live
-preview. Closing the preview, choosing a different occurrence or reopening
+In the Card overview, choose **Open interaction preview**. The preview uses
+the workspace width and keeps its close, original reference and Deck
+controls above the linked frame. **Open retained 1BRS reference** opens the
+original assertion. Back returns to the same live preview. Closing the
+preview, returning to the Deck, choosing a different occurrence or reopening
 the workspace retires the live preview. Its visual state remains temporary.
 The complete and prepared readers both verify the binding before offering it.
 
@@ -90,6 +92,414 @@ missing-resource and incompatible-manifest controls passed seven checks
 each. MolSysViewer logs an unknown exported camera-sync record while the
 tested selection and focus still work. [Receiving receipt](../evidence/interactive_linked_sketcher_20261125.json) ·
 [MolSysViewer #373](https://git.uibcdf.org/MolI/molsysviewer/issues/373)
+
+### Admit the updated 1BRS overlay in the reading service
+
+Use the provider ZIP delivered in `6db9253b6e1f9ea06c34874abb533d29629e57ff`.
+Verify its SHA-256 `a3cdd24c70f2af10071a4f433cf4f3dd11f3d50530dd686b8b09521930a9ffed`.
+Apply its files to a separate copy of the original verified site. Check the
+delivered `SHA256SUMS` and all 67 files in the resulting manifest.
+The updated digest is
+`506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9`.
+The overlay replaces the two controller scripts and supplies the matching
+manifest and binding. The source assertion and Deck occurrence retain their
+original identifiers. [Provider delivery](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/6db9253b6e1f9ea06c34874abb533d29629e57ff/devguide/TESTS_AND_VALIDATION.md#current-1brs-overlay-for-sabueso-admission)
+
+The Linux CLI service accepts both delivered manifests with their own exact
+binding. The remote receiver uses the updated binding and the original
+public Deck. It saves at the Deck root and opens the same portable workspace
+through the complete reader and a fresh service with a prepared cache.
+Both requests reach the same native assertion through `drawing_source`
+and return to the same Card and Deck. The service offers the preview only
+in the linked occurrence and serves all 34 expected resources byte for byte
+to an authenticated client in that occurrence. It refuses the stale source
+action and the repeated occurrence.
+
+The diagnostic wheel installed outside the checkout reproduces both readers
+from the byte-identical portable workspace. With a modified
+`structure.mjs`, the service reports the integrity failure and withholds
+the linked preview. In both readers, **Sources** still opens the same
+retained assertion. **Back** restores the Sources page and the linked
+Card occurrence, and the Deck return restores the original Deck.
+[Installed headless receiving](../evidence/interactive_1brs_installed_headless_20261130.json)
+
+This pass covers manifest admission, asset serving and reading navigation.
+The [December 1 graphical checkpoint](#receive-the-updated-drawings-in-linux-qt)
+exercises visual 2D/3D selection and disposal during a held reload.
+[Headless receiving record](../evidence/interactive_1brs_headless_admission_20261130.json)
+
+## Proposed production preparation and native Qt receiving
+
+For P1.2, carry versioned preparation requests through asynchronous JSON jobs
+on the existing Sabueso loopback HTTP origin. Sabueso resolves the exact
+retained source and reading occurrence and owns the job lifetime. An installed
+MolSysSketcher Python companion would run the pinned RDKit provider in an
+owned child process using structured stdio. MolSysSketcher owns preparation
+and document validation. Its development worker at `519027e3` returned a
+version 1 document for the public BTS source with RDKit `2026.09.2` and a
+typed `MSS-RDKIT-MALFORMED` result for invalid source text.
+
+Map the web adapter's abort signal to explicit job cancellation. Keep the
+worker slot until the process settles or is reaped. Only apply a validated
+result to the exact current request and reading. The first joint Qt check
+should cover BTS preparation, malformed data, missing companion, timeout,
+cancellation, occurrence change and independent dock lifetime.
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149)
+
+### Prepare retained BTS in the Linux Qt receiver
+
+To repeat the original standalone trial, use the public fixture-derived BTS
+Card twice in a Deck, the pinned
+`bts_handoff_20261124.zip`, and the provider's private
+`molsyssketcher-preparer.pyz`. Generate the Card with
+`devtools/prepare_explorer_walkthrough.py`. Its `ligand-card.json` can be
+read through `Card.from_dict` and saved as a repeated Deck with
+`save_deck_jsonl`. Follow the provider's
+[relocated worker instructions](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/c92dcd0a586778e5e21b35a58c6ca553c4e81ad8/devguide/SABUESO_HANDOFF.md#relocated-private-worker-trial)
+to reproduce the worker artifact and its SHA-256.
+
+```bash
+node devtools/deck_explorer_journey.mjs --offscreen \
+  --python "$(command -v python)" --deck "$repeated_bts_deck" \
+  --sketcher-handoff "$bts_handoff_zip" \
+  --receive-sketcher-preparation "$sketcher_preparer_pyz" \
+  --output "$new_output_directory"
+```
+
+The Linux Qt receiver passes the exact retained declaration to the
+relocated worker. RDKit 2026.09.2 reproduces the accepted BTS document with
+17 atoms and 18 bonds. The module served by Sabueso admits and draws that
+document in the running Qt page. The malformed control returns
+`MSS-RDKIT-MALFORMED` while the accepted reading stays available. Both Deck
+occurrences retain independent bindings. The ordinary source action refuses
+the first occurrence's stale revision and returns from the exact SMILES
+field to the second occurrence.
+
+The direct developmental receiver invokes the worker outside the application.
+[Linux receiving record](../evidence/interactive_sketcher_preparation_20261130.json)
+
+### Prepare the drawing in the Explorer
+
+Pass the existing BTS visual ZIP and the
+[currently admitted worker](#receive-the-updated-worker-from-a-private-wheel).
+
+```bash
+python -m sabueso.explorer --deck "$repeated_bts_deck" \
+  --sketcher-handoff "$bts_handoff_zip" \
+  --sketcher-preparer "$sketcher_preparer_pyz" \
+  --output-directory "$new_output_directory"
+```
+
+**Prepare drawing** asks the existing authenticated loopback service to prepare
+the current retained ligand source. The request carries the reading revision.
+The service resolves the exact captured Card, Deck occurrence and asserted
+descriptor. It stages only the pinned worker bytes and gives that child the
+versioned structured stdio request. The child slot remains occupied until exit
+and reaping. The result must match the admitted document for that exact Card
+before the page can offer it to the Sketcher module.
+
+**Cancel preparation** retires the running job. Navigating to a different
+reading revision and exiting the host also retire pending jobs.
+After 15 seconds of worker execution, a timed-out child is killed and reaped.
+Cancellation and failures keep the accepted drawing, its current selection,
+zoom and source navigation. Missing or changed worker bytes show an immediate
+drawing-panel diagnostic. The independent MolSysViewer dock keeps its own
+lifetime. The job and the drawing operation stay outside saved Knowledge.
+
+The first application trial uses the earlier worker and covers the verified
+public BTS capture. [Checkout receiving](../evidence/interactive_sketcher_jobs_20261130.json)
+
+### Receive the updated worker from a private wheel
+
+Use the private worker ZIP delivered in MolSysSketcher commit
+`152737795d4e53ef7664130000cacecfda609af9`. Its outer SHA-256 is
+`bad68f66352582b40319a19a72dbf1aba9afcad076de09a26057676bfcf5ba9d`.
+Extract the verified ZIP into a new directory and run
+`sha256sum -c SHA256SUMS` there. Use the enclosed
+`molsyssketcher-preparer.pyz` with `--sketcher-preparer`. The admitted
+zipapp SHA-256 is
+`3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3`.
+[Provider instructions and archive](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/152737795d4e53ef7664130000cacecfda609af9/devguide/SABUESO_HANDOFF.md#current-worker-for-sabueso-admission)
+
+A noneditable diagnostic Sabueso wheel runs the verified zipapp from an
+isolated Linux environment that uses the provisioned `MolI_dev@3.14`
+dependencies. The included public request returns the same BTS document with
+17 atoms and 18 bonds. Five malformed decoder inputs return
+`MSS-RDKIT-ARGUMENT`. The Qt application receives preparation in the second
+Deck occurrence after cancellation, timeout and retirement in the first.
+The independent 1TCD viewport stays live. A separate Qt run with the earlier
+worker shows its refusal and preserves the drawing and source return.
+
+The original installed trial covered BTS.
+[Installed receiving](../evidence/interactive_sketcher_installed_worker_20261130.json)
+
+### Prepare a second retained ligand without a desktop session
+
+The same visual ZIP and worker prepare the exact public fixture-derived
+PGA Card (2-phosphoglycolic acid). Use `FixtureCCDClient("temp_data")` with
+`single_molecule_card(ccd=client.components(["PGA"]))`. The admitted drawing
+uses the `SMILES_stereo` from the Card's `pdb.ligand:PGA` assertion. The
+bundled profile records the exact Card and assertion IDs, public source
+digest, and RDKit's version 1 drawing. The underlying wwPDB CCD fixture
+and its licence are recorded in [the fixture notice](../../temp_data/NOTICE.md).
+Sabueso presents the provider result as a depiction outside the Card's Knowledge.
+[Bundled profile](../../sabueso/explorer/_assets/pga_drawing.json)
+
+Headless HTTP receiving checks the standalone Card and the first and third
+occurrences in a PGA/SO4/PGA Deck. The admitted worker produces the exact
+nine-atom, eight-bond document. SO4 stays readable and refuses preparation.
+The service rejects a stale reading revision, retires the previous job when
+the reading changes, opens the original assertion, and returns to the exact
+occurrence. The prepared reader repeats the source and Back path after
+reopening the portable workspace. The same checks, including a BTS control,
+pass in the editable checkout and in a noneditable Linux diagnostic wheel.
+The pinned JavaScript module also accepts the prepared document directly in Node.
+[Headless receiving receipt](../evidence/interactive_pga_preparation_20261130.json)
+
+P1.2 remains open for preparation across other retained declarations and
+supported companion distribution. The comparison still requires the complete
+admitted result, including provider metadata. The PGA graphical lifecycle
+can be received when a desktop session is available.
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149)
+
+### Validate a first drawing against its retained declaration
+
+The headless receiving probe starts with unbundled public SO4 and a second
+capture of the same Card. For this trial, Sabueso selects one retained wwPDB
+CCD `same_as` assertion supporting the Card's identity, reads its literal
+`SMILES_stereo`, and binds the request to a digest of the exact Card pin
+and assertion. It refuses absent support, a mismatched identity, missing
+stereochemical text and competing declarations. The Deck occurrence and
+reading revision remain application job state.
+
+The pinned worker prepares SO4 with five atoms and four bonds.
+MolSysSketcher's `receiveMolecularPreparation` validates the full version 1
+response against the request, including the document ID, original source,
+molecular context and depiction generation. It also verifies graph shape,
+depiction and export structure. It refuses a result from another capture
+even when the text is identical. A deliberate control supplies a structurally
+valid unrelated graph with matching request fields and passes this validator.
+Scientific graph correspondence therefore still relies on the pinned worker
+and its qualified RDKit runtime. The service now rejects duplicate JSON names
+and non-finite numbers before accepting a worker response.
+
+The validator is present in the tested clean MolSysSketcher source build.
+The original BTS visual ZIP exposes supplied-document validation. The
+[experimental Explorer route](#receive-a-first-drawing-through-explorer)
+serves the newer module from a separately verified local ZIP.
+[Headless probe receipt](../evidence/interactive_sketcher_first_drawing_20261130.json)
+
+### Receive a first drawing through Explorer
+
+Pass `--experimental-sketcher-renderer "$renderer_zip"` with the verified BTS
+ZIP under `--sketcher-handoff` and worker under `--sketcher-preparer`.
+The experimental option is for development with the clean MolSysSketcher
+build at `bfd6901bd0995336fc1091d11259b0e6371f0b9f`. It serves the 41 ESM files
+from the exact renderer ZIP. The ordinary path continues using the BTS ZIP
+and the exact BTS and PGA drawing profiles. Both bundled profiles also work
+with the experimental renderer.
+
+For a first drawing, the authenticated service returns the exact request when
+starting the job. It exposes the full response only for the current reading
+after checking the request and matching the qualified provider profile. The
+frontend calls `receiveMolecularPreparation` before replacing the drawing.
+Cancellation or navigation retires the result. The original CCD assertion is
+available from the overview before preparation. The depiction stays out of
+the Card and the portable workspace.
+
+Headless receiving covers the standalone SO4 Card, both SO4 Deck occurrences,
+prepared reopening, exact Sources and Back, cancellation and a Card lacking
+the supporting relationship. It verifies each served module and executes the
+validator from the served bytes in Node. The checkout and noneditable Linux
+wheel produce matching results. The native visual lifecycle and
+supported provider delivery remain under [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+[Application receiving receipt](../evidence/interactive_sketcher_app_first_drawing_20261130.json)
+
+### Receive the renderer from staged Conda resources
+
+The same experimental flag accepts a prefix containing
+`share/molsyssketcher/asset-manifest.json`. Use the resources staged from clean
+MolSysSketcher `8a602281b132f7a91aadd5cdb7235344b8c75df6`. Sabueso admits the
+exact manifest, verifies its complete payload, and serves immutable copies
+of the 41 JavaScript modules. The separately verified worker remains required.
+The verified development ZIP remains an alternative input.
+
+The historical Conda archive `molsyssketcher-0.0.0-res_0.tar.bz2` with
+SHA-256 `9dc48d2586b1799a91e2461523e35fa95ef2cd364a263777f41da6569c71b222`
+reinstalls offline and passes the generic-resource inventory check. It exports
+supplied-document validation and lacks `receiveMolecularPreparation`. The staged
+prefix provides that export and passes the headless Explorer route from the
+editable checkout and, after relocation, an independently installed Sabueso
+wheel. Both receive SO4, exact source and Back, prepared reopening and
+cancellation. BTS and PGA keep their exact drawings.
+
+The provider continues to defer qualifying and delivering a new Conda archive.
+The staged prefix and historical archive remain separate evidence. The publisher
+still owns the supported package and companion pairing.
+[Provider delivery #1](https://git.uibcdf.org/MolI/molsyssketcher/issues/1) ·
+[Prefix receiving receipt](../evidence/interactive_sketcher_conda_prefix_20261130.json)
+
+### Receive the updated drawings in Linux Qt
+
+On 2026-12-01 the editable `MolI_dev@3.14` checkout ran the actual Qt window
+at 1280×900 in Linux Xvfb with software rendering. The staged renderer and
+verified worker draw PGA (9 atoms and 8 bonds) and SO4 (5 atoms and 4 bonds)
+from the original CCD declarations. SO4 starts without a drawing. Both
+keep the selected atom and zoom after opening the original assertion and
+going Back. The second occurrence prepares independently in each case.
+To regenerate the public Deck, use `devtools/prepare_retained_sketcher_probe.py
+--visual-deck <deck.jsonl>`. Run `devtools/deck_explorer_journey.mjs` with
+`--receive-retained-drawing`, the Deck and the documented renderer, BTS ZIP
+and worker inputs.
+
+The updated 1BRS overlay passes 2D pointer mapping (source atom 431 to
+Viewer index 29), inverse selection through THR 42, focus, frame retirement,
+exact source and Back, native close and fresh preview, and reopening the
+portable workspace at the bound occurrence. The repeated occurrence refuses
+the link. The first receiver sampled THR 42 while Studio was still settling.
+The failure capture shows it visible by capture time. The receiver now waits
+for a hit-tested position before dispatching the pointer.
+
+With the provider's held-reload receiver, two warmups and one held cycle
+pass in the experimental prepared reader beside the independent 1TCD model.
+Closing during `clear_all` emits one pagehide in each frame, completes one
+Viewer disposal and issues zero commands after close. The model dock stays
+active. Supported provider delivery remains under Sabueso #149 and native
+announcement receiving is below.
+[Receiving receipt](../evidence/interactive_linux_visual_20261201.json)
+
+### Receive linked 1BRS on the desktop
+
+In a Nauta session with X11 forwarding from `MolI_dev@3.14`, the participant
+opened **Open interaction preview** on the first `P00648` occurrence, the
+second entry in the public Deck. They confirmed a visible highlight in the
+3D subset after selecting a participant in the 2D diagram. On expanding
+Studio, they reported that the panel filled the embedded viewer and they
+could no longer continue the reverse-selection task. At 1280×900 the
+original 511 px viewport placed the expanded Studio collapse control at
+x=560–586 px. The collapsed Studio control was at x=0–26 px.
+
+Sabueso now gives this preview the workspace width. For moderately narrow
+windows, the staged 1BRS document uses its single-column layout to keep
+the Studio control within the 3D viewport. The top-level Close and Return
+to Deck remain accessible independently of the embedded controls. Source
+and Back preserve the same live frame. The standalone embedding follow-up
+is with MolSysViewer, under the narrow-viewport use case in the
+[embedding discussion](https://git.uibcdf.org/MolI/molsysviewer/issues/358).
+The complete and prepared paths measure a 649 px 3D viewport and receive
+native THR 42 selection and Studio collapse. The participant confirmed the
+retry in the expanded preview on Nauta. Follow-up stays under
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+[Studio embedding receipt](../evidence/interactive_1brs_studio_preview_20261201.json)
+
+### Identify the Viewer runtime and Studio mode
+
+The admitted 1BRS `viewer.js` matches the generated MolSysViewer file in
+`2a58c31d1eb6a190401d6b77f86d6e738992526e` (2026-11-19). The example's
+`structure.mjs` creates the controller with `hasInitialStructures: true` and
+leaves `panelModeStyle` unset. The current constructor retains the legacy
+drawer when the example uses those options.
+
+The local Viewer checkout `acf2edd211def5e3c9180a6c6849566694f3a894` and
+verified Forgejo `main` `3d817eae0ef1da7cba31e593c9805c97de0793b8` have
+identical TypeScript runtime source and `viewer.js`. The current shared
+Studio includes the docked-canvas correction in `628a1951`.
+[MolSysViewer #385](https://git.uibcdf.org/MolI/molsysviewer/issues/385)
+
+A default `MolSysView()` resolves to `standard`, `compact` and `integrated`
+with the panel-style preference unset. The provider's local standalone Qt
+launcher on public 1TCD emits the integrated layout and opens Studio with
+the visible Close control of the shared card.
+
+In standalone copies of the same staged example, Linux Qt compares the
+admitted and current runtimes at a 513 px inner viewport. Both runtimes
+with the original options leave the drawer close control at x=560–586 px
+and reduce the canvas width to zero while Studio is open. With the current
+runtime and explicit `integrated` or `split`, the shared Studio has an
+accessible Close control. Both modes pass forward source atom 431 to
+Viewer index 29, reverse THR 42 to source atom 2400, and keep that selection
+after closing Studio. `split` leaves a 246 px canvas beside Studio. The
+diagnostic supplies an explicit Open Studio control and disables Python
+authority. A new versioned handoff needs those host choices and the exact
+consumer source/Back and lifetime receiving.
+
+The independent `--experimental-model` route imports the editable Viewer
+Python checkout and serves its own current file through `RemoteSessionService`.
+The client-rendered session starts with `drawer`, and the provider documents
+remote sessions as an unsupported post-1.0 preview. This is a separate
+integration from the pinned 1BRS handoff.
+[Viewer audit](../evidence/interactive_1brs_viewer_review_20261201.json)
+
+### Receive the split Studio candidate in Sabueso
+
+A local development handoff uses the committed MolSysViewer runtime from
+`acf2edd211def5e3c9180a6c6849566694f3a894`. The embedded host explicitly selects
+`split`, declares a read-only Viewer session and exposes Open Studio above the
+canvas. The provider staging function preserves the verified MolSysSketcher
+module and the original 1BRS model, Card, occurrence and SourceAssertion.
+Only an isolated Sabueso copy admits the candidate manifest.
+
+The complete Qt journey keeps a 314 px model canvas beside Studio in the
+649 px viewport. The native Close control preserves the reverse selection of
+THR 42 (source atom 2400). The original source and Back, save/reopen and refusal
+for a second occurrence all pass. The scoped native-close probe retires a
+held reload with one Viewer disposal and no late commands. The independent
+1TCD dock survives. The first scoped save/reopen run times out when the 1BRS
+frame starts again. All 27 checks pass on a standalone retry with a higher
+memory threshold. The cause of the first timeout remains undetermined.
+One window opened at the original P00648 reading on Nauta for participant
+confirmation. Provider packaging and admission remain under
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+[Candidate receipt](../evidence/interactive_1brs_split_candidate_20261201.json)
+
+### Use the native MolSysViewer controls
+
+The maintainer asked to keep the MolSysViewer canvas and its own top-right
+controls. The revised candidate restores the original frame HTML and mounts
+the runtime's compact controls on the canvas host. The native hover target
+reveals the overlay. The panel icon opens the shared split Studio and its
+Close control keeps the selected 3D group and linked diagram highlight.
+The Viewer controller owns the controls and releases them on disposal.
+
+All 28 checks in the complete Qt journey pass, including the native hover
+and panel click, selection in both directions, source and Back, and exact
+save/reopen. The scoped held-reload run passes with the independent 1TCD
+dock and one disposal. The maintainer confirmed the native hover controls,
+split Studio and highlight preservation on Nauta.
+[Native controls receipt](../evidence/interactive_1brs_native_controls_20261201.json)
+
+### Admit the provider's native-controls handoff
+
+MolSysSketcher delivered the local development handoff
+`1brs-native-controls@1` using staging revision
+`f5ac0f5bcf9ba100caee97c808586b9e82439b68`. The delivered site matches the
+Nauta candidate byte for byte. Its manifest SHA-256 is
+`52273eff7f7a1f9cdc962453c99a164fd081e876b4e4cdaaf7f10b6322476a6c`.
+The optional Sabueso receiver admits that exact manifest and its binding
+through `--linked-sketcher-handoff`, alongside the two prior development
+manifests. The original 1BRS source bytes and the exact P00648 occurrence and
+SourceAssertion carry forward. This receiving covers the local Linux Qt
+development handoff under
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+
+The normal Linux Qt launcher passes the complete and scoped journeys with
+28 and 29 checks. From both the editable checkout and a diagnostic wheel,
+the loopback service verifies the 34 authenticated resources, exact source
+and Back, and refusal at the repeated Deck occurrence. A modified controller
+file is refused in both readers. The same SourceAssertion stays reachable
+through ordinary Sources, with the same Card and Deck return.
+[Provider admission receipt](../evidence/interactive_1brs_provider_admission_20261201.json)
+
+### Native accessibility in Qt
+
+For P5.1, the checked `MolI_dev@3.14` Qt 6.11.2 installation declares
+`QT_FEATURE_accessibility_atspi_bridge=-1` in its QtGui headers and CMake
+metadata. The next receiver needs a compatible Linux Qt and PySide build
+with the bridge enabled. Run the public 1BRS inspector in the actual desktop
+host with a native AT-SPI observer and record the platform event before
+querying the updated tree. Record synthesized speech and participant
+receiving separately.
+[MolSysSketcher #22](https://git.uibcdf.org/MolI/molsyssketcher/issues/22)
 
 ## Internal readiness tracking (2026-11-23)
 

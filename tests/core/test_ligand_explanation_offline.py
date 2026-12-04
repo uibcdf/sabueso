@@ -200,7 +200,7 @@ def test_public_site_and_crossing_match_native_views_with_distinct_pins(public):
         assert explained["item"] == site
         assert explained["classification"]["rule"] == "annotated_site_overlap@3"
         assert explained["site"]["relationship"]["id"] == site["relationship_id"]
-        assert explained["rule"]["rule"] == "ligand_site_explanation@1"
+        assert explained["rule"]["rule"] == "ligand_site_explanation@2"
         assert explained["status"] == "on_card"
 
 
@@ -235,7 +235,11 @@ def test_instance_contacts_and_relevance_sources_remain_separate(instances):
     site = card.ligand_sites()["items"][0]
     answer = card.explain_ligand_site(site["relationship_id"])
     assert answer["item"]["spans_chains"] == (["pdb:1SUX"] if instances else None)
-    assert answer["item"]["subject_of_investigation"] == {"pdb:1SUX": False}
+    assert answer["item"]["subject_of_investigation"] == {"pdb:1SUX": None}
+    group = answer["item"]["investigation_flags"]["pdb:1SUX"]
+    assert group["unknown_count"] == 1
+    assert group["declarations"][0]["state"] == "support_unavailable"
+    assert group["declarations"][0]["value"] is False
     assert answer["item"]["is_solvent"] is False
     structure = next(
         link
@@ -310,7 +314,7 @@ def test_crossing_exposes_actual_identity_class_selection_and_quantity_policy():
         "active_max"
     ] == {"value": 1, "unit": "micromolar"}
     assert explained["sites"][0]["item"]["site_class"] == "overlaps_annotated_site"
-    assert answer["rule"]["rule"] == "ligand_deck_explanation@3"
+    assert answer["rule"]["rule"] == "ligand_deck_explanation@6"
     assert before == (card.to_dict(), molecule.to_dict(), deck.meta)
 
 

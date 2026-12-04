@@ -1,0 +1,72 @@
+{
+  "format": "sabueso.sketcher_preparation_receiving@1",
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "sabueso_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source_sha256": {
+    "devtools/deck_explorer_journey.mjs": "aa60c06d97bb9cd17451a15a30b49f3e5143c27f5a629fae96a87b15fd3b31ec",
+    "devtools/standalone_probe/receive_sketcher_preparation.mjs": "0ea5704e85879350371d400354d16039167cd0a1fa0c192a567cf9f80d3e0c1e",
+    "sabueso/explorer/_assets/app.js": "35f42e7843cf593f0367aeb27e08ab39856ac4e10fdc8d3bbf42fff9d7fa5e8f",
+    "sabueso/explorer/_sketcher.py": "3d590c29e291bfe77fd300561f7f8103d2c5bfed919bedbe8d64a5822a736596",
+    "sabueso/explorer/_service.py": "5aaa0b5353b63227d8d776e5f54993a15bd3654cd7ffcf2f7aaf9f412c2999da"
+  },
+  "provider_checkout": "c92dcd0a586778e5e21b35a58c6ca553c4e81ad8",
+  "handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+  "inputs": {
+    "card_sha256": "52098cba29aa1c068dde7dca8d636f60dee833a283d884e51677e479da146e43",
+    "source_sha256": "12ec33e38ebf5a0fbfaf0d960610807228a279b7d3bca531cd035fe4afb3a5c8",
+    "reference": "PDB CCD BTS, repeated public fixture-derived Card",
+    "prep_source_field": "/rcsb_chem_comp_descriptor/SMILES_stereo"
+  },
+  "environment": {
+    "profile": "MolI_dev@3.14",
+    "platform": "Linux Qt offscreen",
+    "python": "3.14.10",
+    "pyside6": "6.11.2",
+    "node": "24.22.3"
+  },
+  "qt": {
+    "format": "sabueso.deck_explorer_journey@1",
+    "scope": "Linux Qt Deck and original source, private MolSysSketcher worker, and the current public Sketcher module",
+    "checks": {
+      "worker_reproduces_exact_accepted_document": true,
+      "current_qt_module_accepts_and_draws_worker_result": true,
+      "malformed_worker_control_retains_original_reading": true,
+      "same_card_has_distinct_occurrence_and_revision": true,
+      "old_drawing_source_action_refuses_and_current_source_returns_exactly": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "errors": [],
+    "worker_sha256": "7da6b4f45cff4ea20844a598a960610e3a8f62902921e6832a59b39d5e13764e",
+    "result_sha256": "a114744a70e3f9629f97c7a20fb55e4d9ee27bd21ed5f03a8e2f52bdcac24260",
+    "provider": {
+      "name": "RDKit",
+      "version": "2026.09.2"
+    },
+    "first_entry_position": 0,
+    "second_entry_position": 1,
+    "input_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+    "state": "passed"
+  },
+  "selected_offline": {
+    "modules": [
+      "tests/explorer/test_linked_sketcher_offline.py",
+      "tests/explorer/test_ligand_card_offline.py"
+    ],
+    "receptor": "llm",
+    "passed": 8,
+    "elapsed_seconds": 10.96
+  },
+  "initial_observations": [
+    "The Xvfb attempt could not start because Xvfb was unavailable. The receiver then used Qt offscreen.",
+    "The first offscreen run reached the correct original assertion. The receiver now opens its nested descriptor and exact retained value before checking Back."
+  ],
+  "limits": "The receiver supervises the private worker outside the application. Application-owned HTTP jobs, runtime cancellation, timeout, and the installed companion remain P1.2 work.",
+  "retained_resources": {
+    "path": "/tmp/sabueso-sketcher-preparation.04b5yodA",
+    "owner": "MolI/sabueso#149",
+    "review": "Keep the pinned worker, input and Qt receipt until the application-owned P1.2 job receives the same public BTS case."
+  }
+}

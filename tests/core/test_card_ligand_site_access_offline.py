@@ -268,7 +268,7 @@ def test_public_historical_card_human_machine_filters_pages_and_cursor_isolation
     card = Card.from_dict(
         json.loads(Path("temp_data/frozen_cards/schema_0.3.9__P52270.json").read_text())
     )
-    expected = card.ligand_sites()
+    expected = card.ligand_sites(investigation_flag_rule=None)
     explorer = card.explore()
     human = explorer.view(TOPIC)
     monkeypatch.setattr(

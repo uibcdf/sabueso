@@ -1008,12 +1008,17 @@ def _prepare_bundle(
     """
     from .card_display_filter_v2 import needed, wrap
     from .card_exploration_shared_values_v1 import pack, sealed_size
+    from .card_ligand_investigation_reading_v1 import envelope_format, marked_objects
+    from .card_ligand_investigation_reading_v1 import wrap as wrap_investigation
 
     logical = (
         _prepare(view)
         if _navigation_refs is None
         else _prepare(view, _navigation_refs=_navigation_refs)
     )
+    investigation_format = envelope_format(marked_objects(logical))
+    pack_options = {}
+    sealed_bytes = []
     if logical["format"] in (
         "sabueso.card_exploration@31",
         "sabueso.card_exploration@33",
@@ -1025,6 +1030,8 @@ def _prepare_bundle(
         ):
             if logical["format"] == "sabueso.card_exploration@35":
                 from .card_exploration_shared_values_v12 import pack
+
+                pack_options["_sealed_bytes"] = sealed_bytes
             else:
                 from .card_exploration_shared_values_v11 import pack
         else:
@@ -1065,12 +1072,17 @@ def _prepare_bundle(
         retained_filter = False  # @15 explicitly owns chemical and retained filters.
     else:
         retained_filter = needed(logical)
-    prepared = pack(logical, max_logical_bytes)
+    prepared = pack(logical, max_logical_bytes, **pack_options)
     del logical  # Shared packing need not retain the expanded private view states.
-    transport._check("max_decoded_bytes", sealed_size(prepared), max_decoded_bytes)
+    size = sealed_bytes[0] if sealed_bytes else sealed_size(prepared)
+    transport._check("max_decoded_bytes", size, max_decoded_bytes)
     bundle = _seal(prepared)
     if retained_filter:
         outer = wrap(bundle)
+        transport._check("max_decoded_bytes", sealed_size(outer), max_decoded_bytes)
+        bundle = _seal(outer)
+    if investigation_format:
+        outer = wrap_investigation(bundle, investigation_format)
         transport._check("max_decoded_bytes", sealed_size(outer), max_decoded_bytes)
         bundle = _seal(outer)
     return bundle
@@ -1356,9 +1368,23 @@ def _restore(
     from .card_display_filter_v2 import unwrap, validate_records, verification
     from .card_exploration_shared_values_v1 import BASE_FORMATS, measure, unpack
     from .card_exploration_shared_values_v1 import FORMAT as SHARED_FORMAT
+    from .card_ligand_investigation_reading_v1 import (
+        ENVELOPES,
+        envelope_format,
+        marked_objects,
+    )
+    from .card_ligand_investigation_reading_v1 import unwrap as unwrap_investigation
 
     _require(type(owned) is bool, "Internal bundle ownership requires a boolean.")
     transport.byte_budget("max_logical_bytes", max_logical_bytes)
+    _require(
+        isinstance(bundle, dict) and type(bundle.get("format")) is str,
+        "Unsupported exploration format.",
+    )
+    investigation_report = None
+    if bundle["format"] in ENVELOPES:
+        bundle, investigation_report = unwrap_investigation(bundle, expected_digest)
+        expected_digest = bundle.get("bundle_digest")
     filter_report = None
     if isinstance(bundle, dict) and bundle.get("format") == FILTER_FORMAT:
         bundle, filter_report = unwrap(bundle, expected_digest)
@@ -1455,11 +1481,19 @@ def _restore(
             component_limit=component_limit,
             **wire_options,
         )
-        if SHARED_FORMAT == "sabueso.card_exploration@36":
-            if _result_replay is not None:
-                replay_component = physical
-            if _matching_shared_cards is not None and filter_report is None:
-                graph_key = _shared_graph_key(physical)
+        # Both formats bind the complete capture and result tokens during unpack.
+        if _result_replay is not None and SHARED_FORMAT in (
+            "sabueso.card_exploration@24",
+            "sabueso.card_exploration@36",
+        ):
+            replay_component = physical
+        if (
+            SHARED_FORMAT == "sabueso.card_exploration@36"
+            and _matching_shared_cards is not None
+            and filter_report is None
+            and investigation_report is None
+        ):
+            graph_key = _shared_graph_key(physical)
         del physical
         owned = (
             True  # Decoded containers are private, including for caller-owned packets.
@@ -1481,6 +1515,12 @@ def _restore(
                 or bundle["format"] in MOLECULE_FORMATS
             ),
             "Unsupported exploration format.",
+        )
+        investigation_readings = marked_objects(bundle)
+        _require(
+            envelope_format(investigation_readings)
+            == (investigation_report or {}).get("storage_format"),
+            "Ligand investigation declarations require their original saved envelope.",
         )
         if bundle.get("format") in (
             "sabueso.card_exploration@31",
@@ -1551,9 +1591,12 @@ def _restore(
                 representation=representation,
                 _navigation_nodes=_navigation_nodes,
                 _capture_verification=_capture_verification,
+                _investigation_readings=investigation_readings,
             )
         if filter_report is not None:
             view._explorer._session["validation"].update(filter_report)
+        if investigation_report is not None:
+            view._explorer._session["validation"].update(investigation_report)
         if graph_key is not None and not _matching_shared_cards:
             _matching_shared_cards[graph_key] = view
         return view
@@ -1571,6 +1614,7 @@ def _restore_checked(
     representation=None,
     _navigation_nodes=None,
     _capture_verification=None,
+    _investigation_readings=None,
 ):
     # Only the file decoder and fresh private serializer transfer ownership.
     # Direct internal callers keep the original defensive state-copy boundary.
@@ -1693,6 +1737,10 @@ def _restore_checked(
         from .card_exploration_shared_values_v12 import verify_header
 
         verify_header(bundle)
+    elif bundle["format"] == "sabueso.card_exploration@23":
+        from .card_exploration_shared_values_v6 import verify_header
+
+        verify_header(bundle)
     else:
         from .card_exploration_shared_values_v1 import verify_header
 
@@ -1710,8 +1758,6 @@ def _restore_checked(
             from .card_exploration_shared_values_v8 import verify_header
         elif bundle["format"] == "sabueso.card_exploration@25":
             from .card_exploration_shared_values_v7 import verify_header
-        elif bundle["format"] == "sabueso.card_exploration@23":
-            from .card_exploration_shared_values_v6 import verify_header
         elif bundle["format"] == "sabueso.card_exploration@21":
             from .card_exploration_shared_values_v5 import verify_header
         elif bundle["format"] == "sabueso.card_exploration@19":
@@ -2119,6 +2165,11 @@ def _restore_checked(
         else:
             _verify_objects(bundle, accesses)
 
+    if _investigation_readings:
+        from .card_ligand_investigation_reading_v1 import verify_objects as verify_flags
+
+        verify_flags(bundle, accesses, _investigation_readings)
+
     # Register original verified quaternary members even for human-only bundles.
     # The object exposed here is the retained wire, never verifier-created values.
     for ref, result in scientific_results.items():
@@ -2150,6 +2201,12 @@ def _restore_checked(
         "sabueso.card_exploration@33",
         "sabueso.card_exploration@35",
     ):
+        # Original access instances share one result cache across focal switches.
+        # Admission above verifies each result under its own manifest capture.
+        shared_cache = next(iter(accesses.values()))._scientific_cache
+        for access in accesses.values():
+            shared_cache.update(access._scientific_cache)
+
         if bundle["format"] in (
             "sabueso.card_exploration@33",
             "sabueso.card_exploration@35",
@@ -2856,6 +2913,12 @@ def _restore_checked(
     _require(
         root.view_ref == bundle["root_view_ref"], "Saved root view binding differs."
     )
+    if _investigation_readings:
+        from .card_ligand_investigation_reading_v1 import verify_navigation
+
+        session["ligand_investigation_readings"] = verify_navigation(
+            _investigation_readings, nodes
+        )
     if _navigation_nodes is not None:
         _navigation_nodes.update(nodes)
     if representation is not None:

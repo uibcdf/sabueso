@@ -3,7 +3,8 @@ import {useLayoutEffect,useRef} from 'react';
 type Point={result_ref:string;view_ref:string;workspace?:string;deck_context?:{entry_position:number;current_card?:{card_ref:string}};offset:number;full_text?:{offset:number}|null;trail?:unknown[]};
 export type ReadingIntent='visit'|'return'|'stay'|'reset';
 type Focus={control:string;item:string|null;column:string|null;field:string|null;history:string|null};
-type Position={top:number;left:number;focus:Focus|null};
+type Position={top:number;left:number;focus:Focus|null;disclosures:string[]};
+const disclosureSelector='details[data-reading-disclosure]';
 
 function keyOf(point:Point){return JSON.stringify([point.result_ref,point.view_ref,point.workspace??'card',point.deck_context?.entry_position??null,point.deck_context?.current_card?.card_ref??null,point.offset,point.full_text?.offset??null,point.trail?.length??null]);}
 function address(element:Element|null,root:HTMLElement):Focus|null{
@@ -43,7 +44,8 @@ export class ReadingPositionMemory{
   captureCurrent(){if(this.attached?.root.isConnected)this.remember(this.attached.root,this.attached.key);}
   remember(root:HTMLElement,key:string){
     const focus=address(document.activeElement,root)??this.points.get(key)?.focus??null;
-    this.points.delete(key);this.points.set(key,{top:root.scrollTop,left:root.scrollLeft,focus});
+    const disclosures=Array.from(root.querySelectorAll<HTMLDetailsElement>(disclosureSelector+'[open]'),item=>item.dataset.readingDisclosure!);
+    this.points.delete(key);this.points.set(key,{top:root.scrollTop,left:root.scrollLeft,focus,disclosures});
     while(this.points.size>256)this.points.delete(this.points.keys().next().value!);
   }
   attach(root:HTMLElement,key:string){this.attached={root,key};}
@@ -57,6 +59,10 @@ export function useReadingPosition(point:Point,memory:ReadingPositionMemory){
     const root=ref.current;if(!root)return;
     const position=memory.read(key),intent=memory.intent;
     memory.attach(root,key);
+    root.querySelectorAll<HTMLDetailsElement>(disclosureSelector).forEach(disclosure=>{
+      disclosure.open=position?.disclosures.includes(disclosure.dataset.readingDisclosure!)
+        ??(disclosure.dataset.readingDefaultOpen==='true');
+    });
     root.scrollTop=position?.top??0;root.scrollLeft=position?.left??0;
     const remember=()=>memory.remember(root,key);
     root.addEventListener('scroll',remember,{passive:true});root.addEventListener('focusin',remember);

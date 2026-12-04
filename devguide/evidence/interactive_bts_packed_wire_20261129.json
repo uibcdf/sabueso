@@ -1,0 +1,477 @@
+{
+  "date": "2026-11-29",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "candidate_sources_sha256": {
+    "sabueso/core/_shared_exploration_wire.py": "3e2fe78485030543eb57c56469d47cd0bc45c2838c87481630868155e534ae76",
+    "sabueso/core/card_exploration_shared_values_v6.py": "ffbd45df2e112a57970b2b5a9c7e1c7f5b339949217318a5608d98cce29ba6a6",
+    "sabueso/core/card_exploration_shared_values_v12.py": "318165c55f0b251786c766d3d9278cc87c71d0d62db1905cee684deaf7f8b6d2",
+    "sabueso/core/deck_exploration_storage.py": "4b64f5f4d9e8e806ff388980ce8f112af4c4a962c9d1ce1b1c28a0c075adf565",
+    "sabueso/explorer/_workspace.py": "e49b6294e1529a4b7c08800a55707444ad48f6557b33a7b1017f31d5befd5b60",
+    "tests/core/test_exploration_shared_values_offline.py": "7123982dd7b286de1eec642da20c9e0365c583a494a99a939ff65acf27072516",
+    "tests/core/test_card_current_protein_catalog_offline.py": "7abdb31fd3d4948605a5d4961e482dd5489ce1782c579ae61a53584fbbd3e4ab"
+  },
+  "environment": {
+    "platform": "Linux",
+    "name": "MolI_dev@3.14",
+    "python": "3.14.10",
+    "pyside6": "6.11.2",
+    "sabueso_import": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+    "editable": true
+  },
+  "input": {
+    "workload": "public BTS activity workspace",
+    "encoded_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+    "logical_bytes": 151560547,
+    "assay": "CHEMBL5138431"
+  },
+  "isolated_physical_encoding": {
+    "method": "Both format-24 packets, two repeats per arm on the same parsed values. Verify original record addresses, pool and packet bindings and the canonical bytes for every repeat.",
+    "cpu_seconds_median_by_component": {
+      "attached": {
+        "old": 0.8055217045,
+        "shared": 0.33507284700000006
+      },
+      "deck_member": {
+        "old": 0.714091875,
+        "shared": 0.3537765115
+      }
+    },
+    "samples": [
+      {
+        "component": "attached",
+        "implementation": "old",
+        "process_seconds": 0.737420978,
+        "wall_seconds": 0.7375740630086511,
+        "records": 23385,
+        "sealed_bytes": 9944094,
+        "canonical_sha256": "6838fc2915f715c2abb7de0b4d1521c9f9166eab2d7d89c030265b6c94df9b3d"
+      },
+      {
+        "component": "attached",
+        "implementation": "shared",
+        "process_seconds": 0.3324381489999999,
+        "wall_seconds": 0.332491670968011,
+        "records": 23385,
+        "sealed_bytes": 9944094,
+        "canonical_sha256": "6838fc2915f715c2abb7de0b4d1521c9f9166eab2d7d89c030265b6c94df9b3d"
+      },
+      {
+        "component": "attached",
+        "implementation": "shared",
+        "process_seconds": 0.3377075450000002,
+        "wall_seconds": 0.33801524294540286,
+        "records": 23385,
+        "sealed_bytes": 9944094,
+        "canonical_sha256": "6838fc2915f715c2abb7de0b4d1521c9f9166eab2d7d89c030265b6c94df9b3d"
+      },
+      {
+        "component": "attached",
+        "implementation": "old",
+        "process_seconds": 0.8736224310000003,
+        "wall_seconds": 0.8740396641660482,
+        "records": 23385,
+        "sealed_bytes": 9944094,
+        "canonical_sha256": "6838fc2915f715c2abb7de0b4d1521c9f9166eab2d7d89c030265b6c94df9b3d"
+      },
+      {
+        "component": "deck_member",
+        "implementation": "old",
+        "process_seconds": 0.7199315550000001,
+        "wall_seconds": 0.7201475210022181,
+        "records": 23385,
+        "sealed_bytes": 9944095,
+        "canonical_sha256": "3ce9c79f8ef1da8229228f24c29a82b4eace7ab0e1bbf1f26a1bb72880053429"
+      },
+      {
+        "component": "deck_member",
+        "implementation": "shared",
+        "process_seconds": 0.3363045470000001,
+        "wall_seconds": 0.3365841459017247,
+        "records": 23385,
+        "sealed_bytes": 9944095,
+        "canonical_sha256": "3ce9c79f8ef1da8229228f24c29a82b4eace7ab0e1bbf1f26a1bb72880053429"
+      },
+      {
+        "component": "deck_member",
+        "implementation": "shared",
+        "process_seconds": 0.3712484759999999,
+        "wall_seconds": 0.3713561820331961,
+        "records": 23385,
+        "sealed_bytes": 9944095,
+        "canonical_sha256": "3ce9c79f8ef1da8229228f24c29a82b4eace7ab0e1bbf1f26a1bb72880053429"
+      },
+      {
+        "component": "deck_member",
+        "implementation": "old",
+        "process_seconds": 0.708252195,
+        "wall_seconds": 0.7085882329847664,
+        "records": 23385,
+        "sealed_bytes": 9944095,
+        "canonical_sha256": "3ce9c79f8ef1da8229228f24c29a82b4eace7ab0e1bbf1f26a1bb72880053429"
+      }
+    ]
+  },
+  "complete_opening_comparison": {
+    "method": "Fresh source-blocked full openings pinned to CPU 5, in baseline, candidate, candidate, baseline order. Disable only format-24 enclosing-wire reuse for the baseline. Both arms apply the same header verification and original scientific replay.",
+    "arms": {
+      "baseline": {
+        "elapsed_seconds_median": 14.090827966458164,
+        "cpu_seconds_median": 14.084562068,
+        "peak_rss_kib_median": 307174.0
+      },
+      "candidate": {
+        "elapsed_seconds_median": 13.59243381547276,
+        "cpu_seconds_median": 13.586217443999999,
+        "peak_rss_kib_median": 301646.0
+      }
+    },
+    "samples": [
+      {
+        "mode": "timed",
+        "name": "baseline-a",
+        "workload": "bts",
+        "wall_seconds": 14.267522337846458,
+        "cpu_seconds": 14.261166816000001,
+        "scheduler_ns_and_switch_deltas": [
+          14261642444,
+          6276114,
+          187
+        ],
+        "bindings": [],
+        "logical_bytes": 151560547,
+        "native_admission_seconds": 13.217639136128128,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 307084,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      },
+      {
+        "mode": "timed",
+        "name": "candidate-a",
+        "workload": "bts",
+        "wall_seconds": 13.707894101040438,
+        "cpu_seconds": 13.701462507999999,
+        "scheduler_ns_and_switch_deltas": [
+          13702110337,
+          6354536,
+          180
+        ],
+        "bindings": [
+          {
+            "wall_seconds": 0.32806408288888633,
+            "cpu_seconds": 0.327879786,
+            "encoded_bytes": 9944094,
+            "physical_digest": "sha256:4a8e75d69214833578d3441fb8456eb9370c773052cda0d03625ba295417d593"
+          },
+          {
+            "wall_seconds": 0.327942106872797,
+            "cpu_seconds": 0.3278628779999999,
+            "encoded_bytes": 9944095,
+            "physical_digest": "sha256:2b03a488c6a09cec798e202443d2beb99b0e8670d8d7549013050cb9b950b6cf"
+          }
+        ],
+        "logical_bytes": 151560547,
+        "native_admission_seconds": 12.674732714891434,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 301644,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      },
+      {
+        "mode": "timed",
+        "name": "candidate-b",
+        "workload": "bts",
+        "wall_seconds": 13.47697352990508,
+        "cpu_seconds": 13.47097238,
+        "scheduler_ns_and_switch_deltas": [
+          13471113415,
+          5925493,
+          174
+        ],
+        "bindings": [
+          {
+            "wall_seconds": 0.32022638409398496,
+            "cpu_seconds": 0.32009878299999994,
+            "encoded_bytes": 9944094,
+            "physical_digest": "sha256:4a8e75d69214833578d3441fb8456eb9370c773052cda0d03625ba295417d593"
+          },
+          {
+            "wall_seconds": 0.3188052219338715,
+            "cpu_seconds": 0.31850785299999984,
+            "encoded_bytes": 9944095,
+            "physical_digest": "sha256:2b03a488c6a09cec798e202443d2beb99b0e8670d8d7549013050cb9b950b6cf"
+          }
+        ],
+        "logical_bytes": 151560547,
+        "native_admission_seconds": 12.456658551935107,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 301648,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      },
+      {
+        "mode": "timed",
+        "name": "baseline-b",
+        "workload": "bts",
+        "wall_seconds": 13.91413359506987,
+        "cpu_seconds": 13.90795732,
+        "scheduler_ns_and_switch_deltas": [
+          13908592070,
+          6098039,
+          188
+        ],
+        "bindings": [],
+        "logical_bytes": 151560547,
+        "native_admission_seconds": 12.912720582215115,
+        "cpu_affinity": [
+          5
+        ],
+        "scientific_materializations": [
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "molecule_activity_exploration_binding@1",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2",
+          "bioactivity_exploration_binding@2"
+        ],
+        "peak_rss_kib": 307264,
+        "major_faults": 0,
+        "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+        "journey": [
+          "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+          "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+          "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+        ]
+      }
+    ],
+    "scheduler_sample_order": [
+      "CPU run nanoseconds",
+      "CPU queue nanoseconds",
+      "scheduling events"
+    ]
+  },
+  "headless_cache_repair_and_archive_round_trip": {
+    "cold": {
+      "phase": "cold",
+      "case": "bts",
+      "package": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+      "version": "0.16.0+55.g7be8e899",
+      "open_seconds": 14.454057948896661,
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+      "indexed_at_opening": false,
+      "repair": null,
+      "journey": [
+        "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+        "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+        "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+      ],
+      "journey_seconds": 0.28106466215103865,
+      "managed_cache_bytes": 1745425,
+      "peak_rss_kib": 303984
+    },
+    "repair": {
+      "phase": "repair",
+      "case": "bts",
+      "package": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+      "version": "0.16.0+55.g7be8e899",
+      "open_seconds": 14.175603712210432,
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+      "indexed_at_opening": false,
+      "repair": {
+        "rejected_generation": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-506ed6955428e157b6605e2f",
+        "deleted_block": "fb3e310b7192211f9ea7491677eaaea0c1eb65afaac1b1d386cb56cc09c13298",
+        "replacement_generation": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22-425ffe4b33a1aeb4cb1e81ffb18f1b5a7bd55b6643228e85d4f817fd4914bd74-b0cbd589b16f84b2a5a32b72"
+      },
+      "journey": [
+        "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+        "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+        "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+      ],
+      "journey_seconds": 0.2897946669254452,
+      "managed_cache_bytes": 1745425,
+      "peak_rss_kib": 303972
+    },
+    "warm1": {
+      "phase": "warm1",
+      "case": "bts",
+      "package": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+      "version": "0.16.0+55.g7be8e899",
+      "open_seconds": 0.023074281867593527,
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+      "indexed_at_opening": true,
+      "repair": null,
+      "journey": [
+        "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+        "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+        "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+      ],
+      "journey_seconds": 0.0034482600167393684,
+      "managed_cache_bytes": 3589154,
+      "peak_rss_kib": 71412
+    },
+    "save": {
+      "phase": "save",
+      "case": "bts",
+      "package": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+      "version": "0.16.0+55.g7be8e899",
+      "open_seconds": 0.026454993057996035,
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "initial": "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+      "indexed_at_opening": true,
+      "repair": null,
+      "journey": [
+        "e1ee4a8c62650d777824a8e4ac1529be4e5dac61b0e95e134423dab0a54c8ed5",
+        "679f43eb9b39448625d45b18d2cdca82f40e74dbd613aac734653a909167550b",
+        "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d"
+      ],
+      "journey_seconds": 0.002782875904813409,
+      "saved_position": "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d",
+      "save_seconds": 16.298395700985566,
+      "saved_archive_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+      "managed_cache_bytes": 3589154,
+      "peak_rss_kib": 371264
+    },
+    "verify": {
+      "phase": "verify",
+      "case": "bts",
+      "package": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+      "version": "0.16.0+55.g7be8e899",
+      "open_seconds": 13.82153828884475,
+      "input_sha256": "71f1f94d65fe870bfdd86dcfaa142c5ab3118b16e97b438bbeaded81b52cba22",
+      "initial": "86bcdbb9a4dc5dd79918e05cb17bd81304cdec0a903b140bdf29851676dec95d",
+      "indexed_at_opening": false,
+      "repair": null,
+      "saved_archive_sha256": "d173f0dde55a3f388e97528030c88f4c2f44b94fe724744c26b33e86bce472c0",
+      "managed_cache_bytes": 0,
+      "peak_rss_kib": 307676
+    }
+  },
+  "saved_archive_byte_identical_to_reference": true,
+  "linux_qt": {
+    "platform": "Qt WebEngine (Linux offscreen software)",
+    "page_errors": [],
+    "routes": {
+      "bts": {
+        "checks": {
+          "prepared_assay_and_both_back_steps": true,
+          "saved_assay_and_original_return": true
+        },
+        "seconds": {
+          "prepared_open": 0.5330370339999999,
+          "prepared_journey": 0.6314072539999998,
+          "complete_saved_reopen": 14.217646240000002
+        }
+      }
+    },
+    "outcome": "passed"
+  },
+  "twelve_query_control": {
+    "mode": "timed",
+    "name": "candidate-chain",
+    "workload": "chain",
+    "wall_seconds": 4.420288159046322,
+    "cpu_seconds": 4.418476259,
+    "scheduler_ns_and_switch_deltas": [
+      4418730737,
+      1787924,
+      54
+    ],
+    "bindings": [],
+    "logical_bytes": 32400981,
+    "native_admission_seconds": 3.9681766519788653,
+    "cpu_affinity": [
+      5
+    ],
+    "scientific_materializations": [],
+    "peak_rss_kib": 165516,
+    "major_faults": 0,
+    "input_sha256": "858b3878492128f36131efd17a41dd8412ef33186c820f55b76f4e92b37e0471",
+    "journey": [
+      "8ae9803df454173ebbd0310afb4563481ed678661bcc1f4f0157f3761f93c4a4",
+      "d0194f2f1c73a05b3604d79709c75e22da886be2daba03f061ab60bc4f792cda",
+      "b95300409e149c7ade424d4888122d4f7af6133ca0c80fab9b4387ff06578a45",
+      "1147a80a3871b04ea0e44210930919c08085ede35fbb618f9944db83b13a060e",
+      "94421de37425527b9fb1dcc1a523daded69c21f65920f94aac7c7ceda129cb86",
+      "6b09a3f4da0c6b232422e1bf02210ee3f7acc0f3654eac5cb3069eac8c2b2901",
+      "50c99d8035d8adf38c9511f0b7d1d7ed0065d114d154d58613f132f93ac798b1",
+      "10e7c46fb003ee1cb51c9c43d2ada91478420c5d172f0bf47bd4589b02932762",
+      "21de164824a665755d2c22c2de18da43d943b109ace0f699c9c50351b1f502fe",
+      "55a6321950528485b5dec6891837301d722f6b9a7238a1121836ee38d98c1c93",
+      "252204299d62e38fa4303cf127565818c2c284be98505e8ae3af4b5ef2d0f64d",
+      "9b2ed2b75989c65d23dd32aa0e2d1f1dd9ebcc45b6a5991c8e526c3bc5f35707",
+      "57d69919f0e82113206ba39f0ffa3c03daec616163a883cf93a45d449009255d",
+      "b4d367fe6683b47feeced029cd35f64247330b02c613a319a62e4866d7bdfaa5",
+      "c37107c69d5c3eb2806a9d1b9b1f5d55ef1ee27d5e00ecff6e61000ea9ff5cc7",
+      "b2d269d9fc6736d22687711419f04e57876da1992d46e204add9cef3d67b2fa8"
+    ]
+  },
+  "resealed_physical_record_controls": {
+    "attached": {
+      "resealed_record_refused": true,
+      "invalid_workspace_rejected_first": true
+    },
+    "deck_member": {
+      "resealed_record_refused": true,
+      "invalid_workspace_rejected_first": true
+    }
+  },
+  "offline_selected_pytest": {
+    "shared": "PASS exit=0 | 110 passed | 10.59s",
+    "workspace": "PASS exit=0 | 11 passed, 41 deselected | 12.44s"
+  },
+  "scope": "Local editable qualification and automated Linux Qt. Participant testing stays deferred.",
+  "receiving_harness": {
+    "path": "/tmp/sabueso-bts-wire.hOWf6SPa",
+    "owner": "MolI/sabueso#124",
+    "review_trigger": "Review at the next packed-reader reproduction or S6.2 evidence review."
+  }
+}

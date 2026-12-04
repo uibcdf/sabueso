@@ -1,0 +1,94 @@
+{
+  "format": "sabueso.sketcher_preparation_jobs_receiving@1",
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source_sha256": {
+    "sabueso/explorer/__main__.py": "8057c8cfa0d4700b7ca5fe6495d6fe629e23cf3e4fc10151c2f749537240e23b",
+    "sabueso/explorer/_service.py": "f0698fa700686f9f234f2cf902133ad20637187d27571ae721cf8a655ba23bbc",
+    "sabueso/explorer/_sketcher.py": "fb9d1dc73ffe9468397eb098bdf32dc41aa29d7a81a3fd4dee667b19901166e9",
+    "sabueso/explorer/_sketcher_preparation.py": "93b7a7e8a64d37b306d59df9d361a4c9cc0b0d25534d4c691ede25339d29e335",
+    "sabueso/explorer/_assets/app.js": "1ac2c9461935e4469eef77872058a08d3635d6993491757f3c90180a0a35c0ed",
+    "frontend/explorer/src/app.tsx": "72afe7fc0d94fc1e162c5776446463a780df0e4b939c478eeb7e37937dcef144",
+    "frontend/explorer/src/ligand_drawing.tsx": "61203e6111d05dacf8b9559b7db4266a28cd6f6ba418bb368ca11d980dc05b49",
+    "devtools/deck_explorer_journey.mjs": "b0e46daba23cbbb4dc3ad949bd940962016a71c24dbe782bfa3adeda853bef2d",
+    "devtools/standalone_probe/receive_sketcher_jobs.mjs": "1a8af305741deda28ba656d21112c69402e454666d8e61eda50cef8d6382fce6",
+    "tests/explorer/test_sketcher_preparation_offline.py": "4b9125e3c2a6a84a3f88dd40eeb9648da68c669a4f2dc0eee3d911e3a5418176"
+  },
+  "environment": {
+    "profile": "MolI_dev@3.14",
+    "platform": "Linux Qt offscreen",
+    "python": "3.14.10",
+    "pyside6": "6.11.2",
+    "rdkit": "2026.9.2",
+    "node": "24.22.3",
+    "molsysviewer_source": "825f125b05dcfb58dcd3a5bde4f2c6abd3025cdc",
+    "molsysmt_source": "62f7ea71874dbb29b75c5d329e27a9ea29dc7ea3"
+  },
+  "input": {
+    "workload": "Public retained PDB CCD BTS Card in two Deck occurrences, alongside an independent 1TCD preview.",
+    "source_sha256": "12ec33e38ebf5a0fbfaf0d960610807228a279b7d3bca531cd035fe4afb3a5c8",
+    "deck_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+    "model_sha256": "b4e6f1aacef0ea7a9287d3b71f9804beffae942b3132c82e4df2ce5af918af48",
+    "handoff_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "worker_sha256": "7da6b4f45cff4ea20844a598a960610e3a8f62902921e6832a59b39d5e13764e"
+  },
+  "qt": {
+    "full_job": {
+      "format": "sabueso.deck_explorer_journey@1",
+      "scope": "Linux Qt product: supervised MolSysSketcher preparation for retained BTS",
+      "checks": {
+        "cancel_reaps_provider_and_keeps_reading_and_drawing": true,
+        "timeout_reaps_provider_and_keeps_selection_and_camera": true,
+        "leaving_first_occurrence_retires_its_preparation": true,
+        "retried_preparation_draws_exact_bts_in_the_repeated_occurrence": true,
+        "independent_molecular_dock_stays_live": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "errors": [],
+      "input_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+      "state": "passed"
+    },
+    "worker_absent": {
+      "format": "sabueso.deck_explorer_journey@1",
+      "scope": "Linux Qt product: supervised MolSysSketcher preparation for retained BTS",
+      "checks": {
+        "missing_companion_preserves_the_drawing_and_source": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "errors": [],
+      "input_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+      "state": "passed"
+    }
+  },
+  "selected_offline": {
+    "receptor": "llm",
+    "marker": "not online",
+    "scope": "Linux host with local sockets",
+    "modules": [
+      "tests/explorer/test_sketcher_preparation_offline.py",
+      "tests/explorer/test_linked_sketcher_offline.py",
+      "tests/explorer/test_ligand_card_offline.py",
+      "tests/explorer/test_bootstrap_offline.py",
+      "tests/explorer/test_workspace_recovery_offline.py",
+      "tests/core/test_package_data_offline.py"
+    ],
+    "passed": 32,
+    "elapsed_seconds": 23.41
+  },
+  "frontend": {
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "first_attempt": "The Qt worker returned an integral float for a provider option encoded as an integer by the pinned JavaScript fixture. The admission now compares equivalent JSON numbers and retains exact JSON types for other values.",
+  "limits": "Optional development route for the exact BTS source. The typed malformed response is a controlled subprocess regression. Native platform and participant receiving are deferred. General chemistry preparation and the installed companion still require qualification.",
+  "retained_resources": {
+    "path": "/tmp/sabueso-sketcher-jobs.S7hYK5hh",
+    "owner": "MolI/sabueso#149",
+    "review": "Keep the final native screenshots, receipts and public model until the installed companion receives this job."
+  }
+}

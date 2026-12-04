@@ -1,0 +1,283 @@
+{
+  "format": "sabueso.linked_1brs_provider_admission@1",
+  "date": "2026-12-01",
+  "owner_issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "sabueso_source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "loader_sha256": "d227cc9c4659d9a25e3fbd58b2f84ff0c9aff40100b2b43d219b60808da17fb7",
+  "handoff": {
+    "version": "1brs-native-controls@1",
+    "sketcherVersion": "0.0.0",
+    "viewerVersion": "0.24.1",
+    "viewerRevision": "acf2edd211def5e3c9180a6c6849566694f3a894",
+    "runtimeSha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+    "handoffSha256": "52273eff7f7a1f9cdc962453c99a164fd081e876b4e4cdaaf7f10b6322476a6c",
+    "preparedSourceSha256": "90478b3da6ec8cb15a889571d5a6cfdbfd3d0c7a2c2bd414441261930e82db43",
+    "sourceAssertionSha256": "b142606b5e20c1f0f0c0e1b5df4d063a61575eec4d26b5068e304677af59370a",
+    "sketcher_stager_revision": "f5ac0f5bcf9ba100caee97c808586b9e82439b68",
+    "binding_sha256": "d6a8316f3a808359d4bf5c2bd5c67dcfd3a244603c5f6ca8d738e97d6dd2f7d0",
+    "matches_nauta_validated_site_byte_for_byte": true,
+    "verified_file_checksums": 75,
+    "local_artifact": "/fast_data/home/diego/repos@MolI/sabueso/build/visual-receiving-20261201/inputs/linked-1brs-native-controls-v1"
+  },
+  "qt": {
+    "complete": {
+      "state": "passed",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "native_viewer_controls_reveal_in_the_top_right": true,
+        "canvas_uses_original_host_without_a_studio_bar": true,
+        "shared_studio_with_visible_canvas": true,
+        "expanded_studio_toggle_fits_inside_3d_view": true,
+        "native_3d_pointer_selects_original_role": true,
+        "native_pointer_can_collapse_studio_and_keep_the_link": true,
+        "frame_retires_2d_selection": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_close_restores_focus_to_the_card": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "return_to_deck_releases_the_open_preview": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "studio_geometry": {
+        "layout": "split",
+        "viewportWidth": 649,
+        "left": 301.5,
+        "right": 323.5,
+        "closeTitle": "Close (Esc)",
+        "canvasWidth": 314,
+        "canvasLeft": 335
+      },
+      "canvas_controls": {
+        "top": 12,
+        "rightGap": 12,
+        "canvasAtTop": true,
+        "nativeTitles": [
+          "Previous Step",
+          "Play Trajectory",
+          "Next Step",
+          "Playback settings",
+          "Panel mode (N / W)",
+          "Fullscreen",
+          "Help (H)"
+        ],
+        "hasAddedBar": false
+      }
+    },
+    "scoped": {
+      "state": "passed",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "native_viewer_controls_reveal_in_the_top_right": true,
+        "canvas_uses_original_host_without_a_studio_bar": true,
+        "shared_studio_with_visible_canvas": true,
+        "expanded_studio_toggle_fits_inside_3d_view": true,
+        "native_3d_pointer_selects_original_role": true,
+        "native_pointer_can_collapse_studio_and_keep_the_link": true,
+        "frame_retires_2d_selection": true,
+        "independent_3d_dock_keeps_unbound_model": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_close_restores_focus_to_the_card": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "return_to_deck_releases_the_open_preview": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "studio_geometry": {
+        "layout": "split",
+        "viewportWidth": 649,
+        "left": 301.5,
+        "right": 323.5,
+        "closeTitle": "Close (Esc)",
+        "canvasWidth": 314,
+        "canvasLeft": 335
+      },
+      "canvas_controls": {
+        "top": 12,
+        "rightGap": 12,
+        "canvasAtTop": true,
+        "nativeTitles": [
+          "Previous Step",
+          "Play Trajectory",
+          "Next Step",
+          "Playback settings",
+          "Panel mode (N / W)",
+          "Fullscreen",
+          "Help (H)"
+        ],
+        "hasAddedBar": false
+      }
+    },
+    "altered": {
+      "state": "passed",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "linked_handoff_failure_reported": true,
+        "bts_uses_original_zip_module": true,
+        "invalid_link_leaves_original_card_readable": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      }
+    },
+    "legacy": {
+      "state": "passed",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "expanded_studio_toggle_fits_inside_3d_view": true,
+        "native_3d_pointer_selects_original_role": true,
+        "native_pointer_can_collapse_studio_and_keep_the_link": true,
+        "frame_retires_2d_selection": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_close_restores_focus_to_the_card": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "return_to_deck_releases_the_open_preview": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "studio_geometry": {
+        "layout": "drawer",
+        "viewportWidth": 649,
+        "left": 560,
+        "right": 586,
+        "closeTitle": "",
+        "canvasWidth": 548,
+        "canvasLeft": 101.34375
+      }
+    }
+  },
+  "http": {
+    "editable": {
+      "import": "/fast_data/home/diego/repos@MolI/sabueso/sabueso/__init__.py",
+      "input_sha256": "0f5031fa3b0202454407a8cdb442a6bc631bcc42b69cf33feb407f05c71c12fd",
+      "variants": {
+        "delivered-complete": {
+          "prepared": false,
+          "assets_served_and_compared": 34,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true
+        },
+        "delivered-scoped": {
+          "prepared": true,
+          "assets_served_and_compared": 34,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true
+        },
+        "altered-complete": {
+          "prepared": false,
+          "assets_served_and_compared": 0,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true,
+          "changed_asset_refused_and_ordinary_sources_available": true
+        },
+        "altered-scoped": {
+          "prepared": true,
+          "assets_served_and_compared": 0,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true,
+          "changed_asset_refused_and_ordinary_sources_available": true
+        }
+      },
+      "previous_overlay_still_admitted": true
+    },
+    "installed": {
+      "import": "/tmp/sabueso-1brs-admission.NBsS0h/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+      "input_sha256": "0f5031fa3b0202454407a8cdb442a6bc631bcc42b69cf33feb407f05c71c12fd",
+      "variants": {
+        "delivered-complete": {
+          "prepared": false,
+          "assets_served_and_compared": 34,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true
+        },
+        "delivered-scoped": {
+          "prepared": true,
+          "assets_served_and_compared": 34,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true
+        },
+        "altered-complete": {
+          "prepared": false,
+          "assets_served_and_compared": 0,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true,
+          "changed_asset_refused_and_ordinary_sources_available": true
+        },
+        "altered-scoped": {
+          "prepared": true,
+          "assets_served_and_compared": 0,
+          "exact_card": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+          "source_result": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+          "deck_return": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+          "repeated_occurrence_refuses_bundle": true,
+          "changed_asset_refused_and_ordinary_sources_available": true
+        }
+      },
+      "previous_overlay_still_admitted": true
+    },
+    "wheel_name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "wheel_sha256": "ab607c48c2b6e97b54e987ae5c0a94ee06181552353d37c16d225d3e13994cc8"
+  },
+  "local_evidence_directory": "/fast_data/home/diego/repos@MolI/sabueso/build/visual-receiving-20261201/1brs-native-admission",
+  "offline_pytest": {
+    "passed": 53,
+    "initial_sandbox_passed": 52,
+    "loopback_retried_in_bounded_unit": 1,
+    "first_attempt_blocked_by_socket_sandbox": true
+  }
+}

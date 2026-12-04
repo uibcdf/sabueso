@@ -133,6 +133,82 @@ qualification; other developer receivers retain their own adoption work.
 The result closes a bounded repeated-lifetime receiving item, not S5.5, S2 or S6.
 Supported mapping/lifetime contracts under #368 and human acceptance remain due.
 
+## Installed Card and saved Deck with the current local Viewer (2026-11-29)
+
+Receive the current local wheel with the public 1TCD BinaryCIF and the
+frozen P52270 Card. The initial two-window run observes the independent
+camera change after the first structure acknowledgment. A traced run
+reads the default camera at that acknowledgment and the fitted camera
+shortly afterward. The development receiver now waits for a fitted,
+stable camera before comparing layout and lifetime observations. Three
+complete close/reopen cycles preserve the independent window's exact
+camera and its observed empty selection. The occupied-origin failure
+and retry preserve the main reading. Closed listeners retire and fresh
+viewports draw the original captured model.
+
+In two further installed Qt sessions, open the public five-entry Deck
+at Sources offset 40 in the second HsTIM occurrence, once through the
+complete reader and once from a prepared cache. The explicit 1TCD
+preview draws in both sessions. Sources and Back preserve the live
+viewport. Closing the preview keeps the source page and assertion
+readable. Reopening draws from the initial model and both modes return
+to the same Card and Deck with identical recorded panels.
+
+| Installed Deck observation | Complete reader | Prepared reader |
+| --- | ---: | ---: |
+| Launch to reading and model readiness | 19.79 s | 8.47 s |
+| Close the model | 0.11 s | 0.10 s |
+| Reopen the model and draw | 2.50 s | 2.65 s |
+
+These are individual Qt offscreen observations. WebGL reports the ANGLE
+NVIDIA renderer on this host. Thirteen installed offline admission and
+lifetime cases pass. The editable provider checkouts advanced between
+the camera timing control and the final Card and Deck runs. The receipt
+records both source fingerprints and the time boundaries. The final
+runs use Viewer `86f450e` and MolSysMT `a8bf1f1`. The tests retain explicit
+unknown Card correspondence, and participant testing stays deferred.
+[Installed Viewer receipt](../evidence/interactive_installed_viewer_20261129.json)
+
+## Save Sources with the model active or unavailable
+
+With the local installed wheel, open the same saved five-entry Deck
+through the complete and prepared readers. In each Qt session, open
+the original assertion, return to Sources offset 40 on the second
+HsTIM occurrence and use **Save workspace**. The live 1TCD viewport
+keeps its exact runtime, registration and camera. A third session
+receives a malformed local BinaryCIF, shows the model error and
+completes the same Sources and save journey.
+
+Open each of the three distinct portable outputs in a fresh Qt session
+with the complete reader. Each returns to the exact Sources page,
+assertion, Card and Deck. The new sessions start with the molecular
+viewport absent. All three outputs retain the original Deck address.
+The two complete-reader saves vary in the retained Card's location and
+view records. Their original scientific result objects match.
+
+| Installed Linux Qt observation | Save elapsed |
+| --- | ---: |
+| Complete reading with live model | 44.97 s |
+| Prepared reading with live model | 62.98 s |
+| Complete reading with unavailable model | 45.82 s |
+
+A separate prepared backend pair with the model absent isolates the
+cost of the Sources round trip. Saving the unchanged page takes 14.56 s
+with one complete admission. Opening the assertion and returning to
+the same page records an `open`, `back` journal. Saving then takes
+43.81 s. Two complete admissions account for 8.94 and 11.77 s of that
+save. This is a one-pair observation.
+The [Sources return follow-up](interactive_workspace_save_optimization_20261124.md#save-after-returning-from-a-source-assertion)
+retains the visited detail and reuses the original Deck's native admission
+during that save.
+
+The local-file converter in MolSysMT emits “PDB ID has no DataContainer”
+for the malformed BinaryCIF. A guarded direct conversion reproduces the
+same diagnostic with socket connections blocked. The diagnostic belongs
+to MolSysMT. Sabueso keeps the original reading and save controls
+available. Participant testing stays deferred.
+[Viewer and save receipt](../evidence/interactive_viewer_workspace_save_20261129.json)
+
 ## Chemical representation handoff
 
 The previously prepared provider proposal is now published as

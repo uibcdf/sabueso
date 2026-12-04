@@ -11,8 +11,27 @@ area: [human-exploration, deck, architecture, standalone, visualization]
 
 ## Resume here
 
-Use Forgejo and `MolI_dev@3.14`. The [2026-11-28 resume checkpoint](../CHECKPOINT.md#resume-after-the-2026-11-28-checkpoint)
-records the current persistence increment and the next researcher exercise.
+Use Forgejo and `MolI_dev@3.14`. The [2026-11-30 resume checkpoint](../CHECKPOINT.md#resume-after-the-2026-11-30-checkpoint)
+records the opt-in crash checkpoint and its automated receiving.
+Continue Linux development and automated receiving while
+[native Windows and macOS testing is deferred indefinitely](../DECISIONS.md#defer-native-windows-and-macos-testing-2026-11-30).
+The [P1.2 installed Linux receiver](interactive_2d_component_0160.md#receive-the-updated-worker-from-a-private-wheel)
+receives the updated worker through the application-owned preparation job with
+the exact public BTS source and two Deck occurrences. The [headless PGA receiver](interactive_2d_component_0160.md#prepare-a-second-retained-ligand-without-a-desktop-session)
+adds a second exact public CCD declaration, including prepared reopening and
+a noneditable wheel. The [first-drawing probe](interactive_2d_component_0160.md#validate-a-first-drawing-against-its-retained-declaration)
+qualifies SO4 against its exact request in Node. The [experimental application route](interactive_2d_component_0160.md#receive-a-first-drawing-through-explorer)
+receives SO4 through the actual service with the verified development renderer.
+The [Conda prefix route](interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
+also receives the current staged resource layout from an installed Sabueso
+wheel. Supported renderer and companion delivery remain under
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+The [updated 1BRS admission](interactive_2d_component_0160.md#admit-the-updated-1brs-overlay-in-the-reading-service)
+passes complete and prepared source/Back and repeated-occurrence checks
+through the CLI reading service. The [December 1 graphical receiving](interactive_2d_component_0160.md#receive-the-updated-drawings-in-linux-qt)
+also covers PGA and first-time SO4 preparation, bidirectional 1BRS pointer
+selection and disposal during a held reload. The prepared participant exercise
+uses a desktop session. AT-SPI receiving needs a compatible Qt build.
 The [temporary reference reading](interactive_reference_reading_0160.md) now
 supports independent navigation beside the main reading. The
 [first guided researcher walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24)
@@ -324,7 +343,7 @@ records the distinct input meanings and gaps.
 | --- | --- | --- |
 | S4.1 | `done` | Bounded UniProt/PDB/SMILES/disease-ID entry, one explicit background worker, progress/cancel/discard and late-result adoption receive with distinct positive/ambiguous/not-found/failed and partially successful source outcomes. UniProt/PubChem choices and MONDO obsolete replacements remain separate explicit queries, preserving originals. Current-page retained links can request fresh records without identity merging. [Criteria reconciliation and receiving](interactive_record_queries_0160.md#reconcile-the-bounded-s4-criteria). Arbitrary source controls are an extension; active provider HTTP interruption is not promised |
 | S4.2 | `done` | The pertinent native protein catalog exposes source-linked sequence/annotations, structures, ligands, changes and associations, with original overview/value/unit cells, source inspection and exact return. Uncertain/unsupported/original-not-saved scope stays discoverable; source-selected InterPro/AlphaFold records retain their native meaning. Public nature-specific and cross-Card receiving bind this presentation scope. [Original criteria reconciliation](interactive_record_queries_0160.md#reconcile-the-bounded-s4-criteria); mapped annotation visuals retain S2 ownership |
-| S4.3 | `partial` | Actual SMILES → PubChem-stated Card, original chemical/property values with units and the BTS → supplied target → native activity → assay/publication journey pass. The [local BTS drawing](interactive_2d_component_0160.md#local-bts-integration-2026-11-24) receives exact atom/bond selection, original assertion and Back in the actual Qt Card. [Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4) closes that handoff. General ligand preparation and delivery remain open. Viewer #368 tracks mapped 3D |
+| S4.3 | `partial` | Actual SMILES → PubChem-stated Card, original chemical/property values with units and the BTS → supplied target → native activity → assay/publication journey pass. The [local BTS drawing](interactive_2d_component_0160.md#local-bts-integration-2026-11-24) receives exact atom/bond selection, original assertion and Back in the actual Qt Card. The [opt-in preparation job](interactive_2d_component_0160.md#prepare-the-drawing-in-the-explorer) receives BTS through the actual application on Linux. Broader ligand preparation and supported delivery remain open. Viewer #368 tracks mapped 3D |
 | S4.4 | `done` | Disease definition/hierarchy and current-page retained associations now expose native scope, all source/identity/support cells, exact graph direction and original Support. Public protein/indication and native target/drug Deck journeys, plus a separately labelled fictitious phenotype control, receive through saving/reopening and exact related-Card/repeated Deck return. [Original criterion reconciliation](interactive_disease_associations_0160.md#reconcile-the-bounded-s44-criterion). Unvisited originals remain `not_saved`; no global source coverage, clinical judgment, name-search contract or human acceptance is claimed |
 | S4.5 | `partial` | Protein → source-bound BTS identity → native activity quantity → original assay/full publication → exact repeated/filtered Deck return now passes in real Qt, including original workspace saving/reopening. PDB record → source-declared protein → source → exact query return also passes. The PDB/entity → mapped molecular reading remains dependent on S2/#368; graphs add no scientific conclusions |
 
@@ -342,7 +361,7 @@ optional GUI/process resources independently owned.
 | --- | --- | --- |
 | S5.1 | `done` | Independent original Card reading and Deck selection restoration retain their earlier receipts. The [whole-workspace receipt](../evidence/interactive_rich_workspace_checkpoint_20261113.json) adds exact inner Card trails/pages, Deck occurrence/selection/Back and original source-query reports/return points. The [picker correction](../evidence/interactive_reading_upload_checkpoint_20261123.json) receives the 18.7 MiB public workspace and checks malformed and oversized refusal. Plain/gzip/zstd reopening is inert |
 | S5.2 | `done` | Versioned 64 KiB presentation-only persistence admits the three known panels and exact Dockview cohort. Real save/reload preserves reading/float arrangement; Reset uses defaults, live-model saving keeps the viewport, and missing-model/unknown-version controls explain fallback. Unknown originals and symlinks are never overwritten; no Knowledge, query history or scene is restored. [Receipt and limits](../evidence/interactive_layout_checkpoint_20261113.json) |
-| S5.3 | `partial` | Actual installed Qt now receives controlled owned-service loss, the surviving reading/window, visible error and explicit original-workspace restart with exact Back. A synthetic pending query closes with its owned service in about 2.24 s; no result is adopted and its bootstrap retires. Cancellation/stale-result handling and atomic/private caller-safe bootstrap pass. Owned model close/reopen and independent-window survival now receive; general model pending-operation/lifetime receiving remains under S2/#368 and native Windows shutdown is unqualified; unsaved crash recovery is not claimed |
+| S5.3 | `partial` | Installed Qt receives controlled service loss, original-workspace restart and exact Back. The [opt-in Linux checkpoint](interactive_workspace_close_0160.md#recover-the-latest-verified-checkpoint) also restores the verified unsaved HsTIM position after abrupt native host exit. Cancellation, stale-result handling and owned bootstrap retirement have automated checks. Continue provider pending-operation and lifetime work on Linux. Native Windows and macOS testing is deferred |
 | S5.4 | `done` | Include the compiled frontend/resources in the optional product closure, qualify headless/GUI boundaries and verify a development launch outside the checkout. Keep Electron/Tauri comparison runtimes out of the shipped Qt closure |
 | S5.5 | `partial` | Earlier [eight-cycle public profiles](interactive_model_lifetime_0160.md#extended-bounded-observations-2026-11-15) retain their separate [twelve-cycle/611.49 s installed 1TCD control](interactive_model_scale_0160.md), with 32 checks, twenty layout cycles, idle windows and OS-memory observations, without a leak verdict. Initial larger-file failures under #763 remain recorded. Later isolated fixed source `b8c798474` passes 106 focused/eight original cases and 38 installed Qt checks each for unchanged 3WU2/5XNL, peaking at 2.91/3.13 GiB. Shared adoption, larger repeated sessions, agreed workload/native-platform receiving and broader scaling stay open; rendering is llvmpipe and no Card correspondence is inferred |
 
@@ -359,9 +378,9 @@ delivers. Start feedback when the first useful slice exists, not only at the end
 
 | ID | State | Deliverable and completion check |
 | --- | --- | --- |
-| S6.1 | `partial` | The [first guided researcher walkthrough](interactive_researcher_review_0160.md#first-guided-researcher-walkthrough--2026-11-24) receives the protein fact, source-linked BTS drawing, and same reading on reopen. The structural instance-to-Card route required guidance. Further task-based and unaided review remains open |
-| S6.2 | `partial` | The [current workspace receipt](../evidence/interactive_workspace_native_wire_20261128.json) receives the large BTS Deck and retained activity with exact seals, logical charges and return positions. Median verification of the large Deck after decoding is 19.76 s in the latest paired trials. Earlier installed model profiles receive eight cycles on two public inputs and twelve cycles over 611.49 s on 1TCD. Next, measure first useful reading during unaided use and continue broader workload, provider and native receiving. Default prepared reading and general workload qualification remain open |
-| S6.3 | `partial` | The [twenty-journey inventory](functional_inventory_review_0160.md) maps accepted behavior to implementation, regressions, original saved compatibility and explicit remainders. Complete mapped 3D/2D receiving and actual human observations, reconsider #192 aggregation and #194 macOS scope, then receive the version decision; no 0.15.0 deferral silently extends |
+| S6.1 | `partial` | The [Nauta review](interactive_researcher_review_0160.md#resume-linux-participant-receiving) records Deck return, the BTS assay retry, zoom and exact source reopening. The maintainer confirmed [1BRS Studio](interactive_2d_component_0160.md#use-the-native-molsysviewer-controls). Independent researcher receiving remains open |
+| S6.2 | `partial` | The [workspace receipt](../evidence/interactive_workspace_native_wire_20261128.json) receives exact seals, logical charges and return positions. The [workload receipt](../evidence/interactive_s62_saved_workloads_20261129.json) verifies prepared opening, cache repair and saved-position reopening for the public BTS activity archive and a twelve-query chain in the checkout and a local Linux wheel. Continue automated Linux and provider receiving while native Windows/macOS and participant testing are deferred. Earlier installed model profiles receive eight cycles on two public inputs and twelve cycles over 611.49 s on 1TCD. The decision on default prepared reading remains open |
+| S6.3 | `partial` | The [twenty-journey inventory](functional_inventory_review_0160.md) tracks implementation, original compatibility and remaining acceptance. The maintainer selected @1 for new ligand groupings under [Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125). Complete mapped 3D/2D receiving and human observations, then record the platform scope and version decision |
 | S6.4 | `todo` | Record functional-milestone acceptance separately from exact-source CI, installed artifacts, supported platforms and publication. Complete the applicable existing release route only for the authorized candidate and actual claimed GUI/core scope |
 
 S6.2's [composition receipt and cost observations](interactive_workspace_cost_0160.md)
@@ -454,14 +473,13 @@ checks alone.
 | --- | --- | --- | --- |
 | Molecular correspondence and supported embedding (S2) | Versioned current-model/occurrence identity and supported selection/lifetime route, then actual annotation → selection → source → Back | Viewer #368; Sabueso #154; initial input hash cannot establish active identity | Consumer refusal/lifetime/resource work can continue; exact mapped product journey awaits the provider contract |
 | Chemical depiction and nature-specific presentation (S4) | Source-bound 2D representation through a provider-owned supported surface; broader visual polish and user receiving | Separate MolSysSketcher team; [Sketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4), [Sabueso Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) and [MolSysSuite #199](https://github.com/uibcdf/molsyssuite/issues/199) | Local BTS integration passes in the actual Card/Deck Qt workspace. Broader supported preparation and delivery remain open |
-| Resource and recovery breadth (S5/S6.2) | Varied public model idle/active observations, repeated product/provider lifetime and native-platform receiving; agreed workload targets | #154/#153/#112 | Bounded local measurements can continue; measurements do not themselves establish budgets |
-| Human review (S6.1) | Maintainer and independent researcher complete the prepared tasks/worksheet | Maintainer/researcher, #154/#153 | First guided observations recorded. Further focused exercises will inform interface changes |
-| Scientific/platform decisions (S6.3) | Decide #192 aggregation semantics and reconsider #194's macOS exception for this version | Maintainer, #192/#194 | Preserve the explicit current limitations while decisions are pending |
+| Resource and recovery breadth (S5/S6.2) | Varied public model idle/active observations, repeated product/provider lifetime and agreed workload targets | #154/#153/#112 | Automated Linux receiving continues. Native Windows and macOS testing is deferred under [Sabueso #126](https://git.uibcdf.org/MolI/sabueso/issues/126) |
+| Human review (S6.1) | Maintainer and independent researcher complete the prepared tasks/worksheet | Maintainer/researcher, #154/#153 | Linux desktop observations are recorded in the worksheet. Independent researcher receiving remains open |
+| Scientific/platform decisions (S6.3) | Use the approved @1 default for new ligand groupings and record platform scope at version review | Maintainer, [Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125), historical #194 | The [default decision](../DECISIONS.md#use-the-entity-investigation-rule-for-new-ligand-groupings-2026-12-01) preserves original saved readings. Native platform testing remains deferred |
 | Version decision and delivery (S6.4) | Functional scope acceptance followed by the authorized exact-source CI/candidate/platform/publication route | Maintainer, #154/#112 | No release/tag/CI dispatch is implied by implementation authority |
 
-The [functional inventory](functional_inventory_review_0160.md) starts partial
-S6.3 without claiming completion: #192/#194 and complete journey acceptance are
-still decisions to receive. The
+The [functional inventory](functional_inventory_review_0160.md) tracks partial
+S6.3. Platform scope and complete journey acceptance remain open. The
 original stage rows and their evidence retain authority over each delivered scope.
 
 ## Execution order and immediate handoff
@@ -474,7 +492,7 @@ researcher's working session within the current 33-row plan.
 
 | Order | Current state | Bounded result and completion check |
 | --- | --- | --- |
-| 1 — Make unsaved work explicit | `done` at bounded normal-close scope | [Workspace state and actual close receiving](interactive_workspace_close_0160.md) distinguish complete-workspace saving from individual reading/layout saves. Real Qt receives save/discard/cancel, failure/retry, clean-original/empty close, pending-query exclusion, service loss and bounded owned signal shutdown. Crash recovery, replacement/reopen guards and native Windows/macOS receiving remain separate |
+| 1 — Make unsaved work explicit | `done` at bounded normal-close scope | [Workspace state and actual close receiving](interactive_workspace_close_0160.md) distinguish complete-workspace saving from individual reading/layout saves. Real Qt receives save/discard/cancel, failure/retry, clean-original/empty close, pending-query exclusion, service loss and bounded owned signal shutdown. Opt-in Linux checkpoint recovery has its own receiving scope |
 | 2 — Keep a reference reading visible | `done` at temporary-panel scope | [Reference reading slice](interactive_reference_reading_0160.md): independent source/Back and exact Deck occurrence, with Qt float/reset, replacement and closure. Workspace and layout saves restore the primary context |
 | 3 — Inspect the available scientific experience | Internal walkthrough recorded | The [BTS walkthrough](interactive_researcher_review_0160.md#internal-bts-walkthrough) uses a pinned protein source during the ligand activity route and records interface and reopening follow-up |
 | 4 — Receive a meaningful visual-provider milestone | Local BTS molecular route `received` | [Sketcher Forgejo #4](https://git.uibcdf.org/MolI/molsyssketcher/issues/4) delivers molecular selection → original source → Back for BTS. Interaction View has its own domain-owned inputs. Viewer #368 still owns exact current-model correspondence and nonempty bidirectional selection |
@@ -491,8 +509,9 @@ The [file-picker replacement guard](interactive_workspace_close_0160.md#protect-
 protects unsaved session state when selecting a Card, Deck or saved reading.
 The [reopening guard](interactive_workspace_close_0160.md#protect-reopening-in-place)
 covers **Reopen saved** and **Reopen workspace**, including the exact original
-destination when a new save occurs before reopening. Crash recovery remains
-open in S5.3. The [BTS navigation and measurement increment](interactive_researcher_review_0160.md#bts-navigation-and-measurement)
+destination when a new save occurs before reopening. The [Linux crash
+checkpoint](interactive_workspace_close_0160.md#recover-the-latest-verified-checkpoint)
+covers abrupt host exit at a verified unsaved position. The [BTS navigation and measurement increment](interactive_researcher_review_0160.md#bts-navigation-and-measurement)
 receives named original ligand/assay/publication actions, a visible retained
 quantity and exact return with the reference pinned.
 [Compare readings](interactive_reference_reading_0160.md#compare-readings)

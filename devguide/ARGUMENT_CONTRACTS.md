@@ -1,5 +1,16 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+`investigation_flag_rule` accepts exactly `None` (explicit legacy projection),
+`"ligand_investigation_flag@1"` (default, retained entity summaries) and
+`"ligand_investigation_flag@2"` (original validation scores) on the direct
+Card ligand crossing, comparison, site and explanation methods. Native
+validation remains active when digestion is skipped. From an original Explorer
+site comparison or molecule–target crossing, `CardView.ligand_investigation()`
+uses `@1` by default and accepts `@2` explicitly. The site comparison's
+`options` route also accepts the explicit rule. Saved reading opens the
+requested rule if retained. See the
+[saved validation-score reading](pending_bugs/ligand_investigation_flag_ordering.md#save-instance-validation-score-readings).
+
 `target_scope_rule` is a keyword-only exact string selector on `Card.bioactivities`,
 `explain_bioactivity`, `ligands`, `explain_ligand` and `compare_ligands`, also
 forwarded by their tables. Default/original `bioactivity_target_scope@1` preserves

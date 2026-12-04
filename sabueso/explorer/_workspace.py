@@ -36,6 +36,7 @@ RETAINED_SOURCES = "retained_deck_sources"
 ACTIVITY_TOPIC = "activity_context"
 LIMIT = transport.BYTE_LIMIT
 LOGICAL_LIMIT = 268435456
+COMPONENT_LIMIT = 1024
 # Retention is optional and uses a smaller allowance than ordinary admission.
 _RECENT_DECODED_LIMIT = 32 * 1024**2
 _RECENT_LOGICAL_LIMIT = 208 * 1024**2
@@ -72,10 +73,11 @@ class _RecentWorkspace:
 class _PreparedWorkspace:
     bundle: dict
     payload: bytes | bytearray
-    position: str
+    position: str | None
     expected_digest: str
     check_save_closure: bool = False
     admission: tuple | None = None
+    history_positions: tuple[str, ...] | None = None
 
 
 def _require(condition, message):
@@ -92,10 +94,39 @@ def _seal_prefix(checksum):
     return b'{"bundle_digest":' + canonical_json(checksum).encode("utf-8") + b","
 
 
-def _encode_workspace(body):
-    canonical = canonical_json(body)
-    checksum = digest(canonical)
-    raw = _seal_prefix(checksum) + canonical[1:].encode("utf-8")
+def _workspace_parts(body, component_bytes):
+    separator = b""
+    for name, value in sorted(body.items()):
+        yield separator + canonical_json(name).encode("utf-8") + b":"
+        separator = b","
+        if name not in ("cards", "decks"):
+            yield canonical_json(value).encode("utf-8")
+            continue
+        yield b"{"
+        member_separator = b""
+        for address, component in sorted(value.items()):
+            yield member_separator + canonical_json(address).encode("utf-8") + b":"
+            member_separator = b","
+            wire = component_bytes.get(address)
+            yield (
+                wire if wire is not None else canonical_json(component).encode("utf-8")
+            )
+        yield b"}"
+    yield b"}"
+
+
+def _encode_workspace(body, *, component_bytes=None):
+    if component_bytes:
+        parts = list(_workspace_parts(body, component_bytes))
+        hasher = hashlib.sha256(b"{")
+        for part in parts:
+            hasher.update(part)
+        checksum = "sha256:" + hasher.hexdigest()
+        raw = b"".join((_seal_prefix(checksum), *parts))
+    else:
+        canonical = canonical_json(body)
+        checksum = digest(canonical)
+        raw = _seal_prefix(checksum) + canonical[1:].encode("utf-8")
     return {**body, "bundle_digest": checksum}, raw
 
 
@@ -247,6 +278,37 @@ def _deck_member(session, position):
     return session.current.items()[session.current._positions.index(position)]
 
 
+def _bound_deck_comparison(session, member, card):
+    """Check the ordered pair when a comparison owns a separate capture."""
+    from sabueso.core.card_exploration_knowledge_comparison import is_result
+
+    root = card.history[0][0] if card.history else card.current
+    result = root._selection._scientific
+    if not is_result(result):
+        return None
+    inputs = result.native["inputs"]
+    first, second = inputs["self"], inputs["other"]
+    pair = (first, second)
+    if root.explorer.access._inputs != pair:
+        return None
+    owner = session.explorer
+    if (
+        first != member.context["card_ref"]
+        or first == second
+        or not any(owner._inputs[pos] == second for pos in session.current._positions)
+    ):
+        return False
+    return all(
+        access._inputs == pair
+        and set(access._captures) == set(pair)
+        and all(
+            access._captures[pin].ordered_digest == owner._captures[pin].ordered_digest
+            for pin in pair
+        )
+        for access in (root.explorer.access, card.current.explorer.access)
+    )
+
+
 def _retained_sources(session):
     """Refer to the exact sources page of an already retained Deck member."""
     card = session.card_session
@@ -329,17 +391,21 @@ def _restore_deck_sources(session, position, record):
 class _Composer:
     def __init__(self, verified_decks=None):
         self.cards, self.decks, self.native = {}, {}, {}
+        self.component_bytes = {}
         self.physical = 0
         self.format = FORMAT
         self.verified_decks = verified_decks
 
-    def _retain(self, target, bundle):
-        raw = canonical_json(bundle)
-        key = digest(raw)
+    def _retain(self, target, packet):
+        # Normalize native JSON before taking the address and retaining its wire.
+        bundle = json.loads(canonical_json(packet), object_pairs_hook=_unique)
+        raw = canonical_json(bundle).encode("utf-8")
+        key = "sha256:" + hashlib.sha256(raw).hexdigest()
         if key not in target:
-            self.physical += len(raw.encode("utf-8"))
+            self.physical += len(raw)
             transport._check("max_decoded_bytes", self.physical, LIMIT)
             target[key] = bundle
+            self.component_bytes[key] = raw
         return key
 
     def card_state(self, view, offset, text_offset):
@@ -353,8 +419,7 @@ class _Composer:
                 max_logical_bytes=LOGICAL_LIMIT,
                 _navigation_refs=references,
             )
-            bundle = json.loads(canonical_json(packet), object_pairs_hook=_unique)
-            key = self._retain(self.cards, bundle)
+            key = self._retain(self.cards, packet)
             self.native[group] = key, references
         key, references = self.native[group]
         _require(
@@ -405,8 +470,7 @@ class _Composer:
             application=session._application_state(),
             additional=[view for view, _, _ in session.history],
         )
-        bundle = json.loads(canonical_json(packet), object_pairs_hook=_unique)
-        key = self._retain(self.decks, bundle)
+        key = self._retain(self.decks, packet)
         card = _retained_sources(session)
         if card is not None:
             self.format = RETAINED_SOURCES_FORMAT
@@ -424,28 +488,31 @@ class _Composer:
 
 
 def _compose_workspace(service, verified_decks=None):
-    candidate = getattr(service.session, "retained_save_candidate", None)
+    session = service.session
+    prepare = getattr(session, "prepare_workspace_save", None)
     if (
-        candidate is not None
+        prepare is not None
         and service.resolution is None
         and not service.resolution_history
     ):
-        retained = candidate()
+        retained, session = prepare(_verified_decks=verified_decks)
         if retained is not None:
-            return retained
+            body, point = retained
+            return (*_encode_workspace(body), point)
     composer = _Composer(verified_decks)
-    current = composer.context(service.session, service.resolution)
+    current = composer.context(session, service.resolution)
     history = [
         composer.context(session, resolution)
         for session, resolution in service.resolution_history
     ]
-    return {
+    body = {
         "format": composer.format,
         "cards": composer.cards,
         "decks": composer.decks,
         "current": current,
         "history": history,
-    }, None
+    }
+    return (*_encode_workspace(body, component_bytes=composer.component_bytes), None)
 
 
 def _replay_card_context(session, journal):
@@ -545,6 +612,59 @@ def _retained_topic_context(receiver, card, original, topic):
     }
 
 
+def _retained_assay_context(receiver, original, record, journal):
+    """Map the replayed activity operations to their exact admitted nodes."""
+    from sabueso.core.card_exploration_molecule_activity import is_context
+    from sabueso.core.card_molecule_activity_operations_v1 import NODE
+
+    candidate = original.fork()
+    card = candidate.card_session
+    if card.current._record_panel != ACTIVITY_TOPIC or not any(
+        item.item_ref == journal[0]["item_ref"]
+        and item.kind == "activity_context_record"
+        for item in card.current.items()[card.offset : card.offset + PAGE_SIZE]
+    ):
+        return None
+    current = record["current"]
+    component = current["component"]
+    nodes = receiver.cards[component]
+    admitted_ids = {id(node) for node in nodes.values()}
+    parent = card.current
+    history = list(record["history"])
+    for action, role in zip(journal, ("links", "assay_context"), strict=True):
+        origin = card.current
+        candidate.dispatch({**action, "revision": candidate.revision})
+        view = card.current
+        ref = (view._saved_state or {}).get(NODE)
+        node = nodes.get(ref)
+        if id(view) not in admitted_ids:
+            view._explorer._session["views"].pop(id(view), None)
+        # The saved operation only rebinds the original node to its replay
+        # parent. Decline reuse when either original edge is different.
+        if (
+            node is None
+            or node._origin is not parent
+            or view._origin is not origin
+            or view._saved_state is not node._saved_state
+            or view._selection is not node._selection
+            or view._explorer is not node._explorer
+            or not is_context(view)
+            or view._context_override["activity_context"] != role
+            or view.outcome["status"] != "ok"
+        ):
+            return None
+        history.append(current)
+        current = {
+            "component": component,
+            "navigation_ref": ref,
+            "view_ref": view.view_ref,
+            "offset": card.offset,
+            "text_offset": card.text_offset,
+        }
+        parent = node
+    return {**record, "current": current, "history": history[-HISTORY_LIMIT:]}
+
+
 def _prepare_scoped_workspace(
     encoded, expected_digest, position, journal, output_directory, progress
 ):
@@ -561,7 +681,14 @@ def _prepare_scoped_workspace(
         topic = ACTIVITY_TOPIC
     elif journal == ({"name": "topic", "topic": SITE_TOPIC},):
         topic = SITE_TOPIC
-    if topic is None and any(
+    assay = len(journal) == 2 and all(
+        _keys(step, {"name", "item_ref"})
+        and step["name"] == action
+        and isinstance(step["item_ref"], str)
+        for step, action in zip(journal, ("related", "open"), strict=True)
+    )
+    reuse_native = topic is not None or assay
+    if not reuse_native and any(
         step.get("name") not in _CARD_POSITION_ACTIONS for step in journal
     ):
         return None, None
@@ -582,26 +709,31 @@ def _prepare_scoped_workspace(
         or bundle["current"]["resolution"] is not None
     ):
         return None, None
-    if topic is not None:
+    if reuse_native:
         record = bundle["current"]["session"]
+        deck = activity_topic or assay
         if not isinstance(record, dict) or record.get("kind") != (
-            "deck" if activity_topic else "card"
+            "deck" if deck else "card"
         ):
             return None, None
-        positioned = _replay_card_context(record, journal[:-1])
+        positioned = _replay_card_context(record, () if assay else journal[:-1])
         if positioned is None:
             return None, None
         progress("verifying")
         receiver = _admit_components(bundle, output_directory, expected_digest, None)
         original, _ = receiver.context(bundle["current"])
-        if activity_topic:
+        if assay:
+            card = _retained_assay_context(
+                receiver, original, positioned["card"], journal
+            )
+        elif activity_topic:
             reader = receiver.session(positioned) if len(journal) > 1 else original
             card = _retained_topic_context(
                 receiver, reader.card_session, positioned["card"], topic
             )
-            session = {**positioned, "card": card} if card is not None else None
         else:
-            session = _retained_topic_context(receiver, original, positioned, topic)
+            card = _retained_topic_context(receiver, original, positioned, topic)
+        session = {**positioned, "card": card} if deck and card is not None else card
         if session is None:
             from ._workspace_scope import _point, _replay_actions
 
@@ -627,7 +759,7 @@ def _prepare_scoped_workspace(
     body["current"] = {"session": session, "resolution": None}
     bundle, payload = _encode_workspace(body)
     admission = None
-    if topic is not None:
+    if reuse_native:
         # The candidate keeps the admitted packet maps verbatim. Check its
         # new application context and account for its new canonical envelope.
         logical = receiver.component_logical_bytes + len(payload)
@@ -639,6 +771,189 @@ def _prepare_scoped_workspace(
             bundle, payload, position, bundle["bundle_digest"], True, admission
         ),
         None,
+    )
+
+
+def _unchanged_scoped_source(source):
+    from ._workspace_scope import _ScopedSaveSource
+
+    return (
+        isinstance(source, _ScopedSaveSource)
+        and not source.journal
+        and source.proof is not None
+        and source.cache is not None
+        and source.lease is not None
+        and source.lease.close.alive
+    )
+
+
+def _check_scoped_original(source):
+    identity, expected_digest = source.proof
+    _require(
+        source.cache._key(hashlib.sha256(source.original).hexdigest()) == identity,
+        "The original bytes differ from the verified scoped reading.",
+    )
+    return expected_digest
+
+
+def _prepare_scoped_query_workspace(service, progress):
+    """Keep exact originals when copying a query or saving its first result."""
+    copied = _prepare_saved_query_copy(service)
+    if copied is not None:
+        return copied
+    if service.resolution is None or len(service.resolution_history) != 1:
+        return None
+    source, previous = service.resolution_history[0]
+    if (
+        not isinstance(service.session, _Session)
+        or previous is not None
+        or not _unchanged_scoped_source(source)
+        or source.history_index is not None
+    ):
+        return None
+
+    expected_digest = _check_scoped_original(source)
+    try:
+        original = _decode(source.original)
+    except (ValueError, RecursionError) as error:
+        raise StorageError(f"Cannot read original workspace: {error}") from error
+    _require(original["bundle_digest"] == expected_digest, "Workspace digest mismatch.")
+    if original["history"] or original["current"]["resolution"] is not None:
+        return None
+
+    composer = _Composer()
+    current = composer.context(service.session, service.resolution)
+    cards = {**composer.cards, **original["cards"]}
+    if len(cards) + len(original["decks"]) > COMPONENT_LIMIT:
+        return None
+    bundle, payload = _encode_workspace(
+        {
+            "format": original["format"],
+            "cards": cards,
+            "decks": original["decks"],
+            "current": current,
+            "history": [original["current"]],
+        },
+        component_bytes=composer.component_bytes,
+    )
+    # Leave room for possible gzip expansion on the optional reuse route.
+    if len(payload) > min(_RECENT_DECODED_LIMIT, LIMIT // 2):
+        return None
+    progress("verifying")
+    logical = []
+    try:
+        admitted = _restore_reading(
+            bundle,
+            service.output_directory,
+            bundle["bundle_digest"],
+            _logical_usage=logical,
+        )
+    except ArgumentError as error:
+        if error.extra.get("argument") == "max_logical_bytes":
+            return None
+        raise
+    return _PreparedWorkspace(
+        bundle,
+        payload,
+        None,
+        bundle["bundle_digest"],
+        admission=(admitted, logical[0]),
+        history_positions=(source.identity,),
+    )
+
+
+def _same_saved_report(resolution, original):
+    report = _resolution(resolution)
+    if report is None or original is None:
+        return report is original
+    # Reopening issues a new operational revision without changing the report.
+    report["panel"]["revision"] = original["panel"]["revision"]
+    return report == original
+
+
+def _prepare_saved_query_copy(service):
+    from ._workspace_scope import _point, _ScopedSaveSource
+
+    contexts = ((service.session, service.resolution), *service.resolution_history)
+    source = next((reading for reading, _ in contexts if reading is not None), None)
+    if not _unchanged_scoped_source(source) or (
+        source.history_index is None
+        and service.resolution is None
+        and not service.resolution_history
+    ):
+        return None
+    for reading, _ in contexts:
+        if reading is None:
+            continue
+        if (
+            not isinstance(reading, _ScopedSaveSource)
+            or reading.journal
+            or reading.original is not source.original
+            or reading.proof != source.proof
+            or reading.lease is not source.lease
+        ):
+            return None
+
+    expected_digest = _check_scoped_original(source)
+    try:
+        bundle, payload = _decode_payload(source.original)
+    except (ValueError, RecursionError) as error:
+        raise StorageError(f"Cannot read original workspace: {error}") from error
+    _require(bundle["bundle_digest"] == expected_digest, "Workspace digest mismatch.")
+    count = len(service.resolution_history)
+    if len(bundle["history"]) < count:
+        return None
+    shortened = len(bundle["history"]) > count
+    current = bundle["history"][count] if shortened else bundle["current"]
+    history = bundle["history"][:count]
+    for index, ((reading, resolution), record) in enumerate(
+        zip(contexts, (current, *history), strict=True), start=-1
+    ):
+        original_index = (count if shortened else None) if index == -1 else index
+        if reading is not None and reading.history_index != original_index:
+            return None
+        if (reading is None) != (record["session"] is None) or not _same_saved_report(
+            resolution, record["resolution"]
+        ):
+            return None
+    current_point, *return_points = (
+        _point(None) if reading is None else reading.identity for reading, _ in contexts
+    )
+    if shortened:
+        bundle, payload = _retain_query_prefix(bundle, current, history)
+        if len(payload) > min(_RECENT_DECODED_LIMIT, LIMIT // 2):
+            return None
+        expected_digest = bundle["bundle_digest"]
+    return _PreparedWorkspace(
+        bundle,
+        payload,
+        current_point,
+        expected_digest,
+        history_positions=tuple(return_points),
+    )
+
+
+def _retain_query_prefix(bundle, current, history):
+    cards, decks = set(), set()
+    for context in (current, *history):
+        card = context["session"]
+        if card is None:
+            continue
+        if card["kind"] == "deck":
+            decks.add(card["component"])
+            card = card["card"]
+        if card is not None and card["kind"] == "card":
+            cards.update(
+                point["component"] for point in (card["current"], *card["history"])
+            )
+    return _encode_workspace(
+        {
+            "format": bundle["format"],
+            "cards": {key: bundle["cards"][key] for key in cards},
+            "decks": {key: bundle["decks"][key] for key in decks},
+            "current": current,
+            "history": history,
+        }
     )
 
 
@@ -664,8 +979,7 @@ def save_workspace(
         raise ArgumentError("Use a nonempty workspace path and boolean overwrite.")
     codec, backend = transport.encoder(compression)
     if _prepared is None:
-        body, point = _compose_workspace(service, _verified_decks)
-        bundle, raw = _encode_workspace(body)
+        bundle, raw, point = _compose_workspace(service, _verified_decks)
         expected_digest = bundle["bundle_digest"]
     else:
         bundle, raw = _prepared.bundle, _prepared.payload
@@ -689,10 +1003,24 @@ def save_workspace(
             _verified_decks=_verified_decks,
         )
     if _prepared is not None:
-        _require(
-            admitted[1] is None and not admitted[2],
-            "The scoped original contains a source query or query history.",
-        )
+        _, resolution, history = admitted
+        if _prepared.history_positions is not None:
+            from ._workspace_scope import _point
+
+            _require(
+                len(history) == len(_prepared.history_positions),
+                "The workspace did not retain the original query return contexts.",
+            )
+            _require(
+                tuple(_point(reading) for reading, _ in history)
+                == _prepared.history_positions,
+                "The complete reader did not recover the scoped return point.",
+            )
+        else:
+            _require(
+                resolution is None and not history,
+                "The scoped original contains a source query or query history.",
+            )
     if point is not None:
         from ._workspace_scope import _point
 
@@ -882,13 +1210,19 @@ class _Receiver:
         member = _deck_member(session, position)
         card = self.card_session(record["card"])
         owner, access = session.explorer, card.current._explorer.access
+        comparison = _bound_deck_comparison(session, member, card)
+        if comparison is None:
+            comparison = (
+                tuple(access._inputs) == owner._inputs
+                and set(access._captures) == set(owner._captures)
+                and all(
+                    access._captures[k].ordered_digest
+                    == owner._captures[k].ordered_digest
+                    for k in owner._captures
+                )
+            )
         _require(
-            tuple(access._inputs) == owner._inputs
-            and set(access._captures) == set(owner._captures)
-            and all(
-                access._captures[k].ordered_digest == owner._captures[k].ordered_digest
-                for k in owner._captures
-            ),
+            comparison,
             "The Card trail belongs to a different Deck capture.",
         )
         session.visit, session.card_session, session.entry_position = (
@@ -914,7 +1248,7 @@ class _Receiver:
 
 def _workspace_binding(bundle, *, deck_bindings=None, card_bindings=None):
     """Hash canonical component bytes into their addresses and the envelope."""
-    from sabueso.core.card_exploration_shared_values_v12 import _bind_enclosed_card
+    from sabueso.core._shared_exploration_wire import _bind_enclosed_card
     from sabueso.core.deck_exploration_storage import _bind_enclosed_deck
 
     outer = hashlib.sha256()
@@ -981,7 +1315,7 @@ def _admit_components(bundle, output_directory, expected_digest, verified_decks)
     _require(
         isinstance(bundle["cards"], dict)
         and isinstance(bundle["decks"], dict)
-        and len(bundle["cards"]) + len(bundle["decks"]) <= 1024
+        and len(bundle["cards"]) + len(bundle["decks"]) <= COMPONENT_LIMIT
         and all(isinstance(key, str) for key in (*bundle["cards"], *bundle["decks"]))
         and isinstance(bundle["history"], list)
         and len(bundle["history"]) <= 32,
@@ -1074,9 +1408,9 @@ def read_workspace(
             if _scope_cache is not None:
                 encoded = stream.read(LIMIT + 1)
                 transport._check("max_encoded_bytes", len(encoded), LIMIT)
-                cached = _scope_cache.lookup(encoded, expected_digest)
+                cached = _scope_cache.lookup_workspace(encoded, expected_digest)
                 if cached is not None:
-                    return cached, None, []
+                    return cached
                 bundle = _decode(encoded)
                 admitted = _restore_reading(bundle, output_directory, expected_digest)
                 _scope_cache.remember(

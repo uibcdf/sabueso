@@ -33,6 +33,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any, Dict, List
 
+from . import ligand_investigation
+
 # @1 compared UniProt sites; @2 adds family sites; @3 verifies coordinate scope.
 SITE_OVERLAP_RULE = "annotated_site_overlap@3"
 INSTANCE_RULE = "ligand_instance_scope@1"
@@ -217,7 +219,7 @@ def _chain_spans(instances):
     return spans if spans or instances and len(identified) == len(instances) else None
 
 
-def ligand_sites_view(card: Any) -> Dict[str, Any]:
+def ligand_sites_view(card: Any, *, investigation_flag_rule=None) -> Dict[str, Any]:
     """Each ligand site of the card next to the card's annotated sites.
 
     Returns ``{"items", "curated_engagements", "annotated_sites", "classification"}``. Each item holds the
@@ -229,6 +231,16 @@ def ligand_sites_view(card: Any) -> Dict[str, Any]:
     """
     from . import ligand_site_scope as scope
 
+    investigation_flag_rule = ligand_investigation.validate_rule(
+        investigation_flag_rule
+    )
+    declarations = (
+        ligand_investigation.declarations_by_component(
+            card, rule=investigation_flag_rule
+        )
+        if investigation_flag_rule
+        else None
+    )
     canonical = scope.reference(card)
     annotated = annotated_sites(card, canonical=canonical)
     uncomputed = [
@@ -244,6 +256,25 @@ def ligand_sites_view(card: Any) -> Dict[str, Any]:
         positions = contact_scope["positions"]
         code = rel["object_ref"].split(":", 1)[1]
         flags, instances, structure_relationships = _structure_statements(card, code)
+        investigation = None
+        if declarations is not None:
+            investigation = ligand_investigation.summarize(
+                declarations, [rel["object_ref"]]
+            )
+            flags = {
+                structure: record["value"]
+                for structure, record in investigation.items()
+            }
+            structure_relationships = sorted(
+                {
+                    *structure_relationships,
+                    *(
+                        row["relationship_id"]
+                        for record in investigation.values()
+                        for row in record["declarations"]
+                    ),
+                }
+            )
         overlap = [
             {**site, "matched": sorted(set(site["positions"]) & set(positions))}
             for site in annotated
@@ -300,6 +331,11 @@ def ligand_sites_view(card: Any) -> Dict[str, Any]:
                 "is_solvent": q.get("is_solvent"),
                 "significance": q.get("significance"),
                 "subject_of_investigation": flags,
+                **(
+                    {"investigation_flags": investigation}
+                    if investigation is not None
+                    else {}
+                ),
                 "structure_support": {
                     "basis": "relationship_level",
                     "relationship_ids": structure_relationships,
@@ -352,4 +388,13 @@ def ligand_sites_view(card: Any) -> Dict[str, Any]:
         "annotated_sites": annotated,
         "classification": site_overlap_derivation(),
         "canonical_reference": canonical,
+        **(
+            {
+                "investigation_flag_aggregation": ligand_investigation.derivation(
+                    card, rule=investigation_flag_rule
+                )
+            }
+            if investigation_flag_rule
+            else {}
+        ),
     }

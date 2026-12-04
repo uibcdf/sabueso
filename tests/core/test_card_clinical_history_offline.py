@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_clinical_history_v1 import (
     expected_result,
     restore_result,
@@ -89,7 +90,7 @@ class Original:
     def access(self, name):
         state = self.case(name)["access"]
         captures = {
-            key: SimpleNamespace(
+            key: _Capture(
                 pin=row["pin"],
                 snapshot=row["snapshot"],
                 data=self.value(row["data_ref"]),

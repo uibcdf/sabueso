@@ -436,8 +436,9 @@ def _current_codec_cases():
 
 
 def _current_codec_original(codec, value):
+    (base_format,) = codec.BASE_FORMATS
     bundle = {
-        "format": "sabueso.card_exploration@35",
+        "format": base_format,
         "producer": {"sabueso_version": "synthetic-codec-compatibility"},
         "root_view_ref": "synthetic",
         "root_navigation_ref": "synthetic",
@@ -465,12 +466,59 @@ def test_current_packing_preserves_frozen_typed_bytes(
     monkeypatch.setattr(current, "MEMO_LIMIT", memo_limit)
     source = _current_codec_original(current, value)
     before = canonical_json(source)
-    packet = current.pack(source, threshold=0, min_saving=-(10**9))
+    sealed_bytes = []
+    packet = current.pack(
+        source, threshold=0, min_saving=-(10**9), _sealed_bytes=sealed_bytes
+    )
     raw = canonical_json(packet).encode("utf-8")
     assert hashlib.sha256(raw).hexdigest() == _CURRENT_CODEC_ORIGINAL_SHA256[case_id]
     assert canonical_json(source) == before
-    restored, _ = current.unpack(_seal(packet), limit=None, component_limit=None)
+    sealed = _seal(packet)
+    assert sealed_bytes == [len(canonical_json(sealed).encode("utf-8"))]
+    restored, _ = current.unpack(sealed, limit=None, component_limit=None)
     assert canonical_json(restored) == before
+
+
+@pytest.mark.parametrize("mode", ["packed", "small", "no_saving"])
+def test_card_writer_uses_exact_current_size_before_sealing(mode, monkeypatch):
+    from sabueso.core import card_exploration_shared_values_v12 as current
+    from sabueso.core import card_exploration_storage as storage
+
+    source = _current_codec_original(current, ["é🙂" * 200, True, 1, 1.0, -0.0])
+    options = {
+        "packed": {"threshold": 0, "min_saving": -(10**9)},
+        "small": {},
+        "no_saving": {"threshold": 0, "min_saving": 10**9},
+    }[mode]
+    pack = current.pack
+    packet = pack(deepcopy(source), **options)
+    assert (packet["format"] == current.FORMAT) == (mode == "packed")
+    expected = canonical_json(_seal(packet)).encode("utf-8")
+
+    def prepare(view):
+        return deepcopy(source)
+
+    def chosen_pack(bundle, limit, **kwargs):
+        return pack(bundle, limit, **options, **kwargs)
+
+    def remeasure(bundle):
+        pytest.fail("The current codec already measured the packet it selected.")
+
+    monkeypatch.setattr(storage, "_prepare", prepare)
+    monkeypatch.setattr(current, "pack", chosen_pack)
+    monkeypatch.setattr(shared, "sealed_size", remeasure)
+    with monkeypatch.context() as patch:
+
+        def forbidden(bundle):
+            pytest.fail("The write must check its decoded budget before sealing.")
+
+        patch.setattr(storage, "_seal", forbidden)
+        with pytest.raises(ArgumentError) as rejected:
+            storage._prepare_bundle(None, max_decoded_bytes=len(expected) - 1)
+        assert rejected.value.extra["argument"] == "max_decoded_bytes"
+
+    prepared = storage._prepare_bundle(None, max_decoded_bytes=len(expected))
+    assert canonical_json(prepared).encode("utf-8") == expected
 
 
 @pytest.mark.parametrize(
@@ -493,6 +541,19 @@ def test_current_record_cache_does_not_bypass_digest_collision(monkeypatch):
     source = _current_codec_original(current, [{"a": 1}, {"a": 2}])
     with pytest.raises(StorageError, match="collision"):
         current.pack(source, threshold=0, min_saving=-(10**9))
+
+
+def test_current_record_cache_distinguishes_a_real_address_from_literal_text():
+    from sabueso.core import card_exploration_shared_values_v12 as current
+
+    child = ["retained value"]
+    reference = "SV_" + digest(canonical_json({"kind": "array", "items": child}))
+    source = _current_codec_original(
+        current, [[child], [reference], {"value": child}, {"value": reference}]
+    )
+    packet = current.pack(source, threshold=0, min_saving=-(10**9))
+    assert reference in packet["values"]
+    assert current.unpack(_seal(packet), limit=None)[0] == source
 
 
 def test_current_cached_records_keep_entities_units_and_positions():
@@ -544,12 +605,20 @@ def test_current_unpack_reuses_scalar_sizes_without_merging_types(monkeypatch):
         current.unpack(packet, limit=len(expected) - 1)
 
 
-@pytest.mark.parametrize("change", ["record", "member", "outer"])
-def test_current_shared_reader_checks_each_physical_seal(change):
+@pytest.fixture(params=["24", "36"])
+def enclosed_codec(request):
+    from sabueso.core import card_exploration_shared_values_v6 as legacy
     from sabueso.core import card_exploration_shared_values_v12 as current
 
-    source = _current_codec_original(current, ["α" * 300, -0.0, 1, 1.0])
-    packet = current.pack(source, threshold=0, min_saving=-(10**9))
+    return legacy if request.param == "24" else current
+
+
+@pytest.mark.parametrize("change", ["record", "member", "outer"])
+def test_shared_reader_checks_each_physical_seal(enclosed_codec, change):
+    from sabueso.core import _shared_exploration_wire as shared_wire
+
+    source = _current_codec_original(enclosed_codec, ["α" * 300, -0.0, 1, 1.0])
+    packet = enclosed_codec.pack(source, threshold=0, min_saving=-(10**9))
     if change == "record":
         record = next(r for r in packet["values"].values() if r["kind"] == "text")
         record["value"] = "β" * 300
@@ -563,31 +632,43 @@ def test_current_shared_reader_checks_each_physical_seal(change):
         packet["bundle_digest"] = digest("different bundle")
 
     with pytest.raises(StorageError, match="Shared exploration .* differs"):
-        current.unpack(packet)
+        enclosed_codec.unpack(packet)
+
+    bound = shared_wire._bind_enclosed_card(packet)
+    if change == "record":
+        assert bound is None
+    else:
+        wire, binding = bound
+        assert wire == canonical_json(packet).encode("utf-8")
+        with pytest.raises(StorageError, match="Shared exploration integrity binding"):
+            enclosed_codec.unpack(packet, _wire_binding=binding)
 
 
-def test_enclosed_card_wire_keeps_bytes_and_original_packet(monkeypatch):
-    from sabueso.core import card_exploration_shared_values_v12 as current
+def test_enclosed_card_wire_keeps_bytes_and_original_packet(
+    enclosed_codec, monkeypatch
+):
+    from sabueso.core import _shared_exploration_wire as shared_wire
 
-    source = _current_codec_original(current, {"α": [-0.0, 0.0, True, 1, 1.0]})
-    packet = _seal(current.pack(source, threshold=0, min_saving=-(10**9)))
-    wire, binding = current._bind_enclosed_card(packet)
+    source = _current_codec_original(enclosed_codec, {"α": [-0.0, 0.0, True, 1, 1.0]})
+    packet = _seal(enclosed_codec.pack(source, threshold=0, min_saving=-(10**9)))
+    wire, binding = shared_wire._bind_enclosed_card(packet)
     assert wire == canonical_json(packet).encode("utf-8")
-    restored, report = current.unpack(packet)
+    restored, report = enclosed_codec.unpack(packet)
 
     def unexpected(*args, **kwargs):
         pytest.fail("An admitted wire must not encode the same records again")
 
-    monkeypatch.setattr(current, "_physical_digests", unexpected)
-    observed, received = current.unpack(packet, _wire_binding=binding)
+    monkeypatch.setattr(shared_wire, "_physical_digests", unexpected)
+    monkeypatch.setattr(enclosed_codec, "digest", unexpected)
+    observed, received = enclosed_codec.unpack(packet, _wire_binding=binding)
     assert canonical_json(observed) == canonical_json(restored)
     assert received == report
     with pytest.raises(StorageError, match="Foreign Card wire binding"):
-        current.unpack(deepcopy(packet), _wire_binding=binding)
+        enclosed_codec.unpack(deepcopy(packet), _wire_binding=binding)
     with pytest.raises(StorageError, match="integrity binding differs"):
-        current.unpack(packet, digest("different origin"), _wire_binding=binding)
+        enclosed_codec.unpack(packet, digest("different origin"), _wire_binding=binding)
     with pytest.raises(ArgumentError, match="max_logical_bytes"):
-        current.unpack(
+        enclosed_codec.unpack(
             packet, limit=received["logical_bytes"] - 1, _wire_binding=binding
         )
 
@@ -633,9 +714,11 @@ def test_current_cached_packing_preserves_logical_budget():
     from sabueso.core import card_exploration_shared_values_v12 as current
 
     source = _current_codec_original(current, ["α" * 300] * 200)
+    size = len(canonical_json(source).encode("utf-8"))
     with pytest.raises(ArgumentError, match="max_logical_bytes"):
-        current.pack(source, limit=1000, threshold=0, min_saving=-(10**9))
-    packet = current.pack(source, limit=None, threshold=0, min_saving=-(10**9))
+        current.pack(source, limit=size - 1, threshold=0, min_saving=-(10**9))
+    packet = current.pack(source, limit=size, threshold=0, min_saving=-(10**9))
+    assert packet["logical_bytes"] == size
     assert current.unpack(_seal(packet), limit=None)[0] == source
 
 

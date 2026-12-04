@@ -120,6 +120,7 @@ operation, exact source/parent return and measured horizontal overflow in Qt.
 Reading scroll and last qualified control now have session-local memory keyed by
 native reading/page/history and declared Deck occurrence. New visits start at the
 top; Back and indexed returns restore a matching position/control when available.
+The original-reading disclosure has its own state at each reading point.
 Hidden/missing controls fall back to the reading container, and layout changes
 can clamp scroll. A response does not steal focus from another active control.
 The cache is bounded to 256 points and is cleared for new file/query contexts;
@@ -127,6 +128,25 @@ it is not saved across application executions. `--receive-position` adds real
 source/page/Back controls, an explicit synthetic response-order focus control and
 original repeated-Deck-occurrence receiving. Scientific readers and saved formats
 remain unchanged.
+
+In the Linux Qt window, use **Ctrl++** or **Ctrl+=** to zoom in, **Ctrl+-** to
+zoom out, and **Ctrl+0** to return to actual size. The right-click **Zoom**
+menu offers the same controls. Zoom is local to the window. The layout wraps
+at narrow effective widths.
+
+**Activity sources** places the available, unambiguous assay and publication
+actions first. **Activity details** opens the original ordered items and
+reading scope. A single assay and a publication show the retained descriptive
+fields before the original details. **Reading history** still provides the
+original return points. Back restores open disclosures and the corresponding
+reading position. These views use the original item actions and save formats.
+
+A publication reached through retained molecule activity can open the original
+assay from that activity in the same reading pane. The action follows the
+publication's native originating activity links. An original workspace with an
+unvisited assay reports that the detail is outside the saved reading. Back
+restores the same article and Deck occurrence, including the action's focus.
+[Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153)
 
 The Qt window and the Python service have separate lifetimes. One worker
 serializes Knowledge actions; the GUI remains independent. Optional imports go
@@ -214,6 +234,13 @@ original filter/order/page; following a destination never selects an arbitrary
 occurrence for it. The `--cross-member` development receiver uses a public MONDO
 Chagas disease/parent Deck and checks the entire original-source/save/return flow.
 
+In an open Deck, **Compare captured Cards** lets you pick two distinct protein
+captures from its current selection. The first choice stays available across
+pages of that selection. The comparison shows the two exact pins, typed stored
+values and declared units under `card_knowledge_diff@2`. Use **Original sources**
+on a field to open support labeled by capture. Save workspace retains the
+comparison and its reading trail, and Return to Deck restores the original
+selection and page.
 
 Save Deck reading (from the outer member/metadata view) now writes an independent
 original Deck reading. It retains complete Deck metadata, all original member
@@ -251,9 +278,38 @@ Workspace admission is bounded to 64 MiB encoded/decoded and 256 MiB logical
 receiving. **Open reading** accepts saved files up to the 64 MiB encoded reading
 limit. **Open Card** and **Open Deck** retain their 16 MiB input budgets. Distinct native
 Deck components can repeat captured data, so larger scientific workspaces may
-spend substantial time in original verification. This is explicit saving, not
-automatic crash recovery. The [format/scope guide](../../devguide/pending_proposals/interactive_workspace_persistence_0160.md)
-and source-bound receipt own measured limits.
+spend substantial time in original verification. The
+[format/scope guide](../../devguide/pending_proposals/interactive_workspace_persistence_0160.md)
+and its receipts own measured limits.
+
+On Linux Qt, add `--experimental-recovery` to keep a private checkpoint in the
+chosen `--output-directory`. After an unexpected exit, launch again with the same
+flag and output directory. Choose **Recover workspace** to open the last
+completed checkpoint or **Discard checkpoint** to remove it. The recovered
+reading is marked unsaved until you choose **Save workspace**.
+[Recovery scope](../../devguide/pending_proposals/interactive_workspace_close_0160.md#recover-the-latest-verified-checkpoint)
+
+For the optional Linux Qt retained-ligand preparation trial, pass
+`--sketcher-handoff <verified-zip> --sketcher-preparer <verified-pyz>`.
+Open an admitted BTS or PGA overview and choose **Prepare drawing**. The
+previous drawing and source remain available while the worker runs.
+**Cancel preparation** retires the job. A missing worker or failed preparation
+is shown in the drawing panel.
+[Development artifacts and receiving](../../devguide/pending_proposals/interactive_2d_component_0160.md#prepare-the-drawing-in-the-explorer)
+
+For the first-time drawing development trial, also pass
+`--experimental-sketcher-renderer` with the verified renderer ZIP or staged
+Conda prefix. A small-molecule Card with one supported retained CCD declaration
+can prepare its drawing on demand. The original declaration is available before
+preparation.
+[Experimental receiving](../../devguide/pending_proposals/interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
+
+The verified renderer can expose the MolSysSketcher molecular inspector. A
+linked 1BRS handoff can supply the interaction inspector inside its preview.
+With Qt accessibility active, the Explorer submits their changed selection
+text as a polite native announcement. The inspectors retain browser
+announcements when native accessibility is unavailable. Leaving or closing
+the preview retires its connection to the current reading.
 
 Whole-workspace saving now composes native packets in memory, without intermediate
 Card/Deck files. Complete independent original verification remains mandatory

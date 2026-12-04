@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "provider_delivery_issue": "https://git.uibcdf.org/MolI/molsyssketcher/issues/1",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Offline historical install and current staged-resource compatibility; Sabueso receiving in Linux checkout and a noneditable wheel with relocated resources.",
+  "provider_forgejo": {
+    "main_commit_verified": "8a602281b132f7a91aadd5cdb7235344b8c75df6",
+    "release_listing_including_prereleases_and_drafts": "empty on successful read",
+    "delivery_issue_reports_exact_candidate_qualification_deferred": true
+  },
+  "historical_conda": {
+    "coordinate": "noarch/molsyssketcher-0.0.0-res_0.tar.bz2",
+    "archive_sha256": "9dc48d2586b1799a91e2461523e35fa95ef2cd364a263777f41da6569c71b222",
+    "manifest_sha256": "c90c3cb621886c3c21c11ade0371a916ed80b2e42aff3066d748545e2082d02a",
+    "clean_offline_install": true,
+    "manifested_resources": 59,
+    "receives_supplied_bts": {
+      "atoms": 17,
+      "bonds": 18
+    },
+    "exports_receiveMolecularPreparation": false,
+    "refused_for_experimental_first_drawing": true
+  },
+  "staged_provider_resources": {
+    "source": "8a602281b132f7a91aadd5cdb7235344b8c75df6",
+    "version": "0.0.0",
+    "stager": "devtools/stage-conda-assets.mjs",
+    "manifest_sha256": "7778057968f2f475a248f96042018096bbc2de313530337f0fcfb33385f25831",
+    "entry_sha256": "15f6d064f364c97accd279ea4e08d3455caf8d2546fd3be4b9d40e6521593013",
+    "manifested_resources": 85,
+    "relocated_inventory_equal": true,
+    "exports_receiveMolecularPreparation": true,
+    "worker_embedded": false,
+    "retained_experimental_zip_admitted": true,
+    "symlinked_declaration_refused": true
+  },
+  "installed_sabueso": {
+    "name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "sha256": "7c4657f10cd1f85d0669fa1bbb030763691e0e23623657411ad6a21209dfa33e",
+    "noneditable": true,
+    "python": "3.14.10",
+    "rdkit": "2026.9.2"
+  },
+  "checkout_and_installed_http_checks_match": true,
+  "http": {
+    "legacy_still_refuses": true,
+    "served_modules": 41,
+    "standalone": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": null,
+      "source_view_ref": "XV_a609889b2620b9d61bccf89894a4be20faf5f3044725071f44c9c15504f3bd13",
+      "returned_view_ref": "XV_21c5ba9e6ef24ed4324aa18f2918e19b55164658b7cbcc5a1274fae41f888907",
+      "returned_result_ref": "XR_afa4b83aee91e9268d54b37ddf2c29533a0ba4d27e3ccf8cdb70716c9d764d37",
+      "indexed": false
+    },
+    "first_occurrence": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": "DM_3b92dd62573163f495a6ef6179528cc92055a227f760657a9ce66c0780e42806",
+      "source_view_ref": "XV_2d5cffc78f86130f4d5da5b55a72ab4d199e52bad552eb1906556b89779db45a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": false
+    },
+    "pga_control": {
+      "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "occurrence": "DM_b01a85764e95f528dc3280cfb122caad33914921bbaf6250ce4cb80a6c5eeaa2",
+      "source_view_ref": "XV_76b3d38ebaa0dec2a02b23d72ac374794643f6485548eccdd1d330356d5a371a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": false
+    },
+    "repeated_occurrence": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": "DM_ed6c1ee215ccc57a86c220bef0c8fb59fd604cea4668d0ce910ca6d2809771c0",
+      "source_view_ref": "XV_2d5cffc78f86130f4d5da5b55a72ab4d199e52bad552eb1906556b89779db45a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": false
+    },
+    "explicit_cancellation_preserves_reading": true,
+    "missing_source_refused": true,
+    "prepared_occurrence": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": "DM_ed6c1ee215ccc57a86c220bef0c8fb59fd604cea4668d0ce910ca6d2809771c0",
+      "source_view_ref": "XV_2d5cffc78f86130f4d5da5b55a72ab4d199e52bad552eb1906556b89779db45a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": true
+    },
+    "bts_control": {
+      "assertion_id": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+      "occurrence": "DM_36da4eb5ad762f781824343a2f1b6d9633e1faeb7694c393741470a37355d969",
+      "source_view_ref": "XV_f7ff1b30b1a6e29c9a7e670dec670e7636c9e6832b5d101441d0d50de6bab28a",
+      "returned_view_ref": "XV_8c258243e890e348955bd59ac51e9f2d30e413aed325afe0e9adc2b455272a2b",
+      "returned_result_ref": "XR_8eb914024dce717a37dc22cedb3501afe65617d9c5eb8bc456235700fc867311",
+      "indexed": false
+    },
+    "six_service_processes_exited_cleanly": true,
+    "renderer_manifest_sha256": "7778057968f2f475a248f96042018096bbc2de313530337f0fcfb33385f25831",
+    "worker_sha256": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3"
+  },
+  "node_validation_from_served_modules": {
+    "standalone": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "first_occurrence": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "repeated_occurrence": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "prepared_occurrence": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "bts": {
+      "atoms": 17,
+      "bonds": 18
+    },
+    "pga": {
+      "atoms": 9,
+      "bonds": 8
+    }
+  },
+  "unchanged_portable_archives_sha256": {
+    "checkout": "17820b5033fef12e58a99b8b6217e1787bbf9ee85c1a29883f67125ad0e543af",
+    "wheel-receiving": "b3c68ae8117fcf3c7e34ab9009f325e7b8af06282d37e6f45d4eb7fb3d6a7c6a"
+  },
+  "selected_offline_tests_passed": 29,
+  "remaining": "Supported renderer and worker package delivery by the provider; graphical receiving remains deferred."
+}

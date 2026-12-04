@@ -9,16 +9,23 @@ import {useWorkspaceGuard,useWorkspaceSaveProgress,WorkspaceSaveStatus,workspace
 import {withoutReference} from './reference_layout';
 import {comparisonLayout} from './comparison_layout';
 import {LigandDrawing, type Drawing} from './ligand_drawing';
-import {LinkedDrawing, type LinkedDrawingBinding} from './linked_drawing';
+import {LinkedDrawing, linkedPreviewHost, type LinkedDrawingBinding} from './linked_drawing';
 
 type PreviewCell={column:string;text:string;state:string;reason:string|null;filterable:boolean;quantity:null|{field:string;unit:string;record:unknown}};
 type Preview={cells:PreviewCell[];cell_count:number;complete:boolean;measurement_relation?:string};
 type Overview={profile:string;fields:{path:string;label:string;state:string;text:string;can_open:boolean;support_state:string;sources:{state:string;text:string}[]}[]};
+type ActivitySource={heading:string;fields:{label:string;text:string}[]};
+type PublicationAssay={ref:string;label:string;state:string};
+type CardComparison={first:string;second:string;rule:string};
 type Graph={rule:string;scope:string;edges:{item_ref:string;subject_ref:string;predicate:string;object_ref:string;source?:string;channel?:string;identity_basis?:string;support_state?:string}[]};
 type AssociationScope={rule:string;scope:string;matched_occurrences:number;selection_rows:number;input_occurrences:number;context_count:number;exclusion_count:number;outcome:{status:string;reason:string|null};contexts:{card_ref:string;nature:string;stored_occurrences:number;matched_occurrences:number}[];contexts_complete:boolean};
+type ReadingItem={ref:string;label:string;kind:string;open_label?:string;activity_destination?:'assay_context'|'publication_context';related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null;comparison_candidate?:boolean};
+type DeckChoice=Pick<ReadingItem,'ref'|'label'|'kind'|'display_label'>;
+type DeckComparisonPicker={first:DeckChoice|null;choose:(item:ReadingItem)=>void};
 type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;linked_drawing?:LinkedDrawingBinding;drawingEpoch?:number;
-  topics:{name:string;description:string;availability?:string}[];items:{ref:string;label:string;kind:string;open_label?:string;related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null}[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
-  offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
+  topics:{name:string;description:string;availability?:string}[];items:ReadingItem[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
+  can_compare?:boolean;knowledge_comparison?:CardComparison|null;
+  activity_source?:ActivitySource|null;publication_assays?:PublicationAssay[]|null;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
@@ -36,13 +43,22 @@ const openingMessages:Record<ReadingOpening['phase'],string>={
 };
 type FileMode='card'|'deck'|'reading';
 type FileOpenLimits=Record<FileMode,number>;
+type Recovery={status:'offered'|'writing'|'ready'|'earlier'|'idle'|'unavailable';error:string|null};
+const recoveryMessages:Record<Recovery['status'],string>={
+  offered:'A recovery checkpoint from a previous session is available.',
+  writing:'Preparing a verified recovery checkpoint…',
+  ready:'Recovery checkpoint ready for the current reading.',
+  earlier:'The recovery checkpoint is from an earlier reading position.',
+  idle:'Waiting to make a recovery checkpoint.',
+  unavailable:'Recovery is unavailable.',
+};
 const fileFilters:Record<FileMode,string>={
   card:'.json,application/json',
   deck:'.jsonl',
   reading:'.json,.gz,.zst,application/json',
 };
 const MolecularContext=createContext<Molecular|null>(null);
-type Session={panel:Panel;busy:boolean;act:(name:string,extra?:Record<string,unknown>)=>Promise<void>;queryBusy:boolean;queryRecord:(ref:string)=>Promise<void>;position:ReadingPositionMemory;reference?:boolean};
+type Session={panel:Panel;busy:boolean;act:(name:string,extra?:Record<string,unknown>)=>Promise<void>;queryBusy:boolean;queryRecord:(ref:string)=>Promise<void>;position:ReadingPositionMemory;reference?:boolean;deckPicker?:DeckComparisonPicker|null};
 const Context=createContext<Session|null>(null);
 const ReferenceContext=createContext<Session|null>(null);
 function useSession(){return useContext(Context)!;}
@@ -81,7 +97,7 @@ const ligandCardStatus = {
   structure_support_unavailable:'The captured structure source does not resolve this instance.',
 };
 function Reading(){
-  const {panel,busy,act,queryBusy,queryRecord,position,reference}=useSession(),[display,setDisplay]=useState<'cards'|'table'|'graph'>('cards');
+  const {panel,busy,act,queryBusy,queryRecord,position,reference,deckPicker}=useSession(),[display,setDisplay]=useState<'cards'|'table'|'graph'>('cards');
   const readingRef=useReadingPosition(panel,position);
   const [expanded,setExpanded]=useState(true);
   const data=panel.orientation,primary=data?.fields[0],mode=display==='graph'&&!panel.graph?'cards':display;
@@ -92,26 +108,19 @@ function Reading(){
   }
   const singleItem=panel.items.length===1?panel.items[0]:null;
   const leadMeasurement=singleItem?featuredMeasurement(singleItem):undefined;
-  return <article ref={readingRef} className="reading" data-reading-pane={reference?'reference':'primary'} data-view-ref={panel.view_ref} data-result-ref={panel.result_ref} data-reading-control="reading" tabIndex={-1} aria-label={reference?'Reference reading':'Knowledge reading'}>
-    {panel.deck_context&&<p className="deck-entry" data-testid="deck-entry">Deck entry: occurrence {panel.deck_context.entry_position+1}. Return to Deck keeps your original selection.</p>}
-    <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
-    <ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy} select={index=>void act('back_to',{history_index:index})}/>
-    <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}/>
-    {panel.ligand_card&&(panel.ligand_card.state==='available'
-      ?<button className="specific-action" data-reading-control="ligand_card" disabled={busy} onClick={()=>void act('ligand_card')}>Open ligand Card</button>
-      :<p className="quiet">{ligandCardStatus[panel.ligand_card.state]}</p>)}
-    {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
-      drawing={panel.drawing} visible={!!panel.orientation} busy={busy} openSource={()=>void act('drawing_source')}/>}
-    {!reference&&panel.linked_drawing&&<LinkedDrawing
-      key={JSON.stringify([panel.drawingEpoch,panel.linked_drawing.card_ref,panel.linked_drawing.snapshot_id,panel.linked_drawing.deck_occurrence])}
-      binding={panel.linked_drawing} visible={!!data} busy={busy} openSource={()=>void act('drawing_source')}/>}
-    {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
-    {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
-    {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
-      <span className="cell-label">{field.label}</span><strong>{field.state.startsWith('retained')?field.text:field.state.replaceAll('_',' ')}</strong><span className="cell-state">{field.state.replaceAll('_',' ')}</span>
-      <span className="quiet">{field.sources.length?field.sources.map(source=>source.text).join(' · '):field.support_state.replaceAll('_',' ')}</span>
-      <button data-reading-control="orientation_field" data-reading-field={field.path} disabled={busy||!field.can_open} onClick={()=>void act('orientation_field',{path:field.path})}>Inspect original field</button></div>)}</section>}
-    <details className="original-reading" open={!data&&(!panel.items.length||!!panel.full_text)}><summary data-reading-control="original_scope">Original reading and scope</summary><pre className="reading-text" data-testid="reading-text">{preview(panel.text)}</pre></details>
+  const activityDestinations=panel.items.filter(item=>item.activity_destination&&item.open_label);
+  const quickDestinations=activityDestinations.filter(item=>!activityDestinations
+    .some(other=>other!==item&&other.activity_destination===item.activity_destination));
+  const compactActivity=activityDestinations.length>0;
+  const activitySource=panel.activity_source;
+  const foldDetails=compactActivity||!!activitySource;
+  const foldHistory=foldDetails||!!singleItem?.preview?.measurement_relation;
+  const originalReadingOpen=!foldDetails&&!data&&(!panel.items.length||!!panel.full_text);
+  const trail=<ReadingTrail key={'trail-'+panel.view_ref} points={panel.trail??[]} busy={busy}
+    select={index=>void act('back_to',{history_index:index})}/>;
+  const content=<>
+    <details className="original-reading" data-reading-disclosure="original_scope"
+      data-reading-default-open={originalReadingOpen?'true':undefined} open={originalReadingOpen}><summary data-reading-control="original_scope">Original reading and scope</summary><pre className="reading-text" data-testid="reading-text">{preview(panel.text)}</pre></details>
     {panel.full_text&&<section aria-label="Complete retained text"><h3>{panel.full_text.kind==='sequence'?'Retained primary sequence':'Complete retained text'}</h3>
       {panel.full_text.kind==='sequence'?<><p className="quiet">Positions below index the retained sequence text. They are not mapped structure or isoform coordinates.</p><div className="sequence-strip" data-testid="sequence-strip">{Array.from({length:Math.ceil(panel.full_text.text.length/60)},(_,i)=><div className="sequence-line" key={i}><span>{panel.full_text!.offset+i*60+1}</span><code>{panel.full_text!.text.slice(i*60,i*60+60).match(/.{1,10}/g)?.join(' ')}</code></div>)}</div></>:<pre className="reading-text" data-testid="full-text">{panel.full_text.text}</pre>}
       <nav className="pagination" aria-label="Complete text pages"><button data-reading-control="previous_text" disabled={busy||!panel.full_text.has_previous} onClick={()=>void act('text_page',{offset:panel.full_text!.offset-4096})}>Previous text</button>
@@ -121,12 +130,17 @@ function Reading(){
     {mode==='graph'&&panel.graph?<SourceGraph graph={panel.graph}/>:panel.items.length>0&&<section aria-label="Explore this reading" className={'items '+(mode==='table'?'table-items':'')}>
       {panel.items.map(item=>{
         const featured=featuredMeasurement(item);
+        const chosen=deckPicker?.first?.ref===item.ref;
+        const selecting=deckPicker&&item.comparison_candidate;
+        const openLabel=selecting?(chosen?'Clear first Card':deckPicker.first?'Compare with this Card':'Choose first Card'):item.open_label??'Open';
+        const cannotChoose=!!deckPicker&&(!selecting||(!chosen&&deckPicker.first?.label===item.label));
         return <div className="item" key={item.ref} data-item-ref={item.ref}>
         <div className="item-body"><span className="kind">{item.kind.replaceAll('_',' ')}</span><strong>{item.display_label??item.label}</strong>{item.display_label&&<details className="original-reference"><summary>Exact original reference</summary><code>{item.label}</code></details>}{item.membership_preview&&<details className="membership-preview"><summary>Why included? · {item.membership_preview.state.replaceAll('_',' ')}</summary><p>{item.membership_preview.scope}</p><pre>{item.membership_preview.text}</pre>{!item.membership_preview.complete&&<p>Preview limited to 2048 characters. Original membership and metadata retains the complete basis.</p>}</details>}
           {featured&&featured!==leadMeasurement&&<ValueCell cell={featured} itemRef={item.ref} relation={item.preview?.measurement_relation}/>}
           {item.preview&&(expanded||mode==='table')&&<><div className="cell-grid">{item.preview.cells.filter(cell=>cell!==featured).map(cell=><ValueCell key={cell.column} cell={cell} itemRef={item.ref}/>)}</div>{!item.preview.complete&&<p className="quiet">Showing {item.preview.cells.length} of {item.preview.cell_count} fields. Open the item for its complete retained content.</p>}</>}
         </div><div className="item-actions">
-          <button className={item.open_label?'specific-action':undefined} data-reading-control="open" disabled={busy} onClick={()=>void act('open',{item_ref:item.ref})}>{item.open_label??'Open'}</button>
+          <button className={item.open_label||selecting?'specific-action':undefined} data-reading-control="open" disabled={busy||cannotChoose}
+            onClick={()=>selecting?deckPicker.choose(item):void act('open',{item_ref:item.ref})}>{openLabel}</button>
           <button className={item.related_label?'specific-action':undefined} data-reading-control="related" disabled={busy||!panel.can_related} onClick={()=>void act('related',{item_ref:item.ref})}>{item.related_label??'Sources / questions'}</button>
           {!reference&&item.query_record&&<button data-reading-control="query_record" disabled={busy||queryBusy} title={'Query a fresh record for '+item.query_record.reference+'; keep this original reading'} onClick={()=>void queryRecord(item.ref)}>Query referenced record</button>}
           {!reference&&panel.can_explain&&<button data-reading-control="explain" disabled={busy} data-action="explain" onClick={()=>void act('explain',{item_ref:item.ref})}>Support</button>}
@@ -135,15 +149,90 @@ function Reading(){
       })}</section>}
     <nav className="pagination" aria-label="Reading pages"><button data-reading-control="previous_page" disabled={busy||!panel.has_previous} onClick={()=>void(panel.workspace==='deck'?act('deck_previous'):act('page',{offset:panel.offset-40}))}>Previous page</button>
       <span>{panel.count?`${panel.offset+1}–${panel.offset+panel.items.length} of ${panel.count} items`:'No retained items in this reading'}</span><button data-reading-control="next_page" disabled={busy||!panel.has_next} onClick={()=>void(panel.workspace==='deck'?act('deck_next'):act('page',{offset:panel.offset+40}))}>Next page</button></nav>
+  </>;
+  return <article ref={readingRef} className="reading" data-reading-pane={reference?'reference':'primary'} data-view-ref={panel.view_ref} data-result-ref={panel.result_ref} data-reading-control="reading" tabIndex={-1} aria-label={reference?'Reference reading':'Knowledge reading'}>
+    {panel.deck_context&&<p className="deck-entry" data-testid="deck-entry">Deck entry: occurrence {panel.deck_context.entry_position+1}. Return to Deck keeps your original selection.</p>}
+    <div className="eyebrow">{panel.mode==='saved'?'Original saved reading':'Captured knowledge'}</div>
+    {!foldHistory&&trail}
+    <ReadingHeading key={'heading-'+panel.view_ref} title={primary?.state==='retained'?primary.text:panel.title}
+      shortTitle={compactActivity?'Activity sources':activitySource?.heading}/>
+    {panel.ligand_card&&(panel.ligand_card.state==='available'
+      ?<button className="specific-action" data-reading-control="ligand_card" disabled={busy} onClick={()=>void act('ligand_card')}>Open ligand Card</button>
+      :<p className="quiet">{ligandCardStatus[panel.ligand_card.state]}</p>)}
+    {panel.drawing&&<LigandDrawing key={JSON.stringify([panel.drawingEpoch,panel.mode,panel.drawing.card_ref,panel.drawing.snapshot_id,panel.drawing.deck_occurrence])}
+      drawing={panel.drawing} revision={panel.revision} visible={!!panel.orientation} busy={busy}
+      request={request} openSource={()=>void act('drawing_source')}/>}
+    {!reference&&panel.linked_drawing&&<LinkedDrawing
+      key={JSON.stringify([panel.drawingEpoch,panel.linked_drawing.card_ref,panel.linked_drawing.snapshot_id,panel.linked_drawing.deck_occurrence])}
+      binding={panel.linked_drawing} visible={!!data} busy={busy} openSource={()=>void act('drawing_source')}
+      returnToDeck={()=>void act('deck')}/>}
+    {singleItem&&leadMeasurement&&<ValueCell cell={leadMeasurement} itemRef={singleItem.ref} relation={singleItem.preview?.measurement_relation}/>}
+    {panel.association_scope&&<AssociationSummary scope={panel.association_scope}/>}
+    {data&&<section className="overview-fields" aria-label="Original entity overview">{data.fields.map(field=><div className="overview-field" key={field.path}>
+      <span className="cell-label">{field.label}</span><strong>{field.state.startsWith('retained')?field.text:field.state.replaceAll('_',' ')}</strong><span className="cell-state">{field.state.replaceAll('_',' ')}</span>
+      <span className="quiet">{field.sources.length?field.sources.map(source=>source.text).join(' · '):field.support_state.replaceAll('_',' ')}</span>
+      <button data-reading-control="orientation_field" data-reading-field={field.path} disabled={busy||!field.can_open} onClick={()=>void act('orientation_field',{path:field.path})}>Inspect original field</button></div>)}</section>}
+    {quickDestinations.length>0&&
+      <div className="activity-destinations" role="group" aria-label="Activity sources">
+        {quickDestinations.map(item=><button key={item.ref} data-item-ref={item.ref}
+          data-reading-control="open_activity_destination" disabled={busy}
+          onClick={()=>void act('open',{item_ref:item.ref})}>{item.open_label}</button>)}
+      </div>}
+    {activitySource&&<dl className="activity-source-facts">
+      {activitySource.fields.map(field=><div key={field.label}>
+        <dt>{field.label}</dt><dd>{field.text}</dd>
+      </div>)}
+    </dl>}
+    {panel.publication_assays&&<div className="activity-destinations" role="group" aria-label="Assays in this activity reading">
+      {panel.publication_assays.length===0&&<p className="quiet">This activity reading has no retained assay link.</p>}
+      {panel.publication_assays.map(assay=>assay.state==='available'?
+        <button key={assay.ref} data-item-ref={assay.ref} data-reading-control="publication_assay" disabled={busy}
+          onClick={()=>void act('publication_assay',{item_ref:assay.ref})}>{assay.label}</button>:
+        <p key={assay.ref} className="quiet">{assay.label} · {assay.state==='not_saved'?'Detail outside the saved reading':assay.state==='ambiguous'?'Ambiguous retained context':'Detail unavailable in the retained activity'}</p>)}
+    </div>}
+    {panel.knowledge_comparison&&<ComparisonCaptures comparison={panel.knowledge_comparison}/>}
+    {foldDetails?
+      <details className="activity-details" data-reading-disclosure="activity_details">
+        <summary data-reading-control="activity_details">
+          {compactActivity?'Activity details':'Original details'} ({panel.count} {panel.count===1?'item':'items'})
+        </summary>
+        {content}
+      </details>:content}
+    {foldHistory&&!!panel.trail?.length&&<details className="activity-history" data-reading-disclosure="activity_history">
+      <summary data-reading-control="activity_history">Reading history</summary>
+      {trail}
+    </details>}
   </article>;
 }
-function Orientation(){const {panel}=useSession();return <article className="reading orientation"><div className="eyebrow">Your context</div><h2>Explore at your own pace</h2>
-  <p>Choose a topic, open an item, or inspect the statements behind it. Back returns to your previous reading.</p>
-  <p>These views read retained knowledge. Opening a topic does not refresh sources.</p>
-  <h3>Molecular representation</h3><MolecularSummary/>
-  <h3>Current scope</h3><p>{panel.profile.replaceAll('_',' ')} · {panel.mode==='saved'?'original saved context':'captured Card context'}</p>
-  <p>Missing or unqueried information does not establish a negative scientific result.</p>
-  {panel.saved_file&&<p>Last saved reading: <strong>{panel.saved_file}</strong></p>}</article>;}
+
+function ComparisonCaptures({comparison}:{comparison:CardComparison}){
+  const label=(pin:string)=>pin.split('@')[0].replace(/^sabueso:protein:/,'');
+  return <section aria-label="Compared Card captures">
+    <dl className="activity-source-facts">
+      <div><dt>First capture</dt><dd>{label(comparison.first)}</dd></div>
+      <div><dt>Second capture</dt><dd>{label(comparison.second)}</dd></div>
+      <div><dt>Comparison rule</dt><dd>{comparison.rule}</dd></div>
+    </dl>
+    <details className="original-reference" data-reading-disclosure="comparison_inputs">
+      <summary data-reading-control="comparison_inputs">Exact capture pins</summary>
+      <p>First capture <code>{comparison.first}</code></p>
+      <p>Second capture <code>{comparison.second}</code></p>
+    </details>
+  </section>;
+}
+function Orientation(){
+  const {panel}=useSession();
+  return <article className="reading orientation" aria-label="Reading context">
+    <h2>Current scope</h2><p>{panel.profile.replaceAll('_',' ')} · {panel.mode==='saved'?'original saved context':'captured Card context'}</p>
+    <h3>Molecular representation</h3><MolecularSummary/>
+    {panel.saved_file&&<p>Last saved reading: <strong>{panel.saved_file}</strong></p>}
+    <details className="reading-help"><summary>Reading help</summary>
+      <p>Choose a topic, open an item, or inspect the statements behind it. Back returns to your previous reading.</p>
+      <p>These views read retained knowledge. Opening a topic does not refresh sources.</p>
+      <p>Missing or unqueried information does not establish a negative scientific result.</p>
+    </details>
+  </article>;
+}
 function MolecularSummary(){const model=useContext(MolecularContext);return model?<><p>Initial model input: {model.initial_file_name}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
 function MolecularView(){const model=useContext(MolecularContext);return <section className="molecular-panel"><div className="molecular-caption"><strong>Experimental molecular preview</strong><span>Correspondence with the current Card: not established.</span>{model&&<span>{model.initial_file_name} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}</div>{model?.client_url?<iframe title="Live local molecular model" data-testid="molecular-frame" allow="xr-spatial-tracking" src={model.client_url}/>:<p>{model?.status==='closed'?'Model runtime closed. Use Reopen initial model to start a fresh view.':model?.status==='opening'?'Opening the captured initial model…':'Molecular preview unavailable.'}</p>}</section>;}
 function ReferenceReading(){
@@ -171,7 +260,7 @@ function addReference(api:DockviewApi){
   api.addPanel({id:'reference',component:'reference',title:'Reference',tabComponent:'reference',renderer:'always',
     ...(anchor?{position:{referencePanel:anchor,direction:'right'}}:{})});
 }
-function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,manageReference,molecular,molecularBusy,molecularAction,presentation,saveLayout,notice}:{panel:Panel;busy:boolean;act:Session['act'];queryBusy:boolean;queryRecord:Session['queryRecord'];position:ReadingPositionMemory;reference:Session|null;manageReference:(name:'pin'|'close')=>Promise<void>;molecular:Molecular|null;molecularBusy:boolean;molecularAction:(reopen?:boolean)=>Promise<void>;presentation:Presentation;saveLayout:(layout:SerializedDockview)=>Promise<void>;notice:(message:string)=>void}){
+function Workspace({panel,busy,act,queryBusy,queryRecord,position,deckPicker,reference,manageReference,molecular,molecularBusy,molecularAction,presentation,saveLayout,notice}:{panel:Panel;busy:boolean;act:Session['act'];queryBusy:boolean;queryRecord:Session['queryRecord'];position:ReadingPositionMemory;deckPicker:DeckComparisonPicker|null;reference:Session|null;manageReference:(name:'pin'|'close')=>Promise<void>;molecular:Molecular|null;molecularBusy:boolean;molecularAction:(reopen?:boolean)=>Promise<void>;presentation:Presentation;saveLayout:(layout:SerializedDockview)=>Promise<void>;notice:(message:string)=>void}){
   const dock=useRef<DockviewApi|null>(null);
   const dockElement=useRef<HTMLDivElement>(null);
   const layoutFrame=useRef(0);
@@ -241,7 +330,7 @@ function Workspace({panel,busy,act,queryBusy,queryRecord,position,reference,mana
   function floatReference(){const a=dock.current,p=a?.getPanel('reference');if(a&&p)a.addFloatingGroup(p,{width:650,height:520,position:{left:100,top:90}});}
   function reset(){const a=dock.current;if(!a)return;const m=a.getPanel('molecular');if(m){const root=a.addGroup({direction:'left'});m.api.moveTo({group:root,position:'center'});const r=a.getPanel('reading')??a.addPanel({id:'reading',component:'reading',title:'Knowledge',renderer:'always'});r.api.moveTo({group:m.api.group,position:'right'});const c=a.getPanel('orientation')??a.addPanel({id:'orientation',component:'orientation',title:'Context'});c.api.moveTo({group:r.api.group,position:'bottom'});a.getPanel('reference')?.api.moveTo({group:r.api.group,position:'right'});}else{a.clear();ready({api:a} as DockviewReadyEvent,false);}}
 
-  return <MolecularContext.Provider value={molecular}><Context.Provider value={{panel,busy,act,queryBusy,queryRecord,position}}><ReferenceContext.Provider value={reference}>
+  return <MolecularContext.Provider value={molecular}><Context.Provider value={{panel,busy,act,queryBusy,queryRecord,position,deckPicker}}><ReferenceContext.Provider value={reference}>
     <div className="workspace-tools">
       <span>{comparing?'Side-by-side readings':'Arrange your workspace'}</span>
       <button disabled={busy} title={comparing?'Save the usual workspace arrangement':'Save the workspace arrangement'}
@@ -283,6 +372,7 @@ function ResolutionReport({result,busy,choose}:{result:Resolution;busy:boolean;c
 }
 function App(){
   const [panel,setPanel]=useState<Panel|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('Opening your workspace…'),[query,setQuery]=useState('');
+  const [deckComparison,setDeckComparison]=useState<{viewRef:string;first:DeckChoice|null}|null>(null);
   const file=useRef<HTMLInputElement>(null);
   const fileSelection=useRef<{mode:FileMode;origin:HTMLElement|null}>({mode:'card',origin:null});
   const replacingReading=useRef(false);
@@ -294,6 +384,7 @@ function App(){
   const drawingEpoch=useRef(0);
   function showPanel(next:Panel|null,intent:ReadingIntent='reset',origin?:Element|null){
     if(intent==='reset')drawingEpoch.current++;
+    setDeckComparison(current=>intent!=='reset'&&next?.can_compare&&current?.viewRef===next.view_ref?current:null);
     position.prepare(next,intent,origin);
     setPanel(next?.drawing||next?.linked_drawing ? {...next,drawingEpoch:drawingEpoch.current} : next);
   }
@@ -306,8 +397,9 @@ function App(){
   const [job,setJob]=useState<QueryJob|null>(null),attemptedJobs=useRef(new Set<string>());
   const [workspaceSaved,setWorkspaceSaved]=useState<string|null>(null);
   const [workspaceState,setWorkspaceState]=useState<WorkspaceState|null>(null);
+  const [recovery,setRecovery]=useState<Recovery|null>(null);
   const [readingOpening,setReadingOpening]=useState<ReadingOpening|null>(null);
-  async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);return result;}
+  async function api(path:string,body?:unknown){const result=await request(path,body);if(result.workspace_state)setWorkspaceState(result.workspace_state);if(result.recovery)setRecovery(result.recovery);return result;}
   const guard=useWorkspaceGuard(api,result=>applyWorkspace(result,'stay'));
   const [savingWorkspace,setSavingWorkspace]=useState(false);
   const {message:saveProgress,cancelRef:saveCancelRef}=useWorkspaceSaveProgress(savingWorkspace,request);
@@ -324,6 +416,18 @@ function App(){
     }
   }catch(error){if(active)setMessage(String(error));}}void start();return()=>{active=false;};},[]);
   useEffect(()=>{if(!molecular||molecularBusy)return;let stopped=false,pending=false;const poll=async()=>{if(pending||stopped)return;pending=true;try{const result=await api('/api/molecular');if(!stopped)setMolecular(result.molecular);}catch{}finally{pending=false;}};const timer=setInterval(()=>void poll(),1000);return()=>{stopped=true;clearInterval(timer);};},[!!molecular,molecularBusy]);
+  useEffect(()=>{
+    if(!recovery||busy)return;
+    let active=true;
+    let timer:ReturnType<typeof setTimeout>;
+    async function poll(){
+      try{const result=await request('/api/recovery');if(active)setRecovery(result.recovery);}
+      catch{/* The normal service status handles disconnection. */}
+      finally{if(active)timer=setTimeout(()=>void poll(),1000);}
+    }
+    timer=setTimeout(()=>void poll(),1000);
+    return()=>{active=false;clearTimeout(timer);};
+  },[!!recovery,busy]);
   async function molecularAction(reopen=false){if(!molecular||molecularBusy)return;setMolecularBusy(true);try{const result=await api(reopen?'/api/molecular-reopen':'/api/molecular-close',{lifecycle_revision:molecular.lifecycle_revision});setMolecular(result.molecular);setMessage(result.molecular.error??(reopen?'Initial model reopened as a fresh view. Camera, selection and scene were not restored.':'Model runtime closed. Your retained Knowledge remains available.'));}catch(error){setMessage(String(error));}finally{setMolecularBusy(false);}}
   function applyReading(result:any,intent:ReadingIntent='reset',origin?:Element|null){setWorkspaceState(result.workspace_state??null);showPanel(result.panel,intent,origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);}
   function applyWorkspace(result:any,intent:ReadingIntent='reset',origin?:Element|null){
@@ -380,6 +484,18 @@ function App(){
     try{const result=await api('/api/action',{name,revision:panel.revision,...extra});if(result.indexed_cancelled){setMessage('Indexed navigation cancelled.');return;}showPanel(result.panel,['back','back_to','deck'].includes(name)?'return':name==='save'?'stay':'visit',origin);setMolecular(result.molecular??null);setResolution(result.resolution??null);setCanReturnQuery(result.can_return_query??false);setMessage(name==='save'?(panel.workspace==='deck'?'Deck reading saved: original members, metadata, selection and Back history. Layout, source queries and molecular scene are not included.':panel.deck_context!==undefined?'Card reading and captured Cards saved. Deck membership, selection and layout are not saved in this file.':'Reading saved. Reopen it to inspect the original capture.'):'Ready.');}
     catch(error){setMessage(String(error));try{const current=await api('/api/panel');showPanel(current.panel,'stay');setResolution(current.resolution??null);setCanReturnQuery(current.can_return_query??false);}catch{setMessage('The reading service is unavailable. Reopen the application to continue.');}}
     finally{setIndexedPending(false);setBusy(false);}}
+  const deckPicker:DeckComparisonPicker|null=panel?.can_compare&&deckComparison?.viewRef===panel.view_ref?{
+    first:deckComparison.first,
+    choose:item=>{
+      if(!item.comparison_candidate)return;
+      const first=deckComparison.first;
+      if(!first||item.ref===first.ref){
+        setDeckComparison({...deckComparison,first:first?null:{ref:item.ref,label:item.label,kind:item.kind,display_label:item.display_label}});
+      }else if(item.label!==first.label){
+        void act('compare_cards',{first_ref:first.ref,second_ref:item.ref});
+      }
+    },
+  }:null;
   function chooseFile(mode:FileMode,origin:HTMLElement){
     const input=file.current;
     if(!input)return;
@@ -471,6 +587,17 @@ function App(){
       revision:state.reading_revision,resolution_revision:state.resolution_revision,saved_file:savedFile,
     }),'Reopening the original workspace…','Original workspace reopened. No sources queried; layout and molecular model are separate.',{reopening:true});
   }
+  function openRecovery(origin:HTMLElement){
+    return replaceReading(origin,state=>api('/api/recovery-open',{
+      revision:state.reading_revision,resolution_revision:state.resolution_revision,state_ref:state.state_ref,
+    }),'Opening the verified recovery checkpoint…','Workspace recovered. Use Save workspace to keep a portable file.');
+  }
+  async function discardRecovery(){
+    setBusy(true);
+    try{await api('/api/recovery-discard',{});setMessage('Recovery checkpoint discarded.');}
+    catch(error){setMessage(String(error));}
+    finally{setBusy(false);}
+  }
   function reopenSaved(origin:HTMLElement){
     if(!panel?.saved_file)return;
     const revision=panel.revision;
@@ -516,6 +643,13 @@ function App(){
   </header>
     <div role="status" className={!saveProgress&&message.startsWith('Error')?'status error':'status'} aria-live="polite">{saveProgress??message}</div>
     <WorkspaceSaveStatus state={workspaceState}/>{guard.dialog}
+    {recovery&&(recovery.status!=='idle'||workspaceState?.status==='unsaved')&&<section className="query-progress" aria-label="Workspace recovery" data-recovery-state={recovery.status}>
+      <div><strong role="status">{recoveryMessages[recovery.status]}</strong>{recovery.error&&<span role="alert">{recovery.error}</span>}</div>
+      {recovery.status==='offered'&&<>
+        <button disabled={busy||savingWorkspace||!!readingOpening} onClick={event=>void openRecovery(event.currentTarget)}>Recover workspace</button>
+        <button disabled={busy||savingWorkspace||!!readingOpening} onClick={()=>void discardRecovery()}>Discard checkpoint</button>
+      </>}
+    </section>}
     {readingOpening&&<section className="query-progress" aria-label="Original reading opening"><div aria-live="polite">
       <strong>{readingOpening.state==='discarded'?'Opening cancelled. Verification is finishing.':openingMessages[readingOpening.phase]}</strong>
     </div>{readingOpening.state==='working'&&<button onClick={()=>void cancelReadingOpening()}>Cancel opening</button>}</section>}
@@ -530,9 +664,16 @@ function App(){
       <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
         <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>
       <section className="main-reading" aria-label="Knowledge workspace"><nav className="actions" aria-label="Reading navigation"><button disabled={busy||!panel.can_back} onClick={()=>void act('back')}>Back</button><button disabled={busy} onClick={()=>void act('overview')}>Overview</button><span/>{panel.deck_context!==undefined&&<button disabled={busy} onClick={()=>void act('deck')}>Return to Deck</button>}
+        {panel.can_compare&&<button disabled={busy} aria-pressed={!!deckPicker}
+          onClick={()=>setDeckComparison(deckPicker?null:{viewRef:panel.view_ref,first:null})}>{deckPicker?'Cancel Card comparison':'Compare captured Cards'}</button>}
         <button disabled={busy||!!readingOpening||savingWorkspace||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||savingWorkspace||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
-        <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord}
+        {deckPicker&&<p className="quiet" aria-live="polite">{deckPicker.first
+          ?`First capture: ${deckPicker.first.display_label??deckPicker.first.label} · ${deckPicker.first.kind}. Choose a different captured protein Card.`
+          :'Choose the first captured protein Card.'}</p>}
+        <Workspace panel={panel} busy={busy} act={act} position={position} queryBusy={queryActive} queryRecord={queryRecord} deckPicker={deckPicker}
           reference={reference&&{panel:reference,busy,act:actReference,position:referencePosition,reference:true,queryBusy:queryActive,queryRecord}}
-          manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section></main>}</>;
+          manageReference={actReference} molecular={molecular} molecularBusy={molecularBusy} molecularAction={molecularAction} presentation={presentation} saveLayout={saveLayout} notice={setMessage}/></section>
+      <div id={linkedPreviewHost}/>
+    </main>}</>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

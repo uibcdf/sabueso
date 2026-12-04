@@ -20,7 +20,9 @@ export async function receiveReference(page, result, output, model) {
   );
   async function openItem(selector, item, before, action = 'open', label = null, keyboard = false) {
     if (!item) throw new Error('Expected a retained scientific item');
-    const button = page.locator(`${selector} [data-item-ref="${item.ref}"] .item-actions [data-reading-control="${action}"]`);
+    const button = page.locator(action === 'open' && item.activity_destination
+      ? `${selector} [data-item-ref="${item.ref}"][data-reading-control="open_activity_destination"]`
+      : `${selector} [data-item-ref="${item.ref}"] .item-actions [data-reading-control="${action}"]`);
     if (label && await button.evaluate(element => element?.textContent) !== label) {
       throw new Error(`Missing visible "${label}" action on "${item.label}"`);
     }
@@ -259,10 +261,10 @@ export async function receiveReference(page, result, output, model) {
   await observe('after_repeated_replacements');
   await comparison.click();
   await click('Close reference');
-  await page.waitForFunction(() => !document.querySelector('[data-reading-pane="reference"]'));
-  result.checks.closing_reference_exits_comparison = await page.evaluate(() =>
+  await page.waitForFunction(() => !document.querySelector('[data-reading-pane="reference"]') &&
     document.querySelector('.workspace-tools button')?.title === 'Save the workspace arrangement' &&
     !!document.querySelector('[data-reading-pane="primary"]'));
+  result.checks.closing_reference_exits_comparison = true;
   await observe('closed');
   result.checks.close_releases_reference = (await state()).reference === null && (await state()).panel.revision === returned.panel.revision;
 

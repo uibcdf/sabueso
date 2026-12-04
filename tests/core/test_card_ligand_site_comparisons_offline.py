@@ -102,7 +102,7 @@ def test_native_conformance_sources_and_original_inputs_are_preserved(card):
         )
     )
     before = card.to_dict()
-    expected = card.ligand_sites()
+    expected = card.ligand_sites(investigation_flag_rule=None)
     explorer = card.explore()
     question = explorer.answer(TOPIC)
     assert question.native_payload == expected
@@ -119,7 +119,7 @@ def test_native_conformance_sources_and_original_inputs_are_preserved(card):
         assert item.open().native_payload == native
         assert item.open().back() is question
         assert item.explain().native_payload == card.explain_ligand_site(
-            native["relationship_id"]
+            native["relationship_id"], investigation_flag_rule=None
         )
         assert item.explain().back() is question
         refs = item.support[0]["source_assertions"]
@@ -406,7 +406,7 @@ def test_current_public_fixture_mapping_has_positive_and_negative_supported_comp
     }
     assert "Partly compared" not in repr(view)
     assert "Family-model site" in repr(view)
-    assert view.native_payload == card.ligand_sites()
+    assert view.native_payload == card.ligand_sites(investigation_flag_rule=None)
 
 
 def test_numeric_component_is_not_identified_with_an_equal_textual_identifier():

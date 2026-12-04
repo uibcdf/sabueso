@@ -365,7 +365,7 @@ def test_declared_shared_values_run_without_checkout_files():
             timeout=120,
         )
         assert result.returncode == 0, result.stdout + result.stderr
-        assert "96 passed" in result.stdout and "PASS exit=0" in result.stdout
+        assert "PASS exit=0 | 114 passed |" in result.stdout
         assert not (stage / "temp_data").exists()
 
 
@@ -918,7 +918,7 @@ def test_declared_molecule_activity_runs_with_only_required_public_inputs():
             final["counts"]["collected"]
             == final["counts"]["executed"]
             == final["counts"]["passed"]
-            == 71
+            == 72
         )
         assert not any(
             final["counts"][key]

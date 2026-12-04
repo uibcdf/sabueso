@@ -228,7 +228,10 @@ def test_ligand_answers_explanations_comparison_and_tables_share_target_scope():
         and view["items"][0]["excluded_measurements"] == 2
     )
     explanation = c.explain_ligand(molecule.id, deck, target_scope_rule=RULE)
-    assert explanation["rule"]["rule"] == "ligand_deck_explanation@5"
+    assert explanation["rule"]["rule"] == "ligand_deck_explanation@6"
+    parameters = explanation["rule"]["parameters"]
+    assert parameters["target_scope_rule"] == RULE
+    assert parameters["investigation_flag_rule"] == "ligand_investigation_flag@1"
     assert explanation["items"][0]["item"] == view["items"][0]
     assert explanation["target_selection"] == view["target_selection"]
     compared = c.compare_ligands(deck, c, deck, target_scope_rule=RULE)

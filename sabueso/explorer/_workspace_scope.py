@@ -21,13 +21,14 @@ from sabueso.core.snapshot import canonical_json
 from . import _literal_scope
 from ._deck_session import _DeckSession
 from ._scope_generations import GenerationLease, ScopeGenerations, _file
-from ._session import HISTORY_LIMIT, _Session
+from ._session import HISTORY_LIMIT, PAGE_SIZE, _Session
 from ._workspace import (
     ACTIVITY_TOPIC,
     LIMIT,
     RETAINED_SOURCES,
     RETAINED_SOURCES_FORMAT,
     _decode,
+    _OriginalResolution,
     _restore_reading,
     _retained_sources_record,
 )
@@ -36,7 +37,7 @@ from ._workspace import (
 )
 from ._workspace_index import _digest, _Index, _store
 
-FORMAT = "sabueso.verified_workspace_scope@8"
+FORMAT = "sabueso.verified_workspace_scope@11"
 LOCAL_BYTES = 256 * 1024**2
 TRAIL_LIMIT = 512
 RETAINED_TRAIL_LIMIT = 16
@@ -45,6 +46,8 @@ MISSING_SOURCE_CLOSURE = "Required saved explanation/link closure was not retain
 
 
 def _source_detail_journal(journal):
+    if journal and journal[-1] == {"name": "back"}:
+        journal = journal[:-1]
     return (
         bool(journal)
         and journal[-1].get("name") == "open"
@@ -106,7 +109,7 @@ def _store_scope(connection, views):
     return scope
 
 
-def _retain_continuation(connection, prepared, point, key, action, *, source=None):
+def _prepare_continuation(prepared, point, action, *, source=None):
     candidate = prepared.fork()
     try:
         panel = candidate.dispatch(
@@ -114,10 +117,8 @@ def _retain_continuation(connection, prepared, point, key, action, *, source=Non
         )
     except (ArgumentError, StorageError):
         return
-    if key == ACTIVITY_TOPIC and panel["outcome"]["status"] != "ok":
-        return
-    point[key] = _store(
-        connection,
+    return (
+        candidate,
         {
             "action": action,
             "location": source,
@@ -125,6 +126,17 @@ def _retain_continuation(connection, prepared, point, key, action, *, source=Non
             "destination": {"panel": panel, "identity": _point(candidate)},
         },
     )
+
+
+def _retain_continuation(connection, prepared, point, key, action, *, source=None):
+    step = _prepare_continuation(prepared, point, action, source=source)
+    if step is not None:
+        _, wire = step
+        if (
+            key != ACTIVITY_TOPIC
+            or wire["destination"]["panel"]["outcome"]["status"] == "ok"
+        ):
+            point[key] = _store(connection, wire)
 
 
 def _retain_continuations(connection, prepared, point, location):
@@ -163,6 +175,85 @@ def _retain_activity(connection, prepared, point):
             ACTIVITY_TOPIC,
             {"name": "topic", "topic": ACTIVITY_TOPIC},
         )
+
+
+def _retain_activity_assays(connection, prepared, point):
+    from sabueso.core.card_exploration_molecule_activity import LINK_RULE, is_context
+
+    view = prepared.card_session.current
+    if not (
+        view._link_panel
+        and is_context(view)
+        and view._context_override["activity_context"] == "links"
+    ):
+        return {}
+    assays = {}
+    for item in view.items()[:PAGE_SIZE]:
+        link = item._entry.value
+        if (
+            link.get("rule") == LINK_RULE
+            and link["role"] == "assay_context"
+            and link["availability"] == "available"
+        ):
+            step = _prepare_continuation(
+                prepared, point, {"name": "open", "item_ref": item.item_ref}
+            )
+            if step is not None:
+                opened, wire = step
+                endpoint = opened.card_session.current
+                if (
+                    is_context(endpoint)
+                    and endpoint._context_override["activity_context"]
+                    == "assay_context"
+                    and wire["destination"]["panel"]["outcome"]["status"] == "ok"
+                ):
+                    assays[item.item_ref] = _store(connection, wire)
+    return assays
+
+
+def _retain_activity_links(connection, prepared, point):
+    """Bind displayed activity records to retained assays after original admission."""
+    if not (
+        isinstance(prepared, _DeckSession)
+        and prepared.card_session.current._record_panel == ACTIVITY_TOPIC
+    ):
+        return
+    links = {}
+    for row in point["panel"]["items"]:
+        if row["kind"] != "activity_context_record":
+            continue
+        step = _prepare_continuation(
+            prepared, point, {"name": "related", "item_ref": row["ref"]}
+        )
+        if step is None:
+            continue
+        candidate, wire = step
+        destination = wire["destination"]
+        assays = _retain_activity_assays(connection, candidate, destination)
+        if assays:
+            destination["activity_items"] = {"open": assays}
+            links[row["ref"]] = _store(connection, wire)
+    if links:
+        point["activity_items"] = {"related": links}
+
+
+def _retain_publication_assays(connection, prepared, point):
+    if not isinstance(prepared, _DeckSession):
+        return
+    continuations = {}
+    for option in point["panel"].get("publication_assays") or ():
+        if option["state"] != "available":
+            continue
+        ref = option["ref"]
+        action = {"name": "publication_assay", "item_ref": ref}
+        step = _prepare_continuation(prepared, point, action)
+        if (
+            step is not None
+            and step[1]["destination"]["panel"]["outcome"]["status"] == "ok"
+        ):
+            continuations[ref] = _store(connection, step[1])
+    if continuations:
+        point["publication_assays"] = continuations
 
 
 def _retain_sources(connection, prepared, point, state, scopes):
@@ -212,6 +303,21 @@ def _retain_sources(connection, prepared, point, state, scopes):
     )
 
 
+def _saved_assay_activity_origin(card):
+    from sabueso.core.card_exploration_molecule_activity import is_context
+
+    assay = card.current
+    context = assay._origin
+    if (
+        len(card.history) >= 2
+        and is_context(assay)
+        and assay._context_override["activity_context"] == "assay_context"
+        and context is card.history[-1][0]
+        and context._origin is card.history[-2][0]
+    ):
+        return context._origin
+
+
 def _retained_trail(connection, reading, *, drawing_location=None):
     """Keep the already displayed positions of a small, fully verified trail."""
     from sabueso.core.card_ligand_component_links_v1 import follows_instance
@@ -221,6 +327,11 @@ def _retained_trail(connection, reading, *, drawing_location=None):
     card = reading.card_session if isinstance(reading, _DeckSession) else reading
     if len(card.history) >= RETAINED_TRAIL_LIMIT:
         return None
+    assay_origin = (
+        _saved_assay_activity_origin(card)
+        if isinstance(reading, _DeckSession)
+        else None
+    )
     candidate = reading.fork()
     # Build continuations on a private native graph while the original is
     # admitted. Browsing here must not populate the primary reader's registry.
@@ -260,15 +371,48 @@ def _retained_trail(connection, reading, *, drawing_location=None):
         if prepared is not None:
             _retain_sources(connection, prepared, point, state, scopes)
             _retain_activity(connection, prepared, point)
+            _retain_publication_assays(connection, prepared, point)
             if step == 0:
                 _retain_continuations(connection, prepared, point, location)
+            if step == 0 or reader.current is assay_origin:
+                _retain_activity_links(connection, prepared, point)
     return _store(connection, list(reversed(points)))
 
 
 def _manifest(connection, bundle, reading, *, drawing_location=None):
     session, resolution, history = reading
-    if session is None or resolution is not None or history:
-        return None
+    current = bundle["current"]
+    if resolution is None and not history:
+        return _reading_manifest(
+            connection, bundle, session, current["session"], drawing_location
+        )
+    contexts, scopes = [], {}
+    for (session, _), record in zip(
+        ((session, resolution), *history), (current, *bundle["history"]), strict=True
+    ):
+        state = record["session"]
+        address = None
+        if session is not None:
+            key = canonical_json(state)
+            if key not in scopes:
+                native = _reading_manifest(
+                    connection, bundle, session, state, drawing_location
+                )
+                if native is None:
+                    return None
+                scopes[key] = _store(connection, native)
+            address = scopes[key]
+        report = record["resolution"]
+        contexts.append(
+            {
+                "reading": address,
+                "report": _store(connection, report) if report is not None else None,
+            }
+        )
+    return {"kind": "query", "current": contexts[0], "history": contexts[1:]}
+
+
+def _reading_manifest(connection, bundle, session, state, drawing_location=None):
     if isinstance(session, _Session):
         active = _application_scope(connection, session)
         if active is not None:
@@ -277,7 +421,6 @@ def _manifest(connection, bundle, reading, *, drawing_location=None):
         return {"kind": "card", "trail": trail} if trail else None
     if not isinstance(session, _DeckSession):
         return None
-    state = bundle["current"]["session"]
     deck = bundle["decks"][state["component"]]
     owner = session.explorer
     members = {}
@@ -391,6 +534,10 @@ def _restore_scope(reader, manifest, output):
             session.current,
         )
     return session
+
+
+def _context_session(workspace, history_index):
+    return workspace[0] if history_index is None else workspace[2][history_index][0]
 
 
 def _card_point(view, offset, text):
@@ -524,7 +671,12 @@ class _RetainedTrail:
         panel = self.panel()
         context = panel.get("deck_context", {}).get("current_card", {})
         pin = context.get("card_ref")
-        if pin not in pins:
+        if pins is None:
+            if not isinstance(pin, str) or not pin.startswith(
+                "sabueso:small_molecule:"
+            ):
+                return None
+        elif pin not in pins:
             return None
         try:
             access = self.deck.explorer._read_member(pin).explorer.access
@@ -534,9 +686,8 @@ class _RetainedTrail:
             return None
         return access
 
-    def _open_continuation(self, key, action, *, location=None):
+    def _open_continuation(self, address, action, *, location=None):
         point = self.points[self.position]
-        address = point.get(key)
         if address is None:
             raise _NeedsCompleteReading
         continuation = self.reader.fetch(address)
@@ -549,7 +700,7 @@ class _RetainedTrail:
                 "The cached continuation differs from its original binding."
             )
         destination = continuation["destination"]
-        if key == ACTIVITY_TOPIC:
+        if action.get("topic") == ACTIVITY_TOPIC or "item_ref" in action:
             current = point["panel"].get("deck_context")
             opened = destination["panel"].get("deck_context")
             if (
@@ -640,6 +791,8 @@ class _RetainedTrail:
             "back_to": {"history_index"},
             "topic": {"topic"},
             "open": {"item_ref"},
+            "related": {"item_ref"},
+            "publication_assay": {"item_ref"},
             "page": {"offset"},
             "text_page": {"offset"},
         }.get(name, set())
@@ -647,15 +800,36 @@ class _RetainedTrail:
             raise ArgumentError("Malformed retained return action.")
         if self.sources is not None:
             return self._dispatch_sources(request)
+        point = self.points[self.position]
         if name == "topic" and request["topic"] == "sources":
             self._open_sources()
         elif name == "drawing_source":
             if drawing_source is None:
                 raise _NeedsCompleteReading
-            self._open_continuation(name, {"name": name}, location=drawing_source)
-        elif name == "topic" and request["topic"] in (PROPERTIES_TOPIC, ACTIVITY_TOPIC):
             self._open_continuation(
-                request["topic"], {"name": "topic", "topic": request["topic"]}
+                point.get(name), {"name": name}, location=drawing_source
+            )
+        elif name == "topic" and request["topic"] in (PROPERTIES_TOPIC, ACTIVITY_TOPIC):
+            topic = request["topic"]
+            self._open_continuation(point.get(topic), {"name": name, "topic": topic})
+        elif name in ("open", "related"):
+            ref = request["item_ref"]
+            if not isinstance(ref, str):
+                raise ArgumentError("Choose an item from the current page.")
+            addresses = point.get("activity_items", {}).get(name, {})
+            self._open_continuation(addresses.get(ref), {"name": name, "item_ref": ref})
+        elif name == "publication_assay":
+            ref = request["item_ref"]
+            if not isinstance(ref, str) or not any(
+                option["ref"] == ref and option["state"] == "available"
+                for option in point["panel"].get("publication_assays") or ()
+            ):
+                raise ArgumentError(
+                    "Choose an available assay from this publication's retained activity."
+                )
+            self._open_continuation(
+                point.get("publication_assays", {}).get(ref),
+                {"name": name, "item_ref": ref},
             )
         elif name == "ligand_card":
             expected = self.points[self.position].get("ligand_card_next")
@@ -688,11 +862,20 @@ class _ScopedReading:
     read_only = True
 
     def __init__(
-        self, reading, original, journal=(), *, cache=None, lease=None, proof=None
+        self,
+        reading,
+        original,
+        journal=(),
+        *,
+        cache=None,
+        lease=None,
+        proof=None,
+        history_index=None,
     ):
         self.reading, self.original, self.journal = reading, original, journal
         self.cache, self.lease = cache, lease
         self.proof = proof
+        self.history_index = history_index
         self.reading.read_only = True
 
     @property
@@ -720,6 +903,7 @@ class _ScopedReading:
             cache=self.cache,
             lease=self.lease,
             proof=self.proof,
+            history_index=self.history_index,
         )
 
     def reference_copy(self):
@@ -729,7 +913,9 @@ class _ScopedReading:
 
             return independent_reading(self.reading)
         if self.cache is not None and self.proof is not None:
-            candidate = self.cache.lookup(self.original, self.proof[1])
+            candidate = self.cache.lookup(
+                self.original, self.proof[1], history_index=self.history_index
+            )
             if candidate is not None:
                 try:
                     self._replay(candidate)
@@ -742,13 +928,16 @@ class _ScopedReading:
     def save_source(self):
         deck = self.reading if isinstance(self.reading, _DeckSession) else None
         card = deck.card_session if deck is not None else None
-        source_detail = bool(
-            card is not None
-            and _source_detail_journal(self.journal)
-            and card.history
-            and _literal_scope.source_view(card.history[-1][0], entire_store=True)
-            and _literal_scope.source_view(card.current)
-        )
+        source_detail = False
+        if card is not None and _source_detail_journal(self.journal):
+            if self.journal[-1]["name"] == "back":
+                source_detail = _literal_scope.source_view(
+                    card.current, entire_store=True
+                )
+            elif card.history:
+                source_detail = _literal_scope.source_view(
+                    card.history[-1][0], entire_store=True
+                ) and _literal_scope.source_view(card.current)
         return _ScopedSaveSource(
             self.original,
             deepcopy(self.journal),
@@ -760,6 +949,7 @@ class _ScopedReading:
             not isinstance(self.reading, _DeckSession)
             or self.reading.card_session is not None,
             source_detail,
+            self.history_index,
         )
 
     def cached_action(self, body):
@@ -787,7 +977,14 @@ class _ScopedReading:
                 return self.cached_action(body) or name in ("open", "page", "text_page")
             return (
                 self.cached_action(body)
-                or name in ("drawing_source", "ligand_card")
+                or name
+                in (
+                    "drawing_source",
+                    "ligand_card",
+                    "open",
+                    "related",
+                    "publication_assay",
+                )
                 or name == "topic"
                 and topic in ("sources", PROPERTIES_TOPIC, ACTIVITY_TOPIC)
             )
@@ -877,7 +1074,7 @@ class _ScopedReading:
         self.lease = None
         return panel
 
-    def complete_for_save(self, *, _verified_decks=None):
+    def complete_for_save(self, *, _verified_decks=None, _original_bundle=None):
         if _sources_missing_save_closure(self):
             raise StorageError(
                 f"{MISSING_SOURCE_CLOSURE} Return to a retained view before saving."
@@ -886,11 +1083,29 @@ class _ScopedReading:
             candidate = self.reading.fork()
             candidate.read_only = False
             return candidate
-        if _verified_decks is None:
+        if _verified_decks is None and _original_bundle is None:
             return self._complete()
-        return self._complete(_verified_decks=_verified_decks)
+        return self._complete(
+            _verified_decks=_verified_decks, _original_bundle=_original_bundle
+        )
 
-    def retained_save_candidate(self):
+    def prepare_workspace_save(self, *, _verified_decks=None):
+        # Let the retained route inspect the original before completing it.
+        original = None
+
+        def load_original():
+            nonlocal original
+            original = _decode(self.original)
+            return original
+
+        retained = self.retained_save_candidate(load_original=load_original)
+        if retained is not None:
+            return retained, None
+        return None, self.complete_for_save(
+            _verified_decks=_verified_decks, _original_bundle=original
+        )
+
+    def retained_save_candidate(self, *, load_original=None):
         reading = self.reading
         if (
             self.original is None
@@ -920,7 +1135,7 @@ class _ScopedReading:
         key, bundle_digest = self.proof
         if self.cache._key(_digest(self.original)) != key:
             return None
-        bundle = _decode(self.original)
+        bundle = _decode(self.original) if load_original is None else load_original()
         context = bundle["current"]
         deck = context["session"]
         if (
@@ -987,8 +1202,10 @@ class _ScopedReading:
     def _replay(self, candidate):
         _replay_actions(self.journal, candidate)
 
-    def _complete(self, *, repair=False, _verified_decks=None):
-        bundle = _decode(self.original)
+    def _complete(self, *, repair=False, _verified_decks=None, _original_bundle=None):
+        bundle = (
+            _decode(self.original) if _original_bundle is None else _original_bundle
+        )
         expected_digest = None
         if _verified_decks is not None:
             state = bundle["current"]["session"]
@@ -1016,7 +1233,7 @@ class _ScopedReading:
             self.cache.remember(
                 _digest(self.original), bundle, admitted, rejected=self.lease.path.name
             )
-        candidate, _, _ = admitted
+        candidate = _context_session(admitted, self.history_index)
         self._replay(candidate)
         if _point(candidate) != self._identity():
             raise StorageError(
@@ -1048,10 +1265,13 @@ class _ScopedSaveSource:
     lease: GenerationLease | None
     inside_card: bool
     source_detail: bool
+    history_index: int | None = None
 
-    def receive(self):
-        if self.cache is not None and self.proof is not None:
-            candidate = self.cache.lookup(self.original, self.proof[1])
+    def receive(self, *, originals=None):
+        if originals is None and self.cache is not None and self.proof is not None:
+            candidate = self.cache.lookup(
+                self.original, self.proof[1], history_index=self.history_index
+            )
             if candidate is not None:
                 try:
                     _replay_actions(self.journal, candidate)
@@ -1060,11 +1280,21 @@ class _ScopedSaveSource:
                 except (ArgumentError, StorageError):
                     pass
 
-        candidate, _, _ = _restore_reading(
-            _decode(self.original),
-            self.output_directory,
-            self.proof[1] if self.proof is not None else None,
-        )
+        expected_digest = self.proof[1] if self.proof is not None else None
+        key = id(self.original), expected_digest, self.output_directory
+        if originals is None or key not in originals:
+            admitted = _restore_reading(
+                _decode(self.original),
+                self.output_directory,
+                expected_digest,
+            )
+            if originals is not None:
+                originals[key] = admitted
+        else:
+            admitted = originals[key]
+        candidate = _context_session(admitted, self.history_index)
+        if originals is not None:
+            candidate = candidate.fork()
         _replay_actions(self.journal, candidate)
         if _point(candidate) != self.identity:
             raise StorageError(
@@ -1114,9 +1344,39 @@ class WorkspaceScope:
         manifest = reader.fetch(receipt["manifest"])
         if manifest["bundle_digest"] != receipt["bundle_digest"]:
             raise StorageError("The local cache manifest differs from its receipt.")
-        return _restore_scope(reader, manifest, self.output)
+        if manifest["kind"] == "query":
 
-    def lookup(self, raw, expected_digest=None):
+            def restore_context(context):
+                address, report = context["reading"], context["report"]
+                reading = (
+                    _restore_scope(reader, reader.fetch(address), self.output)
+                    if address is not None
+                    else None
+                )
+                resolution = (
+                    _OriginalResolution(reader.fetch(report))
+                    if report is not None
+                    else None
+                )
+                return reading, resolution
+
+            current, resolution = restore_context(manifest["current"])
+            return (
+                current,
+                resolution,
+                [restore_context(context) for context in manifest["history"]],
+            )
+        return _restore_scope(reader, manifest, self.output), None, []
+
+    def lookup(self, raw, expected_digest=None, *, history_index=None):
+        workspace = self.lookup_workspace(raw, expected_digest)
+        if workspace is not None:
+            try:
+                return _context_session(workspace, history_index)
+            except IndexError:
+                return None
+
+    def lookup_workspace(self, raw, expected_digest=None):
         if len(raw) > LIMIT:
             return None
         lease = None
@@ -1125,13 +1385,29 @@ class WorkspaceScope:
             if leased is None:
                 return None
             receipt, lease = leased
-            reading = self._load(receipt, lease.path, expected_digest)
-            return _ScopedReading(
-                reading,
-                raw,
-                cache=self,
-                lease=lease,
-                proof=(receipt["identity"], receipt["bundle_digest"]),
+            current, resolution, history = self._load(
+                receipt, lease.path, expected_digest
+            )
+
+            def wrap(session, history_index=None):
+                if session is None:
+                    return None
+                return _ScopedReading(
+                    session,
+                    raw,
+                    cache=self,
+                    lease=lease,
+                    proof=(receipt["identity"], receipt["bundle_digest"]),
+                    history_index=history_index,
+                )
+
+            return (
+                wrap(current),
+                resolution,
+                [
+                    (wrap(session, index), report)
+                    for index, (session, report) in enumerate(history)
+                ],
             )
         except (
             OSError,

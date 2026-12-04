@@ -15,6 +15,7 @@ from sabueso._private.argdigest import arg_digest
 
 from .card_access import CardAccess, _Entry, _handle, _type
 from .errors import ArgumentError
+from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
 
 _LABELS = {
@@ -1190,6 +1191,31 @@ class CardView:
         from .card_ligand_reading_v1 import reading
 
         return reading(self, entry_limit=entry_limit)
+
+    @arg_digest()
+    def ligand_investigation(
+        self,
+        *,
+        investigation_flag_rule=DEFAULT_INVESTIGATION_FLAG_RULE,
+        skip_digestion=False,
+    ):
+        """Group investigation flags for the original site comparison or crossing.
+
+        Select ``ligand_investigation_flag@1`` for entity summaries or
+        ``ligand_investigation_flag@2`` for original validation scores.
+        The default groups entity summaries. Each ordered molecule occurrence
+        retains its CCD scope and structure declarations. Back returns to the
+        original comparison or crossing.
+        """
+        from .card_ligand_investigation_reading_v1 import (
+            TOPIC,
+            crossing_reading,
+            site_reading,
+        )
+
+        if self._record_panel == TOPIC:
+            return site_reading(self, investigation_flag_rule)
+        return crossing_reading(self, investigation_flag_rule)
 
     @property
     def explorer(self):
@@ -2840,10 +2866,24 @@ class CardExplorer:
         100,000); a positive integer changes it, and None removes this workload
         ceiling. Scientific/reference checks remain. The view's ``workload``
         receipt records this invocation separately from scientific result identity.
+
+        For ligand_site_comparisons, explicitly supply
+        ``options={"investigation_flag_rule": "ligand_investigation_flag@1"}``
+        for entity summaries or select ``ligand_investigation_flag@2`` for
+        original validation scores. Back returns to the original site comparison.
         """
         from .region_requests import prepare_options
 
         options = prepare_options(self.access, topic, options)
+        if topic == "ligand_site_comparisons" and options not in (None, {}):
+            from .card_ligand_investigation_reading_v1 import (
+                live_reading,
+                saved_reading,
+            )
+
+            if self.mode == "saved":
+                return saved_reading(self, options)
+            return live_reading(self, options)
         return self._topic(topic, options=options)
 
     def _answer(self, question, options, origin=None):

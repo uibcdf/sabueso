@@ -1,9 +1,263 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-11-28 (local)**. Start with
+Current working-state checkpoint is **2026-12-02 (local)**. Start with
 [ONBOARDING](ONBOARDING.md) for project context and the
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
 This page owns current state; dated receipt histories are linked below.
+
+## Prepare the 0.16.0 Forgejo source release
+
+The functional candidate follows the Linux desktop checks below. On Ixtlilton
+the public offline suite at `4043ff26` ran all 10,587 selected cases, including
+373 failures. The recovery at `463df2cb` supplies the capture index to the
+historical test fixtures, corrects the saved-workspace reseal and current
+ligand assertions, and rejects malformed exploration formats before dispatch.
+The targeted recovery passed 206 cases before its agreed time limit, including
+all 19 ordinary cases. The 167 remaining cases belong to exact-candidate
+validation.
+
+The preliminary installed Conda writer freezes schema `0.3.14`. The
+[0.16.0 release notes](../devtools/conda-build/release_notes_0.16.0.md)
+describe the source scope. Forgejo publication requires the complete offline
+gate for this candidate under the interim Linux x86-64 and Python 3.14 policy.
+[Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
+
+## Resume after the 2026-12-01 checkpoint
+
+The [desktop BTS follow-up](pending_proposals/interactive_researcher_review_0160.md#resume-linux-participant-receiving)
+confirms Back to the second P52270 occurrence after a source example and
+records the participant's difficulties with density, text size and assay
+navigation. The Explorer now offers native Qt zoom, raises the exact assay and
+publication actions and keeps the full reading under disclosures. On Nauta
+the participant confirmed the larger default text and both zoom shortcuts,
+then opened the assay and returned to the publication with guidance. On a
+later retry the same participant reported `CHEMBL5138431` and confirmed the
+return without receiving navigation hints during that attempt. Linux Qt verifies
+the original saved file, keyboard zoom, the retained assay and publication
+values and exact Back with focus.
+[Reading and zoom receipt](evidence/interactive_bts_reading_usability_20261201.json)
+
+In the same desktop exercise, the participant saved the BTS contact detail
+from the public P52270 site comparison and closed its window. A fresh Nauta
+window restored the detail and the participant confirmed Back to the comparison
+list. A second participant save restores the exact InterPro source record and
+the route through the BTS context to the comparison list. The participant
+confirmed the comparison-list heading after the second reopening.
+
+The [Linux graphical receiving checkpoint](pending_proposals/interactive_2d_component_0160.md#receive-the-updated-drawings-in-linux-qt)
+records seven actual Qt journeys. PGA and the first SO4 drawing pass preparation,
+keyboard selection, zoom, original-source Back and a second Deck occurrence.
+The updated 1BRS preview passes selection in both directions, exact source
+return and portable reopening. Native close retires one held reload while the
+independent 1TCD model stays live. The public BTS publication and its Deck trail
+also reopen in a fresh Qt application. The [participant launch bundle](pending_proposals/interactive_researcher_review_0160.md#resume-linux-participant-receiving)
+is ready for a graphical session. Native AT-SPI requires a different Qt build.
+[Receiving receipt](evidence/interactive_linux_visual_20261201.json)
+
+The [1BRS desktop follow-up](pending_proposals/interactive_2d_component_0160.md#receive-linked-1brs-on-the-desktop)
+confirms the visible 3D highlight after a participant selection in the 2D
+diagram on Nauta and records the clipped Studio toggle in the old embedded
+view. The preview now uses the workspace width and exposes its close and
+Deck controls outside the frame. The participant confirmed the updated
+preview retry. The [Viewer runtime audit](pending_proposals/interactive_2d_component_0160.md#identify-the-viewer-runtime-and-studio-mode)
+binds the old bundle and initialization options. Isolated Qt sampling shows
+that the current bundle also uses the legacy drawer with those options.
+Explicit shared Studio modes preserve both selection directions and make
+Close reachable. The [revised Studio candidate](pending_proposals/interactive_2d_component_0160.md#use-the-native-molsysviewer-controls)
+uses the native top-right MolSysViewer controls and passes the complete Qt
+journey and the held-reload close probe. The maintainer confirmed the revised
+canvas and Studio behavior on Nauta. The [provider's versioned development handoff](pending_proposals/interactive_2d_component_0160.md#admit-the-providers-native-controls-handoff)
+matches that candidate byte for byte and is admitted by the optional 1BRS
+receiver.
+
+The [saved ligand crossing](pending_bugs/ligand_investigation_flag_ordering.md#save-the-selected-moleculestructure-crossing)
+now reopens the explicitly selected flag rule from the original target
+crossing through the Python Explorer API. Format @38 binds exact CCD scope,
+ordered molecule occurrences, retained target assertions and Back. The
+[approved @1 default](pending_bugs/ligand_investigation_flag_ordering.md#use-the-approved-entity-rule-by-default)
+applies to fresh Card groupings and Explorer investigation readings under
+[Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125). The
+[public impact audit](pending_bugs/ligand_investigation_flag_ordering.md#measure-the-impact-on-retained-public-cards)
+finds no changes across 30 grouped site flags and 28 grouped crossing flags
+on 14 frozen and five rebuilt Cards. A separate synthetic control shows
+that the earlier RCSB mapping collapsed contradictory validation scores.
+[Native score retention](pending_bugs/ligand_investigation_flag_ordering.md#retain-native-validation-scores)
+keeps those original rows on new RCSB Cards and in saved source readings.
+The [instance rule at @2](pending_bugs/ligand_investigation_flag_ordering.md#group-instance-validation-scores)
+groups those rows in the direct Card APIs. Historical summaries contribute
+unknown at @2. The
+[saved instance reading](pending_bugs/ligand_investigation_flag_ordering.md#save-instance-validation-score-readings)
+binds @2 sites and molecule crossings under format @39. Earlier formats
+@37 and @38 retain the original @1 interpretation.
+
+## Resume after the 2026-11-30 checkpoint
+
+Native Windows and macOS testing is deferred indefinitely. Continue Explorer
+development and automated receiving on Linux in `MolI_dev@3.14`.
+[Platform decision](DECISIONS.md#defer-native-windows-and-macos-testing-2026-11-30)
+
+The [ligand investigation flag audit](pending_bugs/ligand_investigation_flag_ordering.md#permutations-and-saved-readings--2026-11-30)
+reproduces both native order-dependent summaries in 39 synthetic cases. It
+also reproduces a saved crossing that opens or fails depending on Python's
+hash seed when two CCD codes at one molecule anchor declare different flags
+for the same structure. Four site packets reopen with their exact original
+flags and sources. The [historical crossing correction](pending_bugs/ligand_investigation_flag_ordering.md#reopen-the-original-crossing-across-hash-seeds)
+reopens the original crossing under six seeds and requires a coherent original
+component order for the recorded flags. The [versioned grouping trial](pending_bugs/ligand_investigation_flag_ordering.md#try-the-versioned-grouping-rule)
+implements the proposed positive-presence rule as an explicit direct Card API
+option. Its sources, conflicts and unknowns stay visible. The
+[saved site reading](pending_bugs/ligand_investigation_flag_ordering.md#save-the-selected-site-reading)
+reopens the explicit Explorer option under format @37 with its exact original
+comparison and SourceAssertion locations.
+
+The [S5.3 recovery checkpoint](pending_proposals/interactive_workspace_close_0160.md#recover-the-latest-verified-checkpoint)
+recovers the last verified unsaved reading after abrupt native host exit.
+Opt-in Linux Qt receiving restores the exact HsTIM assertion, second Deck
+occurrence and Back trail after relaunch. Normal discard retires the checkpoint
+and preserves the portable workspace. The scope includes checkout and a local
+installed wheel. Participant testing remains deferred.
+[Recovery receipt](evidence/interactive_workspace_recovery_20261130.json)
+
+The [P1.2 Explorer route](pending_proposals/interactive_2d_component_0160.md#prepare-the-drawing-in-the-explorer)
+prepares the retained BTS declaration through Sabueso's own loopback service.
+The Linux Qt receiver covers cancellation, timeout, a missing worker, retirement
+on occurrence change and retry with the independent 3D dock active.
+The [installed private wheel](pending_proposals/interactive_2d_component_0160.md#receive-the-updated-worker-from-a-private-wheel)
+receives the updated MolSysSketcher worker and preserves source navigation
+when the earlier zipapp is supplied. The [second retained ligand](pending_proposals/interactive_2d_component_0160.md#prepare-a-second-retained-ligand-without-a-desktop-session)
+now prepares PGA from its exact PDB CCD assertion in a standalone Card,
+two Deck occurrences and a prepared workspace reopening. Checkout and
+noneditable wheel pass headless HTTP receiving with a BTS control. Other
+retained declarations and supported companion delivery remain under
+[Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+The [first-drawing probe](pending_proposals/interactive_2d_component_0160.md#validate-a-first-drawing-against-its-retained-declaration)
+receives public SO4 without a precomputed document and verifies exact request
+binding with MolSysSketcher's validator in Node. The [experimental Explorer route](pending_proposals/interactive_2d_component_0160.md#receive-a-first-drawing-through-explorer)
+serves that validator and receives the full result for a Card, both Deck
+occurrences and prepared reopening. Supported delivery and native visual
+receiving remain under [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149).
+The [Conda resource receiving route](pending_proposals/interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
+now opens the exact staged renderer prefix directly. The historical private
+archive reinstalls offline and lacks the request-bound validator required for
+first-time preparation. The current staged prefix passes the checkout and
+installed Sabueso checks. Candidate delivery remains with the provider.
+
+The [updated 1BRS overlay](pending_proposals/interactive_2d_component_0160.md#admit-the-updated-1brs-overlay-in-the-reading-service)
+now passes admission through the remote reading service. Complete and
+prepared reading return from the same assertion to the exact Card and Deck.
+Both verify the 34 served resources and refuse the repeated occurrence.
+The same checks pass from an independently installed diagnostic wheel.
+With an altered controller resource, both readers still reach the
+assertion through Sources and return to the exact Card and Deck.
+The December 1 graphical receiving above exercises the updated overlay.
+[Installed headless receipt](evidence/interactive_1brs_installed_headless_20261130.json)
+
+## Resume after the 2026-11-29 checkpoint
+
+The [prepared record-query journeys](pending_proposals/interactive_workspace_reader_scope_20261124.md#query-a-record-from-a-prepared-deck)
+exercise public MONDO and PDB CCD fixture clients in automated Linux Qt.
+The workspace saves preserve the new source report and the exact original
+link, repeated Deck occurrence and filtered Deck.
+[Receiving receipt](evidence/interactive_prepared_record_queries_20261129.json)
+
+The [prepared query reopening](pending_proposals/interactive_workspace_reader_scope_20261124.md#reopen-a-saved-query-with-its-original-return)
+preserves the original report and its separate return reading in a fresh
+service. It returns to the same Deck occurrence and filter without source
+access. An unchanged save retains the original portable bytes after one
+complete verification on the two gzip inputs.
+[Receiving receipt](evidence/interactive_prepared_query_reopen_20261129.json)
+
+The [prepared query chain](pending_proposals/interactive_workspace_reader_scope_20261124.md#reopen-and-save-a-chain-of-queries)
+receives the saved PDB, PDB CCD and MONDO reports in order and returns to
+the original filtered Deck. In Linux Qt, prepared reopening took 0.75 s
+and saving after two returns took 4.12 s. The reduced workspace retains
+the earlier contexts and their original packets.
+[Receiving receipt](evidence/interactive_prepared_query_history_20261129.json)
+
+The [larger workload qualification](pending_proposals/interactive_workspace_reader_scope_20261124.md#compare-larger-saved-workloads-from-the-checkout-and-a-wheel)
+compares the public BTS activity archive and a twelve-query history in the
+editable checkout and a local wheel installed in a separate Linux environment.
+It records complete opening, first preparation, repeated prepared opening,
+missing-block recovery and independent reopening of the saved positions.
+[Receiving receipt](evidence/interactive_s62_saved_workloads_20261129.json)
+
+The [BTS repair timing follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#attribute-bts-cache-repair-cost)
+uses the same installed wheel and records one native admission per repair.
+Repair takes 27.28–28.03 s in the two controlled trials. Cache preparation
+accounts for 1.32–1.39 s of that time.
+[Timing receipt](evidence/interactive_bts_cache_repair_cost_20261129.json)
+
+The [historical BTS replay follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#reuse-exact-scientific-replay-in-packed-bts-originals)
+finds six exact scientific results shared by the attached @24 Card and a
+Deck member. The complete opening median falls from 27.31 to 24.69 s in two
+matched process pairs with the same rendered assay and original Back trail.
+[Native replay receipt](evidence/interactive_bts_packed_replay_20261129.json)
+
+The [packed BTS header follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#verify-packed-bts-headers-after-the-physical-checks)
+runs the original header predicates after verification of the historical
+@24 packet. Median process CPU for complete opening moves from 25.21 to
+15.86 s. The cache repair receives the original activity, and saving the
+assay reproduces the previously verified gzip bytes.
+[Packed header receipt](evidence/interactive_bts_packed_headers_20261129.json)
+
+The [format-24 wire follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#share-enclosed-format-24-card-record-encodings)
+shares the enclosed Card record encodings with the Deck and workspace
+hashes. The paired BTS opening median moves from 14.09 to 13.59 s and
+the repaired cache preserves the exact assay save and Back trail.
+[Packed wire receipt](evidence/interactive_bts_packed_wire_20261129.json)
+
+The [installed reader follow-up](pending_proposals/interactive_workspace_reader_scope_20261124.md#receive-the-packed-readers-from-a-local-wheel)
+receives historical BTS activity, a twelve-query history and a larger
+five-entry Sources workspace from a local Linux wheel. Cache repair and
+independent reopening preserve the exact original positions.
+[Installed reader receipt](evidence/interactive_installed_packed_readers_20261129.json)
+
+The [installed Viewer follow-up](pending_proposals/interactive_model_lifetime_0160.md#installed-card-and-saved-deck-with-the-current-local-viewer-2026-11-29)
+receives three 1TCD lifetime cycles with a second independent Qt window.
+The complete and prepared readers also agree on Sources, the original
+assertion and Back in the saved five-entry Deck after model closure
+and reopening.
+[Installed Viewer receipt](evidence/interactive_installed_viewer_20261129.json)
+
+The [Viewer and workspace save follow-up](pending_proposals/interactive_model_lifetime_0160.md#save-sources-with-the-model-active-or-unavailable)
+preserves the live 1TCD viewport during saving and the same Sources
+reading when local model loading fails. Three fresh Qt sessions recover
+the original assertion and Back trail. A backend control attributes
+additional save work to a reversible Sources round trip.
+[Viewer and save receipt](evidence/interactive_viewer_workspace_save_20261129.json)
+
+The [Sources return save follow-up](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-after-returning-from-a-source-assertion)
+keeps the visited source detail in the portable Card and admits the original
+Deck once per save. The paired backend median falls from 44.32 s to 37.56 s
+at the second HsTIM occurrence, with exact return after independent reopening.
+[Sources return receipt](evidence/interactive_sources_return_save_20261129.json)
+
+The [workspace composition follow-up](pending_proposals/interactive_workspace_save_optimization_20261124.md#assemble-the-normalized-workspace-once)
+uses the normalized Card and Deck bytes to assemble the canonical envelope
+and decodes the original once for the scoped Sources save. The paired backend
+median falls from 38.10 s to 35.01 s. Complete reopening verifies the same
+assertion, locations and Back trail. The automated Qt run preserves the live
+1TCD viewport and reopens the saved reading in a fresh application.
+[Workspace composition receipt](evidence/interactive_workspace_composition_20261129.json)
+
+The [native Card size follow-up](pending_proposals/interactive_workspace_save_optimization_20261124.md#reuse-the-native-card-size-before-sealing)
+uses the format-36 packer's exact size for the pre-seal byte limit. The same
+HsTIM graph produces identical sealed packets and median native preparation
+falls from 8.51 s to 7.42 s. Complete save medians are both about 33.2 s. The
+local wheel passes the codec and automated Qt save/reopen checks.
+[Native Card size receipt](evidence/interactive_native_card_size_20261129.json)
+
+The [format-36 packing follow-up](pending_proposals/interactive_workspace_save_optimization_20261124.md#shorten-format-36-packing-lookups)
+uses shorter typed cache keys and preserves the exact logical byte ceiling.
+On a fixed HsTIM graph, median packing CPU falls from 5.46 s to 5.12 s with
+identical sealed bytes. The four complete saves recover the same assertion,
+typed locations and Back trail, with total medians of 35.59 s and 35.45 s.
+[Format-36 packing receipt](evidence/interactive_format36_packing_20261129.json)
+
+Continue broader automated workload and provider checks under S6.2. The
+[opt-in reader review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
+tracks the evidence for default adoption. Interactive participant testing
+remains deferred.
 
 ## Resume after the 2026-11-28 checkpoint
 
@@ -14,17 +268,37 @@ and workspace hashes. The [reader receipt](evidence/interactive_workspace_native
 records the two public originals, their exact logical charges and
 navigation, and the scope of the selected local tests.
 
-1. Run the [unaided prepared-reader exercise](pending_proposals/interactive_workspace_reader_scope_20261124.md#pending-human-inspection)
-   when a researcher is available. Start with a fresh output directory.
+The [prepared activity assay increment](pending_proposals/interactive_workspace_reader_scope_20261124.md#open-a-retained-activity-context-and-assay)
+reaches the retained assay in 0.36 s after prepared opening in an automated
+Linux Qt run, compared with 26.38 s on the same original before the change.
+The local checks confirm exact Deck and source return and cache repair.
+[Receiving receipt](evidence/interactive_prepared_activity_assay_20261128.json)
+
+The [retained assay save](pending_proposals/interactive_workspace_save_optimization_20261124.md#save-the-retained-bts-assay)
+uses one complete native admission and checks the new application trail before
+publication. On the public BTS input one matched backend pair moves from
+66.93 to 29.50 s while preserving both packet maps and exact independent
+reopening. [Receiving receipt](evidence/interactive_prepared_assay_save_20261128.json)
+
+The [prepared assay return](pending_proposals/interactive_workspace_reader_scope_20261124.md#return-to-the-assay-after-prepared-reopening)
+also keeps the saved activity links after two Back actions. In a new
+automated Linux Qt session, opening the saved assay took 0.55 s and returning
+to it from the activity records took 0.38 s. The backend check verifies the
+same assay, occurrence and Back trail with no complete read on the return.
+[Receiving receipt](evidence/interactive_prepared_assay_restart_20261128.json)
+
+1. Continue automated receiving across broader saved workloads and
+   provider cases under S6.2. The
+   [operational review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
+   owns the opt-in reading and default-adoption evidence.
+2. The maintainer defers interactive tests with participants. On resumption,
+   run the [unaided prepared-reader exercise](pending_proposals/interactive_workspace_reader_scope_20261124.md#pending-human-inspection)
+   with a fresh output directory.
    Record first opening and time to the first requested source. Reopen
    with the same directory, find the second TcTIM occurrence, use Sources
    and Back, save and reopen the exact position. Repeat with the retained
    BTS activity view and record where the researcher needs help.
-2. Use those observations to prioritize usability and persistence work.
-   Until the session can take place, continue with automated receiving
-   across broader saved workloads and provider cases under S6.2. The
-   [operational review](pending_proposals/interactive_workspace_reader_scope_20261124.md#operational-review-of-prepared-reading)
-   owns the opt-in reading and default-adoption evidence.
+   Use those observations to prioritize usability and persistence work.
 3. Track broader provider acceptance and exact-head qualification in
    the [0.16.0 closeout rows](pending_proposals/interactive_implementation_0160.md#s6--acceptance-and-version-closeout).
    The inspected tag below records the internal milestone.
@@ -365,9 +639,10 @@ workspaces close without a user choice; signals invalidate pending callbacks
 and retain bounded owned shutdown. Source/installed receiving and failed controls
 are bound by the [receipt](evidence/interactive_workspace_close_checkpoint_20261116.json).
 The [independent queue](pending_proposals/interactive_implementation_0160.md#provider-independent-next-block)
-now moves to reviewing the available scientific journeys with participants
-while the visual-provider teams advance. Crash recovery,
-human/native-platform acceptance and source-bound 2D/mapped 3D remain open;
+initially prioritized reviewing the available scientific journeys while the
+visual-provider teams advanced. The later opt-in recovery increment covers
+Linux host exit. Human/native-platform acceptance and broader source-bound
+2D/mapped 3D remain open;
 the main ledger stays **20 done / 11 partial / 2 todo**.
 
 The [checked local explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
@@ -3515,8 +3790,8 @@ applicable API/test guidance in the same change.
 | Scope | Current state and evidence |
 | --- | --- |
 | Published package | **0.14.0**, source/tag `78623d0`; installed OS/Python gates, public install and Zenodo archive are recorded in the [release receipt](../devtools/conda-build/receipts/sabueso_0.14.0_public_2026-10-09.json) |
-| Published schema | **0.3.13**; published versions, shapes and frozen Cards remain immutable |
-| Development schema | **0.3.14**, unpublished, 1,985 recorded paths; see [SCHEMA](SCHEMA.md), migrations and the shape gate |
+| Public Conda package schema | **0.3.13** in Sabueso 0.14.0 |
+| Forgejo source candidate schema | **0.3.14**, frozen for 0.16.0, with 1,985 recorded paths; see [SCHEMA](SCHEMA.md) |
 | Packet mapping | Current development default **`packet_aspects@16`**, as declared in `sabueso/core/packets.py`; original mappings retain their own meanings. Packet mapping, Card schema and exploration file format are separate versions |
 | Clean pre-reader LIVE source | `1145ea3` / SDK202: LIVE shared literature; [1,202 selected cases](evidence/literature_live_checkpoint_20261107.json), plus separately scoped post-commit controls. Its genuine capture precedes independent saved reading |
 | Earlier complete local baseline | `7ec81ce`: 9,276 distinct passed with [exact hashes](evidence/destination_checkpoint_20261106.json) against transferred parent `0e4d7d4a80e3a32437acea25204bef80b185f981`. This historical result does not qualify the current reader |
@@ -3526,7 +3801,7 @@ applicable API/test guidance in the same change.
 | Current local shared saved reader | Semantic @19 / sharing @20: [9,466 distinct passing local cases](evidence/literature_saved_checkpoint_20261107.json), exact 19-phase composition and preserved older formats. Copied literature/Bio receiving passes; exact-head hosted, installed-artifact and independent human acceptance remain open |
 | Machine migration | All 10,654 declared payload files were restored and independently hash-verified, including 37 protected originals. Both ZIPs and auxiliary staging were removed at the maintainer's request. Retained manifests/receipts remain local; the active released receptor checkout is now `../pytest-receptor-1.2.0` |
 | Hosted receiving | Latest read-only metadata observation, 2026-11-07 03:27 UTC: corrected `896eaf8` run `42311030582` has 13 successful jobs and four queued macOS jobs; overall conclusion remains pending. This observation starts no CI and does not supply missing full logs or qualify newer code. The earlier `7ec81ce` Windows encoding failure and its original receipts remain preserved |
-| Release target | **0.15.0**, the full agreed exploration design and validated human experience; [consolidation](pending_proposals/release_consolidation_0150.md) remains paused. No release/tag/freeze/staging is authorized |
+| Release target | **0.16.0** for the Forgejo source release. Public package delivery and the other native platform lanes remain pending |
 
 ## Latest implementation and qualification
 

@@ -14,7 +14,6 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from test_card_molecule_activity_history_offline import (
@@ -31,6 +30,7 @@ from test_card_molecule_activity_history_offline import (
 )
 
 from sabueso.core.card_access import AccessSelection, _Entry
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_exploration_storage import _access, _explorer
 from sabueso.core.snapshot import canonical_json
 
@@ -554,7 +554,7 @@ def _hydrate(control, name):
                 assert captures[key].pin == record["pin"]
                 assert canonical_json(captures[key].data) == canonical_json(data)
             else:
-                captures[key] = SimpleNamespace(
+                captures[key] = _Capture(
                     pin=record["pin"], snapshot=record["snapshot"], data=data
                 )
         for key, record in state["objects"].items():

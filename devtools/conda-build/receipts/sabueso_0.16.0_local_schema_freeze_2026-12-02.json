@@ -1,0 +1,88 @@
+{
+  "scope": "Preliminary local Conda schema writer",
+  "source": "463df2cbb28123a9cc077a64e147a781a20fd231",
+  "archive": {
+    "name": "sabueso",
+    "version": "0.16.0",
+    "build": "py314_0",
+    "build_number": 0,
+    "subdir": "linux-64",
+    "depends": [
+      "ackredit >=0.9.0",
+      "argdigest >=0.13.0",
+      "depdigest >=0.11.0",
+      "python >=3.14,<3.15.0a0",
+      "python_abi 3.14.* *_cp314",
+      "pyunitwizard >=0.27.0",
+      "smonitor >=0.17.0"
+    ],
+    "file": "sabueso-0.16.0-py314_0.conda",
+    "sha256": "1dd3c95ec924b7701d836ccc14a7ff6d49cde46df9372587e5e06c6554a778cb"
+  },
+  "python": "3.14.10 | packaged by conda-forge | (main, Nov 27 2026, 03:51:34) [GCC 15.3.0]",
+  "writer": "installed/lib/python3.14/site-packages/sabueso/__init__.py",
+  "runtime_providers": {
+    "smonitor": {
+      "version": "0.17.0",
+      "build": "py_0",
+      "sha256": "44cbba98544dc1da6244b81a87b3f7f06f53e781c1eeaecec83ddf04f7bddfd1",
+      "url": "https://conda.anaconda.org/uibcdf/noarch/smonitor-0.17.0-py_0.tar.bz2"
+    },
+    "pyunitwizard": {
+      "version": "0.27.0",
+      "build": "py_0",
+      "sha256": "2102b1bd4e8188d4d150f90fcf093425d07fa2858993984016a6e7de10c3aaac",
+      "url": "https://conda.anaconda.org/uibcdf/noarch/pyunitwizard-0.27.0-py_0.tar.bz2"
+    },
+    "argdigest": {
+      "version": "0.13.0",
+      "build": "py_1",
+      "sha256": "273ae5053d0aaa2d207ec9a2c684588fe3da539219b1d91cdea3b1f8dd265007",
+      "url": "https://conda.anaconda.org/uibcdf/noarch/argdigest-0.13.0-py_1.tar.bz2"
+    },
+    "depdigest": {
+      "version": "0.11.0",
+      "build": "py_2",
+      "sha256": "b6ba665d9125f49506b7e4231e6065f164d3b643117a22288b44baafceff270f",
+      "url": "https://conda.anaconda.org/uibcdf/noarch/depdigest-0.11.0-py_2.tar.bz2"
+    },
+    "ackredit": {
+      "version": "0.9.0",
+      "build": "py_0",
+      "sha256": "37661090f6ad19a74b8155d8a4d4b4a068c9099f4ceba0743b3abfe887e97fe1",
+      "url": "https://conda.anaconda.org/uibcdf/noarch/ackredit-0.9.0-py_0.tar.bz2"
+    }
+  },
+  "public_inputs_sha256": {
+    "P60174.json": "25b200a9f5f22f24d68d7f64445b447770b1875126829b1de2f9e7e01cc6acdd",
+    "rcsb/1HTI.json": "0d47519747d8ac67cb49cc20ba2ee31d0c1788ba70652a9f6c700b7c4ff9fe77",
+    "rcsb/1KLG.json": "ac801c2adffc4231a34a9b1bc53a4e2dfa901424e02b74fd384cbd0d0e2c54bb",
+    "rcsb/4UNK.json": "e9bdc2807283da377aafb23a8349d064adeb4fe22dcb9c19337b5dbdf8850338"
+  },
+  "frozen_card": {
+    "file": "schema_0.3.14__P60174.json",
+    "sha256": "cf3fdd9e6de927cbe77f7d28f415659cc165cddaa17f88aeaa869b1a29382177",
+    "schema": "0.3.14",
+    "card": "sabueso:protein:uniprot:P60174",
+    "round_trip": true,
+    "quantity_seal": true
+  },
+  "date": "2026-12-02",
+  "owner_issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "recipe_variant": {
+    "subdir": "linux-64",
+    "host_python": "3.14.*",
+    "patch_sha256": "29cf9f7bef0264fe69886f26b0dcdb1bdd5aa8db0c71321cd46af8b8c48366bb",
+    "variants_sha256": "419b7fcc38c4043e8639a83511007694cb3258b706c68a1aa95622ccacf60cd9",
+    "conda_build_version": "26.9.1"
+  },
+  "checks": {
+    "recipe_tests": "passed",
+    "clean_install": "exact local archive",
+    "minimum_provider_closure": "verified",
+    "packaged_resources_compared_with_source": 9,
+    "pip_check": "passed",
+    "explorer_help": "passed",
+    "upload": "disabled"
+  }
+}

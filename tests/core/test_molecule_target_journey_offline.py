@@ -79,7 +79,7 @@ def test_original_target_molecule_assays_clinical_scope_and_citations_survive(bu
     assert assay["relationship_type"] == "D" and assay["confidence_score"] == 9
     assert "glyceraldehyde 3-phosphate" in assay["description"]
     assert bts["mass"]["unit"] == "dalton"
-    assert bts["crossing"]["rule"]["rule"] == "ligand_deck_explanation@3"
+    assert bts["crossing"]["rule"]["rule"] == "ligand_deck_explanation@6"
     assert bts["crossing"]["items"][0]["item"]["records"] == [
         "chembl:CHEMBL1161789",
         "pdb.ligand:BTS",
