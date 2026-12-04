@@ -20,9 +20,10 @@ scientific interpretation, runtime provenance and project Evidence stay distinct
 
 If you are joining the project, read [ONBOARDING](ONBOARDING.md). It explains the
 purpose, architecture, development history, working practices and a first offline
-task. If you are transferring the existing workspace, also follow the
-[workstation handoff](WORKSTATION_HANDOFF_20261106.md) before installing or updating
-anything: the remote repository does not contain the whole local state.
+task. On a fresh checkout, start from Forgejo `main` and use the
+[shared development data](#shared-development-data) for external inputs and
+validation receipts. The [November workstation handoff](WORKSTATION_HANDOFF_20261106.md)
+records the earlier recovery procedure.
 
 | Your question | Authoritative starting point |
 | --- | --- |
@@ -37,7 +38,7 @@ anything: the remote repository does not contain the whole local state.
 | Which accepted 0.16.0 journeys work, and what remains? | [Twenty-journey functional inventory](pending_proposals/functional_inventory_review_0160.md): implementation, receiving, original compatibility and provider/human/version remainders; this starts partial S6.3 without accepting the version |
 | What decisions explain the design? | [DECISIONS](DECISIONS.md), the owning issue and its feature analysis; use the [onboarding history map](ONBOARDING.md#how-the-project-reached-this-point) rather than reading the full log sequentially |
 | How do I change and verify something? | [Root instructions](../AGENTS.md), [API conventions](API_CONVENTIONS.md), [TESTS](TESTS.md) |
-| How do I resume on another machine without losing work? | [Handoff](WORKSTATION_HANDOFF_20261106.md), its manifest and the current checkpoint |
+| How do I resume on another machine without losing work? | [Current checkpoint](CHECKPOINT.md) and [shared development data](#shared-development-data) |
 
 ## Shared development data
 
@@ -78,6 +79,7 @@ file. The listed digests pin the contents used for those checkpoints.
 | `explorer/researcher-workflows-0.17.0` | Verified BTS source and TcTIM/HsTIM comparison workspaces with their Qt receipts. [Sabueso 0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0) · [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 4,755,761 | `877a0fcec771df34bc3913982022a3017a99ea377002508203bd05984e19aaf5` |
 | `bindingmt/h5bdm-receiving-2026-12-04` | Reconstructed 3PTB inputs and controls, plus Sabueso's Qt and native receipts for the exact 3PTB and 181L archives. BindingMT owns those original archives. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154) | 27,107,659 | `3d60e7e2fde46eff9b4faca081ae5568e1c103502c2e488ae0e385bfeaa2a9f5` |
 | `validation/0.16.0-linux-2026-12-02` | Linux source-tag qualification, Receptor streams and selectors, workspace recovery receipts, and the internal diagnostic wheel and preliminary Linux Conda artifact. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) | 87,225,690 | `61e826c66aa7871fa12870ac8e9b982d0da608e95910046b1031b6ccc4b08df7` |
+| `validation/0.17.0-linux-2026-12-04` | Linux source-tag qualification with exact-source Receptor streams, selectors, and Qt publication, reference and announcement receipts. [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 17,770,932 | `512b3371cddaa4cb22dc71a54a661979c177ad723a74ed6e9484920574363aac` |
 
 Verify the pinned manifest and its files before a receiving run. For example,
 from the checkout, verify the 0.17.0 workspaces as follows.

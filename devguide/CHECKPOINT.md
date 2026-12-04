@@ -1,25 +1,37 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-02 (local)**. Start with
-[ONBOARDING](ONBOARDING.md) for project context and the
-[workstation handoff](WORKSTATION_HANDOFF_20261106.md) for moving this checkout.
-This page owns current state; dated receipt histories are linked below.
+Current working-state checkpoint is **2026-12-04**. Start from `main` in
+Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
+See [ONBOARDING](ONBOARDING.md) for project context and the November
+[workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
-## Prepare the 0.16.0 Forgejo source release
+## Continue from the 0.17.0 Forgejo source milestone
 
-The functional candidate follows the Linux desktop checks below. On Ixtlilton
-the public offline suite at `4043ff26` ran all 10,587 selected cases, including
-373 failures. The recovery at `463df2cb` supplies the capture index to the
-historical test fixtures, corrects the saved-workspace reseal and current
-ligand assertions, and rejects malformed exploration formats before dispatch.
-The targeted recovery passed 206 cases before its agreed time limit, including
-all 19 ordinary cases. The 167 remaining cases belong to exact-candidate
-validation.
+Forgejo source tag [0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0)
+points to `0dda8844`. The [release notes](../devtools/conda-build/release_notes_0.17.0.md)
+cover direct publication-to-assay navigation, exact source workspace reopening,
+and the comparison of two captured protein Cards. The Linux x86-64 and Python
+3.14 public offline run selected 10,595 cases, with 10,585 passes and ten
+expected skips. The exact-source receipt and original Receptor streams are in
+`validation/0.17.0-linux-2026-12-04` under the shared data root. The remaining
+researcher review is tracked in [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153).
 
-The preliminary installed Conda writer freezes schema `0.3.14`. The
-[0.16.0 release notes](../devtools/conda-build/release_notes_0.16.0.md)
-describe the source scope. Forgejo publication requires the complete offline
-gate for this candidate under the interim Linux x86-64 and Python 3.14 policy.
+The separate BindingMT work is on `work/bindingmt-h5bdm-154` at `2bb4bcb5`.
+Use the shared `bindingmt/h5bdm-receiving-2026-12-04` bundle to continue its
+3PTB and 181L receiving checks. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154)
+
+## 0.16.0 Forgejo source milestone
+
+Forgejo source tag [0.16.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.16.0)
+points to `9d12db2b`. The initial `4043ff26` review ran 10,587 public offline
+cases with 373 failures and setup errors. The recovery supplied the capture
+index to historical test fixtures, corrected the saved-workspace reseal and
+current ligand assertions, and rejected malformed exploration formats before
+dispatch. The final composed qualification accounts for 10,589 selected
+cases, with 10,579 passes and ten expected skips. The preliminary installed
+Conda writer froze Card schema `0.3.14`.
+[Initial Linux review](evidence/interactive_0160_linux_functional_review_20261201.json) ·
+[0.16.0 release notes](../devtools/conda-build/release_notes_0.16.0.md) ·
 [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124)
 
 ## Resume after the 2026-12-01 checkpoint

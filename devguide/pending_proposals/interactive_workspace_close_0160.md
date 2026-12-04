@@ -128,6 +128,14 @@ portable file unchanged. A position newer than the last completed checkpoint
 remains unsaved.
 [Recovery receipt](../evidence/interactive_workspace_recovery_20261130.json)
 
+The 2026-12-01 Linux review prepared a checkpoint in an isolated public Deck
+session and confirmed native process retirement. On Nauta the maintainer
+reported reaching **Source statements** after recovery. The live reading
+service confirmed the exact retained list, the P00648 Card pin and its Deck
+occurrence. The workspace remained unsaved. The diagnostic wheel independently
+recovered the exact 1BRS assertion before the same Back step.
+[Linux review receipt](../evidence/interactive_0160_linux_functional_review_20261201.json)
+
 ## Operational boundary
 
 One private service generation tracks accepted Card/Deck/original-file changes,
