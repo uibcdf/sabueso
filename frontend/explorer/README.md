@@ -176,6 +176,25 @@ transport and rendering, including their existing Rust code. Use the exact local
 editable provider cohort recorded in the molecular receipt; no published minimum
 or supported embedding contract is claimed until Viewer #368 is received.
 
+The same option opens a standalone BindingMT 0.1 H5BDM docking archive
+directly in Qt without an initial Card, Deck or reading.
+
+```bash
+python -m sabueso.explorer --experimental-model /path/to/result.h5bdm \
+  --output-directory /path/to/readings
+```
+
+This development route requires a BindingMT checkout with saved-result
+support. BindingMT validates the archive and builds the scene from its saved
+pose and interaction analyses. Sabueso keeps the 16 MiB encoded limit and
+captures the original file for reopening. The fresh view restores the
+archive's pose, frame and interactions. Edits to the display filter belong
+to the live view. [Development receiving](https://git.uibcdf.org/MolI/sabueso/issues/154)
+
+Use the native Interactions panel to inspect the saved observations. The
+embedded client's content policy currently blocks the Docking Explorer
+pose table. [MolSysViewer #390](https://git.uibcdf.org/MolI/molsysviewer/issues/390)
+
 The panel exposes actual initial readiness and can float/reset without replacing
 its live viewport. It always says that correspondence with the current Card is
 not established. The displayed name/digest describe the captured initial input,

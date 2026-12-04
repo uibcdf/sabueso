@@ -36,7 +36,16 @@ def test_model_snapshot_is_detached_and_never_claims_card_identity(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "case", ["empty", "suffix", "encoded", "decoded", "invalid_gzip"]
+    "case",
+    [
+        "empty",
+        "suffix",
+        "encoded",
+        "decoded",
+        "invalid_gzip",
+        "compressed_h5bdm",
+        "oversize_h5bdm",
+    ],
 )
 def test_model_admission_is_bounded_and_disposable(tmp_path, monkeypatch, case):
     monkeypatch.setattr(_molecular, "ENCODED_LIMIT", 128)
@@ -47,6 +56,8 @@ def test_model_admission_is_bounded_and_disposable(tmp_path, monkeypatch, case):
         "encoded": ("input.bcif", b"x" * 129),
         "decoded": ("input.cif.gz", gzip.compress(b"x" * 257)),
         "invalid_gzip": ("input.pdb.gz", b"not gzip"),
+        "compressed_h5bdm": ("input.h5bdm.gz", gzip.compress(b"archive")),
+        "oversize_h5bdm": ("input.h5bdm", b"x" * 129),
     }[case]
     source = tmp_path / name
     source.write_bytes(raw)

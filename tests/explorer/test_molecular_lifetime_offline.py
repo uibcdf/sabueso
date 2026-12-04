@@ -11,6 +11,7 @@ import pytest
 
 from sabueso.core.card import Card
 from sabueso.core.errors import ArgumentError
+from sabueso.explorer import _molecular
 from sabueso.explorer._molecular import _Molecular
 from sabueso.explorer._service import _Service
 from sabueso.explorer._session import _Session
@@ -80,6 +81,40 @@ def model(tmp_path):
     path = tmp_path / "input.pdb"
     path.write_bytes(b"HEADER    synthetic lifetime-only control\nEND\n")
     return _Molecular(path)
+
+
+def test_saved_docking_uses_the_owned_view_and_original_copy_on_reopen(
+    tmp_path, provider, monkeypatch
+):
+    async def run():
+        original = b"synthetic input for the provider boundary"
+        path = tmp_path / "saved.H5BDM"
+        path.write_bytes(original)
+        retained = _Molecular(path)
+        loads = []
+
+        def load_saved_docking(target, view):
+            loads.append((target.suffix, target.read_bytes(), view))
+
+        monkeypatch.setattr(_molecular, "_load_saved_docking", load_saved_docking)
+        try:
+            await retained.start()
+            first_view = retained.view
+            first_origin = retained.origin
+            path.write_bytes(b"new caller bytes")
+            await retained.close_preview()
+            await retained.reopen()
+            assert retained.origin == first_origin
+            assert first_view.closed and retained.view is not first_view
+            assert loads == [
+                (".h5bdm", original, first_view),
+                (".h5bdm", original, retained.view),
+            ]
+            assert retained.descriptor()["correspondence"] == "not_established"
+        finally:
+            await retained.close()
+
+    asyncio.run(run())
 
 
 def test_reopen_uses_initial_copy_fresh_runtime_and_same_admitted_origin(

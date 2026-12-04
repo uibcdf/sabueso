@@ -21,6 +21,14 @@ from sabueso.core.errors import ArgumentError, SabuesoError
 
 ENCODED_LIMIT = 16 * 1024**2
 DECODED_LIMIT = 64 * 1024**2
+SAVED_DOCKING_SUFFIX = ".h5bdm"
+
+
+@dep_digest("bindingmt")
+def _load_saved_docking(target, view):
+    import bindingmt
+
+    bindingmt.view(target, view=view)
 
 
 class _Molecular:
@@ -45,9 +53,12 @@ class _Molecular:
             if compressed and len(suffixes) > 1
             else self.source.suffix.lower()
         )
-        if form not in {".pdb", ".ent", ".cif", ".mmcif", ".bcif"}:
+        structure = form in {".pdb", ".ent", ".cif", ".mmcif", ".bcif"}
+        saved_docking = form == SAVED_DOCKING_SUFFIX and not compressed
+        if not (structure or saved_docking):
             raise ArgumentError(
-                "The experimental model accepts PDB, mmCIF or BinaryCIF, optionally gzip-compressed."
+                "The experimental model accepts PDB, mmCIF or BinaryCIF, "
+                "optionally gzip-compressed, and standalone BindingMT H5BDM files."
             )
         self.directory = tempfile.TemporaryDirectory(prefix="sabueso-model-")
         target = Path(self.directory.name) / (
@@ -107,10 +118,12 @@ class _Molecular:
         port = urlsplit(self.allowed_origin).port if self.allowed_origin else 0
         self.service = RemoteSessionService(render_on="client", listen_port=port)
         self.view = MolSysView(transport=self.service.channel)
-        # Initial startup precedes serving; explicit reopening starts a fresh view.
-        # The provider owns
-        # parsing, geometry, binary transport, runtime state and rendering.
-        self.view.load(str(target))
+        # Load into a fresh runtime before making it available to the client.
+        # Each provider owns validation and scene construction for its input.
+        if target.suffix == SAVED_DOCKING_SUFFIX:
+            _load_saved_docking(target, self.view)
+        else:
+            self.view.load(str(target))
         await self.service.start()
         origin = urlsplit(self.service.origin)
         if (

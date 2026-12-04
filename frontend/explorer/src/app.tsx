@@ -234,7 +234,25 @@ function Orientation(){
   </article>;
 }
 function MolecularSummary(){const model=useContext(MolecularContext);return model?<><p>Initial model input: {model.initial_file_name}</p><p>Correspondence with this Card: not established.</p>{model.status==='closed'&&<p>Model runtime closed. Reopen initial model starts a fresh view from the captured input; camera, selection and scene are not restored.</p>}{model.error&&<p role="alert">Molecular preview unavailable: {model.error}</p>}</>:<p>No molecular model is linked in this application session. Your Card remains fully readable.</p>;}
-function MolecularView(){const model=useContext(MolecularContext);return <section className="molecular-panel"><div className="molecular-caption"><strong>Experimental molecular preview</strong><span>Correspondence with the current Card: not established.</span>{model&&<span>{model.initial_file_name} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}</div>{model?.client_url?<iframe title="Live local molecular model" data-testid="molecular-frame" allow="xr-spatial-tracking" src={model.client_url}/>:<p>{model?.status==='closed'?'Model runtime closed. Use Reopen initial model to start a fresh view.':model?.status==='opening'?'Opening the captured initial model…':'Molecular preview unavailable.'}</p>}</section>;}
+function MolecularView({standalone=false}:{standalone?:boolean}){
+  const model=useContext(MolecularContext);
+  return <section className="molecular-panel">
+    <div className="molecular-caption">
+      <strong>Experimental molecular preview</strong>
+      {!standalone&&<span>Correspondence with the current Card: not established.</span>}
+      {model&&<span>{model.initial_file_name} · {Array.isArray(model.active_selection_indices)?model.active_selection_indices.length+' selected atoms':'Selection not reported'}</span>}
+      {standalone&&model?.error&&<span role="alert">{model.error}</span>}
+    </div>
+    {model?.client_url?<iframe title="Live local molecular model" data-testid="molecular-frame" allow="xr-spatial-tracking" src={model.client_url}/>:
+      (!standalone||!model?.error)&&<p>{model?.status==='closed'?'Model runtime closed. Use Reopen initial model to start a fresh view.':model?.status==='opening'?'Opening the captured initial model…':'Molecular preview unavailable.'}</p>}
+  </section>;
+}
+function MolecularControls({model,busy,action}:{model:Molecular|null;busy:boolean;action:(reopen?:boolean)=>Promise<void>}){
+  return <>
+    {model?.can_close&&<button disabled={busy} onClick={()=>void action()}>Close model</button>}
+    {model?.can_reopen&&<button disabled={busy} title="Start a fresh view of the captured initial input; no camera, selection or scene recovery" onClick={()=>void action(true)}>Reopen initial model</button>}
+  </>;
+}
 function ReferenceReading(){
   const session=useContext(ReferenceContext);
   if(!session)return null;
@@ -250,7 +268,7 @@ function ReferenceReading(){
     <Context.Provider value={session}><Reading/></Context.Provider>
   </div>;
 }
-const components={reading:Reading,orientation:Orientation,molecular:MolecularView,reference:ReferenceReading};
+const components={reading:Reading,orientation:Orientation,molecular:()=> <MolecularView/>,reference:ReferenceReading};
 const tabComponents={reference:()=> <span className="reference-tab">Reference</span>};
 
 function addReference(api:DockviewApi){
@@ -339,8 +357,7 @@ function Workspace({panel,busy,act,queryBusy,queryRecord,position,deckPicker,ref
         <button disabled={comparing} onClick={showModel}>Show model</button>
         <button disabled={comparing||molecularBusy} onClick={floatModel}>Float model</button>
       </>}
-      {molecular?.can_close&&<button disabled={molecularBusy} onClick={()=>void molecularAction()}>Close model</button>}
-      {molecular?.can_reopen&&<button disabled={molecularBusy} title="Start a fresh view of the captured initial input; no camera, selection or scene recovery" onClick={()=>void molecularAction(true)}>Reopen initial model</button>}
+      <MolecularControls model={molecular} busy={molecularBusy} action={molecularAction}/>
       <button disabled={comparing} onClick={floating}>Float reading</button>
       <button disabled={comparing} onClick={reset}>Reset layout</button>
       <button disabled={busy||(panel.indexed&&!panel.can_pin_reference)} title="Keep a reference for this session" onClick={()=>void manageReference('pin')}>{reference?'Replace reference with current reading':'Pin as reference'}</button>
@@ -412,7 +429,9 @@ function App(){
     if(token)await api('/auth',{token});
     const result=await api('/api/panel');if(active){fileOpenLimits.current=result.file_open_limits;setPresentation(result.presentation??{layout:null,error:null});setJob(result.query_job??null);applyWorkspace(result);showReference(result.reference??null);setReady(true);
       if(result.reading_open)void adoptInitialReading(result.reading_open,result.linked_sketcher_notice);
-      else setMessage(result.linked_sketcher_notice??'Ready to explore retained knowledge.');
+      else setMessage(result.linked_sketcher_notice??(!result.panel&&result.molecular
+        ?result.molecular.error?'Error opening the molecular preview.':'Opened local molecular preview.'
+        :'Ready to explore retained knowledge.'));
     }
   }catch(error){if(active)setMessage(String(error));}}void start();return()=>{active=false;};},[]);
   useEffect(()=>{if(!molecular||molecularBusy)return;let stopped=false,pending=false;const poll=async()=>{if(pending||stopped)return;pending=true;try{const result=await api('/api/molecular');if(!stopped)setMolecular(result.molecular);}catch{}finally{pending=false;}};const timer=setInterval(()=>void poll(),1000);return()=>{stopped=true;clearInterval(timer);};},[!!molecular,molecularBusy]);
@@ -625,8 +644,8 @@ function App(){
   return <><header>
     <div className="brand"><span className="brand-mark">S</span><div><h1>Sabueso</h1><p>Molecular knowledge explorer</p></div></div>
     {canReturnQuery&&<button disabled={busy} onClick={()=>void returnQuery()}>Return to previous query</button>}
-    <button disabled={!ready||busy} aria-expanded={!!panel&&entryOpen} onClick={()=>setEntryOpen(!entryOpen)}>
-      {panel&&entryOpen?'Hide source query':'New source query'}
+    <button disabled={!ready||busy} aria-expanded={!!(panel||molecular)&&entryOpen} onClick={()=>setEntryOpen(!entryOpen)}>
+      {(panel||molecular)&&entryOpen?'Hide source query':'New source query'}
     </button>
     <button disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('card',event.currentTarget)}>Open Card…</button>
     <button disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('deck',event.currentTarget)}>Open Deck…</button>
@@ -655,8 +674,15 @@ function App(){
     </div>{readingOpening.state==='working'&&<button onClick={()=>void cancelReadingOpening()}>Cancel opening</button>}</section>}
     {job&&job.state!=='opened'&&<section className="query-progress" aria-label="Source query progress"><div><strong>{job.state==='running'?'Querying public sources':job.state==='ready'?'Source result ready':job.state==='cancelled'?'Result discarded':'Source query failed'}</strong><span>{job.query}{job.protein_source&&job.protein_source!=='identity'?` · additional source: ${job.protein_source}`:''}</span><span>{job.worker_running?'A provider request is still running. Your current reading remains available.':job.state==='ready'?'Ready to open the retained answer.':job.error??'No pending result will replace your reading.'}</span></div>
       {(job.state==='running'||job.state==='ready')&&<button onClick={()=>void cancelQuery()}>Cancel query</button>}{job.state==='ready'&&<button disabled={busy} onClick={()=>void openQueryResult()}>Open result</button>}</section>}
-    {entryOpen&&panel&&<section className="query-drawer">{entry}</section>}{resolution&&<ResolutionReport result={resolution} busy={busy||queryActive} choose={ref=>acquire(ref)}/>}
-    {!panel?<main className="welcome"><div className="eyebrow">Start an exploration</div><h2>What would you like to learn?</h2>
+    {entryOpen&&(panel||molecular)&&<section className="query-drawer">{entry}</section>}{resolution&&<ResolutionReport result={resolution} busy={busy||queryActive} choose={ref=>acquire(ref)}/>}
+    {!panel&&molecular?<main className="standalone-model">
+      <MolecularContext.Provider value={molecular}>
+        <nav className="workspace-tools" aria-label="Molecular preview">
+          <MolecularControls model={molecular} busy={molecularBusy} action={molecularAction}/>
+        </nav>
+        <MolecularView standalone/>
+      </MolecularContext.Provider>
+    </main>:!panel?<main className="welcome"><div className="eyebrow">Start an exploration</div><h2>What would you like to learn?</h2>
       <p>Choose an identifier to query public sources, or open a local Card or Deck to explore retained knowledge.</p>{entry}
       <button className="primary" disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('card',event.currentTarget)}>Open a Card JSON file</button><p className="quiet">Opening files and browsing topics makes no source queries. No account required.</p></main>:
     <main className="application"><aside><div className="eyebrow">{panel.profile.replaceAll('_',' ')} knowledge</div><h2>{panel.workspace==='deck'?'Choose a member':'Choose a topic'}</h2>

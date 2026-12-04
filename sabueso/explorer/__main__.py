@@ -9,6 +9,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from ._molecular import SAVED_DOCKING_SUFFIX
+
 
 def main():
     parser = argparse.ArgumentParser(description="Explore retained Sabueso knowledge")
@@ -36,7 +38,7 @@ def main():
     parser.add_argument(
         "--experimental-model",
         type=Path,
-        help="Development MolSysViewer preview of a supplied local model; no Card correspondence is inferred",
+        help="Preview a local structure or standalone BindingMT H5BDM file",
     )
     parser.add_argument(
         "--sketcher-handoff",
@@ -88,7 +90,11 @@ def main():
         parser.error(
             "The indexed prototype requires --reading alone, without model or drawing providers."
         )
-    if args.experimental_model and not any((args.card, args.deck, args.reading)):
+    if (
+        args.experimental_model
+        and args.experimental_model.suffix.lower() != SAVED_DOCKING_SUFFIX
+        and not any((args.card, args.deck, args.reading))
+    ):
         parser.error(
             "The bounded molecular preview requires --card, --deck or --reading."
         )
