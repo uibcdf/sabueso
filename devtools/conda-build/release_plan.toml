@@ -1,7 +1,7 @@
-version = "0.16.0"
+version = "0.17.0"
 route = "staged"
-reason = "The interactive Card and Deck Explorer and the frozen Card schema 0.3.14 warrant a substantial release. The maintainer authorized a Forgejo source tag after exact-source validation under the interim Linux x86-64 and Python 3.14 policy. Public artifact delivery retains the staged route, exact-commit workflow gates and installed-package qualification."
-decision_by = "Maintainer approval for Forgejo source delivery, 2026-12-02; public artifact delivery remains pending"
+reason = "The Explorer adds direct navigation between retained scientific records, a comparison of two captured protein Cards and native Qt selection announcements. Validate the exact source candidate locally on Linux x86-64 and Python 3.14 for an internal Forgejo tag. The staged route governs public artifact delivery after the publication pause."
+decision_by = "Maintainer approval to prepare the Forgejo source candidate, 2026-12-03"
 required_workflows = [
   ".github/workflows/ci.yml",
   ".github/workflows/moli-governance.yml",
