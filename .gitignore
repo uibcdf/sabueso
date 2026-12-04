@@ -5,6 +5,7 @@ sandbox/
 docs/_build/
 sabueso/_version.py
 /build/
+/local_data
 /recovered_work/
 
 # Local native-response qualification; delivery inventory: devguide/sources/fixture_delivery.json

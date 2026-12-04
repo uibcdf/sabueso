@@ -125,6 +125,12 @@ commit messages, issues, pull requests, release notes and documentation.
   MolSysSuite package installed in that environment must use its local checkout
   through `pip install --no-deps --editable .`. Verify editable metadata outside
   the checkout. Use separate environments for installed-artifact qualification.
+- Store reusable development inputs and benchmark evidence kept outside Git in
+  the shared Sabueso `local_data/` tree from the active MolI site profile. Use
+  the recorded paths and SHA-256 values in
+  [Shared development data](devguide/README.md#shared-development-data). Keep
+  frozen Git fixtures in their tracked paths and run mutating tools in owned
+  scratch. Private pilot inputs stay in their authorized project storage.
 - Run pytest through the receptor, as `MOLI_GUIDE.md` asks:
   `python -m pytest -m "not online" --receptor=llm`.
 - Fixtures in `temp_data/` are frozen **public** responses, each declared in

@@ -39,6 +39,65 @@ anything: the remote repository does not contain the whole local state.
 | How do I change and verify something? | [Root instructions](../AGENTS.md), [API conventions](API_CONVENTIONS.md), [TESTS](TESTS.md) |
 | How do I resume on another machine without losing work? | [Handoff](WORKSTATION_HANDOFF_20261106.md), its manifest and the current checkpoint |
 
+## Shared development data
+
+Use the active MolI site profile to locate Sabueso's off-Git development data.
+On Ixtlilton the directory is `/fast_data_2/MolI/sabueso/local_data`.
+The `/storage/ssd-work/MolI` mount reaches the same data. Access is shared
+through `moli-users`. Use setgid directories and `umask 0007` when depositing
+files for the team. [MolI site profile](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/devguide/entornos/uibcdf/README.md#datos-de-desarrollo-compartidos) ·
+[Infrastructure #2](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/2)
+
+Pass the shared data path directly to development tools. When a tool expects
+`local_data` in the checkout, create an ignored local symlink using the root
+from the host's site profile.
+
+```bash
+data_root=/fast_data_2/MolI
+shared_data="$data_root/sabueso/local_data"
+test -d "$shared_data" && ln -sT -- "$shared_data" local_data
+```
+
+Pass saved workspaces to Explorer with `--reading`, Deck files with
+`--deck`, and the 1BRS `sabueso-link.json` with
+`--linked-sketcher-handoff`. The H5BDM receiving revision in Sabueso #154
+uses `--experimental-model` for the reconstructed 3PTB archive.
+
+Each row gives a versioned path relative to Sabueso's shared data directory,
+the size of its payload files in bytes, and the SHA-256 of its `SHA256SUMS`
+file. The listed digests pin the contents used for those checkpoints.
+
+| Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
+| --- | --- | ---: | --- |
+| `explorer/visual-receiving-2026-12-01` | Public BTS, PGA/SO4 and 1BRS inputs, 1TCD and pinned Sketcher/Viewer handoffs. The received native-controls site is under `inputs/linked-1brs-native-controls-v1/site`. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) · [#149](https://git.uibcdf.org/MolI/sabueso/issues/149) | 50,688,415 | `c498eceb8e4cce44e277e873a258e7df0124f646619eac79071580623ed02290` |
+| `explorer/sketcher-receiving-0.16.0` | Repeated BTS Deck used in the Sketcher receiving checks. [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149) | 22,806 | `f249e95ecc893fc619683e4bb2a440856c79e743d2130baeb20757d927a19b9f` |
+| `explorer/researcher-workflows-0.17.0` | Verified BTS source and TcTIM/HsTIM comparison workspaces with their Qt receipts. [Sabueso 0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0) · [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 4,755,761 | `877a0fcec771df34bc3913982022a3017a99ea377002508203bd05984e19aaf5` |
+| `bindingmt/h5bdm-receiving-2026-12-04` | Reconstructed 3PTB inputs and controls, plus Sabueso's Qt and native receipts for the exact 3PTB and 181L archives. BindingMT owns those original archives. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154) | 27,107,659 | `3d60e7e2fde46eff9b4faca081ae5568e1c103502c2e488ae0e385bfeaa2a9f5` |
+
+Verify the pinned manifest and its files before a receiving run. For example,
+from the checkout, verify the 0.17.0 workspaces as follows.
+
+```bash
+(
+  set -eu
+  bundle=local_data/explorer/researcher-workflows-0.17.0
+  manifest=877a0fcec771df34bc3913982022a3017a99ea377002508203bd05984e19aaf5
+  printf '%s  %s\n' "$manifest" "$bundle/SHA256SUMS" | sha256sum --check
+  cd "$bundle"
+  sha256sum --check SHA256SUMS
+)
+```
+
+Keep deposited revisions immutable. Record the source revision, provenance,
+usage terms, checksum and owning issue with each new bundle. Review old
+bundles with their owner when a new provider delivery supersedes them. Use
+the owning component's shared copy for provider inputs, and put writable
+test results, build environments and temporary copies in owned scratch.
+Frozen fixtures in `temp_data/` and `tests/core/data/` follow the existing
+[fixture delivery policy](sources/FIXTURE_DELIVERY.md). Keep confidential
+pilot data with the authorized project. Use the versioned private storage
+route for approved archival copies. [MolI #73](https://git.uibcdf.org/MolI/MolI/issues/73)
+
 ## Current development boundary
 
 Routine development uses `MolI_dev@3.14`, with editable Sabueso and participating
