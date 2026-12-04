@@ -7,6 +7,7 @@ Original exploration verifiers receive the complete logical views unchanged.
 
 import math
 
+from . import _shared_exploration_wire as shared_wire
 from .errors import ArgumentError, StorageError
 from .snapshot import canonical_json, digest
 
@@ -213,22 +214,17 @@ def sealed_size(bundle):
 
 
 def unpack(
-    bundle, expected_digest=None, *, limit=LOGICAL_LIMIT, component_limit=64 * 1024**2
+    bundle,
+    expected_digest=None,
+    *,
+    limit=LOGICAL_LIMIT,
+    component_limit=64 * 1024**2,
+    _wire_binding=None,
 ):
     """Verify the physical DAG and its logical work budget before reconstruction."""
     _require(
         type(bundle) is dict
-        and set(bundle)
-        == {
-            "format",
-            "producer",
-            "representation",
-            "logical_bytes",
-            "root",
-            "values",
-            "digests",
-            "bundle_digest",
-        }
+        and bundle.keys() == shared_wire._SEALED_MEMBERS
         and bundle["format"] == FORMAT
         and bundle["representation"] == RULE,
         "Unsupported shared exploration representation.",
@@ -243,14 +239,18 @@ def unpack(
         and type(producer["scope"]) is str,
         "Unsupported shared exploration verifier.",
     )
-    members = {
-        key: digest(canonical_json(value))
-        for key, value in bundle.items()
-        if key not in ("digests", "bundle_digest")
-    }
-    actual = digest(
-        canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
-    )
+    if _wire_binding is None:
+        members = {
+            key: digest(canonical_json(value))
+            for key, value in bundle.items()
+            if key not in ("digests", "bundle_digest")
+        }
+        actual = digest(
+            canonical_json({k: v for k, v in bundle.items() if k != "bundle_digest"})
+        )
+    else:
+        _require(_wire_binding.bundle is bundle, "Foreign Card wire binding.")
+        members, actual = _wire_binding.members, _wire_binding.digest
     _require(
         members == bundle["digests"]
         and actual == bundle["bundle_digest"]
@@ -276,10 +276,11 @@ def unpack(
     _require(root is not None, "Shared exploration requires an original object root.")
     children, local_size = {}, {}
     for key, record in values.items():
-        _require(
-            type(record) is dict and key == "SV_" + digest(canonical_json(record)),
-            "Shared exploration value digest differs.",
-        )
+        if _wire_binding is None:
+            _require(
+                type(record) is dict and key == "SV_" + digest(canonical_json(record)),
+                "Shared exploration value digest differs.",
+            )
         kind = record.get("kind")
         if kind == "text":
             _require(
@@ -419,14 +420,14 @@ def unpack(
     }
 
 
-def verify_header(logical, original_verifier):
+def verify_header(logical):
     """Reuse frozen original header predicates through an explicitly bounded view projection.
 
     Physical integrity has already bound every complete view. Original per-view
     predicates subsequently verify the complete logical data, without projection.
     No digest of a fully expanded, repetitive JSON document is needed.
     """
-    from .card_exploration_storage import _seal
+    from .card_exploration_verification_v23 import verify_projection
 
     # Original headers only ask whether one of these finite marker types exists.
     # Keep one representative per type, rather than hashing all display state.
@@ -446,5 +447,4 @@ def verify_header(logical, original_verifier):
                 "native_payload": {"rule": rule},
             }
             seen.add(rule)
-    projection = {**logical, "views": headers}
-    original_verifier(_seal(projection), None)
+    verify_projection({**logical, "views": headers})

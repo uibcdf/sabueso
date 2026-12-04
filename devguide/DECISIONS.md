@@ -1,5 +1,81 @@
 # Sabueso — Decision Log
 
+## Use the entity investigation rule for new ligand groupings (2026-12-01)
+
+Use `ligand_investigation_flag@1` by default in the live Card grouping and
+explanation methods and in the Explorer's ligand investigation reading.
+At least one supported positive declaration yields true. A negative requires
+every retained declaration to be explicitly negative and supported. Other
+retained groups are unknown. Show the conflict and source locations when
+positive and negative declarations coexist. Keep the original instance-score
+rule `@2` explicitly selectable.
+
+The approved default applies when calculating a new investigation result.
+Original comparisons and crossing contexts remain available as the inputs to
+those results. Existing packet mappings and saved verifiers keep their own
+flag semantics. Reopening a saved investigation reading uses its stored rule
+and exact Back trail. [Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
+
+## Keep first-time ligand preparation behind a verified development renderer (2026-11-30)
+
+Use the opt-in renderer for a first drawing from a single retained CCD
+declaration. Keep exact document comparison for BTS and PGA. With the opt-in
+renderer, the worker reply must match the current request and qualified
+provider profile before the application submits it to the renderer's own
+validator. Revisit admission when the provider delivers a supported artifact.
+[Experimental application receiving](pending_proposals/interactive_2d_component_0160.md#receive-a-first-drawing-through-explorer)
+
+The same opt-in route accepts the exact staged Conda layout from provider
+`8a602281b132` by manifest and resource hashes. The staged result supports
+local receiving until a new package can be qualified by the provider.
+[Conda prefix receiving](pending_proposals/interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
+
+## Admit the public PGA preparation profile (2026-11-30)
+
+Bind the provider document to the exact public fixture-derived PGA Card and
+its retained CCD declaration. Use the existing revision-bound worker and
+require an exact result for each admitted profile. Keep the source capture
+and drawing distinct. The original BTS ZIP supplies the verified rendering
+module and its existing profiles.
+[PGA receiving](pending_proposals/interactive_2d_component_0160.md#prepare-a-second-retained-ligand-without-a-desktop-session)
+
+## Admit the updated private 1BRS overlay (2026-11-30)
+
+Accept the exact linked 1BRS manifest delivered by MolSysSketcher
+`6db9253b6e1f` alongside the original manifest. The Deck binding must match
+the actual manifest digest. The Card, source assertion and occurrence checks
+still govern when the service offers the preview. Use the updated overlay
+for the next native lifecycle receiving.
+[Headless admission](pending_proposals/interactive_2d_component_0160.md#admit-the-updated-1brs-overlay-in-the-reading-service)
+
+## Admit the updated private MolSysSketcher worker for BTS (2026-11-30)
+
+Use the worker delivered in MolSysSketcher commit `152737795d4e` for the
+optional BTS preparation route. The updated worker returns typed JSON input
+refusals and produces the same accepted BTS document. Pin the delivered
+zipapp and keep the Explorer's exact retained source and result checks.
+Offering the earlier zipapp shows the refusal alongside the retained drawing.
+[Delivery and receiving](pending_proposals/interactive_2d_component_0160.md#receive-the-updated-worker-from-a-private-wheel)
+
+## Defer native Windows and macOS testing (2026-11-30)
+
+The maintainer defers native Windows and macOS testing indefinitely because
+neither environment is available for this work. Continue 0.16.0 Explorer
+development and automated receiving on Linux in `MolI_dev@3.14`. Resume each
+native test route when an execution environment is available and the maintainer
+resumes it. Record that platform's result in
+[Sabueso #126](https://git.uibcdf.org/MolI/sabueso/issues/126).
+Public candidate qualification and support decisions remain under S6.4.
+[Current Explorer plan](pending_proposals/interactive_implementation_0160.md#resume-here)
+
+## Defer interactive testing with participants (2026-11-28)
+
+The maintainer defers interactive testing with participants. Keep the
+[unaided review tasks](pending_proposals/interactive_researcher_review_0160.md#short-follow-up-on-opening-and-returning-to-a-source)
+for resumption. Continue automated workspace and provider receiving under
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124). S6.1 remains
+partial and requires actual use observations when the review resumes.
+
 ## Reuse retained Deck sources in workspace files (2026-11-25)
 
 Under [Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124), use

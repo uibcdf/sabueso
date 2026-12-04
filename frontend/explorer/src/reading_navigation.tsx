@@ -7,8 +7,8 @@ function compact(text:string,limit:number){
   return characters.slice(0,prefix).join('')+' … '+characters.slice(-suffix).join('');
 }
 
-export function ReadingHeading({title}:{title:string}){
-  const label=compact(title,48);
+export function ReadingHeading({title,shortTitle}:{title:string;shortTitle?:string}){
+  const label=shortTitle??compact(title,48);
   return <div className="reading-heading"><h2 className="reading-title" title={title} tabIndex={-1} data-reading-control="heading">{label}</h2>
     {label!==title&&<details className="reading-title-disclosure"><summary data-reading-control="full_title">Full reading title</summary><p>{title}</p></details>}
   </div>;

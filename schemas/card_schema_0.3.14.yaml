@@ -2,8 +2,15 @@ schema:
   name: sabueso-card
   version: 0.3.14
   created_at: 2026-02-10
-  updated_at: 2026-11-05
+  updated_at: 2026-12-01
   note: |
+    Optional RCSB ligand investigation inputs (Sabueso Forgejo #125) preserve
+    the native nonpolymer_entities response at SourceAssertion
+    asserted_value.ligand_investigation_inputs.nonpolymer_entities. Preserve
+    presence, order, duplicates and literal validation scores and provenance.
+    The nonpolymer entity projection supplies the @1 flag rule.
+    The @2 flag rule reads the retained native input.
+    Migration leaves the original inputs absent when no capture is retained.
     Optional native_reference_context on has_predicted_structure (#148) records
     alphafold_modelcif_reference_context@1 as a separate original-output derivation.
     Its original focal UniProt sequence/length/checksum assertion IDs, coherent

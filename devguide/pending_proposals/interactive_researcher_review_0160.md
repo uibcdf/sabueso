@@ -165,6 +165,10 @@ opening after a reading change. Do not require credentials or an LLM.
 
 ### Short follow-up on opening and returning to a source
 
+The 2026-11-28 deferral is lifted for Linux visual work. Use the
+[local launch bundle](#resume-linux-participant-receiving) for the next
+participant session.
+
 Use the public BTS Deck, the saved researcher activity reading and the
 single-Card site reading from the [three-reader comparison](interactive_workspace_reader_scope_20261124.md#compare-complete-and-scoped-qt-journeys).
 Keep the portable originals fixed. Prepare a separate output directory for
@@ -184,8 +188,77 @@ act unaided and withhold expected times and gestures.
 
 Record any coaching, mistaken destination, fallback wait, save or reopen
 refusal, and the participant's explanation of the source and return point.
-Use the existing worksheet. This pass remains pending until a participant
-completes it.
+Record outcomes for each task in the worksheet.
+
+### Resume Linux participant receiving
+
+On the development host, `build/visual-receiving-20261201/open-explorer.sh`
+opens the public mixed Deck (`bts`), saved BTS publication (`bts-reading`),
+PGA and SO4 Deck (`ligands`) or linked 1BRS and independent 1TCD (`1brs`).
+Launch it in a graphical Linux session or through X11 forwarding. It uses
+`MolI_dev@3.14` and creates a fresh output directory for each session.
+
+The automated BTS journey follows the retained ligand from the second
+P52270 occurrence to the original activity with units, original assay and
+publication. It saves the workspace and restores the same publication,
+Card trail and filtered Deck from the original saved bytes in a fresh Qt
+application. Use the worksheet for unaided task observations when a person
+has access to the graphical session.
+[Automated graphical receipt](../evidence/interactive_linux_visual_20261201.json)
+
+On 2026-12-01 a participant used the public mixed Deck on a Linux desktop
+with X11 forwarding from the editable development checkout. They identified
+the second `UniProt:P52270` entry from `Occurrence 1` and `Occurrence 5`,
+and interpreted those numbers as positions in the full Deck. They asked
+what the exercise meant by consulting an original source statement. After
+an example and directions to **Sources**, they confirmed that **Back**
+returned to `Occurrence 5`. A further discoverability check needs a concrete
+prompt that leaves the choice of control to the participant. Opening time
+and the specific record remain unrecorded.
+
+In the saved BTS publication exercise, the participant asked whether the
+PubMed ID was the requested record. The facilitator explained the difference
+between PubMed `35189560` and ChEMBL assay `CHEMBL5138431`. The participant
+reported that they could not locate the assay and accidentally closed the
+second window. The facilitator reopened the same saved publication for a
+guided retry. Replaying Back on the same saved file shows the ChEMBL assay
+source statement as the second item and **Open original assay** on item 12
+of 18. The position is a candidate explanation for the missed action. The
+opening time remains unrecorded.
+
+The participant reported that navigation was hard, the first view contained
+too much small text, and Ctrl++ did not enlarge it. The follow-up increases
+reading and control text sizes and uses Qt's native window zoom. Activity sources
+starts with the exact assay and publication actions. Activity details keeps the
+original order and the complete reading, and Reading history keeps the return
+points. The assay and publication start with their retained descriptive fields.
+Context help is available through its disclosure. After reopening the revised
+window on Nauta, the participant confirmed that the default text appeared larger
+and that **Ctrl++** and **Ctrl+-** enlarged and reduced it. The participant
+recognized the publication title, PubMed ID, journal and year, then asked
+where to find the related ChEMBL assay. After being directed to **Back** and
+**Open original assay**, they confirmed that they saw the assay and returned
+through **Open full publication**. Finding the route from the article still
+required guidance.
+[Qt reading and zoom receipt](../evidence/interactive_bts_reading_usability_20261201.json)
+
+In a later Nauta session with one window, the maintainer started at the same
+saved BTS publication. Given the scientific task, the maintainer reported
+`CHEMBL5138431` and confirmed returning to the publication. The facilitator
+gave no navigation hints during the retry. The same participant had received
+guidance in the earlier session. Time and any remaining hesitation are
+unrecorded.
+
+In the site comparison follow-up, the participant saved and closed the
+separate P52270 window. The portable file restores the detail reading for
+the BTS ligand contact comparison. The current reader verifies Back to the
+comparison list and then to the Card overview. The participant confirmed
+that the same file opened at the contact detail in a fresh Qt window on Nauta
+and that Back returned to the comparison list. The participant then saved
+with the InterPro record `SA_InterPro_P52270_9d04577149e50b10` open. The reader
+verified that the new file opens at the exact assertion, with Back through the
+original BTS context, the comparison list and the Card overview. In the fresh
+Nauta window the participant confirmed the comparison-list heading after Back.
 
 ## Worksheet and decision
 
@@ -194,7 +267,11 @@ Record one row per participant/task:
 | Participant role | Task | Completed unaided / assisted / not completed | Time | Expected versus understood meaning | Navigation/accessibility obstacle | Follow-up owner |
 | --- | --- | --- | --- | --- | --- | --- |
 | Researcher | First guided BTS walkthrough | Reported in the [session summary](#first-guided-researcher-walkthrough--2026-11-24) | Perceived delay on save | Same reading recovered | Technical source labels and indirect route from structural instance to Card | Forgejo #124 |
-| Future participant | Further task-based review | Pending | Pending | Pending | Pending | Forgejo #124 |
+| Maintainer | Locate the second P52270 occurrence, inspect an original source and return | Second occurrence identified before coaching, exact return confirmed after coaching | Unrecorded | Occurrence numbers identify Deck positions | The task wording for consulting a source needed a concrete example | Forgejo #124 |
+| Maintainer | Find the ChEMBL assay from the reopened BTS publication and return | Completed with guidance on the revised interface | Unrecorded | Recognized the citation fields, saw the assay and returned to the publication | Asked where to find the assay on the publication view | Forgejo #124 |
+| Maintainer | Retry the saved BTS publication-to-assay round trip | Completed without navigation hints during this attempt, following earlier guided practice | Unrecorded | Reported `CHEMBL5138431` and confirmed return to the publication | Unreported | Forgejo #124 |
+| Maintainer | Adjust text size in the reopened BTS reading on the desktop | Confirmed on the revised interface | Unrecorded | Default text is larger and Ctrl++ and Ctrl+- adjust it in both directions | Small text and inactive zoom on the original interface | Forgejo #124 |
+| Maintainer | Save and reopen a site comparison and verify source and Back | Contact detail reopen and Back confirmed, followed by a guided InterPro source save and return to the comparison list after reopening | Unrecorded | The source save retains the assertion and its three parent views | Opening the source used a named example and directions | Forgejo #124 |
 
 Use public or sanitized observations. Collect task success and understanding,
 including keyboard focus, scroll/panel discoverability and confusion between

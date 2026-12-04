@@ -44,6 +44,7 @@ class _Session:
         from ._association_presentation import graph as association_graph
         from ._association_presentation import scope as association_scope
         from ._presentation import (
+            activity_source_summary,
             item_actions,
             item_preview,
             orientation,
@@ -87,6 +88,7 @@ class _Session:
             "profile": self.explorer.profile if self.explorer else "context",
             "topics": topics,
             "orientation": orientation(view),
+            "activity_source": activity_source_summary(view, native),
             "ligand_card": ligand_card(view),
             "graph": association_graph(view, visible) or relationship_graph(visible),
             "association_scope": association_scope(view, native),

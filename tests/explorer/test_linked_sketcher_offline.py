@@ -4,12 +4,75 @@ import hashlib
 import json
 from dataclasses import replace
 
+import pytest
+
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
+from sabueso.core.errors import ArgumentError
 from sabueso.core.source_assertion_store import make_source_assertion
+from sabueso.explorer import _linked_sketcher
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._linked_sketcher import _LinkedSketcher
 from sabueso.explorer._session import _Session
+
+
+@pytest.mark.parametrize(
+    ("manifest", "binding", "error"),
+    [
+        ("original", "original", None),
+        ("updated", "updated", None),
+        ("updated", "original", "verified MolSysSketcher 1BRS handoff"),
+        ("unapproved", "unapproved", "verified MolSysSketcher 1BRS handoff"),
+        ("changed_asset", "updated", "resource changed"),
+    ],
+)
+def test_linked_manifest_requires_its_own_approved_binding(
+    tmp_path, monkeypatch, manifest, binding, error
+):
+    def digest(data):
+        return hashlib.sha256(data).hexdigest()
+
+    source = "a" * 64
+    linked = json.dumps({"source": {"sha256": source}}).encode()
+    originals = {
+        name: json.dumps(
+            {
+                "files": [
+                    {"path": "linked.json", "sha256": digest(linked)},
+                    {"path": "linked.mjs", "sha256": digest(name.encode())},
+                ]
+            }
+        ).encode()
+        for name in ("original", "updated", "unapproved")
+    }
+    monkeypatch.setattr(
+        _linked_sketcher,
+        "_HANDOFF_DIGESTS",
+        {digest(originals[name]) for name in ("original", "updated")},
+    )
+    (tmp_path / "linked.json").write_bytes(linked)
+    (tmp_path / "linked.mjs").write_bytes(manifest.encode())
+    (tmp_path / "handoff-manifest.json").write_bytes(
+        originals[binding if manifest == "changed_asset" else manifest]
+    )
+    path = tmp_path / "sabueso-link.json"
+    path.write_text(
+        json.dumps(
+            {
+                "handoffSha256": digest(originals[binding]),
+                "preparedSourceSha256": source,
+                "cardRef": "card",
+                "deckOccurrence": "member",
+                "sourceAssertionId": "assertion",
+                "sourceAssertionSha256": "b" * 64,
+            }
+        )
+    )
+    if error is None:
+        assert _LinkedSketcher(path).assets["linked.mjs"] == manifest.encode()
+    else:
+        with pytest.raises(ArgumentError, match=error):
+            _LinkedSketcher(path)
 
 
 def test_link_declines_context_only_card_and_changed_binding(tmp_path):

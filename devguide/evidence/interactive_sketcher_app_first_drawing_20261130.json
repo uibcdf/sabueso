@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Experimental Linux Explorer service, editable checkout and noneditable diagnostic wheel. Exact modules and results received in Node. No graphical session or supported distribution.",
+  "development_artifact": {
+    "renderer_commit": "bfd6901bd0995336fc1091d11259b0e6371f0b9f",
+    "renderer_zip": "experimental-renderer.zip",
+    "zip_sha256": "d3155cd8dadedb10c844f4486ae807cff768c1c30ad5125ec232def6a950a19d",
+    "worker_sha256": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3",
+    "altered_renderer_zip_refused": true
+  },
+  "input_sha256": {
+    "standalone_card": "c17411dba4ddf0b11e11541b2d5bca7d5d6aad4ef0c7ee6ed52f5918fa643e53",
+    "public_deck_with_synthetic_unlinked_control": "ffe338f432e3091d5ae6835aa4f5dfcd85aa1d7a47af9464566c5907392b14aa"
+  },
+  "installed_wheel": {
+    "name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "sha256": "affe41ce68ee8a3c1115d2df36ae984a3985eb645479a766d593bace7eb830a9",
+    "noneditable": true,
+    "python": "3.14.10",
+    "rdkit": "2026.9.2",
+    "frontend_sha256": "9db39f05b6eebd621affca89c4ed21356d754fde88589790b4c23a17c3c0ca43"
+  },
+  "portable_archives": {
+    "unchanged_after_reopen_sha256": {
+      "final-checkout": "69f421fa1ea3392d024cb6763ad4ebba2cc5126edf7af8a63fd646f460e550e0",
+      "final-wheel": "7e1331c642634f06986d6bc91270130d9800c3f8d02a0b92160ec0979ed2b9c0"
+    },
+    "preparation_envelope_and_document_id_absent": true
+  },
+  "checkout_and_installed_http_checks_match": true,
+  "http": {
+    "legacy_still_refuses": true,
+    "served_modules": 41,
+    "standalone": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": null,
+      "source_view_ref": "XV_a609889b2620b9d61bccf89894a4be20faf5f3044725071f44c9c15504f3bd13",
+      "returned_view_ref": "XV_21c5ba9e6ef24ed4324aa18f2918e19b55164658b7cbcc5a1274fae41f888907",
+      "returned_result_ref": "XR_afa4b83aee91e9268d54b37ddf2c29533a0ba4d27e3ccf8cdb70716c9d764d37",
+      "indexed": false
+    },
+    "first_occurrence": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": "DM_3b92dd62573163f495a6ef6179528cc92055a227f760657a9ce66c0780e42806",
+      "source_view_ref": "XV_2d5cffc78f86130f4d5da5b55a72ab4d199e52bad552eb1906556b89779db45a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": false
+    },
+    "pga_control": {
+      "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
+      "occurrence": "DM_b01a85764e95f528dc3280cfb122caad33914921bbaf6250ce4cb80a6c5eeaa2",
+      "source_view_ref": "XV_76b3d38ebaa0dec2a02b23d72ac374794643f6485548eccdd1d330356d5a371a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": false
+    },
+    "repeated_occurrence": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": "DM_ed6c1ee215ccc57a86c220bef0c8fb59fd604cea4668d0ce910ca6d2809771c0",
+      "source_view_ref": "XV_2d5cffc78f86130f4d5da5b55a72ab4d199e52bad552eb1906556b89779db45a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": false
+    },
+    "explicit_cancellation_preserves_reading": true,
+    "missing_source_refused": true,
+    "prepared_occurrence": {
+      "assertion_id": "SA_PDB CCD_SO4_5d5d442b314ca471",
+      "occurrence": "DM_ed6c1ee215ccc57a86c220bef0c8fb59fd604cea4668d0ce910ca6d2809771c0",
+      "source_view_ref": "XV_2d5cffc78f86130f4d5da5b55a72ab4d199e52bad552eb1906556b89779db45a",
+      "returned_view_ref": "XV_faf3da9ab65551cb7fa3412365d3e0f884ab3fd4f05d5742b595883689d01c23",
+      "returned_result_ref": "XR_10db8fe26ab3336bd2984c412a08b43effd9247b354d1b0f6af29f53e3b46bab",
+      "indexed": true
+    },
+    "bts_control": {
+      "assertion_id": "SA_PDB CCD_BTS_b88f545bd55bbf61",
+      "occurrence": "DM_36da4eb5ad762f781824343a2f1b6d9633e1faeb7694c393741470a37355d969",
+      "source_view_ref": "XV_f7ff1b30b1a6e29c9a7e670dec670e7636c9e6832b5d101441d0d50de6bab28a",
+      "returned_view_ref": "XV_8c258243e890e348955bd59ac51e9f2d30e413aed325afe0e9adc2b455272a2b",
+      "returned_result_ref": "XR_8eb914024dce717a37dc22cedb3501afe65617d9c5eb8bc456235700fc867311",
+      "indexed": false
+    },
+    "six_service_processes_exited_cleanly": true,
+    "renderer_sha256": "d3155cd8dadedb10c844f4486ae807cff768c1c30ad5125ec232def6a950a19d",
+    "worker_sha256": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3"
+  },
+  "node_validation_from_served_modules": {
+    "standalone": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "first_occurrence": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "repeated_occurrence": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "prepared_occurrence": {
+      "atoms": 5,
+      "bonds": 4,
+      "swapped_generation_refused": true
+    },
+    "bts": {
+      "atoms": 17,
+      "bonds": 18
+    },
+    "pga": {
+      "atoms": 9,
+      "bonds": 8
+    }
+  },
+  "selected_offline_tests_passed": 28,
+  "frontend_typecheck_and_build": "passed",
+  "remaining": [
+    "Native rendering, selection and cancellation lifecycle when a graphical session becomes available.",
+    "Supported renderer and companion delivery from MolSysSketcher."
+  ]
+}

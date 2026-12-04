@@ -20,7 +20,7 @@ from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._service import _Service
 from sabueso.explorer._session import _Session
-from sabueso.explorer._sketcher import _Sketcher
+from sabueso.explorer._sketcher import _DrawingProfile, _Sketcher
 from sabueso.explorer._workspace import read_workspace, save_workspace
 from sabueso.explorer._workspace_scope import WorkspaceScope
 
@@ -105,14 +105,18 @@ def test_scoped_drawing_source_replays_at_the_exact_occurrence(
     )
     card.source_assertion_store.add(assertion)
     sketcher = object.__new__(_Sketcher)
-    sketcher.cards = {card.pinned_ref()}
-    sketcher.assertion_id = assertion["id"]
-    sketcher.original = {
-        "chem_comp": source["chem_comp"],
-        "rcsb_chem_comp_descriptor": source["descriptors"],
+    sketcher.drawings = {
+        card.pinned_ref(): _DrawingProfile(
+            component_id="BTS",
+            assertion_id=assertion["id"],
+            source_sha256="synthetic",
+            original={
+                "chem_comp": source["chem_comp"],
+                "rcsb_chem_comp_descriptor": source["descriptors"],
+            },
+            document={},
+        )
     }
-    sketcher.binding = {"sourceSha256": "synthetic"}
-    sketcher.document = {}
     session = _DeckSession(Deck([card, card]), tmp_path)
     service = _Service(tmp_path, session)
     service.sketcher = sketcher
@@ -272,6 +276,181 @@ def test_scoped_properties_keep_the_original_result_and_back(
         restored = service.scope_cache.lookup(raw)
         assert restored is not None and restored.lease.path != generation
     assert semantic(act(scoped, "back")) == semantic(origin)
+    assert path.read_bytes() == raw
+
+
+def test_prepared_activity_context_and_assay_keep_exact_deck_occurrence(
+    tmp_path, monkeypatch
+):
+    import socket
+
+    import sabueso
+    from sabueso.core.snapshot import canonical_json
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.resolver import EntityResolver, FixtureUniProtClient
+    from sabueso.tools.card.small_molecule import build_molecule_cards
+    from sabueso.tools.db import _http
+    from sabueso.tools.db.chembl import FixtureChEMBLClient
+    from sabueso.tools.db.pdb_ccd import FixtureCCDClient
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Prepared reading must use the verified public fixture")
+
+    monkeypatch.setattr(socket.socket, "connect", forbidden)
+    monkeypatch.setattr(socket, "create_connection", forbidden)
+    monkeypatch.setattr(_http, "_urlopen", forbidden)
+
+    class SingleActivityFixture(FixtureChEMBLClient):
+        def bioactivities(self, target, **options):
+            # A partial control using the unchanged public activity and assay.
+            response = super().bioactivities(target, **options)
+            activity = next(
+                row for row in response["activities"] if row["activity_id"] == 24815542
+            )
+            return {**response, "activities": [activity], "truncated": True}
+
+    fixtures = Path(__file__).resolve().parents[2] / "temp_data"
+    chembl = SingleActivityFixture(fixtures)
+    target = sabueso.resolve(
+        "P52270",
+        profile="identity@1",
+        resolver=EntityResolver(FixtureUniProtClient(fixtures)),
+        chembl={},
+        chembl_client=chembl,
+    )[0]
+    molecules, unanchored = build_molecule_cards(
+        chembl=chembl.molecules(["CHEMBL1161789"]),
+        ccd=FixtureCCDClient(fixtures).components(["BTS"]),
+    )
+    assert not unanchored and len(molecules) == 1
+    ligand = next(iter(molecules.values()))
+    seed = _DeckSession(Deck([ligand, target, ligand]), tmp_path)
+    first, _, repeated = seed.panel()["items"]
+    assert first["ref"] != repeated["ref"]
+    act(seed, "open", item_ref=repeated["ref"])
+    targets = act(seed, "topic", topic="activity_context")
+    groups = act(seed, "open", item_ref=targets["items"][0]["ref"])
+    records = act(seed, "open", item_ref=groups["items"][0]["ref"])
+    request = {"item_ref": records["items"][0]["ref"]}
+    links = act(seed, "related", **request)
+    assay_ref = next(
+        row["ref"]
+        for row in links["items"]
+        if row.get("open_label") == "Open original assay"
+    )
+    act(seed, "open", item_ref=assay_ref)
+    act(seed, "back")
+    act(seed, "back")
+    path = tmp_path / "activity.json.gz"
+    save_workspace(_Service(tmp_path, seed), path)
+    raw = path.read_bytes()
+
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    service.load_reading(raw)
+    complete = service.session
+    service.load_reading(raw)
+    scoped = service.session
+    original = complete.panel()
+    assert semantic(scoped.panel()) == semantic(original)
+    expected_links = act(complete, "related", **request)
+    expected_assay = act(complete, "open", item_ref=assay_ref)
+    assert "CHEMBL5138431" in expected_assay["text"]
+    expected_context = expected_assay["deck_context"]
+    assert expected_context["member_ref"] == repeated["ref"]
+    assert expected_context["entry_position"] == 2
+
+    with monkeypatch.context() as patch:
+        patch.setattr(scoped, "_complete", forbidden)
+        assert semantic(act(scoped, "related", **request)) == semantic(expected_links)
+        assert semantic(act(scoped, "open", item_ref=assay_ref)) == semantic(
+            expected_assay
+        )
+        assay_position = scoped.fork()
+        assert semantic(act(scoped, "back")) == semantic(expected_links)
+        assert semantic(act(scoped, "back")) == semantic(original)
+
+    save_owner = _Service(tmp_path, assay_position)
+    save_owner.scope_cache = service.scope_cache
+    assert save_owner.workspace_state()["can_save"]
+    saved_path = tmp_path / "activity-assay.json.gz"
+    capture = _SaveCapture.detach(save_owner)
+    original_receiving = _workspace._admit_components
+    admissions = []
+
+    def admit(bundle, *args, **kwargs):
+        admissions.append(bundle["bundle_digest"])
+        return original_receiving(bundle, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_workspace, "_admit_components", admit)
+        patch.setattr(_workspace, "_compose_workspace", forbidden)
+        receipt = _BackgroundSave(save_owner.workspace_state()["state_ref"]).write(
+            capture, saved_path, save_owner.scope_cache
+        )
+    saved_raw = saved_path.read_bytes()
+    before, after = _workspace._decode(raw), _workspace._decode(saved_raw)
+    assert admissions == [before["bundle_digest"]]
+    assert all(
+        canonical_json(before[key]) == canonical_json(after[key])
+        for key in ("cards", "decks")
+    )
+    assert before["current"] != after["current"]
+    reopened, resolution, history = read_workspace(
+        saved_path, tmp_path, receipt["bundle_digest"]
+    )
+    assert resolution is None and not history
+    assert semantic(reopened.panel()) == semantic(expected_assay)
+    assert (
+        reopened.card_session.current.native_payload
+        == complete.card_session.current.native_payload
+    )
+    assert semantic(act(reopened, "back")) == semantic(expected_links)
+    assert semantic(act(reopened, "back")) == semantic(original)
+
+    restart = _Service(tmp_path)
+    restart.scope_cache = WorkspaceScope(tmp_path)
+    assert semantic(restart.load_reading(saved_raw)) == semantic(expected_assay)
+    reopened_prepared = restart.session
+    assert reopened_prepared.original is saved_raw
+    with monkeypatch.context() as patch:
+        patch.setattr(reopened_prepared, "_complete", forbidden)
+        assert semantic(act(reopened_prepared, "back")) == semantic(expected_links)
+        assert semantic(act(reopened_prepared, "back")) == semantic(original)
+        assert semantic(act(reopened_prepared, "related", **request)) == semantic(
+            expected_links
+        )
+        assert semantic(act(reopened_prepared, "open", item_ref=assay_ref)) == semantic(
+            expected_assay
+        )
+        assert semantic(act(reopened_prepared, "back")) == semantic(expected_links)
+        assert semantic(act(reopened_prepared, "back")) == semantic(original)
+    assert saved_path.read_bytes() == saved_raw
+
+    rejected_path = tmp_path / "refused-assay.json.gz"
+    wrong_position = replace(
+        capture, session=replace(capture.session, identity=scoped._identity())
+    )
+    with pytest.raises(StorageError, match="scoped return point"):
+        _BackgroundSave(save_owner.workspace_state()["state_ref"]).write(
+            wrong_position, rejected_path, None
+        )
+    assert not rejected_path.exists()
+
+    act(scoped, "related", **request)
+    address = scoped.reading.points[scoped.reading.position]["activity_items"]["open"][
+        assay_ref
+    ]
+    damaged = scoped.lease.path
+    with closing(sqlite3.connect(damaged / "scope.sqlite")) as db, db:
+        assert db.execute("DELETE FROM blocks WHERE ref = ?", (address,)).rowcount == 1
+    assert semantic(act(scoped, "open", item_ref=assay_ref)) == semantic(expected_assay)
+    assert scoped.original is None
+    assert semantic(act(scoped, "back")) == semantic(expected_links)
+    assert semantic(act(scoped, "back")) == semantic(original)
+    repaired = service.scope_cache.lookup(raw)
+    assert repaired is not None and repaired.lease.path != damaged
     assert path.read_bytes() == raw
 
 
@@ -591,7 +770,9 @@ def test_failed_scoped_handoff_preserves_the_current_workspace(tmp_path, monkeyp
     body_for_file, _ = scoped.retained_save_candidate()
     with monkeypatch.context() as patch:
         patch.setattr(
-            scoped, "retained_save_candidate", lambda: (body_for_file, "wrong point")
+            scoped,
+            "retained_save_candidate",
+            lambda **_: (body_for_file, "wrong point"),
         )
         with pytest.raises(
             StorageError, match="did not recover the scoped return point"
@@ -940,19 +1121,21 @@ def test_background_card_page_save_keeps_native_packets_and_exact_back(
 
 
 @pytest.mark.parametrize("original_digest_matches", [True, False])
-def test_background_source_detail_save_verifies_the_unchanged_deck_once(
-    tmp_path, monkeypatch, original_digest_matches
+@pytest.mark.parametrize("position", ["detail", "return", "paged-return"])
+def test_background_source_visit_save_verifies_the_unchanged_deck_once(
+    tmp_path, monkeypatch, original_digest_matches, position
 ):
     from sabueso.core import deck_exploration_storage
     from sabueso.core.snapshot import canonical_json
-    from sabueso.explorer import _workspace
+    from sabueso.explorer import _workspace, _workspace_scope
     from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
     from sabueso.explorer._workspace_scope import _point
 
     card = Card(
         meta={"card_id": "sabueso:protein:test:source-detail", "entity_type": "protein"}
     )
-    for number in range(2):
+    offset = 40 if position == "paged-return" else 0
+    for number in range(offset + 2):
         card.source_assertion_store.add(
             make_source_assertion(
                 "names.canonical_name",
@@ -965,20 +1148,29 @@ def test_background_source_detail_save_verifies_the_unchanged_deck_once(
     initial = _DeckSession(Deck([card, card]), tmp_path)
     act(initial, "open", item_ref=initial.panel()["items"][1]["ref"])
     sources = act(initial, "topic", topic="sources")
+    if offset:
+        sources = act(initial, "page", offset=offset)
     selected = sources["items"][1]["ref"]
     act(initial, "open", item_ref=selected)
     act(initial, "back")
+    if offset:
+        act(initial, "page", offset=0)
     original = tmp_path / "source-detail.json"
     save_workspace(_Service(tmp_path, initial), original, compression="none")
     raw = original.read_bytes()
     expected, _, _ = read_workspace(original, tmp_path)
-    source = expected.panel()
+    source = act(expected, "page", offset=offset) if offset else expected.panel()
     detail = act(expected, "open", item_ref=selected)
+    native_payload = expected.card_session.current.native_payload
     owner = _Service(tmp_path)
     owner.scope_cache = WorkspaceScope(tmp_path)
     owner.load_reading(raw)
     owner.load_reading(raw)
+    if offset:
+        assert semantic(act(owner.session, "page", offset=offset)) == semantic(source)
     assert semantic(act(owner.session, "open", item_ref=selected)) == semantic(detail)
+    if position != "detail":
+        assert semantic(act(owner.session, "back")) == semantic(act(expected, "back"))
     assert owner.workspace_state()["can_save"]
     capture = _SaveCapture.detach(owner)
     assert capture.session.source_detail
@@ -997,31 +1189,46 @@ def test_background_source_detail_save_verifies_the_unchanged_deck_once(
         )
 
     original_restore = deck_exploration_storage._restore
-    admitted = []
+    original_decode = _workspace_scope._decode
+    admitted, decoded = [], []
 
     def count(bundle, *args, **kwargs):
         admitted.append(bundle["bundle_digest"])
         return original_restore(bundle, *args, **kwargs)
 
+    def count_decode(encoded):
+        decoded.append(encoded)
+        return original_decode(encoded)
+
     monkeypatch.setattr(deck_exploration_storage, "_restore", count)
+    monkeypatch.setattr(_workspace_scope, "_decode", count_decode)
     output = tmp_path / "out.json.gz"
     job = _BackgroundSave(owner.workspace_state()["state_ref"])
     if original_digest_matches:
         # Leave cache publication out of the count. It has its own exact reader.
         job.write(capture, output, None)
         assert len(admitted) == 1
+        assert decoded == [raw]
         before, after = _workspace._decode(raw), _workspace._decode(output.read_bytes())
         assert canonical_json(before["decks"]) == canonical_json(after["decks"])
         assert before["cards"] != after["cards"]
         restored, _, _ = read_workspace(output, tmp_path)
         ordinary, _, _ = read_workspace(reference, tmp_path)
-        assert semantic(restored.panel()) == semantic(detail)
-        assert (
-            restored.card_session.current.native_payload
-            == expected.card_session.current.native_payload
-        )
+        assert semantic(restored.panel()) == semantic(expected.panel())
         assert _point(restored) == _point(expected)
         assert _point(restored) == _point(ordinary)
+        if position != "detail":
+            for reader in (restored, ordinary):
+                # The visited detail remains in the portable native graph.
+                view = reader.card_session.current
+                assert any(
+                    node._origin is view and node.view_ref == detail["view_ref"]
+                    for node in view.explorer._session["original_nodes"].values()
+                )
+                assert semantic(act(reader, "open", item_ref=selected)) == semantic(
+                    detail
+                )
+        assert restored.card_session.current.native_payload == native_payload
 
         def resolved_locations(session):
             view = session.card_session.current
@@ -1036,6 +1243,9 @@ def test_background_source_detail_save_verifies_the_unchanged_deck_once(
 
         assert resolved_locations(restored) == resolved_locations(ordinary)
         assert semantic(act(restored, "back")) == semantic(source)
+        assert semantic(act(ordinary, "back")) == semantic(source)
+        for _ in range(2):
+            assert semantic(act(restored, "back")) == semantic(act(ordinary, "back"))
     else:
         with pytest.raises(StorageError, match="Workspace digest mismatch"):
             job.write(capture, output, None)

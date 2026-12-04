@@ -156,6 +156,7 @@ def test_shared_original_graph_rechecks_each_root_and_keeps_readers_independent(
 
 
 def test_workspace_reuses_exact_graph_for_a_distinct_deck_root(tmp_path, monkeypatch):
+    from sabueso.core import _shared_exploration_wire as shared_wire
     from sabueso.core import card_exploration_shared_values_v12 as shared
     from sabueso.core import deck_exploration_storage
     from sabueso.core.deck import Deck
@@ -212,14 +213,14 @@ def test_workspace_reuses_exact_graph_for_a_distinct_deck_root(tmp_path, monkeyp
         return result
 
     monkeypatch.setattr(storage, "_restore_matching_graph", bound)
-    physical = shared._physical_digests
+    physical = shared_wire._physical_digests
     encoded = []
 
     def encode_once(packet, values, *, wire=None):
         encoded.append((packet["bundle_digest"], wire is not None))
         return physical(packet, values, wire=wire)
 
-    monkeypatch.setattr(shared, "_physical_digests", encode_once)
+    monkeypatch.setattr(shared_wire, "_physical_digests", encode_once)
     usage = []
     restored, _, _ = workspace._restore_reading(bundle, tmp_path, _logical_usage=usage)
     assert encoded == [

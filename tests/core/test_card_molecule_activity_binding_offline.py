@@ -11,12 +11,12 @@ import tarfile
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from sabueso.core import card_exploration_molecule_activity as binding
 from sabueso.core.card_access import AccessSelection, _Entry
+from sabueso.core.card_capture import _Capture
 from sabueso.core.card_exploration import CardView
 from sabueso.core.card_exploration_storage import _access, _explorer
 from sabueso.core.errors import StorageError
@@ -80,7 +80,7 @@ class OriginalGraph:
         }
         for key, state in self.graph["access_states"].items():
             captures = {
-                pin: SimpleNamespace(
+                pin: _Capture(
                     pin=record["pin"],
                     snapshot=record["snapshot"],
                     data=self.value(record["data_ref"]),

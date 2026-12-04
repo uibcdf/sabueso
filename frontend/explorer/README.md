@@ -128,6 +128,18 @@ source/page/Back controls, an explicit synthetic response-order focus control an
 original repeated-Deck-occurrence receiving. Scientific readers and saved formats
 remain unchanged.
 
+In the Linux Qt window, use **Ctrl++** or **Ctrl+=** to zoom in, **Ctrl+-** to
+zoom out, and **Ctrl+0** to return to actual size. The right-click **Zoom**
+menu offers the same controls. Zoom is local to the window. The layout wraps
+at narrow effective widths.
+
+**Activity sources** places the available, unambiguous assay and publication
+actions first. **Activity details** opens the original ordered items and
+reading scope. A single assay and a publication show the retained descriptive
+fields before the original details. **Reading history** still provides the
+original return points. Back restores open disclosures and the corresponding
+reading position. These views use the original item actions and save formats.
+
 The Qt window and the Python service have separate lifetimes. One worker
 serializes Knowledge actions; the GUI remains independent. Optional imports go
 through DepDigest. The presently received development floors are PySide6 6.11.2
@@ -251,9 +263,31 @@ Workspace admission is bounded to 64 MiB encoded/decoded and 256 MiB logical
 receiving. **Open reading** accepts saved files up to the 64 MiB encoded reading
 limit. **Open Card** and **Open Deck** retain their 16 MiB input budgets. Distinct native
 Deck components can repeat captured data, so larger scientific workspaces may
-spend substantial time in original verification. This is explicit saving, not
-automatic crash recovery. The [format/scope guide](../../devguide/pending_proposals/interactive_workspace_persistence_0160.md)
-and source-bound receipt own measured limits.
+spend substantial time in original verification. The
+[format/scope guide](../../devguide/pending_proposals/interactive_workspace_persistence_0160.md)
+and its receipts own measured limits.
+
+On Linux Qt, add `--experimental-recovery` to keep a private checkpoint in the
+chosen `--output-directory`. After an unexpected exit, launch again with the same
+flag and output directory. Choose **Recover workspace** to open the last
+completed checkpoint or **Discard checkpoint** to remove it. The recovered
+reading is marked unsaved until you choose **Save workspace**.
+[Recovery scope](../../devguide/pending_proposals/interactive_workspace_close_0160.md#recover-the-latest-verified-checkpoint)
+
+For the optional Linux Qt retained-ligand preparation trial, pass
+`--sketcher-handoff <verified-zip> --sketcher-preparer <verified-pyz>`.
+Open an admitted BTS or PGA overview and choose **Prepare drawing**. The
+previous drawing and source remain available while the worker runs.
+**Cancel preparation** retires the job. A missing worker or failed preparation
+is shown in the drawing panel.
+[Development artifacts and receiving](../../devguide/pending_proposals/interactive_2d_component_0160.md#prepare-the-drawing-in-the-explorer)
+
+For the first-time drawing development trial, also pass
+`--experimental-sketcher-renderer` with the verified renderer ZIP or staged
+Conda prefix. A small-molecule Card with one supported retained CCD declaration
+can prepare its drawing on demand. The original declaration is available before
+preparation.
+[Experimental receiving](../../devguide/pending_proposals/interactive_2d_component_0160.md#receive-the-renderer-from-staged-conda-resources)
 
 Whole-workspace saving now composes native packets in memory, without intermediate
 Card/Deck files. Complete independent original verification remains mandatory

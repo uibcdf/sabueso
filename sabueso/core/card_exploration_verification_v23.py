@@ -1,8 +1,7 @@
-"""Explicit @23 header and exact-origin checks over unchanged frozen science.
+"""Explicit @23 header and exact-origin checks over frozen science.
 
-The @21 verifier receives a private header projection, never modified scientific
-or view values. @23 integrity is checked first; its additional originating-node
-manifest is then checked against the complete restored graph.
+The @21 verifier receives a private header projection. The originating-node
+manifest is checked against the complete restored graph.
 """
 
 from . import card_exploration_molecule_activity_v2 as molecule
@@ -29,13 +28,7 @@ def _projection(bundle):
 def verify_bundle(bundle, expected_digest):
     from .card_exploration_storage import _seal
 
-    require(
-        type(bundle) is dict
-        and bundle.get("format") == molecule.FORMAT
-        and type(bundle.get("producer")) is dict
-        and bundle["producer"].get("verifier") == molecule.VERIFIER,
-        "Unsupported exact-origin exploration binding.",
-    )
+    _verify_format(bundle)
     actual = digest(
         canonical_json(
             {key: value for key, value in bundle.items() if key != "bundle_digest"}
@@ -52,6 +45,28 @@ def verify_bundle(bundle, expected_digest):
         and members == bundle.get("digests"),
         "Exact-origin exploration integrity binding differs.",
     )
+    _verify_origin_manifest(bundle)
+    original.verify_bundle(_seal(_projection(bundle)), None)
+
+
+def verify_projection(bundle):
+    """Verify a header projected from an independently verified @24 packet."""
+    _verify_format(bundle)
+    _verify_origin_manifest(bundle)
+    original.verify_projection(_projection(bundle))
+
+
+def _verify_format(bundle):
+    require(
+        type(bundle) is dict
+        and bundle.get("format") == molecule.FORMAT
+        and type(bundle.get("producer")) is dict
+        and bundle["producer"].get("verifier") == molecule.VERIFIER,
+        "Unsupported exact-origin exploration binding.",
+    )
+
+
+def _verify_origin_manifest(bundle):
     roots = bundle.get(molecule.MEMBER)
     require(
         type(roots) is dict
@@ -64,7 +79,6 @@ def verify_bundle(bundle, expected_digest):
         ),
         "Unsupported exact originating-root policy or manifest.",
     )
-    original.verify_bundle(_seal(_projection(bundle)), None)
 
 
 def verify_views(bundle, nodes):

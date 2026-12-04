@@ -746,8 +746,13 @@ if len(site_comparisons.items()):
     assert comparison_page["page"]["max_bytes"] == 4096
 ```
 
-This route reuses `card.ligand_sites()` and its native explanations over the same
-captured protein. One row is a retained protein–ligand contact declaration, not
+This route keeps the original contact comparison and explanations over the same
+captured protein. Open the full comparison with `explorer.view("ligand_site_comparisons")`
+and call `.ligand_investigation()` on it to group retained declarations with
+`ligand_investigation_flag@1`.
+Pass `investigation_flag_rule="ligand_investigation_flag@2"` for native instance scores.
+Back returns to the comparison, and saved investigation readings keep their rule.
+One row is a retained protein–ligand contact declaration, not
 an individual ligand molecule. **Unknown comparison is not a negative overlap.**
 A positive can be partial when other annotations cannot be compared; a negative
 requires comparable retained inputs. Missing source scope and sequence revisions

@@ -1,0 +1,106 @@
+{
+  "format": "sabueso.linked_sketcher_headless_admission@1",
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source_sha256": {
+    "sabueso/explorer/_linked_sketcher.py": "73952c269294ead95d53239c0374b3866d95690d0e5c2ad7f87a17f6810e3511",
+    "sabueso/explorer/_service.py": "f0698fa700686f9f234f2cf902133ad20637187d27571ae721cf8a655ba23bbc",
+    "sabueso/explorer/_workspace_scope.py": "67c920ecca2e96eb5b76474a6e232669492192c3a6c0ac0347f033239560e7bc",
+    "tests/explorer/test_linked_sketcher_offline.py": "6e4b2daae7c21ecf51cae9174c2425e8f283fe978bee90b2918cc1e8755eee3b"
+  },
+  "environment": {
+    "scope": "Linux with the editable MolI_dev@3.14 checkout and the CLI reading service",
+    "python": "3.14.10",
+    "aiohttp": "3.14.5"
+  },
+  "provider_delivery": {
+    "producer_commit": "6db9253b6e1f9ea06c34874abb533d29629e57ff",
+    "controller_source": "d8e4d8c2a2f3168ccb39cdc7c356330f201872be",
+    "overlay_sha256": "a3cdd24c70f2af10071a4f433cf4f3dd11f3d50530dd686b8b09521930a9ffed",
+    "original_manifest_sha256": "ff797e2591fb5905398ff1767f890b409ea047591d0e58b93894d1ef11e4fc53",
+    "updated_manifest_sha256": "506ed7ce0b7f603e9ae4e10f02d3ffa4ba809efd588019f1838d2a8c217c88b9",
+    "verified_zip_members": 5,
+    "verified_manifest_members_each": 67,
+    "deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "binding_sha256": "91d4c0d554f31af1df8417581a1a97913e41244c47b7c3b24a353888181c8a53"
+  },
+  "service": {
+    "original_binding_remains_admitted": true,
+    "complete_and_prepared_match": true,
+    "portable_original_unchanged_sha256": "4e5c1b2b381c298088cd2f5493edbe6b8ee9f80b2192b48e7ba14d0f7ba38409",
+    "input_deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "readers": {
+      "complete": {
+        "authenticated_overlay_assets_verified": 34,
+        "first_occurrence": 1,
+        "repeated_occurrence": 2,
+        "source_assertion_id": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+        "source_view_ref": "XV_9affc35e8fa8eb07ae1f8afcab96fee074abe96530d7e4d454708f2863f84db0",
+        "source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+        "returned_card_view_ref": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+        "returned_deck_view_ref": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+        "refuses_stale_source_action": true,
+        "refuses_unlinked_occurrence_without_navigation": true,
+        "prepared": false
+      },
+      "prepared": {
+        "authenticated_overlay_assets_verified": 34,
+        "first_occurrence": 1,
+        "repeated_occurrence": 2,
+        "source_assertion_id": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+        "source_view_ref": "XV_9affc35e8fa8eb07ae1f8afcab96fee074abe96530d7e4d454708f2863f84db0",
+        "source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+        "returned_card_view_ref": "XV_8309e0897819b220542c8ded97853cad1cc5977c35be5bae2ce4c4ef02e8a0ea",
+        "returned_deck_view_ref": "DV_0d8f6701549b10b66105dc835ead45a5f9da5f7a662b238902e7ed55248f9a08",
+        "refuses_stale_source_action": true,
+        "refuses_unlinked_occurrence_without_navigation": true,
+        "prepared": true
+      }
+    },
+    "four_service_processes_exited_cleanly": true
+  },
+  "regressions": {
+    "tests": [
+      "tests/explorer/test_linked_sketcher_offline.py",
+      "tests/explorer/test_workspace_scope_offline.py"
+    ],
+    "expression": "linked or drawing",
+    "marker": "not online",
+    "receptor": "llm",
+    "passed": 10,
+    "deselected": 40,
+    "elapsed_seconds": 10.6
+  },
+  "limits": {
+    "service": {
+      "allowed_cpus": "6,7",
+      "cpu_quota_percent": 150,
+      "memory_max_mib": 1536,
+      "tasks_max": 48,
+      "runtime_max_seconds": 125,
+      "elapsed_seconds": 9.822,
+      "memory_peak_mib": 137.4,
+      "exit": 0
+    },
+    "regressions": {
+      "allowed_cpus": "8,9",
+      "cpu_quota_percent": 150,
+      "memory_max_mib": 1536,
+      "tasks_max": 48,
+      "runtime_max_seconds": 125,
+      "elapsed_seconds": 11.342,
+      "memory_peak_mib": 116.8,
+      "exit": 0
+    },
+    "scope": "Headless authenticated HTTP navigation and byte verification. Qt rendering, 2D/3D interaction, closure during a held reload and AT-SPI remain open for the updated handoff."
+  },
+  "before_change": "The loader admitted 34 assets from the original site and refused the new manifest. Both approved digests now require their own exact binding.",
+  "retained_resources": {
+    "path": "/tmp/sabueso-1brs-headless.RT83Nu2R",
+    "owner": "MolI/sabueso#149",
+    "review": "Retain the verified sites, Deck, portable reading, scripts and receipts until the graphical installed validation of the updated overlay resumes.",
+    "stage_script_sha256": "86c9e068af916606bfadb05440ab56bba910871ef030e89c485f7830f95eb484",
+    "receiving_script_sha256": "e4b5aefeadb696b4649db12057d0f4648fc50af00ab81dcc675afce1113ca6f6"
+  }
+}

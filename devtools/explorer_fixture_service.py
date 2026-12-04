@@ -14,6 +14,7 @@ def main():
     parser.add_argument("--bootstrap", type=Path, required=True)
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--fixture-directory", type=Path, required=True)
+    parser.add_argument("--experimental-scope", action="store_true")
     parser.add_argument("--synthetic-candidates", action="store_true")
     parser.add_argument("--deck", type=Path)
     args = parser.parse_args()

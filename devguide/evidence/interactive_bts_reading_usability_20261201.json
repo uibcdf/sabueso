@@ -1,0 +1,146 @@
+{
+  "format": "sabueso.bts_reading_usability@1",
+  "date": "2026-12-01",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Editable MolI_dev@3.14, Python 3.14.10, Qt 6.11.2 with software rendering, Linux Xvfb 1280\u00d7900 and native XTest key chords with focus on the test window.",
+  "source_sha256": {
+    "sabueso/explorer/_presentation.py": "89fd4cf3484b8fa250ccef52c6c1ecc891de0642222ae033939f23fc12864e17",
+    "sabueso/explorer/_session.py": "ce7b4e2b6574a95deb24b5bd65b48d7c7630886e71e31d6939c69d9a1cb82f35",
+    "sabueso/explorer/_qt.py": "3ad4878988a8b01c368ad0bf01fbec79ab36135121a33643efe73d9909abdf78",
+    "sabueso/explorer/_assets/app.js": "2f08bdc2bcb42d0f14afc9fe5217c4f4f6be8f51176ffa3c2fa5595416edc479",
+    "sabueso/explorer/_assets/app.css": "c434c55c0ac0fe963ea8fad1837a39da1d06e619fec3d62b76df9695a1b32a43",
+    "devtools/standalone_probe/receive_activity_reading.mjs": "117fe33c0b1a11867898656a3cdd7bacc00db99cd70a56dc6a4809be9908cf3c"
+  },
+  "journeys": {
+    "activity": {
+      "scope": "Saved public BTS publication, original assay, activity details and native X11 shortcuts in Linux Qt",
+      "state": "passed",
+      "checks": {
+        "reopened_publication_shows_the_retained_citation": true,
+        "first_view_prioritizes_assay_and_publication": true,
+        "native_ctrl_plus_minus_and_reset_preserve_reading": true,
+        "assay_opens_with_keyboard_and_back_restores_quick_action": true,
+        "original_order_not_saved_result_and_disclosure_return_are_preserved": true,
+        "publication_returns_to_same_deck_occurrence": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "4207ce25b86d56c0fbcd9bc97c923b77b120a184e1a3b52f0fb4462e2b26367c"
+    },
+    "reference": {
+      "scope": "Qt reference panel with public TcTIM and BTS, two occurrences of TcTIM, original source, activity, layout and saved workspace",
+      "state": "passed",
+      "checks": {
+        "repeated_occurrences_are_distinct": true,
+        "reference_opens_original_source": true,
+        "reference_navigation_keeps_primary": true,
+        "reference_restores_scroll_and_item_focus": true,
+        "named_ligand_actions_keep_exact_occurrence": true,
+        "primary_ligand_activity_with_reference_visible": true,
+        "activity_quantity_unit_and_relation_visible_above_details": true,
+        "compact_cards_keep_measurement": true,
+        "table_keeps_original_measurement_and_columns": true,
+        "comparison_gives_both_readings_space": true,
+        "comparison_keeps_exact_reading_instances": true,
+        "comparison_saves_usual_layout_and_keeps_readings": true,
+        "comparison_restores_geometry_scroll_and_keyboard_focus": true,
+        "named_assay_action_opens_exact_original": true,
+        "named_publication_action_opens_exact_original": true,
+        "named_actions_return_to_exact_activity_and_reference": true,
+        "comparison_restores_floating_reference": true,
+        "floating_reference_excluded_from_saved_layout": true,
+        "reset_keeps_both_readings": true,
+        "docked_reference_excluded_from_saved_layout": true,
+        "reference_returns_to_exact_deck": true,
+        "closing_reference_exits_comparison": true,
+        "close_releases_reference": true,
+        "saved_layout_restores_in_fresh_renderer": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "c5c33b82c2fa0c9b981d444fa4f93dbd9bf02dde30944c75a783a781279ac241"
+    },
+    "navigation": {
+      "scope": "Actual first Qt Card product slice; owned Linux Xvfb software request; no molecular/native-platform qualification",
+      "state": "passed",
+      "checks": {
+        "topic_navigation": true,
+        "exact_back": true,
+        "original_source_opened": true,
+        "original_saved_reading_reopened": true,
+        "saved_return_preserved": true,
+        "reading_survives_floating": true,
+        "reading_survives_reset": true,
+        "heading_retains_exact_full_title": true,
+        "heading_is_compact": true,
+        "full_title_opens_with_keyboard": true,
+        "reading_needs_no_horizontal_scroll": true,
+        "all_exact_history_points_available": true,
+        "earlier_history_opens_with_keyboard": true,
+        "earlier_return_preserves_exact_occurrence": true,
+        "earlier_source_parent_back_is_exact": true,
+        "native_reading_is_unchanged": true,
+        "disclosure_resets_on_new_reading": true,
+        "position_control_is_scrolled_parent": true,
+        "new_reading_starts_at_top": true,
+        "new_reading_focuses_heading": true,
+        "back_restores_parent_scroll": true,
+        "back_restores_original_item_focus": true,
+        "position_return_keeps_native_reading": true,
+        "new_visit_is_not_a_stale_scroll_return": true,
+        "position_preserves_exact_child": true,
+        "page_change_starts_at_heading": true,
+        "page_bound_return_keeps_exact_offset": true,
+        "page_bound_return_keeps_position_and_control": true,
+        "pending_response_does_not_steal_search_focus": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "input_sha256": "797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b"
+    }
+  },
+  "checks_outside_qt": {
+    "frontend": "Typecheck and asset build passed.",
+    "offline": "26 presentation, reference, Deck, service and package-data tests passed. The selected prepared assay parity test passed with its expected partial-fixture warning.",
+    "initial_broad_selection": "The original 70-case selection reached its four-minute guard. The focused final-source selections above ran to completion."
+  },
+  "human_observation": "Small text, dense initial view, hard navigation and a Ctrl++ attempt that did not enlarge text on the original interface.",
+  "participant_zoom": {
+    "desktop": "Nauta",
+    "reading": "Saved BTS publication",
+    "larger_default_text_confirmed": true,
+    "ctrl_plus_and_ctrl_minus_confirmed": true
+  },
+  "participant_navigation": {
+    "desktop": "Nauta",
+    "result": "Assisted completion on the revised interface",
+    "assay_seen": true,
+    "returned_to_publication": true,
+    "observed_obstacle": "The participant asked where to find the ChEMBL assay from the citation. The facilitator pointed out Back to Activity sources and Open original assay."
+  },
+  "participant_retry": {
+    "desktop": "Nauta",
+    "start": "Saved BTS publication in a single Sabueso window",
+    "assay_id_reported": "CHEMBL5138431",
+    "returned_to_publication": true,
+    "navigation_hints_during_retry": false,
+    "earlier_guided_practice": true,
+    "time_and_hesitation": "unrecorded"
+  },
+  "local_evidence": {
+    "path": "build/visual-receiving-20261201/readability",
+    "review_trigger": "At the next review of unaided navigation from the publication.",
+    "captures_sha256": {
+      "activity-assay.png": "236c99c54bc1c8e7354ad462bbb14239afa15e5db88dc15dac3d932b895bfe58",
+      "activity-first-view.png": "94e0e79e845dccdc94d7092df9ee61b5f79b9e7220a0e8d3cf46723a8310e410",
+      "activity-publication.png": "c0215b6c7a98db3b588f45ade95b5878e37a9ef0b5eb16fb8b091e19a384113e",
+      "activity-zoom.png": "b9c4f5dfa8fa412c9269bef61d22c0a7e173e97a17c57f693847464675c7605f",
+      "qt-native.png": "56d659a140b7b64dc3b1fd567ae2d4f58e7997a6dae1d34819e61a0d4b5d062e"
+    }
+  },
+  "desktop_delivery": "A fresh forwarded Qt window from the same editable checkout was mapped on Nauta."
+}

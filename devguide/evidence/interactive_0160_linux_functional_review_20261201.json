@@ -1,0 +1,180 @@
+{
+  "format": "sabueso.0160_linux_functional_review@1",
+  "date": "2026-12-01",
+  "owner_issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "candidate": {
+    "revision": "4043ff26681e300a44bb59bbddebf5a59508bdf9",
+    "tree": "a3602238799a0b13de5c78d79aef670fa7fb5448",
+    "parent": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+    "scope": "isolated local source snapshot on Ixtlilton",
+    "verified_paths": 2636,
+    "replay_patch_reproduces_tree": true
+  },
+  "selected_offline_cases_passed": 124,
+  "frontend": {
+    "typecheck": "passed",
+    "rebuilt_resources_match": 4
+  },
+  "diagnostic_wheel": {
+    "name": "sabueso-0.16.0+56.g4043ff26-py3-none-any.whl",
+    "sha256": "0f420b3132e3f23fbe32d2b406cc0c23db12ecdfc0fa036f71331ac6e2c36307",
+    "asset_checks": 4,
+    "entry_point": "passed"
+  },
+  "qt_crash": {
+    "archive_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "checks": {
+      "initial_deck_opens_with_no_checkpoint": true,
+      "abrupt_host_exit_retires_backend_and_preserves_checkpoint": true
+    },
+    "seconds": {
+      "checkpoint_after_navigation": 32.662034170000005
+    },
+    "page_errors": [],
+    "checkpoint_sha256": "d9e181d628b1d4f17562744e9b2fe0ff0f1ec23d7edb98a3f78193397e7e9722",
+    "observation_target": {
+      "source_title": "RCSB PDB \u00b7 1BRS \u00b7 relationships.has_structure",
+      "source_view_ref": "XV_6e83b6785a17e8aaa93f5c599cb44df5fb0838a9f2bd54bd7a56bae751b2c169",
+      "source_result_ref": "XR_a1ecee10cd02f4492d8091ff0f87733d70e197f6b28d0cfdae5f24b5fc532e30",
+      "back_title": "Source statements",
+      "back_view_ref": "XV_3b7a3f97a2a099949b1d6a3de8ee0b7ba112db15b408662d3c24a124df3832c6",
+      "deck_entry_position": 1
+    },
+    "outcome": "checkpoint_prepared",
+    "logs": [
+      {
+        "name": "before-crash",
+        "byte_limit": 262144,
+        "retained_bytes": 845,
+        "suppressed_bytes": 0,
+        "startup_error": null
+      }
+    ]
+  },
+  "qt_installed_recovery": {
+    "archive_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "checks": {
+      "starts_with_private_checkpoint_and_empty_workspace": true,
+      "recovers_source_and_occurrence": true,
+      "back_recovers_sources_page": true,
+      "only_the_test_checkpoint_retires_on_discard": true
+    },
+    "seconds": {
+      "recover_after_choice": 9.029402593
+    },
+    "page_errors": [],
+    "outcome": "passed",
+    "logs": [
+      {
+        "name": "after-crash",
+        "byte_limit": 262144,
+        "retained_bytes": 972,
+        "suppressed_bytes": 0,
+        "startup_error": null
+      }
+    ]
+  },
+  "nauta": {
+    "status": "participant reached Sources; exact Back verified",
+    "bts_workspace_preserved": "/fast_data/home/diego/repos@MolI/sabueso/build/visual-receiving-20261201/session-bts-reading.wDNLm2/workspace-b168e9c12c8c7fd80f23665a.json.gz",
+    "bts_workspace_sha256": "f553d17a43154b1f06acc2e56e9afe193a311d2992523201d347a44affe6a9e1",
+    "participant_observation": "Estoy en Source statements",
+    "back_check": {
+      "title": "Source statements",
+      "view_ref": "XV_3b7a3f97a2a099949b1d6a3de8ee0b7ba112db15b408662d3c24a124df3832c6",
+      "deck_entry_position": 1,
+      "card_ref": "sabueso:protein:uniprot:P00648@sha256:077f917d025281bd3c67440fb26c4392264e15006af0d60938b7855aafb6b6b1",
+      "workspace_status": "unsaved",
+      "matches_expected_back": true
+    }
+  },
+  "review_directory": "/fast_data/home/diego/repos@MolI/sabueso/build/0160-linux-review-20261201",
+  "complete_candidate_suite": {
+    "status": "failed",
+    "access": "operator-confirmed shared Ixtlilton turn with agreed end time",
+    "coordination_issue": "https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1",
+    "public_suite_start": "2026-12-01T21:45:00-06:00",
+    "public_suite_stop": "2026-12-02T01:45:00-06:00",
+    "public_suite_finished": "2026-12-02T00:56:16-06:00",
+    "timer": "sabueso-0160-public-20261201t214500.timer",
+    "public_collection": {
+      "reported_collected": 10587,
+      "deselected_by_marker": 26,
+      "executed_in_collection_check": 0
+    },
+    "execution": {
+      "tested_revision": "4043ff26681e300a44bb59bbddebf5a59508bdf9",
+      "selected": 10587,
+      "completed": 10587,
+      "passed": 10204,
+      "failed": 302,
+      "setup_errors": 71,
+      "skipped": 10,
+      "exit_code": 1,
+      "elapsed_seconds": 11474.295,
+      "resource_stop": null,
+      "source_clean": true,
+      "receptor_integrity_verified": true,
+      "receipt_directory": "build/0160-linux-review-20261201/public-suite-run"
+    },
+    "largest_failure_group": {
+      "location": "sabueso/core/card_access.py:592",
+      "failed_calls": 280,
+      "setup_errors": 71,
+      "observed_error": "Historical test stand-ins lack record_positions",
+      "bounded_control": "The legacy stand-in reproduces the AttributeError; real captures resolve the same literal record both with and without an index."
+    },
+    "local_originals": {
+      "status": "blocked",
+      "missing_reviewed_inputs": 37
+    }
+  },
+  "existing_internal_forgejo_tag": {
+    "name": "0.16.0",
+    "tag_object": "a86c15eabe26afe4f678552e1e826840b38bd00d",
+    "commit": "6e504683a91d60ffa44ea65b7bcac61cfc1eccb5"
+  },
+  "qt_installed_1brs": {
+    "checks": {
+      "no_link_at_deck_root": true,
+      "bts_uses_original_zip_module": true,
+      "exact_original_binding": true,
+      "preview_waits_for_user": true,
+      "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+      "linked_uses_verified_installed_module": true,
+      "native_2d_pointer_maps_source_atom_431": true,
+      "original_assertion_opens": true,
+      "source_back_retains_model_and_selection": true,
+      "focus_moves_camera_and_preserves_selection": true,
+      "native_viewer_controls_reveal_in_the_top_right": true,
+      "canvas_uses_original_host_without_a_studio_bar": true,
+      "shared_studio_with_visible_canvas": true,
+      "expanded_studio_toggle_fits_inside_3d_view": true,
+      "native_3d_pointer_selects_original_role": true,
+      "native_pointer_can_collapse_studio_and_keep_the_link": true,
+      "frame_retires_2d_selection": true,
+      "preview_close_unmounts_only_its_frame": true,
+      "preview_close_restores_focus_to_the_card": true,
+      "preview_restart_has_fresh_state": true,
+      "workspace_picker_reopen_binds_exact_occurrence": true,
+      "workspace_reopen_retires_preview": true,
+      "reopened_assertion_remains_exact": true,
+      "return_to_deck_releases_the_open_preview": true,
+      "repeat_occurrence_declines_link": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "studio_geometry": {
+      "layout": "split",
+      "viewportWidth": 649,
+      "left": 301.5,
+      "right": 323.5,
+      "closeTitle": "Close (Esc)",
+      "canvasWidth": 314,
+      "canvasLeft": 335
+    },
+    "input_deck_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3",
+    "outcome": "passed"
+  }
+}

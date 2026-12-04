@@ -55,15 +55,14 @@ print(view["classification"])  # rule annotated_site_overlap@3
 Clients: `sabueso.tools.db.pdbe_kb.OnlinePDBeKBClient` and `FixturePDBeKBClient`.
 PDBe-KB data is CC BY 4.0; cite the PDBe-KB consortium paper.
 
-**Known limitation for the 0.15.0 development milestone
-([#192](https://github.com/uibcdf/sabueso/issues/192)):** repeated declarations of
-the same ligand component in a structure can produce an order-dependent grouped
-`subject_of_investigation` flag. The site summary can overwrite a positive with
-a later negative; the crossing explanation can confuse negative and unknown.
-The correction is explicitly deferred for this milestone. Inspect the original
-per-occurrence ligand declarations and their source support when the distinction
-matters; do not treat the grouped flag as a reconciled consensus or biological
-relevance. Original declarations and historical saved results are preserved.
+In 0.16.0, `ligand_investigation_flag@1` groups retained entity declarations
+independently of order. A supported positive yields `True`. `False` requires
+all retained declarations to be explicitly negative and supported. Other
+retained groups are unknown. `investigation_flags` gives the original sources,
+conflicts and unknown inputs. Select `investigation_flag_rule="ligand_investigation_flag@2"`
+to inspect retained RCSB validation scores per instance. An explicit `None`
+selects the legacy projection from 0.15.0. Saved readings replay the original
+rule. [Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
 
 ## Oligomer and interfaces
 

@@ -1,0 +1,130 @@
+{
+  "format": "sabueso.linked_1brs_native_controls@1",
+  "date": "2026-12-01",
+  "owner_issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "status": "local candidate admitted by exact manifest pin in the isolated receiving copy",
+  "stage": {
+    "viewerCommit": "acf2edd211def5e3c9180a6c6849566694f3a894",
+    "runtimeSha": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838",
+    "handoffSha256": "52273eff7f7a1f9cdc962453c99a164fd081e876b4e4cdaaf7f10b6322476a6c",
+    "changed": [
+      {
+        "path": "linked.json",
+        "sha256": "1c37ba5b8659fc9440d707d525180a7ede949eeb7b0dd646317e836fd622fb32"
+      },
+      {
+        "path": "server.mjs",
+        "sha256": "a7795063be6263e7f7504861c525e33fb7f06a2a65df906b75ca18aa5790fd81"
+      },
+      {
+        "path": "structure.mjs",
+        "sha256": "d59d9807f577b80a194b6a5a47879728eedfaacad71b92cba1967286e5852941"
+      },
+      {
+        "path": "viewer.js",
+        "sha256": "bef63394af2750106a24d93aecec380feaa6ca22471eabdbe4982b88da6e0838"
+      }
+    ]
+  },
+  "linked_source": {
+    "handoffSha256": "52273eff7f7a1f9cdc962453c99a164fd081e876b4e4cdaaf7f10b6322476a6c",
+    "preparedSourceSha256": "90478b3da6ec8cb15a889571d5a6cfdbfd3d0c7a2c2bd414441261930e82db43",
+    "cardRef": "sabueso:protein:uniprot:P00648@sha256:077f917d025281bd3c67440fb26c4392264e15006af0d60938b7855aafb6b6b1",
+    "deckOccurrence": "DM_80c06b317b051a5e32cbb1348c95531a084a8152fdef7f2a696f1f95dac71bfd",
+    "sourceAssertionId": "SA_RCSB PDB_1BRS_44f2679e45d7b9ee",
+    "sourceAssertionSha256": "b142606b5e20c1f0f0c0e1b5df4d063a61575eec4d26b5068e304677af59370a"
+  },
+  "staging_is_reproducible": true,
+  "original_structure_html": true,
+  "qt_complete": {
+    "state": "passed",
+    "checks": {
+      "no_link_at_deck_root": true,
+      "bts_uses_original_zip_module": true,
+      "exact_original_binding": true,
+      "preview_waits_for_user": true,
+      "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+      "linked_uses_verified_installed_module": true,
+      "native_2d_pointer_maps_source_atom_431": true,
+      "original_assertion_opens": true,
+      "source_back_retains_model_and_selection": true,
+      "focus_moves_camera_and_preserves_selection": true,
+      "native_viewer_controls_reveal_in_the_top_right": true,
+      "canvas_uses_original_host_without_a_studio_bar": true,
+      "shared_studio_with_visible_canvas": true,
+      "expanded_studio_toggle_fits_inside_3d_view": true,
+      "native_3d_pointer_selects_original_role": true,
+      "native_pointer_can_collapse_studio_and_keep_the_link": true,
+      "frame_retires_2d_selection": true,
+      "preview_close_unmounts_only_its_frame": true,
+      "preview_close_restores_focus_to_the_card": true,
+      "preview_restart_has_fresh_state": true,
+      "workspace_picker_reopen_binds_exact_occurrence": true,
+      "workspace_reopen_retires_preview": true,
+      "reopened_assertion_remains_exact": true,
+      "return_to_deck_releases_the_open_preview": true,
+      "repeat_occurrence_declines_link": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "canvas_controls": {
+      "top": 12,
+      "rightGap": 12,
+      "canvasAtTop": true,
+      "nativeTitles": [
+        "Previous Step",
+        "Play Trajectory",
+        "Next Step",
+        "Playback settings",
+        "Panel mode (N / W)",
+        "Fullscreen",
+        "Help (H)"
+      ],
+      "hasAddedBar": false
+    },
+    "studio_geometry": {
+      "layout": "split",
+      "viewportWidth": 649,
+      "left": 301.5,
+      "right": 323.5,
+      "closeTitle": "Close (Esc)",
+      "canvasWidth": 314,
+      "canvasLeft": 335
+    },
+    "input_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3"
+  },
+  "qt_scoped_held_reload": {
+    "state": "passed",
+    "checks": {
+      "linked_preview_retires_after_each_source_return": true,
+      "native_close_preserves_card_and_compares_held_reload": true,
+      "independent_model_survives_every_linked_close": true,
+      "actual_native_capture": true,
+      "input_unchanged": true,
+      "no_script_errors": true
+    },
+    "teardown": {
+      "previewPagehide": 1,
+      "viewerPagehide": 1,
+      "viewerDisposeCalls": 1,
+      "viewerDisposeCompleted": 1,
+      "commandsAfterClose": []
+    }
+  },
+  "offline_linked_sketcher_pytest": {
+    "passed": 6
+  },
+  "nauta": {
+    "mapped_windows": 1,
+    "reading": "P00648",
+    "participant_receiving": "confirmed",
+    "confirmed_behavior": [
+      "The native top-right controls appear on hover in the original 3D canvas.",
+      "The native panel icon opens Studio beside the model.",
+      "Closing Studio preserves the highlight."
+    ]
+  },
+  "local_evidence_directory": "/fast_data/home/diego/repos@MolI/sabueso/build/visual-receiving-20261201/1brs-native-controls",
+  "native_controls_capture_sha256": "15032147009b68862823d7576dc45613bdca84ae57f6092a75cad0bcb4124290"
+}

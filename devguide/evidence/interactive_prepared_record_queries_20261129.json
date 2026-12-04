@@ -1,0 +1,353 @@
+{
+  "format": "sabueso.prepared_record_queries_checkpoint@1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "candidate_source_sha256": {
+    "sabueso/explorer/_workspace.py": "7d63d6fd9a0a0c6ef863ed78e57eac12bc91bfc4810cf0fc858f4e83766c5d7f",
+    "sabueso/explorer/_workspace_save.py": "0f85bc92623405e0949e3eccbb1d7b74f682fa0eea44cc54f9077682d677874d",
+    "sabueso/explorer/_workspace_scope.py": "82c36605285f0104f6a34531730bb44b65b03559bcf76ac4c3066dc36aa8ac5e",
+    "sabueso/explorer/_record_queries.py": "601adce2be43dfc7f96d3a5d611223fc91b60ab734f2340f5a025bfe25b1a915",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "devtools/explorer_fixture_service.py": "d1251a8fecec8359c3547164557892e28919ff5906f125b5b366235385c7062f",
+    "tests/explorer/test_record_queries_offline.py": "4983a09d22b4409c88d6a75232d228d94b5562fd837d3cdf2ec5665a290448db"
+  },
+  "previous_prepared_source_sha256": {
+    "sabueso/explorer/_workspace.py": "8229068d8223cb74cbcb8fa910d526c84ab0c594df2adcafad8a8367fc695deb",
+    "sabueso/explorer/_workspace_save.py": "854980fc612aad5585c82ccc7cd06b8db952f738acad68a78fad639345360081",
+    "sabueso/explorer/_workspace_scope.py": "82c36605285f0104f6a34531730bb44b65b03559bcf76ac4c3066dc36aa8ac5e"
+  },
+  "runtime": "Linux, editable MolI_dev@3.14, Python 3.14.10 and offscreen PySide6 6.11.2.",
+  "inputs": {
+    "mondo": {
+      "file": "mondo.json.gz",
+      "bytes": 453567,
+      "sha256": "eb82c2d0d2846c297d3d6e59c4a102d6e743a05cdf27f14dc15730f1d6b799ec",
+      "reference": "mondo:MONDO:0000940",
+      "kind": "disease",
+      "profile": "disease",
+      "entry_position": 2,
+      "item_ref": "XI_24be73c70ca738a61f3893163dde8edd56e89ece6171266c94c4397813c024f6",
+      "history_view_refs": [
+        "XV_891966736d1ad0b61b8cf1dad6be7eeabe78e0547b1a1a51cb5f1f4b6495dcca",
+        "XV_20ce6edec68bb59bc0dfea4cf76397953f70a8b081338ed7ef7299f78702fc93",
+        "XV_365ff245df417319683a442d0dde3d2808ef10ed75c236b22722dcd622295c92",
+        "DV_303f95a707d6b478c550600a920aadbcd275b641a80774068334918f291b5b83"
+      ],
+      "input_save_seconds": 5.267614556942135
+    },
+    "ccd": {
+      "file": "ccd.json.gz",
+      "bytes": 666666,
+      "sha256": "0ff2d3e6be0abc3859bdba39154d4f4c80c0742cf32ad21ec0eb942f5e123a85",
+      "reference": "pdb.ligand:BTS",
+      "kind": "pdb_ligand",
+      "profile": "small_molecule",
+      "entry_position": 3,
+      "item_ref": "XI_72205584ff4ecf9d6b931dd52628dd7b81a8cc370e1392fde0bb647c2db77421",
+      "history_view_refs": [
+        "XV_6250d0c3a6a77ac11386b76a1b9033641ad5a8e4f3aa79c51bd3a9b4f427c8ee",
+        "XV_4a969d375d70077d070148ffaa89a43644b890ced4ce21b0432d9784bdb799d9",
+        "XV_848458c614cd7e9f987571c2815ea322f7156087daf9aa011360da7bcd412c81",
+        "DV_005e8c2e82ca68c2ee1bda8be150fa4ad64227ef1a440ffd19755dcb3aae55b8"
+      ],
+      "input_save_seconds": 6.420742421178147
+    }
+  },
+  "fixture_scope": "Public declared MONDO, PDB CCD, UniProt and RCSB fixtures. No live acquisition. The source report of each query is saved and followed back byte for byte at reopen. Across independent queries, only the newly created acquisition IDs, their references and run timestamps are ignored for report parity.",
+  "backend": {
+    "method": "One matched observation per scenario and route on the same CPU for each prepared pair, with source network connections refused. Timing is for the background writer at an unchanged prepared link. The optimized and complete scopes each independently reopen the saved query.",
+    "runs": {
+      "mondo": {
+        "complete": {
+          "scenario": "mondo",
+          "route": "complete",
+          "seconds": {
+            "first_open": 3.4727180348709226,
+            "explicit_query": 0.10018659010529518,
+            "save_query_workspace": 4.8566362438723445,
+            "fresh_open_saved_query": 3.0207087590824813
+          },
+          "source_calls": [
+            [
+              "mondo:MONDO:0000940",
+              {
+                "profile": "identity@1",
+                "entity_type": "disease"
+              }
+            ]
+          ],
+          "saved_sha256": "3d27034cc2201a9f0f889d02e6cfaf48f4dc2d4a3105b12d0c4a788fbdea4ccf",
+          "saved_bytes": 510364,
+          "original_anchor_sha256": "a65b1f945802b949a8eed387e1c00e6d42a0070f0661dae531de7eaa5f32557d",
+          "exact_panel_report_history_and_filtered_deck": true,
+          "restored_workspace_used_complete_reader": true
+        },
+        "prepared_before_reuse": {
+          "scenario": "mondo",
+          "route": "prepared",
+          "seconds": {
+            "first_open": 3.4151903700549155,
+            "prepared_open": 0.0057476419024169445,
+            "explicit_query": 0.09837231994606555,
+            "save_query_workspace": 7.057607061928138,
+            "fresh_open_saved_query": 2.9480101759545505
+          },
+          "source_calls": [
+            [
+              "mondo:MONDO:0000940",
+              {
+                "profile": "identity@1",
+                "entity_type": "disease"
+              }
+            ]
+          ],
+          "saved_sha256": "ee9c1f21b9a95b6a41aac0ba98b2953c5e7bc041727d3ae22d32b2e8bf377cac",
+          "saved_bytes": 507534,
+          "original_anchor_sha256": "a65b1f945802b949a8eed387e1c00e6d42a0070f0661dae531de7eaa5f32557d",
+          "exact_panel_report_history_and_filtered_deck": true,
+          "restored_workspace_used_complete_reader": true
+        },
+        "prepared_with_reuse": {
+          "scenario": "mondo",
+          "route": "prepared",
+          "seconds": {
+            "first_open": 3.690909261116758,
+            "prepared_open": 0.005537848919630051,
+            "explicit_query": 0.10513143497519195,
+            "save_query_workspace": 3.5237280749715865,
+            "fresh_open_saved_query": 2.8952929240185767
+          },
+          "source_calls": [
+            [
+              "mondo:MONDO:0000940",
+              {
+                "profile": "identity@1",
+                "entity_type": "disease"
+              }
+            ]
+          ],
+          "saved_sha256": "491543b04a549bfd93d6bf12ac92d60faa6443f9fc21db00b061fe3d863d20d8",
+          "saved_bytes": 502454,
+          "original_anchor_sha256": "a65b1f945802b949a8eed387e1c00e6d42a0070f0661dae531de7eaa5f32557d",
+          "exact_panel_report_history_and_filtered_deck": true,
+          "restored_workspace_used_complete_reader": true
+        }
+      },
+      "ccd": {
+        "complete": {
+          "scenario": "ccd",
+          "route": "complete",
+          "seconds": {
+            "first_open": 4.088224912062287,
+            "explicit_query": 0.10624730004929006,
+            "save_query_workspace": 6.290377460885793,
+            "fresh_open_saved_query": 3.7032792929094285
+          },
+          "source_calls": [
+            [
+              "pdb.ligand:BTS",
+              {
+                "profile": "identity@1",
+                "unichem": false
+              }
+            ]
+          ],
+          "saved_sha256": "a434c6bef867a2557d9dd43302d7f498cdcb06d23f04dd4086eb40a5c0fcc5cf",
+          "saved_bytes": 725487,
+          "original_anchor_sha256": "8af991ef90b81ea336e1f8792f8e8e0d77d63e6d4c0e16f1642c72f72f07336f",
+          "exact_panel_report_history_and_filtered_deck": true,
+          "restored_workspace_used_complete_reader": true
+        },
+        "prepared_before_reuse": {
+          "scenario": "ccd",
+          "route": "prepared",
+          "seconds": {
+            "first_open": 4.122876710025594,
+            "prepared_open": 0.006208708975464106,
+            "explicit_query": 0.09734821203164756,
+            "save_query_workspace": 8.99006758700125,
+            "fresh_open_saved_query": 3.5322361949365586
+          },
+          "source_calls": [
+            [
+              "pdb.ligand:BTS",
+              {
+                "profile": "identity@1",
+                "unichem": false
+              }
+            ]
+          ],
+          "saved_sha256": "e849f1f3ae805bf7288287526073ecdd8b318125af5de6c062f09c18409f741a",
+          "saved_bytes": 720245,
+          "original_anchor_sha256": "8af991ef90b81ea336e1f8792f8e8e0d77d63e6d4c0e16f1642c72f72f07336f",
+          "exact_panel_report_history_and_filtered_deck": true,
+          "restored_workspace_used_complete_reader": true
+        },
+        "prepared_with_reuse": {
+          "scenario": "ccd",
+          "route": "prepared",
+          "seconds": {
+            "first_open": 4.423574946122244,
+            "prepared_open": 0.006144249113276601,
+            "explicit_query": 0.10427814396098256,
+            "save_query_workspace": 4.398540843976662,
+            "fresh_open_saved_query": 3.4923701600637287
+          },
+          "source_calls": [
+            [
+              "pdb.ligand:BTS",
+              {
+                "profile": "identity@1",
+                "unichem": false
+              }
+            ]
+          ],
+          "saved_sha256": "1d7ee9a35ee4c76d4e967758613063906f43df9e0e021f88c717808a86ce8bfd",
+          "saved_bytes": 720202,
+          "original_anchor_sha256": "8af991ef90b81ea336e1f8792f8e8e0d77d63e6d4c0e16f1642c72f72f07336f",
+          "exact_panel_report_history_and_filtered_deck": true,
+          "restored_workspace_used_complete_reader": true
+        }
+      }
+    },
+    "original_native_packets_and_query_return_reused": true
+  },
+  "qt": {
+    "platform": "Qt WebEngine (Linux offscreen software)",
+    "page_errors": [],
+    "routes": {
+      "complete": {
+        "mondo": {
+          "seconds": {
+            "first_open": 9.363868183,
+            "explicit_query": 0.7592205520000007,
+            "save_query_workspace": 8.353633658000003
+          },
+          "source_call": {
+            "query": "mondo:MONDO:0000940",
+            "options": {
+              "profile": "identity@1",
+              "entity_type": "disease"
+            },
+            "status": "resolved"
+          },
+          "saved_bytes": 513670,
+          "saved_sha256": "8c2a2f523b363e9f1339d143246c4211cfa650548691211f834b2fa5c9205418",
+          "exact_source_and_original_back": true
+        },
+        "ccd": {
+          "seconds": {
+            "first_open": 6.341969788000002,
+            "explicit_query": 0.31601774900000235,
+            "save_query_workspace": 11.861818620000001
+          },
+          "source_call": {
+            "query": "pdb.ligand:BTS",
+            "options": {
+              "profile": "identity@1",
+              "unichem": false
+            },
+            "status": "resolved"
+          },
+          "saved_bytes": 739371,
+          "saved_sha256": "40d15c1905200c41c4723232ba6e4463f9d367ef0ec505540096465eca770434",
+          "exact_source_and_original_back": true
+        }
+      },
+      "prepared": {
+        "mondo": {
+          "seconds": {
+            "first_open": 4.945520189999995,
+            "prepared_open": 0.3863209489999936,
+            "explicit_query": 0.7875215420000022,
+            "save_query_workspace": 5.377566984000005
+          },
+          "source_call": {
+            "query": "mondo:MONDO:0000940",
+            "options": {
+              "profile": "identity@1",
+              "entity_type": "disease"
+            },
+            "status": "resolved"
+          },
+          "saved_bytes": 504429,
+          "saved_sha256": "6ce61843580b5a3e678066aa44b5fde990729557c5b8f16d536e1ac62fda1d3a",
+          "exact_source_and_original_back": true
+        },
+        "ccd": {
+          "seconds": {
+            "first_open": 6.2578017679999975,
+            "prepared_open": 0.41081373400000304,
+            "explicit_query": 0.8222408410000062,
+            "save_query_workspace": 6.865656010999992
+          },
+          "source_call": {
+            "query": "pdb.ligand:BTS",
+            "options": {
+              "profile": "identity@1",
+              "unichem": false
+            },
+            "status": "resolved"
+          },
+          "saved_bytes": 722719,
+          "saved_sha256": "f04863d3591732e6bed234823b8c932255d4f4f301891ee6b8bdea14d9eda9ae",
+          "exact_source_and_original_back": true
+        }
+      }
+    },
+    "fresh_reopens": [
+      {
+        "scenario": "mondo",
+        "seconds": 6.038441384000005,
+        "used_complete_reader": true,
+        "exact_report_original_card_and_filtered_deck": true,
+        "source_calls": 0
+      },
+      {
+        "scenario": "ccd",
+        "seconds": 5.438191606000007,
+        "used_complete_reader": true,
+        "exact_report_original_card_and_filtered_deck": true,
+        "source_calls": 0
+      }
+    ],
+    "outcome": "passed",
+    "original_native_packets_and_query_return_reused": true
+  },
+  "offline": {
+    "selected_cases_passed": 49,
+    "groups": [
+      {
+        "scope": "Complete explorer referenced-record module",
+        "passed": 36,
+        "seconds": 100.14
+      },
+      {
+        "scope": "Workspace state and background save",
+        "passed": 11,
+        "seconds": 10.08
+      },
+      {
+        "scope": "Prepared BTS assay and ordinary scoped query history",
+        "passed": 2,
+        "seconds": 76.26
+      }
+    ],
+    "warning": "The existing one-record public ChEMBL assay fixture reports the expected incomplete response.",
+    "recovery": "The restricted sandbox refused local sockets, including sends on a socketpair needed for asyncio executor shutdown. Sandbox-affected attempts and repeated subset passes are excluded from the count. The two prepared backend observations and complete affected loopback gates closed successfully with local sockets enabled. The measurement harness still refused source connections."
+  },
+  "retention": {
+    "directory": "/tmp/sabueso-prepared-queries.GJxb2Fcr",
+    "originals": "inputs/",
+    "verified_qt_outputs": {
+      "mondo": "verified-qt-output/mondo.json.gz",
+      "ccd": "verified-qt-output/ccd.json.gz"
+    },
+    "reproduction": [
+      "prepare.py",
+      "check_qt.mjs"
+    ],
+    "review_trigger": "Next prepared reader qualification of source queries or publication of the version."
+  },
+  "status": "Local working-tree evidence. Interactive participant tests remain deferred."
+}

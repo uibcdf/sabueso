@@ -23,6 +23,18 @@ result.receiving_parameters={idle_seconds:idleSeconds,layout_cycles:layoutCycles
 function assertChildren(label){for(const owned of ownedProcesses)owned.assertRunning(label);}
 async function until(fn,label){const end=Date.now()+60000;while(Date.now()<end){assertChildren(label);if(await fn())return;await delay(100);}throw new Error('Timed out: '+label);}
 async function rendererReady(state,label){await until(async()=>{const m=(await state()).molecular;if(m?.status==='unavailable')throw new Error('Molecular runtime unavailable during '+label+': '+m.error);return m?.initial_renderer_ready&&m.initial_structure_received;},label);}
+async function observeSettledCamera(state, label) {
+  // A structure acknowledgment can arrive while the camera is still at its default.
+  let previous, repeats = 0, current;
+  await until(async () => {
+    current = (await state()).molecular;
+    const key = JSON.stringify([current?.camera_snapshot, current?.active_selection_indices]);
+    repeats = key === previous ? repeats + 1 : 0;
+    previous = key;
+    return current?.camera_snapshot?.radius > 0 && repeats >= 2;
+  }, label);
+  return current;
+}
 function launch(command,parameters,name,env){
   if(option('--development-launcher')&&parameters[0]==='-m'&&parameters[1]==='sabueso.explorer')parameters=[path.resolve(option('--development-launcher')),'run','--',...parameters.slice(2)];
   const owned=launchOwned(command,parameters,{name,logPath:path.join(output,name+'.log'),env,cwd:option('--application-root')?path.resolve(option('--application-root')):undefined});ownedProcesses.push(owned);children.push(owned.child);return owned.child;
@@ -61,6 +73,7 @@ try{
     result.graphics=await canvas.evaluate(canvas=>{const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');if(!gl)return {webgl:false};const debug=gl.getExtension('WEBGL_debug_renderer_info');return {webgl:true,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,renderer:gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER),error:gl.getError()};});
     result.checks.real_canvas_and_renderer=result.graphics.webgl&&result.graphics.width>0&&result.graphics.height>0&&result.graphics.error===0;
     await observe('idle_before_interaction',idleSeconds,'Original product/provider polling retained; no deliberate interaction or animation; software profile');
+    await observeSettledCamera(state, 'fitted initial camera');
     const activeStart=Date.now()/1000;
     const box=await canvas.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
     await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});
@@ -96,7 +109,14 @@ try{
     const peerState=()=>peer.evaluate(async()=>await(await fetch('/api/molecular')).json());
     await rendererReady(peerState,'independent live renderer');
     const peerFrame=peer.frames().filter(f=>f!==peer.mainFrame()&&f.url().includes('/session/client')).at(-1);await peerFrame.locator('canvas').first().waitFor();
-    const peerBefore=(await peerState()).molecular,origin=new URL((await state()).molecular.client_url).origin;
+    const firstPeer = (await peerState()).molecular;
+    const peerBefore = await observeSettledCamera(peerState, 'fitted independent camera');
+    result.peer_observations = {
+      first_ready_camera: firstPeer.camera_snapshot,
+      baseline_camera: peerBefore.camera_snapshot,
+      baseline_selection: peerBefore.active_selection_indices,
+    };
+    const origin = new URL((await state()).molecular.client_url).origin;
     fs.writeFileSync(callerInput,'changed task-owned caller input after capture');
     result.checks.caller_mutation_is_separate=hash(callerInput)!==hashes.model&&hash(model)===hashes.model;
     result.runtime_cycles=[];
@@ -141,6 +161,8 @@ try{
     }
     result.checks[runtimeCycles===3?'three_distinct_runtime_cycles':'requested_runtime_cycles_completed']=result.runtime_cycles.length===runtimeCycles;
     const peerAfter=(await peerState()).molecular;
+    result.peer_observations.final_camera = peerAfter.camera_snapshot;
+    result.peer_observations.final_selection = peerAfter.active_selection_indices;
     result.checks.independent_camera_and_selection_retained=JSON.stringify(peerAfter.camera_snapshot)===JSON.stringify(peerBefore.camera_snapshot)&&JSON.stringify(peerAfter.active_selection_indices)===JSON.stringify(peerBefore.active_selection_indices);
     result.checks.caller_was_not_reread=hash(callerInput)!==hashes.model&&hash(model)===hashes.model;
   }

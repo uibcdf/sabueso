@@ -7,6 +7,7 @@ KnowledgeStore references. These readers fetch nothing and add no credit.
 
 from copy import deepcopy
 
+from . import ligand_investigation
 from .bioactivities import CLASS_ORDER
 from .bioactivity_explanation import _Support
 from .ligand_sites import ANNOTATED_SITES, ligand_sites_view
@@ -14,13 +15,15 @@ from .ligands import COUNTING_RULE, ligands_view
 from .relationship_store import make_derivation
 
 
-def explain_ligand_site(card, ligand_site_ref):
-    return _explain_ligand_site(card, ligand_site_ref, ligand_sites_view(card))
+def explain_ligand_site(card, ligand_site_ref, *, investigation_flag_rule=None):
+    view = ligand_sites_view(card, investigation_flag_rule=investigation_flag_rule)
+    return _explain_ligand_site(card, ligand_site_ref, view)
 
 
 def _explain_ligand_site(card, ligand_site_ref, view):
     """Explain an already evaluated view over the same private captured Card."""
     support = _Support(card)
+    investigation = view.get("investigation_flag_aggregation")
     item = next(
         (i for i in view["items"] if i["relationship_id"] == ligand_site_ref), None
     )
@@ -41,9 +44,21 @@ def _explain_ligand_site(card, ligand_site_ref, view):
     return deepcopy(
         {
             "rule": make_derivation(
-                "ligand_site_explanation@1",
+                "ligand_site_explanation@3"
+                if investigation
+                and investigation["rule"] == ligand_investigation.INSTANCE_RULE
+                else "ligand_site_explanation@2"
+                if investigation
+                else "ligand_site_explanation@1",
                 inputs=[support.pin],
-                parameters={"ligand_site_ref": ligand_site_ref},
+                parameters={
+                    "ligand_site_ref": ligand_site_ref,
+                    **(
+                        {"investigation_flag_rule": investigation["rule"]}
+                        if investigation
+                        else {}
+                    ),
+                },
             ),
             "card_ref": support.pin,
             "ligand_site_ref": ligand_site_ref,
@@ -54,6 +69,11 @@ def _explain_ligand_site(card, ligand_site_ref, view):
             else "on_card",
             "item": item,
             "classification": view["classification"],
+            **(
+                {"investigation_flag_aggregation": investigation}
+                if investigation
+                else {}
+            ),
             "classification_inputs": {
                 "numbering": (
                     (support.links.get(ligand_site_ref) or {}).get("relationship") or {}
@@ -105,6 +125,7 @@ def explain_ligand(
     classification_rule="bioactivity_class@4",
     measurement_rule="measurement_identity@1",
     target_scope_rule="bioactivity_target_scope@1",
+    investigation_flag_rule=None,
 ):
     from .bioactivity_class_v4 import RULE, thresholds_in_force
     from .bioactivity_class_v4 import classification_rule as validate_rule
@@ -114,6 +135,9 @@ def explain_ligand(
     target_scope_rule = validate_target_scope_rule(target_scope_rule)
     measurement_rule = validate_measurement_rule(measurement_rule)
     classification_rule = validate_rule(classification_rule)
+    investigation_flag_rule = ligand_investigation.validate_rule(
+        investigation_flag_rule
+    )
     if classification_rule == RULE:
         thresholds_in_force(thresholds)
     support = _Support(card)
@@ -127,6 +151,7 @@ def explain_ligand(
         classification_rule=classification_rule,
         measurement_rule=measurement_rule,
         target_scope_rule=target_scope_rule,
+        investigation_flag_rule=investigation_flag_rule,
         _support=trace,
     )
     members = [c for c in deck.cards if c.id == molecule_ref]
@@ -158,7 +183,10 @@ def explain_ligand(
             for ref in decision["measured_refs"]
         ]
         sites = [
-            explain_ligand_site(card, ref) for ref in decision["site_relationship_ids"]
+            explain_ligand_site(
+                card, ref, investigation_flag_rule=investigation_flag_rule
+            )
+            for ref in decision["site_relationship_ids"]
         ]
         for child in bioactivities + sites:
             gaps.extend(child["gaps"])
@@ -191,7 +219,11 @@ def explain_ligand(
     return deepcopy(
         {
             "rule": make_derivation(
-                "ligand_deck_explanation@5"
+                "ligand_deck_explanation@7"
+                if investigation_flag_rule == ligand_investigation.INSTANCE_RULE
+                else "ligand_deck_explanation@6"
+                if investigation_flag_rule
+                else "ligand_deck_explanation@5"
                 if target_scope_rule == "bioactivity_target_scope@2"
                 else "ligand_deck_explanation@4"
                 if measurement_rule == "measurement_identity@2"
@@ -202,17 +234,25 @@ def explain_ligand(
                 parameters={
                     **(
                         {"target_scope_rule": target_scope_rule}
-                        if target_scope_rule == "bioactivity_target_scope@2"
+                        if investigation_flag_rule
+                        or target_scope_rule == "bioactivity_target_scope@2"
                         else {}
                     ),
                     **(
                         {"measurement_rule": measurement_rule}
-                        if measurement_rule == "measurement_identity@2"
+                        if investigation_flag_rule
+                        or measurement_rule == "measurement_identity@2"
                         else {}
                     ),
                     **(
                         {"classification_rule": classification_rule}
-                        if classification_rule != "bioactivity_class@3"
+                        if investigation_flag_rule
+                        or classification_rule != "bioactivity_class@3"
+                        else {}
+                    ),
+                    **(
+                        {"investigation_flag_rule": investigation_flag_rule}
+                        if investigation_flag_rule
                         else {}
                     ),
                     "molecule_ref": molecule_ref,
@@ -247,6 +287,15 @@ def explain_ligand(
             else None,
             "items": explanations,
             "classification": view["classification"],
+            **(
+                {
+                    "investigation_flag_aggregation": view[
+                        "investigation_flag_aggregation"
+                    ]
+                }
+                if investigation_flag_rule
+                else {}
+            ),
             "measurement_counting": view["measurement_counting"],
             **(
                 {"target_selection": view["target_selection"]}

@@ -1,6 +1,9 @@
 """Exact retained link queries acquire a fresh record without rewriting originals."""
 
 import asyncio
+import sqlite3
+from contextlib import closing
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -8,7 +11,7 @@ import pytest
 import sabueso
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ArgumentError
+from sabueso.core.errors import ArgumentError, StorageError
 from sabueso.core.relationship_store import make_relationship
 from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.explorer._deck_session import _DeckSession
@@ -269,9 +272,14 @@ def test_stale_or_rebound_link_is_refused_before_sources(tmp_path, resolver):
 
 
 @pytest.mark.parametrize("in_deck", [False, True])
+@pytest.mark.parametrize("reader", ["complete", "prepared", "moved", "capacity"])
 def test_saved_original_link_queries_preserve_whole_workspace_and_deck_return(
-    tmp_path, resolver, monkeypatch, in_deck
+    tmp_path, resolver, monkeypatch, in_deck, reader
 ):
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import WorkspaceScope
+
     async def run():
         card = synthetic_card("pdb.ligand:BTS")
         session = (
@@ -286,10 +294,11 @@ def test_saved_original_link_queries_preserve_whole_workspace_and_deck_return(
             act(service, "open", item_ref=selected["items"][1]["ref"])
             entry = selected
         links(service)
-        previous = service.panel()
         before = tmp_path / "before.json.gz"
         save_workspace(service, before, compression="gzip")
         original_bytes = before.read_bytes()
+        if reader != "complete":
+            service.scope_cache = WorkspaceScope(tmp_path)
         with monkeypatch.context() as no_cards:
             no_cards.setattr(
                 Card,
@@ -298,9 +307,11 @@ def test_saved_original_link_queries_preserve_whole_workspace_and_deck_return(
                     "Original reading cannot reconstruct a Card"
                 ),
             )
-            service.session, service.resolution, service.resolution_history = (
-                read_workspace(before, tmp_path)
-            )
+            service.load_reading(original_bytes)
+            if service.scope_cache is not None:
+                service.load_reading(original_bytes)
+                assert service._indexed
+        previous = service.panel()
         restored_item = next(
             row["ref"]
             for row in service.panel()["items"]
@@ -309,7 +320,9 @@ def test_saved_original_link_queries_preserve_whole_workspace_and_deck_return(
         try:
             job = service.queries.start(body(service, restored_item), link=True)
             await ready(service)
-            service.queries.open(
+            if reader == "moved":
+                previous = act(service, "back")
+            opened = service.queries.open(
                 {
                     "job_ref": job["ref"],
                     "revision": service.session.revision,
@@ -317,33 +330,349 @@ def test_saved_original_link_queries_preserve_whole_workspace_and_deck_return(
                 }
             )
             after = tmp_path / "after.json.gz"
-            save_workspace(service, after, compression="gzip")
+            if reader == "complete":
+                save_workspace(service, after, compression="gzip")
+            else:
+                capture = _SaveCapture.detach(service)
+                admission = _workspace._admit_components
+                calls = []
+
+                def admit(bundle, *args, **kwargs):
+                    calls.append(bundle["bundle_digest"])
+                    return admission(bundle, *args, **kwargs)
+
+                with monkeypatch.context() as save_check:
+                    save_check.setattr(_workspace, "_admit_components", admit)
+                    if reader == "capacity":
+                        save_check.setattr(_workspace, "_RECENT_DECODED_LIMIT", 1)
+                    receipt = _BackgroundSave(service._workspace_revision).write(
+                        capture, after, service.scope_cache
+                    )
+                if reader == "prepared":
+                    original = _workspace._decode(original_bytes)
+                    saved = _workspace._decode(after.read_bytes())
+                    assert calls == [receipt["bundle_digest"]]
+                    assert saved["history"] == [original["current"]]
+                    for kind in ("cards", "decks"):
+                        assert all(
+                            saved[kind][key] == value
+                            for key, value in original[kind].items()
+                        )
+
+                    source, resolution = capture.resolution_history[0]
+                    invalid = replace(
+                        capture,
+                        resolution_history=(
+                            (replace(source, identity="wrong"), resolution),
+                        ),
+                    )
+                    refused = tmp_path / "refused.json.gz"
+                    with pytest.raises(StorageError, match="scoped return point"):
+                        _BackgroundSave(service._workspace_revision).write(
+                            invalid, refused, service.scope_cache
+                        )
+                    assert not refused.exists()
+                else:
+                    assert len(calls) == 2
+            saved_bytes = after.read_bytes()
             with monkeypatch.context() as no_cards:
                 no_cards.setattr(
                     Card, "__init__", lambda *a, **k: pytest.fail("No new Card")
                 )
-                service.session, service.resolution, service.resolution_history = (
-                    read_workspace(after, tmp_path)
-                )
-            service.return_query(
+                restored = _Service(tmp_path, resolver=resolver)
+                restored.load_reading(saved_bytes)
+            assert not restored._indexed
+            assert (
+                restored.resolution.panel()["original_text"]
+                == opened["resolution"]["original_text"]
+            )
+            restored.return_query(
                 {
-                    "revision": service.session.revision,
-                    "resolution_revision": service.resolution.revision,
+                    "revision": restored.session.revision,
+                    "resolution_revision": restored.resolution.revision,
                 }
             )
-            assert service.panel()["view_ref"] == previous["view_ref"]
+            assert restored.panel()["view_ref"] == previous["view_ref"]
+            assert restored.panel()["items"] == previous["items"]
             if in_deck:
-                assert service.panel()["deck_context"]["entry_position"] == 1
-                returned = act(service, "deck")
+                assert restored.panel()["deck_context"]["entry_position"] == 1
+                returned = act(restored, "deck")
                 assert (
                     returned["view_ref"] == entry["view_ref"]
                     and returned["items"] == entry["items"]
                 )
-            assert before.read_bytes() == original_bytes and len(resolver.calls) == 1
+            assert (
+                before.read_bytes() == original_bytes
+                and after.read_bytes() == saved_bytes
+            )
+            assert len(resolver.calls) == 1
         finally:
             await service.queries.close()
 
     asyncio.run(run())
+
+
+def test_prepared_query_reopens_with_an_independent_original_return(
+    tmp_path, resolver, monkeypatch
+):
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_index import _Index
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import WorkspaceScope
+
+    card = synthetic_card("pdb.ligand:BTS")
+    origin = _Service(
+        tmp_path, _DeckSession(Deck([card, card]), tmp_path), resolver=resolver
+    )
+    selected = act(origin, "search", text="P52270")
+    act(origin, "open", item_ref=selected["items"][1]["ref"])
+    links(origin)
+    original_link_ref = origin.panel()["view_ref"]
+    acquired = origin.resolve(
+        {
+            "kind": "pdb_ligand",
+            "query": "pdb.ligand:BTS",
+            "revision": origin.session.revision,
+            "resolution_revision": "",
+        }
+    )
+    path = tmp_path / "saved-query.json.gz"
+    receipt = save_workspace(origin, path)
+    original = path.read_bytes()
+
+    cold = _Service(tmp_path, resolver=resolver)
+    cache = cold.scope_cache = WorkspaceScope(tmp_path)
+    cold.load_reading(original)
+    assert not cold._indexed
+    original_reading = cold.resolution_history[0][0].fork()
+    original_link = original_reading.panel()
+    original_deck = original_reading.dispatch(
+        {"name": "deck", "revision": original_reading.revision}
+    )
+    assert original_link["view_ref"] == original_link_ref
+    assert original_deck["view_ref"] == selected["view_ref"]
+    warm = _Service(tmp_path, resolver=resolver)
+    warm.scope_cache = cache
+    warm.load_reading(original)
+    assert warm._indexed
+    assert warm.panel()["view_ref"] == acquired["panel"]["view_ref"]
+    assert (
+        warm.resolution.panel()["original_text"]
+        == acquired["resolution"]["original_text"]
+    )
+    assert warm.resolution.panel()["mode"] == "saved"
+    cached, report, history = read_workspace(
+        path, tmp_path, receipt["bundle_digest"], _scope_cache=cache
+    )
+    assert cached.read_only and history[0][0].read_only
+    assert report.panel()["original_text"] == warm.resolution.panel()["original_text"]
+
+    admission, calls = _workspace._admit_components, []
+
+    def admit(bundle, *args, **kwargs):
+        calls.append(bundle["bundle_digest"])
+        return admission(bundle, *args, **kwargs)
+
+    copied = tmp_path / "copied-query.json.gz"
+    with monkeypatch.context() as writer:
+        writer.setattr(_workspace, "_admit_components", admit)
+        _BackgroundSave(warm._workspace_revision).write(
+            _SaveCapture.detach(warm), copied, cache
+        )
+    assert calls == [receipt["bundle_digest"]]
+    assert copied.read_bytes() == original
+
+    active = warm.session
+    returned = warm.return_query(
+        {
+            "revision": warm.session.revision,
+            "resolution_revision": warm.resolution.revision,
+        }
+    )
+    panel = returned["panel"]
+    assert panel["indexed"] and panel["view_ref"] == original_link["view_ref"]
+    assert panel["items"] == original_link["items"]
+    assert panel["deck_context"]["entry_position"] == 1
+    assert returned["resolution"] is None and not returned["can_return_query"]
+    with monkeypatch.context() as missing_scope:
+        missing_scope.setattr(cache, "lookup", lambda *a, **k: None)
+        assert (
+            active.reference_copy().panel()["view_ref"] == acquired["panel"]["view_ref"]
+        )
+        assert warm.session.reference_copy().panel()["view_ref"] == panel["view_ref"]
+
+    return_path = tmp_path / "saved-return.json.gz"
+    _BackgroundSave(warm._workspace_revision).write(
+        _SaveCapture.detach(warm), return_path, cache
+    )
+    saved_return, no_report, no_history = read_workspace(return_path, tmp_path)
+    assert no_report is None and not no_history
+    assert saved_return.panel()["view_ref"] == original_link["view_ref"]
+    assert saved_return.panel()["deck_context"]["entry_position"] == 1
+    returned_deck = act(warm, "deck")
+    assert returned_deck["view_ref"] == original_deck["view_ref"]
+    assert returned_deck["items"] == original_deck["items"]
+
+    generation = active.lease.path
+    record = cache.generations.receipt(active.proof[0])
+    db = generation / "scope.sqlite"
+    report_ref = _Index(db).fetch(record["manifest"])["current"]["report"]
+    with closing(sqlite3.connect(db)) as connection, connection:
+        assert (
+            connection.execute(
+                "DELETE FROM blocks WHERE ref = ?", (report_ref,)
+            ).rowcount
+            == 1
+        )
+    warm.load_reading(original)
+    assert not warm._indexed
+    assert (
+        warm.resolution.panel()["original_text"]
+        == acquired["resolution"]["original_text"]
+    )
+    warm.load_reading(original)
+    assert warm._indexed and warm.session.lease.path != generation
+    assert path.read_bytes() == original and len(resolver.calls) == 1
+
+
+def test_prepared_query_history_keeps_reports_and_readings_independent(
+    tmp_path, resolver, monkeypatch
+):
+    from sabueso.explorer import _workspace
+    from sabueso.explorer._workspace_index import _Index
+    from sabueso.explorer._workspace_save import _BackgroundSave, _SaveCapture
+    from sabueso.explorer._workspace_scope import WorkspaceScope
+
+    def revisions(service):
+        return {
+            "revision": service.session.revision if service.session else "",
+            "resolution_revision": service.resolution.revision
+            if service.resolution
+            else "",
+        }
+
+    origin = _Service(tmp_path, resolver=resolver)
+    queries = [
+        ("pdb", "pdb:1TCD"),
+        ("pdb_ligand", "pdb.ligand:BTS"),
+        ("pdb", "pdb:1TCD"),
+        ("disease", "mondo:MONDO:0000940"),
+    ]
+    answers = []
+    for kind, query in queries:
+        answer = origin.resolve({**revisions(origin), "kind": kind, "query": query})
+        if kind == "pdb_ligand":
+            answer = origin.response(act(origin, "topic", topic="sources"))
+        answers.append(answer)
+    assert answers[0]["panel"] is None
+    assert answers[1]["panel"]["view_ref"] == answers[2]["panel"]["view_ref"]
+    path = tmp_path / "query-chain.json.gz"
+    receipt = save_workspace(origin, path)
+    original = path.read_bytes()
+    cache = WorkspaceScope(tmp_path)
+
+    def receive():
+        service = _Service(tmp_path, resolver=resolver)
+        service.scope_cache = cache
+        service.load_reading(original)
+        return service
+
+    complete = receive()
+    assert not complete._indexed
+    warm = receive()
+    assert warm._indexed
+    assert (
+        warm.resolution.panel()["original_text"]
+        == answers[-1]["resolution"]["original_text"]
+    )
+    first, second, third = warm.resolution_history
+    assert first[0] is None
+    assert second[0].reading is not third[0].reading
+    assert second[0].revision != third[0].revision
+    generation = warm.session.lease.path
+    record = cache.generations.receipt(warm.session.proof[0])
+    database = generation / "scope.sqlite"
+    manifest = _Index(database).fetch(record["manifest"])
+    assert manifest["history"][0]["reading"] is None
+    assert manifest["history"][1]["reading"] == manifest["history"][2]["reading"]
+
+    admit, calls = _workspace._admit_components, []
+
+    def count_admission(bundle, *args, **kwargs):
+        calls.append(bundle["bundle_digest"])
+        return admit(bundle, *args, **kwargs)
+
+    with monkeypatch.context() as writer:
+        writer.setattr(_workspace, "_admit_components", count_admission)
+        copy_path = tmp_path / "copied-chain.json.gz"
+        _BackgroundSave(warm._workspace_revision).write(
+            _SaveCapture.detach(warm), copy_path, cache
+        )
+        assert (
+            calls == [receipt["bundle_digest"]] and copy_path.read_bytes() == original
+        )
+
+        for index in (2, 1, 0):
+            restored = warm.return_query(revisions(warm))
+            expected = complete.return_query(revisions(complete))
+            report = restored["resolution"]
+            assert (
+                report["original_text"] == answers[index]["resolution"]["original_text"]
+            )
+            assert report["choices"] == expected["resolution"]["choices"]
+            assert report["has_card"] == expected["resolution"]["has_card"]
+            panel = restored["panel"]
+            if index == 0:
+                assert panel is None and not restored["can_return_query"]
+                continue
+            assert (
+                panel["indexed"] and panel["view_ref"] == expected["panel"]["view_ref"]
+            )
+            assert panel["items"] == expected["panel"]["items"]
+            if index == 2:
+                calls.clear()
+                trimmed = tmp_path / "trimmed-chain.json.gz"
+                _BackgroundSave(warm._workspace_revision).write(
+                    _SaveCapture.detach(warm), trimmed, cache
+                )
+                before_wire = _workspace._decode(original)
+                trimmed_wire = _workspace._decode(trimmed.read_bytes())
+                assert calls == [trimmed_wire["bundle_digest"]]
+                assert trimmed_wire["current"] == before_wire["history"][2]
+                assert trimmed_wire["history"] == before_wire["history"][:2]
+                assert len(trimmed_wire["cards"]) == len(before_wire["cards"]) - 1
+
+                calls.clear()
+                moved = act(warm, "back")
+                assert moved["view_ref"] != panel["view_ref"]
+                assert warm.session.original is not None and warm.session.journal
+                fallback = tmp_path / "journaled-chain.json.gz"
+                _BackgroundSave(warm._workspace_revision).write(
+                    _SaveCapture.detach(warm), fallback, cache
+                )
+                assert len(calls) == 2 and calls[0] == receipt["bundle_digest"]
+
+    _, report, history = read_workspace(trimmed, tmp_path)
+    assert report.panel()["original_text"] == answers[2]["resolution"]["original_text"]
+    assert [report.panel()["original_text"] for _, report in history] == [
+        answer["resolution"]["original_text"] for answer in answers[:2]
+    ]
+    shifted, fallback_report, _ = read_workspace(fallback, tmp_path)
+    assert shifted.panel()["view_ref"] == moved["view_ref"]
+    assert fallback_report.panel()["original_text"] == report.panel()["original_text"]
+
+    with closing(sqlite3.connect(database)) as connection, connection:
+        assert (
+            connection.execute(
+                "DELETE FROM blocks WHERE ref = ?", (manifest["history"][1]["report"],)
+            ).rowcount
+            == 1
+        )
+    recovered = receive()
+    assert not recovered._indexed and len(recovered.resolution_history) == 3
+    prepared_again = receive()
+    assert prepared_again._indexed and prepared_again.session.lease.path != generation
+    assert path.read_bytes() == original and len(resolver.calls) == len(queries)
 
 
 def test_nonvisible_native_link_and_source_rows_cannot_be_queried(tmp_path, resolver):

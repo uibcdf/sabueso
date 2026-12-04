@@ -86,7 +86,10 @@ def item_actions(item):
                 "publication_context": "Open full publication",
             }
             if link["role"] in labels:
-                return {"open_label": labels[link["role"]]}
+                return {
+                    "open_label": labels[link["role"]],
+                    "activity_destination": link["role"],
+                }
         if link["role"] == "entity":
             record = reference_query(link["target_ref"])
             if record and record["kind"] == "pdb_ligand":
@@ -109,6 +112,45 @@ def item_actions(item):
             if record and record["kind"] == "pdb_ligand":
                 return {"related_label": "Ligand context"}
     return {}
+
+
+def activity_source_summary(view, native):
+    """Show the original citation or a single assay above its complete reader."""
+    context = view.context
+    if context.get("adapter") != "molecule_activity_context_links@1":
+        return None
+    role = context.get("activity_context")
+    if role == "assay_context":
+        if isinstance(native, list):
+            if len(native) != 1:
+                return None
+            native = native[0]
+        data = native.get("assay", native) if isinstance(native, dict) else None
+        heading = "Original assay"
+        labels = (
+            ("id", "Assay ID"),
+            ("description", "Description"),
+            ("organism", "Organism"),
+        )
+    elif role == "publication_context":
+        data = native.get("publication", native) if isinstance(native, dict) else None
+        heading = "Publication"
+        labels = (
+            ("title", "Title"),
+            ("pubmed", "PubMed ID"),
+            ("journal", "Journal"),
+            ("year", "Year"),
+        )
+    else:
+        return None
+    if not isinstance(data, dict):
+        return None
+    fields = [
+        {"label": label, "text": preview(value, limit=400)}
+        for key, label in labels
+        if type(value := data.get(key)) in (str, int) and value != ""
+    ]
+    return {"heading": heading, "fields": fields} if fields else None
 
 
 def orientation(view):

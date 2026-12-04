@@ -115,7 +115,7 @@ def test_scoped_reference_is_independent_and_falls_back_when_cache_is_missing(
         assert act(service, "back", pane="reference")["view_ref"] == copied["view_ref"]
         assert act(service, "deck", pane="reference")["view_ref"] == deck["view_ref"]
 
-    monkeypatch.setattr(cache, "lookup", lambda *args: None)
+    monkeypatch.setattr(cache, "lookup", lambda *args, **kwargs: None)
     complete = pin(service)
     assert complete["view_ref"] == overview["view_ref"]
     assert complete["deck_context"]["member_ref"] == member

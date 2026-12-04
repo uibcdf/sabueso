@@ -1,0 +1,203 @@
+{
+  "format": "sabueso.prepared_query_reopen_checkpoint@1",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "previous_receipt": "devguide/evidence/interactive_prepared_record_queries_20261129.json",
+  "previous_receipt_sha256": "0719448668b8d45c9ca95d498bb62326553b2656e6d9987de5ec876cf81b6604",
+  "candidate_source_sha256": {
+    "sabueso/explorer/_workspace_scope.py": "f14d7aebc1658a86d91d0a11612af5a67e646b48746c94f152e88c619f5ee522",
+    "sabueso/explorer/_workspace.py": "0ba3831f57a6ed46786a134b56aaae936e190e2f106afc9fa0b98a210f1191db",
+    "sabueso/explorer/_workspace_save.py": "e3f009b46bbebac8a09a117fcae0a4674913c13399cd2f77e3a1f664d6041262",
+    "sabueso/explorer/_service.py": "96d1a72842728d138f270b3bffeedc652e1928022ded9ae79dbff459c1aaa7af",
+    "sabueso/explorer/_assets/app.js": "797e4359831dd9ef332a6835bdad1e9c989408a0a4c8a06a0ae8335618955f06",
+    "tests/explorer/test_record_queries_offline.py": "0e93ffe8190fea62d5c61876a783ee57d9111b0a98f3e2fa80b95a31c22d78ba",
+    "tests/explorer/test_reference_reading_offline.py": "165932ef8aa65ded4f6ecf79ffd7afae805fa79dfb1f709db5d428699e04f753"
+  },
+  "runtime": "Linux, editable MolI_dev@3.14, Python 3.14.10 and Qt WebEngine offscreen on PySide6 6.11.2.",
+  "scope": "Prepared opening of a saved acquired Card and original source report with one prior reading without a report. The cache is private scope format @10. The portable workspace formats remain independently readable.",
+  "backend": {
+    "method": "One paired observation per original on a fixed CPU. Each subsequent open uses a new service with the previous output directory. The background writer independently verifies the unchanged copy before publication. Source requests are forbidden.",
+    "cases": {
+      "mondo": {
+        "baseline": {
+          "case": "mondo",
+          "mode": "baseline",
+          "original_sha256": "6ce61843580b5a3e678066aa44b5fde990729557c5b8f16d536e1ac62fda1d3a",
+          "cold_seconds": 3.6083813740406185,
+          "subsequent_seconds": 2.8879115460440516,
+          "return_query_seconds": 0.002918798942118883,
+          "resave_seconds": 4.942090034950525,
+          "resave_complete_admissions": [
+            "sha256:0372c8377f21c7202d3d31c13fcc9bc2363749f975379fc770d9211f80a59f12"
+          ],
+          "prepared_scope": false,
+          "exact_report_card_occurrence_and_deck_return": true
+        },
+        "candidate": {
+          "case": "mondo",
+          "mode": "candidate",
+          "original_sha256": "6ce61843580b5a3e678066aa44b5fde990729557c5b8f16d536e1ac62fda1d3a",
+          "cold_seconds": 3.8981464521493763,
+          "subsequent_seconds": 0.011046694125980139,
+          "return_query_seconds": 0.00011936482042074203,
+          "resave_seconds": 3.171405378030613,
+          "resave_matches_original_bytes": true,
+          "resave_complete_admissions": [
+            "sha256:b73e5385bcfb146b59b602fb6570ab76b66b02dac62e08a0e456a9862777fb0d"
+          ],
+          "prepared_scope": true,
+          "exact_report_card_occurrence_and_deck_return": true
+        }
+      },
+      "ccd": {
+        "baseline": {
+          "case": "ccd",
+          "mode": "baseline",
+          "original_sha256": "f04863d3591732e6bed234823b8c932255d4f4f301891ee6b8bdea14d9eda9ae",
+          "cold_seconds": 4.196182067971677,
+          "subsequent_seconds": 3.4460608810186386,
+          "return_query_seconds": 0.0022890709806233644,
+          "resave_seconds": 6.439405356999487,
+          "resave_complete_admissions": [
+            "sha256:1cb6648ca5c384a6628f3ec10f1f845f292f42eb225faeac1817e4c48eba36f0"
+          ],
+          "prepared_scope": false,
+          "exact_report_card_occurrence_and_deck_return": true
+        },
+        "candidate": {
+          "case": "ccd",
+          "mode": "candidate",
+          "original_sha256": "f04863d3591732e6bed234823b8c932255d4f4f301891ee6b8bdea14d9eda9ae",
+          "cold_seconds": 4.792348226998001,
+          "subsequent_seconds": 0.012197934091091156,
+          "return_query_seconds": 0.00011950591579079628,
+          "resave_seconds": 3.9256502147763968,
+          "resave_matches_original_bytes": true,
+          "resave_complete_admissions": [
+            "sha256:9003b241d8fb3578ec1c2f3a05690f0b56658d5af2dfebb88b22f52a15758334"
+          ],
+          "prepared_scope": true,
+          "exact_report_card_occurrence_and_deck_return": true
+        }
+      }
+    }
+  },
+  "qt": {
+    "platform": "Qt WebEngine (Linux offscreen software)",
+    "page_errors": [],
+    "routes": {
+      "complete": {
+        "mondo": {
+          "seconds": {
+            "opening": 9.397143357,
+            "return_query": 0.20006615899999997
+          },
+          "original_sha256": "6ce61843580b5a3e678066aa44b5fde990729557c5b8f16d536e1ac62fda1d3a",
+          "prepared": false,
+          "exact_report_acquired_card_return_and_filtered_deck": true,
+          "unchanged_save_matches_original_bytes": null
+        },
+        "ccd": {
+          "seconds": {
+            "opening": 8.774913184999999,
+            "return_query": 0.25730397299999824
+          },
+          "original_sha256": "f04863d3591732e6bed234823b8c932255d4f4f301891ee6b8bdea14d9eda9ae",
+          "prepared": false,
+          "exact_report_acquired_card_return_and_filtered_deck": true,
+          "unchanged_save_matches_original_bytes": null
+        }
+      },
+      "first": {
+        "mondo": {
+          "seconds": {
+            "opening": 8.986895600000004,
+            "return_query": 0.19708742399999754
+          },
+          "original_sha256": "6ce61843580b5a3e678066aa44b5fde990729557c5b8f16d536e1ac62fda1d3a",
+          "prepared": false,
+          "exact_report_acquired_card_return_and_filtered_deck": true,
+          "unchanged_save_matches_original_bytes": null
+        },
+        "ccd": {
+          "seconds": {
+            "opening": 9.337517344,
+            "return_query": 0.23775630300000195
+          },
+          "original_sha256": "f04863d3591732e6bed234823b8c932255d4f4f301891ee6b8bdea14d9eda9ae",
+          "prepared": false,
+          "exact_report_acquired_card_return_and_filtered_deck": true,
+          "unchanged_save_matches_original_bytes": null
+        }
+      },
+      "prepared": {
+        "mondo": {
+          "seconds": {
+            "opening": 1.0800307239999964,
+            "unchanged_save": 6.2622161940000005,
+            "return_query": 0.1649869089999993
+          },
+          "original_sha256": "6ce61843580b5a3e678066aa44b5fde990729557c5b8f16d536e1ac62fda1d3a",
+          "prepared": true,
+          "exact_report_acquired_card_return_and_filtered_deck": true,
+          "unchanged_save_matches_original_bytes": true
+        },
+        "ccd": {
+          "seconds": {
+            "opening": 0.5760265300000028,
+            "unchanged_save": 4.164047195999999,
+            "return_query": 0.16099668799999928
+          },
+          "original_sha256": "f04863d3591732e6bed234823b8c932255d4f4f301891ee6b8bdea14d9eda9ae",
+          "prepared": true,
+          "exact_report_acquired_card_return_and_filtered_deck": true,
+          "unchanged_save_matches_original_bytes": true
+        }
+      }
+    },
+    "outcome": "passed",
+    "method": "One file-picker opening per original in each of three separate offscreen Qt and service processes. The prepared process shares only the previous output directory with the first scoped process. All three follow the original report and exact Deck history. The prepared process also saves the unchanged workspace through the toolbar. Resolver and HTTP entry points refuse source calls."
+  },
+  "offline": {
+    "selected_cases_passed": 63,
+    "groups": [
+      {
+        "scope": "Existing referenced-record cases in the record module",
+        "passed": 36
+      },
+      {
+        "scope": "Prepared saved query, both reference fallbacks, resaving, return-only save and damaged report recovery",
+        "passed": 1,
+        "seconds": 31.41
+      },
+      {
+        "scope": "Reading references and original source-decision and choice validation",
+        "passed": 10,
+        "seconds": 36.37
+      },
+      {
+        "scope": "Scoped opening, recovery, query history and prepared activity assay",
+        "passed": 5,
+        "seconds": 84.18
+      },
+      {
+        "scope": "Workspace state, save and cancellation",
+        "passed": 11,
+        "seconds": 9.88
+      }
+    ],
+    "controls": "The first new regression compared live display controls with saved ones. The corrected regression compares the complete and prepared receivers of the same original and dispatches the Deck return on the decoded history session. The 36 existing cases passed in the initial module run. The corrected new regression passed separately.",
+    "warning": "Expected incomplete response in the existing one-record public ChEMBL assay fixture."
+  },
+  "retention": {
+    "original_directory": "/tmp/sabueso-prepared-queries.GJxb2Fcr/verified-qt-output",
+    "receiver_directory": "/tmp/sabueso-query-reopen.q4iPUkqx",
+    "reproduction": [
+      "receive.py",
+      "verify_qt.mjs",
+      "verify_service.py"
+    ],
+    "review_trigger": "Next cross-platform or wider query history qualification."
+  },
+  "status": "Local working-tree evidence. Interactive participant tests remain deferred."
+}

@@ -472,6 +472,45 @@ def test_workspace_binding_matches_canonical_seal_and_component_sizes():
         }
 
 
+def test_workspace_writer_reuses_the_normalized_component_bytes(monkeypatch):
+    from sabueso.explorer import _workspace
+
+    composer = _workspace._Composer()
+    native_card = {"rows": {2: (True, -0.0, 1, 1.0), 11: ["β🙂"]}}
+    native_deck = {"text": 'β🙂,"bundle_digest":"only text"'}
+    card = composer._retain(composer.cards, native_card)
+    deck = composer._retain(composer.decks, native_deck)
+    assert composer._retain(composer.cards, native_card) == card
+    assert composer.physical == sum(map(len, composer.component_bytes.values()))
+    assert composer.component_bytes[card] != canonical_json(native_card).encode()
+    assert card == digest(canonical_json(composer.cards[card]))
+    assert deck == digest(canonical_json(composer.decks[deck]))
+
+    # A saved query can mix newly composed packets and original components.
+    old_card = {"other": [False, 0, 0.0]}
+    body = {
+        "history": [],
+        "format": _workspace.FORMAT,
+        "decks": composer.decks,
+        "current": {"session": None, "resolution": None},
+        "cards": {**composer.cards, digest(canonical_json(old_card)): old_card},
+    }
+    expected = _workspace._encode_workspace(body)
+
+    def check_reuse(value):
+        assert all(
+            value is not retained
+            for retained in (body, composer.cards[card], composer.decks[deck])
+        )
+        return canonical_json(value)
+
+    monkeypatch.setattr(_workspace, "canonical_json", check_reuse)
+    assert (
+        _workspace._encode_workspace(body, component_bytes=composer.component_bytes)
+        == expected
+    )
+
+
 @pytest.mark.parametrize(
     ("change", "shared", "message"),
     [
@@ -494,8 +533,8 @@ def test_enclosed_deck_rechecks_each_layer_before_replacing_reading(
     if shared:
         pack = shared_values.pack
 
-        def force_shared(bundle, limit):
-            return pack(bundle, limit, threshold=0, min_saving=-(10**9))
+        def force_shared(bundle, limit, **options):
+            return pack(bundle, limit, threshold=0, min_saving=-(10**9), **options)
 
         monkeypatch.setattr(shared_values, "pack", force_shared)
     card = Card(meta={"card_id": "sabueso:protein:test:one", "entity_type": "protein"})

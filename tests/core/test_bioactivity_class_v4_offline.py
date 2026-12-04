@@ -257,6 +257,7 @@ def test_current_table_explains_uncomputed_dose_without_relabelling_it_as_missin
     _, deck = molecule_deck()
     (ligand,) = card.table("ligands", deck=deck)
     assert ligand["classification_rule"] == RULE
+    assert ligand["investigation_flag_rule"] == "ligand_investigation_flag@1"
     assert ligand["class"] == "inconclusive"
     assert "not efficacy" in ligand["interpretation"]
     (original,) = card.table(
@@ -285,7 +286,16 @@ def test_ligand_views_explanations_and_comparisons_share_the_selected_policy(
     assert (
         why["classification"] == view["classification"] == comparison["classification"]
     )
-    assert why["rule"]["rule"] == explanation_rule
+    assert why["rule"]["rule"] == "ligand_deck_explanation@6"
+    assert (
+        why["investigation_flag_aggregation"]["rule"] == "ligand_investigation_flag@1"
+    )
+    assert (
+        card.explain_ligand(
+            molecule.id, deck, classification_rule=rule, investigation_flag_rule=None
+        )["rule"]["rule"]
+        == explanation_rule
+    )
     assert why["items"][0]["item"] == view["items"][0]
     child = why["items"][0]["bioactivities"][0]
     assert child["classification"]["rule"] == rule

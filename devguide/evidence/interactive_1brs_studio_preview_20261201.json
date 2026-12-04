@@ -1,0 +1,137 @@
+{
+  "format": "sabueso.linked_1brs_studio_preview@1",
+  "date": "2026-12-01",
+  "owner": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "provider_follow_up": "https://git.uibcdf.org/MolI/molsysviewer/issues/358",
+  "provider_viewer_commit": "2a58c31d1eb6a190401d6b77f86d6e738992526e",
+  "base_head": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "scope": "Editable Sabueso in MolI_dev@3.14, Linux Qt 6.11.2/Xvfb at 1280\u00d7900 with software rendering and the verified public 1BRS handoff.",
+  "human_observation": "The participant confirmed a 3D highlight after 2D selection in Nauta. When Studio expanded, it filled the embedded viewer and they could not continue.",
+  "original_geometry": {
+    "collapsed": {
+      "viewerWidth": 511,
+      "toggleRight": 26,
+      "toggleLeft": 0
+    },
+    "expanded": {
+      "viewerWidth": 511,
+      "toggleRight": 586,
+      "toggleLeft": 560
+    }
+  },
+  "runs": {
+    "complete": {
+      "scope": "Actual Linux Qt Card/Deck with the installed 1BRS profile and the independent BTS handoff",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "expanded_studio_toggle_fits_inside_3d_view": true,
+        "native_3d_pointer_selects_original_role": true,
+        "native_pointer_can_collapse_studio_and_keep_the_link": true,
+        "frame_retires_2d_selection": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_close_restores_focus_to_the_card": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "return_to_deck_releases_the_open_preview": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "studio_geometry": {
+        "viewportWidth": 649,
+        "left": 560,
+        "right": 586
+      },
+      "input_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3"
+    },
+    "prepared": {
+      "scope": "Actual Linux Qt Card/Deck with the installed 1BRS profile and the independent BTS handoff",
+      "checks": {
+        "no_link_at_deck_root": true,
+        "bts_uses_original_zip_module": true,
+        "exact_original_binding": true,
+        "preview_waits_for_user": true,
+        "preview_uses_the_workspace_width_and_keeps_save_accessible": true,
+        "linked_uses_verified_installed_module": true,
+        "native_2d_pointer_maps_source_atom_431": true,
+        "original_assertion_opens": true,
+        "source_back_retains_model_and_selection": true,
+        "focus_moves_camera_and_preserves_selection": true,
+        "expanded_studio_toggle_fits_inside_3d_view": true,
+        "native_3d_pointer_selects_original_role": true,
+        "native_pointer_can_collapse_studio_and_keep_the_link": true,
+        "frame_retires_2d_selection": true,
+        "independent_3d_dock_keeps_unbound_model": true,
+        "preview_close_unmounts_only_its_frame": true,
+        "preview_close_restores_focus_to_the_card": true,
+        "preview_restart_has_fresh_state": true,
+        "workspace_picker_reopen_binds_exact_occurrence": true,
+        "workspace_reopen_retires_preview": true,
+        "reopened_assertion_remains_exact": true,
+        "return_to_deck_releases_the_open_preview": true,
+        "repeat_occurrence_declines_link": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "studio_geometry": {
+        "viewportWidth": 649,
+        "left": 560,
+        "right": 586
+      },
+      "input_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3"
+    },
+    "held_reload": {
+      "scope": "Prepared reader and independent 1TCD dock, two warmups and one held clear_all during native preview close.",
+      "checks": {
+        "linked_preview_retires_after_each_source_return": true,
+        "native_close_preserves_card_and_compares_held_reload": true,
+        "independent_model_survives_every_linked_close": true,
+        "actual_native_capture": true,
+        "input_unchanged": true,
+        "no_script_errors": true
+      },
+      "observations": {
+        "previewPagehide": 1,
+        "viewerPagehide": 1,
+        "viewerDisposeCalls": 1,
+        "viewerDisposeCompleted": 1,
+        "commandsAfterClose": []
+      },
+      "input_sha256": "252b2bf7e564ac2cd07d95e60f036b624134684cf19485e230fabae68303c3d3"
+    }
+  },
+  "offline": "Eight linked handoff and package data checks passed.",
+  "frontend": "Typecheck and build passed.",
+  "source_sha256": {
+    "frontend/explorer/src/linked_drawing.tsx": "b830652da708973d8f98d93cc1879f8b584866247c9c1594a7bd3706f2a6a018",
+    "sabueso/explorer/_assets/app.js": "fa0fa1249e17b1d5948d148717a188d031b20b7bd03306efcc2b810f85ab6fc5",
+    "sabueso/explorer/_assets/app.css": "6fce37350b3778898510180c3a17e6307bb379cebba9e65fbe5c3bf3fb1ec4a8",
+    "devtools/standalone_probe/receive_linked_sketcher.mjs": "2ecc65c0a74b9325995ecc722e4b5ae679d718869e44a331cc49912853fe03e4"
+  },
+  "linked_binding_sha256": "91d4c0d554f31af1df8417581a1a97913e41244c47b7c3b24a353888181c8a53",
+  "prepared_desktop_card_sha256": "0f5031fa3b0202454407a8cdb442a6bc631bcc42b69cf33feb407f05c71c12fd",
+  "desktop": "Fresh window opened in Nauta at the exact original P00648 Card occurrence. The participant confirmed the retry in the expanded preview.",
+  "local_evidence": {
+    "path": "build/visual-receiving-20261201/studio-preview",
+    "review_trigger": "After the revised Nauta test or when provider viewport support is available.",
+    "captures_sha256": {
+      "previous-studio.png": "09a5c965bf041d9c7f8c38a26430a296b2c69ca34b19bbd1c5f2b966c457f96a",
+      "wide-studio.png": "d31583a52170884785efe9677ac7ea4bc791f71e7b5514717f9128081535ce06",
+      "linked-selection.png": "be5e7aa69f3e7b0af7420760bb7b6766dc83445649cb6af035c90287117a9321"
+    },
+    "provider_draft": "build/visual-receiving-20261201/studio-preview/molsysviewer-report-draft.txt"
+  }
+}

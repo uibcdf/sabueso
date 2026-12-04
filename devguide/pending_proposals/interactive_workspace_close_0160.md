@@ -94,6 +94,48 @@ the picker. The original file remained byte-identical.
 
 [Receiving record](../evidence/interactive_workspace_save_guidance_20261126.json)
 
+## Recover the latest verified checkpoint
+
+Start the Linux Qt application with `--experimental-recovery` and an output
+directory. After the unsaved position settles, the service snapshots detached
+workspace state and uses the portable writer to admit a private checkpoint.
+The recovery worker publishes atomically after verification if the captured
+position is still current. Navigation can continue during writing. The previous
+checkpoint stays available while a new one is being prepared or when a reading
+lacks save closure. The interface reports whether a checkpoint covers the
+current position.
+
+After an abrupt exit, launch with the same flag and directory. **Recover
+workspace** runs complete original verification before adopting that checkpoint.
+The restored workspace is marked unsaved. **Discard checkpoint** removes the
+offered file. A rejected recovery leaves the current reading available. If the
+launcher receives an explicit input, its normal opening proceeds while the
+previous checkpoint stays available for a decision.
+
+An owner-only directory and an exclusive SQLite lease keep two sessions from
+publishing into the same recovery area. Recovery includes exact Card/Deck
+positions, navigation and opened query history under the workspace contract.
+Pending jobs and temporary reference, layout and model state have their usual
+workspace scope. An explicit workspace save, accepted replacement or normal
+close retires the active session's checkpoint. An unresolved checkpoint from
+an earlier session remains available until a decision.
+
+The launcher gives its reading service a private pipe for its lifetime. An
+accepted normal close marks the pipe before shutting it. Abrupt host exit closes
+the pipe and retires the service while retaining the latest published checkpoint.
+The first receiver covers process exit on Linux Qt and uses the original
+portable file unchanged. A position newer than the last completed checkpoint
+remains unsaved.
+[Recovery receipt](../evidence/interactive_workspace_recovery_20261130.json)
+
+The 2026-12-01 Linux review prepared a checkpoint in an isolated public Deck
+session and confirmed native process retirement. On Nauta the maintainer
+reported reaching **Source statements** after recovery. The live reading
+service confirmed the exact retained list, the P00648 Card pin and its Deck
+occurrence. The workspace remained unsaved. The diagnostic wheel independently
+recovered the exact 1BRS assertion before the same Back step.
+[Linux review receipt](../evidence/interactive_0160_linux_functional_review_20261201.json)
+
 ## Operational boundary
 
 One private service generation tracks accepted Card/Deck/original-file changes,
@@ -145,8 +187,9 @@ and the base close handler correction receive subsequent clean process retiremen
 their individual contributions to that abort were not separately isolated.
 
 The shared guard covers user-confirmed file-picker replacement, in-place
-reopening and ordinary window close. Crash recovery,
-external file deletion, general provider lifetime, native-platform receiving and
-human acceptance keep S5.3 partial. The main 33-row ledger remains
-20 done / 11 partial / 2 todo. Supported 2D/3D integration stays with the
-existing provider handoffs.
+reopening and ordinary window close. The opt-in Linux checkpoint covers the
+observed abrupt host exit. Provider operation and lifetime work continues on
+Linux under partial S5.3. Native Windows/macOS and participant tests are
+deferred. The main 33-row ledger remains 20 done / 11 partial / 2 todo.
+Supported 2D/3D integration stays with the existing provider handoffs.
+[Platform decision](../DECISIONS.md#defer-native-windows-and-macos-testing-2026-11-30)

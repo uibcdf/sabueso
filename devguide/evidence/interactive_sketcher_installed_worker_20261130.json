@@ -1,0 +1,155 @@
+{
+  "format": "sabueso.sketcher_installed_worker_receiving@1",
+  "date": "2026-11-30",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/149",
+  "source_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "source_sha256": {
+    "sabueso/explorer/_sketcher_preparation.py": "37e4736f22dc2af6609c5be2cc430b5564561f06d0cb5bd32a91171e75c50617",
+    "sabueso/explorer/_sketcher.py": "fb9d1dc73ffe9468397eb098bdf32dc41aa29d7a81a3fd4dee667b19901166e9",
+    "sabueso/explorer/_service.py": "f0698fa700686f9f234f2cf902133ad20637187d27571ae721cf8a655ba23bbc",
+    "sabueso/explorer/__main__.py": "8057c8cfa0d4700b7ca5fe6495d6fe629e23cf3e4fc10151c2f749537240e23b",
+    "sabueso/explorer/_assets/app.js": "1ac2c9461935e4469eef77872058a08d3635d6993491757f3c90180a0a35c0ed",
+    "devtools/deck_explorer_journey.mjs": "b574535e35391ebb4236b5d79f9e91d609ac5f39358ab1d724e35d9795c111b2",
+    "devtools/standalone_probe/receive_sketcher_jobs.mjs": "b956dd122401049f99a6183b7da3db6e37349f8c6032ba44002eec991af0c9fd"
+  },
+  "worker_delivery": {
+    "producer_commit": "152737795d4e53ef7664130000cacecfda609af9",
+    "worker_source": "73f73243feaab37fb2466cc3001edd446fe45deb",
+    "outer_zip_sha256": "bad68f66352582b40319a19a72dbf1aba9afcad076de09a26057676bfcf5ba9d",
+    "worker_sha256": "3c57a3bb795cb5f0024b411efc884a80ee32d1969752040d4ec59be78b8774d3",
+    "verified_bundle_members": 5,
+    "verified_worker_members": 12
+  },
+  "inputs": {
+    "source_sha256": "12ec33e38ebf5a0fbfaf0d960610807228a279b7d3bca531cd035fe4afb3a5c8",
+    "deck_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+    "model_sha256": "b4e6f1aacef0ea7a9287d3b71f9804beffae942b3132c82e4df2ce5af918af48",
+    "visual_zip_sha256": "e46a4e106eecb0088b5d7d2ab3ddaf687e63ef495da2bee4b8b16257c790e0a5",
+    "previous_worker_sha256": "7da6b4f45cff4ea20844a598a960610e3a8f62902921e6832a59b39d5e13764e"
+  },
+  "installation": {
+    "wheel_name": "sabueso-0.16.0+55.g7be8e899.dirty-py3-none-any.whl",
+    "wheel_sha256": "3e27155689ce34e5c545c5d53f6ab06e3b949809a320af5fa1fdd21b4d35bdd3",
+    "installed_version": "0.16.0+55.g7be8e899.dirty",
+    "package_path": "/tmp/sabueso-installed-sketcher.BElXjQag/installed/lib/python3.14/site-packages/sabueso",
+    "installed_noneditable": true,
+    "verified_package_files": 968,
+    "python": "3.14.10",
+    "providers": {
+      "rdkit": "2026.9.2",
+      "argdigest": "0.17.1+10.g39e10ff",
+      "depdigest": "0.15.2+7.g60179c1",
+      "smonitor": "0.23.0+7.g0319f65",
+      "pyside6": "6.11.2"
+    },
+    "loader": {
+      "updated_admitted": true,
+      "previous_refused": true
+    },
+    "bts_document_sha256": "a114744a70e3f9629f97c7a20fb55e4d9ee27bd21ed5f03a8e2f52bdcac24260",
+    "bts_atoms": 17,
+    "bts_bonds": 18,
+    "utf8_bom_preserves_result": true,
+    "decoder_controls": {
+      "malformed": "MSS-RDKIT-ARGUMENT",
+      "utf16": "MSS-RDKIT-ARGUMENT",
+      "duplicate_schema_version": "MSS-RDKIT-ARGUMENT",
+      "unpaired_reference_surrogate": "MSS-RDKIT-ARGUMENT",
+      "large_schema_integer": "MSS-RDKIT-ARGUMENT"
+    }
+  },
+  "wheel_build": {
+    "allowed_cpus": "6,7",
+    "cpu_quota_percent": 100,
+    "memory_max_mib": 768,
+    "tasks_max": 32,
+    "runtime_max_seconds": 45,
+    "observed_runtime_seconds": 2.305,
+    "observed_memory_peak_mib": 59.5,
+    "exit": 0
+  },
+  "qt": {
+    "updated": {
+      "receipt": {
+        "format": "sabueso.deck_explorer_journey@1",
+        "scope": "Linux Qt product: supervised MolSysSketcher preparation for retained BTS",
+        "checks": {
+          "cancel_reaps_provider_and_keeps_reading_and_drawing": true,
+          "timeout_reaps_provider_and_keeps_selection_and_camera": true,
+          "leaving_first_occurrence_retires_its_preparation": true,
+          "retried_preparation_draws_exact_bts_in_the_repeated_occurrence": true,
+          "independent_molecular_dock_stays_live": true,
+          "actual_native_capture": true,
+          "input_unchanged": true,
+          "no_script_errors": true
+        },
+        "errors": [],
+        "input_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+        "state": "passed"
+      },
+      "native_capture_sha256": "a4e7f291159f788cf7ef57dcf0094be12d64c0d67eb745427addc9608c228bb0",
+      "unit": {
+        "allowed_cpus": "6,7",
+        "cpu_quota_percent": 200,
+        "memory_max_mib": 3072,
+        "tasks_max": 128,
+        "runtime_max_seconds": 105,
+        "observed_runtime_seconds": 37.208,
+        "observed_memory_peak_mib": 794.5,
+        "exit": 0
+      }
+    },
+    "previous": {
+      "receipt": {
+        "format": "sabueso.deck_explorer_journey@1",
+        "scope": "Linux Qt product: supervised MolSysSketcher preparation for retained BTS",
+        "checks": {
+          "unapproved_companion_preserves_the_drawing_and_source": true,
+          "actual_native_capture": true,
+          "input_unchanged": true,
+          "no_script_errors": true
+        },
+        "errors": [],
+        "input_sha256": "5b9fee470adb12aa3c98620d31a1920c59c03bce78f6a524a2de34f00fb927b0",
+        "state": "passed"
+      },
+      "native_capture_sha256": "3a174071f710f8fd1c881980d6b082ea730a93d44bb2a12c073e53fb2cb0b12b",
+      "unit": {
+        "allowed_cpus": "10,11",
+        "cpu_quota_percent": 200,
+        "memory_max_mib": 1536,
+        "tasks_max": 128,
+        "runtime_max_seconds": 105,
+        "observed_runtime_seconds": 13.671,
+        "observed_memory_peak_mib": 246.2,
+        "exit": 0
+      }
+    }
+  },
+  "selected_offline": {
+    "receptor": "llm",
+    "marker": "not online",
+    "tests": [
+      "tests/explorer/test_sketcher_preparation_offline.py",
+      "tests/core/test_package_data_offline.py"
+    ],
+    "passed": 13,
+    "elapsed_seconds": 1.18,
+    "unit_memory_peak_mib": 67.6
+  },
+  "environment": {
+    "platform": "Linux Qt offscreen",
+    "node": "24.22.3",
+    "dependency_scope": "Noneditable Sabueso and the private zipapp with dependencies inherited from MolI_dev@3.14.",
+    "observed_viewer_head_after_trial": "4f11fb4cbc61b12e8eaf7d2eccd67dc20f2dab8b",
+    "observed_molsysmt_head_after_trial": "a8bf1f17a94032216e7dcd9b924b2fdba6892375",
+    "viewer_scope": "The independent preview uses the provisioned editable Viewer runtime. The wheel only qualifies the installed Sabueso files."
+  },
+  "build_preflight": "The first scratch index was empty and versioningit used its fallback label. Loading the source index in the scratch clone produced the expected dirty development version. Only the final wheel was installed.",
+  "limits": "Private local wheel from exact working-tree bytes and verified worker ZIP. Published Sabueso source, supported distribution and general ligand scope remain open.",
+  "retained_resources": {
+    "path": "/tmp/sabueso-installed-sketcher.BElXjQag",
+    "owner": "MolI/sabueso#149",
+    "review": "Retain the wheel, provisioned test environment, verified worker and native receipts until admission is repeated from the published source and distribution route."
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "date": "2026-11-29",
+  "issue": "https://git.uibcdf.org/MolI/sabueso/issues/124",
+  "checkout_base": "7be8e89927526bd082dcacbb2dc1a2b701c1ed36",
+  "installed_wheel_and_provider_sources": {
+    "sabueso": {
+      "path": "/tmp/sabueso-viewer-save.5k9SXtMJ/installed/lib/python3.14/site-packages/sabueso/__init__.py",
+      "package_version": "0.16.0+55.g7be8e899.dirty",
+      "wheel_sha256": "4cdc8743b46875a3cdee90f49c7137275f46f68cb3372d6b3e7e28e7b8c445c8"
+    },
+    "python": "3.14.10",
+    "pyside6": "6.11.2",
+    "molsysviewer": {
+      "path": "/fast_data/home/diego/repos@MolI/molsysviewer/molsysviewer",
+      "metadata_version": "0.24.0+501.g2a58c31d",
+      "head": "825f125b05dcfb58dcd3a5bde4f2c6abd3025cdc",
+      "status": [],
+      "runtime_sha256": "47677ac293cdc6ebe3ac66585bccf38689ff24566d6723fee483c62edf7dbdb3",
+      "manifest_entries": 1051
+    },
+    "molsysmt": {
+      "path": "/fast_data/home/diego/repos@MolI/molsysmt/molsysmt",
+      "metadata_version": "0.23.0+1045.gbe9aadc06",
+      "head": "a8bf1f17a94032216e7dcd9b924b2fdba6892375",
+      "status": [],
+      "runtime_sha256": "e992bbe570cfd2514e6dec327cbbc82715f57aa503bd7081eb0b697f2f8224f7",
+      "manifest_entries": 3537
+    }
+  },
+  "static_provider_manifests_agree_before_and_after": true,
+  "public_input_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+  "test_harness_sha256": {
+    "qt": "2e28d0e876009c1b2922e2140e10bb84595d8b044ef90d17dd9bf6a412a7225a",
+    "prepared_backend_observer": "77ee17b575757e75abe80d2936b4470bd9b2af841ac2354e668179abae39f585"
+  },
+  "prepared_cache": {
+    "wall_seconds": 12.782986838137731,
+    "view_ref": "XV_5c26a859cd8eb6a9e1ea435531f90ca55a430de5e99c95cf2f6641c9a908217d",
+    "offset": 40,
+    "entry_position": 4
+  },
+  "qt_cases": {
+    "complete": {
+      "save": {
+        "condition": "complete",
+        "input_sha256": {
+          "archive": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+          "model": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+        },
+        "checks": {
+          "save_keeps_same_live_viewport_camera_and_reading": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 16.697566415,
+          "reading_and_model": 19.715145417,
+          "save": 44.973316739999994
+        },
+        "page_errors": [],
+        "graphics": {
+          "width": 470,
+          "height": 526,
+          "error": 0,
+          "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2080 Ti/PCIe/SSE2, OpenGL ES 3.2)"
+        },
+        "saved": {
+          "file": "/tmp/sabueso-viewer-save.5k9SXtMJ/complete-output/workspace-b5cf97bd70981b93ebc71e3f.json.gz",
+          "sha256": "e1e7d78b22f088e110dde9d5c0000cc041109e4748df1ab3682c0097c302a37a",
+          "bytes": 14980772
+        },
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 1077,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "save_resources": {
+        "elapsed_s": 73.257,
+        "peak_owned_rss_bytes": 2540957696,
+        "minimum_host_available_bytes": 46164373504,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      },
+      "reopen": {
+        "condition": "reopen",
+        "input_sha256": {
+          "archive": "e1e7d78b22f088e110dde9d5c0000cc041109e4748df1ab3682c0097c302a37a",
+          "model": null
+        },
+        "checks": {
+          "new_session_has_no_viewport": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 15.609427483
+        },
+        "page_errors": [],
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 847,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "reopen_resources": {
+        "elapsed_s": 20.294,
+        "peak_owned_rss_bytes": 1437814784,
+        "minimum_host_available_bytes": 46222716928,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "prepared": {
+      "save": {
+        "condition": "prepared",
+        "input_sha256": {
+          "archive": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+          "model": "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+        },
+        "checks": {
+          "save_keeps_same_live_viewport_camera_and_reading": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 5.285162971,
+          "reading_and_model": 8.224380374,
+          "save": 62.975858409999994
+        },
+        "page_errors": [],
+        "graphics": {
+          "width": 470,
+          "height": 526,
+          "error": 0,
+          "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2080 Ti/PCIe/SSE2, OpenGL ES 3.2)"
+        },
+        "saved": {
+          "file": "/tmp/sabueso-viewer-save.5k9SXtMJ/prepared-output/workspace-3b227724d7a12022c6431a23.json.gz",
+          "sha256": "31009ad6b72aaadf900b307883a5fb22ddacf4db796303d06e182917fc61f066",
+          "bytes": 14980246
+        },
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 1077,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "save_resources": {
+        "elapsed_s": 79.304,
+        "peak_owned_rss_bytes": 2449825792,
+        "minimum_host_available_bytes": 45375823872,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      },
+      "reopen": {
+        "condition": "reopen",
+        "input_sha256": {
+          "archive": "31009ad6b72aaadf900b307883a5fb22ddacf4db796303d06e182917fc61f066",
+          "model": null
+        },
+        "checks": {
+          "new_session_has_no_viewport": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 15.450183210999999
+        },
+        "page_errors": [],
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 847,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "reopen_resources": {
+        "elapsed_s": 20.128,
+        "peak_owned_rss_bytes": 1448873984,
+        "minimum_host_available_bytes": 46962716672,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      }
+    },
+    "unavailable": {
+      "save": {
+        "condition": "unavailable",
+        "input_sha256": {
+          "archive": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+          "model": "3ef63cc18c0226f143f7ece6335475fbe0ea9e472949aa82b4d37f5d8fe63db2"
+        },
+        "checks": {
+          "invalid_model_reports_failure_and_no_viewport": true,
+          "provider_failure_keeps_saving_available": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 16.990108251000002,
+          "save": 45.821361710999994
+        },
+        "page_errors": [],
+        "provider_failure": "The data does not follow the expected format: PDB ID has no DataContainer. Check the source of the data and its format. Docs: https://www.uibcdf.org/MolSysMT | Issues: https://github.com/uibcdf/MolSysMT/issues",
+        "saved": {
+          "file": "/tmp/sabueso-viewer-save.5k9SXtMJ/failed-model-output/workspace-c5d177bee48c1232cda4cd8c.json.gz",
+          "sha256": "92107e9da35998efa92cdc53f597f8a971bea63ff535cea8a6ce61fe723be6c3",
+          "bytes": 14980677
+        },
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 1413,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "save_resources": {
+        "elapsed_s": 71.132,
+        "peak_owned_rss_bytes": 2216538112,
+        "minimum_host_available_bytes": 45863329792,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      },
+      "reopen": {
+        "condition": "reopen",
+        "input_sha256": {
+          "archive": "92107e9da35998efa92cdc53f597f8a971bea63ff535cea8a6ce61fe723be6c3",
+          "model": null
+        },
+        "checks": {
+          "new_session_has_no_viewport": true,
+          "exact_assertion_and_return_through_second_occurrence": true
+        },
+        "seconds": {
+          "reading": 15.344049182000001
+        },
+        "page_errors": [],
+        "panels_sha256": [
+          "5f6cb3db24a3d1f10b2062905725f7bd8a1a87090fe99b398ff66f8d63a5adea",
+          "2d3a728cdb6ffe3944db2aba0088382bbac1f722ce3176e5fb132be1cb9213ec",
+          "845ab9a528519ca9be9c360018308ea7b1951ec11ad983ba677a9f138f612e16",
+          "aa1c933acef88fe060e24d39e8b5b5fb508c0af121206a9305a5a395e144aa17"
+        ],
+        "outcome": "passed",
+        "application_log": {
+          "name": "deck-application",
+          "byte_limit": 262144,
+          "retained_bytes": 847,
+          "suppressed_bytes": 0,
+          "startup_error": null
+        }
+      },
+      "reopen_resources": {
+        "elapsed_s": 19.821,
+        "peak_owned_rss_bytes": 1448865792,
+        "minimum_host_available_bytes": 46765547520,
+        "survivors_after_command": [],
+        "limits": {
+          "owned_rss_bytes": 4294967296,
+          "host_available_bytes": 17179869184,
+          "cpu_affinity": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "native_threads": 1
+        }
+      }
+    }
+  },
+  "portable_shapes": [
+    {
+      "condition": "complete",
+      "decoded_bytes": 51678868,
+      "format": "sabueso.explorer_workspace@1",
+      "cards": [
+        "sha256:ccb944b8a806cb743bf98ea2946d24780f793173bf51795633a7a5d4cb248c0a"
+      ],
+      "decks": [
+        "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+      ],
+      "card_history_count": 1,
+      "file_name": "workspace-b5cf97bd70981b93ebc71e3f.json.gz"
+    },
+    {
+      "condition": "prepared",
+      "decoded_bytes": 51676444,
+      "format": "sabueso.explorer_workspace@1",
+      "cards": [
+        "sha256:503edc287183bacb8a8213d74b5ff46848ba25ec268ab67c79565aebfdb6df5b"
+      ],
+      "decks": [
+        "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+      ],
+      "card_history_count": 1,
+      "file_name": "workspace-3b227724d7a12022c6431a23.json.gz"
+    },
+    {
+      "condition": "unavailable",
+      "decoded_bytes": 51678868,
+      "format": "sabueso.explorer_workspace@1",
+      "cards": [
+        "sha256:2f31d00d239de0abc185480f0d62024a7a73552071378f13c0276516dcef1a89"
+      ],
+      "decks": [
+        "sha256:28751d2695a70828b11bcf2f271d3188c66bea05d0e3118d33e415564d681024"
+      ],
+      "card_history_count": 1,
+      "file_name": "workspace-c5d177bee48c1232cda4cd8c.json.gz"
+    }
+  ],
+  "complete_readers_card_difference": {
+    "fields_with_different_card_root_tokens": [
+      "locations",
+      "views"
+    ],
+    "physical_record_counts": [
+      53548,
+      53548
+    ],
+    "current_reading_addresses_match": true
+  },
+  "portable_outputs_omit_observed_viewer_state_fields": true,
+  "prepared_backend_pair_without_model": {
+    "unchanged": {
+      "condition": "unchanged",
+      "wall_seconds": 14.55607892316766,
+      "cpu_seconds": 14.555590847000001,
+      "nested_phases": [
+        {
+          "phase": "_prepare_scoped_workspace",
+          "wall_seconds": 2.3910392010584474,
+          "cpu_seconds": 2.3909242589999997
+        },
+        {
+          "phase": "_admit_components",
+          "wall_seconds": 10.10296692699194,
+          "cpu_seconds": 10.102654141
+        }
+      ],
+      "journal": [],
+      "saved_sha256": "52b45f3646f756ecf1df18f9dd2dd6baceacba14ab5557672bbf0ca3310d87d9",
+      "reference": "XV_5c26a859cd8eb6a9e1ea435531f90ca55a430de5e99c95cf2f6641c9a908217d"
+    },
+    "source_roundtrip": {
+      "condition": "roundtrip",
+      "wall_seconds": 43.8121398689691,
+      "cpu_seconds": 43.805663812999995,
+      "nested_phases": [
+        {
+          "phase": "_prepare_scoped_workspace",
+          "wall_seconds": 2.043507993221283e-05,
+          "cpu_seconds": 2.1119000000013877e-05
+        },
+        {
+          "phase": "receive",
+          "wall_seconds": 0.13932003104127944,
+          "cpu_seconds": 0.13932305099999998
+        },
+        {
+          "phase": "_admit_components",
+          "wall_seconds": 8.936839723028243,
+          "cpu_seconds": 8.93627123
+        },
+        {
+          "phase": "_admit_components",
+          "wall_seconds": 11.770713787060231,
+          "cpu_seconds": 11.767368427000005
+        }
+      ],
+      "journal": [
+        "open",
+        "back"
+      ],
+      "saved_sha256": "552240e367c761d3d3bd0f447a63a53977e6226f2592a818786ee7d4b90fabe5",
+      "reference": "XV_5c26a859cd8eb6a9e1ea435531f90ca55a430de5e99c95cf2f6641c9a908217d"
+    }
+  },
+  "local_invalid_binarycif_diagnostic": {
+    "form": "file:bcif.gz",
+    "diagnostic": "The data does not follow the expected format: PDB ID has no DataContainer. Check the source of the data and its format. Docs: https://www.uibcdf.org/MolSysMT | Issues: https://github.com/uibcdf/MolSysMT/issues",
+    "local_test_refused_network_connections": true
+  },
+  "scope": "Local installed Sabueso, editable MolSysViewer and MolSysMT, automated Qt offscreen on Linux. Each Qt reopening starts a fresh complete reader without a model argument. The prepared backend latency comparison is one pair. Participant testing stays deferred.",
+  "retained_evidence": {
+    "directory": "/tmp/sabueso-viewer-save.5k9SXtMJ",
+    "saved_example": "/tmp/sabueso-viewer-save.5k9SXtMJ/prepared-output/workspace-3b227724d7a12022c6431a23.json.gz",
+    "owner": "MolI/sabueso#124",
+    "review_trigger": "Review when the Sources round-trip save cost is reproduced or at the next S6.2 evidence checkpoint."
+  }
+}
