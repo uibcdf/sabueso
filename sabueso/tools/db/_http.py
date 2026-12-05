@@ -44,17 +44,22 @@ import contextvars
 import hashlib
 import io
 import json
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from http.client import IncompleteRead
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 from urllib.request import urlopen as _urlopen
 
+from sabueso.core.errors import ResponseTooLargeError
+
 RETRIES = 2
 BACKOFF = 1.5  # seconds, doubled on each retry
 MAX_WAIT = 20.0
+DEFAULT_JSON_RESPONSE_BYTES = 64 * 1024**2
 #: HTTP statuses retried. A 500 is a server error that often passes (ChEMBL's
 #: document endpoint answered one on 2026-10-01 and the next request), and every
 #: Sabueso request is a read.
@@ -68,6 +73,23 @@ _REQUESTS: contextvars.ContextVar = contextvars.ContextVar(
 _REQUEST: contextvars.ContextVar = contextvars.ContextVar(
     "sabueso_request", default=None
 )
+_JSON_RESPONSE_BYTES: contextvars.ContextVar[int | None] = contextvars.ContextVar(
+    "sabueso_json_response_bytes", default=None
+)
+
+
+@contextlib.contextmanager
+def json_response_budget(max_bytes: int):
+    """Set a finite byte budget for JSON source requests in this context."""
+    if type(max_bytes) is not int or not 0 < max_bytes < sys.maxsize:
+        raise ValueError(
+            "The JSON response budget must be a positive byte count below sys.maxsize."
+        )
+    token = _JSON_RESPONSE_BYTES.set(max_bytes)
+    try:
+        yield
+    finally:
+        _JSON_RESPONSE_BYTES.reset(token)
 
 
 @contextlib.contextmanager
@@ -270,17 +292,27 @@ def urlopen(
     sleep=time.sleep,
     expect_json: bool = False,
     allow_empty_body: bool = False,
+    *,
+    bounded_json: bool = False,
 ):
     """``urllib.request.urlopen`` with Sabueso's user agent and retries for transient
     failures, and the answer archived when an archive is recording; with
     ``expect_json``, a 200 whose body is not JSON is asked again. See the module
     docstring. ``allow_empty_body`` accepts only an exactly empty HTTP 200 body
     when a source documents that form; all other JSON checks and retries remain.
+    ``expect_json`` and ``bounded_json`` apply the byte budget before decoding
+    or archiving a response. ``bounded_json`` alone leaves JSON validation and
+    any unreadable-body retries to the caller.
     """
+    max_bytes = (
+        (_JSON_RESPONSE_BYTES.get() or DEFAULT_JSON_RESPONSE_BYTES)
+        if expect_json or bounded_json
+        else None
+    )
     if not expect_json:
-        return _urlopen_once(target, timeout, sleep)
+        return _urlopen_once(target, timeout, sleep, max_bytes)
     for attempt in range(RETRIES + 1):
-        answer = _urlopen_once(target, timeout, sleep)
+        answer = _urlopen_once(target, timeout, sleep, max_bytes)
         with answer:
             content = answer.read()
             status = getattr(answer, "status", 200)
@@ -323,10 +355,10 @@ def _safe_url(url: str) -> str:
     )
 
 
-def _urlopen_once(target: Any, timeout: float, sleep):
+def _urlopen_once(target: Any, timeout: float, sleep, max_bytes: int | None):
     collectors = _REQUESTS.get()
     if not collectors:
-        return _urlopen_transport(target, timeout, sleep)
+        return _urlopen_transport(target, timeout, sleep, max_bytes)
     named = _named(target)
     observed = {
         "method": named.get_method(),
@@ -343,38 +375,40 @@ def _urlopen_once(target: Any, timeout: float, sleep):
         collector.append(observed)
     token = _REQUEST.set(observed)
     try:
-        answer = _urlopen_transport(named, timeout, sleep)
+        answer = _urlopen_transport(named, timeout, sleep, max_bytes)
         observed.update(outcome="received", status=getattr(answer, "status", None))
         return _ObservedAnswer(answer, observed)
     except Exception as error:
         observed.update(outcome="failed", error=type(error).__name__)
         if isinstance(error, HTTPError):
             observed["status"] = error.code
+        elif isinstance(error, ResponseTooLargeError):
+            observed.update(status=error.status, response_budget_bytes=error.limit)
         raise
     finally:
         observed["finished_at"] = _clock()
         _REQUEST.reset(token)
 
 
-def _urlopen_transport(target: Any, timeout: float, sleep):
-    from sabueso.tools.db import _archive, _mirror
+def _urlopen_transport(target: Any, timeout: float, sleep, max_bytes: int | None):
+    from sabueso.tools.db import _archive
 
     mode = _archive.active()
-    if mode is None:
+    if mode is None and max_bytes is None:
         _refuse_offline(target)
         return _open(target, timeout, sleep)
-    archive = mode.archive
     named = _named(target)
     method, url, body = named.get_method(), _safe_url(named.full_url), named.data
-    if mode.name in ("replay", "reuse"):
-        planned = mode.planned(method, url, body)
-        kept = (
-            archive.get(planned)
-            if planned
-            else archive.find(
-                method, url, body, mode.max_age if mode.name == "reuse" else None
-            )
-        )
+    if mode is not None and mode.name in ("replay", "reuse"):
+        try:
+            kept = mode.read_planned(method, url, body, max_bytes)
+            if kept is None:
+                kept = mode.archive.find(
+                    method, url, body, mode.max_age, max_response_bytes=max_bytes
+                )
+        except ResponseTooLargeError:
+            _route_observed(mode.name)
+            raise
         if kept is not None:
             _route_observed(mode.name, kept)
             return _from_archive(kept)
@@ -382,44 +416,64 @@ def _urlopen_transport(target: Any, timeout: float, sleep):
             from sabueso.core.errors import NotArchivedError
 
             raise NotArchivedError(
-                f"Not in the retrieval archive {archive.path.name}: {method} {url}"
+                f"Not in the retrieval archive {mode.archive.path.name}: {method} {url}"
             )
-    if _mirror.offline():
-        _refuse_offline(named)
-    retrieved_at = _archive._now()
+    _refuse_offline(named)
+    retrieved_at = _archive._now() if mode is not None else ""
     try:
         response = _open(named, timeout, sleep)
-    except HTTPError as exc:
-        # An HTTP answer is an answer (a 404 is "not found"): kept, then raised again.
-        with exc:
-            content = exc.read() if exc.fp is not None else b""
-        record = archive.record(
-            method,
-            url,
-            body,
-            exc.code,
-            _kept(exc.headers),
-            content,
-            retrieved_at,
-            source=_source(),
+    except HTTPError as error:
+        response = error
+    with response:
+        is_error = isinstance(response, HTTPError)
+        status = response.code if is_error else getattr(response, "status", 200)
+        headers = response.headers
+        content = (
+            b""
+            if is_error and response.fp is None
+            else _read_body(response, status, max_bytes)
+        )
+    if mode is not None:
+        record = mode.archive.record(
+            method, url, body, status, _kept(headers), content, retrieved_at, _source()
         )
         _archive.note(record)
         _route_observed("network", record)
         _answered_at(retrieved_at)
+    if is_error:
+        if mode is None:
+            # urllib caches its delegated read method. Rebind the original error
+            # to the verified bytes so direct callers keep its identity and ownership.
+            response.__dict__.pop("read", None)
+            HTTPError.__init__(
+                response,
+                response.url,
+                status,
+                response.msg,
+                headers,
+                io.BytesIO(content),
+            )
+            raise response
         raise HTTPError(
-            exc.url, exc.code, exc.msg, exc.headers, io.BytesIO(content)
+            response.url, status, response.msg, headers, io.BytesIO(content)
         ) from None
-    with response:
-        content = response.read()
-        status = getattr(response, "status", 200)
-        headers = response.headers
-    record = archive.record(
-        method, url, body, status, _kept(headers), content, retrieved_at, _source()
-    )
-    _archive.note(record)
-    _route_observed("network", record)
-    _answered_at(retrieved_at)
     return Answer(content, status, headers, retrieved_at)
+
+
+def _read_body(response, status, max_bytes):
+    if max_bytes is None:
+        return response.read()
+    # urllib's HTTPResponse uses length for HTTP framing, including bodyless statuses.
+    # A sized read alone would silently accept short reads of fixed-length bodies.
+    length = getattr(response, "length", None)
+    if length is not None and length > max_bytes:
+        raise ResponseTooLargeError(max_bytes, status)
+    content = response.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise ResponseTooLargeError(max_bytes, status)
+    if length is not None and len(content) < length:
+        raise IncompleteRead(content, length - len(content))
+    return content
 
 
 OFFLINE = "Not asked: working offline"

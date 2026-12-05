@@ -44,7 +44,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List
 
-from sabueso.core.errors import StorageError
+from sabueso.core.errors import ResponseTooLargeError, StorageError
 from sabueso.core.terms import retention
 
 PREFIX = "sabueso:retrieval:"
@@ -226,6 +226,8 @@ class RetrievalArchive:
         url: str,
         request_body: bytes | None,
         max_age: timedelta | None = None,
+        *,
+        max_response_bytes: int | None = None,
     ) -> Dict[str, Any] | None:
         """The latest record of this request (within ``max_age`` of now), or None."""
         request_hash = _sha256(request_body) if request_body else None
@@ -241,27 +243,49 @@ class RetrievalArchive:
             when = datetime.fromisoformat(row[1])
             if datetime.now(timezone.utc) - when > max_age:
                 return None
-        return self.get(row[0])
+        return self.get(row[0], max_response_bytes=max_response_bytes)
 
     # --- reading -----------------------------------------------------------------------
 
-    def get(self, ref: str) -> Dict[str, Any]:
+    def get(self, ref: str, *, max_response_bytes: int | None = None) -> Dict[str, Any]:
         """A record, with its stored response (``content``, bytes), checked against its
-        content hash."""
+        content hash. A supplied byte budget applies before response decompression."""
         with self._session() as conn:
             row = conn.execute(
                 "SELECT r.method, r.url, r.request_hash, r.status, r.headers, "
-                "r.retrieved_at, r.content_hash, r.source, c.body FROM retrievals r "
+                "r.retrieved_at, r.content_hash, r.source, c.size, "
+                "CASE WHEN c.size > ? THEN NULL ELSE c.body END FROM retrievals r "
                 "JOIN contents c ON c.content_hash = r.content_hash WHERE r.ref = ?",
-                (ref,),
+                (max_response_bytes, ref),
             ).fetchone()
         if row is None:
             raise StorageError(f"No retrieval {ref} in {self.path}.")
-        method, url, request_hash, status, headers, when, content_hash, source, body = (
-            row
-        )
-        content = zlib.decompress(body)
-        if _sha256(content) != content_hash:
+        (
+            method,
+            url,
+            request_hash,
+            status,
+            headers,
+            when,
+            content_hash,
+            source,
+            size,
+            body,
+        ) = row
+        if max_response_bytes is None:
+            content = zlib.decompress(body)
+        else:
+            if body is None:
+                raise ResponseTooLargeError(max_response_bytes, status)
+            decoder = zlib.decompressobj()
+            content = decoder.decompress(body, max_response_bytes + 1)
+            if len(content) > max_response_bytes:
+                raise ResponseTooLargeError(max_response_bytes, status)
+            if not decoder.eof:
+                raise StorageError(
+                    f"Retrieval {ref} has an incomplete compressed response."
+                )
+        if len(content) != size or _sha256(content) != content_hash:
             raise StorageError(
                 f"Retrieval {ref} in {self.path} no longer matches its content hash; "
                 "the archive was changed outside Sabueso."
@@ -336,8 +360,14 @@ class Mode:
         self.plan = plan
         self._lock = threading.Lock()
 
-    def planned(self, method: str, url: str, request_body: bytes | None) -> str | None:
-        """The next record the replayed build received for this request, or None."""
+    def read_planned(
+        self,
+        method: str,
+        url: str,
+        request_body: bytes | None,
+        max_response_bytes: int | None,
+    ) -> Dict[str, Any] | None:
+        """Read the next pinned record and advance only after it is verified."""
         if not self.plan:
             return None
         key = (method, url, _sha256(request_body) if request_body else None)
@@ -345,7 +375,10 @@ class Mode:
             refs = self.plan.get(key)
             if not refs:
                 return None
-            return refs.pop(0) if len(refs) > 1 else refs[0]
+            record = self.archive.get(refs[0], max_response_bytes=max_response_bytes)
+            if len(refs) > 1:
+                refs.pop(0)
+            return record
 
     @property
     def path(self) -> Path:

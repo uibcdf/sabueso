@@ -109,7 +109,9 @@ class OnlinePubChemBioAssayClient:
 
     def _get(self, path: str, as_text: bool = False) -> Any:
         try:
-            with urlopen(f"{PUG}/{path}", timeout=self.timeout) as resp:  # nosec
+            with urlopen(
+                f"{PUG}/{path}", timeout=self.timeout, bounded_json=not as_text
+            ) as resp:  # nosec
                 body = resp.read().decode("utf-8")
                 data = body if as_text else json.loads(body)
         except HTTPError as exc:

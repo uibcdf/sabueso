@@ -252,8 +252,8 @@ def test_local_input_failure_never_becomes_provider_absence(
 def test_outer_service_retries_are_visible_without_duplicate_completed_pages(
     monkeypatch,
 ):
-    error = HTTPError(oma.API, 502, "test", None, None)
-    calls = serve(monkeypatch, [error, error, error, ([],)])
+    errors = [HTTPError(oma.API, 502, "test", None, None) for _ in range(3)]
+    calls = serve(monkeypatch, [*errors, ([],)])
     with sabueso.attribution() as run:
         assert oma.OnlineOMAClient().xrefs("X")["record"] == []
     (record,) = run.acquisitions
@@ -263,7 +263,9 @@ def test_outer_service_retries_are_visible_without_duplicate_completed_pages(
 
 
 def test_exhausted_outer_service_retries_remain_failure_not_empty(monkeypatch):
-    calls = serve(monkeypatch, [HTTPError(oma.API, 502, "test", None, None)] * 12)
+    calls = serve(
+        monkeypatch, [HTTPError(oma.API, 502, "test", None, None) for _ in range(12)]
+    )
     with sabueso.attribution() as run, pytest.raises(ConnectorError):
         oma.OnlineOMAClient().xrefs("X")
     (record,) = run.acquisitions

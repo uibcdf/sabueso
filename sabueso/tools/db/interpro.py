@@ -44,7 +44,7 @@ class OnlineInterProClient:
         request = Request(url, headers={"Accept": "application/json"})
         retrieval = stamp("InterPro")
         try:
-            with urlopen(request, timeout=self.timeout) as resp:  # nosec - trusted endpoint
+            with urlopen(request, timeout=self.timeout, bounded_json=True) as resp:  # nosec - trusted endpoint
                 body = resp.read()
                 version = resp.headers.get("InterPro-Version")
                 note_version(version)

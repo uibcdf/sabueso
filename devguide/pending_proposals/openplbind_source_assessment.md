@@ -1,8 +1,9 @@
 ---
 summary: Assess OpenPLBind v2 assay provenance for three public PDB reference cases.
 issue: https://git.uibcdf.org/MolI/sabueso/issues/151
-status: open
+status: closed
 opened: 2026-12-05
+closed: 2026-12-05
 verification: measured
 area: [source-access, bioactivity, interoperability]
 ---
@@ -108,6 +109,12 @@ BindingMT's receiving receipt and checked 7U2Z against the retained mmCIF.
 It also exercised a published interval, an absent ID, a changed original,
 a missing original and an unsupported ligand address.
 [Qualification receipt](../evidence/openplbind_v2_snapshot_20261205.json)
+
+BindingMT independently received the same three addresses and their
+provenance and passed four negative controls. The supplied construct literal
+was `Na` for the three records and was retained as such.
+[Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151) ·
+[BindingMT #100](https://git.uibcdf.org/MolI/bindingmt/issues/100)
 
 ## Attribution and further intake
 

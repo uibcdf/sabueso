@@ -22,8 +22,9 @@ BindingMT references. The selected 7U2Z affinity adds a source link in the
 examined routes. The 7QC5 and 7LA9 affinities match existing ChEMBL records.
 The supplied-snapshot reader now verifies all three original metadata assets
 and returns the selected affinity and the exact indexed nonpolymer instance
-for one explicit PDB ID. BindingMT can receive this source-scoped assertion
-independently of any Card. [Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151)
+for one explicit PDB ID. BindingMT independently received all three instances
+and their provenance and repeated four rejection checks.
+[Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151)
 
 The BindingMT H5BDM receiver is integrated in `main` from `2bb4bcb5`. The
 offscreen Linux Qt 6.11.2 qualification covers reopening both original 3PTB
@@ -33,8 +34,18 @@ with the original pose table. In 3PTB, Enter opens the score of an unmapped
 pose without changing the active pose, and the native filter retains the
 saved observations. The shared `bindingmt/h5bdm-viewer-390-2026-12-05`
 bundle records the exact profile, input digests, receipts and screenshots.
+The separate shared controller and native-control bundles preserve the
+scripts used to reproduce the qualification. The obsolete nested checkouts
+and test environment were removed from `build/bindingmt-h5bdm-154` after
+verifying the source revisions remained recoverable.
 [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154) ·
 [MolSysViewer #390](https://git.uibcdf.org/MolI/molsysviewer/issues/390)
+
+The [JSON response budget](SOURCE_ACCESS.md#json-response-budgets) defaults
+to 64 MiB on the common JSON path, including final HTTP errors and archive
+reuse. A refusal retains the status and limit as a failed request and keeps
+partial bodies out of the retrieval archive.
+[Sabueso #130](https://git.uibcdf.org/MolI/sabueso/issues/130)
 
 MolSysSketcher accepted the P5.2 timing and memory budgets on its connected
 Nauta profile with Sabueso `0.17.0`. The acceptance covers 24 cycles per

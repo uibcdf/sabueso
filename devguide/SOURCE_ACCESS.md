@@ -46,6 +46,32 @@ network-free response ownership tests, source/installed qualification and limits
 Final native CI evidence is retained in [#151](https://github.com/uibcdf/sabueso/issues/151).
 This development correction does not change the published 0.14.0 package.
 
+## JSON response budgets
+
+JSON requests default to 64 MiB per response body. Use
+`_http.urlopen(..., expect_json=True)` for the common JSON validation and
+retry policy. Use `bounded_json=True` alone when the client owns that policy.
+The limit includes the final HTTP error body and applies in
+direct access, archive recording, reuse and replay. The transport checks a
+known HTTP body length or reads at most the budget plus one byte before
+JSON decoding. Archive reads check stored size before loading and bound
+decompression before checking the full response hash. The budget covers
+body bytes. JSON parsing and concurrent requests have their own memory costs.
+
+A budget refusal raises `ResponseTooLargeError` with the HTTP status and
+the effective byte limit. The acquisition trace records a failed request
+and the limit. This remains a failure when the refused body had a 404
+status. It produces no partial record, retrieval reference or response
+hash. The refusal does not trigger an unreadable-JSON retry. Complete
+responses retain normal status classification and archive identity.
+An ordered replay advances past a pinned record after its read succeeds.
+
+For a deliberate exception, wrap the source lookup in
+`sabueso.tools.db._http.json_response_budget(max_bytes)` with a positive
+finite byte count. The setting reaches source requests created by `gather`
+and expires on leaving the context. Raw response routes and the streaming
+release downloader keep their own contracts. [Sabueso #130](https://git.uibcdf.org/MolI/sabueso/issues/130)
+
 ## One module per source
 
 An active source accessed directly has a `sabueso.tools.db.<source>` module, public `get_*` functions

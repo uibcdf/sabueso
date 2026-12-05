@@ -67,6 +67,18 @@ class ConnectorError(SabuesoError):
     catalog_key = "ConnectorError"
 
 
+class ResponseTooLargeError(ConnectorError):
+    """An HTTP response was refused by its configured body budget."""
+
+    def __init__(self, limit: int, status: int) -> None:
+        self.limit = limit
+        self.status = status
+        super().__init__(
+            f"HTTP {status} body exceeds the {limit:,}-byte response budget.",
+            extra={"limit": limit, "status": status},
+        )
+
+
 class NotArchivedError(ConnectorError):
     """An answer a retrieval archive does not hold, while replaying from it (#100): the
     source was not asked, which is neither its failure nor an absence."""
