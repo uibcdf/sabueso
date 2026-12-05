@@ -2390,6 +2390,37 @@
    ]
   },
   {
+   "id": "openplbind",
+   "name": "OpenPLBind",
+   "url": "https://scinetics.ai/OpenPLBind/",
+   "category": "bioactivity",
+   "status": "in_use",
+   "since": "2026-12-05",
+   "description": "Selected experimental affinity annotations and their indexed ligand instances in OpenPLBind 2021+ v2.",
+   "reason": "Retain the curation, the original measurement literal and its publication locator for an explicitly selected PDB record.",
+   "access": "Offline lookup in three caller-supplied original metadata files pinned by SHA-256.",
+   "licence": "The publisher advertises free use with citation. The reviewed pages state no separate redistribution terms for the metadata exports.",
+   "module": [
+    "sabueso.tools.db.openplbind",
+    "sabueso.mappings.openplbind"
+   ],
+   "links": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/151",
+    "https://git.uibcdf.org/MolI/bindingmt/issues/100"
+   ],
+   "note": "The reader requires a single indexed nonpolymer instance and preserves the publisher's selection. Primary articles and other source records retain their own provenance.",
+   "terms": {
+    "source_names": [
+     "OpenPLBind"
+    ],
+    "licence": "NOT-STATED",
+    "attribution": "OpenPLBind, Scinetics. Retain the release and the recorded primary publication DOI.",
+    "statement": "https://scinetics.ai/OpenPLBind/",
+    "reviewed": "2026-12-05",
+    "caveat": "The reviewed pages advertise free use and request citation. The original PDB and primary articles have their own terms."
+   }
+  },
+  {
    "id": "opm",
    "name": "OPM (Orientations of Proteins in Membranes)",
    "url": "https://opm.phar.umich.edu/",
@@ -5636,6 +5667,26 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "openplbind": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.openplbind.get_selected_affinity"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.openplbind.map_selected_affinity"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.openplbind.SnapshotOpenPLBindClient"
+    ],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "opm": {
     "adoption_status": "deferred",
     "via": null,
@@ -6943,6 +6994,7 @@
     "bindingdb",
     "chembl",
     "drugcentral",
+    "openplbind",
     "pubchem_bioassay"
    ],
    "other_statuses": {

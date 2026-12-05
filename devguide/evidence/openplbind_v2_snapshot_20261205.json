@@ -1,0 +1,139 @@
+{
+  "format": "sabueso.openplbind-snapshot-qualification@1",
+  "date": "2026-12-05",
+  "profile": {
+    "host": "Ixtlilton",
+    "environment": "MolI_dev@3.14",
+    "python": "3.14.10",
+    "gemmi": "0.7.5"
+  },
+  "release": {
+    "version": "2021+ v2",
+    "date": "2026-07-25",
+    "files": {
+      "training_manifest.tsv": {
+        "bytes": 3010513,
+        "sha256": "3e6554dbb4bb3cd7404815e514d06441ee4d8e6bfb37d5bdd179fa8808006af4"
+      },
+      "structure_index.tsv": {
+        "bytes": 579346,
+        "sha256": "8997c8d119b6e4389ab2bda208ad1a716429439ef0960213f2cfccc72b98b274"
+      },
+      "catalog.json": {
+        "bytes": 1524399,
+        "sha256": "0d7c13535cb4eed049c3f7a49c70755f772b74476a3c0b7afbbff4bf8292e11c"
+      }
+    }
+  },
+  "bindingmt_receipt": {
+    "url": "https://git.uibcdf.org/MolI/bindingmt/src/commit/50c4387295c7853925d10d579689f6948a0acc52/devguide/validation/data/openplbind_case_receiving_2026-11-26.json",
+    "sha256": "cb3e18ca20bef392d0142da82c141410b15b5ee1b3c02fe4f5585d4a96d42b82",
+    "matched_fields": [
+      "component_id",
+      "auth_asym_id",
+      "label_asym_id",
+      "auth_seq_id",
+      "selection_status"
+    ]
+  },
+  "prior_source_assessment_sha256": "8621dc5e9bbaa654dff05a9d69429b461b00352d6a8a2d2bdca688d4edfaa8df",
+  "original_mmcif_check": {
+    "entry": "7U2Z",
+    "sha256": "aaace5e6fc4548ec57c425d084712d14bfa4160651df9af84cb690367c8d2b61",
+    "matching_component_addresses": 2,
+    "selected_address_found": true
+  },
+  "cases": {
+    "7U2Z": {
+      "instance": {
+        "component_id": "L7C",
+        "auth_asym_id": "B",
+        "label_asym_id": "E",
+        "auth_seq_id": "401",
+        "selection_status": "selected_maximum_protein_burial"
+      },
+      "bindingmt_group_index": 695,
+      "assertion_id": "SA_OpenPLBind_7U2Z_849cbc7c48220fa3",
+      "doi": "10.3390/ijms23073856",
+      "metric": "Kd",
+      "value_literal": "66.5 ± 31.8",
+      "unit_literal": "µM",
+      "uncertainty_half_width": {
+        "value": 31.8,
+        "unit": "micromolar"
+      },
+      "annotation_index": "1",
+      "annotation_count": "2",
+      "evidence_page": "4",
+      "response_identity": "sha256:e00c5cc11d7e3891567505399aeccad4c80cc0eaec65df520630afd14fa41b88"
+    },
+    "7QC5": {
+      "instance": {
+        "component_id": "AQI",
+        "auth_asym_id": "A",
+        "label_asym_id": "C",
+        "auth_seq_id": "201",
+        "selection_status": "selected_burial_tie"
+      },
+      "bindingmt_group_index": 232,
+      "assertion_id": "SA_OpenPLBind_7QC5_d991448316bcc282",
+      "doi": "10.1021/acs.jmedchem.2c01195",
+      "metric": "Kd",
+      "value_literal": "6.2",
+      "unit_literal": "nM",
+      "uncertainty_half_width": null,
+      "annotation_index": "1",
+      "annotation_count": "1",
+      "evidence_page": "7",
+      "response_identity": "sha256:42b7c00bd4fd109060985770cc8e738c23d3b8f1634f78c74b64919916e252b2"
+    },
+    "7LA9": {
+      "instance": {
+        "component_id": "XR7",
+        "auth_asym_id": "C",
+        "label_asym_id": "R",
+        "auth_seq_id": "201",
+        "selection_status": "selected_burial_tie"
+      },
+      "bindingmt_group_index": 641,
+      "assertion_id": "SA_OpenPLBind_7LA9_5a5e4ebb5e488c2d",
+      "doi": "10.1021/acs.jmedchem.2c00453",
+      "metric": "Kd",
+      "value_literal": "0.095 ± 0.036",
+      "unit_literal": "nM",
+      "uncertainty_half_width": {
+        "value": 0.036,
+        "unit": "nanomolar"
+      },
+      "annotation_index": "1",
+      "annotation_count": "1",
+      "evidence_page": "3",
+      "response_identity": "sha256:38758fdc90608bdfc602c029e3fcac25885eedd2a2c41ddbce860f7e3269c2af"
+    }
+  },
+  "interval_control": {
+    "entry": "5SQ3",
+    "quantity": {
+      "metric": "IC50",
+      "qualifier": "range",
+      "label_kind": "interval",
+      "value": null,
+      "lower": {
+        "value": 16400.0,
+        "unit": "nanomolar"
+      },
+      "upper": {
+        "value": 28700.0,
+        "unit": "nanomolar"
+      },
+      "reported_uncertainty_half_width": null
+    }
+  },
+  "negative_controls": {
+    "absent_id": "RecordNotFoundError",
+    "unsupported_ligand_address": "OpenPLBindJoinError",
+    "same_size_modified_catalog": "OpenPLBindIntegrityError",
+    "missing_catalog": "NotArchivedError"
+  },
+  "scope": "Local metadata lookup and comparison with the existing BindingMT receipt."
+}

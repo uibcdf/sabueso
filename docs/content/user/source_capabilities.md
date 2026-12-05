@@ -72,6 +72,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [OMA (Orthologous MAtrix)](https://omabrowser.org/) | 1 / 1 | `oma` | 0 / 0 |
 | [OmniPath](https://omnipathdb.org/) | 1 / 1 | none declared | 1 / 0 |
 | [Open Targets Platform](https://platform.opentargets.org/) | 1 / 1 | `open_targets` | 0 / 0 |
+| [OpenPLBind](https://scinetics.ai/OpenPLBind/) | 1 / 1 | none declared | 0 / 0 |
 | [Orphadata (Orphanet)](https://www.orphadata.com/) | 1 / 1 | `orphadata` | 0 / 0 |
 | [OrthoDB](https://www.orthodb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [PDB-REDO](https://pdb-redo.eu/) | 2 / 2 | none declared | 2 / 0 |

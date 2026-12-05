@@ -842,6 +842,11 @@ Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`)
 - `interpro.get_site_residues`, `alphafold.get_prediction`;
 - `chembl.get_bioactivities`, `chembl.get_molecules`;
 - `bindingdb.get_affinities`, `pubchem.get_compound`, `pubchem_bioassay.get_assays`;
+- `openplbind.get_selected_affinity(pdb_id, client=...)` reads a pinned local
+  OpenPLBind v2 release. Pass `openplbind.SnapshotOpenPLBindClient(training_manifest,
+  structure_index, catalog)` with the three original file paths. The
+  [OpenPLBind intake guide](pending_proposals/openplbind_source_assessment.md#offline-lookup)
+  shows the return contract and the optional SourceAssertion mapping.
 - `unichem.get_compound`, `stringdb.get_partners`;
 - `ncbi_taxonomy.get_taxon`, `ncbi_gene.get_gene`;
 - `skempi.get_mutations`, `mondo.get_term`, `medgen.get_concepts`;
@@ -853,7 +858,7 @@ Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`)
 - `gnomad.get_variants`, `gnomad.get_transcript_variants`, `klifs.get_kinases`,
   `klifs.get_structures`, `gpcrdb.get_receptor`, `sabdab.get_complexes`, `oma.get_orthologs`, `uniref.get_clusters`.
 
-Each source also has an `Online<Source>Client` and a `Fixture<Source>Client`. The legacy
+Sources with live and fixture access provide an `Online<Source>Client` and a `Fixture<Source>Client`. The legacy
 `create_*_card_*` builders are deprecated and will be removed before 1.0.
 
 ## Errors

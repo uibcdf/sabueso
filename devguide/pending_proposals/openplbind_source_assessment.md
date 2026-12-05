@@ -65,17 +65,57 @@ For 7QC5 the reported ITC result is tied to the fitting model in the article.
 [GSK-3β study](https://doi.org/10.3390/ijms23073856) ·
 [BRD4/BRDT study](https://doi.org/10.1021/acs.jmedchem.2c00453)
 
-## Proposed intake and attribution
+## Offline lookup
 
-The first implementation can qualify a supplied-snapshot reader keyed by
-release and PDB ID. Check the three file digests before reading. Require a
-unique join on PDB ID and a compatible focal component, and retain the DOI
-with the selected annotation index and evidence locator. Preserve the
-OpenPLBind curation, primary article, RCSB instance and any matching curated
-activity as separate source records tied to the same reported measurement
-when the evidence establishes that link. Exercise missing rows, ambiguous
-instance bindings, changed metadata and distinct assay endpoints before a
-Card enricher is considered. [Sabueso source-access contract](../SOURCE_ACCESS.md)
+Supply the three original files listed above to read one explicit PDB ID.
+
+```python
+from sabueso.mappings.openplbind import map_selected_affinity
+from sabueso.tools.db.openplbind import (
+    SnapshotOpenPLBindClient,
+    get_selected_affinity,
+)
+
+client = SnapshotOpenPLBindClient("training_manifest.tsv", "structure_index.tsv", "catalog.json")
+native = get_selected_affinity("7U2Z", client=client)
+reading = map_selected_affinity(native)
+instance = reading["source_assertion"]["asserted_value"]["ligand_instance"]
+```
+
+The native envelope retains the three source rows and a local receipt for
+each original file. The reader checks byte size, SHA-256, catalogue release,
+unique PDB IDs and matching membership. It then checks that the selected
+annotation and one exact nonpolymer address agree across the files. The
+address contains the component, author chain, label asym ID and author
+residue number. The publisher's selection status survives, including a
+resolved burial tie.
+
+An ID absent from the three verified files raises `RecordNotFoundError`.
+Missing files raise `NotArchivedError`. An unexpected file or revision raises
+`OpenPLBindIntegrityError`. Duplicate IDs, inconsistent joins and records
+without a single supported instance raise `OpenPLBindJoinError`.
+
+The optional mapper returns a SourceAssertion scoped to the OpenPLBind
+record and the publisher's normalized quantities. The assertion preserves
+the literal measurement, qualifier and unit, the selected annotation and
+assay context, and the publication DOI and evidence locator. For a simple
+`value ± half-width` in a recognized concentration unit, the mapper also
+returns the half-width in that unit. Complex uncertainty expressions survive
+as literals. Publisher-labelled intervals retain both bounds.
+
+The original-file qualification matched all three instance keys against
+BindingMT's receiving receipt and checked 7U2Z against the retained mmCIF.
+It also exercised a published interval, an absent ID, a changed original,
+a missing original and an unsupported ligand address.
+[Qualification receipt](../evidence/openplbind_v2_snapshot_20261205.json)
+
+## Attribution and further intake
+
+Card enrichment and cross-source measurement identity remain separate work.
+The OpenPLBind curation, primary article, RCSB instance and any matching
+curated activity each have their own provenance. A future cross-source intake
+can link them when the evidence establishes one reported measurement.
+[Sabueso source-access contract](../SOURCE_ACCESS.md)
 
 The publisher advertises free use including commercial use and requests
 citation. A separate named redistribution license for the OpenPLBind

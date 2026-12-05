@@ -466,6 +466,13 @@
     "Third-party sources inside keep their terms; Open Targets states they agreed to unrestricted use by its users."
    ]
   },
+  "OpenPLBind": {
+   "registry_id": "openplbind",
+   "licence": "NOT-STATED",
+   "attribution": "OpenPLBind, Scinetics. Retain the release and the recorded primary publication DOI.",
+   "statement": "https://scinetics.ai/OpenPLBind/",
+   "reviewed": "2026-12-05"
+  },
   "Orphanet": {
    "registry_id": "orphadata",
    "licence": "CC-BY-4.0",

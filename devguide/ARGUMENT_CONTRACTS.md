@@ -770,6 +770,12 @@ SHA-256 is exactly 64 hexadecimal characters. Formats are JSON/JSONL/NDJSON/CSV/
 or literal UTF-8 HTML/TXT, optionally gzip-compressed. `records_key` wraps row lists
 only; it cannot rewrite text or a native object. Literal text keeps BOM and line
 endings and establishes no native identity or completeness.
+
+OpenPLBind `get_selected_affinity` digests `pdb_id` and `client`. It requires an
+explicit `SnapshotOpenPLBindClient` with the three original metadata paths. The
+client accepts one classic four-character PDB ID and verifies the pinned release
+and native joins before returning the selected records.
+
 DisProt digests `identifier`/`client`; native canonical UniProt accessions are
 validated before file/network access, and identity, sequence, bounds, counts,
 ontology flags and integer revisions are checked before mapping.

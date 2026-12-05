@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 83, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
+Summary: in use 84, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
 
 ## In use
 
@@ -92,6 +92,7 @@ Summary: in use 83, evaluating 11, queued 2, deferred 37, retired 3, out of scop
 | [BRENDA](https://brenda-enzymes.org/) | Binding sites, cavities and specialised families | One public GET to the officially linked https://sparql.dsmz.de/api/brenda for a fixed four-field exact numeric EC query, without LIMIT or OFFSET; fixture and bound JSON/gzip/hash/time clients plus archive replay. | CC BY 4.0 for BRENDA data and online use; SOAP account and bulk active acceptance are separate routes. | 2026-10-07 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | Binding sites, cavities and specialised families | SAbDab2's annotations of the PDB (api/rcsb-pdb-annotations, about 15 MB, JSON), downloaded once per process and indexed by PDB entry, its SHA-256 and the API version recorded, when resolve(..., sabdab=True) | CC BY 4.0 (SAbDab2's OpenAPI description and site) | 2026-09-25 |
 | [BindingDB](https://www.bindingdb.org/) | Binding affinity and experimental bioactivity | REST getLigandsByUniprots, no key; monomers anchored through UniChem | CC BY 3.0 (BindingDB curation) and CC BY-SA 3.0 (imported from ChEMBL); treated as CC BY-SA 3.0, since the REST records state no origin | 2026-09-25 |
+| [OpenPLBind](https://scinetics.ai/OpenPLBind/) | Binding affinity and experimental bioactivity | Offline lookup in three caller-supplied original metadata files pinned by SHA-256. | The publisher advertises free use with citation. The reviewed pages state no separate redistribution terms for the metadata exports. | 2026-12-05 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | Binding affinity and experimental bioactivity | PUG REST: every result of the target in one request (assay/target/accession/<acc>/concise), assay summaries and compound InChIKeys in batches | US public domain (NLM policy); deposited data keeps its depositor terms (ChEMBL copies: CC BY-SA 3.0) | 2026-09-25 |
 | [ChEBI](https://www.ebi.ac.uk/chebi/) | Chemical space, synthesis, ADMET and safety | ChEBI 2.0 API (compounds, 200 per request), no key, when resolve(..., chebi=True) | CC BY 4.0 (ChEBI 2.0 API) | 2026-09-25 |
 | [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) | Organism, orthology and biological context | NCBI Datasets REST API, optional NCBI key | US public domain (NLM policy) | 2026-09-25 |

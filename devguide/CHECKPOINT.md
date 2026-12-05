@@ -20,8 +20,10 @@ The [OpenPLBind v2 assessment](pending_proposals/openplbind_source_assessment.md
 joins the three release metadata assets by PDB ID and reviews three public
 BindingMT references. The selected 7U2Z affinity adds a source link in the
 examined routes. The 7QC5 and 7LA9 affinities match existing ChEMBL records.
-The next source increment is a supplied-snapshot reader for an explicitly
-selected record. [Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151)
+The supplied-snapshot reader now verifies all three original metadata assets
+and returns the selected affinity and the exact indexed nonpolymer instance
+for one explicit PDB ID. BindingMT can receive this source-scoped assertion
+independently of any Card. [Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151)
 
 The BindingMT H5BDM receiver is integrated in `main` from `2bb4bcb5`. The
 offscreen Linux Qt 6.11.2 qualification covers reopening both original 3PTB
