@@ -3,7 +3,7 @@ summary: Explicit typed comparison of captured protein knowledge and caller-supp
 issue: uibcdf/sabueso#148
 status: open
 opened: 2026-11-09
-verification: inspected
+verification: measured
 area: [public-api, human-exploration, scientific-views]
 blocked_by: []
 ---
@@ -20,14 +20,14 @@ calculation is requested. MolSysMT remains the alignment/modeling owner.
 
 `Card.compare_knowledge(..., comparison_rule="card_knowledge_diff@2")` explicitly
 selects typed stored-representation comparison. The published/default
-`card_knowledge_diff@1` stays available with its original meaning; B2 default review
-is deferred. Source inspection of tag 0.14.0 and synthetic controls show that @1
+`card_knowledge_diff@1` is the current native default. Source inspection of tag
+0.14.0 and synthetic controls show that @1
 uses Python scalar equality and selects the first list identity candidate. Real
 source prevalence and clean installed-release impact remain unverified. The concrete
 defect report is [published in #193](https://github.com/uibcdf/sabueso/issues/193),
 separate from #148's already published preceding saved-profile report.
 [Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) carries the
-current default-adoption and compatibility decision from that report.
+default-adoption decision and the measured compatibility review below.
 
 The new rule retains booleans, integers and floats distinctly, including nested
 values. Quantity values retain their declared units; this is comparison of stored
@@ -41,6 +41,35 @@ is not compared. Relationship object-reference sets keep full original records,
 direction, channels, qualifiers, derivations and separately retained sources.
 Knowledge-state groups keep every original row, including repeated area/source
 scopes; unmatched fields never establish source-stated absence.
+
+### Default compatibility review, 2026-12-05
+
+The retained 0.17.0 TcTIM/HsTIM workspace reopened at the third Deck
+occurrence with the original Card pins and stored `card_knowledge_diff@2`
+result. The read ran with Card construction, current comparison and HTTP
+acquisition disabled. Recomputing `@2` on those exact captured Cards changed
+only the three producer version stamps in the rule and its two state inputs.
+The saved reader returned the original stamps. Three genuine SDK243 readers
+also passed for typed zero/false, ambiguous candidates and the supplied public
+map. [Exact inputs and receipt](../evidence/knowledge_comparison_default_review_20261205.json)
+
+Both rules returned the same comparison state for all 34 field paths and
+the same object-reference partitions for all nine relationship predicates.
+This held with the original unmapped inputs and with the existing explicit
+four-pair test map. For `sequence.molecular_weight`, `@1` returned the two
+scalars and `@2` stored each value with its dalton unit and one selected
+source. For knowledge state, `@1` returned 23 differing area/source groups
+with scalar states. `@2` returned those 23 and 37 additional groups because
+it compares the complete retained rows. Callers must account for the
+quantity objects and row lists when migrating their result readers.
+
+The native API and the Python examples in the quickstart and journeys
+currently rely on the implicit `@1` default. Proposed adoption would make
+`@2` the default for new native comparisons, document the changed result
+shape, and retain explicit `comparison_rule="card_knowledge_diff@1"` as the
+compatibility route for callers that need the previous shape. The Explorer
+readers resolve the rule carried by each saved result independently. The
+maintainer decision on native adoption is open in [Sabueso #127](https://git.uibcdf.org/MolI/sabueso/issues/127).
 
 ## Caller maps
 
@@ -128,7 +157,7 @@ owns selected source, copied and separate local installed diagnostic qualificati
 exact scopes/resources and earlier red/stopped epochs. This does not supply a
 full-suite/candidate/public/OS-matrix gate, broader historical scope or B6/B7
 scientific, uncoached researcher/agent, workload or actual-consumer acceptance.
-B2 default review is deferred and B8/release remains unresumed.
+The B2 default-adoption decision is tracked in #127. B8 delivery remains deferred.
 
 ## Clean SDK243 original captured
 

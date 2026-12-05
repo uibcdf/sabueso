@@ -1,10 +1,10 @@
 ---
 summary: Grouped ligand investigation flags depend on occurrence order or CCD alias iteration, affecting some saved crossings.
 issue: uibcdf/sabueso#192
-status: open
+status: closed
 opened: 2026-11-07
-closed:
-verification: reproduced
+closed: 2026-12-05
+verification: source_qualified
 area: [ligands, source-context]
 blocked_by: []
 supersedes: []
@@ -12,9 +12,9 @@ supersedes: []
 
 # Order-dependent ligand investigation flags
 
-Current follow-up: [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
-retains the historical #192 report, both observed surfaces and the approved
-aggregation decision for 0.16.0.
+The approved entity rule is the default for new groupings. The saved readers
+keep the original rule and result. [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
+records the resolution of the historical #192 report and both observed surfaces.
 
 ## Reopen the original crossing across hash seeds
 

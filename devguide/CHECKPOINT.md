@@ -47,6 +47,13 @@ reuse. A refusal retains the status and limit as a failed request and keeps
 partial bodies out of the retrieval archive.
 [Sabueso #130](https://git.uibcdf.org/MolI/sabueso/issues/130)
 
+The [native comparison review](pending_proposals/card_knowledge_comparison_exploration.md#default-compatibility-review-2026-12-05)
+reopened the original 0.17.0 TcTIM/HsTIM workspace and compared `@1` and `@2`
+over its exact captures. All 34 field states and nine relationship partitions
+agreed. Return shapes differ for quantities, source support and knowledge-state
+rows. Three genuine saved-reader cases passed. The native adoption decision
+is open in [Sabueso #127](https://git.uibcdf.org/MolI/sabueso/issues/127).
+
 MolSysSketcher accepted the P5.2 timing and memory budgets on its connected
 Nauta profile with Sabueso `0.17.0`. The acceptance covers 24 cycles per
 reading mode and includes a per-process memory trace.

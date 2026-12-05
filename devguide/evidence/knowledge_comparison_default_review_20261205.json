@@ -1,0 +1,221 @@
+{
+  "format": "sabueso.knowledge-comparison-default-review@1",
+  "date": "2026-12-05",
+  "tested_source_commit": "af4a305a48516335cc9e91548a68da1ccd9310ef",
+  "source": {
+    "workspace": "explorer/researcher-workflows-0.17.0/comparison/workspace-16689f0ff171d7045580af81.json.gz",
+    "workspace_sha256": "ad2a62654212e56b8a893ddf34345a99ea8581bd880b8127bf23f40c2b95b7c6",
+    "entry_occurrence": 3,
+    "inputs": {
+      "self": "sabueso:protein:uniprot:P52270@sha256:8685c0dc2a4d8f3a932030843a0a0be556a13f953e9da7a5a2e44728ebc081e6",
+      "other": "sabueso:protein:uniprot:P60174@sha256:d2144237e13059cb4fd7bfae98b0806012c5181db2fddfe4791c4ab1c389c9b2"
+    }
+  },
+  "original_reopen": {
+    "rule": "card_knowledge_diff@2",
+    "result_sha256": "sha256:0c17b5f7d756b8e298cf7201bb2f65931fe5c174b40699e00b87f991b184a850",
+    "current_explicit_typed_result_comparison": {
+      "differing_top_level_keys": [
+        "rule",
+        "state_inputs"
+      ],
+      "differing_rule_keys": [
+        "sabueso_version"
+      ],
+      "original_producer_version": "0.16.0+57.gd75e9544",
+      "current_producer_version": "0.17.0+10.g19d9ce72",
+      "differing_state_input_paths": [
+        [
+          0,
+          "rule",
+          "sabueso_version"
+        ],
+        [
+          1,
+          "rule",
+          "sabueso_version"
+        ]
+      ],
+      "saved_state_input_producers": [
+        "0.16.0+57.gd75e9544",
+        "0.16.0+57.gd75e9544"
+      ],
+      "current_state_input_producers": [
+        "0.17.0+10.g19d9ce72",
+        "0.17.0+10.g19d9ce72"
+      ]
+    },
+    "comparison_card_construction_and_acquisition_forbidden": true
+  },
+  "without_residue_map": {
+    "rules": [
+      "card_knowledge_diff@1",
+      "card_knowledge_diff@2"
+    ],
+    "outputs_sha256": [
+      "sha256:5e2172b604e75b8711313cd42ee99970f40f5592b1992f01c2d856775a312d20",
+      "sha256:47d2568d85d98e8af0ced26356c4abf1dfdb64656d1d2783f98c312e21c7e600"
+    ],
+    "field_counts": [
+      34,
+      34
+    ],
+    "field_status_counts": [
+      {
+        "only_other": 15,
+        "differs": 13,
+        "not_compared": 4,
+        "only_self": 2
+      },
+      {
+        "only_other": 15,
+        "differs": 13,
+        "not_compared": 4,
+        "only_self": 2
+      }
+    ],
+    "shared_field_status_changes": {},
+    "only_legacy_fields": [],
+    "only_typed_fields": [],
+    "typed_ambiguities_by_field": {},
+    "relationship_predicates": [
+      9,
+      9
+    ],
+    "relationship_object_sets_equal": true,
+    "knowledge_state_changes": [
+      23,
+      60
+    ],
+    "knowledge_state_change_groups": {
+      "both": 23,
+      "only_legacy": 0,
+      "only_typed": 37
+    },
+    "molecular_weight": {
+      "legacy": {
+        "status": "differs",
+        "self": 27329,
+        "other": 26669
+      },
+      "typed": {
+        "self": {
+          "value": 27329,
+          "unit": "dalton"
+        },
+        "other": {
+          "value": 26669,
+          "unit": "dalton"
+        },
+        "status": "differs"
+      },
+      "typed_selected_sources": {
+        "self": 1,
+        "other": 1
+      }
+    }
+  },
+  "with_existing_test_map": {
+    "supplied_pairs": [
+      [
+        12,
+        12
+      ],
+      [
+        14,
+        14
+      ],
+      [
+        96,
+        96
+      ],
+      [
+        168,
+        166
+      ]
+    ],
+    "rules": [
+      "card_knowledge_diff@1",
+      "card_knowledge_diff@2"
+    ],
+    "outputs_sha256": [
+      "sha256:5b4e0187fda75a334b09de816938b4bfbdf17b940f37ab4bffcc847270e6855d",
+      "sha256:c2f4f471e4307d711b644b083a438823d5faff67cd01d6801513c15461cd2ed5"
+    ],
+    "field_counts": [
+      34,
+      34
+    ],
+    "field_status_counts": [
+      {
+        "only_other": 15,
+        "differs": 13,
+        "not_compared": 2,
+        "only_self": 2,
+        "same": 2
+      },
+      {
+        "only_other": 15,
+        "differs": 13,
+        "not_compared": 2,
+        "only_self": 2,
+        "same": 2
+      }
+    ],
+    "shared_field_status_changes": {},
+    "only_legacy_fields": [],
+    "only_typed_fields": [],
+    "typed_ambiguities_by_field": {},
+    "relationship_predicates": [
+      9,
+      9
+    ],
+    "relationship_object_sets_equal": true,
+    "knowledge_state_changes": [
+      23,
+      60
+    ],
+    "knowledge_state_change_groups": {
+      "both": 23,
+      "only_legacy": 0,
+      "only_typed": 37
+    },
+    "molecular_weight": {
+      "legacy": {
+        "status": "differs",
+        "self": 27329,
+        "other": 26669
+      },
+      "typed": {
+        "self": {
+          "value": 27329,
+          "unit": "dalton"
+        },
+        "other": {
+          "value": 26669,
+          "unit": "dalton"
+        },
+        "status": "differs"
+      },
+      "typed_selected_sources": {
+        "self": 1,
+        "other": 1
+      }
+    }
+  },
+  "profile": {
+    "host": "Ixtlilton",
+    "environment": "MolI_dev@3.14",
+    "python": "3.14.10"
+  },
+  "historical_card_readers": {
+    "test_file": "tests/core/test_card_saved_knowledge_comparison_offline.py",
+    "test": "test_original_knowledge_comparison_file_receives_inertly",
+    "cases_passed": [
+      "zero-false",
+      "ambiguous-forward",
+      "public-supplied-map"
+    ]
+  },
+  "consumer_scope": "One retained Deck pair and the three named historical originals."
+}
