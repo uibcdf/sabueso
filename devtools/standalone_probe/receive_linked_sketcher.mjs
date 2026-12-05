@@ -91,6 +91,33 @@ export async function receiveLinkedSketcher(page, result, output, {linked, scope
     }
   }
 
+  async function selectOriginalParticipant() {
+    const point = await page.evaluate(frame => {
+      const outer = document.querySelector(frame);
+      const child = outer.contentWindow;
+      const scene = child.linkedExample;
+      const row = scene.diagram.state.accepted.scene.incidences[0].row;
+      outer.scrollIntoView({block:'start'});
+      const root = child.document.querySelector('#diagram svg');
+      const anchor = new DOMPoint(row.x + 24, row.y + row.height / 2);
+      const before = anchor.matrixTransform(root.getScreenCTM());
+      child.scrollTo(0, child.scrollY + before.y - 270);
+      const target = anchor.matrixTransform(root.getScreenCTM());
+      const rect = outer.getBoundingClientRect();
+      window.linkedTest = scene;
+      return {x: target.x + rect.x + outer.clientLeft, y: target.y + rect.y + outer.clientTop};
+    }, frame);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await page.send('Input.dispatchMouseEvent', {type, ...point, button:'left', clickCount:1});
+    }
+    await page.waitForFunction(() => {
+      const host = window.linkedTest;
+      return host.diagram.state.selection?.member?.atoms?.[0]?.sourceIndex === 431
+        && host.viewer.currentActiveSelection?.atom_indices?.[0] === 29
+        && host.applied[0] === 29;
+    });
+  }
+
   const initial = await state();
   check('no_link_at_deck_root', !initial.panel.linked_drawing && await status(linkedIndex) === 404);
   if (absent) {
@@ -111,9 +138,11 @@ export async function receiveLinkedSketcher(page, result, output, {linked, scope
     return;
   }
   const binding = JSON.parse(readFileSync(linked));
-  check('exact_original_binding', card.linked_drawing?.card_ref === binding.cardRef
-    && card.linked_drawing.deck_occurrence === binding.deckOccurrence
-    && card.linked_drawing.source_assertion_id === binding.sourceAssertionId);
+  const matchesOriginalBinding = drawing => drawing?.card_ref === binding.cardRef
+    && drawing.deck_occurrence === binding.deckOccurrence
+    && drawing.source_assertion_id === binding.sourceAssertionId;
+  check('exact_original_binding', matchesOriginalBinding(card.linked_drawing)
+    && card.linked_drawing.snapshot_id);
   check('preview_waits_for_user', await page.evaluate(frame => !document.querySelector(frame), frame));
   await showPreview();
   check('preview_uses_the_workspace_width_and_keeps_save_accessible', await page.evaluate(() => {
@@ -135,25 +164,7 @@ export async function receiveLinkedSketcher(page, result, output, {linked, scope
     return [...digest].map(n => n.toString(16).padStart(2, '0')).join('') === installed;
   }, {providerIndex, installed}));
 
-  const firstPoint = await page.evaluate(frame => {
-    const outer = document.querySelector(frame);
-    const child = outer.contentWindow;
-    const scene = child.linkedExample;
-    const row = scene.diagram.state.accepted.scene.incidences[0].row;
-    outer.scrollIntoView({block:'start'});
-    const root = child.document.querySelector('#diagram svg');
-    const anchor = new DOMPoint(row.x + 24, row.y + row.height / 2);
-    const before = anchor.matrixTransform(root.getScreenCTM());
-    child.scrollTo(0, child.scrollY + before.y - 270);
-    const point = anchor.matrixTransform(root.getScreenCTM());
-    const rect = outer.getBoundingClientRect();
-    window.linkedTest = scene;
-    return {x: point.x + rect.x + outer.clientLeft, y: point.y + rect.y + outer.clientTop};
-  }, frame);
-  for (const type of ['mousePressed', 'mouseReleased']) {
-    await page.send('Input.dispatchMouseEvent', {type, ...firstPoint, button:'left', clickCount:1});
-  }
-  await page.waitForFunction(() => window.linkedTest.applied[0] === 29);
+  await selectOriginalParticipant();
   check('native_2d_pointer_maps_source_atom_431', await page.evaluate(() => {
     const host = window.linkedTest;
     return host.diagram.state.selection.member.atoms[0].sourceIndex === 431
@@ -259,6 +270,7 @@ export async function receiveLinkedSketcher(page, result, output, {linked, scope
     const host = document.querySelector(frame).contentWindow.linkedExample;
     return host !== window.linkedTest && host.diagram.state.selection === null;
   }, frame));
+  await selectOriginalParticipant();
   await button('Save workspace');
   await page.waitForFunction(async () => {
     const state = await (await fetch('/api/panel')).json();
@@ -272,9 +284,15 @@ export async function receiveLinkedSketcher(page, result, output, {linked, scope
   await pane(card.view_ref);
   check('workspace_picker_reopen_binds_exact_occurrence', reopened.mode === 'saved'
     && Boolean(reopened.indexed) === scoped && reopened.view_ref === card.view_ref
-    && reopened.linked_drawing?.deck_occurrence === binding.deckOccurrence);
+    && matchesOriginalBinding(reopened.linked_drawing)
+    && reopened.linked_drawing.snapshot_id === card.linked_drawing.snapshot_id);
   check('workspace_reopen_retires_preview', await page.evaluate(frame => !document.querySelector(frame), frame));
   await showPreview();
+  check('workspace_reopen_starts_with_empty_2d_and_3d_selection', await page.evaluate(frame => {
+    const host = document.querySelector(frame).contentWindow.linkedExample;
+    return host !== window.linkedTest && host.diagram.state.selection === null
+      && host.applied.length === 0 && !host.viewer.currentActiveSelection?.atom_indices?.length;
+  }, frame));
   const reopenedSource = await navigate(() => button('Open retained 1BRS reference'));
   check('reopened_assertion_remains_exact', reopenedSource.view_ref === source.view_ref
     && Boolean(reopenedSource.indexed) === scoped);

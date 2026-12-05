@@ -1614,8 +1614,11 @@ run `devtools/deck_explorer_journey.mjs` with the original
 review Deck, the BTS ZIP, `--linked-sketcher-handoff <binding>` and
 `--receive-linked-sketcher`. Repeat with `--experimental-scope` and an
 independent model. Check native bidirectional selection, focus, frame
-retirement, source/Back, reopening through the picker, starting a new
-preview and declining the repeated Deck occurrence. In a 1280×900 window,
+retirement, source/Back and refusal of the repeated Deck occurrence. In both
+reading modes, save with the original 1BRS selection active. Reopen through
+the picker and verify the exact Card, snapshot, assertion and Deck occurrence.
+Opening the preview must create a new controller with empty 2D and 3D
+selections. In a 1280×900 window,
 the preview occupies the workspace while Save remains reachable. Open and
 close Studio with real pointer input, and verify its expanded toggle fits
 inside the measured 3D viewport. Check that closing the preview returns focus

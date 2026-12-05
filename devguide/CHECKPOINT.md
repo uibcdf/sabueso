@@ -33,6 +33,16 @@ reading mode and includes a per-process memory trace.
 [MolSysSketcher #23](https://git.uibcdf.org/MolI/molsyssketcher/issues/23) ·
 [Exact receiving receipt](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/6f0c05a6d53984a84361718e994e8b6044394dfd/devguide/evidence/nauta_sabueso_0170_budget_repeat_20261205.json)
 
+The Explorer uses the original BTS ZIP and verifies its linked 1BRS module
+against the 1BRS manifest. This supersedes the shared-ESM route in the
+[MolSysSketcher review draft](https://git.uibcdf.org/MolI/sabueso/pulls/150).
+The Qt regression saves with the original 1BRS selection mapped from source
+atom 431 to Viewer atom 29. Reopening through the picker preserves the exact
+Card, snapshot, assertion and Deck occurrence and starts a new preview with
+empty 2D and 3D selections. The shared `explorer/linked-1brs-reopen-2026-12-05`
+receipts record 29 complete and 30 prepared reading controls, with independent
+1TCD in the prepared run.
+
 ## 0.16.0 Forgejo source milestone
 
 Forgejo source tag [0.16.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.16.0)
