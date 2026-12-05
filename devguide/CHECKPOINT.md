@@ -16,6 +16,13 @@ expected skips. The exact-source receipt and original Receptor streams are in
 `validation/0.17.0-linux-2026-12-04` under the shared data root. The remaining
 researcher review is tracked in [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153).
 
+The [OpenPLBind v2 assessment](pending_proposals/openplbind_source_assessment.md)
+joins the three release metadata assets by PDB ID and reviews three public
+BindingMT references. The selected 7U2Z affinity adds a source link in the
+examined routes. The 7QC5 and 7LA9 affinities match existing ChEMBL records.
+The next source increment is a supplied-snapshot reader for an explicitly
+selected record. [Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151)
+
 The BindingMT H5BDM receiver is integrated in `main` from `2bb4bcb5`. The
 offscreen Linux Qt 6.11.2 qualification covers reopening both original 3PTB
 archives and all four named 181L entries. BindingMT `a127e0db` supplies the
