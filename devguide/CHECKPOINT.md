@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-04**. Start from `main` in
+Current working-state checkpoint is **2026-12-05**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
@@ -16,9 +16,22 @@ expected skips. The exact-source receipt and original Receptor streams are in
 `validation/0.17.0-linux-2026-12-04` under the shared data root. The remaining
 researcher review is tracked in [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153).
 
-The separate BindingMT work is on `work/bindingmt-h5bdm-154` at `2bb4bcb5`.
-Use the shared `bindingmt/h5bdm-receiving-2026-12-04` bundle to continue its
-3PTB and 181L receiving checks. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154)
+The BindingMT candidate `work/bindingmt-h5bdm-154` at `2bb4bcb5` passes the
+offscreen Linux Qt 6.11.2 reopening checks on both original 3PTB archives
+and all four named 181L entries. BindingMT `a127e0db` supplies the original
+maps and MolSysViewer `843b802f` restores the embedded Docking Explorer with
+the original pose table. In 3PTB, Enter opens the score of an unmapped pose
+without changing the active pose, and the native filter retains the saved
+observations. The shared `bindingmt/h5bdm-viewer-390-2026-12-05` bundle records
+the exact profile, input digests, receipts and screenshots.
+[Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154) ·
+[MolSysViewer #390](https://git.uibcdf.org/MolI/molsysviewer/issues/390)
+
+MolSysSketcher accepted the P5.2 timing and memory budgets on its connected
+Nauta profile with Sabueso `0.17.0`. The acceptance covers 24 cycles per
+reading mode and includes a per-process memory trace.
+[MolSysSketcher #23](https://git.uibcdf.org/MolI/molsyssketcher/issues/23) ·
+[Exact receiving receipt](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/6f0c05a6d53984a84361718e994e8b6044394dfd/devguide/evidence/nauta_sabueso_0170_budget_repeat_20261205.json)
 
 ## 0.16.0 Forgejo source milestone
 
