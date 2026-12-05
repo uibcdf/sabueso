@@ -21,11 +21,21 @@ from sabueso.core.errors import ArgumentError, SabuesoError
 
 ENCODED_LIMIT = 16 * 1024**2
 DECODED_LIMIT = 64 * 1024**2
+NAMED_STUDY_LIMIT = 128 * 1024**2
+SAVED_DOCKING_SUFFIX = ".h5bdm"
+
+
+@dep_digest("bindingmt")
+def _load_saved_docking(target, view, *, entry=None):
+    import bindingmt
+
+    bindingmt.view(target, view=view, entry=entry)
 
 
 class _Molecular:
-    def __init__(self, source):
+    def __init__(self, source, *, entry: str | None = None):
         self.source = Path(source)
+        self.entry = entry
         self.directory = None
         self.service = self.view = None
         self.input_digest = None
@@ -45,10 +55,18 @@ class _Molecular:
             if compressed and len(suffixes) > 1
             else self.source.suffix.lower()
         )
-        if form not in {".pdb", ".ent", ".cif", ".mmcif", ".bcif"}:
+        structure = form in {".pdb", ".ent", ".cif", ".mmcif", ".bcif"}
+        saved_docking = form == SAVED_DOCKING_SUFFIX and not compressed
+        if not (structure or saved_docking):
             raise ArgumentError(
-                "The experimental model accepts PDB, mmCIF or BinaryCIF, optionally gzip-compressed."
+                "The experimental model accepts PDB, mmCIF or BinaryCIF, "
+                "optionally gzip-compressed, and BindingMT H5BDM files."
             )
+        if self.entry is not None and not (saved_docking and self.entry.strip()):
+            raise ArgumentError(
+                "A named docking entry requires a BindingMT H5BDM file and a nonempty name."
+            )
+        encoded_limit = NAMED_STUDY_LIMIT if self.entry is not None else ENCODED_LIMIT
         self.directory = tempfile.TemporaryDirectory(prefix="sabueso-model-")
         target = Path(self.directory.name) / (
             "input" + form + (".gz" if compressed else "")
@@ -58,9 +76,9 @@ class _Molecular:
         with self.source.open("rb") as origin, target.open("wb") as snapshot:
             for block in iter(lambda: origin.read(65536), b""):
                 size += len(block)
-                if size > ENCODED_LIMIT:
+                if size > encoded_limit:
                     raise ArgumentError(
-                        "This experimental model exceeds the 16 MiB input limit."
+                        f"This experimental model exceeds the {encoded_limit / 1024**2:g} MiB input limit."
                     )
                 hasher.update(block)
                 snapshot.write(block)
@@ -97,20 +115,21 @@ class _Molecular:
                 "The molecular runtime cannot be started in this state."
             )
         target = self.target if self.target is not None else self._capture()
-        if (
-            "sha256:" + hashlib.sha256(target.read_bytes()).hexdigest()
-            != self.input_digest
-        ):
+        with target.open("rb") as captured:
+            digest = hashlib.file_digest(captured, "sha256").hexdigest()
+        if "sha256:" + digest != self.input_digest:
             raise ArgumentError("The captured initial molecular input changed.")
         # Reuse only the already admitted origin; the native host/CSP never
         # broadens its loopback allowlist to accommodate a new runtime.
         port = urlsplit(self.allowed_origin).port if self.allowed_origin else 0
         self.service = RemoteSessionService(render_on="client", listen_port=port)
         self.view = MolSysView(transport=self.service.channel)
-        # Initial startup precedes serving; explicit reopening starts a fresh view.
-        # The provider owns
-        # parsing, geometry, binary transport, runtime state and rendering.
-        self.view.load(str(target))
+        # Load into a fresh runtime before making it available to the client.
+        # Each provider owns validation and scene construction for its input.
+        if target.suffix == SAVED_DOCKING_SUFFIX:
+            _load_saved_docking(target, self.view, entry=self.entry)
+        else:
+            self.view.load(str(target))
         await self.service.start()
         origin = urlsplit(self.service.origin)
         if (
@@ -167,6 +186,7 @@ class _Molecular:
             "can_close": not self.finalized and bool(self.service or self.view),
             "can_reopen": self.can_reopen,
             "initial_file_name": self.source.name,
+            "initial_entry_name": self.entry,
             "initial_input_digest": self.input_digest,
             "correspondence": "not_established",
             "client_url": self.service.client_url

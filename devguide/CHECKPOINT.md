@@ -16,14 +16,14 @@ expected skips. The exact-source receipt and original Receptor streams are in
 `validation/0.17.0-linux-2026-12-04` under the shared data root. The remaining
 researcher review is tracked in [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153).
 
-The BindingMT candidate `work/bindingmt-h5bdm-154` at `2bb4bcb5` passes the
-offscreen Linux Qt 6.11.2 reopening checks on both original 3PTB archives
-and all four named 181L entries. BindingMT `a127e0db` supplies the original
-maps and MolSysViewer `843b802f` restores the embedded Docking Explorer with
-the original pose table. In 3PTB, Enter opens the score of an unmapped pose
-without changing the active pose, and the native filter retains the saved
-observations. The shared `bindingmt/h5bdm-viewer-390-2026-12-05` bundle records
-the exact profile, input digests, receipts and screenshots.
+The BindingMT H5BDM receiver is integrated in `main` from `2bb4bcb5`. The
+offscreen Linux Qt 6.11.2 qualification covers reopening both original 3PTB
+archives and all four named 181L entries. BindingMT `a127e0db` supplies the
+original maps and MolSysViewer `843b802f` restores the embedded Docking Explorer
+with the original pose table. In 3PTB, Enter opens the score of an unmapped
+pose without changing the active pose, and the native filter retains the
+saved observations. The shared `bindingmt/h5bdm-viewer-390-2026-12-05`
+bundle records the exact profile, input digests, receipts and screenshots.
 [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154) ·
 [MolSysViewer #390](https://git.uibcdf.org/MolI/molsysviewer/issues/390)
 

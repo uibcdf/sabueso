@@ -9,6 +9,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from ._molecular import SAVED_DOCKING_SUFFIX
+
 
 def main():
     parser = argparse.ArgumentParser(description="Explore retained Sabueso knowledge")
@@ -36,7 +38,11 @@ def main():
     parser.add_argument(
         "--experimental-model",
         type=Path,
-        help="Development MolSysViewer preview of a supplied local model; no Card correspondence is inferred",
+        help="Preview a local structure or BindingMT H5BDM file",
+    )
+    parser.add_argument(
+        "--experimental-model-entry",
+        help="Exact entry name in the supplied BindingMT H5BDM study",
     )
     parser.add_argument(
         "--sketcher-handoff",
@@ -88,7 +94,21 @@ def main():
         parser.error(
             "The indexed prototype requires --reading alone, without model or drawing providers."
         )
-    if args.experimental_model and not any((args.card, args.deck, args.reading)):
+    saved_docking = (
+        args.experimental_model
+        and args.experimental_model.suffix.lower() == SAVED_DOCKING_SUFFIX
+    )
+    if args.experimental_model_entry is not None and not (
+        saved_docking and args.experimental_model_entry.strip()
+    ):
+        parser.error(
+            "--experimental-model-entry requires an H5BDM model and a nonempty name."
+        )
+    if (
+        args.experimental_model
+        and not saved_docking
+        and not any((args.card, args.deck, args.reading))
+    ):
         parser.error(
             "The bounded molecular preview requires --card, --deck or --reading."
         )
@@ -109,6 +129,10 @@ def main():
             command.append("--experimental-scope")
         if args.experimental_recovery:
             command.append("--experimental-recovery")
+        if args.experimental_model_entry is not None:
+            command.append(
+                f"--experimental-model-entry={args.experimental_model_entry}"
+            )
         for key in (
             "card",
             "reading",

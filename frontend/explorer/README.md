@@ -176,6 +176,41 @@ transport and rendering, including their existing Rust code. Use the exact local
 editable provider cohort recorded in the molecular receipt; no published minimum
 or supported embedding contract is claimed until Viewer #368 is received.
 
+The same option opens a standalone BindingMT 0.1 H5BDM docking archive
+directly in Qt without an initial Card, Deck or reading.
+
+```bash
+python -m sabueso.explorer --experimental-model /path/to/result.h5bdm \
+  --output-directory /path/to/readings
+```
+
+This development route requires a BindingMT checkout with saved-result
+support. BindingMT validates the archive and builds the scene from its saved
+pose and interaction analyses. Sabueso keeps the 16 MiB encoded limit and
+captures the original file for reopening. The fresh view restores the
+archive's pose, frame and interactions. Edits to the display filter belong
+to the live view. [Development receiving](https://git.uibcdf.org/MolI/sabueso/issues/154)
+
+For a named entry in a BindingMT H5BDM study, supply its exact name. For
+example, open the reference-only benzene entry in the saved 181L study.
+
+```bash
+python -m sabueso.explorer --experimental-model /path/to/study.h5bdm \
+  --experimental-model-entry benzene_reference_only \
+  --output-directory /path/to/readings
+```
+
+An explicit entry uses a 128 MiB encoded limit. Sabueso captures the full
+archive and reopens that copy at the same named entry. BindingMT validates
+the entry and opens its stored scene and analyses.
+
+Use **Add-ons → BindingMT → Docking Explorer** to inspect the saved pose table
+and scores. Use the native **Interactions** panel to inspect the saved
+observations. The verified Linux Qt profile uses BindingMT `a127e0db` and
+MolSysViewer `843b802f`. The [shared Qt receipts](../../devguide/README.md#shared-development-data)
+record table reopening for the original 3PTB and 181L archives.
+[MolSysViewer #390](https://git.uibcdf.org/MolI/molsysviewer/issues/390)
+
 The panel exposes actual initial readiness and can float/reset without replacing
 its live viewport. It always says that correspondence with the current Card is
 not established. The displayed name/digest describe the captured initial input,

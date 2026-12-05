@@ -36,7 +36,16 @@ def test_model_snapshot_is_detached_and_never_claims_card_identity(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "case", ["empty", "suffix", "encoded", "decoded", "invalid_gzip"]
+    "case",
+    [
+        "empty",
+        "suffix",
+        "encoded",
+        "decoded",
+        "invalid_gzip",
+        "compressed_h5bdm",
+        "oversize_h5bdm",
+    ],
 )
 def test_model_admission_is_bounded_and_disposable(tmp_path, monkeypatch, case):
     monkeypatch.setattr(_molecular, "ENCODED_LIMIT", 128)
@@ -47,6 +56,8 @@ def test_model_admission_is_bounded_and_disposable(tmp_path, monkeypatch, case):
         "encoded": ("input.bcif", b"x" * 129),
         "decoded": ("input.cif.gz", gzip.compress(b"x" * 257)),
         "invalid_gzip": ("input.pdb.gz", b"not gzip"),
+        "compressed_h5bdm": ("input.h5bdm.gz", gzip.compress(b"archive")),
+        "oversize_h5bdm": ("input.h5bdm", b"x" * 129),
     }[case]
     source = tmp_path / name
     source.write_bytes(raw)
@@ -59,3 +70,31 @@ def test_model_admission_is_bounded_and_disposable(tmp_path, monkeypatch, case):
         asyncio.run(model.close())
     assert source.read_bytes() == raw
     assert directory is None or not directory.exists()
+
+
+@pytest.mark.parametrize(
+    ("filename", "entry", "size", "accepted"),
+    [
+        ("input.h5bdm", "benzene_ensemble", 256, True),
+        ("input.h5bdm", "benzene_ensemble", 257, False),
+        ("input.h5bdm", None, 129, False),
+        ("input.h5bdm", " ", 128, False),
+        ("input.pdb", "benzene_ensemble", 128, False),
+    ],
+)
+def test_named_study_limit_requires_an_explicit_h5bdm_entry(
+    tmp_path, monkeypatch, filename, entry, size, accepted
+):
+    monkeypatch.setattr(_molecular, "ENCODED_LIMIT", 128)
+    monkeypatch.setattr(_molecular, "NAMED_STUDY_LIMIT", 256)
+    source = tmp_path / filename
+    source.write_bytes(b"x" * size)
+    model = _molecular._Molecular(source, entry=entry)
+    try:
+        if accepted:
+            assert model._capture().read_bytes() == source.read_bytes()
+        else:
+            with pytest.raises(ArgumentError):
+                model._capture()
+    finally:
+        asyncio.run(model.close())

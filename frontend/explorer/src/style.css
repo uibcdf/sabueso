@@ -97,3 +97,6 @@ dialog.close-workspace::backdrop{background:#17324d66}
   .topics button { flex: 0 0 10rem; }
   .main-reading { min-height: 430px; }
 }
+
+.standalone-model{display:flex;flex-direction:column;min-height:32rem;height:calc(100dvh - 9rem)}
+.standalone-model .molecular-panel{flex:1}
