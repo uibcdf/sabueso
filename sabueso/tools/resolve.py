@@ -10,9 +10,9 @@ the resolution (``resolution.decision["route"]``):
   ``omim:``, ``mesh:``, ``efo:``, ``ncit:``…) go to ``resolve_disease_card`` (#90).
   ``omim:`` and ``mesh:`` also name genes and chemicals: those have no MONDO
   equivalence and are reported as not found;
-- anything else, including UniProt accessions, ``pdb:`` ids and an ``EntityQuery`` (name
-  and organism), goes to ``resolve_protein_card``, whose resolver keeps its own rules
-  (ambiguity is reported, never silently chosen).
+- UniProt accessions, ``pdb_id:`` queries (with ``pdb:`` as an alias), names and
+  other queries go to ``resolve_protein_card``, whose resolver reports ambiguity
+  and records its decisions.
 
 ``entity_type`` overrides the namespace. Options are passed to the chosen tool; one it
 does not take is refused there, never ignored.
@@ -27,7 +27,11 @@ from smonitor import signal
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.card import Card
 from sabueso.core.source_acquisition import capture_acquisitions
-from sabueso.resolver.entity_resolver import EntityQuery, EntityResolution
+from sabueso.resolver.entity_resolver import (
+    PDB_QUERY_NAMESPACES,
+    EntityQuery,
+    EntityResolution,
+)
 
 PROTEIN, SMALL_MOLECULE, DISEASE = "protein", "small_molecule", "disease"
 
@@ -44,6 +48,8 @@ def _route(query: EntityQuery | str, entity_type: str | None) -> Tuple[str, str]
         if query.identifier is None:
             return PROTEIN, "name_and_organism"
         query = query.identifier
+    if query.partition(":")[0] in PDB_QUERY_NAMESPACES:
+        return PROTEIN, "default"
     namespace, _ = _parse(query)
     if namespace is not None:
         return SMALL_MOLECULE, f"namespace:{namespace}"

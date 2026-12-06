@@ -284,11 +284,12 @@ not promise card enrichment, live availability or public-package delivery.
   - Since 0.13.0: `extractions` accepts an `ExtractionStore` or its path. It explicitly
     applies original literal-rule results for the exact UniProt subject and records
     reuse. It does not execute extraction; fragment terms remain unknown.
-  - `query` is an identifier (UniProt accession, `pdb:`, `pubchem:`, `chembl:`,
+  - `query` is an identifier (UniProt accession, `pdb_id:`, `pubchem:`, `chembl:`,
     `pdb.ligand:`, `inchikey:`, a structure (`smiles:`, `inchi:`, matched by PubChem,
     #93), a disease id: `mondo:`, `doid:`, `orphanet:`, `omim:`,
     `mesh:`, `efo:`… (#90)) or an `EntityQuery(name=..., organism=...,
     include_subtaxa=...)`. `entity_type` is `protein`, `small_molecule` or `disease`.
+    PDB entry queries accept the input alias `pdb:` and return `pdb:<id>` references.
   - Options go to the card tool. For proteins:
     - `structures`, `interfaces`, `ligand_sites`, `family_sites`;
     - `chembl`, `bindingdb` (`{"cutoff", "limit"}`), `pubchem_bioassay` (`True` or

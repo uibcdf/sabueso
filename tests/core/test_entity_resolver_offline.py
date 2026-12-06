@@ -252,8 +252,11 @@ def test_unknown_policy_is_rejected():
 # Step 4b: PDB entry identifiers (A11)
 
 
-def test_a11_pdb_entry_resolves_to_a_structure_record_and_its_proteins(resolver):
-    res = resolver.resolve("pdb:1tcd")
+@pytest.mark.parametrize("prefix", ["pdb_id", "pdb"])
+def test_a11_pdb_entry_resolves_to_a_structure_record_and_its_proteins(
+    resolver, prefix
+):
+    res = resolver.resolve(f"{prefix}:1tcd")
     assert (res.status, res.entity_ref) == ("resolved", "pdb:1TCD")
     assert res.qualifiers == {"record_type": "structure"}
     assert res.related == [

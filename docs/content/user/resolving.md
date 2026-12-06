@@ -18,7 +18,7 @@ print(resolution.decision["route"], resolution.decision["rules"])
 |---|---|
 | a UniProt accession (`P60174`, `uniprot:P60174`) | protein |
 | an isoform (`P60174-3`) | the protein, with the isoform in `resolution.qualifiers` |
-| `pdb:<id>` | the structure record: no card, and the proteins its entities map to in `resolution.related` |
+| `pdb_id:<id>` | a structure record with the mapped proteins in `resolution.related` |
 | `EntityQuery(name=..., organism=..., include_subtaxa=False)` | protein, found by name within an organism (taxon id or scientific name) |
 | `chembl:<id>` or a bare ChEMBL id | small molecule |
 | `pdb.ligand:<code>` | small molecule (PDB Chemical Component Dictionary) |
@@ -28,6 +28,9 @@ print(resolution.decision["route"], resolution.decision["rules"])
 
 Small-molecule cards are anchored at the standard InChIKey, whichever record the query
 names. `entity_type=` overrides the route.
+
+For `resolve("pdb_id:1TCD")`, the resolved structure reference is `pdb:1TCD`.
+`pdb:` is also accepted as an input alias.
 
 ### A structure as the query
 

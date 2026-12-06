@@ -3,8 +3,9 @@
 MVP implementation of the contract in ``devguide/archive/entity_resolver.md``
 (uibcdf/sabueso#6). It covers UniProtKB accessions (active primary, merged and demerged
 inactive, isoform) and protein name + organism searches resolved by an explicit,
-recorded preference policy, and PDB entry identifiers (``pdb:<id>``), which resolve to a
-structure record plus the protein entities its polymer entities map to.
+recorded preference policy, and PDB entry identifiers (``pdb_id:<id>`` with the
+compatibility alias ``pdb:<id>``). A PDB query resolves to a structure record and the
+proteins its polymer entities map to.
 
 Principles: never choose silently, keep "not found", "unsupported" and "error" apart,
 record every decision, and never create identity from identical sequences across
@@ -34,6 +35,7 @@ UNIPROT_ACCESSION = re.compile(
     r"^(?P<accession>[OPQ][0-9][A-Z0-9]{3}[0-9]"
     r"|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-(?P<isoform>[0-9]+))?$"
 )
+PDB_QUERY_NAMESPACES = ("pdb_id", "pdb")
 
 STATUSES = ("resolved", "ambiguous", "not_found", "unsupported", "error")
 
@@ -236,7 +238,9 @@ class EntityResolver:
                     )
                 decision["rules"].append("invalid_identifier_format")
                 return EntityResolution("unsupported", decision=decision)
-            if namespace == "pdb" and re.fullmatch(r"[0-9][A-Za-z0-9]{3}", value):
+            if namespace in PDB_QUERY_NAMESPACES and re.fullmatch(
+                r"[0-9][A-Za-z0-9]{3}", value
+            ):
                 return self._resolve_pdb(value.upper(), decision)
             decision["rules"].append(f"unsupported_namespace:{namespace}")
             return EntityResolution("unsupported", decision=decision)

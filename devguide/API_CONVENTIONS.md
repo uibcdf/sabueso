@@ -24,7 +24,8 @@ Canonical field path contract:
 ## Inputs
 - Accepted today (`sabueso.resolve`):
   - UniProt accessions;
-  - `pdb:<id>`, `pubchem:<cid>`, `chembl:<id>`, `pdb.ligand:<code>`,
+  - `pdb_id:<id>` (with `pdb:<id>` as a compatibility alias), `pubchem:<cid>`,
+    `chembl:<id>`, `pdb.ligand:<code>`,
     `inchikey:<key>`;
   - bare ChEMBL ids and standard InChIKeys;
   - an `EntityQuery` with a name and an organism.
