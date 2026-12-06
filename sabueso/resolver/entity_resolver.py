@@ -4,7 +4,7 @@ MVP implementation of the contract in ``devguide/archive/entity_resolver.md``
 (uibcdf/sabueso#6). It covers UniProtKB accessions (active primary, merged and demerged
 inactive, isoform) and protein name + organism searches resolved by an explicit,
 recorded preference policy, and PDB entry identifiers (``pdb_id:<id>`` with the
-compatibility alias ``pdb:<id>``). A PDB query resolves to a structure record and the
+aliases ``pdb:<id>`` and ``pdbid:<id>``). A PDB query resolves to a structure record and the
 proteins its polymer entities map to.
 
 Principles: never choose silently, keep "not found", "unsupported" and "error" apart,
@@ -35,7 +35,7 @@ UNIPROT_ACCESSION = re.compile(
     r"^(?P<accession>[OPQ][0-9][A-Z0-9]{3}[0-9]"
     r"|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-(?P<isoform>[0-9]+))?$"
 )
-PDB_QUERY_NAMESPACES = ("pdb_id", "pdb")
+PDB_QUERY_NAMESPACES = ("pdb_id", "pdb", "pdbid")
 
 STATUSES = ("resolved", "ambiguous", "not_found", "unsupported", "error")
 

@@ -289,7 +289,7 @@ not promise card enrichment, live availability or public-package delivery.
     #93), a disease id: `mondo:`, `doid:`, `orphanet:`, `omim:`,
     `mesh:`, `efo:`… (#90)) or an `EntityQuery(name=..., organism=...,
     include_subtaxa=...)`. `entity_type` is `protein`, `small_molecule` or `disease`.
-    PDB entry queries accept the input alias `pdb:` and return `pdb:<id>` references.
+    PDB entry queries accept `pdb:` and `pdbid:` as input aliases and return `pdb:<id>` references.
   - Options go to the card tool. For proteins:
     - `structures`, `interfaces`, `ligand_sites`, `family_sites`;
     - `chembl`, `bindingdb` (`{"cutoff", "limit"}`), `pubchem_bioassay` (`True` or

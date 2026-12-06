@@ -47,14 +47,16 @@ def test_a_protein_identifier_resolves_to_its_protein_card(resolver, query):
     }
 
 
-def test_a_pdb_entry_query_preserves_the_structure_reference(resolver):
-    card, resolution = sabueso.resolve("pdb_id:1TCD", resolver=resolver)
+@pytest.mark.parametrize("prefix", ["pdb_id", "pdb", "pdbid"])
+def test_a_pdb_entry_query_preserves_the_structure_reference(resolver, prefix):
+    card, resolution = sabueso.resolve(f"{prefix}:1TCD", resolver=resolver)
     assert card is None
     assert (resolution.status, resolution.entity_ref) == ("resolved", "pdb:1TCD")
 
 
-def test_a_malformed_pdb_entry_query_preserves_its_namespace(resolver):
-    card, resolution = sabueso.resolve("pdb_id:MONDO:0014221", resolver=resolver)
+@pytest.mark.parametrize("prefix", ["pdb_id", "pdb", "pdbid"])
+def test_a_malformed_pdb_entry_query_preserves_its_namespace(resolver, prefix):
+    card, resolution = sabueso.resolve(f"{prefix}:MONDO:0014221", resolver=resolver)
     assert card is None
     assert resolution.status == "unsupported"
     assert resolution.decision["sources"] == []

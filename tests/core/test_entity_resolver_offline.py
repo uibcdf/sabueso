@@ -252,7 +252,7 @@ def test_unknown_policy_is_rejected():
 # Step 4b: PDB entry identifiers (A11)
 
 
-@pytest.mark.parametrize("prefix", ["pdb_id", "pdb"])
+@pytest.mark.parametrize("prefix", ["pdb_id", "pdb", "pdbid"])
 def test_a11_pdb_entry_resolves_to_a_structure_record_and_its_proteins(
     resolver, prefix
 ):

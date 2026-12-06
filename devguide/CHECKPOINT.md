@@ -47,6 +47,12 @@ reuse. A refusal retains the status and limit as a failed request and keeps
 partial bodies out of the retrieval archive.
 [Sabueso #130](https://git.uibcdf.org/MolI/sabueso/issues/130)
 
+`resolve()` accepts `pdb_id:`, `pdb:` and `pdbid:` for PDB entry queries and
+returns the established `pdb:<accession>` reference. The 117 selected offline
+resolution, argument and structure tests passed. The [entity Deck plan](pending_proposals/pdb_entity_deck.md)
+starts with the text route and tracks native MolSys receiving through a public
+origin and correspondence interface. [Sabueso #156](https://git.uibcdf.org/MolI/sabueso/issues/156)
+
 The [native comparison review](pending_proposals/card_knowledge_comparison_exploration.md#default-compatibility-review-2026-12-05)
 reopened the original 0.17.0 TcTIM/HsTIM workspace and compared `@1` and `@2`
 over its exact captures. All 34 field states and nine relationship partitions

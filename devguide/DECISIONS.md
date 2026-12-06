@@ -3,12 +3,13 @@
 ## Use `pdb_id:` for PDB entry queries (2026-12-05)
 
 Document `pdb_id:<accession>` as the explicit PDB entry query in `resolve()` and
-in the planned `get_deck()` route. Accept `pdb:` as a compatibility alias. The
+in the planned `get_deck()` route. Accept `pdb:` and `pdbid:` as compatibility aliases. The
 resolved source record uses the existing `pdb:<accession>` reference in Cards,
 relationships and saved readings. [Sabueso #156](https://git.uibcdf.org/MolI/sabueso/issues/156)
 
-The omitted-underscore input alias `pdbid:` is a separate provider proposal.
-[MolSysMT #717](https://git.uibcdf.org/MolI/molsysmt/issues/717)
+Use the [PDB entity Deck plan](pending_proposals/pdb_entity_deck.md) for the text
+and MolSys inputs. The matching provider alias proposal is tracked in
+[MolSysMT #717](https://git.uibcdf.org/MolI/molsysmt/issues/717).
 
 ## Use the entity investigation rule for new ligand groupings (2026-12-01)
 

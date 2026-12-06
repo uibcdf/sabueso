@@ -30,7 +30,7 @@ Small-molecule cards are anchored at the standard InChIKey, whichever record the
 names. `entity_type=` overrides the route.
 
 For `resolve("pdb_id:1TCD")`, the resolved structure reference is `pdb:1TCD`.
-`pdb:` is also accepted as an input alias.
+`pdb:` and `pdbid:` are accepted as input aliases.
 
 ### A structure as the query
 

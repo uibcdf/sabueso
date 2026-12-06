@@ -10,9 +10,9 @@ the resolution (``resolution.decision["route"]``):
   ``omim:``, ``mesh:``, ``efo:``, ``ncit:``…) go to ``resolve_disease_card`` (#90).
   ``omim:`` and ``mesh:`` also name genes and chemicals: those have no MONDO
   equivalence and are reported as not found;
-- UniProt accessions, ``pdb_id:`` queries (with ``pdb:`` as an alias), names and
-  other queries go to ``resolve_protein_card``, whose resolver reports ambiguity
-  and records its decisions.
+- UniProt accessions, ``pdb_id:`` queries (including the ``pdb:`` and ``pdbid:``
+  aliases), names and other queries go to ``resolve_protein_card``, whose resolver
+  reports ambiguity and records its decisions.
 
 ``entity_type`` overrides the namespace. Options are passed to the chosen tool; one it
 does not take is refused there, never ignored.

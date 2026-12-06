@@ -892,7 +892,7 @@ pages and CIViC monthly accepted items are recovered. The implemented sections b
     numbering, with the assigning program (`provenance_source`, e.g. PROMOTIF; #80);
   - polymer entities, the other entities present, and bound ligands;
   - structure facts keep `pdb:<id>` as SourceAssertion subject;
-  - `EntityResolver` resolves `pdb_id:<id>` and its alias `pdb:<id>` to the structure record and its proteins.
+  - `EntityResolver` resolves `pdb_id:<id>` and its `pdb:<id>` and `pdbid:<id>` aliases to the structure record and its proteins.
 - **Notes**: one request per entry. Each ligand carries its per-instance neighbour residues (`rcsb_ligand_neighbors`), mapped to UniProt numbering through the entity alignment. Ligand lists include every non-polymer entity (buffers and solvents too). Each ligand carries the PDB "subject of investigation" flag and its provenance (`Author`, or `RCSB` for older entries), which `ligand_deck` uses by default (uibcdf/sabueso#25, item 3). RCSB returns entities in no fixed order, so the mapping sorts them.
 
 ### PDB (RCSB) — entry metadata cards (removed)
