@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from contextlib import closing
 
 import pytest
 
@@ -51,11 +52,11 @@ def test_unknown_sqlite_version_refused_and_metadata_kept(tmp_path, version):
     deck = original()
     path = tmp_path / "deck.sqlite"
     deck.to_sqlite(str(path))
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("UPDATE deck_meta SET format=?", (version,))
     with pytest.raises(StorageError, match="Unsupported Deck SQLite"):
         Deck.from_sqlite(str(path))
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         assert (
             json.loads(
                 connection.execute("SELECT meta_json FROM deck_meta").fetchone()[0]
@@ -69,7 +70,7 @@ def test_sqlite_version_one_and_without_metadata_table_remain_readable(tmp_path)
     path = tmp_path / "deck.sqlite"
     deck.to_sqlite(str(path))
     assert Deck.from_sqlite(str(path)).meta == deck.meta
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("DROP TABLE deck_meta")
     legacy = Deck.from_sqlite(str(path))
     assert legacy.meta == {} and legacy.cards[0].to_dict() == deck.cards[0].to_dict()
