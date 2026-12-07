@@ -107,10 +107,14 @@ The [integrated #156 checklist](pending_proposals/card_deck_tile_transition.md#c
 records the source, inventory, storage and Explorer handoffs. The targeted
 Linux reception passed 170 offline tests. It exercised deferred entry
 acquisition, typed references, repeated Card pins at different occurrences,
-and deposited and represented `1TCD` inputs. The native comparison retains distinct isomeric queries and
-the original atom pairs and order values. With the current MolSysMT reader
-the orders from the caffeine SDF retain their values and have `unassessed`
-origin. The positive check for certified origin follows MolSysMT #718.
+and deposited and represented `1TCD` inputs. The native comparison retains
+distinct isomeric queries and the original atom pairs and order values.
+MolSysMT `7ca43bc90` added explicit origin for the integer orders declared
+in SDF. Sabueso verifies the 25 pairs and origins for caffeine. With the
+frozen PubChem CID 5978 lookup, a matching SDF capture resolves to the
+source Card, while the SMILES-derived MolSys retains a local Card and its
+exact candidate. Ambiguous provider hits still remain unresolved.
+[MolSysMT #718](https://git.uibcdf.org/MolI/molsysmt/issues/718)
 The four automated Qt journeys and the offline reader of the original
 0.17.0 disease workspace passed on the integrated code. Their receipts
 and the first full Linux offline run's source inventory are under
@@ -120,8 +124,13 @@ skips and three failures. The corrections list the eight fixtures in the
 licence index, close the SQLite handles opened by Deck envelope tests and
 admit both exact PGA Card pins with the original CCD assertion. The four
 affected test modules pass all 53 cases with strict resource warnings. Sphinx
-and the fixture delivery and Card shape checks also pass. The corrected
-full checkpoint is tracked under `validation/tile-transition-recovery-2026-12-07`.
+and the fixture delivery and Card shape checks also pass. The next run
+completed its ordinary phase with 8,968 passes, ten skips and one failure
+after the editable MolSysMT checkout began reporting explicit SDF origins.
+Its raw result is under `validation/tile-transition-recovery-2026-12-07`.
+The updated acceptance cases and the checkpoint with detached Sabueso
+and MolSysMT revisions are tracked under
+`validation/tile-transition-bond-provenance-2026-12-07`.
 
 The [native comparison review](pending_proposals/card_knowledge_comparison_exploration.md#default-compatibility-review-2026-12-05)
 reopened the original 0.17.0 TcTIM/HsTIM workspace and compared `@1` and `@2`

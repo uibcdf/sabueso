@@ -282,12 +282,11 @@ def test_native_public_pdb_id_conversion_does_not_carry_a_deposit_origin(monkeyp
     ] == [248, 249]
 
 
-def test_native_compound_comparison_keeps_unassessed_origin_and_independent_assignment(
-    tmp_path,
-):
+def test_native_compound_comparison_respects_bond_order_provenance(tmp_path):
     from sabueso.tools.db.pubchem import FixturePubChemClient
 
     msm = pytest.importorskip("molsysmt")
+    chem = pytest.importorskip("rdkit.Chem")
     fixtures = json.loads((DATA / "pubchem/structures.json").read_text())
     original = fixtures["lookups"][0]
     native = msm.convert("smiles:" + original["query"], to_form="molsysmt.MolSys")
@@ -309,6 +308,7 @@ def test_native_compound_comparison_keeps_unassessed_origin_and_independent_assi
     (occurrence,) = candidate.meta["entity_inventory"]["rows"]
     resolution = occurrence["resolution"]
     assert resolution["reason"] == "bond_order_origin_unassessed"
+    assert set(resolution["chemistry"]["bond_order_origins"]) == {"unassessed"}
     assert resolution["candidate"]["structure_match"]["cids"] == ["5978"]
     assert resolution["chemical_comparison"]["status"] == "equal"
     assert "aromatic" in resolution["chemistry"]["covalent_multiplicity"]
@@ -330,6 +330,20 @@ def test_native_compound_comparison_keeps_unassessed_origin_and_independent_assi
         reopened.to_jsonl(saved)
     assert type(candidate).from_jsonl(saved).candidate_card(pin).pinned_ref() == pin
 
+    sdf = tmp_path / "pubchem-5978.sdf"
+    with chem.SDWriter(str(sdf)) as writer:
+        writer.write(chem.MolFromSmiles(original["query"]))
+    declared = msm.convert(str(sdf), stereo_engine="rdkit")
+    verified = sab.get_deck(declared, pubchem_client=client)
+    (row,) = verified.meta["entity_inventory"]["rows"]
+    result = row["resolution"]
+    assert set(result["chemistry"]["bond_order_origins"]) == {"explicit"}
+    assert result["reason"] == "verified_source_chemical_representation"
+    assert result["status"] == "resolved"
+    assert result["chemical_comparison"] == resolution["chemical_comparison"]
+    assert verified.cards[0].pinned_ref() == pin
+    assert verified.meta["entity_inventory"]["origin"] is None
+
     supported = sab.get_deck(
         native,
         pubchem_client=client,
@@ -350,7 +364,7 @@ def test_native_compound_comparison_keeps_unassessed_origin_and_independent_assi
             same_capture = super().structure(notation, structure)
             return {**same_capture, "cids": ["5978", "3717450"]}
 
-    unresolved = sab.get_deck(native, pubchem_client=AmbiguousFixture(DATA))
+    unresolved = sab.get_deck(declared, pubchem_client=AmbiguousFixture(DATA))
     report = unresolved.meta["entity_inventory"]["rows"][0]["resolution"]
     assert report["candidate"]["candidates"] == ["pubchem:5978", "pubchem:3717450"]
     assert ":local:" in unresolved.cards[0].id
@@ -386,25 +400,28 @@ def test_native_ligand_queries_keep_stereo_and_require_bond_completeness():
     assert len(queries) == 3
 
 
-def test_caffeine_keeps_each_native_bond_pair_without_inventing_order_origin():
+def test_caffeine_retains_the_declared_order_and_origin_on_each_bond():
     msm = pytest.importorskip("molsysmt")
     chem = pytest.importorskip("rdkit.Chem")
     path = msm.systems["caffeine"]["caffeine.sdf"]
     original = chem.SDMolSupplier(path, sanitize=False, removeHs=False)[0]
     expected = {
-        tuple(
-            sorted((bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()))
-        ): bond.GetBondTypeAsDouble()
+        tuple(sorted((bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()))): (
+            bond.GetBondTypeAsDouble(),
+            "explicit",
+        )
         for bond in original.GetBonds()
     }
     (occurrence,) = sab.get_deck(msm.convert(path)).meta["entity_inventory"]["rows"]
     chemistry = occurrence["resolution"]["chemistry"]
     observed = {
-        tuple(sorted(pair)): order
-        for pair, order in zip(
-            chemistry["bonded_atom_pairs"], chemistry["bond_orders"], strict=True
+        tuple(sorted(pair)): (order, origin)
+        for pair, order, origin in zip(
+            chemistry["bonded_atom_pairs"],
+            chemistry["bond_orders"],
+            chemistry["bond_order_origins"],
+            strict=True,
         )
     }
     assert observed == expected
-    assert Counter(observed.values()) == {1: 21, 2: 4}
-    assert chemistry["bond_order_origins"] == ["unassessed"] * len(expected)
+    assert Counter(order for order, _ in observed.values()) == {1: 21, 2: 4}

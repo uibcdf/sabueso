@@ -371,13 +371,11 @@ from fully described inputs. [CCD input](../../temp_data/pdb_ccd/BTS.json) · [P
 chemical state as the comparison. It reports stored values, their coverage
 and any bonds crossing the selection. In an offline check using MolSysMT's
 public caffeine SDF, all 21 single and four double bonds survived conversion
-to a native MolSys and matched the file by atom pair. The report marked all
-25 connections as explicit and the origin of all 25 order values as
-`unassessed`. If a choice between records depends on a bond order with
-unknown support, keep its stored value on the occurrence and
-return the candidates with that reason. MolSysMT owns the request to expose
-the origin when its reader or producer knows it. The PDB builder, protein
-comparisons and ligand cases with independent support can proceed now.
+to a native MolSys and matched the file by atom pair. MolSysMT `7ca43bc90`
+records those integer orders as explicit, and the Sabueso Deck retains
+that origin for each pair. If a choice between records depends on a bond
+order with unknown support, keep its stored value on the occurrence and
+return the candidates with that reason.
 [MolSysMT readiness report](https://git.uibcdf.org/MolI/molsysmt/issues/197) · [MolSysMT bond-order request #718](https://git.uibcdf.org/MolI/molsysmt/issues/718)
 
 The Deck builder retains the full input and reference isomeric SMILES in
@@ -385,10 +383,11 @@ The Deck builder retains the full input and reference isomeric SMILES in
 there is a single source-backed candidate. The three lactic acid inputs
 produce three distinct queries. Removing a single order stops the lookup
 and preserves the partial chemistry on the occurrence. The complete CID
-`5978` example compares equal to the PubChem reference, with a local Card
-until an independently supported assignment is supplied. The reader can
-open the exact retained PubChem Card via `Deck.candidate_card(ref)` even
-after saving and reopening the Deck with its original local member.
+`5978` example compares equal to the PubChem reference on both input paths.
+The test-generated SDF supplies explicit integer orders and resolves to the
+source Card. The SMILES-derived MolSys has unassessed order origins and
+retains a local Card. The reader can open its exact retained PubChem
+candidate via `Deck.candidate_card(ref)` after saving and reopening the Deck.
 [Native acceptance cases](../../tests/core/test_tile_transition_acceptance_offline.py)
 
 **Implementation order.** First expose the local sequence comparisons and
@@ -442,7 +441,7 @@ payload. The acquisition trace records the incoming request and runtime access.
 | Same molecule, different source support | Compare the two resolved protein occurrences. With identical molecular Card content, expect equal Card pins and distinct Deck origins. Exercise the named-entry build with RCSB corroborating the Card's existing UniProt link to `1TCD`. Expect two supporting sources, the same Card ID and a different Card pin from the UniProt-only build. Keep the experimental resolution on the Tile and the mapped residues on the association. Reopen both original revisions offline. |
 | Open `1TCD` later from the native Deck | Start from the resolved protein's seven UniProt references. Open only `1TCD` and inspect the deposited mapping. Verify that the native Deck still has an unspecified deposit of origin and its original member pins after save and reopen. |
 | Unnamed small molecule in a MolSys | Exercise the normal Deck builder on the complete CID `5978` control with its supported input descriptor and recover the source-backed Card. Distinguish the two lactic acid enantiomers from unspecified stereo, then repeat with missing bond orders or a cut covalent link. Preserve the native scope and report the missing chemistry before assigning an exact form. |
-| Stored bond order with unknown origin | Give the builder a bare MolSys and two reference records whose assignment depends on that order. Keep the local Card, both candidates, the stored value and its unknown origin after reopening. Once MolSysMT #718 supplies a public route, repeat the caffeine SDF control and verify each declared order on its original atom pair. |
+| Stored bond order and its origin | Keep the local Card, candidates, stored values and their unknown origins when the provider cannot confirm the assignment. Verify each declared order and its explicit origin against the corresponding atom pair in the original caffeine SDF. |
 | MolSys constructed in memory | Build the Deck from the supplied topology with network access disabled. Keep separate Cards for distinct native entities with the same names or sequences. |
 | Malformed input, missing entry, individual resolver failure or ambiguous identity | Test input, source and entity outcomes separately. A native Card retains its local fields when external identity is unresolved. The text route reports conflicts in its source mappings. |
 | Save and reopen an original and inspect a filtered or reordered Deck | Restore the exact inventory, Card pins and original occurrence links with acquisition disabled. Refuse an inconsistent entity-to-member association. Display original positions as original provenance in a derived Deck. |

@@ -112,8 +112,8 @@ predicted models.
 The development implementation ships the public `1TCD` header and REST
 records alongside the GraphQL fixture, plus the matched `4HHB` inputs.
 The new public APIs and retained Explorer journey run against these sources
-with networking disabled. Automatic native assignments that depend on the
-origin of a distinguishing bond order remain in MolSysMT #718. The extended
+with networking disabled. Native assignments use the order origin reported
+by MolSysMT and separately verify the reference descriptor. The extended
 catalogue continues one source or Tile kind at a time.
 Sabueso #156 covers the PDB and native molecular inventories. Disease migration and
 later Tile kinds have separate acceptance criteria.
@@ -208,9 +208,9 @@ For the native route, MolSysMT supplies the observations on each represented
 entity and the operations to compare sequences or chemical graphs. Sabueso
 queries reference sources, records the support for each candidate and decides
 which molecular Card the Deck occurrence references. It keeps a local Card
-when the observations leave several identities possible. This work can start
-with the existing interfaces. One ligand case needs MolSysMT to expose whether
-a distinguishing bond order was supplied or inferred when its origin is known.
+when the observations leave several identities possible. The MolSysMT SDF
+reader reports integer order values as explicit when the file declares them.
+Observations with unknown order origins retain their values and candidates.
 [Native identity responsibilities](pdb_entity_deck.md#responsibilities-of-sabueso-and-molsysmt) · [MolSysMT #718](https://git.uibcdf.org/MolI/molsysmt/issues/718)
 
 **Exit check.** With the frozen input, `get_deck("pdb_id:1TCD")`,
@@ -471,8 +471,10 @@ deposited assembly Tiles:
 | Explorer and historical compatibility | Linux Qt receipts cover the PDB Deck journey, the publication–assay–Card journey, the clinical study citation and both `2V5B` assemblies. An offline receiver reopened the 0.17.0 disease Card, Decks and source-linked Explorer workspace. Existing disease references and expansion entry points remain readable. |
 
 The native chemical comparison preserves the stored atom pairs, order values
-and origin from MolSysMT. The positive case for orders with explicitly
-supplied provenance remains conditional on [MolSysMT #718](https://git.uibcdf.org/MolI/molsysmt/issues/718).
+and origin from MolSysMT. The original caffeine SDF verifies each declared
+order in Sabueso. The frozen CID 5978 lookup exercises both resolution with
+explicit orders and candidate retention when order origins are unknown.
+[MolSysMT #718](https://git.uibcdf.org/MolI/molsysmt/issues/718) · [Native acceptance](../../tests/core/test_tile_transition_acceptance_offline.py)
 The four later Tile profiles remain proposals with their own acceptance cases.
 The [checkpoint](../CHECKPOINT.md) records integrated Linux qualification.
 
