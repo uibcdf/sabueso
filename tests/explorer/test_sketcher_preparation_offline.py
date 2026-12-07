@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 
@@ -15,37 +16,63 @@ from sabueso.explorer import _sketcher
 from sabueso.explorer import _sketcher_preparation as jobs
 from sabueso.explorer._deck_session import _DeckSession
 from sabueso.explorer._service import _Service
-from sabueso.explorer._sketcher import _PGA_DRAWING, _DrawingProfile, _Sketcher
+from sabueso.explorer._sketcher import _PGA_DRAWING, _Sketcher
 from sabueso.tools.card.small_molecule import single_molecule_card
 from sabueso.tools.db.pdb_ccd import FixtureCCDClient
 
 
-def test_public_pga_preparation_reuses_the_exact_retained_declaration(tmp_path):
+def test_public_pga_preparation_reuses_the_exact_retained_declaration(
+    monkeypatch, tmp_path
+):
     data = Path(__file__).resolve().parents[2] / "temp_data"
     ccd = FixtureCCDClient(data)
     card = single_molecule_card(ccd=ccd.components(["PGA"]))
+    historical_payload = card.to_dict()
+    historical_payload["meta"]["schema_version"] = "0.3.14"
+    historical = Card.from_dict(historical_payload)
     revised = Card.from_dict(card.to_dict())
     revised.meta["label"] = "A distinct capture of the same molecule"
 
     profile = json.loads(_PGA_DRAWING.read_text(encoding="utf-8"))
-    pin = profile.pop("card_ref")
-    assert card.pinned_ref() == pin != revised.pinned_ref()
+    assert historical.pinned_ref() == profile["card_ref"]
+    assert card.pinned_ref() in profile["compatible_card_refs"]
+    assert revised.pinned_ref() != card.pinned_ref()
     assert (
         profile["source_sha256"]
         == hashlib.sha256((data / "pdb_ccd" / "PGA.json").read_bytes()).hexdigest()
     )
-    sketcher = object.__new__(_Sketcher)
-    sketcher.drawings = {pin: _DrawingProfile(**profile)}
-    reading = _DeckSession(Deck([card, revised, card]), tmp_path)
+    bundle = tmp_path / "illustrative-bts.zip"
+    with ZipFile(bundle, "w") as archive:
+        archive.writestr(
+            "binding.json",
+            json.dumps(
+                {
+                    "consumerContext": {
+                        "sourceAssertionId": "unused",
+                        "card": "unused",
+                    },
+                    "sourceSha256": "unused",
+                }
+            ),
+        )
+        archive.writestr("document.json", "{}")
+        archive.writestr("source.json", "{}")
+    monkeypatch.setattr(
+        _sketcher, "_ARCHIVE_SHA256", hashlib.sha256(bundle.read_bytes()).hexdigest()
+    )
+    sketcher = _Sketcher(bundle)
+    cards = [card, revised, historical, card]
+    reading = _DeckSession(Deck(cards), tmp_path)
     refs = [item["ref"] for item in reading.panel()["items"]]
 
     def act(name, **options):
         return reading.dispatch({"name": name, "revision": reading.revision, **options})
 
-    for index in (0, 2):
+    for index in (0, 2, 3):
         panel = act("open", item_ref=refs[index])
         drawing = sketcher.describe(reading, panel)
         assert drawing["deck_occurrence"] == refs[index]
+        assert drawing["card_ref"] == cards[index].pinned_ref()
         assert drawing["source_assertion_id"] == profile["assertion_id"]
         request, expected = sketcher.preparation_request(reading, panel)
         assert expected == profile["document"]

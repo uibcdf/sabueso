@@ -8,7 +8,9 @@ import pytest
 import sabueso
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
-from sabueso.core.errors import StorageError
+from sabueso.core.errors import ArgumentError, StorageError
+from sabueso.core.source_assertion_store import make_source_assertion
+from sabueso.core.tile import Tile
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db.chembl import FixtureChEMBLClient
 from sabueso.tools.db.mondo import FixtureMONDOClient
@@ -142,6 +144,82 @@ def test_deck_terms_include_embedded_native_sources_and_original_identity(result
     admitted = results["targets"].admissible("redistribution")
     assert admitted.cards == results["targets"].cards
     assert admitted.meta["admission"]["rule"] == "disease_deck_admission@1"
+
+
+@pytest.mark.parametrize("format", ["jsonl", "sqlite"])
+@pytest.mark.parametrize("source", ["Reactome", "Unknown Tile source"])
+def test_tile_only_assertion_survives_export_and_governs_admission(
+    results, source, format, tmp_path, monkeypatch
+):
+    legacy = results["targets"]
+    disease = Card.from_dict(legacy.meta["support"]["input"]["card"])
+    original = disease.to_dict()
+    document = sabueso.get_tile(disease).to_dict()
+    document.pop("pin")
+    statement = make_source_assertion(
+        "annotations.presentation",
+        "synthetic source-terms control",
+        source,
+        "synthetic fixture",
+        "fixture retrieval",
+        subject_ref=document["subject_ref"],
+    )
+    document["additional_source_assertions"] = [statement]
+    document["fields"]["annotations.presentation"] = {
+        "value": statement["asserted_value"],
+        "source_assertion_ids": [statement["id"]],
+    }
+    tile = Tile(document)
+    tile_pin = tile.pinned_ref()
+    item_ref = tile_pin + "#" + statement["id"]
+    assert source not in legacy.terms("redistribution")["sources"]
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Tile capture must be reused without resolving MONDO again")
+
+    monkeypatch.setattr(FixtureMONDOClient, "term", forbidden)
+    with pytest.warns(Warning):
+        deck = sabueso.disease_targets(
+            tile,
+            limit=3,
+            mondo_client=FixtureMONDOClient("temp_data"),
+            resolver=EntityResolver(FixtureUniProtClient("temp_data")),
+            open_targets_client=FixtureOpenTargetsClient("temp_data"),
+            orphadata_client=FixtureOrphadataClient("temp_data"),
+        )
+    card = deck.cards[0]
+    answer = deck.explain(card.id)
+    assert answer["support"]["status"] == "recorded"
+    assert answer["support"]["input_tile_ref"] == tile_pin
+    assert answer["basis"]["derivation"]["inputs"][0] == tile_pin
+    assert disease.to_dict() == original
+    assert deck.meta["support"]["input"]["card"] == original
+    assert source in deck.terms("redistribution")["sources"]
+
+    path = tmp_path / f"deck.{format}"
+    getattr(deck, f"to_{format}")(str(path))
+    imported = getattr(Deck, f"from_{format}")(str(path))
+    store = sabueso.KnowledgeStore(tmp_path / "fresh.db")
+    reopened = store.load_deck(store.save_deck(imported, "disease"))
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    assert reopened.explain(card.id) == answer
+    assert reopened.tile().to_dict() == tile.to_dict()
+    assert store.source_assertion(item_ref) == statement
+    with pytest.raises(StorageError, match="pinned Tile"):
+        store.source_assertion(tile.id + "#" + statement["id"])
+    if source == "Reactome":
+        admitted = reopened.admissible("redistribution")
+        assert admitted.cards == reopened.cards
+        assert admitted.meta["admission"]["retained_support_tile_ref"] == tile_pin
+    else:
+        with pytest.raises(ArgumentError, match="shared disease support") as caught:
+            reopened.admissible("redistribution")
+        group = next(
+            group
+            for group in caught.value.admission_report["cards"]
+            if group["card_id"] == tile_pin
+        )
+        assert [row["id"] for row in group["unknown"]] == [item_ref]
 
 
 def test_ordinary_deck_admission_preserves_unrelated_support_metadata(results):

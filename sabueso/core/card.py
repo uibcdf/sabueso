@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any, Dict, List
 
 from sabueso._private.argdigest import arg_digest
@@ -13,7 +14,7 @@ from .region_requests import DEFAULT_REGION_BUDGET, receiving
 from .relationship_store import Relationship, RelationshipStore
 from .source_assertion_store import SourceAssertionStore
 
-CARD_SCHEMA_VERSION = "0.3.14"
+CARD_SCHEMA_VERSION = "0.3.15"
 
 
 def make_card_id(entity_type: str, subject_ref: str) -> str:
@@ -223,6 +224,45 @@ class Card:
         from .residue_composition import residue_composition
 
         return residue_composition(self, residues, sequence_ref, source_assertions)
+
+    @receiving
+    @arg_digest()
+    def pdb_entries(self, skip_digestion=False, *, related_tiles=()):
+        """Read captured PDB associations and bind any explicitly supplied entry Tiles."""
+        from .errors import ArgumentError
+
+        pins = {}
+        for tile in related_tiles:
+            if tile.kind != "pdb_entry":
+                raise ArgumentError("PDB associations require entry Tiles.")
+            pin = tile.pinned_ref()
+            if tile.subject_ref in pins and pins[tile.subject_ref] != pin:
+                raise ArgumentError("Supply one captured revision per PDB entry.")
+            pins[tile.subject_ref] = pin
+        results = []
+        card_ref = self.pinned_ref()
+        for relationship in self.relationships():
+            if relationship["predicate"] not in ("has_structure", "observed_in"):
+                continue
+            if relationship["object_ref"].startswith("pdb:"):
+                results.append(
+                    {
+                        "entry_ref": relationship["object_ref"],
+                        **(
+                            {"tile_ref": pins[relationship["object_ref"]]}
+                            if relationship["object_ref"] in pins
+                            else {}
+                        ),
+                        "relationship": copy.deepcopy(relationship),
+                        "support": [
+                            card_ref + "#" + identifier
+                            for identifier in relationship.get(
+                                "source_assertion_ids", ()
+                            )
+                        ],
+                    }
+                )
+        return results
 
     @receiving
     @arg_digest()

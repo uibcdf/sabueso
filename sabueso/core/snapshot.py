@@ -114,7 +114,7 @@ def parse_ref(ref: str) -> Ref:
         raise StorageError(f"A card reference is text, not {type(ref).__name__}.")
     rest, _, item = ref.strip().partition("#")
     card_id, at, snapshot = rest.partition("@")
-    if not CARD_ID.fullmatch(card_id):
+    if not CARD_ID.fullmatch(card_id) or card_id.startswith("sabueso:tile:"):
         raise StorageError(
             f"{ref!r} does not start with a card id such as "
             "'sabueso:protein:uniprot:P52270'."

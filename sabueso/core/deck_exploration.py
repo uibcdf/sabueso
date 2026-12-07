@@ -160,6 +160,14 @@ class DeckView:
     def items(self):
         return tuple(DeckMember(self, position) for position in self._positions)
 
+    def pdb_entry(self):
+        """The captured deposit of this Deck, if the input named one."""
+        from .tile import Tile
+
+        origin = self._owner._metadata.get("entity_inventory", {}).get("origin")
+        captured = self._owner._metadata.get("tiles", {}).get(origin)
+        return Tile.from_dict(captured) if captured else None
+
     @arg_digest()
     def member(self, member_ref, skip_digestion=False):
         for position in self._positions:
@@ -344,6 +352,9 @@ class DeckExplorer:
         self._initialize_capture(self._metadata, self._captures, self._inputs)
 
     def _initialize_capture(self, metadata, captures, inputs):
+        from .deck import validate_inventory_binding
+
+        validate_inventory_binding(metadata, [captures[key].pin for key in inputs])
         self._metadata, self._captures, self._inputs = metadata, captures, tuple(inputs)
         self.mode = "live"
         self._saved_bundles = None
@@ -399,7 +410,7 @@ class DeckExplorer:
         card_id = capture.data["meta"].get("card_id")
         membership = self._metadata.get("membership")
         stated = isinstance(membership, dict) and card_id in membership
-        return {
+        context = {
             "member_ref": self._member_refs[position],
             "position": position,
             "card_ref": capture.pin,
@@ -411,6 +422,13 @@ class DeckExplorer:
                 "value": deepcopy(membership[card_id]) if stated else None,
             },
         }
+        inventory = self._metadata.get("entity_inventory")
+        if self._metadata.get("kind") == "sabueso.entity_inventory@1":
+            original = inventory["member_occurrences"][position]
+            context["entity_occurrence"] = (
+                deepcopy(inventory["rows"][original]) if original is not None else None
+            )
+        return context
 
     def _open(self, position, origin):
         from .card_access import CardAccess

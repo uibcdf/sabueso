@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-05**. Start from `main` in
+Current working-state checkpoint is **2026-12-07**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
@@ -50,8 +50,78 @@ partial bodies out of the retrieval archive.
 `resolve()` accepts `pdb_id:`, `pdb:` and `pdbid:` for PDB entry queries and
 returns the established `pdb:<accession>` reference. The 117 selected offline
 resolution, argument and structure tests passed. The [entity Deck plan](pending_proposals/pdb_entity_deck.md)
-starts with the text route and tracks native MolSys receiving through a public
-origin and correspondence interface. [Sabueso #156](https://git.uibcdf.org/MolI/sabueso/issues/156)
+starts with the text route. Both routes use the same Card ID for a resolved
+molecule. The requested PDB entry can supply additional molecular assertions
+and yield another revision of that Card. The Deck records the named entry
+or the supplied MolSys topology as its origin.
+The reviewed default asks for the full deposited inventory. On `1TCD`, the
+revision-matched archive declares protein and water. Both unnamed native
+chains match `P52270` over their full observed lengths in a 13-record search.
+Automatic assignment of that accession from the bare object remains open.
+The [native identity study](pending_proposals/pdb_entity_deck.md#identifying-molecules-when-the-entity-name-is-missing)
+also documents a match for an unnamed small molecule using the existing PubChem resolver.
+The development checkout implements the public RCSB reader, PDB and native
+MolSys Decks, and typed Tile storage. The frozen `1TCD` case declares protein
+and water. The frozen `4HHB` case declares two protein entities, HEM, PO4
+and water. Explorer can open the original entry, inspect its sources and
+return to the exact Deck occurrence from a saved reading. Python can open a
+disease Tile, build target or drug Decks from it and read original disease
+Cards. The first assay, publication and clinical study Tile profiles read
+the records and provenance in their respective source captures.
+The offline `1KLG` journey now saves from a molecular Card overview and
+reopens at the same occurrence. Linux Qt WebEngine 6.11.2 verified reopening
+chain C in a new process and returning through the pinned PDB Tile to the
+original chain A Card. The frozen RCSB response supports distinct chain
+ranges and leaves the inventory partial.
+[Explorer acceptance](pending_proposals/card_deck_tile_transition.md#4-receive-the-same-objects-in-explorer)
+The identifier forms of `disease_targets()` and `disease_drugs()` now retain
+the original disease Tile in the molecular Deck, including its terms and
+its exact assertion references. The development reader reopened the disease
+Card, mixed Deck and source-linked Explorer workspace produced by the
+`0.17.0` tag. Explicit conversion preserved the original Card pin and
+produced a separately citable Tile.
+[Disease Tile migration](pending_proposals/card_deck_tile_transition.md#5-migrate-disease-workflows)
+The public BTS publication and assay Tiles now verify the native ChEMBL
+document binding in both directions. In Explorer, the saved publication
+opens assay `CHEMBL5138431` and its retained molecule Card. A new Qt
+process reopened the saved Card and returned to activity `24815542` and
+its original measurement in the same Deck occurrence.
+[Publication, assay and Card route](pending_proposals/card_deck_tile_transition.md#6-add-further-kinds-by-scientific-workflow)
+Explorer also opens a standalone study Tile with explicitly retained
+publications. Linux Qt WebEngine reopened the `NCT00123916` workspace at
+PMID `18585495`, checked its original `BACKGROUND` citation and returned to
+the same study view. The shared `validation/clinical-tile-citation.kqsApN6f`
+receipt fixes both captures and the registry statement.
+[Transition plan](pending_proposals/card_deck_tile_transition.md#implementation-order-and-acceptance) · [Public source exploration](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
+The [candidate study](pending_proposals/tile_candidates.md)
+verified eleven direct subject lookups and four context-bound profiles in its
+first survey, with 26 selected offline cases passing. The second survey
+examined five more subjects using existing readers. The two deposited
+assemblies of `2V5B` now reopen as separately citable Tiles. Qt recovered
+each native declaration and the same source view after reopening the
+workspace. [Assembly Tile receipt](pending_proposals/card_deck_tile_transition.md#choosing-the-next-tile-after-those-workflows) ·
+[Additional profiles](pending_proposals/tile_candidates.md#five-additional-profiles)
+[Sabueso #156](https://git.uibcdf.org/MolI/sabueso/issues/156)
+
+The [integrated #156 checklist](pending_proposals/card_deck_tile_transition.md#compatibility-and-completion)
+records the source, inventory, storage and Explorer handoffs. The targeted
+Linux reception passed 170 offline tests. It exercised deferred entry
+acquisition, typed references, repeated Card pins at different occurrences,
+and deposited and represented `1TCD` inputs. The native comparison retains distinct isomeric queries and
+the original atom pairs and order values. With the current MolSysMT reader
+the orders from the caffeine SDF retain their values and have `unassessed`
+origin. The positive check for certified origin follows MolSysMT #718.
+The four automated Qt journeys and the offline reader of the original
+0.17.0 disease workspace passed on the integrated code. Their receipts
+and the first full Linux offline run's source inventory are under
+`validation/tile-transition-final-2026-12-07` in the shared data.
+The first full run executed 10,679 cases with 10,666 passes, ten expected
+skips and three failures. The corrections list the eight fixtures in the
+licence index, close the SQLite handles opened by Deck envelope tests and
+admit both exact PGA Card pins with the original CCD assertion. The four
+affected test modules pass all 53 cases with strict resource warnings. Sphinx
+and the fixture delivery and Card shape checks also pass. The corrected
+full checkpoint is tracked under `validation/tile-transition-recovery-2026-12-07`.
 
 The [native comparison review](pending_proposals/card_knowledge_comparison_exploration.md#default-compatibility-review-2026-12-05)
 reopened the original 0.17.0 TcTIM/HsTIM workspace and compared `@1` and `@2`

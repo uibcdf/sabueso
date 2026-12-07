@@ -25,16 +25,24 @@ no entry and ``ConnectorError`` when the source cannot answer.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 from sabueso._private.argdigest import arg_digest
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.rcsb_acquisition import summarize
+from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import acquisition, capture_acquisitions
-from sabueso.tools.db._http import stamp, urlopen
+from sabueso.tools.db._http import json_response_budget, stamp, urlopen
+from sabueso.tools.db._rcsb_entry import (
+    HEADER_BYTES,
+    EntryResult,
+    read_header,
+    revision,
+)
 from sabueso.tools.db._record import online, source_record
 
 RCSB_GRAPHQL = "https://data.rcsb.org/graphql"
@@ -63,6 +71,10 @@ STRUCTURE_QUERY = """query($id: String!) { entry(entry_id: $id) {
     rcsb_polymer_entity_feature { type name
       feature_positions { beg_seq_id end_seq_id } }
     rcsb_polymer_entity_container_identifiers { entity_id auth_asym_ids uniprot_ids }
+    uniprots {
+      rcsb_uniprot_container_identifiers { uniprot_id }
+      rcsb_uniprot_protein { name { value provenance_code } }
+    }
     rcsb_polymer_entity_align { reference_database_name reference_database_accession
       aligned_regions { entity_beg_seq_id ref_beg_seq_id length } }
     polymer_entity_instances {
@@ -126,9 +138,76 @@ def fetch_many(client: Any, pdb_ids: Any) -> Dict[str, Any]:
     return out
 
 
+def _summarize_entry_resource(result, query, fixture, requests):
+    if isinstance(result, Exception):
+        return {}
+    payload, retrieved = result
+    return {
+        "outcome": "received",
+        "count": 1,
+        "retrieved_at": retrieved,
+        "response_identity": (
+            {"basis": "original_bytes", "hash": f"sha256:{payload['sha256']}"}
+            if query.get("kind") is None
+            else {
+                "basis": "decoded_native_record",
+                "hash": digest(canonical_json(payload)),
+            }
+        ),
+    }
+
+
 class OnlineRCSBClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition("RCSB PDB", "entry_header", summarize=_summarize_entry_resource)
+    def fetch_entry_header(self, pdb_id: str):
+        retrieval = stamp("RCSB PDB")
+        url = f"https://files.rcsb.org/download/{pdb_id.lower()}-noatom.xml.gz"
+        try:
+            with json_response_budget(HEADER_BYTES):
+                with urlopen(url, timeout=self.timeout, bounded_json=True) as response:  # nosec - fixed archive URL
+                    raw = response.read(HEADER_BYTES + 1)
+        except (HTTPError, URLError, TimeoutError, OSError) as exc:
+            if isinstance(exc, HTTPError):
+                exc.close()
+            raise ConnectorError(
+                f"RCSB header request for {pdb_id} failed: {exc}"
+            ) from exc
+        return read_header(raw), retrieval.value
+
+    @acquisition("RCSB PDB", "entry_resource", summarize=_summarize_entry_resource)
+    def fetch_entry_resource(self, pdb_id, kind, member_id=None):
+        allowed = {
+            "entry",
+            "assembly",
+            "polymer_entity",
+            "nonpolymer_entity",
+            "branched_entity",
+            "polymer_entity_instance",
+            "nonpolymer_entity_instance",
+            "branched_entity_instance",
+        }
+        if kind not in allowed or not re.fullmatch(r"[0-9][A-Z0-9]{3}", pdb_id):
+            raise ConnectorError("Invalid RCSB entry resource address.")
+        if (kind == "entry" and member_id is not None) or (
+            kind != "entry" and not re.fullmatch(r"[A-Za-z0-9_]+", member_id or "")
+        ):
+            raise ConnectorError("Invalid RCSB entry member ID.")
+        retrieval = stamp("RCSB PDB")
+        suffix = "" if member_id is None else "/" + member_id
+        url = f"https://data.rcsb.org/rest/v1/core/{kind}/{pdb_id}{suffix}"
+        try:
+            with urlopen(url, timeout=self.timeout, expect_json=True) as response:  # nosec - fixed RCSB endpoint
+                record = json.load(response)
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+            if isinstance(exc, HTTPError):
+                exc.close()
+            raise ConnectorError(
+                f"RCSB {kind} request failed for {pdb_id}{suffix}: {exc}"
+            ) from exc
+        return record, retrieval.value
 
     def _post(
         self, query: str, pdb_id: str, variables: Dict[str, Any] | None = None
@@ -232,6 +311,37 @@ class FixtureRCSBClient:
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
 
+    @acquisition(
+        "RCSB PDB", "entry_header", fixture=True, summarize=_summarize_entry_resource
+    )
+    def fetch_entry_header(self, pdb_id: str):
+        path = self.directory / "rcsb_headers" / f"{pdb_id}.xml.gz"
+        try:
+            with path.open("rb") as stream:
+                raw = stream.read(HEADER_BYTES + 1)
+        except OSError as exc:
+            raise ConnectorError(
+                f"RCSB header fixture unavailable for {pdb_id}."
+            ) from exc
+        return read_header(raw), self.retrieved_at
+
+    @acquisition(
+        "RCSB PDB", "entry_resource", fixture=True, summarize=_summarize_entry_resource
+    )
+    def fetch_entry_resource(self, pdb_id, kind, member_id=None):
+        base = self.directory / "rcsb_core" / kind
+        path = (
+            base / f"{pdb_id}.json"
+            if member_id is None
+            else base / pdb_id / f"{member_id}.json"
+        )
+        try:
+            return json.loads(path.read_text(encoding="utf-8")), self.retrieved_at
+        except (OSError, ValueError) as exc:
+            raise ConnectorError(
+                f"RCSB {kind} fixture is unavailable or malformed."
+            ) from exc
+
     @acquisition("RCSB PDB", "structure", fixture=True, summarize=summarize)
     def fetch_structure(self, pdb_id: str) -> Tuple[Dict[str, Any], str]:
         pdb_id = pdb_id.upper()
@@ -271,3 +381,148 @@ def get_entry(identifier: str, client: Any = None, skip_digestion: bool = False)
     return source_record(
         "RCSB PDB", "entry", {"pdb_id": identifier.upper()}, retrieved_at, None, entry
     )
+
+
+def pdb_accession(identifier):
+    """Normalize an explicit or bare classic PDB entry query before acquisition."""
+    from sabueso.resolver.entity_resolver import PDB_QUERY_NAMESPACES
+
+    text = identifier.strip() if isinstance(identifier, str) else ""
+    prefix, separator, value = text.partition(":")
+    accession = value if separator else prefix
+    if (separator and prefix.lower() not in PDB_QUERY_NAMESPACES) or not re.fullmatch(
+        r"[0-9][A-Za-z0-9]{3}", accession
+    ):
+        raise ArgumentError(
+            "Expected a classic PDB entry accession.", argument="identifier"
+        )
+    return accession.upper()
+
+
+def _entry_resources(client, accession, expected_revision):
+    fetch = getattr(client, "fetch_entry_resource", None)
+    if fetch is None:
+        return [], [{"kind": "core_entry_resources", "reason": "client_scope"}]
+
+    def acquire(kind, member=None):
+        query = {"pdb_id": accession, "kind": kind, "member_id": member}
+        try:
+            native, retrieved = fetch(accession, kind, member)
+            if not isinstance(native, dict):
+                raise ConnectorError("RCSB returned a malformed core resource.")
+            if kind == "entry":
+                valid = (
+                    native.get("rcsb_id") == accession
+                    and expected_revision is not None
+                    and (
+                        revision(native.get("rcsb_accession_info")) == expected_revision
+                    )
+                )
+            else:
+                ids = native.get(f"rcsb_{kind}_container_identifiers") or {}
+                key = (
+                    "asym_id"
+                    if kind.endswith("_instance")
+                    else "assembly_id"
+                    if kind == "assembly"
+                    else "entity_id"
+                )
+                valid = ids.get("entry_id") == accession and str(ids.get(key)) == member
+            if not valid:
+                raise ConnectorError(
+                    "RCSB core resource identity or revision disagrees with the entry."
+                )
+        except (ConnectorError, RecordNotFoundError) as exc:
+            gaps.append({**query, "reason": str(exc)})
+            return None
+        records.append(source_record("RCSB PDB", kind, query, retrieved, None, native))
+        return native
+
+    records, gaps = [], []
+    root = acquire("entry")
+    if root is None:
+        return records, gaps
+    directory = root.get("rcsb_entry_container_identifiers")
+    if not isinstance(directory, dict):
+        return records, [
+            {"kind": "entry", "reason": "RCSB resource directory unavailable"}
+        ]
+    for kind in ("assembly", "polymer_entity", "nonpolymer_entity", "branched_entity"):
+        member_ids = directory.get(f"{kind}_ids")
+        if member_ids is None:
+            continue
+        if not isinstance(member_ids, list):
+            gaps.append({"kind": kind, "reason": "Invalid resource directory."})
+            continue
+        for member_id in dict.fromkeys(member_ids):
+            native = acquire(kind, str(member_id))
+            if native is None or kind == "assembly":
+                continue
+            ids = native.get(f"rcsb_{kind}_container_identifiers", {}).get("asym_ids")
+            if not isinstance(ids, list):
+                gaps.append(
+                    {
+                        "kind": kind,
+                        "member_id": member_id,
+                        "reason": "Instance directory unavailable.",
+                    }
+                )
+                continue
+            for asym_id in dict.fromkeys(ids):
+                acquire(f"{kind}_instance", str(asym_id))
+    return records, gaps
+
+
+@capture_acquisitions
+@arg_digest()
+def explore_entry(
+    identifier: str,
+    scope: str = "all",
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Read an RCSB entry into an explorable capture with explicit coverage."""
+    accession = pdb_accession(identifier)
+    if scope not in {"all", "deposited"}:
+        raise ArgumentError("Expected 'all' or 'deposited'.", argument="scope")
+    client = online(client, OnlineRCSBClient)
+    entry = get_entry(accession, client=client)
+    complete = EntryResult(entry, scope=scope)
+    resources, gaps = (
+        _entry_resources(client, accession, complete.revision)
+        if scope == "all"
+        else ([], [])
+    )
+    envelope = None
+    reason = None
+    get_header = getattr(client, "fetch_entry_header", None)
+    if get_header is None:
+        reason = "The client supplies no archive header."
+    else:
+        try:
+            header, retrieved = get_header(accession)
+        except (ConnectorError, RecordNotFoundError) as exc:
+            reason = str(exc)
+        else:
+            envelope = source_record(
+                "RCSB PDB",
+                "entry_header",
+                {"pdb_id": accession},
+                retrieved,
+                None,
+                header,
+            )
+    return EntryResult(
+        entry, envelope, reason, scope=scope, resources=resources, gaps=gaps
+    )
+
+
+@capture_acquisitions
+@arg_digest()
+def get_deposited_entities(
+    entry_input: Any, client: Any = None, skip_digestion: bool = False
+):
+    """Read the deposited inventory from an entry query or an existing capture."""
+    if isinstance(entry_input, EntryResult):
+        return entry_input.inventory
+    return explore_entry(entry_input, scope="deposited", client=client).inventory

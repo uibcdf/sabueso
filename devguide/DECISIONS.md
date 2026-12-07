@@ -1,5 +1,59 @@
 # Sabueso — Decision Log
 
+## Expose each source's results independently of Cards and Tiles (2026-12-06)
+
+Each database or online service should have a public Sabueso module with
+focused data getters and a hierarchical object for the complete accessible
+resource. The same source-specific parser serves those two interfaces and
+the knowledge mappings. The resource exposes its native fields, source
+locations and acquisition coverage. The first application is the RCSB entry
+reader used by the PDB Tile and molecular Deck. [Source access design](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
+
+## Resolve molecular identities from a supplied MolSys in Sabueso (2026-12-06)
+
+MolSysMT exposes what a supplied system contains and provides operations to
+compare sequences and chemical graphs. Sabueso uses those observations to
+search reference sources, evaluate candidates and record the basis for a
+molecular Card. An unresolved entity keeps its local Card and candidates.
+The Deck occurrence retains the observed chains or chemical state. A resolved
+protein Card can list its known PDB entries while the origin of the supplied
+system remains unspecified. [Native identity plan](pending_proposals/pdb_entity_deck.md#responsibilities-of-sabueso-and-molsysmt)
+
+## Cards, Decks and Tiles (2026-12-05)
+
+Reserve *Card* for a molecular entity and *Deck* for a collection of molecular
+Cards. Use *Tile* (Spanish *ficha*) for a structured, reusable knowledge unit
+with its own subject, such as a disease or a PDB entry. A Card can link to
+several Tiles, and several Cards can link to the same Tile. Either subject can
+be the starting point for reading the association.
+
+A Card can list the associations supported by its capture. A related
+Card or Tile is opened on request or when a query needs data beyond that
+capture. The same rule applies to further links from the opened object.
+[Association scope](pending_proposals/card_deck_tile_transition.md#when-to-open-a-related-card-or-tile)
+
+The current disease resolver and saved disease readings use Cards. The
+[transition plan](pending_proposals/card_deck_tile_transition.md) identifies
+the compatibility work. The [PDB entity Deck](pending_proposals/pdb_entity_deck.md)
+is the first proposed application of this vocabulary.
+
+## Share resolved Cards across Deck input routes (2026-12-05)
+
+`get_deck(pdb_id)` and `get_deck(molsys)` use the same molecular Card ID
+when both resolve the same entity. Identical Card content gives an exact
+shared pin. A protein Card holds the canonical sequence and links its
+known PDB entries through `has_structure`. The Deck retains the context
+of each occurrence, including the requested entry and its declarations or
+the observed chains and sequences in the supplied MolSys. A local Card
+represents an entity whose external identity is unresolved.
+
+On 2026-12-06 we agreed to use the requested PDB entry as a source during
+Card construction. A new molecular assertion or additional support for a
+Card relationship yields a distinct revision under the same ID. Experimental
+facts stay on the PDB Tile and chain mappings on the association. A later
+lookup can add that context to a MolSys reading. The original MolSys Deck
+still records its deposit of origin as unspecified. [Entity Deck plan](pending_proposals/pdb_entity_deck.md#shared-cards-and-structural-context)
+
 ## Use `pdb_id:` for PDB entry queries (2026-12-05)
 
 Document `pdb_id:<accession>` as the explicit PDB entry query in `resolve()` and

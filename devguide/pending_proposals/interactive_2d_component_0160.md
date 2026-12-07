@@ -239,8 +239,10 @@ The same visual ZIP and worker prepare the exact public fixture-derived
 PGA Card (2-phosphoglycolic acid). Use `FixtureCCDClient("temp_data")` with
 `single_molecule_card(ccd=client.components(["PGA"]))`. The admitted drawing
 uses the `SMILES_stereo` from the Card's `pdb.ligand:PGA` assertion. The
-bundled profile records the exact Card and assertion IDs, public source
-digest, and RDKit's version 1 drawing. The underlying wwPDB CCD fixture
+bundled profile records the exact Card pins for the original 0.3.14 and
+schema-only 0.3.15 rebuilds, their shared assertion ID, the public source
+digest, and RDKit's version 1 drawing. Each admitted reading resolves the
+CCD assertion in its own Card snapshot. The underlying wwPDB CCD fixture
 and its licence are recorded in [the fixture notice](../../temp_data/NOTICE.md).
 Sabueso presents the provider result as a depiction outside the Card's Knowledge.
 [Bundled profile](../../sabueso/explorer/_assets/pga_drawing.json)

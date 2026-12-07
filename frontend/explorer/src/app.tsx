@@ -22,10 +22,13 @@ type AssociationScope={rule:string;scope:string;matched_occurrences:number;selec
 type ReadingItem={ref:string;label:string;kind:string;open_label?:string;activity_destination?:'assay_context'|'publication_context';related_label?:string;display_label?:string|null;membership_preview?:{state:string;scope:string;text:string;complete:boolean}|null;preview?:Preview;query_record?:{reference:string;role:string;kind:string;query:string}|null;comparison_candidate?:boolean};
 type DeckChoice=Pick<ReadingItem,'ref'|'label'|'kind'|'display_label'>;
 type DeckComparisonPicker={first:DeckChoice|null;choose:(item:ReadingItem)=>void};
-type Panel={workspace?:'deck';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;linked_drawing?:LinkedDrawingBinding;drawingEpoch?:number;
+type Panel={workspace?:'deck'|'tile';indexed?:boolean;can_pin_reference?:boolean;deck_context?:{scope:'entry_occurrence';entry_position:number;current_card?:{card_ref:string}};revision:string;title:string;text:string;mode:string;profile:string;result_ref:string;view_ref:string;drawing?:Drawing;linked_drawing?:LinkedDrawingBinding;drawingEpoch?:number;
   topics:{name:string;description:string;availability?:string}[];items:ReadingItem[];orientation?:Overview|null;ligand_card?:{state:'available'|keyof typeof ligandCardStatus}|null;graph?:Graph|null;association_scope?:AssociationScope|null;grain?:string|null;trail?:{index:number;title:string}[];
   can_compare?:boolean;knowledge_comparison?:CardComparison|null;
-  activity_source?:ActivitySource|null;publication_assays?:PublicationAssay[]|null;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
+  pdb_entry?:string;pdb_entry_sources?:boolean;pdb_entry_open?:boolean;
+  can_save_deck_journey?:boolean;
+  tile_summary?:Pick<ActivitySource,'fields'>|null;
+  activity_source?:ActivitySource|null;publication_assays?:PublicationAssay[]|null;can_open_assay_molecule?:boolean;offset:number;count:number;has_previous:boolean;has_next:boolean;can_back:boolean;can_save:boolean;can_related:boolean;can_explain?:boolean;
   full_text:null|{kind?:'text'|'sequence';text:string;offset:number;count:number;has_previous:boolean;has_next:boolean};saved_file:string|null;outcome:{status:string;reason?:string}};
 type QueryJob={ref:string;kind:string;query:string;state:'running'|'ready'|'failed'|'cancelled'|'opened';phase:string;error:string|null;worker_running:boolean;protein_source?:string;original_revision:string;original_resolution_revision:string};
 type Resolution={revision:string;kind:string;query:string;status:string;entity_ref:string|null;has_card:boolean;choices:{ref:string;entity_ref:string}[];choice_details?:Record<string,{title:string;context:string[]}>;source_access?:{count:number;outcome_counts?:Record<string,number>;rows:{source:string;operation:string;outcome:string;access:string;source_version:string}[];scope:string};original_text:string};
@@ -127,6 +130,8 @@ function Reading(){
       <span>{panel.full_text.count} characters · starting at {panel.full_text.offset}</span><button data-reading-control="next_text" disabled={busy||!panel.full_text.has_next} onClick={()=>void act('text_page',{offset:panel.full_text!.offset+4096})}>Next text</button></nav></section>}
     {panel.items.some(item=>item.preview)&&<div className="display-controls" role="group" aria-label="Reading presentation"><button data-reading-control="cards" disabled={busy} aria-pressed={mode==='cards'} onClick={()=>setDisplay('cards')}>Cards</button><button data-reading-control="table" disabled={busy} aria-pressed={mode==='table'} onClick={()=>setDisplay('table')}>Table</button>{panel.graph&&<button data-reading-control="graph" disabled={busy} aria-pressed={mode==='graph'} onClick={()=>setDisplay('graph')}>Relationship graph</button>}<button data-reading-control="values" disabled={busy} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Compact values':'Show values'}</button></div>}
     {panel.grain&&<p className="quiet">{panel.grain}</p>}
+    {panel.pdb_entry&&<button disabled={busy} onClick={()=>void act('pdb_entry')}>Open PDB entry {panel.pdb_entry.split(':').at(-1)}</button>}
+    {panel.pdb_entry_sources&&<button disabled={busy} onClick={()=>void act('pdb_source')}>View entry source statements</button>}
     {mode==='graph'&&panel.graph?<SourceGraph graph={panel.graph}/>:panel.items.length>0&&<section aria-label="Explore this reading" className={'items '+(mode==='table'?'table-items':'')}>
       {panel.items.map(item=>{
         const featured=featuredMeasurement(item);
@@ -183,6 +188,11 @@ function Reading(){
         <dt>{field.label}</dt><dd>{field.text}</dd>
       </div>)}
     </dl>}
+    {panel.tile_summary&&<dl className="activity-source-facts">
+      {panel.tile_summary.fields.map(field=><div key={field.label}>
+        <dt>{field.label}</dt><dd>{field.text}</dd>
+      </div>)}
+    </dl>}
     {panel.publication_assays&&<div className="activity-destinations" role="group" aria-label="Assays in this activity reading">
       {panel.publication_assays.length===0&&<p className="quiet">This activity reading has no retained assay link.</p>}
       {panel.publication_assays.map(assay=>assay.state==='available'?
@@ -190,6 +200,8 @@ function Reading(){
           onClick={()=>void act('publication_assay',{item_ref:assay.ref})}>{assay.label}</button>:
         <p key={assay.ref} className="quiet">{assay.label} · {assay.state==='not_saved'?'Detail outside the saved reading':assay.state==='ambiguous'?'Ambiguous retained context':'Detail unavailable in the retained activity'}</p>)}
     </div>}
+    {panel.can_open_assay_molecule&&<button className="specific-action" data-reading-control="assay_molecule"
+      disabled={busy} onClick={()=>void act('assay_molecule')}>Open retained molecule Card</button>}
     {panel.knowledge_comparison&&<ComparisonCaptures comparison={panel.knowledge_comparison}/>}
     {foldDetails?
       <details className="activity-details" data-reading-disclosure="activity_details">
@@ -685,14 +697,15 @@ function App(){
     </main>:!panel?<main className="welcome"><div className="eyebrow">Start an exploration</div><h2>What would you like to learn?</h2>
       <p>Choose an identifier to query public sources, or open a local Card or Deck to explore retained knowledge.</p>{entry}
       <button className="primary" disabled={!ready||busy||!!readingOpening||savingWorkspace} onClick={event=>chooseFile('card',event.currentTarget)}>Open a Card JSON file</button><p className="quiet">Opening files and browsing topics makes no source queries. No account required.</p></main>:
-    <main className="application"><aside><div className="eyebrow">{panel.profile.replaceAll('_',' ')} knowledge</div><h2>{panel.workspace==='deck'?'Choose a member':'Choose a topic'}</h2>
-      <form onSubmit={e=>{e.preventDefault();void act('search',{text:query});}}><label htmlFor="search">{panel.workspace==='deck'?'Filter member identifiers or natures':'Search retained content'}</label><div className="search"><input id="search" maxLength={512} value={query} onChange={e=>setQuery(e.target.value)} placeholder="A name, annotation, or term"/><button disabled={busy||!query.trim()}>Search</button></div></form>
-      <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
-        <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>
+    <main className={panel.workspace==='tile'?'application tile-application':'application'}>{panel.workspace!=='tile'&&<aside><div className="eyebrow">{panel.profile.replaceAll('_',' ')} knowledge</div><h2>{panel.workspace==='deck'?'Choose a member':'Choose a topic'}</h2>
+      {!panel.pdb_entry_open&&<form onSubmit={e=>{e.preventDefault();void act('search',{text:query});}}><label htmlFor="search">{panel.workspace==='deck'?'Filter member identifiers or natures':'Search retained content'}</label><div className="search"><input id="search" maxLength={512} value={query} onChange={e=>setQuery(e.target.value)} placeholder="A name, annotation, or term"/><button disabled={busy||!query.trim()}>Search</button></div></form>}
+      <nav className="topics" aria-label="Card topics">{panel.workspace==='deck'&&!panel.pdb_entry_open&&<><button onClick={()=>void act('metadata')} disabled={busy}>Original membership and metadata</button><button onClick={()=>void act('sort',{column:'label',descending:false})} disabled={busy}>Order by identifier</button><button onClick={()=>void act('sort',{column:'kind',descending:false})} disabled={busy}>Order by nature</button><button onClick={()=>void act('sort',{column:'label',descending:true})} disabled={busy}>Reverse identifier order</button></>}{panel.topics.map(topic=><button key={topic.name} disabled={busy} onClick={()=>void act('topic',{topic:topic.name})} data-topic={topic.name}>
+        <strong>{topic.name.replaceAll('_',' ')}</strong><span>{topic.description}</span>{topic.availability==='not_saved'&&<em>Not saved in this original reading</em>}</button>)}</nav></aside>}
       <section className="main-reading" aria-label="Knowledge workspace"><nav className="actions" aria-label="Reading navigation"><button disabled={busy||!panel.can_back} onClick={()=>void act('back')}>Back</button><button disabled={busy} onClick={()=>void act('overview')}>Overview</button><span/>{panel.deck_context!==undefined&&<button disabled={busy} onClick={()=>void act('deck')}>Return to Deck</button>}
         {panel.can_compare&&<button disabled={busy} aria-pressed={!!deckPicker}
           onClick={()=>setDeckComparison(deckPicker?null:{viewRef:panel.view_ref,first:null})}>{deckPicker?'Cancel Card comparison':'Compare captured Cards'}</button>}
-        <button disabled={busy||!!readingOpening||savingWorkspace||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||savingWorkspace||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></nav>
+        {panel.can_save_deck_journey&&<button disabled={busy||!!readingOpening||savingWorkspace} onClick={()=>void act('save_deck_journey')}>Save Deck journey</button>}
+        {panel.workspace!=='tile'&&<><button disabled={busy||!!readingOpening||savingWorkspace||!panel.can_save} onClick={()=>void act('save')}>{panel.workspace==='deck'?'Save Deck reading':'Save reading'}</button><button disabled={busy||!!readingOpening||savingWorkspace||!panel.saved_file} onClick={event=>void reopenSaved(event.currentTarget)}>Reopen saved</button></>}</nav>
         {deckPicker&&<p className="quiet" aria-live="polite">{deckPicker.first
           ?`First capture: ${deckPicker.first.display_label??deckPicker.first.label} · ${deckPicker.first.kind}. Choose a different captured protein Card.`
           :'Choose the first captured protein Card.'}</p>}

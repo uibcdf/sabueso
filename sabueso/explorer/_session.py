@@ -45,6 +45,7 @@ class _Session:
         from ._association_presentation import scope as association_scope
         from ._presentation import (
             activity_source_summary,
+            has_assay_molecule,
             item_actions,
             item_preview,
             knowledge_comparison,
@@ -97,6 +98,7 @@ class _Session:
             "publication_assays": None
             if assay_options is None
             else [option for _, option in assay_options],
+            **({"can_open_assay_molecule": True} if has_assay_molecule(view) else {}),
             "ligand_card": ligand_card(view),
             "graph": association_graph(view, visible) or relationship_graph(visible),
             "association_scope": association_scope(view, native),
@@ -158,6 +160,7 @@ class _Session:
             "orientation_field": {"path"},
             "ligand_card": set(),
             "publication_assay": {"item_ref"},
+            "assay_molecule": set(),
         }
         if drawing_source is not None:
             fields["drawing_source"] = set()
@@ -265,6 +268,26 @@ class _Session:
                 raise ArgumentError(
                     "Choose an available assay from this publication's retained activity."
                 )
+        elif name == "assay_molecule":
+            from ._presentation import has_assay_molecule
+
+            if not has_assay_molecule(self.current):
+                raise ArgumentError(
+                    "This assay does not hold a retained molecule Card."
+                )
+            molecule_ref = self.current.context["molecule_card_ref"]
+            destination = next(
+                (
+                    view
+                    for view, _, _ in self.history
+                    if view._route_catalog
+                    and view.title == "Card overview"
+                    and view.context.get("card_ref") == molecule_ref
+                ),
+                None,
+            )
+            if destination is None:
+                destination = self.explorer.overview()
         elif name == "orientation_field":
             from sabueso.core.card_orientation_v1 import reading
 

@@ -44,6 +44,14 @@ MIGRATION_RULE = "card_migration@1"
 #: templates. ``entity_types``, when given, limits a change to the cards it applies to
 #: (a molecule has no pathogen phenotypes, a protein no indications).
 SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
+    "0.3.15": [
+        {
+            "path": "source_assertion_store[].asserted_value.molecular_entity_declaration",
+            "filled_by": "entity_inventory",
+            "explicit_only": True,
+            "entity_types": ("molecular_entity",),
+        },
+    ],
     "0.3.14": [
         {
             "path": "relationships.has_predicted_structure.native_reference_context",

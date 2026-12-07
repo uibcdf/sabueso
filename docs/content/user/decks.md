@@ -6,6 +6,69 @@ deck.
 
 ## Building a deck, and saying why
 
+Use the PDB accession to read the deposited entities and their Sabueso Cards.
+The Deck retains the exact entry Tile and the supported mapping for each member.
+
+```python
+import sabueso as sab
+
+deck = sab.get_deck("pdb_id:1TCD")
+entry = deck.tile()
+print(entry.fields["resolution"])
+for member in deck.explore().overview().items():
+    print(member.context["entity_occurrence"])
+```
+
+The same accession can select the inputs for MolSysMT and Sabueso. If the
+project needs to verify a shared deposit revision, retain the original file
+or acquisition receipt used by MolSysMT and compare its accession and
+declared revision with the Tile. A call with an in-memory system describes
+its represented entities and keeps the deposit of origin unspecified.
+
+```python
+import molsysmt as msm
+
+molsys = msm.convert("1TCD")
+represented = sab.get_deck(molsys)
+```
+
+The deposited and represented Decks may have different member revisions.
+When independent source support identifies the same molecule, its Card ID is
+the same. The deposited entry can add a source statement to that Card. The
+native occurrence retains the observed chains and its identity outcome.
+Opening a captured Tile from a Deck works offline. Use
+`card.pdb_entries()` to list a protein's known PDB associations, then
+`sab.get_tile("pdb_id:1TCD")` to open an entry on demand.
+Pass `card.pdb_entries(related_tiles=[entry])` to include a captured entry's
+exact pin alongside the association. `sab.get_tile(entry)` reuses that capture.
+
+For a native Deck you can supply `sequence_references=` to compare the observed
+protein chains with a local collection. A chain match ranks candidates. Use
+`entity_assignments=` when a source explicitly identifies a represented entity.
+The Deck keeps the supporting record and the original native scope.
+A compound comparison can also retain a candidate Card from its source. Open
+the capture with `deck.candidate_card(pin)` using the occurrence's
+`candidate_card_ref`. The original member and its resolution stay in the Deck.
+
+Open a deposited assembly from its retained entry. Each assembly has its
+own pin and preserves its native generator and operator records.
+
+```python
+entry = sab.get_tile("pdb_id:2V5B")
+first = entry.assembly("1")
+second = entry.assembly("2")
+entry.save_reading("2v5b-assemblies.json.gz", related_tiles=[first, second])
+```
+
+Open that file with **Open reading…** in Explorer. Choose an assembly to
+inspect its operator expression, then choose **View original assembly
+declaration** for the exact source row.
+
+In Explorer, **Save Deck journey** on a PDB Deck member's overview keeps
+that molecular occurrence and the return through its PDB Tile, if you
+followed the Tile to get there. After reopening, use **Back** to return
+through the Tile. Use **Save reading** for an individual Card reading.
+
 ```python
 import sabueso
 from sabueso.core.deck import Deck
@@ -37,21 +100,23 @@ print(deck.meta["membership"], deck.meta["excluded"])
 
 ## Following relationships into a deck
 
-`sabueso.expand(card, predicate)` follows a card's relationships and returns a deck of
-the related entities' cards (rule `relationship_expansion@1`):
+`sabueso.expand_associations(card, predicate)` follows the requested molecular
+relationships and lists supported links to related Tiles. Open a selected Tile
+with `sabueso.get_tile(link["subject_ref"])`.
 
 ```python
-diseases = sabueso.expand(card, "associated_with")
-molecules = card.expand("has_bioactivity", limit=20)
-both = deck.expand(["associated_with", "has_bioactivity"])  # from every card
+associations = sabueso.expand_associations(
+    card, ["associated_with", "has_bioactivity"], limit=20
+)
+molecules = associations["deck"]
+disease_links = [link for link in associations["tiles"] if link["kind"] == "disease"]
 ```
 
 - Each member's basis names the card it came from, and every relationship and
   SourceAssertion that brought it: source, record, version and retrieval time.
-- Refs that name the same entity become one member, with all their statements. A DOID
-  term from DISEASES, a MONDO term from Open Targets and an Orphanet code from Orphadata
-  are one disease card when MONDO states it; a ChEMBL id and an InChIKey are one
-  molecule when the molecule's sources state it.
+- Molecular references become one member when their sources state that they
+  identify the same molecule. A disease link retains its source identifier
+  and support. Opening it uses MONDO's stated equivalences, where available.
 - What cannot be followed is excluded, with the reason:
   - `no_card_type`: Sabueso has no card for it, e.g. a Reactome pathway;
   - `not_resolved: <status>`: the resolution did not give a card;
@@ -59,9 +124,13 @@ both = deck.expand(["associated_with", "has_bioactivity"])  # from every card
     keeps expansion affordable. The entities with the most statements are followed
     first, and a cut is reported.
 - `options` passes resolve options per entity type:
-  `{"protein": {...}, "small_molecule": {...}, "disease": {...}}`. `terms` builds every
+  `{"protein": {...}, "small_molecule": {...}}`. `terms` builds every
   member under a terms profile ({doc}`terms`).
 - A predicate outside the relationship vocabulary is refused.
+
+Historical `expand()` workflows and saved Decks can also contain disease Cards.
+For a new disease workflow, open a disease Tile with `get_tile()` and pass it to
+`disease_targets()` or `disease_drugs()`.
 
 ## Explaining why
 
@@ -71,9 +140,10 @@ left out, it gives the exclusion and its reason. A card's SourceAssertions are t
 back with `card.explain(source_assertion_ids)`:
 
 ```python
-why = diseases.explain("sabueso:disease:mondo:MONDO:0014221")
-ids = [a["id"] for s in why["basis"]["statements"] for a in s["source_assertions"]]
-card.explain(ids)  # field, subject, source, record, version, retrieval, value
+if molecules.cards:
+    why = molecules.explain(molecules.cards[0].id)
+    ids = [a["id"] for s in why["basis"]["statements"] for a in s["source_assertions"]]
+    card.explain(ids)
 ```
 
 `deck.explain(card_id, structure_ref="pdb:1SUX", ...)` instead explains an item of the

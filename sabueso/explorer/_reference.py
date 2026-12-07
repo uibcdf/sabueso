@@ -6,6 +6,7 @@ from sabueso.core.card_exploration_storage import _rebind_view_registries
 from sabueso.core.errors import ArgumentError
 
 from ._deck_session import _DeckSession
+from ._tile_session import _TileSession
 
 
 def independent_reading(session):
@@ -21,6 +22,8 @@ def independent_readings(sessions):
     """
     memo = {}
     for session in sessions:
+        if isinstance(session, _TileSession):
+            continue
         if isinstance(session, _DeckSession):
             captures = session.explorer._captures
             memo[id(captures)] = captures

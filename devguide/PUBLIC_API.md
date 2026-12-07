@@ -1,5 +1,42 @@
 # Sabueso — Public API
 
+## Molecular inventories and source Tiles
+
+- `sabueso.get_deck(pdb_accession_or_molsys)` returns a molecular Deck.
+  A PDB input captures its deposited inventory and its entry Tile. A native
+  MolSys captures the represented entities. Use `Deck.explore()` to read
+  each occurrence and `Deck.tile()` to reopen the stored origin. An acquired
+  RCSB entry can also be supplied directly. The native route accepts
+  `sequence_references=` as a mapping from accession to `sequence` and
+  `source`, with optional `record` and `version`. An explicit
+  `uniparc_client=` or `pubchem_client=` enables the respective lookup.
+  Use `entity_assignments=` for independently stated molecular identities.
+  `Deck.candidate_card(ref)` reopens the exact Card captured during a compound
+  comparison when an occurrence reports a `candidate_card_ref`.
+- `sabueso.get_tile(query)` opens one PDB entry, MONDO disease, publication
+  or clinical study. A captured ChEMBL target result obtained through
+  `chembl.get_target_assay_records()` can open an assay or linked publication
+  with `source_result=`.
+  Pass an existing Tile or a saved Tile reference with `store=` for exact
+  offline reopening. `KnowledgeStore.save_tile()` returns that reference.
+  Legacy disease Cards can be passed directly to `get_tile()`.
+- `entry.assembly(assembly_id)` opens one assembly from a captured PDB
+  entry Tile. Its own pin retains the parent entry pin, declared revision,
+  generator rows and operator records.
+- `Tile.save_reading(path, related_tiles=())` writes an Explorer workspace
+  rooted at the Tile. Supply captured destinations for its outgoing links.
+  The workspace pins the original Tile, the supplied captures and the exact
+  citation occurrence when a linked publication is open. Open it offline
+  using `python -m sabueso.explorer --reading PATH`.
+- `Card.pdb_entries(related_tiles=())` lists captured associations and the
+  sources each association cites. A supplied matching Tile adds its exact
+  pin. Open an associated entry with `get_tile()`.
+- `sabueso.expand_associations(card, predicates)` builds molecular Cards
+  within the requested scope and returns supported links for related Tiles.
+- `sabueso.tools.db.rcsb.explore_entry()` reads the source resource hierarchy.
+  `rcsb.get_deposited_entities()` reads the inventory from an accession or
+  from that captured resource. [Source contract](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
+
 This document records the public surface of release 0.14.0 and explicitly labelled
 future development additions. Anything not listed here, or not exported by `sabueso`, is internal.
 Tools, views, stores and source access check their arguments through ArgDigest.
@@ -795,7 +832,9 @@ not promise card enrichment, live availability or public-package delivery.
 ## Stores
 
 - `sabueso.KnowledgeStore(path)`:
-  - `save(card, note=None)` returns a pinned reference, and `load(ref)` reads it;
+  - `save(card, note=None)` and `save_tile(tile)` return pinned references.
+    `load(ref)` reads a Card or a typed Tile reference, and `load_tile(ref)`
+    reads a Tile directly;
   - `history(card_id)`, `card_ids()`;
   - `source_assertion(ref)`, `relationship(ref)`, `relationships(object_ref=None,
     predicate=None, subject_ref=None, all_revisions=False)`;

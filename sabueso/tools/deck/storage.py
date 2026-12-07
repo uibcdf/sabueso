@@ -17,9 +17,11 @@ verified on the way in (#32); unverified payloads never leave this module.
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Dict, List, Tuple
 
 from sabueso._private.argdigest import arg_digest
@@ -28,7 +30,24 @@ from sabueso.core.errors import StorageError
 
 DECK_HEADER = "sabueso_deck"
 DECK_FORMAT = 1
+TYPED_DECK_FORMAT = 2
 META_TABLE = "deck_meta"  # reserved in the table digester
+
+
+def _deck_format(meta):
+    from sabueso.core.deck import ENTITY_INVENTORY_KIND
+
+    if (
+        meta.get("kind") == ENTITY_INVENTORY_KIND
+        or meta.get("molecular_membership") is True
+    ):
+        return TYPED_DECK_FORMAT
+    return DECK_FORMAT
+
+
+def _check_format(version, meta, location):
+    if type(version) is not int or version != _deck_format(meta):
+        raise StorageError(f"Unsupported Deck {location} format for these metadata.")
 
 
 def _unwrap_value(node: Any) -> Any:
@@ -40,13 +59,21 @@ def _unwrap_value(node: Any) -> Any:
 def save_deck_jsonl(deck: Any, path: str | Path) -> None:
     """Save a Deck to JSONL: a header line with the deck meta, then one card per line."""
     out = Path(path)
-    header = {DECK_HEADER: {"format": DECK_FORMAT, "meta": getattr(deck, "meta", {})}}
-    with out.open("w", encoding="utf-8") as f:
-        f.write(json.dumps(header))
-        f.write("\n")
-        for card in deck.cards:
-            f.write(json.dumps(card.to_dict()))
-            f.write("\n")
+    deck.validate_entity_inventory()
+    header = {DECK_HEADER: {"format": _deck_format(deck.meta), "meta": deck.meta}}
+    staged = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=out.parent, delete=False
+        ) as f:
+            staged = Path(f.name)
+            f.write(json.dumps(header) + "\n")
+            for card in deck.cards:
+                f.write(json.dumps(card.to_dict()) + "\n")
+        os.replace(staged, out)
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
 
 
 def read_deck_jsonl(path: str | Path) -> Tuple[Dict[str, Any], List[Any]]:
@@ -77,17 +104,12 @@ def _read_deck_jsonl(path: str | Path) -> Tuple[Dict[str, Any], List[dict]]:
                     )
                 header_seen = True
                 envelope = data[DECK_HEADER]
-                if (
-                    not isinstance(envelope, dict)
-                    or type(envelope.get("format")) is not int
-                    or envelope["format"] != DECK_FORMAT
-                ):
-                    raise StorageError(
-                        "Unsupported Deck envelope format; only format 1 is interpreted. Header-free legacy files remain readable."
-                    )
+                if not isinstance(envelope, dict):
+                    raise StorageError("Unsupported Deck envelope format.")
                 meta = envelope.get("meta", {})
                 if not isinstance(meta, dict):
                     raise StorageError("Deck metadata must be an object.")
+                _check_format(envelope.get("format"), meta, "envelope")
                 continue
             cards.append(data)
     return meta, cards
@@ -113,6 +135,7 @@ def save_deck_sqlite(
     The table's previous rows are replaced: a table holds one deck.
     """
     out = Path(path)
+    deck.validate_entity_inventory()
     out.parent.mkdir(parents=True, exist_ok=True)
 
     with closing(sqlite3.connect(out)) as conn, conn:
@@ -143,7 +166,7 @@ def save_deck_sqlite(
         cur.execute(
             f"INSERT OR REPLACE INTO {META_TABLE} (deck_table, format, meta_json) "
             "VALUES (?, ?, ?)",
-            (table, DECK_FORMAT, json.dumps(getattr(deck, "meta", {}))),
+            (table, _deck_format(deck.meta), json.dumps(deck.meta)),
         )
         conn.commit()
 
@@ -184,13 +207,10 @@ def _read_deck_sqlite(
             )
             row = cur.fetchone()
             if row:
-                if type(row[0]) is not int or row[0] != DECK_FORMAT:
-                    raise StorageError(
-                        "Unsupported Deck SQLite metadata format; only format 1 is interpreted."
-                    )
                 meta = json.loads(row[1])
                 if not isinstance(meta, dict):
                     raise StorageError("Deck metadata must be an object.")
+                _check_format(row[0], meta, "SQLite metadata")
     return meta, cards
 
 

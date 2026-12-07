@@ -294,6 +294,18 @@ def publication_assay_options(view):
     return options
 
 
+def has_assay_molecule(view):
+    """The original activity already binds the reader to this molecule capture."""
+    context = view.context
+    return (
+        context.get("adapter") == "molecule_activity_context_links@1"
+        and context.get("activity_context") == "assay_context"
+        and view.outcome["status"] == "ok"
+        and bool(context.get("molecule_card_ref"))
+        and context.get("card_ref") == context["molecule_card_ref"]
+    )
+
+
 def orientation(view):
     # The bounded native orientation helper avoids copying whole function or
     # definition bodies solely to render their short preview.

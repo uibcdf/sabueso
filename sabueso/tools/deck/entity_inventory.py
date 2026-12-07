@@ -1,0 +1,666 @@
+"""Build Deck occurrences from one declared or represented molecular inventory."""
+
+from collections import Counter
+from copy import deepcopy
+from numbers import Integral
+
+from sabueso._private.argdigest import arg_digest
+from sabueso.core.aggregator import build_card_from_mapping
+from sabueso.core.card import make_card_id
+from sabueso.core.deck import ENTITY_INVENTORY_KIND, Deck
+from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso.core.relationship_store import make_relationship
+from sabueso.core.snapshot import canonical_json, digest
+from sabueso.core.source_acquisition import capture_acquisitions
+from sabueso.core.source_assertion_store import make_source_assertion
+from sabueso.tools.db import rcsb
+from sabueso.tools.resolve import resolve
+from sabueso.tools.tile import pdb_tile
+
+
+class _CapturedRCSB:
+    """Serve the build's existing source record to the protein structure mapper."""
+
+    def __init__(self, envelope):
+        self._envelope = envelope
+
+    def fetch_structure(self, pdb_id):
+        if pdb_id != self._envelope["query"]["pdb_id"]:
+            raise RecordNotFoundError(f"The captured entry is not {pdb_id}.")
+        return deepcopy(self._envelope["record"]), self._envelope["retrieved_at"]
+
+
+def _kind(row):
+    kind = row["kind"]
+    if kind == "polymer" and (row.get("polymer_type") or "").startswith("polypeptide"):
+        return "protein"
+    if kind in ("protein", "peptide", "small_molecule"):
+        return kind
+    return "molecular_entity"
+
+
+def _local_card(scope, row, source, retrieved_at):
+    subject = f"local:{scope}:{row['occurrence']}"
+    assertion = make_source_assertion(
+        "molecular_entity.declaration",
+        {
+            key: row[key]
+            for key in ("entity_id", "kind", "description", "component_id", "instances")
+            if key in row
+        },
+        source,
+        subject,
+        retrieved_at,
+        source_type="database" if source == "RCSB PDB" else "supplied_input",
+        subject_ref=subject,
+    )
+    assertion["source_metadata"] = {"locators": deepcopy(row["locators"])}
+    mapping = {"source_assertions": [assertion]}
+    kind = _kind(row)
+    return build_card_from_mapping(
+        mapping,
+        meta={"entity_type": kind},
+        card_id=make_card_id(kind, subject),
+        entity_subjects=[subject],
+    )
+
+
+def _external_query(row):
+    accessions = row.get("uniprot_ids", [])
+    if len(accessions) == 1:
+        return f"uniprot:{accessions[0]}"
+    component = row.get("component_id")
+    if row["kind"] == "non-polymer" and component:
+        return f"pdb.ligand:{component}"
+    return None
+
+
+def _external_card(query, **options):
+    try:
+        card, resolution = resolve(query, **options)
+    except (RecordNotFoundError, ConnectorError) as exc:
+        return None, {"status": "unavailable", "reason": str(exc), "query": query}
+    return card, {
+        "status": "resolved" if card is not None else resolution.status,
+        "query": query,
+        "reason": "source_assignment"
+        if card is not None
+        else "external_resolution_incomplete",
+        "candidates": resolution.candidates
+        or resolution.decision.get("candidates", []),
+        **(
+            {"structure_match": deepcopy(resolution.decision["structure"])}
+            if "structure" in resolution.decision
+            else {}
+        ),
+    }
+
+
+def _record_deposited_entity(card, row, entry, retrieved_at):
+    """Retain the deposited occurrence as support for the molecular link."""
+    subject = card.id.split(":", 2)[-1]
+    deposit = f"pdb:{entry.accession}"
+    declaration = {
+        key: deepcopy(row[key])
+        for key in ("entity_id", "kind", "component_id", "instances")
+    }
+    source = make_source_assertion(
+        "pdb_entry.deposited_entity",
+        declaration,
+        "RCSB PDB",
+        f"{entry.accession}:{row['entity_id']}",
+        retrieved_at,
+        subject_ref=deposit,
+    )
+    source["source_metadata"] = {"locators": deepcopy(row["locators"])}
+    card.source_assertion_store.add(source)
+    card.relationship_store.add(
+        make_relationship(
+            subject,
+            "observed_in",
+            deposit,
+            declaration,
+            [source["id"]],
+        )
+    )
+
+
+def _record_reference_names(card, graph):
+    """Retain names explicitly attached to the Card's UniProt subject."""
+    accession = (card.get("identifiers.uniprot") or {}).get("value")
+    canonical = (card.get("names.canonical_name") or {}).get("value")
+    if not accession:
+        return
+    field = card.get("names.synonyms") or {}
+    values = list(field.get("value", ()))
+    ids = list(field.get("source_assertion_ids", ()))
+    original_count = len(ids)
+    for entity_index, entity in enumerate(
+        graph["record"].get("polymer_entities") or []
+    ):
+        for reference_index, native in enumerate(entity.get("uniprots") or []):
+            if (native.get("rcsb_uniprot_container_identifiers") or {}).get(
+                "uniprot_id"
+            ) != accession:
+                continue
+            node = (native.get("rcsb_uniprot_protein") or {}).get("name") or {}
+            name = node.get("value")
+            if not isinstance(name, str) or not name.strip() or name == canonical:
+                continue
+            value = {"name": name, "kind": "alternative_name"}
+            assertion = make_source_assertion(
+                "names.synonyms",
+                value,
+                "RCSB PDB",
+                f"{graph['query']['pdb_id']}:{entity_index}:{accession}",
+                graph["retrieved_at"],
+                subject_ref=f"uniprot:{accession}",
+            )
+            assertion["source_metadata"] = {
+                "record_path": [
+                    "polymer_entities",
+                    entity_index,
+                    "uniprots",
+                    reference_index,
+                    "rcsb_uniprot_protein",
+                    "name",
+                ],
+                "native_name": deepcopy(node),
+            }
+            identifier = card.source_assertion_store.add(assertion)
+            if value not in values:
+                values.append(value)
+            if identifier not in ids:
+                ids.append(identifier)
+    if len(ids) != original_count:
+        card.set("names.synonyms", values, ids)
+
+
+def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
+    from sabueso.resolver import EntityResolver
+
+    entry = (
+        query
+        if isinstance(query, rcsb.EntryResult)
+        else rcsb.explore_entry(query, scope="deposited", client=rcsb_client)
+    )
+    inventory = entry.inventory
+    graph, *_ = entry.sources
+    tile = pdb_tile(entry)
+    tile_ref = tile.pinned_ref()
+    scope = digest(
+        canonical_json(
+            [
+                entry.accession,
+                inventory["revision"] or graph["record"],
+                inventory["status"],
+            ]
+        )
+    )
+    resolver = EntityResolver(uniprot_client, rcsb_client=_CapturedRCSB(graph))
+    resolved = {}
+    cards = []
+    rows = inventory.pop("entities")
+    for position, row in enumerate(rows):
+        row["occurrence"] = position
+        external = _external_query(row)
+        if external and external not in resolved:
+            options = (
+                {"resolver": resolver, "structures": [entry.accession]}
+                if external.startswith("uniprot:")
+                else {"ccd_client": ccd_client, "unichem": False}
+            )
+            resolved[external] = _external_card(external, **options)
+            if external.startswith("uniprot:") and resolved[external][0] is not None:
+                _record_reference_names(resolved[external][0], graph)
+        if external:
+            card, outcome = resolved[external]
+        else:
+            outcome = {
+                "status": "ambiguous"
+                if len(row.get("uniprot_ids", ())) > 1
+                else "local",
+                "reason": "several_deposited_assignments"
+                if len(row.get("uniprot_ids", ())) > 1
+                else "no_external_assignment",
+                "candidates": row.get("uniprot_ids", []),
+            }
+            card = None
+        if card is None:
+            card = _local_card(scope, row, "RCSB PDB", graph["retrieved_at"])
+        if (
+            external is None
+            or not external.startswith("uniprot:")
+            or outcome["status"] != "resolved"
+        ):
+            _record_deposited_entity(card, row, entry, graph["retrieved_at"])
+        row["resolution"] = outcome
+        cards.append(card)
+    for row, card in zip(rows, cards, strict=True):
+        row["card_ref"] = card.pinned_ref()
+        row["tile_ref"] = tile_ref
+    return Deck(
+        cards,
+        meta={
+            "kind": ENTITY_INVENTORY_KIND,
+            "entity_inventory": {
+                **inventory,
+                "input": "pdb_entry",
+                "origin": tile_ref,
+                "rows": rows,
+                "member_occurrences": list(range(len(rows))),
+            },
+            "tiles": {tile_ref: tile.to_dict()},
+        },
+    )
+
+
+def _native_inventory(molsys, msm):
+    ids, names, kinds, chains, molecules = msm.get(
+        molsys,
+        element="entity",
+        entity_id=True,
+        entity_name=True,
+        entity_type=True,
+        chain_index=True,
+        molecule_index=True,
+    )
+    chain_ids, chain_names = msm.get(
+        molsys, element="chain", chain_id=True, chain_name=True
+    )
+    molecule_ids, molecule_names, molecule_kinds = msm.get(
+        molsys,
+        element="molecule",
+        molecule_id=True,
+        molecule_name=True,
+        molecule_type=True,
+    )
+    all_ids = Counter(str(value) for value in ids if value not in (None, "", ".", "?"))
+    rows = []
+    for index, (entity_id, name, kind, indices, molecule_indices) in enumerate(
+        zip(ids, names, kinds, chains, molecules, strict=True)
+    ):
+        ident = str(entity_id) if entity_id not in (None, "", ".", "?") else None
+        kind = str(kind) if kind is not None else "unknown"
+        instances = []
+        for ci in indices:
+            if not isinstance(ci, Integral):
+                continue
+            selection = f"entity_index == {index} and chain_index == {ci}"
+            instance = {
+                "asym_id": str(chain_ids[ci]) if chain_ids[ci] is not None else None,
+                "auth_asym_ids": [str(chain_names[ci])]
+                if chain_names[ci] is not None
+                else [],
+                "chain_index": int(ci),
+            }
+            group_ids, group_names = msm.get(
+                molsys,
+                element="group",
+                selection=selection,
+                group_id=True,
+                group_name=True,
+            )
+            instance["groups"] = [
+                {"id": str(gid), "name": str(gn)}
+                for gid, gn in zip(group_ids, group_names, strict=True)
+            ]
+            if kind in ("protein", "peptide") and len(group_ids):
+                try:
+                    instance["observed_sequence"] = str(
+                        msm.convert(
+                            molsys, selection=selection, to_form="string:amino_acids_1"
+                        )
+                    )
+                except Exception as exc:
+                    instance["sequence_projection"] = {
+                        "status": "unavailable",
+                        "reason": type(exc).__name__,
+                    }
+                else:
+                    instance["sequence_rule"] = "molsysmt_ordered_chain_groups@1"
+            instances.append(instance)
+        rows.append(
+            {
+                "occurrence": index,
+                "entity_id": ident,
+                "entity_id_status": "missing"
+                if ident is None
+                else "repeated"
+                if all_ids[ident] != 1
+                else "stated",
+                "kind": kind,
+                "description": str(name) if name is not None else None,
+                "instances": instances,
+                "molecule_instances": [
+                    {
+                        "index": int(mi),
+                        "id": molecule_ids[mi],
+                        "name": molecule_names[mi],
+                        "type": molecule_kinds[mi],
+                    }
+                    for mi in molecule_indices
+                    if isinstance(mi, Integral)
+                ],
+                "locators": [
+                    {"representation": "molsys_topology", "entity_index": index}
+                ],
+            }
+        )
+    return rows
+
+
+def _build_molsys_deck(
+    molsys,
+    uniprot_client,
+    uniparc_client,
+    pubchem_client,
+    entity_assignments,
+    sequence_references,
+):
+    from uuid import uuid4
+
+    from depdigest import dep_digest
+
+    @dep_digest("molsysmt")
+    def provider():
+        import molsysmt as msm
+
+        return msm
+
+    msm = provider()
+    rows = _native_inventory(molsys, msm)
+    atom_groups = {}
+    for atom_index, entity_index in enumerate(
+        msm.get(molsys, element="atom", entity_index=True)
+    ):
+        if isinstance(entity_index, Integral):
+            atom_groups.setdefault(entity_index, []).append(atom_index)
+    if set(entity_assignments or {}) - set(range(len(rows))):
+        from sabueso.core.errors import ArgumentError
+
+        raise ArgumentError(
+            "An assignment refers to an entity outside the input.",
+            argument="entity_assignments",
+        )
+    capture = uuid4().hex
+    cards = []
+    candidate_cards = {}
+    for row in rows:
+        card, outcome = _native_resolution(
+            molsys,
+            msm,
+            row,
+            uniprot_client,
+            uniparc_client,
+            pubchem_client,
+            entity_assignments,
+            sequence_references,
+            atom_groups.get(row["occurrence"], []),
+            candidate_cards,
+        )
+        if card is None:
+            card = _local_card(capture, row, "Molecular input", "supplied")
+        row["resolution"] = outcome
+        row["card_ref"] = card.pinned_ref()
+        cards.append(card)
+    return Deck(
+        cards,
+        meta={
+            "kind": ENTITY_INVENTORY_KIND,
+            "entity_inventory": {
+                "input": "molsys",
+                "scope": "represented",
+                "capture": capture,
+                "origin": None,
+                "status": "complete",
+                "rows": rows,
+                "member_occurrences": list(range(len(rows))),
+            },
+            **({"candidate_cards": candidate_cards} if candidate_cards else {}),
+        },
+    )
+
+
+def _native_resolution(
+    molsys,
+    msm,
+    row,
+    uniprot_client,
+    uniparc_client,
+    pubchem_client,
+    entity_assignments,
+    sequence_references,
+    atom_indices,
+    candidate_cards,
+):
+    from sabueso.resolver import EntityResolver
+    from sabueso.tools.sequence import find_protein_candidates
+
+    assignment = (entity_assignments or {}).get(row["occurrence"])
+    if assignment is not None:
+        query = assignment["identifier"]
+        if row["kind"] in ("protein", "peptide"):
+            card, result = _external_card(
+                query, resolver=EntityResolver(uniprot_client)
+            )
+        else:
+            card, result = _external_card(
+                query, pubchem_client=pubchem_client, unichem=False
+            )
+        return card, {**result, "assignment": deepcopy(assignment)}
+
+    outcome = {"status": "local", "reason": "no_independent_molecular_assignment"}
+    if row["kind"] in ("protein", "peptide"):
+        if sequence_references:
+            outcome["alignment_candidates"] = _alignment_candidates(
+                msm, row, sequence_references
+            )
+        reports = {}
+        for instance in row["instances"]:
+            sequence = instance.get("observed_sequence")
+            if uniparc_client is not None and sequence and sequence not in reports:
+                reports[sequence] = find_protein_candidates(
+                    sequence,
+                    uniparc_client=uniparc_client,
+                    uniprot_client=uniprot_client,
+                )
+        if uniparc_client is not None:
+            outcome["sequence_candidates"] = list(reports.values())
+    if row["kind"] in ("small_molecule", "unknown") and atom_indices:
+        return _native_ligand(
+            molsys, msm, atom_indices, pubchem_client, outcome, candidate_cards
+        )
+    return None, outcome
+
+
+def _alignment_candidates(msm, row, references):
+    catalogue = {
+        "entries": len(references),
+        "digest": digest(
+            canonical_json(
+                {
+                    accession: {
+                        "source": record["source"],
+                        "sequence": record["sequence"],
+                        "record": record.get("record"),
+                        "version": record.get("version"),
+                    }
+                    for accession, record in references.items()
+                }
+            )
+        ),
+    }
+    comparisons = []
+    for instance in row["instances"]:
+        query = instance.get("observed_sequence")
+        if not query:
+            continue
+        candidates = []
+        for accession, reference in references.items():
+            sequence = reference["sequence"]
+            aligned_query, aligned_reference = msm.topology.get_sequence_alignment(
+                f"amino_acids_1:{query}",
+                reference_molecular_system=f"amino_acids_1:{sequence}",
+            )
+            pairs = [
+                (a, b)
+                for a, b in zip(aligned_query, aligned_reference, strict=True)
+                if "-" not in (a, b)
+            ]
+            identity = sum(a == b for a, b in pairs)
+            candidates.append(
+                {
+                    "accession": accession,
+                    "source": reference["source"],
+                    "record": reference.get("record") or accession,
+                    "version": reference.get("version"),
+                    "matches": identity,
+                    "query_length": len(query),
+                    "reference_length": len(sequence),
+                    "paired": len(pairs),
+                    "substitutions": len(pairs) - identity,
+                    "query_coverage": len(pairs) / len(query),
+                    "reference_coverage": len(pairs) / len(sequence),
+                    "aligned_query": aligned_query,
+                    "aligned_reference": aligned_reference,
+                }
+            )
+        candidates.sort(
+            key=lambda hit: (
+                -hit["matches"],
+                -hit["paired"] / hit["reference_length"],
+                hit["accession"],
+            )
+        )
+        comparisons.append(
+            {
+                "chain_index": instance["chain_index"],
+                "rule": "native_chain_alignment_candidates@1",
+                "scope": "supplied_reference_collection",
+                "catalogue": catalogue,
+                "candidates": candidates,
+            }
+        )
+    return comparisons
+
+
+def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_cards):
+    report = msm.physchem.get_chemical_readiness(molsys, selection=selection)
+    orders = report["fields"]["bond_order"]
+    multiplicity = report["fields"]["covalent_multiplicity"]
+    chemistry = {
+        "state": report["chemical_state_status"],
+        "chemical_state_index": report["chemical_state_index"],
+        "atom_indices": report["atom_indices"].tolist(),
+        "bond_indices": report["bond_indices"].tolist(),
+        "bonded_atom_pairs": report["bonded_atom_pairs"].tolist(),
+        "bond_orders": orders["values"].tolist(),
+        "bond_order_origins": orders["origin"].tolist(),
+        "covalent_multiplicity": multiplicity["values"].tolist(),
+        "crossing_bonds": report["connectivity"]["crossing_bond_indices"].tolist(),
+        "invalid_bonds": report["connectivity"]["invalid_bond_indices"].tolist(),
+        "bond_order_status": orders["status"],
+        "field_status": {
+            name: field["status"] for name, field in report["fields"].items()
+        },
+    }
+    outcome["chemistry"] = chemistry
+    if (
+        chemistry["state"] != "resolved"
+        or chemistry["crossing_bonds"]
+        or chemistry["invalid_bonds"]
+        or (
+            orders["status"] not in {"present", "empty"}
+            and multiplicity["status"] != "present"
+        )
+    ):
+        return None, {**outcome, "reason": "insufficient_chemical_state"}
+    if pubchem_client is None:
+        return None, {**outcome, "reason": "compound_lookup_not_requested"}
+    try:
+        ligand = msm.convert(molsys, selection=selection, to_form="rdkit.Mol")
+        descriptor = msm.convert(ligand, to_form="string:smiles")
+    except Exception as exc:
+        return None, {
+            **outcome,
+            "reason": "chemical_representation_unavailable",
+            "detail": type(exc).__name__,
+        }
+    card, candidate = _external_card(
+        descriptor, pubchem_client=pubchem_client, unichem=False
+    )
+    if card is None:
+        return None, {
+            **outcome,
+            "reason": "no_verified_compound_match",
+            "candidate": candidate,
+        }
+    stated = card.get("identifiers.smiles") or {}
+    reference = stated.get("value")
+    try:
+        canonical = (
+            msm.convert(
+                msm.convert("smiles:" + reference, to_form="rdkit.Mol"),
+                to_form="string:smiles",
+            )
+            if reference
+            else None
+        )
+    except (ValueError, TypeError):
+        canonical = None
+    pin = card.pinned_ref()
+    comparison = {
+        "rule": "native_pubchem_isomeric_smiles@1",
+        "input": descriptor,
+        "reference": canonical,
+        "source_assertions": [
+            pin + "#" + identifier
+            for identifier in stated.get("source_assertion_ids", ())
+        ],
+        "status": "unavailable"
+        if canonical is None
+        else "equal"
+        if descriptor == canonical
+        else "different",
+    }
+    outcome["chemical_comparison"] = comparison
+    outcome["candidate"] = candidate
+    if set(chemistry["bond_order_origins"]) - {"explicit"}:
+        reason = "bond_order_origin_unassessed"
+    elif comparison["status"] != "equal" or not comparison["source_assertions"]:
+        reason = "source_chemical_representation_not_verified"
+    else:
+        return card, {
+            **outcome,
+            "status": "resolved",
+            "reason": "verified_source_chemical_representation",
+        }
+    candidate_cards.setdefault(pin, card.to_dict())
+    return None, {**outcome, "reason": reason, "candidate_card_ref": pin}
+
+
+@capture_acquisitions
+@arg_digest()
+def get_deck(
+    deck_input,
+    rcsb_client=None,
+    uniprot_client=None,
+    ccd_client=None,
+    uniparc_client=None,
+    pubchem_client=None,
+    entity_assignments=None,
+    sequence_references=None,
+    skip_digestion=False,
+):
+    """Build one Card per entity from a PDB accession or native MolSys."""
+    if isinstance(deck_input, (str, rcsb.EntryResult)):
+        return _build_pdb_deck(deck_input, rcsb_client, uniprot_client, ccd_client)
+    return _build_molsys_deck(
+        deck_input,
+        uniprot_client,
+        uniparc_client,
+        pubchem_client,
+        entity_assignments,
+        sequence_references,
+    )

@@ -9,6 +9,7 @@ imported when Sabueso is imported.
 from sabueso.core.errors import LibraryNotFoundError
 
 LIBRARIES = {
+    "molsysmt": {"type": "soft", "pypi": "molsysmt", "conda": "molsysmt"},
     # Opt-in development embedding only; #368 owns the supported provider contract.
     "molsysviewer": {"type": "soft", "pypi": "molsysviewer", "conda": "molsysviewer"},
     "bindingmt": {"type": "soft", "pypi": "bindingmt", "conda": "bindingmt"},

@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Tuple
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request
 
 from sabueso._private.argdigest import arg_digest
@@ -199,6 +199,76 @@ class OnlineUniProtClient:
             "release": release,
             "retrieved_at": retrieval.value,
             "results": results,
+        }
+
+    @acquisition("UniProt", "search")
+    def search_pages(self, name, organism, include_subtaxa=False):
+        """Capture full UniProtKB results with a bounded continuation chain."""
+        from sabueso.tools.db.uniref import _next
+
+        query = search_query(name, organism, include_subtaxa)
+        endpoint = f"{UNIPROT_REST}/search"
+        parameters = {"query": query, "format": "json", "size": str(SEARCH_SIZE)}
+        url = f"{endpoint}?{urlencode(parameters)}"
+        requested = set()
+        pages, results = [], []
+        total = release = gap = None
+        retrieval = stamp("UniProt")
+        while url:
+            parsed = urlsplit(url)
+            arguments = parse_qs(parsed.query)
+            if (
+                (parsed.scheme, parsed.netloc, parsed.path)
+                != (
+                    "https",
+                    "rest.uniprot.org",
+                    "/uniprotkb/search",
+                )
+                or parsed.fragment
+                or arguments.get("query") != [query]
+            ):
+                gap = "foreign_continuation"
+                break
+            if url in requested or len(requested) == 100:
+                gap = "continuation_cycle_or_limit"
+                break
+            requested.add(url)
+            try:
+                with urlopen(url, timeout=self.timeout, expect_json=True) as resp:  # nosec - verified UniProt endpoint
+                    native = json.load(resp)
+                    count = resp.headers.get("X-Total-Results")
+                    count = int(count) if count is not None else None
+                    page_release = resp.headers.get("X-UniProt-Release")
+                    next_url = _next(resp.headers.get("Link"))
+                if not isinstance(native, dict) or not isinstance(
+                    native.get("results"), list
+                ):
+                    raise ValueError("Malformed UniProt search response.")
+                if pages and (page_release != release or count != total):
+                    raise ValueError("UniProt changed release or total across pages.")
+            except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+                if isinstance(exc, HTTPError):
+                    exc.close()
+                if not pages:
+                    raise ConnectorError(f"UniProt search failed: {exc}") from exc
+                gap = "missing_or_incompatible_continuation"
+                break
+            total, release = count, page_release
+            results.extend(native["results"])
+            pages.append(
+                {"url": url, "release": release, "total": count, "record": native}
+            )
+            url = next_url
+        if gap is None and total is not None and total != len(results):
+            gap = "reported_total_differs"
+        return {
+            "query": query,
+            "total": total,
+            "release": release,
+            "retrieved_at": retrieval.value,
+            "results": results,
+            "pages": pages,
+            "coverage_gap": gap,
         }
 
 
@@ -528,4 +598,112 @@ def search(
         result.get("retrieved_at"),
         result.get("release"),
         {"total": result.get("total"), "results": result.get("results")},
+    )
+
+
+class UniProtResult:
+    """A detached UniProt entry or search result navigable without a client."""
+
+    def __init__(self, envelope):
+        self._envelope = deepcopy(
+            {
+                key: value
+                for key, value in envelope.items()
+                if key != "acquisition_trace"
+            }
+        )
+
+    @property
+    def original(self):
+        return deepcopy(self._envelope)
+
+    @property
+    def coverage(self):
+        record = self._envelope["record"]
+        if self._envelope["kind"] == "entry":
+            return {
+                "scope": "uniprotkb_entry",
+                "status": "received",
+                "version": self._envelope["version"],
+            }
+        total = record.get("total")
+        received = len(record.get("results") or [])
+        return {
+            "scope": "uniprotkb_search_projection",
+            "status": (
+                "complete"
+                if total == received and not record.get("coverage_gap")
+                else "partial"
+            ),
+            "received": received,
+            "reported_total": total,
+            "version": self._envelope["version"],
+            "reason": record.get("coverage_gap"),
+        }
+
+    @property
+    def acquisition_trace(self):
+        return deepcopy(getattr(self, "_acquisition_trace", None))
+
+    def sections(self):
+        return tuple(self._envelope["record"])
+
+    def section(self, key):
+        return deepcopy(self._envelope["record"][key])
+
+
+@capture_acquisitions
+@arg_digest()
+def explore_entry(identifier: str, client: Any = None, skip_digestion: bool = False):
+    """Explore the native sections of a captured UniProtKB entry."""
+    return UniProtResult(get_entry(identifier, client=client))
+
+
+@capture_acquisitions
+@arg_digest()
+def explore_search(
+    name: str,
+    organism: int | str,
+    include_subtaxa: bool = False,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Explore the returned matches and coverage of a UniProtKB name search."""
+    client = online(client, OnlineUniProtClient)
+    paged = getattr(client, "search_pages", None)
+    if paged is None:
+        return UniProtResult(
+            search(name, organism, include_subtaxa=include_subtaxa, client=client)
+        )
+    result = paged(name, organism, include_subtaxa=include_subtaxa)
+    return UniProtResult(
+        source_record(
+            "UniProt",
+            "search",
+            {"name": name, "organism": organism, "include_subtaxa": include_subtaxa},
+            result["retrieved_at"],
+            result["release"],
+            {key: result[key] for key in ("total", "results", "pages", "coverage_gap")},
+        )
+    )
+
+
+@capture_acquisitions
+@arg_digest()
+def get_canonical_sequence(uniprot_input, client=None, skip_digestion=False):
+    """Read the native sequence, checksum and entry version."""
+    if isinstance(uniprot_input, UniProtResult):
+        envelope = uniprot_input.original
+    else:
+        envelope = get_entry(uniprot_input, client=client)
+    if envelope["kind"] != "entry":
+        raise ConnectorError("A canonical sequence must come from a UniProtKB entry.")
+    record = envelope["record"].get("sequence")
+    return source_record(
+        "UniProt",
+        "canonical_sequence",
+        envelope["query"],
+        envelope["retrieved_at"],
+        envelope["version"],
+        record,
     )

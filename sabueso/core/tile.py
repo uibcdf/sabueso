@@ -1,0 +1,208 @@
+"""Independently readable source subjects with verifiable captured revisions."""
+
+import re
+from copy import deepcopy
+
+from sabueso._private.argdigest import arg_digest
+
+from .errors import StorageError
+from .snapshot import SNAPSHOT_ID, canonical_json, digest
+
+FORMAT = "sabueso.pdb_entry_tile@1"
+PDB_TILE = re.compile(r"sabueso:tile/pdb_entry/pdb:[0-9][A-Z0-9]{3}\Z")
+DISEASE_FORMAT = "sabueso.disease_tile@1"
+DISEASE_TILE = re.compile(r"sabueso:tile/disease/mondo:MONDO:[0-9]+\Z")
+ASSEMBLY_FORMAT = "sabueso.pdb_assembly_tile@1"
+ASSEMBLY_ID = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
+KINDS = {
+    FORMAT: "pdb_entry",
+    DISEASE_FORMAT: "disease",
+    ASSEMBLY_FORMAT: "pdb_assembly",
+    "sabueso.publication_tile@1": "publication",
+    "sabueso.assay_tile@1": "assay",
+    "sabueso.clinical_study_tile@1": "clinical_study",
+}
+PATTERNS = {
+    FORMAT: PDB_TILE,
+    DISEASE_FORMAT: DISEASE_TILE,
+    ASSEMBLY_FORMAT: re.compile(
+        rf"sabueso:tile/pdb_assembly/pdb_assembly:[0-9][A-Z0-9]{{3}}:{ASSEMBLY_ID}\Z"
+    ),
+    "sabueso.publication_tile@1": re.compile(
+        r"sabueso:tile/publication/(pubmed|pmc|doi):[^\s@#]+\Z"
+    ),
+    "sabueso.assay_tile@1": re.compile(
+        r"sabueso:tile/assay/chembl_assay:CHEMBL[0-9]+\Z"
+    ),
+    "sabueso.clinical_study_tile@1": re.compile(
+        r"sabueso:tile/clinical_study/nct:NCT[0-9]{8}\Z"
+    ),
+}
+
+
+class Tile:
+    """One detached, source-backed record and its molecular associations."""
+
+    def __init__(self, document):
+        self._document = deepcopy(document)
+        pattern = PATTERNS.get(self._document["format"])
+        if pattern is None or not pattern.fullmatch(self.id):
+            raise StorageError("Unsupported Tile format or identity.")
+        if self.id != f"sabueso:tile/{self.kind}/{self.subject_ref}":
+            raise StorageError("Tile subject and identity differ.")
+        assertions = self._document["source_assertions"]
+        additional = self._document.get("additional_source_assertions", [])
+        ids = {row["id"] for row in assertions}
+        additional_ids = {row["id"] for row in additional}
+        if additional and (
+            self.kind != "disease"
+            or len(additional_ids) != len(additional)
+            or ids & additional_ids
+        ):
+            raise StorageError("Invalid additional disease Tile source assertions.")
+        field_ids = ids | additional_ids
+        for records, available in (
+            (self._document["fields"].values(), field_ids),
+            (self._document["relationships"], ids),
+        ):
+            for record in records:
+                refs = record.get("source_assertion_ids")
+                if not refs or not set(refs) <= available:
+                    raise StorageError(
+                        "Tile item lacks its required source assertions."
+                    )
+
+    @property
+    def id(self):
+        return self._document["id"]
+
+    @property
+    def subject_ref(self):
+        return self._document["subject_ref"]
+
+    @property
+    def kind(self):
+        return KINDS[self._document["format"]]
+
+    @property
+    def revision(self):
+        return deepcopy(self._document["revision"])
+
+    @property
+    def fields(self):
+        return deepcopy(self._document["fields"])
+
+    @property
+    def inventory(self):
+        return deepcopy(self._document.get("inventory"))
+
+    def _disease_card(self):
+        """Adapt a disease Tile to the existing disease source-support engine."""
+        from .card import Card
+        from .errors import ArgumentError
+
+        if self.kind != "disease":
+            raise ArgumentError("Expected a disease Tile.")
+        source = self._document
+        card_id = f"sabueso:disease:{self.subject_ref}"
+        if "original_card_context" in source:
+            card = Card.from_dict(
+                {
+                    **source["original_card_context"],
+                    "sections": source["sections"],
+                    "source_assertion_store": source["source_assertions"],
+                    "relationship_store": source["relationships"],
+                }
+            )
+            if (
+                card.id != card_id
+                or card.meta["entity_type"] != "disease"
+                or card.meta["schema_version"] != source["card_schema_version"]
+            ):
+                raise StorageError(
+                    "Original disease Card context differs from its Tile."
+                )
+            return card
+        return Card(
+            meta={
+                "entity_type": "disease",
+                "card_id": card_id,
+                "schema_version": source["card_schema_version"],
+            },
+            sections=deepcopy(source["sections"]),
+            source_assertion_store=deepcopy(source["source_assertions"]),
+            relationship_store=self.relationships(),
+        )
+
+    def source_entry(self):
+        """Reconstruct the original source reading from a PDB Tile."""
+        from sabueso.tools.db._rcsb_entry import EntryResult
+
+        graph, *sources = self._document["source_records"]
+        header = sources[0] if sources else None
+        return EntryResult(graph, header, self.inventory["reason"], scope="deposited")
+
+    @property
+    def source_assertions(self):
+        return deepcopy(
+            self._document["source_assertions"]
+            + self._document.get("additional_source_assertions", [])
+        )
+
+    def relationships(self):
+        """Return the original associations in their asserted direction."""
+        return deepcopy(self._document["relationships"])
+
+    def pinned_ref(self):
+        return f"{self.id}@{digest(canonical_json(self._document))}"
+
+    def to_dict(self):
+        return {**deepcopy(self._document), "pin": self.pinned_ref()}
+
+    @arg_digest()
+    def assembly(self, assembly_id, skip_digestion=False):
+        """Open an assembly declaration from this exact PDB entry capture."""
+        from sabueso.tools._pdb_assembly_tiles import assembly_tile
+
+        return assembly_tile(self, assembly_id)
+
+    @arg_digest()
+    def save_reading(
+        self,
+        path,
+        related_tiles=(),
+        *,
+        compression="gzip",
+        overwrite=False,
+        skip_digestion=False,
+    ):
+        """Save an Explorer reading with explicitly supplied, source-linked Tiles."""
+        from sabueso.explorer._tile_session import save_tile_reading
+
+        return save_tile_reading(
+            self, path, related_tiles, compression=compression, overwrite=overwrite
+        )
+
+    @classmethod
+    def from_dict(cls, stored):
+        """Read and verify a capture without consulting any source."""
+        try:
+            document = dict(stored)
+            pin = document.pop("pin")
+            tile = cls(document)
+            if pin != tile.pinned_ref():
+                raise StorageError("Tile capture does not match its pin.")
+            return tile
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            raise StorageError("Malformed saved Tile.") from exc
+
+
+def tile_reference(ref):
+    subject, marker, pin = ref.partition("@")
+    if (
+        not any(pattern.fullmatch(subject) for pattern in PATTERNS.values())
+        or marker
+        and not SNAPSHOT_ID.fullmatch(pin)
+    ):
+        raise StorageError("Malformed Tile reference.")
+    return subject, pin or None

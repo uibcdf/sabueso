@@ -1,5 +1,10 @@
 # Sabueso — Canonical Field Paths
 
+Schema 0.3.15 records input-scoped molecular declarations at the
+`molecular_entity.declaration` SourceAssertion path. It adds
+`meta.entity_type = "molecular_entity"`. The native kind and mapped chains
+are read from the associated Deck occurrence. [Local Card format](pending_proposals/pdb_entity_deck.md#build-and-pin-a-local-molecular-card)
+
 Unpublished 0.3.14 adds optional derived
 `relationships.has_predicted_structure.native_reference_context` (#148).
 Its `alphafold_modelcif_reference_context@1` output retains original input IDs,

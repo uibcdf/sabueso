@@ -1,5 +1,13 @@
 # Test fixtures: sources, versions and licences
 
+`rcsb_1klg/uniprot/P01903.json` is the original public UniProtKB entry
+captured on 2026-12-06 UTC. It supplies the resolved human chain A Card
+for the `1KLG` Explorer journey alongside the existing `P60174` Card
+for chain C. The capture is under
+[UniProt CC BY 4.0 terms](https://www.uniprot.org/help/license). The journey
+uses the existing `rcsb/1KLG.json` GraphQL fixture with partial deposited
+inventory and an unspecified archive revision.
+
 This directory contains **frozen public database responses** and compatibility
 records built from them. Published fixtures are redistributed with Sabueso so its
 offline tests are reproducible. Development artifacts explicitly marked local and
@@ -20,6 +28,21 @@ Where a fixture was trimmed to the fields the tests need, or wrapped in a small 
 recording the release and retrieval time, it is a modified copy. It is redistributed
 under the source's licence, and the modification is stated here and in the client that
 wrote it (`sabueso/tools/db/`, `sabueso/resolver/`).
+
+## Deposited entity inventories and RCSB resource exploration
+
+`rcsb_structural_context/rcsb_headers/1TCD.xml.gz` and
+`rcsb_headers/4HHB.xml.gz` retain the public RCSB PDBML headers acquired
+on 2026-12-06 UTC at revisions 1.4 and 4.3. The files retain their original
+gzip bytes. `rcsb_structural_context/rcsb_core/` retains the original REST
+responses enumerated for 1TCD from the RCSB Data API. `rcsb/4HHB.json`
+contains the decoded GraphQL entry re-encoded as JSON. `pdb_ccd/HEM.json`
+is the original RCSB chemical component response. These RCSB inputs are
+distributed under the [RCSB usage policy](https://www.rcsb.org/pages/usage-policy)
+and CC0-1.0. `rcsb_headers/uniprot/` contains the original UniProtKB JSON
+for P68871 and P69905 under [UniProt's CC BY 4.0 terms](https://www.uniprot.org/help/license).
+See the [fixture delivery manifest](../devguide/sources/fixture_delivery.json)
+for original digests and sizes.
 
 ## Bounded public CCD charge context
 
@@ -143,6 +166,8 @@ do not regenerate it to satisfy a later reader.
 
 | Files | Source | Version / release | Retrieved | Licence |
 | --- | --- | --- | --- | --- |
+| `rcsb_1klg/uniprot/P01903.json`, `rcsb_headers/uniprot/P68871.json`, `rcsb_headers/uniprot/P69905.json` | Original UniProtKB entries supporting molecular Cards in the 1KLG and 4HHB fixture journeys | Native entry versions retained in each response | 2026-12-06 UTC | [CC BY 4.0](https://www.uniprot.org/help/license), credit UniProt Consortium |
+| `rcsb_structural_context/rcsb_core/entry/1TCD.json`, `rcsb_structural_context/rcsb_core/assembly/1TCD/1.json`, `rcsb_structural_context/rcsb_core/polymer_entity/1TCD/1.json`, `rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/A.json`, `rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/B.json` | Original RCSB Data API core REST responses enumerated for the 1TCD entry | Entry revision 1.4 | 2026-12-06 UTC | CC0 1.0 under the [RCSB usage policy](https://www.rcsb.org/pages/usage-policy), credit RCSB PDB and wwPDB |
 | `alphafold_archive/AF-Q8WZ42-F2-model_v6.cif.gz`, `alphafold_archive/AF-Q8WZ42-F2-model_v6.tar-header.bin`, `alphafold_archive/modelcif_metadata.json`, `alphafold_archive/capture.json`; `alphafold_archive/uniprot/Q8WZ42.json` | Public titin fragment AF-Q8WZ42-F2, original ModelCIF/gzip and exact512-byte TAR header from the [human archive](https://ftp.ebi.ac.uk/pub/databases/alphafold/v6/UP000005640_9606_HUMAN_v6.tar); literal tag projection preserves CIF nulls and sequence wraps. Original [UniProt Q8WZ42](https://rest.uniprot.org/uniprotkb/Q8WZ42.json) reference is unmodified. Capture records byte offsets, strong ETag, individual range headers/hashes and original-body hashes; authored metadata follows MIT. No generated API record or coordinate calculation. | Distribution v6, not a global generation/release claim; native reference sequence date2012-04-18. UniProt release2026_04, entry223, sequence4. Model interval1–1400 versus reference201–1600 remains explicit. | 2026-11-05 UTC;19sparse requests,4,595,292response bytes; compressed member269,404bytes, SHA-256 `74da31b7a0153ef2c90dc8f60fe07edaa83ba50049bf06e6f4eb113ece1963ef`. One UniProt request486,890bytes, SHA-256 `28cb420c5f120679947abde3186939a33e07ea232ae4dbc1300268d871c14dec`. No bulk archive download. | Native AlphaFold data CC BY4.0 under the [official download terms](https://alphafold.ebi.ac.uk/download); credit Google DeepMind/EMBL-EBI, Jumper et al. and the database publications linked there. UniProt data CC BY4.0 under its [official licence](https://rest.uniprot.org/help/license); credit UniProt Consortium. Reconfirmed2026-11-05; source and authored-metadata rights remain separate. |
 | `rcsb_assembly_generation/wire/*.graphql.json`, `rcsb_assembly_generation/wire/*.request.json`, `rcsb_assembly_generation/rcsb/*.json`, `rcsb_assembly_generation/capture.json` | RCSB PDB / wwPDB factual entries 1SUX, 2V5B and 1HTI, with original assembly generators and operator identity descriptors (#173). `wire` holds unchanged complete response and exact request bytes; `rcsb` holds decoded `data.entry` re-encoded as JSON, not original wire bytes. `capture.json` distinguishes representations and records hashes, exact UTC retrievals, bounded scope and acquisition traces; metadata/request authorship follows repository MIT. No matrix/translation coordinates or private/pilot data. | Native entry revisions: 1SUX 1.4 (2023-08-23), 2V5B 1.5 (2024-10-23), 1HTI 1.3 (2024-02-07); no independent dataset release inferred | 2026-10-29 UTC; three requests, 59,354 complete response bytes | Source data CC0 1.0 under the recorded [RCSB usage policy](https://www.rcsb.org/pages/usage-policy); credit RCSB Protein Data Bank and wwPDB. Earlier fixtures remain unchanged. |
 | `rcsb_nonpolymer_instances/wire/*.graphql.json`, `rcsb_nonpolymer_instances/wire/*.request.json`, `rcsb_nonpolymer_instances/rcsb/*.json`, `rcsb_nonpolymer_instances/capture.json` | RCSB PDB / wwPDB public test entries 1SUX, 2V5B and 1HTI with original nonpolymer entity/instance identifiers through a dedicated GraphQL alias (#173). Exact complete wire/request bytes and decoded/re-encoded entries are distinguished; capture metadata records scope, hashes, UTC times, revisions and actual acquisition traces. Metadata/request authorship follows repository MIT. No matrices, private or pilot inputs. | Native entry revisions: 1SUX 1.4 (2023-08-23), 2V5B 1.5 (2024-10-23), 1HTI 1.3 (2024-02-07); not an independent dataset release | 2026-11-03 UTC; three attempts, 61,728 complete response bytes | Source API data CC0 1.0 under the [RCSB usage policy](https://www.rcsb.org/pages/usage-policy), verified 2026-11-03; credit RCSB PDB and wwPDB. Earlier fixtures unchanged. |

@@ -2,10 +2,15 @@
 
 ## Knowledge
 
-- **Card**: a structured, nested object that represents one entity: a protein, small
-  molecule or MONDO-anchored disease. Peptides have a schema type, without a peptide
-  source or view yet. Resolved values are linked to the SourceAssertions that support
-  them. A Card has a stable `meta.card_id`, e.g. `sabueso:protein:uniprot:P52270`.
+- A **Card** (Spanish *carta*) represents one molecular entity in the agreed design.
+  The current API builds Cards for proteins, small molecules and MONDO-anchored
+  diseases. Peptides have a schema type, without a peptide source or view yet.
+  Resolved values link to their supporting SourceAssertions. A Card has a stable
+  `meta.card_id`, e.g. `sabueso:protein:uniprot:P52270`.
+- A **Tile** (Spanish *ficha*) is a structured unit of knowledge that can be read
+  independently and associated with molecular Cards. A disease and a PDB entry
+  are the first design examples. Several Cards can refer to the same Tile.
+  [Design decision](DECISIONS.md#cards-decks-and-tiles-2026-12-05)
 - **SourceAssertion**: a record of what an external source (or a curated publication)
   asserts about an entity or property: value, field, source record, release and
   retrieval. It is stored in the card's `source_assertion_store`.
@@ -66,9 +71,10 @@
 
 ## Collections
 
-- **Deck**: a collection of cards with operations for filtering, sorting, grouping,
-  comparing and auditing. It records the membership basis of each card, the exclusions,
-  and the operations that derived it.
+- A **Deck** (Spanish *mazo*) collects molecular Cards in the agreed design. Its
+  operations include filtering, sorting, grouping, comparing and auditing. It records
+  each member's basis, exclusions and the operations that derived the Deck. Existing
+  saved Decks can also contain disease Cards under their original format.
 - **Ligand deck**: the small-molecule cards of the ligands and measured molecules of a
   protein (`ligand_deck(card)`). Membership and derived concentration classes retain
   their stated bases; they do not make every member an inhibitor. Source-stated

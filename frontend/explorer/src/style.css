@@ -35,6 +35,7 @@ dialog.close-workspace::backdrop{background:#17324d66}
 .drawing-actions button{padding:5px 8px;font-size:11px}
 .drawing-selection{margin-bottom:0}
 .application{position:relative}
+.application.tile-application{grid-template-columns:minmax(0,1fr)}
 #linked-preview-host{display:none}
 #linked-preview-host:has(.linked-preview:not([hidden])){display:block;position:absolute;inset:0;z-index:1}
 .application:has(> #linked-preview-host .linked-preview:not([hidden])) > :is(aside,.main-reading){visibility:hidden}

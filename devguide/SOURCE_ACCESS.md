@@ -80,6 +80,76 @@ registry, including access, applicable data terms, acquisition requirements and
 scientific scope. `in_use` means Sabueso reads it directly or through stated
 cross-references; it does not establish live health, card contribution or release.
 
+### Public exploration of a source result (planned)
+
+Each database or online service should be usable directly from Python. Offer
+both focused functions for specific data and a public object through which a
+caller can explore all information accessible for a named resource or query
+result. Sabueso owns the source-specific parser and the navigation of that
+result. Use existing format libraries and the common transport where suitable.
+The current public getters return native records in a provenance envelope.
+Keep those calls compatible while adding the richer interface. [Original public source-access decision, Sabueso #60](https://git.uibcdf.org/MolI/sabueso/issues/60)
+
+The RCSB implementation reads the GraphQL record, the coordinate-free PDBML
+header and, with `scope="all"`, the core entry resources enumerated by the
+entry's REST directory. Native records remain inspectable. The entry revision
+is checked before merging the deposited inventory. UniProt supports
+`explore_entry()`, `get_canonical_sequence()` and `explore_search()`.
+Its online search reader follows bounded continuations within the same
+query, preserves each page and reports the received and reported counts.
+If a continuation fails, the earlier pages remain available with partial
+coverage. [RCSB REST directory](https://data.rcsb.org/redoc/index.html)
+
+A caller could read the deposited entities of `1TCD` directly or select
+entity 2 and its instances from the proposed RCSB entry object.
+
+```python
+from sabueso.tools.db import rcsb
+
+entities = rcsb.get_deposited_entities("1TCD")
+entry = rcsb.explore_entry("1TCD", scope="all")
+sections = entry.sections()
+water = entry.section("entities").by_id("2")
+chains = water.instances
+entities_from_entry = rcsb.get_deposited_entities(entry)
+```
+
+The focused call requests the sections needed for its answer. On an existing
+result the same getter reads the capture offline. Both return the same native
+IDs, values, qualifiers and source locations at equal input revisions. The
+explorable result additionally exposes its section hierarchy, repeated records
+in order, original envelopes and native fields, including fields for which
+Sabueso has no Card or Tile mapping. For RCSB, navigate from the entry to a
+deposited entity and its chain instances, or directly to the experiment or
+citations. Each value can be traced back to its native record, row or field.
+
+Define the scope of a complete read per resource. For a service query,
+retain its parameters and any result identifier the service issues. Enumerate
+the source's sections, subresources and continuation pages for that entry
+or exact query.
+A request for all sections follows those parts and reports what was acquired,
+empty, unavailable, truncated or still outside the adapter's coverage. Claim
+completeness only when enumeration and acquisition finish. A new native field
+survives through the original record even before it gains a named accessor.
+Retain references to independently identified resources and let callers open
+them explicitly. Expose references to associated files. When a source
+metadata file is part of the requested resource, acquire it or report the gap.
+For a PDB model, the source result exposes the file reference and declared
+scope. MolSysMT handles coordinate acquisition and interpretation.
+
+Test a focused read against the same section of a full read, offline
+navigation without further calls, a field unused by any mapping, and a
+partial response. For the first full RCSB release compare the accessible
+sections against the provider's documented entry resources and account for
+each one in the result. Use UniProt next to exercise an entry with sequence,
+features and cross-references, and a query with multiple hits. Exercise
+multipage completion and a missing continuation on a paginated service.
+Document the focused functions, explorable resources and verified coverage
+per source in the [development API catalogue](sources/DEVELOPMENT_API.md).
+The first RCSB consumer is the
+[PDB Tile and Deck](pending_proposals/card_deck_tile_transition.md#1-open-a-pdb-tile-in-python).
+Qualify each later source against its own native hierarchy and coverage.
+
 ### Shared source terms
 
 The packaged terms export has one canonical registry resource per

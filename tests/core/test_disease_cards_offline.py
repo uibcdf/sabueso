@@ -90,6 +90,15 @@ def test_an_obsolete_term_names_its_replacement_but_is_not_followed(mondo):
     }
 
 
+def test_disease_tile_does_not_admit_related_or_obsolete_identifiers(mondo):
+    from sabueso.core.errors import RecordNotFoundError, ResolverError
+
+    with pytest.raises(RecordNotFoundError, match="no stated disease identity"):
+        sabueso.get_tile("efo:EFO:0001360", mondo_client=mondo)
+    with pytest.raises(ResolverError, match="obsolete"):
+        sabueso.get_tile("MONDO:0000002", mondo_client=mondo)
+
+
 def test_ids_of_other_entities_in_shared_namespaces_are_not_found(mondo):
     # OMIM also numbers genes (190450 is TPI1): no MONDO equivalence, never a disease.
     card, resolution = _resolve("omim:190450", mondo)

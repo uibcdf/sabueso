@@ -315,9 +315,20 @@ def _kind(owner, position):
 def _application(value, views):
     if value is None:
         return
+    version = value.get("format") if isinstance(value, dict) else None
+    keys = {"format", "metadata_open", "current", "history"}
+    if version == "sabueso.deck_application@2":
+        keys.add("tile")
+    elif version == "sabueso.deck_application@3":
+        keys.add("card_journey")
     _require(
-        _keys(value, {"format", "metadata_open", "current", "history"})
-        and value["format"] == "sabueso.deck_application@1"
+        _keys(value, keys)
+        and version
+        in {
+            "sabueso.deck_application@1",
+            "sabueso.deck_application@2",
+            "sabueso.deck_application@3",
+        }
         and type(value["metadata_open"]) is bool
         and isinstance(value["history"], list)
         and len(value["history"]) <= 256,
@@ -343,6 +354,38 @@ def _application(value, views):
                 "Unknown Deck application page.",
             )
             cursor = page["next_cursor"]
+    if version == "sabueso.deck_application@2":
+        tile = value["tile"]
+        view = views[value["current"]["view_ref"]]
+        _require(
+            _keys(tile, {"panel", "return_member"})
+            and tile["panel"] in ("entry", "source")
+            and not value["metadata_open"]
+            and view.pdb_entry() is not None
+            and (
+                tile["return_member"] is None
+                or tile["return_member"]
+                in {member.member_ref for member in view.items()}
+            ),
+            "Foreign PDB Tile application context.",
+        )
+    elif version == "sabueso.deck_application@3":
+        journey = value["card_journey"]
+        view = views[value["current"]["view_ref"]]
+        member_refs = tuple(member.member_ref for member in view.items())
+        _require(
+            _keys(journey, {"member", "return_via_tile", "tile_return_member"})
+            and journey["member"] in member_refs
+            and type(journey["return_via_tile"]) is bool
+            and (
+                journey["tile_return_member"] is None
+                or journey["return_via_tile"]
+                and journey["tile_return_member"] in member_refs
+            )
+            and not value["metadata_open"]
+            and view.pdb_entry() is not None,
+            "Foreign Card occurrence in the saved PDB Deck journey.",
+        )
 
 
 def _restore(

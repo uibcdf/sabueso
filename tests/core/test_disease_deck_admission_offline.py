@@ -77,7 +77,7 @@ def test_unused_member_content_is_not_licensed_by_an_allowed_alternative(
     assert original.terms("redistribution")["cards"][0]["status"] == "complete"
     before = deepcopy(original.meta)
     admitted = original.admissible("redistribution")
-    assert admitted.cards == []
+    assert not admitted.cards
     assert "unexportable raw marker" not in json.dumps(admitted.meta)
     exclusion = admitted.meta["excluded"][-1]
     assert exclusion["candidate"] == original.cards[0].id

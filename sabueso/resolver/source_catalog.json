@@ -4140,7 +4140,8 @@
     "get_functions": [
      "sabueso.tools.db.chembl.get_bioactivities",
      "sabueso.tools.db.chembl.get_indications",
-     "sabueso.tools.db.chembl.get_molecules"
+     "sabueso.tools.db.chembl.get_molecules",
+     "sabueso.tools.db.chembl.get_target_assay_records"
     ],
     "mapping_functions": [],
     "client_classes": [
@@ -5763,7 +5764,8 @@
       "temp_data/pdb_ccd_charge/capture.json",
       "temp_data/pdb_ccd_charge/pdb_ccd/SO4.json",
       "temp_data/pdb_ccd_charge/wire/SO4.graphql.json",
-      "temp_data/pdb_ccd_charge/wire/SO4.request.json"
+      "temp_data/pdb_ccd_charge/wire/SO4.request.json",
+      "temp_data/pdb_ccd/HEM.json"
      ],
      "local_only": []
     },
@@ -6169,6 +6171,7 @@
     "adoption_status": "in_use",
     "via": null,
     "get_functions": [
+     "sabueso.tools.db.rcsb.get_deposited_entities",
      "sabueso.tools.db.rcsb.get_entry"
     ],
     "mapping_functions": [],
@@ -6203,7 +6206,15 @@
       "temp_data/rcsb_structural_context/coordinates/1tcd.bcif.gz",
       "temp_data/rcsb_structural_context/rcsb/1TCD.json",
       "temp_data/rcsb_structural_context/wire/1TCD.graphql.json",
-      "temp_data/rcsb_structural_context/wire/1TCD.request.json"
+      "temp_data/rcsb_structural_context/wire/1TCD.request.json",
+      "temp_data/rcsb/4HHB.json",
+      "temp_data/rcsb_headers/4HHB.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb_core/assembly/1TCD/1.json",
+      "temp_data/rcsb_structural_context/rcsb_core/entry/1TCD.json",
+      "temp_data/rcsb_structural_context/rcsb_core/polymer_entity/1TCD/1.json",
+      "temp_data/rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/A.json",
+      "temp_data/rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/B.json",
+      "temp_data/rcsb_structural_context/rcsb_headers/1TCD.xml.gz"
      ],
      "local_only": []
     },
@@ -6675,6 +6686,7 @@
     "adoption_status": "in_use",
     "via": null,
     "get_functions": [
+     "sabueso.tools.db.uniprot.get_canonical_sequence",
      "sabueso.tools.db.uniprot.get_entry",
      "sabueso.tools.db.uniprot.get_isoform_sequence"
     ],
@@ -6697,7 +6709,10 @@
       "temp_data/uniprot_isoforms/P60174-3.fasta",
       "temp_data/uniprot_isoforms/P60174-4.fasta",
       "temp_data/uniprot_isoforms/P60174.json",
-      "temp_data/alphafold_archive/uniprot/Q8WZ42.json"
+      "temp_data/alphafold_archive/uniprot/Q8WZ42.json",
+      "temp_data/rcsb_headers/uniprot/P68871.json",
+      "temp_data/rcsb_headers/uniprot/P69905.json",
+      "temp_data/rcsb_1klg/uniprot/P01903.json"
      ],
      "local_only": []
     },

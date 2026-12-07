@@ -24,6 +24,8 @@ PREDICATES = frozenset(
         "isoform_of",
         "superseded_by",
         "has_structure",
+        "has_assembly",  # PDB entry Tile -> deposited assembly declaration
+        "observed_in",  # molecular entity -> deposit, scoped to one deposited entity
         "has_predicted_structure",  # protein -> predicted model (AlphaFold DB), #57
         "engages",  # protein -> molecule: residues and mechanism a paper states, #61
         "annotated_with",  # protein -> GO term
@@ -43,6 +45,9 @@ PREDICATES = frozenset(
         "structure_mentioned_in",  # protein -> publication mentioning a stated structure
         "ortholog_of",  # protein -> protein (OMA pairwise orthology), #83
         "clustered_with",  # protein -> protein or UniParc sequence (UniRef90), #103
+        "cites",  # clinical study Tile -> publication Tile
+        "reported_in",  # assay Tile -> publication stated through an activity
+        "tests_molecule",  # assay Tile -> stated compound in an activity row
     }
 )
 
@@ -51,6 +56,10 @@ PREDICATES = frozenset(
 # the (protein, structure) pair: UniProt cross-references do not name polymer entities,
 # so entity-level details are qualifiers and sources stating the pair can agree.
 IDENTITY_QUALIFIERS: Dict[str, tuple] = {
+    "observed_in": ("entity_id",),
+    "cites": ("role", "occurrence"),
+    "reported_in": ("activity_id",),
+    "tests_molecule": ("activity_id",),
     "structure_mentioned_in": ("structure_ref",),
     "isoform_of": ("isoform",),
     # One relationship per measurement: the same molecule is often measured several

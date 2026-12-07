@@ -1,5 +1,11 @@
 # Sabueso — Card Schema Notes
 
+Schema 0.3.15 adds the `molecular_entity` Card kind for input-scoped
+molecules such as deposited solvent. The Card records a literal
+`molecular_entity.declaration` SourceAssertion. Its Deck occurrence keeps
+the native kind and identity outcome. PDB and disease Tiles use independent
+versioned payloads and content pins. [Deck inventory plan](pending_proposals/pdb_entity_deck.md#deck-membership-and-persistence)
+
 Retained display filtering (#191) adds exploration envelope @14 and an explicit
 display policy; it changes no Card field, scientific classification or source
 assertion. Original Card schema 0.3.14 and saved scientific formats stay fixed.

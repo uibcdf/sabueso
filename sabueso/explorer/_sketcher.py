@@ -109,8 +109,9 @@ class _Sketcher:
             (_WALKTHROUGH_CARD, provider_context["card"]), bts
         )
         pga = json.loads(_PGA_DRAWING.read_text(encoding="utf-8"))
-        card = pga.pop("card_ref")
-        self.drawings[card] = _DrawingProfile(**pga)
+        # A schema-only rebuild has a distinct pin and cites the same CCD declaration.
+        pins = [pga.pop("card_ref"), *pga.pop("compatible_card_refs")]
+        self.drawings.update(dict.fromkeys(pins, _DrawingProfile(**pga)))
         if renderer is not None:
             try:
                 self.modules = _renderer_modules(renderer)

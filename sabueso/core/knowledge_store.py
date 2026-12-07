@@ -58,6 +58,7 @@ from .errors import StorageError
 from .snapshot import (
     DECK_NAME,
     DECK_PREFIX,
+    ITEM_ID,
     canonical_json,
     deck_snapshot_id,
     digest,
@@ -76,6 +77,11 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS store_meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tile_captures (
+    pin TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    document BLOB NOT NULL
 );
 CREATE TABLE IF NOT EXISTS snapshots (
     snapshot_id TEXT PRIMARY KEY,
@@ -460,9 +466,11 @@ class KnowledgeStore:
 
     @arg_digest()
     def load(self, ref: str, skip_digestion: bool = False) -> Any:
-        """The card a reference names: the exact state if pinned, else the latest one."""
+        """Load the Card or typed Tile a reference names, exactly when pinned."""
         from .card import Card
 
+        if ref.startswith("sabueso:tile/"):
+            return self.load_tile(ref)
         with self._session() as conn:
             _, sid, item = self._resolve(conn, ref)
             if item:
@@ -634,7 +642,22 @@ class KnowledgeStore:
     def source_assertion(
         self, ref: str, skip_digestion: bool = False
     ) -> Dict[str, Any]:
-        """The SourceAssertion ``<card_id>@<snapshot_id>#SA_...`` names, as stored."""
+        """Read a SourceAssertion from its exact Card or Tile snapshot."""
+        if ref.startswith("sabueso:tile/"):
+            from .tile import tile_reference
+
+            owner, _, item = ref.partition("#")
+            _, digest = tile_reference(owner)
+            if (
+                digest is None
+                or not item.startswith("SA_")
+                or not ITEM_ID.fullmatch(item)
+            ):
+                raise StorageError("Expected a pinned Tile source assertion reference.")
+            for assertion in self.load_tile(owner).source_assertions:
+                if assertion["id"] == item:
+                    return assertion
+            raise StorageError(f"Tile {owner!r} holds no {item}.")
         return self._item(ref, "source_assertion_store")
 
     @arg_digest()
@@ -724,9 +747,12 @@ class KnowledgeStore:
         if pinned:
             raise StorageError("A deck is saved under its name, not under a pin.")
         deck_name = name
+        deck.validate_entity_inventory()
         with self._session() as conn:
             from .disease_deck_support import support_cards
 
+            for tile in deck.meta.get("tiles", {}).values():
+                self._save_tile(conn, tile)
             for card in support_cards(deck.meta).values():
                 self._save(conn, card, note)
             members = [self._save(conn, card, note) for card in deck.cards]
@@ -742,6 +768,44 @@ class KnowledgeStore:
                     (deck_name, sid, _now(), note),
                 )
         return pinned_ref(DECK_PREFIX + deck_name, sid)
+
+    def _save_tile(self, conn, stored):
+        from .tile import Tile
+
+        tile = Tile.from_dict(stored)
+        pin = tile.pinned_ref()
+        conn.execute(
+            "INSERT OR IGNORE INTO tile_captures VALUES (?, ?, ?)",
+            (pin, tile.id, _pack(canonical_json(stored))),
+        )
+        return pin
+
+    def save_tile(self, tile):
+        """Save a captured Tile and return its exact pin."""
+        with self._session() as conn:
+            return self._save_tile(conn, tile.to_dict())
+
+    def load_tile(self, ref):
+        """Resolve a typed Tile ID or pin from the store without acquisition."""
+        from .tile import Tile, tile_reference
+
+        subject, digest = tile_reference(ref)
+        with self._session() as conn:
+            if digest is None:
+                row = conn.execute(
+                    "SELECT document FROM tile_captures WHERE subject = ? ORDER BY rowid DESC LIMIT 1",
+                    (subject,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT document FROM tile_captures WHERE pin = ?", (ref,)
+                ).fetchone()
+        if row is None:
+            raise StorageError("Tile capture is not present in this store.")
+        tile = Tile.from_dict(json.loads(_unpack(row[0])))
+        if tile.id != subject or digest is not None and tile.pinned_ref() != ref:
+            raise StorageError("Stored Tile differs from the requested reference.")
+        return tile
 
     @staticmethod
     def _deck_head(conn: sqlite3.Connection, name: str) -> str | None:

@@ -1,6 +1,9 @@
 {
   "component_id": "PGA",
   "card_ref": "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:7e29c67c0a47bffe20f33b0db724d1dc967f3bb348753df43201222d18947366",
+  "compatible_card_refs": [
+    "sabueso:small_molecule:inchikey:ASCFNMCAHFUBCO-UHFFFAOYSA-N@sha256:761c9078f5c40bf2db3638b3dc05c036db0277b1bfde08a48e138307ee1c3b00"
+  ],
   "assertion_id": "SA_PDB CCD_PGA_f38e9410fe7bfe6f",
   "source_sha256": "cb20c741d17c319e2a0eadcfc2625f199cbde294232df0dc6f077b6de8e44bbc",
   "original": {

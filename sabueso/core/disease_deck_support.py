@@ -10,9 +10,29 @@ FORMAT = "sabueso.disease_deck_support@1"
 EXPLANATION_RULE = "disease_deck_explanation@1"
 
 
+def assertion_items(ref, assertions):
+    from .terms import assertion_label
+
+    return [
+        {
+            "kind": "source_assertion",
+            "id": ref + "#" + assertion["id"],
+            "sources": [assertion_label(assertion)],
+        }
+        for assertion in assertions
+    ]
+
+
+def origin_tile_items(deck):
+    ref = deck.meta.get("origin_tile_ref")
+    return (
+        [(ref, assertion_items(ref, deck.tile(ref).source_assertions))] if ref else []
+    )
+
+
 def terms_for_support(deck, use):
     """Include native support content even when a candidate was never built."""
-    from .terms import _items, assertion_label, report_items
+    from .terms import _items, report_items
 
     cards = support_cards(deck.meta)
     if not cards:
@@ -22,16 +42,12 @@ def terms_for_support(deck, use):
         groups.append(
             (
                 card.pinned_ref(),
-                [
-                    {
-                        "kind": "source_assertion",
-                        "id": card.pinned_ref() + "#" + assertion["id"],
-                        "sources": [assertion_label(assertion)],
-                    }
-                    for assertion in card.source_assertion_store.to_list()
-                ],
+                assertion_items(
+                    card.pinned_ref(), card.source_assertion_store.to_list()
+                ),
             )
         )
+    groups.extend(origin_tile_items(deck))
     report = report_items(groups, use)
     report["rule"] = "disease_deck_terms@1"
     report["scope"] = "members_and_all_embedded_disease_support"
@@ -41,10 +57,13 @@ def terms_for_support(deck, use):
 class DiseaseDeckSupport:
     """Retain an unchanged disease input and a separate assertion-bearing revision."""
 
-    def __init__(self, card, rule, limit):
+    def __init__(self, card, rule, limit, origin=None):
+        from .tile import Tile
+
         self.input = Card.from_dict(card.to_dict())
         self.assertions = Card.from_dict(card.to_dict())
         self.rule, self.limit = rule, limit
+        self.origin = origin.to_dict() if isinstance(origin, Tile) else None
 
     def add(self, assertion):
         return self.assertions.source_assertion_store.add(assertion)
@@ -71,9 +90,15 @@ class DiseaseDeckSupport:
             input_ref + "#" + i for i in dict.fromkeys(identity_ids)
         ]
         basis["input_card_ref"] = input_ref
+        if self.origin:
+            basis["input_tile_ref"] = self.origin["pin"]
         basis["derivation"] = make_derivation(
             self.rule,
-            inputs=[input_ref, *basis["source_assertion_refs"]],
+            inputs=[
+                *([basis["input_tile_ref"]] if self.origin else []),
+                input_ref,
+                *basis["source_assertion_refs"],
+            ],
             parameters={
                 "limit": self.limit,
                 "query_ids": basis["query_ids"],
@@ -96,6 +121,7 @@ class DiseaseDeckSupport:
     def to_dict(self):
         return {
             "format": FORMAT,
+            **({"tile": self.origin} if self.origin else {}),
             "input": {
                 "card_ref": self.input.pinned_ref(),
                 "card": self.input.to_dict(),
@@ -126,6 +152,22 @@ def support_cards(meta):
         except (KeyError, TypeError) as error:
             raise StorageError(f"Incomplete disease deck {role} support.") from error
         result[role] = card
+    pin = support.get("tile_ref")
+    if pin != meta.get("origin_tile_ref"):
+        raise StorageError("Disease Deck origin Tile does not match its support.")
+    if pin is not None:
+        from .tile import Tile
+
+        document = meta.get("tiles", {}).get(pin) if isinstance(pin, str) else None
+        if document is None:
+            raise StorageError("The Disease Deck origin Tile is missing.")
+        tile = Tile.from_dict(document)
+        if tile.kind != "disease" or tile.pinned_ref() != pin:
+            raise StorageError("Disease Deck origin Tile does not match its pin.")
+        if tile._disease_card().pinned_ref() != result["input"].pinned_ref():
+            raise StorageError(
+                "Disease Deck Tile does not match the source used for membership."
+            )
     if result["input"].id != result["assertions"].id or result["input"].id != meta.get(
         "disease"
     ):
@@ -235,12 +277,15 @@ def explain_support(deck, card_id):
         ]
     )
     gaps, statements = [], []
+    tile_ref = deck.meta.get("origin_tile_ref")
     for basis in bases:
         if basis is None:
             gaps.append({"reason": "candidate_support_not_recorded"})
             continue
         if basis.get("input_card_ref") != cards["input"].pinned_ref():
             gaps.append({"reason": "wrong_input_card"})
+        if "input_tile_ref" in basis and basis["input_tile_ref"] != tile_ref:
+            gaps.append({"reason": "wrong_input_tile"})
         expected_refs = [
             cards["assertions"].pinned_ref() + "#" + i
             for i in basis.get("source_assertion_ids", [])
@@ -383,6 +428,7 @@ def explain_support(deck, card_id):
             gaps.append({"reason": "membership_metadata_differs_from_source"})
     return {
         "rule": EXPLANATION_RULE,
+        **({"input_tile_ref": tile_ref} if tile_ref else {}),
         "input_card_ref": cards["input"].pinned_ref(),
         "assertion_card_ref": cards["assertions"].pinned_ref(),
         "statements": statements,

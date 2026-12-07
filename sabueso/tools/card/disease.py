@@ -150,19 +150,24 @@ TARGETS_RULE = "disease_targets@2"
 DRUGS_RULE = "disease_drugs@2"
 
 
-def _disease_card(disease: Any, mondo_client: Any) -> Card:
-    """A disease card, given or resolved; ``ResolverError`` when it does not resolve."""
+def _disease_input(disease: Any, mondo_client: Any):
+    """Return the membership input and its Tile when one is supplied or resolved."""
     from sabueso.core.errors import ResolverError
+    from sabueso.core.tile import Tile
+    from sabueso.tools.tile import disease_tile
 
+    if isinstance(disease, Tile):
+        return disease._disease_card(), disease
     if isinstance(disease, Card):
-        return disease
+        return disease, None
     card, resolution = resolve_disease_card(disease, mondo_client=mondo_client)
     if card is None:
         raise ResolverError(
             f"{disease} did not resolve to a disease ({resolution.status}: "
             f"{', '.join(resolution.decision.get('rules') or [])})."
         )
-    return card
+    tile = disease_tile(card)
+    return tile._disease_card(), tile
 
 
 def _ids(card: Card) -> Tuple[str, list]:
@@ -176,6 +181,12 @@ def _deck(cards, meta, sources, subject):
     from sabueso.core.deck import Deck
 
     report_outcomes(sources, subject=subject)
+    tile = meta["support"].pop("tile", None)
+    if tile:
+        meta["molecular_membership"] = True
+        meta["origin_tile_ref"] = tile["pin"]
+        meta["tiles"] = {tile["pin"]: tile}
+        meta["support"]["tile_ref"] = tile["pin"]
     return Deck(cards, meta=meta)
 
 
@@ -192,7 +203,7 @@ def disease_targets(
 ) -> Any:
     """Deck of the protein cards of a disease's targets (rule ``disease_targets@2``).
 
-    ``disease`` is a disease card or any id ``resolve_disease_card`` takes. The targets
+    ``disease`` is a disease Tile, a disease identifier or a historical disease Card. The targets
     are those the sources state, through the disease's MONDO id and the ids MONDO states
     are the same disease:
 
@@ -208,8 +219,8 @@ def disease_targets(
     """
     from sabueso.tools.card.protein import resolve_protein_card
 
-    card = _disease_card(disease, mondo_client)
-    support = DiseaseDeckSupport(card, TARGETS_RULE, limit)
+    card, tile = _disease_input(disease, mondo_client)
+    support = DiseaseDeckSupport(card, TARGETS_RULE, limit, origin=tile)
     mondo, equivalents = _ids(card)
     candidates: Dict[str, list] = {}
     excluded = []
@@ -432,6 +443,7 @@ def disease_drugs(
     """Deck of the small-molecule cards whose ChEMBL drug indications name a disease
     (rule ``disease_drugs@2``).
 
+    ``disease`` is a disease Tile, a disease identifier or a historical disease Card.
     ChEMBL names an indication's disease by an EFO or MONDO id (``efo_id``) and a MeSH
     heading. The disease is asked by its MONDO id and by the EFO and MeSH ids MONDO
     states are the same disease; never by name. Each member's ``basis`` lists the
@@ -440,8 +452,8 @@ def disease_drugs(
     """
     from sabueso.tools.card.small_molecule import resolve_molecule_card
 
-    card = _disease_card(disease, mondo_client)
-    support = DiseaseDeckSupport(card, DRUGS_RULE, limit)
+    card, tile = _disease_input(disease, mondo_client)
+    support = DiseaseDeckSupport(card, DRUGS_RULE, limit, origin=tile)
     mondo, equivalents = _ids(card)
     asked = [mondo] + [e for e in equivalents if e.startswith(("EFO:", "MESH:"))]
     if chembl_client is None:

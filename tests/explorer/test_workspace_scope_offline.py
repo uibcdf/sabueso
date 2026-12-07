@@ -566,6 +566,68 @@ def test_saved_publication_reports_when_assay_detail_is_outside_the_archive(
     assert reopened.panel()["view_ref"] == publication["view_ref"]
 
 
+def test_publication_assay_molecule_journey_reopens_at_the_exact_original_occurrence(
+    tmp_path, monkeypatch
+):
+    seed, member, _, links = bts_activity_links(tmp_path, monkeypatch)
+    publication_ref = next(
+        row["ref"]
+        for row in links["items"]
+        if row.get("activity_destination") == "publication_context"
+    )
+    article = act(seed, "open", item_ref=publication_ref)
+    revision = seed.revision
+    with pytest.raises(ArgumentError, match="does not hold a retained molecule"):
+        act(seed, "assay_molecule")
+    assert seed.revision == revision
+    assay = act(
+        seed, "publication_assay", item_ref=article["publication_assays"][0]["ref"]
+    )
+    assert assay.get("can_open_assay_molecule") is True
+    assert "CHEMBL5138431" in assay["text"]
+    molecule = act(seed, "assay_molecule")
+    assert molecule["title"] == "Card overview"
+    assert molecule["deck_context"]["member_ref"] == member["ref"]
+    assert molecule["deck_context"]["entry_position"] == 2
+    assert (
+        molecule["deck_context"]["current_card"]["card_ref"]
+        == article["deck_context"]["current_card"]["card_ref"]
+    )
+    path = tmp_path / "activity-molecule-journey.json.gz"
+    receipt = save_workspace(_Service(tmp_path, seed), path)
+    reopened, _, _ = read_workspace(path, tmp_path, receipt["bundle_digest"])
+    assert reopened.panel()["view_ref"] == molecule["view_ref"]
+    assert reopened.panel()["deck_context"]["member_ref"] == member["ref"]
+    assert act(reopened, "back")["view_ref"] == assay["view_ref"]
+    assert act(reopened, "back")["view_ref"] == article["view_ref"]
+    restored = act(reopened, "back")
+    assert restored["view_ref"] == links["view_ref"]
+    assert "24815542" in restored["title"]
+    assert restored["deck_context"]["member_ref"] == member["ref"]
+
+    # Start again from the saved publication via the prepared reader. The
+    # retained activity, member and original Back locations are the same.
+    path = tmp_path / "activity-publication-journey.json.gz"
+    act(seed, "back")
+    act(seed, "back")
+    save_workspace(_Service(tmp_path, seed), path)
+    service = _Service(tmp_path)
+    service.scope_cache = WorkspaceScope(tmp_path)
+    raw = path.read_bytes()
+    service.load_reading(raw)
+    assert service.load_reading(raw)["view_ref"] == article["view_ref"]
+    reader = service.session
+    opened = act(
+        reader, "publication_assay", item_ref=article["publication_assays"][0]["ref"]
+    )
+    assert opened["view_ref"] == assay["view_ref"]
+    assert act(reader, "assay_molecule")["view_ref"] == molecule["view_ref"]
+    for point in (assay, article, links):
+        returned = act(reader, "back")
+        assert returned["view_ref"] == point["view_ref"]
+        assert returned["deck_context"]["member_ref"] == member["ref"]
+
+
 def test_publication_keeps_multiple_assay_links_selectable(tmp_path, monkeypatch):
     from sabueso.core.card_access import _Entry
 

@@ -7,6 +7,24 @@ records cards/decks/stores and shared public entry points; source-specific
 validation and access are in [the native reference](NATIVE_ACCESS_REFERENCE.md).
 File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTURE_DELIVERY.md).
 
+## Explorable entry and search results
+
+- `rcsb.get_deposited_entities(entry_input, client=None)` reads a deposited
+  inventory from an accession or a captured `EntryResult`.
+  `rcsb.explore_entry(entry_input, scope="all", client=None)` exposes the
+  GraphQL entry, the coordinate-free archive header and the core entry
+  resources advertised for that accession. Inspect `sections()`,
+  `section(name)`, `sources` and `coverage` to read the result offline.
+  The frozen `1TCD` result covers the advertised core resources and verifies
+  the matched entry revision. The partial fixture retains the observed entities.
+  [Frozen acceptance](../../tests/core/test_pdb_entity_deck_offline.py)
+- `uniprot.explore_entry(identifier, client=None)` exposes the original
+  entry sections, including features and cross-references.
+  `uniprot.get_canonical_sequence(uniprot_input, client=None)` reads the
+  sequence from that capture or from an accession. `uniprot.explore_search(name, organism)`
+  keeps each received page with the same query scope and reports incomplete
+  continuation separately. [Source access contract](../SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
+
 ## Development recovery after 0.13.0
 
 - `sabueso.tools.db.fda_orphan.get_page(identifier, client=None)` reads one native

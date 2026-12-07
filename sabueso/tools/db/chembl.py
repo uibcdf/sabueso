@@ -583,6 +583,30 @@ class FixtureChEMBLClient:
 
 @capture_acquisitions
 @arg_digest()
+def get_target_assay_records(
+    identifier: str,
+    limit: int = DEFAULT_ACTIVITY_LIMIT,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """The captured activity, assay and document sections for one target."""
+    response = online(client, OnlineChEMBLClient).bioactivities(identifier, limit=limit)
+    return source_record(
+        "ChEMBL",
+        "target_assay_records",
+        {"target": identifier, "limit": limit},
+        response.get("retrieved_at"),
+        response.get("version"),
+        {
+            key: response[key]
+            for key in ("activities", "assays", "documents", "total_count", "truncated")
+        },
+        truncated=response.get("truncated"),
+    )
+
+
+@capture_acquisitions
+@arg_digest()
 def get_bioactivities(
     identifier: str,
     limit: int = DEFAULT_ACTIVITY_LIMIT,

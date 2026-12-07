@@ -44,6 +44,7 @@ FILE_OPEN_LIMITS = {
     "reading": READING_BYTE_LIMIT,
 }
 REFERENCE_ACTIONS = {
+    "assay_molecule",
     "back",
     "back_to",
     "deck",

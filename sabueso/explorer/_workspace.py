@@ -28,6 +28,7 @@ from sabueso.core.snapshot import SNAPSHOT_ID, canonical_json, digest
 
 from ._deck_session import _DeckSession
 from ._session import HISTORY_LIMIT, PAGE_SIZE, TEXT_SIZE, _Session
+from ._tile_session import _TileSession
 
 FORMAT = "sabueso.explorer_workspace@1"
 RETAINED_SOURCES_FORMAT = "sabueso.explorer_workspace@2"
@@ -462,6 +463,8 @@ class _Composer:
             )
         if isinstance(session, _Session):
             return self.card_session(session)
+        if isinstance(session, _TileSession):
+            return session.record()
         _require(isinstance(session, _DeckSession), "Unsupported application context.")
         packet = prepare_deck_bundle(
             session.current,
@@ -1183,6 +1186,8 @@ class _Receiver:
         _require(isinstance(record, dict), "Malformed workspace reading.")
         if record.get("kind") == "card":
             return self.card_session(record)
+        if record.get("kind") == "tile":
+            return _TileSession.restore(record)
         _require(
             _keys(record, {"kind", "component", "entry_position", "card"})
             and record["kind"] == "deck"

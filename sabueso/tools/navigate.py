@@ -79,6 +79,55 @@ def _entity_type(ref: str) -> str:
     return "disease"
 
 
+def _tile_kind(ref):
+    from sabueso.tools.db.mondo import normalize
+
+    if ref.startswith("pdb:"):
+        return "pdb_entry"
+    if ref.startswith(("doi:", "pmc:", "pubmed:")):
+        return "publication"
+    if ref.startswith("nct:"):
+        return "clinical_study"
+    if ref.startswith("chembl_assay:"):
+        return "assay"
+    if normalize(ref) is not None:
+        return "disease"
+    return None
+
+
+@arg_digest()
+def expand_associations(
+    card, predicate, limit=DEFAULT_LIMIT, options=None, terms=None, skip_digestion=False
+):
+    """Build the explicitly requested molecular members and list the Tile links."""
+    predicates = [predicate] if isinstance(predicate, str) else list(predicate)
+    tiles = []
+    for name in predicates:
+        for relationship in card.relationships(name):
+            target = relationship["object_ref"]
+            kind = _tile_kind(target)
+            if kind:
+                tiles.append(
+                    {
+                        "kind": kind,
+                        "subject_ref": target,
+                        "relationship": deepcopy(relationship),
+                        "support": _statement(card, relationship),
+                    }
+                )
+    deck = _expand([card], predicates, limit, options or {}, terms, molecular_only=True)
+    return {
+        "scope": {
+            "card_ref": card.pinned_ref(),
+            "predicates": predicates,
+            "limit": limit,
+        },
+        "deck": deck,
+        "tiles": tiles,
+        "excluded": deck.meta["excluded"],
+    }
+
+
 @arg_digest()
 def expand(
     card: Any,
@@ -104,6 +153,8 @@ def _expand(
     limit: int,
     options: Dict[str, Dict[str, Any]],
     terms: str | None,
+    *,
+    molecular_only: bool = False,
 ) -> Any:
     from sabueso._private.smonitor.outcomes import report_outcomes
     from sabueso.core.deck import Deck
@@ -120,6 +171,8 @@ def _expand(
             for rel in card.relationships(name):
                 ref = rel.get("object_ref")
                 if not ref:
+                    continue
+                if molecular_only and _tile_kind(ref):
                     continue
                 candidates.setdefault(ref, []).append(_statement(card, rel))
                 origins.setdefault(ref, [])
@@ -186,6 +239,7 @@ def _expand(
             "excluded": excluded,
             "sources": sources,
             "limit": limit,
+            **({"molecular_membership": True} if molecular_only else {}),
             **({"terms": terms} if terms else {}),
         },
     )

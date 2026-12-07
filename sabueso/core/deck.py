@@ -12,11 +12,69 @@ A deck can say why each card is in it and which candidates were left out (#58):
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Callable, Dict, List
 
 from sabueso._private.argdigest import arg_digest
 
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
+
+ENTITY_INVENTORY_KIND = "sabueso.entity_inventory@1"
+
+
+def validate_inventory_binding(metadata, pins):
+    if metadata.get("kind") != ENTITY_INVENTORY_KIND:
+        return
+    from .card import Card
+    from .errors import StorageError
+    from .tile import Tile
+
+    try:
+        inventory = metadata["entity_inventory"]
+        rows = inventory["rows"]
+        occurrences = inventory["member_occurrences"]
+        refs = metadata.get("tiles", {})
+        if any(
+            Tile.from_dict(value).pinned_ref() != key for key, value in refs.items()
+        ):
+            raise StorageError("A retained Tile is filed under a different pin.")
+        origin = inventory.get("origin")
+        if origin is not None and origin not in refs:
+            raise StorageError("The inventory's origin Tile is missing.")
+        if any(
+            row.get("tile_ref") is not None and row["tile_ref"] not in refs
+            for row in rows
+        ):
+            raise StorageError("An inventory row's Tile is missing.")
+        candidates = metadata.get("candidate_cards", {})
+        expected_candidates = {
+            row["resolution"]["candidate_card_ref"]
+            for row in rows
+            if "candidate_card_ref" in row.get("resolution", {})
+        }
+        if set(candidates) != expected_candidates or any(
+            Card.from_dict(value).pinned_ref() != key
+            for key, value in candidates.items()
+        ):
+            raise StorageError(
+                "The inventory's candidate Cards do not match their pins."
+            )
+        if any(row["occurrence"] != i for i, row in enumerate(rows)):
+            raise StorageError("Inventory rows must retain their original position.")
+        retained = [position for position in occurrences if position is not None]
+        if len(occurrences) != len(pins) or len(set(retained)) != len(retained):
+            raise StorageError("Inventory positions disagree with the Deck members.")
+        for position, pin in zip(occurrences, pins, strict=True):
+            if position is not None and (
+                type(position) is not int
+                or not 0 <= position < len(rows)
+                or rows[position]["card_ref"] != pin
+            ):
+                raise StorageError(
+                    "An inventory occurrence does not match its Card pin."
+                )
+    except (TypeError, KeyError, AttributeError) as exc:
+        raise StorageError("Malformed entity inventory.") from exc
 
 
 class Deck:
@@ -25,9 +83,131 @@ class Deck:
     def __init__(
         self, cards: List[Any] | None = None, meta: Dict[str, Any] | None = None
     ) -> None:
-        self.cards = cards or []
         self.meta = meta or {}
+        self.cards = cards or []
         self._acquisition_trace = None
+        self.validate_entity_inventory()
+        if self.meta.get("kind") == ENTITY_INVENTORY_KIND:
+            self._cards = self._distinct_members(self._cards)
+
+    def _distinct_members(self, cards, seen=None):
+        from .card import Card
+
+        seen = set() if seen is None else seen
+        members = []
+        for card in cards:
+            if id(card) in seen:
+                card = Card.from_dict(card.to_dict())
+            seen.add(id(card))
+            members.append(card)
+        return members
+
+    @property
+    def cards(self):
+        if self._molecular_membership():
+            return tuple(self._cards)
+        return self._cards
+
+    @cards.setter
+    def cards(self, cards):
+        if hasattr(self, "_cards") and self._molecular_membership():
+            from .errors import ArgumentError
+
+            raise ArgumentError("Use Deck methods to edit an entity inventory.")
+        if self._molecular_membership():
+            self._cards = list(cards)
+        else:
+            if not isinstance(cards, list):
+                cards = list(cards)
+            self._check_no_tile_members(cards)
+            self._cards = cards
+
+    def _molecular_membership(self):
+        return (
+            self.meta.get("kind") == ENTITY_INVENTORY_KIND
+            or self.meta.get("molecular_membership") is True
+        )
+
+    def _check_molecular_cards(self, cards):
+        from .card import Card
+        from .errors import StorageError
+
+        for card in cards:
+            if not isinstance(card, Card) or card.meta.get("entity_type") not in {
+                "protein",
+                "peptide",
+                "small_molecule",
+                "molecular_entity",
+            }:
+                raise StorageError("Entity inventories contain molecular Cards.")
+
+    @staticmethod
+    def _check_no_tile_members(cards):
+        from .errors import StorageError
+        from .tile import Tile
+
+        if any(isinstance(card, Tile) for card in cards):
+            raise StorageError(
+                "Deck members are Cards. Retain Tiles as linked captures."
+            )
+
+    def validate_entity_inventory(self):
+        """Verify the typed references and position binding of an entity inventory."""
+        if self._molecular_membership():
+            self._check_molecular_cards(self._cards)
+        else:
+            self._check_no_tile_members(self._cards)
+        if self.meta.get("kind") != ENTITY_INVENTORY_KIND:
+            return
+        validate_inventory_binding(
+            self.meta, [card.pinned_ref() for card in self._cards]
+        )
+
+    def tile(self, ref=None):
+        """Open a captured Tile from this Deck by pin, subject, or original entry."""
+        from .errors import RecordNotFoundError, ResolverError, StorageError
+        from .tile import Tile
+
+        refs = self.meta.get("tiles", {})
+        ref = (
+            ref
+            or self.meta.get("origin_tile_ref")
+            or self.meta.get("entity_inventory", {}).get("origin")
+        )
+        if ref in refs:
+            tile = Tile.from_dict(refs[ref])
+            if tile.pinned_ref() != ref:
+                raise StorageError(
+                    "The captured Tile does not match its Deck reference."
+                )
+            return tile
+        if isinstance(ref, str) and "@" not in ref:
+            matching = [
+                pin
+                for pin, record in refs.items()
+                if ref in (record["subject_ref"], record["id"])
+            ]
+            if len(matching) == 1:
+                return self.tile(matching[0])
+            if matching:
+                raise ResolverError(
+                    "The Deck holds several revisions of this Tile. Use its pin."
+                )
+        raise RecordNotFoundError("This Deck has no matching captured Tile.")
+
+    @arg_digest()
+    def candidate_card(self, ref, skip_digestion=False):
+        """Read a candidate's exact Card from the Deck's identity comparison."""
+        from .card import Card
+        from .errors import RecordNotFoundError, StorageError
+
+        payload = self.meta.get("candidate_cards", {}).get(ref)
+        if payload is None:
+            raise RecordNotFoundError("This Deck has no candidate Card at that pin.")
+        card = Card.from_dict(payload)
+        if card.pinned_ref() != ref:
+            raise StorageError("The captured candidate Card does not match its pin.")
+        return card
 
     @property
     def acquisition_trace(self) -> Dict[str, Any] | None:
@@ -54,7 +234,7 @@ class Deck:
 
     def add(self, card: Any, basis: Dict[str, Any] | None = None) -> None:
         """Add a card; ``basis`` records why it belongs (a query, a rule, a curator)."""
-        self.cards.append(card)
+        self.extend([card])
         if basis is not None:
             self.meta.setdefault("membership", {})[card.id] = basis
 
@@ -68,7 +248,13 @@ class Deck:
             from .errors import SchemaError
 
             raise SchemaError("An exclusion needs its reason.")
-        self.cards = [c for c in self.cards if c.id != candidate]
+        kept = [i for i, card in enumerate(self.cards) if card.id != candidate]
+        self._cards = [self.cards[i] for i in kept]
+        if self.meta.get("kind") == ENTITY_INVENTORY_KIND:
+            inventory = self.meta["entity_inventory"]
+            inventory["member_occurrences"] = [
+                inventory["member_occurrences"][i] for i in kept
+            ]
         (self.meta.get("membership") or {}).pop(candidate, None)
         record = {"candidate": candidate, "reason": reason}
         if by:
@@ -94,6 +280,19 @@ class Deck:
         if not reproducible:
             step["reproducible"] = False
         meta["operations"] = [*self.meta.get("operations", []), step]
+        if self.meta.get("kind") == ENTITY_INVENTORY_KIND:
+            from collections import defaultdict, deque
+
+            inventory = deepcopy(self.meta["entity_inventory"])
+            indices = defaultdict(deque)
+            for card, position in zip(
+                self._cards, inventory["member_occurrences"], strict=True
+            ):
+                indices[id(card)].append(position)
+            inventory["member_occurrences"] = [
+                indices[id(card)].popleft() for card in cards
+            ]
+            meta["entity_inventory"] = inventory
         meta.update(extra)
         return Deck(list(cards), meta=meta)
 
@@ -270,7 +469,17 @@ class Deck:
         return deck_snapshot_id(self.meta, [c.pinned_ref() for c in self.cards])
 
     def extend(self, cards: List[Any]) -> None:
-        self.cards.extend(cards)
+        cards = list(cards)
+        if self._molecular_membership():
+            self._check_molecular_cards(cards)
+        else:
+            self._check_no_tile_members(cards)
+        if self.meta.get("kind") == ENTITY_INVENTORY_KIND:
+            cards = self._distinct_members(cards, {id(card) for card in self._cards})
+            self.meta["entity_inventory"]["member_occurrences"].extend(
+                [None] * len(cards)
+            )
+        self._cards.extend(cards)
 
     def filter(self, predicate: Callable[[Any], bool]) -> "Deck":
         """Cards for which ``predicate`` is true. A Python predicate cannot be recorded,

@@ -80,3 +80,23 @@ The combined {doc}`disease journey <journeys>` additionally retains a separate
 clinical card, source envelopes and reference access outcomes in format `@6`.
 Missing access, complete empty answers and unqueried links remain distinct.
 Neither registry results flags nor publication pointers establish efficacy.
+
+## Read a cited publication in Explorer
+
+In the development checkout, open the study and explicitly select the
+publication metadata to retain alongside it.
+
+```python
+import sabueso
+
+study = sabueso.get_tile("nct:NCT00123916")
+publication = sabueso.get_tile("pubmed:18585495")
+study.save_reading("study-reading.json.gz", related_tiles=[publication])
+```
+
+Open the file with **Open reading…** in Explorer. The study shows its
+registry citations and their original roles. **Open cited publication**
+opens the retained Europe PMC record. **View original citation** shows the
+registry statement that links it to the study. You can save the workspace
+from either reading and use **Back** after reopening. Other registry
+citations remain visible with their original statements.

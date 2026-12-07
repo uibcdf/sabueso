@@ -22,6 +22,9 @@ do not implement project routing, EventLedger persistence or strict commit polic
    - Each source has:
      - a client with an online and a fixture implementation, sharing one protocol;
      - public `get_*` functions that return raw records in a provenance envelope.
+   - The planned source API adds focused data extraction and an independently
+     explorable, hierarchical result. Source parsers serve Python callers and
+     the Card and Tile mappings. [Public source exploration](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
    - Failures are `ConnectorError`; absences are `RecordNotFoundError`.
    - Sources in use are listed in `sources/registry.yaml`.
 2. **Mappings** (`sabueso.mappings.<source>`). They translate a source record into:

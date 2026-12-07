@@ -13,6 +13,8 @@ This page owns long-term objectives, their dependency structure and the integrat
 of foundational and pilot-driven work. [CHECKPOINT](CHECKPOINT.md) owns current
 source/qualification; the [continuation plan](CONTINUATION_PLAN_20261104.md#execution-order)
 owns the active B0–B8 schedule within the accepted long-term stages below.
+The [Card, Deck and Tile transition plan](pending_proposals/card_deck_tile_transition.md#implementation-order-and-acceptance)
+sets the delivery order for molecular Decks and independently readable Tiles.
 New contributors start with [ONBOARDING](ONBOARDING.md).
 The [workstation handoff](WORKSTATION_HANDOFF_20261106.md) preserves the transfer
 procedure and source-machine facts. The

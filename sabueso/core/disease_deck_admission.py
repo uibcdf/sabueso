@@ -2,9 +2,14 @@
 
 from copy import deepcopy
 
-from .disease_deck_support import explain_support, support_cards
+from .disease_deck_support import (
+    assertion_items,
+    explain_support,
+    origin_tile_items,
+    support_cards,
+)
 from .errors import ArgumentError, StorageError
-from .terms import _items, assertion_label, report_items
+from .terms import _items, report_items
 
 RULE = "disease_deck_admission@1"
 SCOPE = "whole_embedded_support_and_unchanged_member_content"
@@ -17,14 +22,7 @@ def _content_items(card):
     card_ref = card.pinned_ref()
     return [
         *_items(card),
-        *[
-            {
-                "kind": "source_assertion",
-                "id": card_ref + "#" + assertion["id"],
-                "sources": [assertion_label(assertion)],
-            }
-            for assertion in card.source_assertion_store.to_list()
-        ],
+        *assertion_items(card_ref, card.source_assertion_store.to_list()),
     ]
 
 
@@ -67,21 +65,20 @@ def admit(deck, use):
             raise StorageError(
                 "Disease deck admission requires complete pinned support."
             )
+    shared = [
+        *[(card.pinned_ref(), _content_items(card)) for card in support.values()],
+        *origin_tile_items(deck),
+    ]
     report = report_items(
         [
             *[(card.pinned_ref(), _content_items(card)) for card in deck.cards],
-            *[(card.pinned_ref(), _content_items(card)) for card in support.values()],
+            *shared,
         ],
         use,
     )
     report.update(rule=RULE, scope=SCOPE)
     decisions = {row["card_id"]: row for row in report["cards"]}
-    blocked = [
-        card.pinned_ref()
-        for card in support.values()
-        if decisions[card.pinned_ref()]["status"] != "complete"
-    ]
-    if blocked:
+    if any(decisions[ref]["status"] != "complete" for ref, _ in shared):
         error = ArgumentError(
             argument="use",
             value=use,
@@ -128,6 +125,11 @@ def admit(deck, use):
         "input_deck_snapshot_id": deck.snapshot_id(),
         "input_member_card_refs": [card.pinned_ref() for card in deck.cards],
         "retained_support_card_refs": [card.pinned_ref() for card in support.values()],
+        **(
+            {"retained_support_tile_ref": deck.meta["origin_tile_ref"]}
+            if deck.meta.get("origin_tile_ref")
+            else {}
+        ),
         "removed_member_support": removed,
         "terms": report,
     }

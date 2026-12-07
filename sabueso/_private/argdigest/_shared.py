@@ -13,6 +13,7 @@ STORE_QUERIES = frozenset({"sabueso.core.knowledge_store.relationships"})
 EXPANSIONS = frozenset(
     {
         "sabueso.tools.navigate.expand",
+        "sabueso.tools.navigate.expand_associations",
         "sabueso.core.card.expand",
         "sabueso.core.deck.expand",
     }

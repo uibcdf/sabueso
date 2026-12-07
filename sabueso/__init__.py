@@ -28,6 +28,7 @@ from sabueso.core.knowledge_store import KnowledgeStore
 from sabueso.core.migration import migrate_card, refresh_card
 from sabueso.core.packets import KnowledgePacket, KnowledgeQuery, compose_packet
 from sabueso.core.tables import to_dataframe
+from sabueso.core.tile import Tile
 from sabueso.tools.card.disease import (
     disease_drugs,
     disease_targets,
@@ -53,11 +54,13 @@ from sabueso.tools.db.uniprot import (
     create_protein_card_from_json,
     create_protein_card_online,
 )
+from sabueso.tools.deck.entity_inventory import get_deck
 from sabueso.tools.deck.storage import save_deck_jsonl, save_deck_sqlite
 from sabueso.tools.literature import extract_literature_mentions
-from sabueso.tools.navigate import expand
+from sabueso.tools.navigate import expand, expand_associations
 from sabueso.tools.packet import knowledge_packet
 from sabueso.tools.resolve import resolve
+from sabueso.tools.tile import get_tile
 
 # SMonitor is configured when Sabueso is imported (uibcdf/sabueso#31).
 _ensure_smonitor_configured(_SMONITOR_PACKAGE_ROOT)
@@ -78,6 +81,9 @@ __all__ = [
     "create_molecule_card_from_json",
     "create_molecule_card_online",
     "resolve",
+    "get_deck",
+    "get_tile",
+    "Tile",
     "KnowledgeQuery",
     "KnowledgePacket",
     "compose_packet",
@@ -97,6 +103,7 @@ __all__ = [
     "disease_targets",
     "disease_drugs",
     "expand",
+    "expand_associations",
     "save_card_json",
     "save_card_sqlite",
     "save_deck_jsonl",

@@ -234,27 +234,20 @@ The files are downloaded once per process, about 50 MB with text mining. Set
 `$SABUESO_CACHE_DIR` to keep them between sessions. The version recorded is each file's
 publication date.
 
-## Disease cards (MONDO)
+## Disease Tiles (MONDO)
 
-A disease is also an entity of its own, anchored at a MONDO term. MONDO integrates the
-terminologies the sources above use (DOID, Orphanet, OMIM, MeSH, EFO, NCIT…) and states,
-term by term, which of their ids are the same disease.
-
-```{note}
-Disease cards are on main, not yet in a release (card schema 0.3.7).
-```
+A disease Tile is a citable capture anchored at a MONDO term. MONDO states
+which identifiers from DOID, Orphanet, OMIM, MeSH, EFO and other terminologies
+name the same disease.
 
 ```python
 import sabueso
 
-# The same disease, named by DISEASES (DOID), Orphanet and MONDO
-for query in ("doid:DOID:0050884", "ORPHA:868", "mondo:MONDO:0014221"):
-    card, resolution = sabueso.resolve(query)
-    print(card.id, resolution.decision.get("identity"))
-
-card.get("names.canonical_name")  # triosephosphate isomerase deficiency
-card.get("identifiers.equivalent_ids")  # the ids MONDO states are this disease
-card.relationships("subclass_of")  # its parent terms in MONDO
+tile = sabueso.get_tile("ORPHA:868")
+assert tile.subject_ref == sabueso.get_tile("MONDO:0014221").subject_ref
+tile.fields["names.canonical_name"]
+tile.fields["identifiers.equivalent_ids"]
+tile.relationships()
 ```
 
 - **Identity only through stated equivalence** (`mondo_equivalence@1`). An id of another
@@ -262,12 +255,18 @@ card.relationships("subclass_of")  # its parent terms in MONDO
   resolution records that statement and the MONDO release.
 - **Related is not the same.** MONDO's other cross-references are related terms. They
   are kept in `identifiers.related_ids`, and never used to join.
-- **Obsolete terms** are not followed. The resolution (`obsolete`) names the replacement
-  MONDO states as a candidate.
+- **Obsolete terms** are refused with the replacement MONDO states as a candidate.
 - `omim:` and `mesh:` also number genes and chemicals. Those have no MONDO equivalence
   and are reported as not found, never as a disease.
 - MONDO's release file (about 53 MB) is downloaded once per process and checked against
   its published SHA-256.
+
+Use `sabueso.expand_associations(protein, "associated_with")["tiles"]`
+to list captured disease links and their support. Open a listed subject on
+demand with `sabueso.get_tile(link["subject_ref"])`.
+Historical disease Cards and their saved Decks and readings are still readable.
+Pass a historical disease Card to `get_tile(card)` to get a separate Tile pin
+while keeping its original Card and SourceAssertions available.
 
 ## A protein's diseases, grouped (MONDO)
 
@@ -385,24 +384,25 @@ credit. Its records are detached from the card; scientific serialization is unch
 ```python
 import sabueso
 
-targets = sabueso.disease_targets("ORPHA:868")  # a deck of protein cards
+tile = sabueso.get_tile("ORPHA:868")
+targets = sabueso.disease_targets(tile)
 for card in targets.cards:
     print(card.id, targets.basis(card.id)["statements"])
 print(targets.meta["excluded"])  # what was left out, and why
 
-drugs = sabueso.disease_drugs("mondo:MONDO:0001444")  # Chagas disease
+drugs = sabueso.disease_drugs("mondo:MONDO:0001444")
 for card in drugs.cards:
     print(
         card.id, [i["max_phase_for_ind"] for i in drugs.basis(card.id)["indications"]]
     )
 ```
 
-- **Targets** (`disease_targets@1`) come from Open Targets' associated targets (asked by
+- **Targets** come from Open Targets' associated targets (asked by
   the MONDO id, then its EFO equivalents) and Orphanet's genes of the disorder (asked by
   its Orphanet equivalents). Each member is the Swiss-Prot product a source states for
   the gene. Its basis lists every statement that brought it, with Open Targets' score
   and rank, or Orphanet's association type and status, as stated.
-- **Drugs** (`disease_drugs@1`) are the molecules whose ChEMBL drug indications name the
+- **Drugs** are the molecules whose ChEMBL drug indications name the
   disease by its MONDO id or by the EFO and MeSH ids MONDO states are the same disease.
   They are ordered by ChEMBL's `max_phase_for_ind`, highest first.
 - Nothing is matched by name, and a disease that does not resolve is refused.
@@ -411,22 +411,24 @@ for card in drugs.cards:
   the reason `limit`, and the cut is reported with a warning. A gene with no Swiss-Prot
   product is excluded with its reason.
 
-In development after 0.13.0, `disease_targets@2` and `disease_drugs@2` preserve native
-membership assertions, exact original MONDO identity and member-card identity.
+Both functions accept a captured Tile or a disease identifier. The resulting
+molecular Deck keeps the exact disease Tile, available through `deck.tile()`.
+`disease_targets@2` and `disease_drugs@2` preserve native membership assertions,
+the original MONDO identity and each member's Card pin.
 `deck.explain(card.id)["support"]` shows the original source items and their pins,
 or explicit missing/misbound support. Open Targets' returned record preserves row
 order/counts; its score is source-stated and the position is derived from that
 returned order. Excluded and unbuilt candidates keep their supporting rows too.
 
-`store.save_deck(deck, "targets")` atomically saves members and the embedded
-scientific support. The original disease input remains unchanged; a separate
-assertion-bearing revision may advance the stored disease head. Later
-`store.source_assertion(ref)` reads exact native support even after new acquisitions.
+`store.save_deck(deck, "targets")` atomically saves the members and the embedded
+Tile and scientific support. `store.source_assertion(ref)` reads exact native
+support. For an assertion on the Tile, use its pin followed by `#` and the
+assertion ID.
 JSONL/SQLite deck exports preserve it for reimport into an empty store. Native
 statements do not establish observed access or a complete bibliography; preserve
 original runtime sidecars separately. The new deck terms report includes all
-embedded sources. Development `Deck.admissible` requires all shared context to
-permit the use, then filters whole members against all their stored statements
+embedded sources. `Deck.admissible` requires all shared context, including the
+origin Tile, to permit the use, then filters whole members against all their stored statements
 under `disease_deck_admission@1`. Unknown/restricted shared terms refuse; finer
 filtering by terms of use remains pending. Published rules `@1` remain readable with their
 original support gaps.
