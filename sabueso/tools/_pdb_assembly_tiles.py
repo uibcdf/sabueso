@@ -32,10 +32,21 @@ def _ref(accession, assembly_id):
     return f"pdb_assembly:{accession}:{assembly_id}"
 
 
+def _unique_declarations(rows):
+    declarations = list(_declarations(rows))
+    counts = Counter(assembly_id for _, assembly_id, _ in declarations)
+    return [row for row in declarations if counts[row[1]] == 1]
+
+
+def assembly_references(accession, rows):
+    """List independently addressable assembly declarations in source order."""
+    return [
+        _ref(accession, assembly_id) for _, assembly_id, _ in _unique_declarations(rows)
+    ]
+
+
 def assembly_links(accession, revision, field):
     """Link only independently addressable declarations, in native order."""
-    declarations = list(_declarations(field["value"]))
-    counts = Counter(assembly_id for _, assembly_id, _ in declarations)
     return [
         make_relationship(
             f"pdb:{accession}",
@@ -48,8 +59,7 @@ def assembly_links(accession, revision, field):
             },
             field["source_assertion_ids"],
         )
-        for position, assembly_id, _ in declarations
-        if counts[assembly_id] == 1
+        for position, assembly_id, _ in _unique_declarations(field["value"])
     ]
 
 

@@ -359,8 +359,14 @@ def _build_molsys_deck(
     sequence_references,
 ):
     from uuid import uuid4
+    from weakref import ref
 
     from depdigest import dep_digest
+
+    from sabueso.core.molecular_query_native import (
+        molecule_topology,
+        topology_signature,
+    )
 
     @dep_digest("molsysmt")
     def provider():
@@ -404,7 +410,7 @@ def _build_molsys_deck(
         row["resolution"] = outcome
         row["card_ref"] = card.pinned_ref()
         cards.append(card)
-    return Deck(
+    deck = Deck(
         cards,
         meta={
             "kind": ENTITY_INVENTORY_KIND,
@@ -420,6 +426,13 @@ def _build_molsys_deck(
             **({"candidate_cards": candidate_cards} if candidate_cards else {}),
         },
     )
+    signature = topology_signature(msm, molsys, molecule_topology(msm, molsys))
+    try:
+        deck._native_query_input = (ref(molsys), signature)
+    except TypeError:
+        # Other native forms can be read through an explicit assignment.
+        pass
+    return deck
 
 
 def _native_resolution(

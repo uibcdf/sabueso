@@ -1,5 +1,13 @@
 # Test fixtures: sources, versions and licences
 
+`bigsoldb/caffeine_2_0.json` retains all 103 original rows whose PubChem
+CID is 2519 in the BigSolDB 2.0 CSV, with one-based data row numbers.
+The CSV was retrieved on 2026-12-07 UTC and verified against the MD5 at
+[the Zenodo deposit](https://zenodo.org/records/15094979). The fixture
+identifies that CSV by SHA-256. Credit Krasnov et al., BigSolDB 2.0
+(doi:10.5281/zenodo.15094979, doi:10.1038/s41597-025-05559-8).
+The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 `rcsb_1klg/uniprot/P01903.json` is the original public UniProtKB entry
 captured on 2026-12-06 UTC. It supplies the resolved human chain A Card
 for the `1KLG` Explorer journey alongside the existing `P60174` Card
@@ -65,7 +73,7 @@ and all historical Card/source originals remain unchanged.
 
 The reviewed recovery file inventory is
 [`devguide/sources/fixture_delivery.json`](../devguide/sources/fixture_delivery.json).
-It records 85 repository-delivery inputs and 37 protected local-only originals,
+It records 99 repository-delivery inputs and 37 protected local-only originals,
 with exact byte identities and file-specific decisions. `.gitignore` protects
 the local input directories; `python tools/fixture_delivery.py --check` rejects
 their inclusion in the Git index and checks the reviewed repository inputs.

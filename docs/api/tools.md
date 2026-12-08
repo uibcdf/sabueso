@@ -75,6 +75,9 @@
 .. automodule:: sabueso.tools.db.civic
    :members: get_molecular_profile_items, OnlineCIViCClient, FixtureCIViCClient, SnapshotCIViCClient
 
+.. automodule:: sabueso.tools.db.bigsoldb
+   :members: get_solubility, SnapshotBigSolDBClient, FixtureBigSolDBClient
+
 .. automodule:: sabueso.tools.db.drugcentral
    :members: get_target_relations, OnlineDrugCentralClient, FixtureDrugCentralClient, SnapshotDrugCentralClient
 

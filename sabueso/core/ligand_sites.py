@@ -46,13 +46,16 @@ ANNOTATED_SITES = {
 }
 
 
-def annotated_sites(card: Any, *, canonical=None) -> List[Dict[str, Any]]:
+def annotated_sites(
+    card: Any, *, canonical=None, kinds=ANNOTATED_SITES
+) -> List[Dict[str, Any]]:
     """Every retained annotation, with explicit comparable/uncomputed scope."""
     from . import ligand_site_scope as scope
 
     canonical = scope.reference(card) if canonical is None else canonical
     out = []
-    for kind, field_path in ANNOTATED_SITES.items():
+    for kind in kinds:
+        field_path = ANNOTATED_SITES[kind]
         node = card.get(field_path)
         if node is None:
             continue

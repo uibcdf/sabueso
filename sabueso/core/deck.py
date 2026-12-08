@@ -86,6 +86,7 @@ class Deck:
         self.meta = meta or {}
         self.cards = cards or []
         self._acquisition_trace = None
+        self._native_query_input = None
         self.validate_entity_inventory()
         if self.meta.get("kind") == ENTITY_INVENTORY_KIND:
             self._cards = self._distinct_members(self._cards)
@@ -232,6 +233,39 @@ class Deck:
         """Typed finite Deck member pages over one detached captured context."""
         return self.explore().access
 
+    def get(self, **options):
+        """Read named scientific properties across members or native molecules."""
+        from .molecular_query import get
+
+        return get(self, **options)
+
+    @arg_digest()
+    def list_properties(self, *, card_type=None, include_aliases=False):
+        """Return the molecular getter names for the Deck or specified Card type."""
+        from .molecular_properties import property_names
+
+        return property_names("cards", card_type, include_aliases=include_aliases)
+
+    def query(self, **options):
+        """Capture Deck inputs and optional molecule bindings for repeated reads."""
+        from .molecular_query import MolecularQuery
+
+        return MolecularQuery(self, **options)
+
+    @property
+    def proteins(self):
+        """Scientific property shortcuts for proteins."""
+        from .molecular_query import ProteinQueries
+
+        return ProteinQueries(self)
+
+    @property
+    def small_molecules(self):
+        """Scientific property shortcuts for small molecules."""
+        from .molecular_query import SmallMoleculeQueries
+
+        return SmallMoleculeQueries(self)
+
     def add(self, card: Any, basis: Dict[str, Any] | None = None) -> None:
         """Add a card; ``basis`` records why it belongs (a query, a rule, a curator)."""
         self.extend([card])
@@ -294,7 +328,9 @@ class Deck:
             ]
             meta["entity_inventory"] = inventory
         meta.update(extra)
-        return Deck(list(cards), meta=meta)
+        derived = Deck(list(cards), meta=meta)
+        derived._native_query_input = self._native_query_input
+        return derived
 
     @receiving
     @arg_digest()

@@ -77,6 +77,18 @@
       "terms_sha256": "f68fe484aa8341440e69b1612be94cec59cbe02dd4efbef3b5e7cee3472e4df0"
     },
     {
+      "path": "temp_data/bigsoldb/caffeine_2_0.json",
+      "source_id": "bigsoldb",
+      "sha256": "f6d66b0c559cde467fe85ead46e1032f5be46fa8d68db3210d177a7ff08b5632",
+      "bytes": 58555,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-07",
+      "statement": "https://zenodo.org/records/15094979",
+      "basis": "CC BY 4.0 applies to the pinned BigSolDB 2.0 CSV. This fixture redistributes the complete CID 2519 selection and preserves dataset and original publication attribution.",
+      "terms_sha256": "b579cbbe2f2614a2ef1952e619679c38447203fcec9da2908e760868c6db63b8"
+    },
+    {
       "path": "temp_data/brenda/enzyme_class__2.7.1.1.json",
       "source_id": "brenda",
       "sha256": "e87e87600b3e42395afa8b9c045462667494faa34dee53543ba2be88e4903b30",

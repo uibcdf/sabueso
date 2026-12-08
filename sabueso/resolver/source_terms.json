@@ -77,6 +77,13 @@
     "This slice contains EC-class descriptions only. The prototype does not declare its dataset or individual EC record revision; the main website release is not assigned to it. SOAP requires registration and bulk files require active licence acceptance; neither route is used."
    ]
   },
+  "BigSolDB": {
+   "registry_id": "bigsoldb",
+   "licence": "CC-BY-4.0",
+   "attribution": "Krasnov et al., BigSolDB 2.0, doi:10.5281/zenodo.15094979 and doi:10.1038/s41597-025-05559-8.",
+   "statement": "https://zenodo.org/records/15094979",
+   "reviewed": "2026-12-07"
+  },
   "BindingDB": {
    "registry_id": "bindingdb",
    "licence": "CC-BY-SA-3.0",

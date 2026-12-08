@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Define the scientific getter through a property census (2026-12-07)
+
+Every molecular Card type and every Tile kind has a census of queryable
+properties, including an explicit empty census when appropriate. The census
+defines what a caller can ask, and the captured source assertions determine
+what Sabueso can answer. The plan makes that census locally discoverable,
+validates each request in its declared scope and tests discovery, direct
+getters, bound queries and family shortcuts together. Mixed collections
+preserve a slot for each occurrence.
+
+The planned getter accepts declared aliases through ArgDigest and reports
+misspellings with a suggestion when one is clear. The initial protein keyword
+is `canonical_sequence`, with `canonical_sequences` as its plural spelling.
+Bare `sequence` leaves the choice of canonical, isoform or deposited sequence
+ambiguous. [Census plan and acceptance criteria](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census)
+
 ## Expose each source's results independently of Cards and Tiles (2026-12-06)
 
 Each database or online service should have a public Sabueso module with

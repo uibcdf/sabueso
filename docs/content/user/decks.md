@@ -64,6 +64,258 @@ Open that file with **Open reading…** in Explorer. Choose an assembly to
 inspect its operator expression, then choose **View original assembly
 declaration** for the exact source row.
 
+## Read molecular properties and their sources
+
+Ask for a property by its public name. A Deck returns one cell per Card
+occurrence. A single Card returns its value directly.
+
+```python
+sequences = deck.proteins.canonical_sequences()
+protein = deck.cards[0]
+sequence = protein.get(canonical_sequence=True)
+sources = protein.get(canonical_sequence=True, output="source")
+answer = protein.get(canonical_sequence=True, output="both")
+print(len(sequence), sources[0].name, sources[0].record_id)
+# 251 UniProt P52270
+```
+
+`output="value"` is the default. `output="source"` gives the citations
+supporting the value. `output="both"` gives `answer.value`, `answer.sources`,
+`answer.status` and any relevant alternatives, coverage or binding details.
+A Card still supports literal reads such as `protein.get("sequence.primary.value")`.
+Request two properties together to get named and aligned columns.
+
+```python
+report = deck.query().get(canonical_sequence=True, sequence_changes=True)
+```
+
+With MolSysMT, one cell corresponds to one native molecule. You can use
+`selection='molecule_type == "protein"'` on the generic getter or use
+`deck.proteins`. `card_type="protein"` limits the Cards eligible to supply
+knowledge. A molecule whose identity is unresolved keeps its position with
+value `None`. For a collection of annotations, `[]` indicates the scope was
+consulted and has no retained annotations.
+
+For 1TCD, use the same original coordinate file and a Deck built with the matching
+PDB entry revision. A previously recorded source-backed entity assignment can
+also supply the identity of a native molecule. The assignment identifies the
+protein, while the coordinate correspondence places its annotated positions.
+
+```python
+molsys = msm.convert(str(coordinate_file))
+q = deck.query(molecular_system=molsys, coordinate_source=coordinate_file)
+indices, sequences = q.proteins.canonical_sequences(return_indices=True)
+sites = q.proteins.annotated_binding_sites()
+```
+
+The matched 1TCD original gives indices `[0, 1]` and the same full canonical
+sequence in both cells. Each site keeps its reference position. A verified
+`site["placements"]` entry also carries the copy's zero-based `group_index`.
+The initial coordinate receiver covers single-model deposited inputs with
+unambiguous archive correspondence. To read one site's source statements, request
+`output="both"` and use each citation's `item_indices`.
+
+A PDB Tile has its own properties. For example,
+`deck.tile().get(resolution=True, output="both")` returns the deposited
+resolution quantities and their exact sources. Use
+`sab.query(cards=[protein], tiles=[entry], molecular_system=molsys)` when
+you have captured the objects separately.
+
+### Queryable properties
+
+A **queryable property** is a public name accepted by the scientific getter.
+A **field path**, such as `sequence.primary.value`, addresses part of a stored
+Card. Use a property name with `get()` or `query().get()`.
+
+Use `output="source"` for supporting citations or `output="both"` for
+the value, citations and status. With a molecular system, a known protein
+and its copies occupy distinct slots, while any unresolved copy retains
+its slot with value `None`.
+
+List the names that a Card or Tile type accepts before constructing an object.
+The same census is available on a Card, Tile, Deck, bound query or molecular
+family. Listing uses local type metadata.
+
+```python
+sab.list_properties(card_type="protein")
+sab.list_properties(tile_type="pdb_entry")
+sab.list_properties()  # Full census grouped by category and type.
+deck.proteins.list_properties(include_aliases=True)
+deck.tile().get(experimental_methods=True, output="both")  # Deposited 1TCD methods.
+```
+
+A single Card or Tile checks each requested name against its type. A Deck
+or Tile collection keeps the positions of all its occurrences. Rows whose
+types lack a requested property have value `None` and status
+`not_applicable`. An empty Deck still accepts the molecular property names.
+Multi-property output uses the canonical name for each column.
+
+On a captured publication Tile, ask for title, journal and year with the
+same keywords whether the Tile came from Europe PMC or through a ChEMBL assay.
+
+```python
+paper.get(title=True, journal=True, publication_year=True, output="both")
+```
+
+Journal text preserves the source's spelling or abbreviation. The publication
+year is an integer. If one capture contains different supported values for a
+property, the detailed result reports the alternatives with their citations.
+
+For a peptide Deck built from a supplied MolSys, `observed_sequences` reads
+the captured peptide chains with their input indices, labels and projection
+rules. When querying by molecule, the original checked MolSys can supply
+the local binding. A generic molecular Card exposes its captured
+`entity_declaration` and any reported `component_id`.
+
+Biological assembly properties use the deposited declaration. For example,
+`deck.tile().assembly("1").get(assembly_details=True, output="both")`
+reads its reported oligomeric details and their PDB citation.
+
+Ask for molecular identity and PDB references with the same getter.
+
+```python
+deck.get(name=True, organism=True, canonical_sequence=True)
+protein.get(pdb_entries=True, output="both")
+entry.get(deposition_date=True, primary_citation=True, assembly_refs=True)
+```
+
+`pdb_entries` and `assembly_refs` return references from the capture.
+Open the specific Tile when you need to read that entry or assembly.
+`molecular_weight` returns a quantity in daltons. `isomeric_smiles` uses
+the stored isomeric representation, which preserves the stereochemistry
+declared by the source.
+
+Quantities such as `tpsa`, `resolution` and `molecular_weight` use
+PyUnitWizard in both value and detailed output. Counts such as
+`hydrogen_bond_donors` and `hydrogen_bond_acceptors` return integers.
+`logp` returns a list of dimensionless values with their reported methods.
+With `output="both"`, each citation's `item_indices` shows which results
+it supports.
+
+```python
+protein.get(uniprot_accession=True, catalytic_activity=True, isoforms=True)
+compound.get(tpsa=True, logp=True, output="both")
+```
+
+`isoforms` returns the captured identifiers and sequence statuses.
+Inspect the detailed status for entries that report no isoforms.
+
+<!-- BEGIN GENERATED PROPERTY CENSUS -->
+
+#### `protein` Cards
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `canonical_sequence` | Complete canonical amino acid sequence as a string. | `canonical_sequences` | `deck.proteins.canonical_sequences()` |
+| `annotated_binding_sites` | List of source-reported binding sites with native placements when verified. |  | `deck.proteins.annotated_binding_sites()` |
+| `sequence_changes` | List of reported natural variants and experimental mutagenesis, with native placements when verified. |  | `deck.proteins.sequence_changes()` |
+| `name` | The preferred name of the molecular entity or disease in the capture. |  |  |
+| `organism` | The source-reported scientific name of the protein's organism. |  |  |
+| `taxon_id` | The reported NCBI taxonomy identifier as an integer. |  |  |
+| `pdb_entries` | List of retained PDB entry references with the sources for each association. |  |  |
+| `uniprot_accession` | The UniProt accession attached to the protein Card. |  |  |
+| `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  |  |
+| `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
+| `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |
+
+#### `small_molecule` Cards
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `solubility` | List of experimental solute mole fractions with solvent, temperature and publication from a supplied BigSolDB 2.0 snapshot. |  | `deck.small_molecules.solubility(bigsoldb_client=client)` |
+| `name` | The preferred name of the molecular entity or disease in the capture. |  |  |
+| `molecular_formula` | The reported molecular formula as text. |  |  |
+| `inchikey` | The reported InChIKey. |  |  |
+| `isomeric_smiles` | The SMILES from the stored isomeric representation field. |  |  |
+| `molecular_weight` | The reported molecular weight as a quantity in daltons. |  |  |
+| `tpsa` | The reported topological polar surface area as a quantity in square angstroms. |  |  |
+| `hydrogen_bond_donors` | The reported number of hydrogen-bond donors as an integer. |  |  |
+| `hydrogen_bond_acceptors` | The reported number of hydrogen-bond acceptors as an integer. |  |  |
+| `logp` | List of reported dimensionless logP values and their methods, with separate source support. |  |  |
+
+#### `peptide` Cards
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. |  |  |
+| `observed_sequences` | List of observed peptide sequences with the input chain indices, labels and projection rules. |  |  |
+
+#### `molecular_entity` Cards
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. |  |  |
+| `component_id` | The reported chemical component code when the declaration includes one. |  |  |
+
+#### `pdb_entry` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `resolution` | List of deposited resolution quantities with units. |  | `tile.get(resolution=True)` |
+| `experimental_methods` | List of experimental method names in deposited order. |  | `tile.get(experimental_methods=True)` |
+| `deposition_date` | The original PDB deposition date as an ISO calendar date. |  | `tile.get(deposition_date=True)` |
+| `primary_citation` | The PDB entry's reported primary citation record, including identifiers and authors when supplied. |  | `tile.get(primary_citation=True)` |
+| `assembly_refs` | List of unambiguous PDB assembly references in deposited order. |  | `tile.get(assembly_refs=True)` |
+
+#### `disease` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `name` | The preferred name of the molecular entity or disease in the capture. |  | `tile.get(name=True)` |
+| `definition` | The reported disease definition with its references when supplied. |  | `tile.get(definition=True)` |
+
+#### `pdb_assembly` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `assembly_details` | The deposited assembly description and oligomeric details. |  | `tile.get(assembly_details=True)` |
+| `assembly_generators` | The deposited generator records with chain lists and operator expressions. |  | `tile.get(assembly_generators=True)` |
+| `assembly_operators` | The deposited assembly operator records in source order. |  | `tile.get(assembly_operators=True)` |
+
+#### `publication` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `title` | The reported article title or the registry's brief study title as text. |  | `tile.get(title=True)` |
+| `journal` | The reported journal name or abbreviation as text. |  | `tile.get(journal=True)` |
+| `publication_year` | The reported publication year as an integer. |  | `tile.get(publication_year=True)` |
+
+#### `assay` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `assay_organism` | The organism named in the assay record. |  | `tile.get(assay_organism=True)` |
+| `assay_confidence_score` | The ChEMBL confidence score for the reported assay-to-target assignment. |  | `tile.get(assay_confidence_score=True)` |
+
+#### `clinical_study` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `title` | The reported article title or the registry's brief study title as text. |  | `tile.get(title=True)` |
+| `study_status` | The clinical registry's reported overall study status. |  | `tile.get(study_status=True)` |
+| `study_conditions` | The clinical registry's reported conditions in source order. |  | `tile.get(study_conditions=True)` |
+
+<!-- END GENERATED PROPERTY CENSUS -->
+
+## Read small-molecule solubility
+
+Use a Card with a supported PubChem CID and the original
+[BigSolDB 2.0 CSV](https://zenodo.org/records/15094979) as an explicit input.
+
+```python
+from sabueso.tools.db.bigsoldb import SnapshotBigSolDBClient
+
+client = SnapshotBigSolDBClient("BigSolDBv2.0.csv")
+answers = deck.small_molecules.solubility(bigsoldb_client=client, output="both")
+```
+
+Each compound cell holds its separate reported solute mole fractions with
+temperature, solvent and publication. The citations point to the original CSV
+rows. The reader preserves unavailable pH, form and method as unknown. The
+same source module exposes `get_solubility(cid, client)` for the original rows.
+
+## Keep Deck readings and membership
+
 In Explorer, **Save Deck journey** on a PDB Deck member's overview keeps
 that molecular occurrence and the return through its PDB Tile, if you
 followed the Tile to get there. After reopening, use **Back** to return

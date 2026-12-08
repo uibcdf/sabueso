@@ -26,6 +26,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [AlphaMissense](https://github.com/google-deepmind/alphamissense) | 1 / 1 | none declared | 2 / 0 |
 | [AmyPro](https://amypro.net/) | 1 / 2 | none declared | 0 / 1 |
 | [APPRIS](https://appris.bioinfo.cnio.es/) | 1 / 1 | none declared | 1 / 0 |
+| [BigSolDB 2.0](https://zenodo.org/records/15094979) | 1 / 1 | none declared | 1 / 0 |
 | [BindingDB](https://www.bindingdb.org/) | 1 / 1 | none declared | 0 / 0 |
 | [BRENDA](https://brenda-enzymes.org/) | 1 / 1 | none declared | 3 / 0 |
 | [CATH](https://www.cathdb.info/) | 1 / 1 | none declared | 4 / 0 |

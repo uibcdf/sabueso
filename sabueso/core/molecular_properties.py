@@ -1,0 +1,1164 @@
+"""Scientific property readers and support for the molecular query API."""
+
+from copy import deepcopy
+from dataclasses import dataclass, field, replace
+from datetime import date
+from functools import partial
+from math import isfinite
+from typing import Any
+
+from .errors import StorageError
+from .snapshot import canonical_json
+from .source_assertion_store import assertion_value
+
+CANONICAL_PATH = "sequence.primary"
+BINDING_PATH = "features_positional.binding_site"
+CHANGE_KINDS = ("natural_variant", "mutagenesis")
+
+
+@dataclass(frozen=True)
+class SourceCitation:
+    """A source record and the original assertion supporting all or part of a cell."""
+
+    name: str
+    record_id: str
+    assertion_id: str
+    capture_ref: str
+    locator: Any = None
+    revision: Any = None
+    item_indices: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class Alternative:
+    value: Any
+    sources: list[SourceCitation]
+    scope: dict | None = None
+
+
+@dataclass(frozen=True)
+class PropertyAnswer:
+    """One scientific property value, with its status and exact supporting records."""
+
+    value: Any = None
+    sources: list[SourceCitation] = field(default_factory=list)
+    status: str = "unknown_coverage"
+    alternatives: list[Alternative] = field(default_factory=list)
+    coverage: list[dict] = field(default_factory=list)
+    binding: dict | None = None
+    subject_ref: str | None = None
+    member_indices: tuple[int, ...] = ()
+    reason: str | None = None
+    selection_rule: Any = None
+
+
+def _assertions(store, ids):
+    for ref in dict.fromkeys(ids):
+        assertion = store.get(ref)
+        if assertion is None:
+            raise StorageError(f"Missing SourceAssertion {ref} in query capture.")
+        yield assertion
+
+
+def _citations(store, support, capture_ref):
+    citations = []
+    for assertion in _assertions(store, support):
+        source = assertion["source"]
+        metadata = assertion.get("source_metadata") or {}
+        citations.append(
+            SourceCitation(
+                source["name"],
+                source["record_id"],
+                assertion["id"],
+                capture_ref,
+                locator=metadata.get("record_path", metadata.get("locators")),
+                revision=metadata.get(
+                    "sequence_version",
+                    metadata.get("entry_revision", source.get("version")),
+                ),
+                item_indices=tuple(support[assertion["id"]] or ()),
+            )
+        )
+    return citations
+
+
+def _field_support(store, path, value, refs):
+    return {
+        a["id"]: None
+        for a in _assertions(store, refs)
+        if a["field_path"] == path and assertion_value(a) == value
+    }
+
+
+def _coverage(card, paths):
+    from .knowledge_state import knowledge_state
+
+    return [r for r in knowledge_state(card)["rows"] if r["area"] in paths]
+
+
+def _missing(coverage, paths, *, collection=False):
+    states = {r["state"] for r in coverage}
+    complete_empty = {r["area"] for r in coverage if r["state"] == "not_stated"}
+    if (
+        complete_empty == set(paths)
+        and states <= {"not_stated", "known"}
+        and "known" not in states
+    ):
+        return PropertyAnswer(
+            [] if collection else None, status="not_stated", coverage=coverage
+        )
+    for status in ("conflicting", "partial", "unavailable", "not_queried"):
+        if status in states:
+            return PropertyAnswer(status=status, coverage=coverage)
+    return PropertyAnswer(coverage=coverage)
+
+
+def _card_field(card, pin, *, cite, path, project, support_reader=_field_support):
+    node = card.get(path) or {}
+    store = card.source_assertion_store
+    records = [
+        r
+        for r in card.quality.get("conflicts", [])
+        if str(r.get("field")).removesuffix(".value") == path
+    ]
+    alternatives = []
+    if cite:
+        for record in records:
+            for value, refs in zip(
+                record.get("values", []),
+                record.get("source_assertion_ids", []),
+                strict=False,
+            ):
+                support = support_reader(store, path, value, refs)
+                projected = project(value)
+                if projected is not None and support:
+                    alternatives.append(
+                        Alternative(projected, _citations(store, support, pin))
+                    )
+        for record in card.quality.get("alternatives", []):
+            if record["field"] != path:
+                continue
+            for partition in record["values"]:
+                for value in partition["values"]:
+                    support = support_reader(
+                        store, path, value, partition["source_assertion_ids"]
+                    )
+                    projected = project(value)
+                    if projected is not None and support:
+                        alternatives.append(
+                            Alternative(
+                                projected,
+                                _citations(store, support, pin),
+                                partition["within"],
+                            )
+                        )
+    if records:
+        return PropertyAnswer(
+            status="conflicting",
+            alternatives=alternatives,
+            selection_rule=deepcopy(card.selection_rules),
+        )
+    raw = node.get("value")
+    value = project(raw)
+    if value is None:
+        return _missing(_coverage(card, (path,)), (path,))
+    support = support_reader(store, path, raw, node.get("source_assertion_ids") or [])
+    if not support:
+        return PropertyAnswer(status="unavailable", reason="support_not_recorded")
+    return PropertyAnswer(
+        value, _citations(store, support, pin) if cite else [], "known", alternatives
+    )
+
+
+def _card_text(value):
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def canonical_sequence(card, pin, *, cite):
+    return _card_field(card, pin, cite=cite, path=CANONICAL_PATH, project=_card_text)
+
+
+def _taxon_id(value):
+    if type(value) is int and value > 0:
+        return value
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        try:
+            identifier = int(value)
+        except ValueError:
+            return None
+        return identifier or None
+    return None
+
+
+def _quantity_support(store, path, value, refs, *, stated_precision, units):
+    from sabueso.resolver.field_resolver import _precision_groups
+
+    assertions = [
+        a
+        for a in _assertions(store, refs)
+        if a["field_path"] == path
+        and (a.get("source_metadata") or {}).get("unit") in units
+    ]
+    if stated_precision:
+        for group in (_precision_groups(assertions) or {}).values():
+            if any(assertion_value(a) == value for a in group):
+                return {a["id"]: None for a in group}
+    return {a["id"]: None for a in assertions if assertion_value(a) == value}
+
+
+def _card_quantity(card, pin, *, cite, path, unit_aliases=(), allow_zero=False):
+    from .quantities import FIELD_UNITS, to_quantity
+
+    unit = FIELD_UNITS[path]
+    units = (unit, *unit_aliases)
+    node = card.get(path) or {}
+    if node.get("value") is not None and node.get("unit") not in units:
+        return PropertyAnswer(
+            status="unavailable", reason=f"{path.rsplit('.', 1)[1]}_unit_unavailable"
+        )
+
+    def project(value):
+        if (
+            type(value) in (float, int)
+            and isfinite(value)
+            and (value > 0 or (allow_zero and value == 0))
+        ):
+            return to_quantity({"value": value, "unit": unit})
+        return None
+
+    rules = card.selection_rules.get("field_rules", {}).get(path, {})
+    return _card_field(
+        card,
+        pin,
+        cite=cite,
+        path=path,
+        project=project,
+        support_reader=partial(
+            _quantity_support,
+            stated_precision=rules.get("numeric_agreement") == "stated_precision",
+            units=(None, *units),
+        ),
+    )
+
+
+def _nonnegative_integer(value):
+    if (
+        type(value) in (int, float)
+        and isfinite(value)
+        and value >= 0
+        and value == int(value)
+    ):
+        return int(value)
+    return None
+
+
+def _entry_claim(assertion, relationship, subject):
+    entry = relationship["object_ref"]
+    path = assertion["field_path"]
+    value = assertion_value(assertion)
+    if not isinstance(value, dict):
+        return False
+    if relationship["predicate"] == "observed_in":
+        return (
+            path == "pdb_entry.deposited_entity"
+            and assertion["subject_ref"] == entry
+            and value.get("entity_id") == relationship["qualifiers"].get("entity_id")
+            and value.get("entity_id") is not None
+        )
+    return (
+        path == "relationships.has_structure"
+        and value.get("object_ref") == entry
+        and (
+            (
+                assertion["subject_ref"] == subject
+                and value.get("subject_ref", subject) == subject
+            )
+            or (
+                assertion["subject_ref"] == entry
+                and value.get("subject_ref") == subject
+            )
+        )
+    )
+
+
+def pdb_entries(card, pin, *, cite):
+    if not card.id:
+        return PropertyAnswer()
+    subject = card.id.split(":", 2)[-1]
+    entries, support = {}, {}
+    incomplete = False
+    store = card.source_assertion_store
+    for association in card.pdb_entries():
+        relationship = association["relationship"]
+        if relationship["subject_ref"] != subject:
+            continue
+        refs = [
+            a["id"]
+            for a in _assertions(store, relationship["source_assertion_ids"])
+            if _entry_claim(a, relationship, subject)
+        ]
+        if not refs:
+            incomplete = True
+            continue
+        index = entries.setdefault(association["entry_ref"], len(entries))
+        for ref in refs:
+            indices = support.setdefault(ref, [])
+            if index not in indices:
+                indices.append(index)
+    if not entries:
+        return (
+            PropertyAnswer(status="unavailable", reason="support_not_recorded")
+            if incomplete
+            else PropertyAnswer()
+        )
+    return PropertyAnswer(
+        list(entries),
+        _citations(store, support, pin) if cite else [],
+        status="partial" if incomplete else "known",
+        reason="support_not_recorded" if incomplete else None,
+    )
+
+
+def _add_support(support, refs, index):
+    for ref in refs:
+        support.setdefault(ref, []).append(index)
+
+
+def _annotation_answer(card, pin, items, support, paths, *, cite):
+    coverage = _coverage(card, paths)
+    if not items:
+        explicit = {}
+        for path in paths:
+            node = card.get(path) or {}
+            explicit[path] = _field_support(
+                card.source_assertion_store,
+                path,
+                [],
+                node.get("source_assertion_ids") or [],
+            )
+        if all(explicit.values()):
+            refs = {k: v for ids in explicit.values() for k, v in ids.items()}
+            return PropertyAnswer(
+                [],
+                _citations(card.source_assertion_store, refs, pin) if cite else [],
+                "not_stated",
+                coverage=coverage,
+            )
+        return _missing(coverage, paths, collection=True)
+    supported = {i for indices in support.values() for i in indices}
+    covered = {
+        row["area"] for row in coverage if row["state"] in ("known", "not_stated")
+    }
+    partial = (
+        len(supported) != len(items)
+        or covered != set(paths)
+        or any(r["state"] not in ("known", "not_stated") for r in coverage)
+    )
+    return PropertyAnswer(
+        items,
+        _citations(card.source_assertion_store, support, pin) if cite else [],
+        "partial" if partial else "known",
+        coverage=coverage,
+    )
+
+
+def _card_annotation_list(card, pin, *, cite, path):
+    node = card.get(path) or {}
+    values = node.get("value")
+    if values is not None and not isinstance(values, list):
+        return PropertyAnswer(status="unavailable", reason="unsupported_source_value")
+    store = card.source_assertion_store
+    assertions = [
+        assertion
+        for assertion in _assertions(store, node.get("source_assertion_ids") or [])
+        if assertion["field_path"] == path
+    ]
+    items, support = [], {}
+    for item in values or []:
+        refs = [
+            a["id"]
+            for a in assertions
+            if isinstance(item, dict) and assertion_value(a) in (item, values)
+        ]
+        if refs:
+            _add_support(support, refs, len(items))
+            items.append(item)
+    if values and not items:
+        return PropertyAnswer(
+            status="unavailable",
+            reason="support_not_recorded",
+            coverage=_coverage(card, (path,)),
+        )
+    answer = _annotation_answer(card, pin, items, support, (path,), cite=cite)
+    if values and len(items) < len(values):
+        return replace(answer, status="partial", reason="support_not_recorded")
+    return answer
+
+
+def logp(card, pin, *, cite):
+    path = "properties.physchem.logp"
+    node = card.get(path) or {}
+    refs = list(node.get("source_assertion_ids") or ())
+    for record in card.quality.get("alternatives", []):
+        if record.get("field") == path:
+            for partition in record["values"]:
+                refs.extend(partition["source_assertion_ids"])
+    for record in card.quality.get("conflicts", []):
+        if str(record.get("field")).removesuffix(".value") == path:
+            for group in record["source_assertion_ids"]:
+                refs.extend(group)
+
+    if not refs and node.get("value") is None:
+        return _annotation_answer(card, pin, [], {}, (path,), cite=cite)
+    store = card.source_assertion_store
+    items, indices, support, method_values = [], {}, {}, {}
+    incomplete = False
+    for assertion in _assertions(store, refs):
+        value = assertion_value(assertion)
+        if (
+            assertion["field_path"] != path
+            or type(value) not in (int, float)
+            or not isfinite(value)
+        ):
+            incomplete = True
+            continue
+        metadata = assertion.get("source_metadata") or {}
+        method = _card_text(metadata.get("method"))
+        source = assertion["source"]
+        scope = method if method is not None else (source["name"], source["record_id"])
+        key = (scope, value)
+        if key not in indices:
+            indices[key] = len(items)
+            items.append({"method": method, "value": value})
+        if method is not None:
+            method_values.setdefault(method, set()).add(value)
+        _add_support(support, (assertion["id"],), indices[key])
+    if not items:
+        return PropertyAnswer(
+            status="unavailable",
+            reason="support_not_recorded",
+            coverage=_coverage(card, (path,)),
+        )
+    answer = _annotation_answer(card, pin, items, support, (path,), cite=cite)
+    if any(len(values) > 1 for values in method_values.values()):
+        return replace(
+            answer, status="conflicting", reason="values_disagree_within_method"
+        )
+    if incomplete:
+        return replace(answer, status="partial", reason="support_not_recorded")
+    return answer
+
+
+def annotated_binding_sites(card, pin, *, cite):
+    from .ligand_sites import annotated_sites
+
+    items = []
+    support = {}
+    node = card.get(BINDING_PATH) or {}
+    # Validate retained links, including field references omitted by the site reader.
+    list(
+        _assertions(card.source_assertion_store, node.get("source_assertion_ids") or [])
+    )
+    by_occurrence = {}
+    for site in annotated_sites(card, kinds=("binding_site",)):
+        if not isinstance(site["recorded_annotation"], dict):
+            continue
+        occurrence = site["scope"]["index"]
+        if occurrence not in by_occurrence:
+            by_occurrence[occurrence] = len(items)
+            items.append(
+                {
+                    "kind": site["kind"],
+                    "positions": site["positions"],
+                    "annotation": site["recorded_annotation"],
+                    "reference": site["scope"].get("sequence_ref"),
+                }
+            )
+        if site["source_assertion_id"]:
+            _add_support(
+                support, (site["source_assertion_id"],), by_occurrence[occurrence]
+            )
+    return _annotation_answer(card, pin, items, support, (BINDING_PATH,), cite=cite)
+
+
+def sequence_changes(card, pin, *, cite):
+    from .card_sequence_change_access import materialize
+    from .ligand_site_scope import annotation, reference
+
+    result = materialize(card.access())
+    canonical = reference(card)
+    items, support = [], {}
+    for key, row in result.wire["rows"].items():
+        details = result.wire["support"][key]
+        ids = details["source_assertion_ids"]
+        sources = list(_assertions(card.source_assertion_store, ids))
+        kind, index = key.rsplit(":", 1)
+        scope = annotation(
+            card,
+            canonical,
+            kind,
+            f"features_positional.{kind}",
+            int(index),
+            row["item"],
+            sources,
+            [],
+        )
+        _add_support(support, ids, len(items))
+        items.append(
+            {
+                "kind": row["kind"],
+                "positions": scope["positions"],
+                "annotation": row["item"],
+                "reference": canonical["sequence_ref"]
+                if scope["positions"]
+                else row["sequence_ref"],
+            }
+        )
+    paths = tuple(f"features_positional.{kind}" for kind in CHANGE_KINDS)
+    for path in paths:
+        node = card.get(path) or {}
+        list(
+            _assertions(
+                card.source_assertion_store, node.get("source_assertion_ids") or []
+            )
+        )
+    return _annotation_answer(card, pin, items, support, paths, cite=cite)
+
+
+def _tile_field(tile, pin, *, cite, field_name, project=None, assertion_path=None):
+    node = tile.fields.get(field_name)
+    if node is None:
+        return PropertyAnswer()
+    raw = node["value"]
+    refs = node["source_assertion_ids"]
+    assertions = [a for a in tile.source_assertions if a["id"] in refs]
+    foreign = {a["id"] for a in assertions if a["subject_ref"] != tile.subject_ref}
+    store = {a["id"]: a for a in assertions if a["id"] not in foreign}
+    support = _field_support(
+        store,
+        assertion_path or f"{tile.kind}.{field_name}",
+        raw,
+        [key for key in refs if key in store],
+    )
+    if not support:
+        return PropertyAnswer(status="unavailable", reason="support_not_recorded")
+    try:
+        value = raw if project is None else project(raw)
+    except (TypeError, ValueError):
+        return PropertyAnswer(status="unavailable", reason="unsupported_source_value")
+    if value is None:
+        return PropertyAnswer()
+    return PropertyAnswer(
+        value,
+        _citations(store, support, pin) if cite else [],
+        "known",
+    )
+
+
+def resolution(tile, pin, *, cite):
+    from .quantities import to_quantity
+
+    return _tile_field(
+        tile,
+        pin,
+        cite=cite,
+        field_name="resolution",
+        project=lambda values: [to_quantity(item) for item in values],
+    )
+
+
+def experimental_methods(tile, pin, *, cite):
+    return _tile_field(tile, pin, cite=cite, field_name="methods")
+
+
+def _date_text(value):
+    text = _reported_text(value)
+    return date.fromisoformat(text.partition("T")[0]).isoformat() if text else None
+
+
+def assembly_refs(tile, pin, *, cite):
+    from sabueso.tools._pdb_assembly_tiles import assembly_references
+
+    accession = tile.subject_ref.split(":", 1)[1]
+    answer = _tile_field(
+        tile, pin, cite=cite, field_name="assemblies", project=_reported_list
+    )
+    if answer.status != "known":
+        return answer
+    refs = assembly_references(accession, answer.value)
+    if len(refs) != len(answer.value):
+        if not refs:
+            return PropertyAnswer(
+                status="unavailable", reason="assembly_identifiers_unavailable"
+            )
+        return replace(
+            answer,
+            value=refs,
+            status="partial",
+            reason="assembly_identifiers_unavailable",
+        )
+    return replace(answer, value=refs)
+
+
+def _reported_text(value):
+    if not isinstance(value, str):
+        raise ValueError("Expected source text.")
+    return value if value.strip() else None
+
+
+def _journal_info_title(value):
+    journal = value.get("journal") if isinstance(value, dict) else None
+    title = journal.get("title") if isinstance(journal, dict) else None
+    return _reported_text(title) if title is not None else None
+
+
+def _reported_year(value):
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        value = int(value) if len(value) <= 4 else None
+    if type(value) is not int or not 1 <= value <= 9999:
+        raise ValueError("Expected a publication year.")
+    return value
+
+
+def _merge_answers(answers):
+    supported = {}
+    unavailable = None
+    for answer in answers:
+        if answer.status in ("known", "partial"):
+            choice = supported.setdefault(
+                canonical_json(answer.value), Alternative(answer.value, [])
+            )
+            choice.sources.extend(answer.sources)
+        if answer.status in ("partial", "unavailable"):
+            unavailable = answer
+    if len(supported) > 1:
+        return PropertyAnswer(
+            status="conflicting",
+            alternatives=list(supported.values()),
+        )
+    if not supported:
+        return unavailable or PropertyAnswer()
+    (choice,) = supported.values()
+    return PropertyAnswer(
+        choice.value,
+        choice.sources,
+        status="partial" if unavailable is not None else "known",
+        reason=unavailable.reason if unavailable is not None else None,
+    )
+
+
+def _publication_field(tile, pin, *, cite, fields):
+    return _merge_answers(
+        _tile_field(tile, pin, cite=cite, field_name=name, project=project)
+        for name, project in fields
+    )
+
+
+def _reported_list(value):
+    if not isinstance(value, list):
+        raise ValueError("Expected a reported list.")
+    return value
+
+
+def _reported_mapping(value):
+    if not isinstance(value, dict):
+        raise ValueError("Expected a reported record.")
+    return value
+
+
+def _reported_score(value):
+    if type(value) is not int:
+        raise ValueError("Expected an integer confidence score.")
+    return value
+
+
+def _nested_field(*keys, project):
+    def read(value):
+        for key in keys:
+            value = _reported_mapping(value).get(key)
+            if value is None:
+                return None
+        return project(value)
+
+    return read
+
+
+def _study_field(tile, pin, *, cite, project):
+    def from_protocol(protocol):
+        if (
+            _nested_field("identificationModule", "nctId", project=_reported_text)(
+                protocol
+            )
+            != tile.subject_ref.split(":", 1)[1]
+        ):
+            raise ValueError("Protocol belongs to a different clinical study.")
+        return project(protocol)
+
+    return _tile_field(
+        tile, pin, cite=cite, field_name="protocolSection", project=from_protocol
+    )
+
+
+def reported_title(tile, pin, *, cite):
+    if tile.kind == "clinical_study":
+        return _study_field(
+            tile,
+            pin,
+            cite=cite,
+            project=_nested_field(
+                "identificationModule", "briefTitle", project=_reported_text
+            ),
+        )
+    return _tile_field(tile, pin, cite=cite, field_name="title", project=_reported_text)
+
+
+def reported_name(subject, pin, *, cite):
+    from .tile import Tile
+
+    path = "names.canonical_name"
+    if isinstance(subject, Tile):
+        return _tile_field(
+            subject,
+            pin,
+            cite=cite,
+            field_name=path,
+            assertion_path=path,
+            project=_reported_text,
+        )
+    return _card_field(subject, pin, cite=cite, path=path, project=_card_text)
+
+
+def _entity_declaration(card, pin, *, cite, project):
+    path = "molecular_entity.declaration"
+    subject = card.id.split(":", 2)[-1] if card.id and card.id.count(":") >= 2 else None
+    answers = []
+    for assertion in card.source_assertion_store.find_by_field(path):
+        if not subject or assertion["subject_ref"] != subject:
+            continue
+        try:
+            value = project(_reported_mapping(assertion_value(assertion)))
+        except (TypeError, ValueError):
+            answers.append(
+                PropertyAnswer(status="unavailable", reason="unsupported_source_value")
+            )
+            continue
+        if value is None:
+            continue
+        answer = (
+            value
+            if isinstance(value, PropertyAnswer)
+            else PropertyAnswer(value, status="known")
+        )
+        if cite and answer.value is not None:
+            aid = assertion["id"]
+            answer = replace(
+                answer, sources=_citations({aid: assertion}, {aid: None}, pin)
+            )
+        answers.append(answer)
+    return _merge_answers(answers)
+
+
+def _observed_sequences(declaration):
+    if declaration.get("kind") != "peptide":
+        return None
+    instances = _reported_list(declaration.get("instances", []))
+    sequences = [
+        {
+            "chain_index": instance["chain_index"],
+            "asym_id": instance.get("asym_id"),
+            "sequence": instance["observed_sequence"],
+            "rule": instance["sequence_rule"],
+        }
+        for instance in instances
+        if isinstance(instance, dict)
+        and isinstance(instance.get("observed_sequence"), str)
+        and instance["observed_sequence"]
+        and isinstance(instance.get("sequence_rule"), str)
+        and instance["sequence_rule"]
+        and type(instance.get("chain_index")) is int
+        and instance["chain_index"] >= 0
+    ]
+    failed = any(
+        isinstance(instance, dict)
+        and isinstance(instance.get("sequence_projection"), dict)
+        and instance["sequence_projection"].get("status") == "unavailable"
+        for instance in instances
+    )
+    if failed:
+        return PropertyAnswer(
+            sequences or None,
+            status="partial" if sequences else "unavailable",
+            reason="sequence_projection_unavailable",
+        )
+    return sequences or None
+
+
+def publication_journal(tile, pin, *, cite):
+    return _publication_field(
+        tile,
+        pin,
+        cite=cite,
+        fields=(
+            ("journalInfo", _journal_info_title),
+            ("journalTitle", _reported_text),
+            ("journal", _reported_text),
+        ),
+    )
+
+
+def publication_year(tile, pin, *, cite):
+    return _publication_field(
+        tile,
+        pin,
+        cite=cite,
+        fields=(("pubYear", _reported_year), ("year", _reported_year)),
+    )
+
+
+def solubility(card, pin, *, cite, client=None):
+    from sabueso.mappings.bigsoldb import map_solubility
+    from sabueso.tools.db.bigsoldb import DOI, SHA256, get_solubility
+
+    from .errors import ConnectorError
+    from .quantities import to_quantity
+
+    if client is None:
+        return PropertyAnswer(status="not_queried")
+    path = "identifiers.pubchem"
+    node = card.get(path) or {}
+    cid = node.get("value")
+    if not isinstance(cid, str) or not cid.isascii() or not cid.isdecimal():
+        return PropertyAnswer(status="unavailable", reason="pubchem_cid_not_recorded")
+    if not _field_support(
+        card.source_assertion_store, path, cid, node.get("source_assertion_ids") or []
+    ):
+        return PropertyAnswer(
+            status="unavailable", reason="pubchem_cid_support_not_recorded"
+        )
+    try:
+        result = get_solubility(cid, client)
+        assertions = map_solubility(result)
+    except ConnectorError as exc:
+        return PropertyAnswer(
+            status="unavailable",
+            coverage=[{"source": "BigSolDB", "reason": str(exc)}],
+        )
+    coverage = [
+        {
+            "source": result["source"],
+            "release": result["version"],
+            "status": result["coverage"],
+            "cid": cid,
+            "dataset_doi": DOI,
+            "release_sha256": SHA256,
+        }
+    ]
+    if not assertions:
+        complete = result["coverage"] == "complete"
+        return PropertyAnswer(
+            [] if complete else None,
+            status="not_stated" if complete else "partial",
+            coverage=coverage,
+        )
+    values, store, ids = [], {}, {}
+    for i, assertion in enumerate(assertions):
+        value = assertion_value(assertion)
+        values.append(
+            {
+                **value,
+                "value": to_quantity(value["value"]),
+                "temperature": to_quantity(value["temperature"]),
+            }
+        )
+        store[assertion["id"]] = assertion
+        _add_support(ids, (assertion["id"],), i)
+    return PropertyAnswer(
+        values,
+        _citations(store, ids, f"doi:{DOI}@sha256:{SHA256}") if cite else [],
+        "known" if result["coverage"] == "complete" else "partial",
+        coverage=coverage,
+    )
+
+
+CARD_TYPES = ("protein", "small_molecule", "peptide", "molecular_entity")
+
+
+@dataclass(frozen=True)
+class Property:
+    reader: Any
+    description: str
+    card_types: tuple[str, ...] = ()
+    tile_types: tuple[str, ...] = ()
+    aliases: tuple[str, ...] = ()
+    shortcut: str = ""
+    positional: bool = False
+    client_option: str | None = None
+    acquire_pdb_entry: bool = False
+    local_capture: bool = False
+
+    def types_for(self, category):
+        return self.card_types if category == "cards" else self.tile_types
+
+
+PROPERTIES = {
+    "canonical_sequence": Property(
+        canonical_sequence,
+        "Complete canonical amino acid sequence as a string.",
+        card_types=("protein",),
+        aliases=("canonical_sequences",),
+        shortcut="deck.proteins.canonical_sequences()",
+    ),
+    "annotated_binding_sites": Property(
+        annotated_binding_sites,
+        "List of source-reported binding sites with native placements when verified.",
+        card_types=("protein",),
+        shortcut="deck.proteins.annotated_binding_sites()",
+        positional=True,
+    ),
+    "sequence_changes": Property(
+        sequence_changes,
+        "List of reported natural variants and experimental mutagenesis, with native placements when verified.",
+        card_types=("protein",),
+        shortcut="deck.proteins.sequence_changes()",
+        positional=True,
+    ),
+    "resolution": Property(
+        resolution,
+        "List of deposited resolution quantities with units.",
+        tile_types=("pdb_entry",),
+        acquire_pdb_entry=True,
+    ),
+    "solubility": Property(
+        solubility,
+        "List of experimental solute mole fractions with solvent, temperature and publication from a supplied BigSolDB 2.0 snapshot.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.solubility(bigsoldb_client=client)",
+        client_option="bigsoldb_client",
+    ),
+    "experimental_methods": Property(
+        experimental_methods,
+        "List of experimental method names in deposited order.",
+        tile_types=("pdb_entry",),
+    ),
+    "title": Property(
+        reported_title,
+        "The reported article title or the registry's brief study title as text.",
+        tile_types=("publication", "clinical_study"),
+    ),
+    "journal": Property(
+        publication_journal,
+        "The reported journal name or abbreviation as text.",
+        tile_types=("publication",),
+    ),
+    "publication_year": Property(
+        publication_year,
+        "The reported publication year as an integer.",
+        tile_types=("publication",),
+    ),
+    "entity_declaration": Property(
+        partial(_entity_declaration, project=_reported_mapping),
+        "The captured entity declaration with its source identifiers and reported instances.",
+        card_types=("peptide", "molecular_entity"),
+        local_capture=True,
+    ),
+    "observed_sequences": Property(
+        partial(_entity_declaration, project=_observed_sequences),
+        "List of observed peptide sequences with the input chain indices, labels and projection rules.",
+        card_types=("peptide",),
+        local_capture=True,
+    ),
+    "component_id": Property(
+        partial(
+            _entity_declaration,
+            project=_nested_field("component_id", project=_reported_text),
+        ),
+        "The reported chemical component code when the declaration includes one.",
+        card_types=("molecular_entity",),
+        local_capture=True,
+    ),
+    "name": Property(
+        reported_name,
+        "The preferred name of the molecular entity or disease in the capture.",
+        card_types=("protein", "small_molecule"),
+        tile_types=("disease",),
+    ),
+    "definition": Property(
+        partial(
+            _tile_field,
+            field_name="annotations.definition",
+            assertion_path="annotations.definition",
+        ),
+        "The reported disease definition with its references when supplied.",
+        tile_types=("disease",),
+    ),
+    "assembly_details": Property(
+        partial(
+            _tile_field,
+            field_name="declaration",
+            project=_nested_field("pdbx_struct_assembly", project=_reported_mapping),
+        ),
+        "The deposited assembly description and oligomeric details.",
+        tile_types=("pdb_assembly",),
+    ),
+    "assembly_generators": Property(
+        partial(
+            _tile_field,
+            field_name="declaration",
+            project=_nested_field("pdbx_struct_assembly_gen", project=_reported_list),
+        ),
+        "The deposited generator records with chain lists and operator expressions.",
+        tile_types=("pdb_assembly",),
+    ),
+    "assembly_operators": Property(
+        partial(
+            _tile_field,
+            field_name="declaration",
+            project=_nested_field("pdbx_struct_oper_list", project=_reported_list),
+        ),
+        "The deposited assembly operator records in source order.",
+        tile_types=("pdb_assembly",),
+    ),
+    "assay_organism": Property(
+        partial(_tile_field, field_name="assay_organism", project=_reported_text),
+        "The organism named in the assay record.",
+        tile_types=("assay",),
+    ),
+    "assay_confidence_score": Property(
+        partial(_tile_field, field_name="confidence_score", project=_reported_score),
+        "The ChEMBL confidence score for the reported assay-to-target assignment.",
+        tile_types=("assay",),
+    ),
+    "study_status": Property(
+        partial(
+            _study_field,
+            project=_nested_field(
+                "statusModule", "overallStatus", project=_reported_text
+            ),
+        ),
+        "The clinical registry's reported overall study status.",
+        tile_types=("clinical_study",),
+    ),
+    "study_conditions": Property(
+        partial(
+            _study_field,
+            project=_nested_field(
+                "conditionsModule", "conditions", project=_reported_list
+            ),
+        ),
+        "The clinical registry's reported conditions in source order.",
+        tile_types=("clinical_study",),
+    ),
+    "organism": Property(
+        partial(_card_field, path="annotations.organism", project=_card_text),
+        "The source-reported scientific name of the protein's organism.",
+        card_types=("protein",),
+    ),
+    "taxon_id": Property(
+        partial(_card_field, path="annotations.taxon_id", project=_taxon_id),
+        "The reported NCBI taxonomy identifier as an integer.",
+        card_types=("protein",),
+    ),
+    "pdb_entries": Property(
+        pdb_entries,
+        "List of retained PDB entry references with the sources for each association.",
+        card_types=("protein",),
+    ),
+    "molecular_formula": Property(
+        partial(_card_field, path="properties.physchem.formula", project=_card_text),
+        "The reported molecular formula as text.",
+        card_types=("small_molecule",),
+    ),
+    "inchikey": Property(
+        partial(_card_field, path="identifiers.inchikey", project=_card_text),
+        "The reported InChIKey.",
+        card_types=("small_molecule",),
+    ),
+    "isomeric_smiles": Property(
+        partial(_card_field, path="identifiers.smiles", project=_card_text),
+        "The SMILES from the stored isomeric representation field.",
+        card_types=("small_molecule",),
+    ),
+    "molecular_weight": Property(
+        partial(
+            _card_quantity,
+            path="properties.physchem.molecular_weight",
+            unit_aliases=("Da",),
+        ),
+        "The reported molecular weight as a quantity in daltons.",
+        card_types=("small_molecule",),
+    ),
+    "deposition_date": Property(
+        partial(
+            _tile_field,
+            field_name="deposition",
+            project=_nested_field("deposit_date", project=_date_text),
+        ),
+        "The original PDB deposition date as an ISO calendar date.",
+        tile_types=("pdb_entry",),
+    ),
+    "primary_citation": Property(
+        partial(_tile_field, field_name="citation", project=_reported_mapping),
+        "The PDB entry's reported primary citation record, including identifiers and authors when supplied.",
+        tile_types=("pdb_entry",),
+    ),
+    "assembly_refs": Property(
+        assembly_refs,
+        "List of unambiguous PDB assembly references in deposited order.",
+        tile_types=("pdb_entry",),
+    ),
+    "uniprot_accession": Property(
+        partial(_card_field, path="identifiers.uniprot", project=_card_text),
+        "The UniProt accession attached to the protein Card.",
+        card_types=("protein",),
+    ),
+    "catalytic_activity": Property(
+        partial(_card_annotation_list, path="annotations.catalytic_activity"),
+        "List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied.",
+        card_types=("protein",),
+    ),
+    "subcellular_locations": Property(
+        partial(_card_annotation_list, path="annotations.subcellular_location"),
+        "List of reported subcellular locations with any retained scope or topology.",
+        card_types=("protein",),
+    ),
+    "isoforms": Property(
+        partial(_card_annotation_list, path="annotations.isoforms"),
+        "List of reported isoform identifiers, sequence statuses and alternative sequence references.",
+        card_types=("protein",),
+    ),
+    "tpsa": Property(
+        partial(_card_quantity, path="properties.physchem.tpsa", allow_zero=True),
+        "The reported topological polar surface area as a quantity in square angstroms.",
+        card_types=("small_molecule",),
+    ),
+    "hydrogen_bond_donors": Property(
+        partial(
+            _card_field, path="properties.physchem.hbd", project=_nonnegative_integer
+        ),
+        "The reported number of hydrogen-bond donors as an integer.",
+        card_types=("small_molecule",),
+    ),
+    "hydrogen_bond_acceptors": Property(
+        partial(
+            _card_field, path="properties.physchem.hba", project=_nonnegative_integer
+        ),
+        "The reported number of hydrogen-bond acceptors as an integer.",
+        card_types=("small_molecule",),
+    ),
+    "logp": Property(
+        logp,
+        "List of reported dimensionless logP values and their methods, with separate source support.",
+        card_types=("small_molecule",),
+    ),
+}
+
+
+def property_names(category, kind=None, *, include_aliases=False):
+    names = []
+    for name, definition in PROPERTIES.items():
+        types = definition.types_for(category)
+        if types and (kind is None or kind in types):
+            names.append(name)
+            if include_aliases:
+                names.extend(definition.aliases)
+    return tuple(dict.fromkeys(names))

@@ -1,5 +1,14 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+Scientific getters use an ArgDigest keyword domain and scoped alias declarations
+derived from the property census. The shared query validates Boolean flags against
+the declared type before evaluation, including when optional digestion is skipped.
+`card_type` and `tile_type` accept their exact type vocabularies.
+The scientific `resolution` flag uses the common Boolean check. The
+`ambiguity_deck()` argument of the same name requires an `EntityResolution`.
+Literal Card field paths keep their original dispatch.
+[Property census contract](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census)
+
 `investigation_flag_rule` accepts exactly `None` (explicit legacy projection),
 `"ligand_investigation_flag@1"` (default, retained entity summaries) and
 `"ligand_investigation_flag@2"` (original validation scores) on the direct

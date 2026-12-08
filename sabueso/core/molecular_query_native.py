@@ -1,0 +1,327 @@
+"""Native molecule order and checked placement of source annotations."""
+
+from collections import defaultdict
+from hashlib import file_digest
+from numbers import Integral
+from pathlib import Path
+
+from depdigest import dep_digest
+
+from sabueso.tools.db._rcsb_entry import revision
+
+from .errors import ArgumentError
+
+
+@dep_digest("molsysmt")
+def provider():
+    import molsysmt
+
+    return molsysmt
+
+
+def molecule_topology(msm, system):
+    return msm.get(
+        system,
+        element="molecule",
+        output_type="dictionary",
+        molecule_id=True,
+        molecule_type=True,
+        entity_index=True,
+    )
+
+
+def topology_signature(msm, system, topology):
+    groups = msm.get(
+        system,
+        element="group",
+        output_type="dictionary",
+        group_id=True,
+        group_name=True,
+        chain_index=True,
+        molecule_index=True,
+    )
+    chains = msm.get(system, element="chain", chain_id=True)
+    return tuple(tuple(v) for v in (*topology.values(), *groups.values(), chains))
+
+
+def _selected(msm, system, selection, element):
+    result = msm.select(system, selection=selection, element=element)
+    if result is None or any(
+        not isinstance(i, Integral) or isinstance(i, bool) for i in result
+    ):
+        raise ArgumentError("Expected one flat native selection.", argument="selection")
+    return [int(i) for i in result]
+
+
+class NativeScope:
+    def __init__(self, system, selection, *, capture_groups):
+        self.msm = provider()
+        from molsysmt.native import MolSys
+
+        if not isinstance(system, MolSys):
+            raise ArgumentError(
+                "Expected a native MolSys.", argument="molecular_system"
+            )
+        if isinstance(selection, str) and " within " in selection:
+            if self.msm.get(system, n_structures=True) != 1:
+                raise ArgumentError(
+                    "A spatial selection requires a single-frame system.",
+                    argument="selection",
+                )
+        self.indices = _selected(self.msm, system, selection, "molecule")
+        self.topology = molecule_topology(self.msm, system)
+        self.types = self.topology["molecule_type"]
+        self.entities = self.topology["entity_index"]
+        self.n_entities = self.msm.get(system, n_entities=True)
+        self.selected_groups = (
+            frozenset(_selected(self.msm, system, selection, "group"))
+            if capture_groups and isinstance(selection, str) and selection != "all"
+            else None
+        )
+
+
+def _rows(container, category):
+    table = container.getObj(category)
+    if table is None:
+        return []
+    return [
+        dict(zip(table.getAttributeList(), row, strict=True))
+        for row in table.getRowList()
+    ]
+
+
+def _atom_scope(msm, system):
+    return msm.get(
+        system,
+        element="atom",
+        output_type="dictionary",
+        atom_id=True,
+        atom_name=True,
+        group_index=True,
+        molecule_index=True,
+        chain_index=True,
+    )
+
+
+def _reference_position(regions, position):
+    positions = {
+        r["ref_beg_seq_id"] + position - r["entity_beg_seq_id"]
+        for r in regions
+        if r["entity_beg_seq_id"] <= position < r["entity_beg_seq_id"] + r["length"]
+    }
+    return next(iter(positions)) if len(positions) == 1 else None
+
+
+def _axes(container, tile):
+    """Read chains whose archive and RCSB reference declarations agree."""
+    inventory = tile.source_entry().inventory
+    if inventory["status"] != "complete":
+        return {}
+    references = _rows(container, "struct_ref")
+    spans = _rows(container, "struct_ref_seq")
+    chains = {r["id"]: str(r["entity_id"]) for r in _rows(container, "struct_asym")}
+    axes = {}
+    for row in inventory["entities"]:
+        ids = row.get("uniprot_ids", [])
+        if len(ids) != 1:
+            continue
+        accession = ids[0]
+        alignments = [
+            a["aligned_regions"]
+            for a in row["alignments"]
+            if a["reference_database_name"] == "UniProt"
+            and a["reference_database_accession"] == accession
+        ]
+        refs = [
+            r
+            for r in references
+            if r["db_name"] == "UNP"
+            and r["pdbx_db_accession"] == accession
+            and str(r["entity_id"]) == row["entity_id"]
+            and r.get("pdbx_db_isoform") in (None, ".", "?")
+        ]
+        if len(alignments) != 1 or len(refs) != 1:
+            continue
+        regions = alignments[0]
+        reference = refs[0]
+        sequence = "".join(reference["pdbx_seq_one_letter_code"].split())
+        for instance in row["instances"]:
+            label = instance["asym_id"]
+            author_ids = instance.get("auth_asym_ids", [])
+            if chains.get(label) != row["entity_id"] or len(author_ids) != 1:
+                continue
+            author = author_ids[0]
+            observed = {
+                (
+                    int(s["seq_align_beg"]),
+                    int(s["db_align_beg"]),
+                    int(s["seq_align_end"]) - int(s["seq_align_beg"]) + 1,
+                )
+                for s in spans
+                if s["ref_id"] == reference["id"]
+                and s["pdbx_strand_id"] == author
+                and s["pdbx_db_accession"] == accession
+                and str(s["pdbx_PDB_id_code"]).upper() == tile.subject_ref.split(":")[1]
+                and int(s["db_align_end"]) - int(s["db_align_beg"])
+                == int(s["seq_align_end"]) - int(s["seq_align_beg"])
+            }
+            expected = {
+                (r["entity_beg_seq_id"], r["ref_beg_seq_id"], r["length"])
+                for r in regions
+            }
+            if expected and expected == observed:
+                axes[label] = (row["entity_id"], accession, author, regions, sequence)
+    return axes
+
+
+def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
+    """Bind the original single-model input to a matching captured PDB entry."""
+    resolved = [t for t in tiles if t.kind == "pdb_entry"]
+    if not resolved:
+        return {}, "missing_entry_tile"
+    msm = scope.msm
+    path = Path(source)
+    with path.open("rb") as stream:
+        digest = file_digest(stream, "sha256").hexdigest()
+    container = msm.convert(str(path), to_form="mmcif.PdbxContainers.DataContainer")
+    with path.open("rb") as stream:
+        if file_digest(stream, "sha256").hexdigest() != digest:
+            return {}, "coordinate_file_changed"
+    entries = _rows(container, "entry")
+    revisions = _rows(container, "pdbx_audit_revision_history")
+    if len(entries) != 1 or not revisions:
+        return {}, "coordinate_revision_unavailable"
+    entry = f"pdb:{str(entries[0]['id']).upper()}"
+    latest = revision(max(revisions, key=lambda x: int(x["ordinal"])))
+    matches = {
+        t.pinned_ref(): t
+        for t in resolved
+        if t.subject_ref == entry
+        and latest is not None
+        and tuple(t.revision or ()) == latest
+    }
+    if len(matches) != 1:
+        return {}, "entry_revision_mismatch" if not matches else "ambiguous_entry_tile"
+    tile = next(iter(matches.values()))
+    atoms = _rows(container, "atom_site")
+    if (
+        not atoms
+        or {str(r["pdbx_PDB_model_num"]) for r in atoms} != {"1"}
+        or any(r["label_alt_id"] not in (".", "?") for r in atoms)
+    ):
+        return {}, "unsupported_model_or_alternate_location"
+    original = msm.convert(container)
+    if msm.get(system, n_structures=True) != 1:
+        return {}, "coordinate_scope_mismatch"
+    if topology_signature(
+        msm, original, molecule_topology(msm, original)
+    ) != topology_signature(msm, system, scope.topology):
+        return {}, "coordinate_topology_mismatch"
+    native = _atom_scope(msm, system)
+    original_atoms = _atom_scope(msm, original)
+    if native != original_atoms or len(set(native["atom_id"])) != len(atoms):
+        return {}, "coordinate_atom_scope_mismatch"
+    by_id = {str(row["id"]): row for row in atoms}
+    if set(native["atom_id"]) != by_id.keys():
+        return {}, "coordinate_atom_scope_mismatch"
+
+    axes = _axes(container, tile)
+    atom_groups = defaultdict(list)
+    labels = defaultdict(set)
+    for atom_id, molecule, group, chain in zip(
+        native["atom_id"],
+        native["molecule_index"],
+        native["group_index"],
+        native["chain_index"],
+        strict=True,
+    ):
+        if molecule is None:
+            continue
+        row = by_id[atom_id]
+        label = row["label_asym_id"]
+        labels[molecule].add(label)
+        if capture_groups and label in axes:
+            atom_groups[molecule].append((row, group, chain))
+
+    bindings = {}
+    for molecule, local_labels in labels.items():
+        if len(local_labels) != 1:
+            continue
+        label = next(iter(local_labels))
+        if label not in axes:
+            continue
+        ent, accession, author, regions, sequence = axes[label]
+        groups = defaultdict(set)
+        native_positions = defaultdict(set)
+        for raw, group, chain in atom_groups[molecule]:
+            deposited_position = raw["label_seq_id"]
+            if (
+                group is None
+                or chain is None
+                or str(raw["label_entity_id"]) != ent
+                or raw["auth_asym_id"] != author
+                or (
+                    not isinstance(deposited_position, Integral)
+                    and not str(deposited_position).isdigit()
+                )
+            ):
+                continue
+            position = _reference_position(regions, int(deposited_position))
+            if position is None:
+                continue
+            # Include the full author locator to detect collisions and insertion codes.
+            locator = (str(raw["auth_seq_id"]), str(raw["pdbx_PDB_ins_code"]))
+            groups[position].add((int(group), int(chain), locator))
+            native_positions[int(group)].add(position)
+        bindings[molecule] = {
+            "identifier": f"uniprot:{accession}",
+            "rule": "pdb_coordinate_correspondence@1",
+            "tile_ref": tile.pinned_ref(),
+            "file_sha256": digest,
+            "entry": entry,
+            "entry_revision": latest,
+            "label_asym_id": label,
+            "entity_id": ent,
+            "reference_sequence": sequence,
+            "groups": {
+                position: next(iter(values))[:2]
+                if len(values) == 1
+                and len(native_positions[next(iter(values))[0]]) == 1
+                else None
+                for position, values in groups.items()
+            },
+        }
+    return bindings, None
+
+
+def place(item, binding, molecule, selected_groups):
+    coord = binding.get("coordinate")
+    positions = item["positions"]
+    if positions is None:
+        item["placements"] = [{"status": "unmapped", "molecule_index": molecule}]
+        return
+    placements = []
+    for position in positions:
+        row = {
+            "reference_position": position,
+            "molecule_index": molecule,
+            "chain_index": None,
+            "group_index": None,
+            "status": "unmapped",
+        }
+        if coord is not None and item["reference"] == coord["identifier"]:
+            groups = coord["groups"]
+            if position not in groups:
+                row["status"] = "unrepresented"
+            elif groups[position] is None:
+                row["status"] = "ambiguous"
+            else:
+                group, chain = groups[position]
+                row["chain_index"] = chain
+                if selected_groups is None or group in selected_groups:
+                    row.update(group_index=group, status="placed")
+                else:
+                    row["status"] = "outside_selection"
+            row["rule"] = coord["rule"]
+        placements.append(row)
+    item["placements"] = placements

@@ -15,6 +15,7 @@ from .relationship_store import Relationship, RelationshipStore
 from .source_assertion_store import SourceAssertionStore
 
 CARD_SCHEMA_VERSION = "0.3.15"
+_FIELD_PATH_OMITTED = object()
 
 
 def make_card_id(entity_type: str, subject_ref: str) -> str:
@@ -1320,13 +1321,37 @@ class Card:
             self, other, residue_map, comparison_rule=comparison_rule
         )
 
-    def get(self, field_path: str) -> Any:
+    def get(self, field_path: str = _FIELD_PATH_OMITTED, **options: Any) -> Any:
+        """Read a literal field path or request a scientific property by keyword."""
+        if field_path is _FIELD_PATH_OMITTED:
+            from .molecular_query import get
+
+            return get(self, **options)
+        if options:
+            from .errors import ArgumentError
+
+            raise ArgumentError("Use a literal field path or a scientific request.")
         cur = self.sections
         for key in field_path.split("."):
             if not isinstance(cur, dict) or key not in cur:
                 return None
             cur = cur[key]
         return cur
+
+    @arg_digest()
+    def list_properties(self, *, include_aliases=False):
+        """Return the scientific getter names for this Card's declared type."""
+        from .molecular_properties import property_names
+
+        return property_names(
+            "cards", self.meta.get("entity_type") or "", include_aliases=include_aliases
+        )
+
+    def query(self, **options):
+        """Capture this Card for repeated scientific property reads."""
+        from .molecular_query import MolecularQuery
+
+        return MolecularQuery(self, **options)
 
     def set(self, field_path: str, value: Any, source_assertion_ids: List[str]) -> None:
         cur = self.sections

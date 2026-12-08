@@ -1,0 +1,1758 @@
+{
+  "release_sha256": "879f55f39db977e295c705e304d011d89d6e10da1daaa3f069181108c1de38b0",
+  "compounds": {
+    "2519": [
+      {
+        "row": 3812,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.0008560000000000001",
+          "Solubility(mol/L)": "0.014681793874339233",
+          "LogS(mol/L)": "-1.8332208775173564",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 3813,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00115",
+          "Solubility(mol/L)": "0.019620986774055833",
+          "LogS(mol/L)": "-1.7072791549708066",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 3814,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00136",
+          "Solubility(mol/L)": "0.023079671094174005",
+          "LogS(mol/L)": "-1.636770384554569",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 3815,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00163",
+          "Solubility(mol/L)": "0.027514304000371376",
+          "LogS(mol/L)": "-1.560441468592282",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 3816,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00183",
+          "Solubility(mol/L)": "0.03072260635887115",
+          "LogS(mol/L)": "-1.5125419436125114",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 3826,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.000956",
+          "Solubility(mol/L)": "0.01639859797484661",
+          "LogS(mol/L)": "-1.785193281087422",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 3827,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00109",
+          "Solubility(mol/L)": "0.018596166061702543",
+          "LogS(mol/L)": "-1.7305765842700294",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 3828,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00123",
+          "Solubility(mol/L)": "0.02087080916293783",
+          "LogS(mol/L)": "-1.6804607129763964",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 3829,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00138",
+          "Solubility(mol/L)": "0.023288487096914032",
+          "LogS(mol/L)": "-1.6328587238656385",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 3830,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00152",
+          "Solubility(mol/L)": "0.025510307724372915",
+          "LogS(mol/L)": "-1.5932843025744103",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 7088,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "288.01",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00078",
+          "Solubility(mol/L)": "0.013454098710680313",
+          "LogS(mol/L)": "-1.8711453902888269",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 7089,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.11",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00132",
+          "Solubility(mol/L)": "0.022527570558211994",
+          "LogS(mol/L)": "-1.6472856413899206",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 7090,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.09",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00204",
+          "Solubility(mol/L)": "0.03445349221284059",
+          "LogS(mol/L)": "-1.4627667513499754",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 7091,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.11",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00322",
+          "Solubility(mol/L)": "0.0538328840137722",
+          "LogS(mol/L)": "-1.268952352903693",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 7092,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.15",
+          "Solvent": "ethanol",
+          "SMILES_Solvent": "CCO",
+          "Solubility(mole_fraction)": "0.00469",
+          "Solubility(mol/L)": "0.07759228263461711",
+          "LogS(mol/L)": "-1.1101814717298453",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 16104,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "288.24",
+          "Solvent": "methanol",
+          "SMILES_Solvent": "CO",
+          "Solubility(mole_fraction)": "0.00134",
+          "Solubility(mol/L)": "0.03331947732264778",
+          "LogS(mol/L)": "-1.477301819920421",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 16105,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.17",
+          "Solvent": "methanol",
+          "SMILES_Solvent": "CO",
+          "Solubility(mole_fraction)": "0.00189",
+          "Solubility(mol/L)": "0.046466077866569366",
+          "LogS(mol/L)": "-1.3328639841338557",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 16106,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.17",
+          "Solvent": "methanol",
+          "SMILES_Solvent": "CO",
+          "Solubility(mole_fraction)": "0.0028",
+          "Solubility(mol/L)": "0.06807237921351662",
+          "LogS(mol/L)": "-1.1670290700029506",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 16107,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.2",
+          "Solvent": "methanol",
+          "SMILES_Solvent": "CO",
+          "Solubility(mole_fraction)": "0.00426",
+          "Solubility(mol/L)": "0.10245210216576092",
+          "LogS(mol/L)": "-0.989479126090276",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 16108,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.12",
+          "Solvent": "methanol",
+          "SMILES_Solvent": "CO",
+          "Solubility(mole_fraction)": "0.00663",
+          "Solubility(mol/L)": "0.15787559008750535",
+          "LogS(mol/L)": "-0.801685013182339",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 21283,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "isopropanol",
+          "SMILES_Solvent": "CC(C)O",
+          "Solubility(mole_fraction)": "0.0016",
+          "Solubility(mol/L)": "0.02094772995535537",
+          "LogS(mol/L)": "-1.678863033379248",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.116519"
+        }
+      },
+      {
+        "row": 21284,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "isopropanol",
+          "SMILES_Solvent": "CC(C)O",
+          "Solubility(mole_fraction)": "0.0017",
+          "Solubility(mol/L)": "0.02213553983634992",
+          "LogS(mol/L)": "-1.6549098820840922",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.116519"
+        }
+      },
+      {
+        "row": 21285,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "isopropanol",
+          "SMILES_Solvent": "CC(C)O",
+          "Solubility(mole_fraction)": "0.0024100000000000002",
+          "Solubility(mol/L)": "0.031227296154604855",
+          "LogS(mol/L)": "-1.5054656179462664",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.116519"
+        }
+      },
+      {
+        "row": 21286,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "isopropanol",
+          "SMILES_Solvent": "CC(C)O",
+          "Solubility(mole_fraction)": "0.00275",
+          "Solubility(mol/L)": "0.0354447183001234",
+          "LogS(mol/L)": "-1.4504484708901164",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.116519"
+        }
+      },
+      {
+        "row": 21287,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "isopropanol",
+          "SMILES_Solvent": "CC(C)O",
+          "Solubility(mole_fraction)": "0.00314",
+          "Solubility(mol/L)": "0.04025853359242805",
+          "LogS(mol/L)": "-1.3951420482331363",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.116519"
+        }
+      },
+      {
+        "row": 26581,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00193",
+          "Solubility(mol/L)": "0.10691940550541532",
+          "LogS(mol/L)": "-0.970943464678271",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26582,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00254",
+          "Solubility(mol/L)": "0.1404926090525066",
+          "LogS(mol/L)": "-0.8523465222510136",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26583,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00314",
+          "Solubility(mol/L)": "0.1734058278173016",
+          "LogS(mol/L)": "-0.7609363108600135",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26584,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00414",
+          "Solubility(mol/L)": "0.2283605891334956",
+          "LogS(mol/L)": "-0.6413788452541784",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26585,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00519",
+          "Solubility(mol/L)": "0.285953311758803",
+          "LogS(mol/L)": "-0.5437048693210339",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26586,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "323.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00793",
+          "Solubility(mol/L)": "0.4371651267120734",
+          "LogS(mol/L)": "-0.359354489633077",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26587,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00957",
+          "Solubility(mol/L)": "0.5272874306985357",
+          "LogS(mol/L)": "-0.2779525811117922",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26588,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "333.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.01122",
+          "Solubility(mol/L)": "0.6178669607513523",
+          "LogS(mol/L)": "-0.20910502722756993",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26589,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "338.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.01353",
+          "Solubility(mol/L)": "0.7451712822425187",
+          "LogS(mol/L)": "-0.127743890496043",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 26590,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "343.0",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.01569",
+          "Solubility(mol/L)": "0.864114956986758",
+          "LogS(mol/L)": "-0.06342847758595017",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.fluid.2017.09.021"
+        }
+      },
+      {
+        "row": 30309,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "288.01",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00123",
+          "Solubility(mol/L)": "0.06838829573116398",
+          "LogS(mol/L)": "-1.1650182189570357",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 30310,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.11",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00161",
+          "Solubility(mol/L)": "0.0891589846949557",
+          "LogS(mol/L)": "-1.0498348857266675",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 30311,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.09",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00227",
+          "Solubility(mol/L)": "0.12524603084279798",
+          "LogS(mol/L)": "-0.902236028417878",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 30312,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.11",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00296",
+          "Solubility(mol/L)": "0.16271443950418757",
+          "LogS(mol/L)": "-0.7885739054606005",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 30313,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.15",
+          "Solvent": "water",
+          "SMILES_Solvent": "O",
+          "Solubility(mole_fraction)": "0.00398",
+          "Solubility(mol/L)": "0.21863570995353623",
+          "LogS(mol/L)": "-0.6602789029115602",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 37330,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "288.24",
+          "Solvent": "ethyl acetate",
+          "SMILES_Solvent": "CCOC(C)=O",
+          "Solubility(mole_fraction)": "0.0027",
+          "Solubility(mol/L)": "0.02785686293647382",
+          "LogS(mol/L)": "-1.555067792653221",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 37331,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.09",
+          "Solvent": "ethyl acetate",
+          "SMILES_Solvent": "CCOC(C)=O",
+          "Solubility(mole_fraction)": "0.00354",
+          "Solubility(mol/L)": "0.036064148505991885",
+          "LogS(mol/L)": "-1.4429243172799497",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 37332,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.21",
+          "Solvent": "ethyl acetate",
+          "SMILES_Solvent": "CCOC(C)=O",
+          "Solubility(mole_fraction)": "0.00488",
+          "Solubility(mol/L)": "0.049087447161363915",
+          "LogS(mol/L)": "-1.3090295532038871",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 37333,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.15",
+          "Solvent": "ethyl acetate",
+          "SMILES_Solvent": "CCOC(C)=O",
+          "Solubility(mole_fraction)": "0.00689",
+          "Solubility(mol/L)": "0.06847328760266172",
+          "LogS(mol/L)": "-1.1644788198847187",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 37334,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.18",
+          "Solvent": "ethyl acetate",
+          "SMILES_Solvent": "CCOC(C)=O",
+          "Solubility(mole_fraction)": "0.00924",
+          "Solubility(mol/L)": "0.09074489828186143",
+          "LogS(mol/L)": "-1.042177781832533",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 42134,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00147",
+          "Solubility(mol/L)": "0.01968743417606067",
+          "LogS(mol/L)": "-1.7058108809055075",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117067"
+        }
+      },
+      {
+        "row": 42135,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.0017800000000000001",
+          "Solubility(mol/L)": "0.023725120903354376",
+          "LogS(mol/L)": "-1.62479156572782",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117067"
+        }
+      },
+      {
+        "row": 42136,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.0020299999999999997",
+          "Solubility(mol/L)": "0.026925492761563266",
+          "LogS(mol/L)": "-1.5698363399642583",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117067"
+        }
+      },
+      {
+        "row": 42137,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00225",
+          "Solubility(mol/L)": "0.02969646765714702",
+          "LogS(mol/L)": "-1.527295206179202",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117067"
+        }
+      },
+      {
+        "row": 42138,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.0025499999999999997",
+          "Solubility(mol/L)": "0.03349194250991519",
+          "LogS(mol/L)": "-1.4750596629446955",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117067"
+        }
+      },
+      {
+        "row": 44300,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "288.24",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00117",
+          "Solubility(mol/L)": "0.015744051626171835",
+          "LogS(mol/L)": "-1.8028834948194417",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 44301,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.17",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00177",
+          "Solubility(mol/L)": "0.023592322198863366",
+          "LogS(mol/L)": "-1.627229309283279",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 44302,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.17",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00282",
+          "Solubility(mol/L)": "0.03724200397646973",
+          "LogS(mol/L)": "-1.4289669578596913",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 44303,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.2",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00453",
+          "Solubility(mol/L)": "0.05930575648329041",
+          "LogS(mol/L)": "-1.2269031500152785",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 44304,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.12",
+          "Solvent": "n-propanol",
+          "SMILES_Solvent": "CCCO",
+          "Solubility(mole_fraction)": "0.00716",
+          "Solubility(mol/L)": "0.09301063790166515",
+          "LogS(mol/L)": "-1.031467377061316",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 50003,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "288.24",
+          "Solvent": "acetone",
+          "SMILES_Solvent": "CC(C)=O",
+          "Solubility(mole_fraction)": "0.00279",
+          "Solubility(mol/L)": "0.03835174009199898",
+          "LogS(mol/L)": "-1.4162149264944306",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 50004,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.09",
+          "Solvent": "acetone",
+          "SMILES_Solvent": "CC(C)=O",
+          "Solubility(mole_fraction)": "0.00363",
+          "Solubility(mol/L)": "0.049229715156651255",
+          "LogS(mol/L)": "-1.30777267704976",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 50005,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.21",
+          "Solvent": "acetone",
+          "SMILES_Solvent": "CC(C)=O",
+          "Solubility(mole_fraction)": "0.00528",
+          "Solubility(mol/L)": "0.07066156473222139",
+          "LogS(mol/L)": "-1.150816749762123",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 50006,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "318.15",
+          "Solvent": "acetone",
+          "SMILES_Solvent": "CC(C)=O",
+          "Solubility(mole_fraction)": "0.00728",
+          "Solubility(mol/L)": "0.09613517398395857",
+          "LogS(mol/L)": "-1.0171176833800701",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 50007,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "328.18",
+          "Solvent": "acetone",
+          "SMILES_Solvent": "CC(C)=O",
+          "Solubility(mole_fraction)": "0.00953",
+          "Solubility(mol/L)": "0.12427986554102803",
+          "LogS(mol/L)": "-0.9055992252820547",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1021/acs.jced.7b00065"
+        }
+      },
+      {
+        "row": 66729,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "292.15",
+          "Solvent": "toluene",
+          "SMILES_Solvent": "Cc1ccccc1",
+          "Solubility(mole_fraction)": "0.003",
+          "Solubility(mol/L)": "0.02834019471945101",
+          "LogS(mol/L)": "-1.5475971701332805",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 66730,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "301.25",
+          "Solvent": "toluene",
+          "SMILES_Solvent": "Cc1ccccc1",
+          "Solubility(mole_fraction)": "0.003",
+          "Solubility(mol/L)": "0.02806210309875357",
+          "LogS(mol/L)": "-1.5518797841288658",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 66731,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "306.45",
+          "Solvent": "toluene",
+          "SMILES_Solvent": "Cc1ccccc1",
+          "Solubility(mole_fraction)": "0.004",
+          "Solubility(mol/L)": "0.037241442509265005",
+          "LogS(mol/L)": "-1.4289735054114034",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 66732,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.55",
+          "Solvent": "toluene",
+          "SMILES_Solvent": "Cc1ccccc1",
+          "Solubility(mole_fraction)": "0.005",
+          "Solubility(mol/L)": "0.04649133001205149",
+          "LogS(mol/L)": "-1.3326280294539834",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 66733,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "314.35",
+          "Solvent": "toluene",
+          "SMILES_Solvent": "Cc1ccccc1",
+          "Solubility(mole_fraction)": "0.005",
+          "Solubility(mol/L)": "0.04619509126601012",
+          "LogS(mol/L)": "-1.335404170533623",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 66734,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "320.75",
+          "Solvent": "toluene",
+          "SMILES_Solvent": "Cc1ccccc1",
+          "Solubility(mole_fraction)": "0.007",
+          "Solubility(mol/L)": "0.06434482631973712",
+          "LogS(mol/L)": "-1.1914863670364944",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71636,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "297.55",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.008",
+          "Solubility(mol/L)": "0.0942076969730999",
+          "LogS(mol/L)": "-1.025913612956742",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71637,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.15",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.008",
+          "Solubility(mol/L)": "0.0935923590572353",
+          "LogS(mol/L)": "-1.0287596059064945",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71638,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "309.75",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.01",
+          "Solubility(mol/L)": "0.11637794220330798",
+          "LogS(mol/L)": "-0.9341293262769034",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71639,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "310.35",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.011",
+          "Solubility(mol/L)": "0.12805747093085956",
+          "LogS(mol/L)": "-0.8925950795196445",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71640,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.85",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.012",
+          "Solubility(mol/L)": "0.13928176696657005",
+          "LogS(mol/L)": "-0.85610573227726",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71641,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "316.85",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.014",
+          "Solubility(mol/L)": "0.16226517877651114",
+          "LogS(mol/L)": "-0.7897746674055554",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71642,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "319.15",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.014",
+          "Solubility(mol/L)": "0.16183598246100486",
+          "LogS(mol/L)": "-0.7909249113585647",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71643,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "321.55",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.016",
+          "Solubility(mol/L)": "0.184818457235799",
+          "LogS(mol/L)": "-0.7332546593313597",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71644,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "326.95",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.018",
+          "Solubility(mol/L)": "0.2070433645378262",
+          "LogS(mol/L)": "-0.6839386834942981",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 71645,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "331.55",
+          "Solvent": "1,4-dioxane",
+          "SMILES_Solvent": "C1COCCO1",
+          "Solubility(mole_fraction)": "0.021",
+          "Solubility(mol/L)": "0.2409939924455928",
+          "LogS(mol/L)": "-0.6179937834842519",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 81928,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "ethylene glycol",
+          "SMILES_Solvent": "OCCO",
+          "Solubility(mole_fraction)": "0.0023799999999999997",
+          "Solubility(mol/L)": "0.042787619189708054",
+          "LogS(mol/L)": "-1.368681878076435",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117350"
+        }
+      },
+      {
+        "row": 81929,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "ethylene glycol",
+          "SMILES_Solvent": "OCCO",
+          "Solubility(mole_fraction)": "0.00317",
+          "Solubility(mol/L)": "0.056854169027294024",
+          "LogS(mol/L)": "-1.2452376836734607",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117350"
+        }
+      },
+      {
+        "row": 81930,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "ethylene glycol",
+          "SMILES_Solvent": "OCCO",
+          "Solubility(mole_fraction)": "0.00396",
+          "Solubility(mol/L)": "0.07085263222520076",
+          "LogS(mol/L)": "-1.1496440107708619",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117350"
+        }
+      },
+      {
+        "row": 81931,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "ethylene glycol",
+          "SMILES_Solvent": "OCCO",
+          "Solubility(mole_fraction)": "0.00463",
+          "Solubility(mol/L)": "0.08263100116171507",
+          "LogS(mol/L)": "-1.0828569852760583",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117350"
+        }
+      },
+      {
+        "row": 81932,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "ethylene glycol",
+          "SMILES_Solvent": "OCCO",
+          "Solubility(mole_fraction)": "0.00563",
+          "Solubility(mol/L)": "0.10025625338329641",
+          "LogS(mol/L)": "-0.9988885291800081",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117350"
+        }
+      },
+      {
+        "row": 83074,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "NMP",
+          "SMILES_Solvent": "CN1CCCC1=O",
+          "Solubility(mole_fraction)": "0.013600000000000001",
+          "Solubility(mol/L)": "0.14365829465568236",
+          "LogS(mol/L)": "-0.842669293311482",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 83075,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "NMP",
+          "SMILES_Solvent": "CN1CCCC1=O",
+          "Solubility(mole_fraction)": "0.0149",
+          "Solubility(mol/L)": "0.15691678407623139",
+          "LogS(mol/L)": "-0.804330601079455",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 83076,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "NMP",
+          "SMILES_Solvent": "CN1CCCC1=O",
+          "Solubility(mole_fraction)": "0.0165",
+          "Solubility(mol/L)": "0.1732939620740854",
+          "LogS(mol/L)": "-0.7612165687551451",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 83077,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "NMP",
+          "SMILES_Solvent": "CN1CCCC1=O",
+          "Solubility(mole_fraction)": "0.0179",
+          "Solubility(mol/L)": "0.18744476481453243",
+          "LogS(mol/L)": "-0.7271266845777739",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 83078,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "NMP",
+          "SMILES_Solvent": "CN1CCCC1=O",
+          "Solubility(mole_fraction)": "0.019",
+          "Solubility(mol/L)": "0.19831446983337034",
+          "LogS(mol/L)": "-0.7026455967401238",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2019.112354"
+        }
+      },
+      {
+        "row": 92103,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "propylene glycol",
+          "SMILES_Solvent": "CC(O)CO",
+          "Solubility(mole_fraction)": "0.0009880000000000002",
+          "Solubility(mol/L)": "0.013471150535440186",
+          "LogS(mol/L)": "-1.8705953107466136",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117613"
+        }
+      },
+      {
+        "row": 92104,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "propylene glycol",
+          "SMILES_Solvent": "CC(O)CO",
+          "Solubility(mole_fraction)": "0.00266",
+          "Solubility(mol/L)": "0.03620047321394747",
+          "LogS(mol/L)": "-1.4412857523159257",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117613"
+        }
+      },
+      {
+        "row": 92105,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "propylene glycol",
+          "SMILES_Solvent": "CC(O)CO",
+          "Solubility(mole_fraction)": "0.00413",
+          "Solubility(mol/L)": "0.05608867112335023",
+          "LogS(mol/L)": "-1.2511248493581566",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117613"
+        }
+      },
+      {
+        "row": 92106,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "propylene glycol",
+          "SMILES_Solvent": "CC(O)CO",
+          "Solubility(mole_fraction)": "0.00634",
+          "Solubility(mol/L)": "0.08598556731523817",
+          "LogS(mol/L)": "-1.0655744390048836",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117613"
+        }
+      },
+      {
+        "row": 92107,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "propylene glycol",
+          "SMILES_Solvent": "CC(O)CO",
+          "Solubility(mole_fraction)": "0.00747",
+          "Solubility(mol/L)": "0.10106292277121982",
+          "LogS(mol/L)": "-0.9954081459844145",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2021.117613"
+        }
+      },
+      {
+        "row": 98110,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "293.2",
+          "Solvent": "transcutol",
+          "SMILES_Solvent": "CCOCCOCCO",
+          "Solubility(mole_fraction)": "0.00713",
+          "Solubility(mol/L)": "0.052860368008249135",
+          "LogS(mol/L)": "-1.2768698176818802",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 98111,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "298.2",
+          "Solvent": "transcutol",
+          "SMILES_Solvent": "CCOCCOCCO",
+          "Solubility(mole_fraction)": "0.00762",
+          "Solubility(mol/L)": "0.05626298898309589",
+          "LogS(mol/L)": "-1.2497771995724611",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 98112,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "303.2",
+          "Solvent": "transcutol",
+          "SMILES_Solvent": "CCOCCOCCO",
+          "Solubility(mole_fraction)": "0.00844",
+          "Solubility(mol/L)": "0.0620830345386555",
+          "LogS(mol/L)": "-1.2070270634769225",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 98113,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "308.2",
+          "Solvent": "transcutol",
+          "SMILES_Solvent": "CCOCCOCCO",
+          "Solubility(mole_fraction)": "0.00928",
+          "Solubility(mol/L)": "0.06800501989620962",
+          "LogS(mol/L)": "-1.1674590279885084",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 98114,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.2",
+          "Solvent": "transcutol",
+          "SMILES_Solvent": "CCOCCOCCO",
+          "Solubility(mole_fraction)": "0.00984",
+          "Solubility(mol/L)": "0.07181559771358892",
+          "LogS(mol/L)": "-1.143781220586918",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2020.112465"
+        }
+      },
+      {
+        "row": 101099,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "307.75",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.001",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 101100,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "313.05",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.002",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 101101,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "320.35",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.002",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 101102,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "325.55",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.003",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 101103,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "327.35",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.003",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 101104,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "331.25",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.003",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      },
+      {
+        "row": 101105,
+        "record": {
+          "SMILES_Solute": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+          "Temperature_K": "331.95",
+          "Solvent": "cyclopentyl methyl ether",
+          "SMILES_Solvent": "COC1CCCC1",
+          "Solubility(mole_fraction)": "0.004",
+          "Solubility(mol/L)": "",
+          "LogS(mol/L)": "",
+          "Compound_Name": "Caffeine",
+          "CAS": "58-08-2",
+          "PubChem_CID": "2519",
+          "FDA_Approved": "Yes",
+          "Source": "10.1016/j.molliq.2022.120365"
+        }
+      }
+    ]
+  }
+}

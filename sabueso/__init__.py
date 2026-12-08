@@ -59,6 +59,7 @@ from sabueso.tools.deck.storage import save_deck_jsonl, save_deck_sqlite
 from sabueso.tools.literature import extract_literature_mentions
 from sabueso.tools.navigate import expand, expand_associations
 from sabueso.tools.packet import knowledge_packet
+from sabueso.tools.query import list_properties, query
 from sabueso.tools.resolve import resolve
 from sabueso.tools.tile import get_tile
 
@@ -83,6 +84,8 @@ __all__ = [
     "resolve",
     "get_deck",
     "get_tile",
+    "query",
+    "list_properties",
     "Tile",
     "KnowledgeQuery",
     "KnowledgePacket",

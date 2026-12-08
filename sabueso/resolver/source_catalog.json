@@ -272,6 +272,33 @@
    "decided_by": "Maintainer-requested local recovery assessment"
   },
   {
+   "id": "bigsoldb",
+   "name": "BigSolDB 2.0",
+   "url": "https://zenodo.org/records/15094979",
+   "category": "chemistry_admet",
+   "status": "in_use",
+   "since": "2026-12-07",
+   "description": "Experimental solute mole fractions with separate solvent, temperature and original publication for each observation.",
+   "reason": "Read condition-specific solubility as curated by a versioned source with row-level support.",
+   "access": "Caller-supplied original CSV pinned by SHA-256, or frozen public fixture. Match the deposited PubChem CID exactly.",
+   "licence": "CC BY 4.0 for the dataset. Linked publications retain their own terms.",
+   "module": [
+    "sabueso.tools.db.bigsoldb",
+    "sabueso.mappings.bigsoldb"
+   ],
+   "note": "The source reports mole fractions and provides derived concentrations separately. Sabueso returns the measured mole fractions and preserves the full source rows. Unknown pH, solid form and method remain unknown.",
+   "terms": {
+    "source_names": [
+     "BigSolDB"
+    ],
+    "licence": "CC-BY-4.0",
+    "attribution": "Krasnov et al., BigSolDB 2.0, doi:10.5281/zenodo.15094979 and doi:10.1038/s41597-025-05559-8.",
+    "statement": "https://zenodo.org/records/15094979",
+    "reviewed": "2026-12-07",
+    "caveat": "Retain the original publication DOI per row. Dataset permission does not cover full-text redistribution."
+   }
+  },
+  {
    "id": "binding_moad",
    "name": "Binding MOAD",
    "url": "https://bindingmoad.org/",
@@ -3927,6 +3954,29 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "bigsoldb": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.bigsoldb.get_solubility"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.bigsoldb.map_solubility"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.bigsoldb.FixtureBigSolDBClient",
+     "sabueso.tools.db.bigsoldb.SnapshotBigSolDBClient"
+    ],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [
+      "temp_data/bigsoldb/caffeine_2_0.json"
+     ],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "binding_moad": {
     "adoption_status": "deferred",
     "via": null,
@@ -7069,6 +7119,7 @@
   "chemistry_admet": {
    "name": "Chemical space, synthesis, ADMET and safety",
    "in_use": [
+    "bigsoldb",
     "chebi",
     "pdb_ccd",
     "pubchem",

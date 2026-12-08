@@ -5,6 +5,19 @@ Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
+## Python property census
+
+The Python getter exposes 39 named properties across four Card types and
+six Tile kinds. The same registry supplies keyword admission, property
+discovery and the generated user reference. Linux Python 3.14.10 in the
+editable `MolI_dev@3.14` profile passed 179 selected offline cases across
+the molecular query, entity Deck, Tile transition, argument, isoform,
+PubChem resolution, sequence-change and ligand-site modules. The public
+caffeine BigSolDB fixture and source registry passed their delivery checks.
+Sphinx built the user reference with warnings fatal. This is an intermediate
+development checkpoint under the weekly Linux validation policy.
+[Query design and acceptance cases](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census)
+
 ## Continue from the 0.17.0 Forgejo source milestone
 
 Forgejo source tag [0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0)

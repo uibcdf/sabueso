@@ -66,6 +66,37 @@ truth. `CardExplorer.start_new` explicitly starts another local interpretation.
    :show-inheritance:
 ```
 
+## Molecular property queries
+
+See the [catalog of queryable properties](../content/user/decks.md#queryable-properties)
+for the public getter names, applicable subjects and return values.
+
+```{eval-rst}
+.. autofunction:: sabueso.query
+   :no-index:
+
+.. autofunction:: sabueso.list_properties
+   :no-index:
+
+.. autoclass:: sabueso.core.molecular_query.MolecularQuery
+   :members: get, list_properties, proteins, small_molecules
+
+.. autoclass:: sabueso.core.molecular_query.ProteinQueries
+   :members: canonical_sequences, annotated_binding_sites, sequence_changes, list_properties
+   :inherited-members:
+
+.. autoclass:: sabueso.core.molecular_query.SmallMoleculeQueries
+   :members: solubility, list_properties
+   :inherited-members:
+
+.. autoclass:: sabueso.core.molecular_properties.PropertyAnswer
+
+.. autoclass:: sabueso.core.molecular_properties.SourceCitation
+
+.. autoclass:: sabueso.core.tile.Tile
+   :members: get, query
+```
+
 ## `sabueso.core.relationship_store`
 
 ```{eval-rst}

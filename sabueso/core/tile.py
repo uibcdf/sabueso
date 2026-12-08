@@ -159,6 +159,25 @@ class Tile:
     def to_dict(self):
         return {**deepcopy(self._document), "pin": self.pinned_ref()}
 
+    def get(self, **options):
+        """Read named properties of this Tile, optionally with their sources."""
+        from .molecular_query import get
+
+        return get(self, **options)
+
+    @arg_digest()
+    def list_properties(self, *, include_aliases=False):
+        """Return the scientific getter names for this Tile's kind."""
+        from .molecular_properties import property_names
+
+        return property_names("tiles", self.kind, include_aliases=include_aliases)
+
+    def query(self, **options):
+        """Capture this Tile for repeated scientific property reads."""
+        from .molecular_query import MolecularQuery
+
+        return MolecularQuery(self, **options)
+
     @arg_digest()
     def assembly(self, assembly_id, skip_digestion=False):
         """Open an assembly declaration from this exact PDB entry capture."""

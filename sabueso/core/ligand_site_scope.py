@@ -272,6 +272,8 @@ def annotation(card, canonical, kind, field, index, value, sources, problems):
             if provider.get("record_id") != accession or native.get("type") != {
                 "active_site": "Active site",
                 "binding_site": "Binding site",
+                "natural_variant": "Natural variant",
+                "mutagenesis": "Mutagenesis",
             }.get(kind):
                 return stop("native_annotation_identity_or_type_differs")
             if native.get("molecule") not in (None, accession, f"UniProt:{accession}"):

@@ -10,6 +10,7 @@ DIGESTION_STYLE = "package"
 STRICTNESS = "warn"
 SKIP_PARAM = "skip_digestion"
 
+NORMALIZATION_SOURCE = "sabueso._private.argdigest.normalization"
 FUNCTION_SOURCE = "sabueso._private.argdigest.function"
 DOMAIN_SOURCE = "sabueso._private.argdigest.domain"
 UNKNOWN_ARGUMENT = "error"

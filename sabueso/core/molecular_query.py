@@ -1,0 +1,720 @@
+"""Value-first queries across captured Cards, Decks and Tiles."""
+
+from collections import defaultdict
+from copy import deepcopy
+from dataclasses import dataclass, replace
+from difflib import get_close_matches
+from inspect import signature
+from numbers import Integral
+from pathlib import Path
+
+from argdigest import ArgumentConsistencyError, UnknownArgumentError
+
+from sabueso._private.argdigest import arg_digest
+from sabueso._private.argdigest.argument.card_type import digest_card_type
+from sabueso._private.argdigest.argument.include_aliases import digest_include_aliases
+
+from . import molecular_query_native as native
+from .card import Card
+from .deck import Deck, validate_inventory_binding
+from .errors import ArgumentError, ConnectorError, RecordNotFoundError
+from .molecular_properties import PROPERTIES, PropertyAnswer, property_names
+from .tile import Tile
+
+UNSET = object()
+FAMILIES = {"protein": "protein", "small_molecule": "small molecule"}
+NATIVE_CARD_TYPES = {name: kind for kind, name in FAMILIES.items()} | {
+    "peptide": "peptide"
+}
+
+
+@arg_digest(digestion_source=None, strictness="ignore")
+def _digest_property_flags(property_category, /, **flags):
+    # The function contract handles keyword admission. The shared getter validates
+    # the Boolean values for every registered property, including future entries.
+    return flags
+
+
+def _property_error(key, names):
+    valid = ", ".join(names) or "(none)"
+    hint = ""
+    if key == "sequence":
+        hint = ". Specify a canonical, isoform or observed sequence"
+        if "canonical_sequence" in names:
+            hint += ". Use canonical_sequence for the reference protein sequence"
+    else:
+        matches = get_close_matches(key, names, n=1, cutoff=0.75)
+        if matches:
+            hint = f". Suggested spelling is {matches[0]!r}"
+    return ArgumentError(
+        argument=key, value=key, reason=f"valid property names are {valid}{hint}"
+    )
+
+
+def _properties(category, names, flags):
+    for reserved in ("property_category", "skip_digestion"):
+        if reserved in flags:
+            raise _property_error(reserved, names)
+    try:
+        flags = _digest_property_flags(category, **flags)
+    except UnknownArgumentError as exc:
+        raise _property_error(exc.context.argname, names) from None
+    except ArgumentConsistencyError:
+        raise ArgumentError(
+            argument="properties",
+            value=tuple(flags),
+            reason="supply only one spelling for each property",
+        ) from None
+    for key, value in flags.items():
+        if key not in names:
+            raise _property_error(key, names)
+        if type(value) is not bool:
+            raise ArgumentError("Expected a Boolean property flag.", argument=key)
+    keys = tuple(name for name in names if flags.get(name))
+    if not keys:
+        raise ArgumentError("Request at least one scientific property.")
+    return keys
+
+
+def _query_kind(query_input, card_type, family, category):
+    if category == "tiles" and (card_type is not None or family is not None):
+        raise ArgumentError("A Tile query takes Tile properties on its own subject.")
+    if family is not None and card_type not in (None, family):
+        raise ArgumentError("Incompatible family and Card scope.", argument="card_type")
+    if isinstance(query_input, Card):
+        kind = query_input.meta.get("entity_type") or ""
+        if (family or card_type) not in (None, kind):
+            raise ArgumentError(
+                argument="card_type",
+                value=family or card_type,
+                reason=f"the supplied Card has type {kind!r}",
+            )
+        return kind
+    if isinstance(query_input, Tile):
+        return query_input.kind
+    return family or card_type
+
+
+@arg_digest()
+def _query_options(output="value", return_indices=False, skip_digestion=False):
+    # Preserve the same checks when digestion is explicitly skipped.
+    if output not in ("value", "source", "both"):
+        raise ArgumentError("Expected value, source or both.", argument="output")
+    if type(return_indices) is not bool:
+        raise ArgumentError("Expected a Boolean.", argument="return_indices")
+    return output, return_indices
+
+
+@arg_digest()
+def _query_assignments(entity_assignments, skip_digestion=False):
+    from sabueso._private.argdigest.argument.entity_assignments import (
+        digest_entity_assignments,
+    )
+
+    return digest_entity_assignments(entity_assignments)
+
+
+def _selection(selection):
+    if isinstance(selection, str):
+        return selection
+    if hasattr(selection, "ndim") and selection.ndim != 1:
+        raise ArgumentError("Expected a flat molecule selection.", argument="selection")
+    if isinstance(selection, (tuple, list)) or hasattr(selection, "ndim"):
+        if all(isinstance(i, Integral) and not isinstance(i, bool) for i in selection):
+            return [int(i) for i in selection]
+    raise ArgumentError(
+        "Expected a selection expression or flat indices.", argument="selection"
+    )
+
+
+@dataclass(frozen=True)
+class Subject:
+    value: Card | Tile
+    ref: str
+    kind: str
+    position: int
+    occurrence: dict | None = None
+
+    @property
+    def identifiers(self):
+        card = self.value
+        identifier = (
+            card.id.split(":", 2)[2] if card.id and card.id.count(":") >= 2 else None
+        )
+        own_identity = card.entity_identities.get(identifier, {})
+        return {identifier, *own_identity.get("records", ())}
+
+
+def _subjects(values, *, inventory=None, detach):
+    copies = {}
+    subjects = []
+    for i, value in enumerate(values):
+        if isinstance(value, Card):
+            if id(value) not in copies:
+                card = Card.from_dict(value.to_dict()) if detach else value
+                ref = card.pinned_ref() if card.id else card.snapshot_id()
+                copies[id(value)] = (card, ref)
+            card, ref = copies[id(value)]
+            occurrence = None
+            if inventory is not None:
+                position = inventory["member_occurrences"][i]
+                if position is not None:
+                    occurrence = deepcopy(inventory["rows"][position])
+            subjects.append(
+                Subject(card, ref, card.meta.get("entity_type"), i, occurrence)
+            )
+        elif isinstance(value, Tile):
+            subjects.append(Subject(value, value.pinned_ref(), value.kind, i))
+        else:
+            raise ArgumentError("Expected captured Cards or Tiles.")
+    return subjects
+
+
+def _collection(value, expected, argument):
+    if not isinstance(value, (list, tuple)) or not all(
+        isinstance(x, expected) for x in value
+    ):
+        raise ArgumentError(
+            f"Expected a collection of {expected.__name__} objects.", argument=argument
+        )
+    return value
+
+
+def _matches_identifier(identifier, subject):
+    if not isinstance(identifier, str):
+        return False
+    namespace, _, accession = identifier.strip().partition(":")
+    normalized = (
+        f"{namespace.lower()}:{accession}" if accession else f"uniprot:{namespace}"
+    )
+    if normalized.startswith("uniprot:"):
+        normalized = "uniprot:" + normalized.split(":")[1].upper()
+    return normalized in subject.identifiers
+
+
+def _matching_subjects(identifier, subjects):
+    return [subject for subject in subjects if _matches_identifier(identifier, subject)]
+
+
+def _choose(candidates):
+    if not candidates:
+        return None, "no_eligible_card"
+    if len({s.ref for s in candidates}) > 1:
+        return None, "ambiguous"
+    return candidates[0], "matched"
+
+
+class MolecularQuery:
+    """Evaluate several properties against the same captured inputs."""
+
+    def __init__(
+        self,
+        query_input=UNSET,
+        *,
+        cards=UNSET,
+        tiles=UNSET,
+        molecular_system=None,
+        selection=UNSET,
+        card_type=None,
+        entity_assignments=None,
+        coordinate_source=None,
+        source_policy="captured",
+        rcsb_client=None,
+        bigsoldb_client=None,
+        skip_digestion=False,
+        _detach=True,
+        _capture_groups=True,
+    ):
+        if query_input is not UNSET and (cards is not UNSET or tiles is not UNSET):
+            raise ArgumentError("Supply a subject or explicit collections.")
+        if query_input is UNSET and cards is UNSET and tiles is UNSET:
+            raise ArgumentError("Supply a Deck, Card, Tile or explicit collections.")
+        card_type = digest_card_type(card_type)
+        if source_policy not in ("captured", "acquire_missing"):
+            raise ArgumentError("Unknown source policy.", argument="source_policy")
+        if rcsb_client is not None and source_policy != "acquire_missing":
+            raise ArgumentError(
+                "An acquisition client requires acquire_missing.",
+                argument="rcsb_client",
+            )
+        self._skip = skip_digestion
+        self._policy = source_policy
+        self._rcsb_client = rcsb_client
+        from sabueso._private.argdigest.argument.bigsoldb_client import (
+            digest_bigsoldb_client,
+        )
+
+        self._bigsoldb_client = digest_bigsoldb_client(bigsoldb_client)
+        self._source_cache = {}
+        self._properties = {}
+        self._capture_support = _detach
+        self._scope = None
+        self._bindings = {}
+        self._card_type = card_type
+        self._scalar = (
+            isinstance(query_input, (Card, Tile)) and molecular_system is None
+        )
+        self._tile_axis = isinstance(query_input, Tile) or (
+            query_input is UNSET and cards is UNSET
+        )
+        self._category = "tiles" if self._tile_axis else "cards"
+        self._kind = _query_kind(query_input, card_type, None, self._category)
+        if self._tile_axis and molecular_system is not None:
+            raise ArgumentError(
+                "A Tile query takes Tile properties on its own subject."
+            )
+        if molecular_system is None and (
+            selection is not UNSET
+            or entity_assignments is not None
+            or coordinate_source is not None
+        ):
+            raise ArgumentError(
+                "A native selection or binding requires a molecular system."
+            )
+        retained = []
+        inventory = None
+        if isinstance(query_input, Deck):
+            values = query_input.cards
+            inventory = query_input.meta.get("entity_inventory")
+            if coordinate_source is not None:
+                retained = [
+                    Tile.from_dict(t)
+                    for t in query_input.meta.get("tiles", {}).values()
+                ]
+        elif isinstance(query_input, (Card, Tile)):
+            values = [query_input]
+        elif query_input is UNSET:
+            retained = _collection(tiles, Tile, "tiles") if tiles is not UNSET else []
+            values = retained if self._tile_axis else _collection(cards, Card, "cards")
+        else:
+            raise ArgumentError(
+                "Expected a Deck, Card or Tile.", argument="query_input"
+            )
+
+        self._subjects = _subjects(values, inventory=inventory, detach=_detach)
+        if inventory is not None:
+            validate_inventory_binding(
+                query_input.meta, [s.ref for s in self._subjects]
+            )
+        if molecular_system is not None:
+            self._bind(
+                query_input,
+                molecular_system,
+                _selection("all" if selection is UNSET else selection),
+                entity_assignments,
+                coordinate_source,
+                retained,
+                _capture_groups,
+            )
+
+    def _bind(
+        self,
+        query_input,
+        system,
+        selection,
+        assignments,
+        coordinate_source,
+        tiles,
+        capture_groups,
+    ):
+        assignments = _query_assignments(assignments, skip_digestion=self._skip) or {}
+        scope = self._scope = native.NativeScope(
+            system, selection, capture_groups=capture_groups
+        )
+        if set(assignments) - set(range(scope.n_entities)):
+            raise ArgumentError(
+                "An assignment refers to an entity outside the input.",
+                argument="entity_assignments",
+            )
+        current = getattr(query_input, "_native_query_input", None)
+        native_members = defaultdict(list)
+        stale = False
+        if current is not None and current[0]() is system:
+            signature = native.topology_signature(scope.msm, system, scope.topology)
+            stale = current[1] != signature
+            if not stale:
+                for subject in self._subjects:
+                    if subject.occurrence is not None:
+                        for molecule in subject.occurrence["molecule_instances"]:
+                            native_members[molecule["index"]].append(subject)
+        if coordinate_source is not None and not isinstance(
+            coordinate_source, (str, Path)
+        ):
+            raise ArgumentError(
+                "Expected the local coordinate file path.", argument="coordinate_source"
+            )
+        coords, reason = ({}, None)
+        if coordinate_source is not None and scope.indices:
+            try:
+                coords, reason = native.coordinate_bindings(
+                    scope,
+                    system,
+                    coordinate_source,
+                    tiles,
+                    capture_groups=capture_groups,
+                )
+            except (OSError, KeyError, TypeError, ValueError) as exc:
+                coords, reason = (
+                    {},
+                    f"coordinate_input_unavailable: {type(exc).__name__}",
+                )
+
+        for i in dict.fromkeys(scope.indices):
+            assignment = assignments.get(scope.entities[i])
+            coord = coords.get(i)
+            observed = native_members.get(i, [])
+            criteria = [
+                _matching_subjects(basis["identifier"], self._subjects)
+                for basis in (assignment, coord)
+                if basis is not None
+            ]
+            resolved_native = [
+                s
+                for s in observed
+                if s.occurrence["resolution"]["status"] == "resolved"
+            ]
+            if resolved_native and criteria:
+                criteria.append(resolved_native)
+            candidates = (
+                [s for s in criteria[0] if all(s in group for group in criteria[1:])]
+                if criteria
+                else observed
+            )
+            conflicting = len(criteria) > 1 and not candidates
+            if conflicting:
+                candidates = list(
+                    {s.position: s for group in criteria for s in group}.values()
+                )
+            self._bindings[i] = (
+                candidates,
+                {
+                    "molecule_index": i,
+                    "entity_index": scope.entities[i],
+                    "assignment": assignment,
+                    "coordinate": coord,
+                    "coordinate_status": reason,
+                    "reason": "stale_topology" if stale else None,
+                    "same_native_input": bool(observed),
+                    "native_occurrences": tuple(
+                        {
+                            "entity_index": s.occurrence["occurrence"],
+                            "card_ref": s.ref,
+                            "status": s.occurrence["resolution"]["status"],
+                            "assignment": s.occurrence["resolution"].get("assignment"),
+                        }
+                        for s in observed
+                    ),
+                    "conflicting_assignments": conflicting,
+                },
+            )
+
+    def get(self, *, output="value", return_indices=False, **flags):
+        """Get named properties, optionally with their supporting citations.
+
+        Each property is requested with a Boolean flag. One flag returns one
+        property, and several return a dictionary of aligned columns. Choose
+        the source output for citations or both for detailed answers. With a
+        native system, return_indices provides the indices beside the payload.
+        """
+        keys = _properties(self._category, self.list_properties(), flags)
+        return self._evaluate(None, output, return_indices, keys)
+
+    def list_properties(self, *, include_aliases=False):
+        """Return the property names admitted by this bound query."""
+        return property_names(
+            self._category,
+            self._kind,
+            include_aliases=digest_include_aliases(include_aliases),
+        )
+
+    @property
+    def proteins(self):
+        """Queries scoped to proteins."""
+        return ProteinQueries(self)
+
+    @property
+    def small_molecules(self):
+        """Queries scoped to small molecules."""
+        return SmallMoleculeQueries(self)
+
+    def _evaluate(self, family, output, return_indices, keys):
+        output, return_indices = _query_options(
+            output, return_indices, skip_digestion=self._skip
+        )
+        if return_indices and self._scope is None:
+            raise ArgumentError(
+                "Returning molecule indices requires a molecular system.",
+                argument="return_indices",
+            )
+        if family is not None and (
+            self._tile_axis or self._card_type not in (None, family)
+        ):
+            raise ArgumentError(
+                "Incompatible family and Card scope.", argument="card_type"
+            )
+        if self._scope is not None:
+            indices = [
+                i
+                for i in self._scope.indices
+                if family is None or self._scope.types[i] == FAMILIES[family]
+            ]
+            rows = [self._native_row(i, family) for i in indices]
+        else:
+            wanted = family or self._card_type
+            rows = [
+                (s, None, None, (s.position,))
+                for s in self._subjects
+                if wanted is None or wanted == s.kind
+            ]
+        result = {}
+        for key in keys:
+            column = [self._cell(key, row, output) for row in rows]
+            result[key] = column[0] if self._scalar else column
+        payload = result[keys[0]] if len(keys) == 1 else result
+        return (indices, payload) if return_indices else payload
+
+    def _native_row(self, index, family):
+        candidates, binding = self._bindings[index]
+        wanted = family or self._card_type
+        eligible = [s for s in candidates if wanted is None or s.kind == wanted]
+        subject, status = _choose(eligible)
+        if binding["conflicting_assignments"]:
+            subject, status = None, "ambiguous"
+        if not candidates and not (binding["assignment"] or binding["coordinate"]):
+            status = "unassigned"
+        binding = {
+            **binding,
+            "status": status,
+            "candidate_refs": tuple(dict.fromkeys(s.ref for s in candidates)),
+        }
+        return subject, binding, status, tuple(s.position for s in eligible)
+
+    def _read(self, key, subject, cite):
+        definition = PROPERTIES[key]
+        reader = definition.reader
+        cite = cite or self._capture_support
+        cache_key = (key, subject.ref, cite)
+        if cache_key not in self._properties:
+            if subject.kind not in definition.types_for(self._category):
+                answer = PropertyAnswer(status="not_applicable")
+            else:
+                options = {}
+                if definition.client_option is not None:
+                    options["client"] = getattr(self, f"_{definition.client_option}")
+                answer = reader(subject.value, subject.ref, cite=cite, **options)
+            if (
+                definition.acquire_pdb_entry
+                and answer.status == "unknown_coverage"
+                and self._policy == "acquire_missing"
+            ):
+                answer = self._acquire_pdb_entry(subject, reader, cite)
+            self._properties[cache_key] = answer
+        return self._properties[cache_key]
+
+    def _acquire_pdb_entry(self, subject, reader, cite):
+        from sabueso.tools.db import rcsb
+        from sabueso.tools.tile import pdb_tile
+
+        if subject.ref not in self._source_cache:
+            try:
+                entry = rcsb.explore_entry(
+                    subject.value.subject_ref,
+                    scope="deposited",
+                    client=self._rcsb_client,
+                )
+                new_tile = pdb_tile(entry)
+                extent = entry.coverage
+                reason = None
+            except (ConnectorError, RecordNotFoundError) as exc:
+                new_tile, extent, reason = None, None, str(exc)
+            self._source_cache[subject.ref] = (new_tile, extent, reason)
+        tile, extent, reason = self._source_cache[subject.ref]
+        if tile is None:
+            return PropertyAnswer(
+                status="unavailable",
+                coverage=[{"source": "RCSB PDB", "reason": reason}],
+            )
+        pin = tile.pinned_ref()
+        answer = reader(tile, pin, cite=cite)
+        return replace(
+            answer,
+            coverage=[{"source": "RCSB PDB", "tile_ref": pin, "coverage": extent}],
+        )
+
+    def _cell(self, key, row, output):
+        subject, binding, status, members = row
+        definition = PROPERTIES[key]
+        if (
+            binding is not None
+            and subject is not None
+            and subject.occurrence is not None
+            and subject.occurrence["resolution"]["status"] == "local"
+            and binding["assignment"] is None
+            and binding["coordinate"] is None
+            and str(subject.value.id).split(":", 2)[-1].startswith("local:")
+            and not (definition.local_capture and binding["same_native_input"])
+        ):
+            subject, status = None, "unassigned"
+            binding = {**binding, "status": status}
+        if (
+            binding is not None
+            and NATIVE_CARD_TYPES.get(
+                self._scope.types[binding["molecule_index"]], "molecular_entity"
+            )
+            not in definition.card_types
+        ):
+            answer = PropertyAnswer(status="not_applicable")
+        elif subject is None:
+            answer = PropertyAnswer(status=status)
+        else:
+            answer = self._read(key, subject, output != "value")
+        if output == "source":
+            return deepcopy(answer.sources)
+        value = deepcopy(answer.value)
+        if value and definition.positional and binding is not None:
+            coordinate = binding["coordinate"]
+            if coordinate is not None:
+                canonical = self._read("canonical_sequence", subject, False).value
+                if canonical != coordinate["reference_sequence"]:
+                    coordinate = None
+            placement_binding = {**binding, "coordinate": coordinate}
+            for item in value:
+                native.place(
+                    item,
+                    placement_binding,
+                    binding["molecule_index"],
+                    self._scope.selected_groups,
+                )
+        if output == "value":
+            return value
+        if binding is not None and binding["coordinate"] is not None:
+            binding = {
+                **binding,
+                "coordinate": {
+                    k: v
+                    for k, v in binding["coordinate"].items()
+                    if k not in ("groups", "reference_sequence")
+                },
+            }
+        return replace(
+            deepcopy(answer),
+            value=value,
+            binding=deepcopy(binding),
+            subject_ref=subject.ref if subject else None,
+            member_indices=members,
+        )
+
+
+class _FamilyQueries:
+    family: str
+
+    def __init__(self, parent):
+        self._parent = parent
+
+    def list_properties(self, *, include_aliases=False):
+        """Return the property names for this molecular family."""
+        if isinstance(self._parent, MolecularQuery) and (
+            self._parent._tile_axis or self._parent._kind not in (None, self.family)
+        ):
+            raise ArgumentError(
+                "Incompatible family and Card scope.", argument="card_type"
+            )
+        return property_names(
+            "cards",
+            self.family,
+            include_aliases=digest_include_aliases(include_aliases),
+        )
+
+    def _get(self, key, options):
+        names = self.list_properties()
+        if key not in names:
+            raise _property_error(key, names)
+        if isinstance(self._parent, MolecularQuery):
+            output = options.pop("output", "value")
+            return_indices = options.pop("return_indices", False)
+            if options:
+                raise ArgumentError(
+                    argument=next(iter(options)),
+                    reason="a bound property shortcut accepts output and return_indices",
+                )
+            return self._parent._evaluate(self.family, output, return_indices, (key,))
+        unknown = next((name for name in options if name not in _GET_OPTIONS), None)
+        if unknown is not None:
+            raise ArgumentError(
+                argument=unknown,
+                reason="a property shortcut accepts only query options",
+            )
+        return get(self._parent, _family=self.family, **options, **{key: True})
+
+
+class ProteinQueries(_FamilyQueries):
+    """Discoverable protein properties on a Deck or a bound query."""
+
+    family = "protein"
+
+    def canonical_sequences(self, **options):
+        """Read the complete canonical sequence for each selected protein."""
+        return self._get("canonical_sequence", options)
+
+    def annotated_binding_sites(self, **options):
+        """Read source annotations and any verified copy-specific placements."""
+        return self._get("annotated_binding_sites", options)
+
+    def sequence_changes(self, **options):
+        """Read retained natural variants and experimental mutagenesis."""
+        return self._get("sequence_changes", options)
+
+
+class SmallMoleculeQueries(_FamilyQueries):
+    """Discoverable small-molecule properties on a Deck or a bound query."""
+
+    family = "small_molecule"
+
+    def solubility(self, **options):
+        """Read the separate measurements and conditions for each compound."""
+        return self._get("solubility", options)
+
+
+def get(
+    query_input,
+    *,
+    output="value",
+    return_indices=False,
+    _family=None,
+    molecular_system=None,
+    selection=UNSET,
+    card_type=None,
+    entity_assignments=None,
+    coordinate_source=None,
+    source_policy="captured",
+    rcsb_client=None,
+    bigsoldb_client=None,
+    skip_digestion=False,
+    **flags,
+):
+    category = "tiles" if isinstance(query_input, Tile) else "cards"
+    kind = _query_kind(query_input, digest_card_type(card_type), _family, category)
+    keys = _properties(category, property_names(category, kind), flags)
+    _query_options(output, return_indices, skip_digestion=skip_digestion)
+    query = MolecularQuery(
+        query_input,
+        molecular_system=molecular_system,
+        selection=selection,
+        card_type=card_type,
+        entity_assignments=entity_assignments,
+        coordinate_source=coordinate_source,
+        source_policy=source_policy,
+        rcsb_client=rcsb_client,
+        bigsoldb_client=bigsoldb_client,
+        skip_digestion=skip_digestion,
+        _detach=False,
+        _capture_groups=any(PROPERTIES[key].positional for key in keys),
+    )
+    return query._evaluate(_family, output, return_indices, keys)
+
+
+_GET_OPTIONS = set(signature(get).parameters) - {"query_input", "_family", "flags"}
+_PROPERTY_KEYWORDS = {"field_path", "property_category"} | _GET_OPTIONS
+for _name, _definition in PROPERTIES.items():
+    if _PROPERTY_KEYWORDS.intersection((_name, *_definition.aliases)):
+        raise ValueError(f"Scientific property {_name!r} overlaps a getter option.")
