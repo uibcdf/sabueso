@@ -9,6 +9,8 @@ and literature DOI accompany each measurement. [User guide](../docs/content/user
 
 The initial getter work started at Sabueso `d15c3b641519`. The development checkout also implements the **queryable property census**, scoped type checks, declared aliases, PDB experimental methods and publication metadata. Its four design decisions were agreed on 2026-12-07. [Census decisions and acceptance criteria](#queryable-property-census) · [User reference](../docs/content/user/decks.md#queryable-properties)
 
+The next design adds `sab.get(molecular_system, ...)` for a researcher who has a molecular system or a few identifying clues. The five decisions and four acceptance cases below specify the planned public entry point. [Direct molecular property lookup](#direct-molecular-property-lookup)
+
 ## The everyday calls
 
 A researcher should be able to ask for a scientific property by name and get its value. They can ask the same question of a Deck or about the individual molecules in a MolSysMT system. Learning the Card schema, the source database and its record layout should be optional.
@@ -285,3 +287,88 @@ Extend the existing [entity Deck](../tests/core/test_pdb_entity_deck_offline.py)
 **Implementation outcome.** All four Card types and six Tile kinds have queryable properties. The common getter also reads retained assembly declarations, independently of native coordinate placement. Further coordinate formats and assembly placements require their own source-to-copy correspondence cases. [Census delivery and verification](#4-verify-discovery-retrieval-and-extensions-together)
 
 **Initial baseline checked on 2026-12-07.** With the Linux editable checkouts in `MolI_dev@3.14` (Sabueso `d15c3b641519`, MolSysMT `2f220165f72c`), the frozen 1TCD file yielded 167 native molecules, protein indices `[0, 1]`, an empty index vector for an empty selection, and `[1, 0, 1]` for those repeated indices. Selecting groups 0 and 248 yielded exactly those two groups and both molecules. The captured Card's literal sequence had length 251 and its explanation identified UniProt record `P52270`. The existing independent-assignment and coordinate-correspondence tests both passed. These measurements preceded the initial getter implementation.
+
+## Direct molecular property lookup
+
+**Implementation plan agreed on 2026-12-08.** The calls in this section specify the proposed `sab.get`. A researcher supplies a molecular system or identifying clues and requests just the properties they need. Sabueso selects the sources needed for that question. The first delivery covers protein accessions, taxonomy, canonical sequences, reported sequence changes and small-molecule solubility.
+
+### 1. Accept a molecular system or identifying clues
+
+`molecular_system` is the optional first argument, also accepted by keyword. Delegate form detection to `msm.get_form()` and retain the original input for source correspondence. Start with native `MolSys`, PDB and UniProt accessions, single amino-acid sequences and single-compound SMILES. Accept one-letter sequences and standard three-letter sequences that MolSysMT can translate losslessly. If translation would drop a cap or change a modified group, retain the original groups and report the reason for skipping the exact-sequence search.
+
+Use `pdb_id:1TCD` as the documented PDB spelling and accept `1TCD`, `pdb:1TCD` and `pdbid:1TCD`. Use the form selected by MolSysMT independently of the requested property. For overlapping text, the caller can specify `smiles:CCC` for propane or `amino_acids_1:CCC` for Cys–Cys–Cys. Track the provider's decision on bare `CCC` through its issue. [MolSysMT #719](https://git.uibcdf.org/MolI/molsysmt/issues/719)
+
+Use the keyword-only `hints` mapping for identifying clues. The first protein search accepts a nonempty `name` and a positive integer `taxon_id` together when the system is omitted. With a system, either clue can narrow the protein candidates. Match the exact taxon and check the name against source-declared names. A clue contradicted by an established assignment leaves the selected molecule's cell in place with value `None`. Record the clue, the assignment and the reason in its binding. Validate unknown keys, invalid types, insufficient clues and property flags through the usual argument checks before acquisition. [Protein name and organism resolver](../sabueso/resolver/entity_resolver.py) · [Argument contracts](ARGUMENT_CONTRACTS.md)
+
+```python
+match = sab.get(
+    hints={"name": "triosephosphate isomerase", "taxon_id": 5693},
+    uniprot_accession=True, taxon_id=True, output="both",
+)
+changes = sab.get(sequence, hints={"taxon_id": 9606}, sequence_changes=True)
+```
+
+`hints["taxon_id"]` constrains the search. The top-level `taxon_id=True` requests the taxon reported for each answer. For a clues-only lookup, a single exact record in a complete source search can answer for that record. Multiple records remain candidates, including when the resolver can rank one as preferred.
+
+### 2. Return one cell per selected molecule
+
+For a molecular input, preserve the order, repeated indices and empty selections of `msm.select(..., element="molecule")`. One selected molecule gives a list of length one, even for a sequence or a SMILES. Each cell holds that property's value, so a compound with two measurements yields `[[measurement_a, measurement_b]]`. Sequence strings expose residue groups. When molecule indices or a native selection are needed, select on `msm.convert(sequence, to_form="molsysmt.Topology")`. This group-only topology supplies the single molecule index `[0]` without generating coordinates. An ordinary whole-sequence search can use the sequence directly.
+
+A PDB accession uses the molecule order of the model MolSysMT loads for that accession. Obtain the topology when needed to establish the axis. Retain the entry revision and model used for the comparison. The PDB Deck continues to have one Card per deposited entity. [Selection and copy order](#selection-and-copy-order)
+
+```python
+indices, accessions = sab.get(
+    "pdb_id:1TCD", selection='molecule_type == "protein"',
+    uniprot_accession=True, return_indices=True,
+)
+assert indices == [0, 1]
+assert accessions == ["P52270", "P52270"]
+```
+
+`return_indices=True` wraps the payload in `(molecule_indices, payload)`. Multiple properties give a dictionary of aligned columns keyed by canonical property name. A clues-only request has one search subject and returns one cell per property directly, or a dictionary of those cells. Native selections and `return_indices=True` require a molecular input. Match candidate and property results back to their original cell even after a failed lookup.
+
+### 3. Keep candidate answers attached to their source records
+
+Record the source declaration supporting a molecular assignment separately from the assertions supporting a property. For the PDB input above, the deposit supplies the protein-to-UniProt link. A native `MolSys` can carry the same observed sequence while its deposit of origin is unknown. Reuse the existing source-backed entity assignments and verified coordinate correspondences where available. Exact sequence matches, fragments and names can identify candidates. Even one sequence match in the checked scope is insufficient to assign the user's molecule. [Molecular correspondence](#linking-a-card-to-a-molecule) · [Sequence candidate search](../docs/content/user/sequence_candidates.md)
+
+For an open identity, the subject's value is `None` and its supporting citation list is empty. A native molecule supported only by sequence is `unassigned`. Competing assignments or multiple admissible records in a clues-only search are `ambiguous`. In `output="both"`, expose `answer.binding["candidates"]` in source order. Each entry identifies the source and record, the match basis, and an `answer` for the requested property **of that candidate**. Keep the search coverage, including unchecked records, separately from each candidate's property coverage. Read candidate annotations from records already checked. If an additional source would be needed, mark that candidate's property `not_queried` and allow an explicit follow-up such as `sab.get("uniprot_id:P60174", sequence_changes=True)`. [Property answer and citations](../sabueso/core/molecular_properties.py)
+
+```python
+reading, = sab.get(sequence, sequence_changes=True, output="both")
+for candidate in reading.binding["candidates"]:
+    print(candidate["record_id"], candidate["answer"].status, candidate["answer"].value)
+```
+
+Keep natural variants and experimental mutagenesis under their original kinds, accession, reference positions and citations. A placement on a native copy additionally requires a verified residue correspondence. A missing placement leaves the source annotation readable by reference position.
+
+### 4. Return measurements for the identified chemical form
+
+`sab.get(smiles, solubility=True)` reads reported measurements for the compound represented by the SMILES. `sab.get(molsys, selection=ligand_selection, solubility=True)` asks the same question for each selected molecule. The selection identifies the molecules of interest. Establish the measured chemical identity from the source structure match or a source-backed assignment. For a native graph, reuse the verified chemical-state and bond-order checks. Preserve charge, stereochemistry and components where relevant. If a measurement applies to a salt or to a particular stereoisomer, assigning it to a fragment or an unspecified form requires its own source support. [Native chemical identity](../sabueso/tools/deck/entity_inventory.py)
+
+The first source is BigSolDB 2.0, joined by a supported PubChem CID. Give a supplied `bigsoldb_client` precedence. For ordinary calls, connect the existing snapshot reader to the active `sabueso.mirrors.using(...)` context for an explicitly installed, checksum-verified CSV. With no configured source, return `None` and `not_queried`. [Local source policy](CACHE_POLICY.md) · [BigSolDB reader](../sabueso/tools/db/bigsoldb.py)
+
+```python
+measurements, = sab.get("smiles:Cn1c(=O)c2c(ncn2C)n(C)c1=O", solubility=True)
+indices, by_ligand = sab.get(
+    molecular_system=molsys, selection=ligand_selection, solubility=True, return_indices=True,
+)
+```
+
+Return one item per original row, with its experimental solute mole fraction and temperature as PyUnitWizard quantities, solvent, publication and row citation. Preserve missing form, pH or method as unknown. Complete consultation for an identified compound with zero rows gives `[]` in that compound's cell. A failed read gives `unavailable`, and incomplete coverage stays `partial`. [Solubility properties and source coverage](../docs/content/user/decks.md#read-small-molecule-solubility)
+
+### 5. Share property definitions and acquire only what the question needs
+
+Use the existing census, aliases, source parsers and property readers. Declare which molecular input forms have a direct acquisition route for each property in the first delivery. Distinguish an unsupported request from `not_applicable` on a selected molecule, such as water in a mixed system queried for protein accessions. Use the same `PropertyAnswer` and `SourceCitation` for direct and captured reads. With the same subject, source records, revisions and scope, both paths must agree on values, original citations, coverage and conflicts. Preserve acquisition and assignment history for the route actually used. [Property census](#queryable-property-census) · [Source access](SOURCE_ACCESS.md)
+
+`output="value"` is the default. `output="source"` projects the citations, and `output="both"` includes the value, sources, status, alternatives, coverage and binding. Output mode changes presentation. Plan the same source operations in each mode, reuse an acquisition across repeated copies and requested properties within the call, and perform placement separately for each copy. Use focused source readers without constructing a full Deck or expanding associated Cards and Tiles. Honour the configured online, offline or replay policy. When a recording lacks an answer, retain `not_queried` and its reason. [Access and replay policy](CACHE_POLICY.md)
+
+### Implementation order and acceptance
+
+| Step | Observable outcome at `sab.get` |
+| --- | --- |
+| 1. Form dispatch, selections and protein identity | Compare the four 1TCD spellings against `msm.select` and the PDB-to-UniProt declaration. Expect `[0, 1]` and two `P52270` cells for proteins. Request `canonical_sequence` alongside the accession and verify 251 residues for each copy. Repeat with reversed, repeated and empty indices. Read an independently loaded `MolSys` with and without source-backed assignment. Exercise `CCC` and both prefixes against `msm.get_form()`. [1TCD regression](../tests/core/test_molecular_system_query_journey_offline.py) |
+| 2. Protein clues and annotations | Exercise name plus taxon alone and the same taxon as a filter on a sequence. Verify one- and three-letter input, repeated molecule indices and a projection that loses residue information. The frozen HsTIM sequence finds `P60175`, `P60174` and `V9HWK1` with partial coverage. Compare each candidate's changes and citations with its own UniProt record. Check a complete search and a truncated search with a single candidate. [Candidate cases](../tests/tools/test_sequence_candidates_offline.py) · [Annotation cases](../tests/core/test_card_sequence_changes_offline.py) |
+| 3. SMILES to measurements | Freeze the PubChem structure-match and compound responses for caffeine alongside the existing BigSolDB fixture. Resolve the SMILES to CID `2519` and return one molecular cell with all 103 recorded measurements. Compare rows 3812 and 3813 in ethanol at 293.2 and 298.2 K, and the water measurement at row 26581. Exercise the configured snapshot, explicit client, missing snapshot and a complete zero-row lookup. [Caffeine fixture](../temp_data/bigsoldb/caffeine_2_0.json) |
+| 4. Selected ligand in a native system | Use the same caffeine identity in a selected native molecule with verified chemical state. Require its indices and the same measurement rows as in step 3. Repeat with insufficient bond-order provenance or an incompatible chemical form. Expect an unresolved cell, its reason, and zero BigSolDB requests for that molecule. [Native ligand controls](../tests/core/test_pdb_entity_deck_offline.py) |
+
+For each step compare the three output modes under identical frozen inputs, count distinct source requests and run with network access disabled. Exercise a source failure alongside a successful cell, two properties sharing a source read and a property outside the supported direct routes. Check parity with the captured getter wherever both have the same supporting records. Publish runnable user documentation for each route once its focused offline checks pass. [Test selection policy](TESTS.md)

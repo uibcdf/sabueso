@@ -1,5 +1,14 @@
 # Sabueso — Decision Log
 
+## Plan a direct property lookup from a molecular system or clues (2026-12-08)
+
+The planned `sab.get` accepts MolSysMT molecular forms and a separate `hints`
+mapping. Molecular results follow selected copies in native order. A clues-only
+lookup answers for one search subject. Candidate records retain their own
+annotations and measured chemical forms retain their individual observations.
+The direct route shares the captured getter's property definitions, source
+citations and output modes. [Five decisions and acceptance cases](MOLECULAR_QUERY_API_DRAFT.md#direct-molecular-property-lookup)
+
 ## Verify native protein correspondence from the deposited Deck (2026-12-08)
 
 A freshly built PDB Deck can retain its original BinaryCIF for comparison with
