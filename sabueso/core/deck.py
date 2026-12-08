@@ -87,6 +87,7 @@ class Deck:
         self.cards = cards or []
         self._acquisition_trace = None
         self._native_query_input = None
+        self._coordinate_reference = None
         self.validate_entity_inventory()
         if self.meta.get("kind") == ENTITY_INVENTORY_KIND:
             self._cards = self._distinct_members(self._cards)
@@ -330,6 +331,7 @@ class Deck:
         meta.update(extra)
         derived = Deck(list(cards), meta=meta)
         derived._native_query_input = self._native_query_input
+        derived._coordinate_reference = self._coordinate_reference
         return derived
 
     @receiving

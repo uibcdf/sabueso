@@ -14,11 +14,12 @@ python examples/user_journeys/molecular_system_query.py --fixtures temp_data
 This offline example uses MolSysMT and the retained public RCSB, UniProt and
 CCD responses. It runs two queries:
 
-- **1TCD.** Both protein copies initially have status `unassigned`. Supplying
-  the original BinaryCIF to the same query binds molecule indices 0 and 1 to
-  UniProt P52270. One call returns the full 251-residue canonical sequence,
-  the annotated binding sites and their citations. The same UniProt positions
-  12 and 14 map to native group indices 8/10 and 257/259, respectively.
+- **1TCD.** The Deck's captured BinaryCIF binds molecule indices 0 and 1 to
+  UniProt P52270 automatically after checking the native system. One call
+  returns the full 251-residue sequence, the annotated binding sites and their
+  citations. The same UniProt positions 12 and 14 map to group indices 8/10
+  and 257/259. A Deck holding only the Cards and metadata leaves both copies
+  `unassigned` and reports P52270 as a sequence candidate for each.
 - **1SUX.** The public PDB file bundled with MolSysMT identifies BTS at chain B,
   residue 401. The example passes `pdb.ligand:BTS` in an explicit entity
   assignment. The Card's CCD assertion binds that code to its InChIKey.

@@ -285,6 +285,8 @@ class MolecularQuery:
         self._capture_support = _detach
         self._scope = None
         self._bindings = {}
+        self._observed_sequences = {}
+        self._sequence_candidates = {}
         self._card_type = card_type
         self._scalar = (
             isinstance(query_input, (Card, Tile)) and molecular_system is None
@@ -311,7 +313,10 @@ class MolecularQuery:
         if isinstance(query_input, Deck):
             values = query_input.cards
             inventory = query_input.meta.get("entity_inventory")
-            if coordinate_source is not None:
+            if coordinate_source is not None or (
+                molecular_system is not None
+                and query_input._coordinate_reference is not None
+            ):
                 retained = [
                     Tile.from_dict(t)
                     for t in query_input.meta.get("tiles", {}).values()
@@ -379,21 +384,32 @@ class MolecularQuery:
                 "Expected the local coordinate file path.", argument="coordinate_source"
             )
         coords, reason = ({}, None)
-        if coordinate_source is not None and scope.indices:
+        if coordinate_source is not None:
+            check, source = native.coordinate_bindings, coordinate_source
+        else:
+            check = native.captured_coordinate_bindings
+            source = getattr(query_input, "_coordinate_reference", None)
+            if assignments:
+                source = None
+        if (
+            source is not None
+            and scope.indices
+            and (
+                coordinate_source is not None
+                or any(scope.types[i] == "protein" for i in scope.indices)
+            )
+        ):
             try:
-                coords, reason = native.coordinate_bindings(
-                    scope,
-                    system,
-                    coordinate_source,
-                    tiles,
-                    capture_groups=capture_groups,
+                coords, reason = check(
+                    scope, system, source, tiles, capture_groups=capture_groups
                 )
-            except (OSError, KeyError, TypeError, ValueError) as exc:
+            except (OSError, EOFError, KeyError, TypeError, ValueError) as exc:
                 coords, reason = (
                     {},
                     f"coordinate_input_unavailable: {type(exc).__name__}",
                 )
 
+        protein_cards = any(subject.kind == "protein" for subject in self._subjects)
         for i in dict.fromkeys(scope.indices):
             assignment = assignments.get(scope.entities[i])
             coord = coords.get(i)
@@ -419,6 +435,16 @@ class MolecularQuery:
             if conflicting:
                 candidates = list(
                     {s.position: s for group in criteria for s in group}.values()
+                )
+            if (
+                protein_cards
+                and scope.types[i] == "protein"
+                and not candidates
+                and assignment is None
+                and coord is None
+            ):
+                self._observed_sequences[i] = native.observed_protein_sequence(
+                    scope, system, i
                 )
             self._bindings[i] = (
                 candidates,
@@ -493,7 +519,7 @@ class MolecularQuery:
                 for i in self._scope.indices
                 if family is None or self._scope.types[i] == FAMILIES[family]
             ]
-            rows = [self._native_row(i, family) for i in indices]
+            rows = [self._native_row(i, family, output) for i in indices]
         else:
             wanted = family or self._card_type
             rows = [
@@ -508,7 +534,7 @@ class MolecularQuery:
         payload = result[keys[0]] if len(keys) == 1 else result
         return (indices, payload) if return_indices else payload
 
-    def _native_row(self, index, family):
+    def _native_row(self, index, family, output):
         candidates, binding = self._bindings[index]
         wanted = family or self._card_type
         eligible = [s for s in candidates if wanted is None or s.kind == wanted]
@@ -528,7 +554,39 @@ class MolecularQuery:
             )
             if support:
                 binding["assignment_source_assertion_ids"] = support
+        if (
+            status == "unassigned"
+            and output == "both"
+            and self._scope.types[index] == "protein"
+        ):
+            hits = self._protein_candidates(index)
+            if hits:
+                binding["sequence_candidates"] = hits
+                binding["candidate_reason"] = "sequence_only"
         return subject, binding, status, tuple(s.position for s in eligible)
+
+    def _protein_candidates(self, index):
+        if index not in self._sequence_candidates:
+            observed = self._observed_sequences.get(index)
+            hits = {}
+            if observed:
+                for subject in self._subjects:
+                    if subject.kind != "protein" or subject.ref in hits:
+                        continue
+                    answer = self._read("canonical_sequence", subject, True)
+                    if answer.status == "known" and observed in answer.value:
+                        hits[subject.ref] = {
+                            "card_ref": subject.ref,
+                            "identifier": subject.identifier,
+                            "rule": "native_exact_sequence_candidate@1",
+                            "observed_length": len(observed),
+                            "canonical_length": len(answer.value),
+                            "source_assertion_ids": [
+                                s.assertion_id for s in answer.sources
+                            ],
+                        }
+            self._sequence_candidates[index] = list(hits.values())
+        return self._sequence_candidates[index]
 
     def _read(self, key, subject, cite):
         definition = PROPERTIES[key]
@@ -696,6 +754,8 @@ class ProteinQueries(_FamilyQueries):
     def canonical_sequences(self, **options):
         """Read the complete canonical sequence for each selected protein."""
         return self._get("canonical_sequence", options)
+
+    canonical_sequence = canonical_sequences
 
     def annotated_binding_sites(self, **options):
         """Read source annotations and any verified copy-specific placements."""

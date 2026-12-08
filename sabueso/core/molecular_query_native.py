@@ -1,9 +1,13 @@
 """Native molecule order and checked placement of source annotations."""
 
 from collections import defaultdict
-from hashlib import file_digest
+from gzip import GzipFile
+from hashlib import file_digest, sha256
+from io import BytesIO
 from numbers import Integral
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zlib import error as DeflateError
 
 from depdigest import dep_digest
 
@@ -176,8 +180,7 @@ def _axes(container, tile):
 
 def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
     """Bind the original single-model input to a matching captured PDB entry."""
-    resolved = [t for t in tiles if t.kind == "pdb_entry"]
-    if not resolved:
+    if not any(t.kind == "pdb_entry" for t in tiles):
         return {}, "missing_entry_tile"
     msm = scope.msm
     path = Path(source)
@@ -187,6 +190,52 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
     with path.open("rb") as stream:
         if file_digest(stream, "sha256").hexdigest() != digest:
             return {}, "coordinate_file_changed"
+    return _archive_bindings(
+        scope, system, container, digest, tiles, capture_groups=capture_groups
+    )
+
+
+def captured_coordinate_bindings(scope, system, source, tiles, *, capture_groups):
+    """Check the native system against an archive model held by the Deck."""
+    from sabueso.tools.db.rcsb import COORDINATE_REFERENCE_EXPANDED_BYTES
+
+    try:
+        with GzipFile(fileobj=BytesIO(source)) as stream:
+            data = stream.read(COORDINATE_REFERENCE_EXPANDED_BYTES + 1)
+    except (OSError, EOFError, DeflateError):
+        return {}, "coordinate_reference_unreadable"
+    if len(data) > COORDINATE_REFERENCE_EXPANDED_BYTES:
+        return {}, "coordinate_reference_too_large"
+    with TemporaryDirectory(prefix="sabueso-coordinate-reference-") as scratch:
+        path = Path(scratch) / "reference.bcif"
+        path.write_bytes(data)
+        container = scope.msm.convert(
+            str(path), to_form="mmcif.PdbxContainers.DataContainer"
+        )
+    return _archive_bindings(
+        scope,
+        system,
+        container,
+        sha256(source).hexdigest(),
+        tiles,
+        capture_groups=capture_groups,
+        check_positions=True,
+    )
+
+
+def _same_positions(msm, system, original):
+    from numpy import array_equal, isfinite
+    from pyunitwizard import get_value
+
+    actual = get_value(msm.get(system, coordinates=True), to_unit="angstrom")
+    recorded = get_value(msm.get(original, coordinates=True), to_unit="angstrom")
+    return isfinite(actual).all() and array_equal(actual, recorded)
+
+
+def _archive_bindings(
+    scope, system, container, digest, tiles, *, capture_groups, check_positions=False
+):
+    msm = scope.msm
     entries = _rows(container, "entry")
     revisions = _rows(container, "pdbx_audit_revision_history")
     if len(entries) != 1 or not revisions:
@@ -195,8 +244,9 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
     latest = revision(max(revisions, key=lambda x: int(x["ordinal"])))
     matches = {
         t.pinned_ref(): t
-        for t in resolved
-        if t.subject_ref == entry
+        for t in tiles
+        if t.kind == "pdb_entry"
+        and t.subject_ref == entry
         and latest is not None
         and tuple(t.revision or ()) == latest
     }
@@ -210,9 +260,9 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
         or any(r["label_alt_id"] not in (".", "?") for r in atoms)
     ):
         return {}, "unsupported_model_or_alternate_location"
-    original = msm.convert(container)
     if msm.get(system, n_structures=True) != 1:
         return {}, "coordinate_scope_mismatch"
+    original = msm.convert(container, get_missing_bonds=not check_positions)
     if topology_signature(
         msm, original, molecule_topology(msm, original)
     ) != topology_signature(msm, system, scope.topology):
@@ -224,6 +274,8 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
     by_id = {str(row["id"]): row for row in atoms}
     if set(native["atom_id"]) != by_id.keys():
         return {}, "coordinate_atom_scope_mismatch"
+    if check_positions and not _same_positions(msm, system, original):
+        return {}, "coordinate_positions_mismatch"
 
     axes = _axes(container, tile)
     atom_groups = defaultdict(list)
@@ -275,7 +327,11 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
             native_positions[int(group)].add(position)
         bindings[molecule] = {
             "identifier": f"uniprot:{accession}",
-            "rule": "pdb_coordinate_correspondence@1",
+            "rule": (
+                "pdb_captured_coordinate_correspondence@1"
+                if check_positions
+                else "pdb_coordinate_correspondence@1"
+            ),
             "tile_ref": tile.pinned_ref(),
             "file_sha256": digest,
             "entry": entry,
@@ -292,6 +348,20 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
             },
         }
     return bindings, None
+
+
+def observed_protein_sequence(scope, system, index):
+    try:
+        sequence = scope.msm.convert(
+            system,
+            selection=f"molecule_index == {index}",
+            to_form="string:amino_acids_1",
+        )
+    except (ValueError, TypeError, KeyError):
+        return None
+    if isinstance(sequence, str) and set(sequence) <= set("ACDEFGHIKLMNOPQRSTUVWY"):
+        return sequence or None
+    return None
 
 
 def place(item, binding, molecule, selected_groups):

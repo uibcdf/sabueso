@@ -32,7 +32,7 @@ assert answer.sources == sources
 citations = [(source.name, source.record_id) for source in sources]
 ```
 
-For the captured 1TCD protein, the scalar is the complete 251-residue canonical sequence and the sequence citation identifies UniProt record `P52270`. Calls with a system return a slot for each selected molecule. Filling a slot also requires a supported molecular assignment. Independently constructing a Deck and a MolSys from the string `"1TCD"` does not record that assignment on the MolSys. The [correspondence procedure](#linking-a-card-to-a-molecule) specifies how to use a known assignment or the original coordinate input.
+For the captured 1TCD protein, the scalar is the complete 251-residue canonical sequence and the sequence citation identifies UniProt record `P52270`. Calls with a system return a slot for each selected molecule. A fresh PDB Deck can supply its recorded model to the [correspondence procedure](#linking-a-card-to-a-molecule), so both protein slots are filled when the independently loaded system matches the deposit.
 
 ## Which object owns the question?
 
@@ -119,6 +119,20 @@ For each positional item expose `.placements` on system reads. Each entry identi
 
 If an independent assignment and coordinate input positively identify different molecules, mark the binding ambiguous. An incompatible entry revision prevents deposit-specific placement while an independent molecular assignment can still support its canonical sequence. An out-of-range native entity in an assignment is a request error. An older Deck without instance metadata can answer intrinsic questions and accept a fresh supported binding.
 
+The PDB Deck builder attempts to retain one BinaryCIF model in memory for a
+complete revised inventory with a resolved polymer. MolSysMT acquires the
+original model. The capture permits 2 MiB of encoded bytes and the automatic
+receiver admits up to 16 MiB of decoded BinaryCIF. This optional reference
+belongs to the live Deck and its derived subsets. The original Cards, Tiles
+and saved Deck store their existing knowledge pins. The automatic check adds
+exact coordinate equality to the existing single-model, topology, atom and
+source-declaration checks. It runs with captured inputs and records
+`pdb_captured_coordinate_correspondence@1`. Explicit source and assignment
+options still take their documented routes. An unresolved protein with an
+exact sequence or contiguous fragment match can report the candidate Card,
+its sequence assertion IDs and the observed and reference lengths under
+`binding["sequence_candidates"]` in detailed output.
+
 The following is the offline acceptance example for the coordinate receiver. The supplied file is the one used to build the MolSys. The Deck uses the matching frozen entry and UniProt responses.
 
 ```python
@@ -146,7 +160,12 @@ assert len(copies[0].value) == 251
 assert all(any(s.record_id == "P52270" for s in copy.sources) for copy in copies)
 ```
 
-Repeat this case on the same deposited Deck with the file and assignments omitted. The two indices persist, with two unassigned values. Supply the independent native entity assignment used by the existing test and expect the sequences to return, with residue placement still unmapped. This fixture qualifies one deposit revision, assembly/model scope and receiver.
+Repeat this case with the fresh Deck and omit the file and assignments.
+The Deck reference verifies the same two copies. Saving and reopening the Deck
+preserves the two selected indices and leaves their slots unassigned with
+sequence candidates. Supply the independent native entity assignment used by
+the existing test to read the sequences with residue placement unmapped.
+This fixture qualifies one deposit revision, assembly/model scope and receiver.
 
 ## Reusing a query
 

@@ -1070,7 +1070,9 @@ def test_native_selection_repetitions_and_missing_binding(deck, model):
     protein = deck.cards[0]
     expected = protein.get(canonical_sequence=True)
     options = dict(molecular_system=model, return_indices=True)
-    indices, values = deck.proteins.canonical_sequences(**options)
+    indices, values = Deck(deck.cards, meta=deck.meta).proteins.canonical_sequences(
+        **options
+    )
     assert indices == [0, 1] and values == [None, None]
     indices, values = deck.proteins.canonical_sequences(
         **options, entity_assignments=ASSIGNMENTS, selection=[1, 2, 0, 1]

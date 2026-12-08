@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import sabueso as sab
+from sabueso.core.deck import Deck
 from sabueso.tools.db import pdb_ccd, rcsb, uniprot
 
 
@@ -28,8 +29,9 @@ def protein_readings(fixtures):
         return_indices=True,
         output="both",
     )
-    unassigned = deck.query(**scope).get(**properties)
-    matched = deck.query(**scope, coordinate_source=coordinates).get(**properties)
+    cards_and_metadata = Deck(deck.cards, meta=deck.meta)
+    unassigned = cards_and_metadata.query(**scope).get(**properties)
+    matched = deck.query(**scope).get(**properties)
     return unassigned, matched
 
 
@@ -114,8 +116,8 @@ def main():
         side_effect=RuntimeError("Unexpected fixture network access"),
     ):
         unassigned, matched = protein_readings(args.fixtures)
-        print_reading("1TCD with MolSys and Deck", unassigned)
-        print_reading("1TCD with its original coordinate file", matched)
+        print_reading("1TCD without a captured model for comparison", unassigned)
+        print_reading("1TCD with the model captured by the Deck", matched)
 
         unassigned, matched = ligand_readings(args.fixtures)
         print_reading("1SUX BTS with MolSys and Deck", unassigned)

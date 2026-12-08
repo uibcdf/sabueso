@@ -96,15 +96,15 @@ knowledge. A molecule whose identity is unresolved keeps its position with
 value `None`. For a collection of annotations, `[]` indicates the scope was
 consulted and has no retained annotations.
 
-For 1TCD, use the same original coordinate file and a Deck built with the matching
-PDB entry revision. A previously recorded source-backed entity assignment can
-also supply the identity of a native molecule. The assignment identifies the
-protein, while the coordinate correspondence places its annotated positions.
+For 1TCD, the freshly built PDB Deck can supply the original model for
+comparison. The getter checks the supplied model and the Deck's PDB entry
+revision before applying the deposited PDB-to-UniProt correspondence.
 
 ```python
-molsys = msm.convert(str(coordinate_file))
+molsys = msm.convert("pdb_id:1TCD")
+deck = sab.get_deck("pdb_id:1TCD")
 scope = dict(molecular_system=molsys, selection='molecule_type == "protein"')
-indices, readings = deck.query(**scope, coordinate_source=coordinate_file).get(
+indices, readings = deck.query(**scope).get(
     canonical_sequence=True,
     annotated_binding_sites=True,
     return_indices=True,
@@ -116,12 +116,19 @@ site_sources = readings["annotated_binding_sites"][0].sources
 ```
 
 The matched 1TCD original gives indices `[0, 1]` and the same full canonical
-sequence in both cells. For this separately loaded MolSys and Deck, omitting
-`coordinate_source` leaves both rows with status `unassigned` and value `None`.
-Each site keeps its reference position. A verified `site["placements"]` entry
-also carries the copy's zero-based `group_index`. The coordinate receiver
-covers single-model deposited inputs with unambiguous archive correspondence.
-Each source citation's `item_indices` identifies the sites it supports.
+sequence in both cells. The `deck.proteins.canonical_sequences(molecular_system=molsys)`
+shortcut gives the same two sequences. `canonical_sequence()` is its singular
+alias. Each site keeps its reference position and a verified placement also
+carries its copy's zero-based `group_index`. Each citation's `item_indices`
+identifies the sites it supports.
+
+The automatic check covers matching single-model deposits with retained
+coordinates and unambiguous source correspondence. The Deck keeps the model
+for the current session. For a reopened Deck, pass the original file as
+`coordinate_source`, or supply a source-backed entity assignment for the
+molecular identity. If sequence is the available corroboration, the getter
+keeps the slot `unassigned` and detailed output lists compatible Card pins
+under `answer.binding["sequence_candidates"]`.
 
 The {download}`offline molecular-system example <../../../examples/user_journeys/molecular_system_query.py>`
 also reads the formula, InChIKey and molecular weight of the BTS ligand in

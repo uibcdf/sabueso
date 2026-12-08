@@ -26,10 +26,14 @@ from __future__ import annotations
 
 import json
 import re
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Dict, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
+
+from depdigest import dep_digest
 
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
@@ -121,6 +125,8 @@ BATCH_QUERY = STRUCTURE_QUERY.replace(
     "query($ids: [String!]!) { entries(entry_ids: $ids) {",
 )
 BATCH_SIZE = 25
+COORDINATE_REFERENCE_BYTES = 2 * 1024**2
+COORDINATE_REFERENCE_EXPANDED_BYTES = 16 * 1024**2
 
 
 def fetch_many(client: Any, pdb_ids: Any) -> Dict[str, Any]:
@@ -157,9 +163,59 @@ def _summarize_entry_resource(result, query, fixture, requests):
     }
 
 
+def _summarize_coordinate_reference(result, query, fixture, requests):
+    if isinstance(result, Exception):
+        return {}
+    return {
+        "outcome": "received",
+        "count": 1,
+        "response_identity": {
+            "basis": "original_bytes",
+            "hash": f"sha256:{sha256(result).hexdigest()}",
+        },
+    }
+
+
+def _read_coordinate_reference(path):
+    with path.open("rb") as stream:
+        data = stream.read(COORDINATE_REFERENCE_BYTES + 1)
+    if not 0 < len(data) <= COORDINATE_REFERENCE_BYTES:
+        raise ConnectorError(
+            "The coordinate reference exceeds the retained byte budget or is empty."
+        )
+    return data
+
+
+@dep_digest("molsysmt")
+def _download_coordinate_reference(accession, timeout):
+    from molsysmt.form.file_bcif_gz import download
+
+    with TemporaryDirectory(prefix="sabueso-rcsb-coordinate-") as scratch:
+        path = Path(scratch) / "reference.bcif.gz"
+        download(
+            accession.lower(),
+            output_filename=str(path),
+            retries=1,
+            timeout=min(timeout, 10.0),
+        )
+        return _read_coordinate_reference(path)
+
+
 class OnlineRCSBClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition(
+        "RCSB PDB", "coordinate_reference", summarize=_summarize_coordinate_reference
+    )
+    def fetch_coordinate_reference(self, pdb_id: str) -> bytes:
+        accession = pdb_accession(pdb_id)
+        try:
+            return _download_coordinate_reference(accession, self.timeout)
+        except (ImportError, OSError, RuntimeError) as exc:
+            raise ConnectorError(
+                f"RCSB coordinate reference unavailable for {accession}."
+            ) from exc
 
     @acquisition("RCSB PDB", "entry_header", summarize=_summarize_entry_resource)
     def fetch_entry_header(self, pdb_id: str):
@@ -310,6 +366,22 @@ class FixtureRCSBClient:
         self.directory = Path(directory)
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
+
+    @acquisition(
+        "RCSB PDB",
+        "coordinate_reference",
+        fixture=True,
+        summarize=_summarize_coordinate_reference,
+    )
+    def fetch_coordinate_reference(self, pdb_id: str) -> bytes:
+        accession = pdb_accession(pdb_id)
+        path = self.directory / "coordinates" / f"{accession.lower()}.bcif.gz"
+        try:
+            return _read_coordinate_reference(path)
+        except OSError as exc:
+            raise ConnectorError(
+                f"RCSB coordinate reference unavailable for {accession}."
+            ) from exc
 
     @acquisition(
         "RCSB PDB", "entry_header", fixture=True, summarize=_summarize_entry_resource

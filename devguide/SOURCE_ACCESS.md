@@ -136,6 +136,10 @@ them explicitly. Expose references to associated files. When a source
 metadata file is part of the requested resource, acquire it or report the gap.
 For a PDB model, the source result exposes the file reference and declared
 scope. MolSysMT handles coordinate acquisition and interpretation.
+When an eligible deposited Deck is built, Sabueso can retain the BinaryCIF
+acquired by MolSysMT for later correspondence checks. The optional reference
+and its acquisition receipt serve the live Deck query. See the
+[molecular correspondence contract](MOLECULAR_QUERY_API_DRAFT.md#linking-a-card-to-a-molecule).
 
 Test a focused read against the same section of a full read, offline
 navigation without further calls, a field unused by any mapping, and a

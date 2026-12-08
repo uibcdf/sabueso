@@ -179,10 +179,13 @@ def _record_reference_names(card, graph):
 def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
     from sabueso.resolver import EntityResolver
 
+    client = rcsb_client
+    if client is None and isinstance(query, str):
+        client = rcsb.OnlineRCSBClient()
     entry = (
         query
         if isinstance(query, rcsb.EntryResult)
-        else rcsb.explore_entry(query, scope="deposited", client=rcsb_client)
+        else rcsb.explore_entry(query, scope="deposited", client=client)
     )
     inventory = entry.inventory
     graph, *_ = entry.sources
@@ -239,7 +242,7 @@ def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
     for row, card in zip(rows, cards, strict=True):
         row["card_ref"] = card.pinned_ref()
         row["tile_ref"] = tile_ref
-    return Deck(
+    deck = Deck(
         cards,
         meta={
             "kind": ENTITY_INVENTORY_KIND,
@@ -253,6 +256,28 @@ def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
             "tiles": {tile_ref: tile.to_dict()},
         },
     )
+    fetch_reference = getattr(client, "fetch_coordinate_reference", None)
+    if (
+        fetch_reference is not None
+        and inventory["status"] == "complete"
+        and tile.revision is not None
+        and any(
+            len(row.get("uniprot_ids", ())) == 1
+            and row["resolution"]["status"] == "resolved"
+            for row in rows
+        )
+    ):
+        try:
+            reference = fetch_reference(entry.accession)
+        except (ConnectorError, RecordNotFoundError):
+            pass
+        else:
+            if (
+                isinstance(reference, bytes)
+                and 0 < len(reference) <= rcsb.COORDINATE_REFERENCE_BYTES
+            ):
+                deck._coordinate_reference = reference
+    return deck
 
 
 def _native_inventory(molsys, msm):

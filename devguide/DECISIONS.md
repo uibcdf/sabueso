@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Verify native protein correspondence from the deposited Deck (2026-12-08)
+
+A freshly built PDB Deck can retain its original BinaryCIF for comparison with
+an independently loaded MolSys. MolSysMT acquires and reads the model. Sabueso
+verifies the revision, atom and coordinate correspondence and applies the source's
+entity-to-UniProt declaration. An exact sequence match without this support
+remains a candidate. The detailed getter reports its Card pin and source
+assertions. The original model is a runtime input to the Deck query.
+[Molecular correspondence contract](MOLECULAR_QUERY_API_DRAFT.md#linking-a-card-to-a-molecule)
+
 ## Define the scientific getter through a property census (2026-12-07)
 
 Every molecular Card type and every Tile kind has a census of queryable

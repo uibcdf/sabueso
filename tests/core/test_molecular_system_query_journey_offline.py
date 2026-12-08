@@ -1,6 +1,7 @@
 """Check the public offline molecular-system query example against its sources."""
 
 from pathlib import Path
+from shutil import copyfile
 
 import pytest
 
@@ -32,9 +33,21 @@ def test_1tcd_aligns_two_proteins_sites_and_sources_by_native_index():
         for column in unassigned.values()
         for answer in column
     )
+    for answer, observed_length in zip(
+        unassigned["canonical_sequence"], (248, 249), strict=True
+    ):
+        assert answer.binding["candidate_reason"] == "sequence_only"
+        (hit,) = answer.binding["sequence_candidates"]
+        assert hit["identifier"] == "uniprot:P52270"
+        assert hit["observed_length"] == observed_length
+        assert hit["canonical_length"] == 251 and hit["source_assertion_ids"]
     a, b = matched["canonical_sequence"]
     assert a.value == b.value and len(a.value) == 251
     for answer in (a, b):
+        assert (
+            answer.binding["coordinate"]["rule"]
+            == "pdb_captured_coordinate_correspondence@1"
+        )
         assert [(s.name, s.record_id) for s in answer.sources] == [
             ("UniProt", "P52270")
         ]
@@ -47,6 +60,79 @@ def test_1tcd_aligns_two_proteins_sites_and_sources_by_native_index():
             ("P52270", (0,)),
             ("P52270", (1,)),
         ]
+
+
+def test_exact_1tcd_calls_match_without_extra_getter_acquisitions(
+    monkeypatch, tmp_path
+):
+    import molsysmt as msm
+
+    from sabueso.resolver import entity_resolver
+    from sabueso.tools.db import rcsb, uniprot
+
+    archive = DATA / "rcsb_structural_context"
+    fixture = rcsb.FixtureRCSBClient(archive)
+    original = archive / "coordinates/1tcd.bcif.gz"
+    downloads = []
+
+    def local_download(pdb_id, *, output_filename, **options):
+        downloads.append(pdb_id.upper())
+        copyfile(original, output_filename)
+        return output_filename
+
+    monkeypatch.setattr("molsysmt.form.file_bcif_gz.download", local_download)
+    monkeypatch.setattr(
+        rcsb.OnlineRCSBClient,
+        "fetch_structure",
+        lambda self, accession: fixture.fetch_structure(accession),
+    )
+    monkeypatch.setattr(
+        rcsb.OnlineRCSBClient,
+        "fetch_entry_header",
+        lambda self, accession: fixture.fetch_entry_header(accession),
+    )
+    monkeypatch.setattr(
+        entity_resolver,
+        "OnlineUniProtClient",
+        lambda: uniprot.FixtureUniProtClient(DATA),
+    )
+
+    molsys = msm.convert("pdb_id:1TCD")
+    deck = sab.get_deck("pdb_id:1TCD")
+    sequence = deck.proteins.canonical_sequence()[0]
+    assert len(sequence) == 251
+    assert deck.get(canonical_sequence=True) == [sequence, None]
+    full = deck.get(molecular_system=molsys, canonical_sequence=True)
+    assert full == [sequence, sequence] + [None] * 165
+    assert deck.proteins.canonical_sequence(molecular_system=molsys) == [sequence] * 2
+    assert downloads == ["1TCD", "1TCD"]
+
+    saved = str(tmp_path / "deck.jsonl")
+    deck.to_jsonl(saved)
+    reopened = type(deck).from_jsonl(saved)
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    assert reopened.proteins.canonical_sequence(molecular_system=molsys) == [None, None]
+    changed = msm.structure.translate(
+        molsys,
+        translation=[1.0, 0.0, 0.0] * msm.pyunitwizard.unit("angstrom"),
+        in_place=False,
+    )
+    replies = deck.proteins.canonical_sequence(molecular_system=changed, output="both")
+    for reply in replies:
+        assert (
+            reply.status == "unassigned" and reply.value is None and not reply.sources
+        )
+        assert reply.binding["coordinate_status"] == "coordinate_positions_mismatch"
+        assert reply.binding["sequence_candidates"][0]["identifier"] == "uniprot:P52270"
+    deck._coordinate_reference = b"incomplete archive response"
+    replies = deck.proteins.canonical_sequence(molecular_system=molsys, output="both")
+    assert all(
+        reply.status == "unassigned"
+        and reply.binding["coordinate_status"] == "coordinate_reference_unreadable"
+        and reply.binding["sequence_candidates"][0]["identifier"] == "uniprot:P52270"
+        for reply in replies
+    )
+    assert downloads == ["1TCD", "1TCD"]
 
 
 def test_1sux_projects_bts_properties_from_the_explicit_assignment():
