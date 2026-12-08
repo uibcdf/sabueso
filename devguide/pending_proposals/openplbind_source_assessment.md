@@ -77,7 +77,9 @@ from sabueso.tools.db.openplbind import (
     get_selected_affinity,
 )
 
-client = SnapshotOpenPLBindClient("training_manifest.tsv", "structure_index.tsv", "catalog.json")
+client = SnapshotOpenPLBindClient(
+    "training_manifest.tsv", "structure_index.tsv", "catalog.json"
+)
 native = get_selected_affinity("7U2Z", client=client)
 reading = map_selected_affinity(native)
 instance = reading["source_assertion"]["asserted_value"]["ligand_instance"]
