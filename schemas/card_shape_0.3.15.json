@@ -2075,6 +2075,7 @@
   "source_assertion_store[].source_metadata.native_extraction.scope",
   "source_assertion_store[].source_metadata.publication_ref",
   "source_assertion_store[].source_metadata.query",
+  "source_assertion_store[].source_metadata.record_path",
   "source_assertion_store[].source_metadata.representation",
   "source_assertion_store[].source_metadata.requested_article",
   "source_assertion_store[].source_metadata.requested_identifier",

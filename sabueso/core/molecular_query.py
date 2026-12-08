@@ -136,12 +136,14 @@ class Subject:
     occurrence: dict | None = None
 
     @property
+    def identifier(self):
+        card_id = self.value.id
+        return card_id.split(":", 2)[2] if card_id and card_id.count(":") >= 2 else None
+
+    @property
     def identifiers(self):
-        card = self.value
-        identifier = (
-            card.id.split(":", 2)[2] if card.id and card.id.count(":") >= 2 else None
-        )
-        own_identity = card.entity_identities.get(identifier, {})
+        identifier = self.identifier
+        own_identity = self.value.entity_identities.get(identifier, {})
         return {identifier, *own_identity.get("records", ())}
 
 
@@ -180,6 +182,37 @@ def _collection(value, expected, argument):
     return value
 
 
+def _ccd_identity_support(identifier, subject):
+    namespace, _, code = identifier.strip().partition(":")
+    if namespace.lower() != "pdb.ligand" or subject.kind != "small_molecule":
+        return ()
+    anchor = subject.identifier
+    if anchor is None or not anchor.startswith("inchikey:"):
+        return ()
+
+    code = code.upper()
+    ccd_ref = f"pdb.ligand:{code}"
+    card = subject.value
+    support = {}
+    for link in card.relationships("same_as", object_ref=anchor):
+        if link["subject_ref"] != ccd_ref:
+            continue
+        for ref in link.get("source_assertion_ids", ()):
+            statement = card.source_assertion_store.get(ref) or {}
+            source = statement.get("source") or {}
+            claimed = statement.get("asserted_value")
+            if (
+                statement.get("field_path") == "relationships.same_as"
+                and statement.get("subject_ref") == ccd_ref
+                and source.get("name") == "PDB CCD"
+                and source.get("record_id") == code
+                and isinstance(claimed, dict)
+                and claimed.get("object_ref") == anchor
+            ):
+                support[ref] = None
+    return tuple(support)
+
+
 def _matches_identifier(identifier, subject):
     if not isinstance(identifier, str):
         return False
@@ -189,7 +222,9 @@ def _matches_identifier(identifier, subject):
     )
     if normalized.startswith("uniprot:"):
         normalized = "uniprot:" + normalized.split(":")[1].upper()
-    return normalized in subject.identifiers
+    return normalized in subject.identifiers or bool(
+        _ccd_identity_support(normalized, subject)
+    )
 
 
 def _matching_subjects(identifier, subjects):
@@ -487,6 +522,12 @@ class MolecularQuery:
             "status": status,
             "candidate_refs": tuple(dict.fromkeys(s.ref for s in candidates)),
         }
+        if subject is not None and binding["assignment"] is not None:
+            support = _ccd_identity_support(
+                binding["assignment"]["identifier"], subject
+            )
+            if support:
+                binding["assignment_source_assertion_ids"] = support
         return subject, binding, status, tuple(s.position for s in eligible)
 
     def _read(self, key, subject, cite):

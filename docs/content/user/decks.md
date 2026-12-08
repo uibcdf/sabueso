@@ -124,8 +124,11 @@ covers single-model deposited inputs with unambiguous archive correspondence.
 Each source citation's `item_indices` identifies the sites it supports.
 
 The {download}`offline molecular-system example <../../../examples/user_journeys/molecular_system_query.py>`
-also reads the formula and InChIKey of the BTS ligand in 1SUX. It uses the
-deposited ligand record and its CCD identifier for an explicit entity assignment.
+also reads the formula, InChIKey and molecular weight of the BTS ligand in
+1SUX. Its explicit assignment uses `pdb.ligand:BTS` from the deposited ligand
+record. The Card's CCD assertion links that code to its exact InChIKey.
+With detailed output, `answer.binding["assignment_source_assertion_ids"]`
+identifies the statements supporting the code-to-InChIKey match.
 Run it from the development checkout with the public fixtures available.
 
 A PDB Tile has its own properties. For example,

@@ -33,7 +33,7 @@ def protein_readings(fixtures):
     return unassigned, matched
 
 
-def ligand_readings(fixtures):
+def ligand_query_inputs(fixtures):
     import molsysmt as msm
 
     ccd_client = pdb_ccd.FixtureCCDClient(fixtures)
@@ -53,19 +53,21 @@ def ligand_readings(fixtures):
     (entity_index,) = msm.get(
         molsys, element="group", selection=selection, entity_index=True
     )
-    record = pdb_ccd.get_components(["BTS"], client=ccd_client)
-    component = record["record"]["components"]["BTS"]
-    key = component["rcsb_chem_comp_descriptor"]["InChIKey"]
-    # The PDB HET record identifies the instance. CCD supplies its exact identity.
+    # The deposited HET record establishes which native entity is BTS.
     assignments = {
         int(entity_index): {
-            "identifier": f"inchikey:{key}",
-            "source": "wwPDB PDB and Chemical Component Dictionary",
-            "record": "1SUX / BTS",
-            "locator": "HET BTS B 401; rcsb_chem_comp_descriptor.InChIKey",
+            "identifier": "pdb.ligand:BTS",
+            "source": "wwPDB",
+            "record": "1SUX",
+            "locator": "HET BTS B 401",
         }
     }
     scope = dict(molecular_system=molsys, selection=selection)
+    return deck, scope, assignments
+
+
+def ligand_readings(fixtures):
+    deck, scope, assignments = ligand_query_inputs(fixtures)
     properties = dict(
         molecular_formula=True,
         inchikey=True,
@@ -75,7 +77,7 @@ def ligand_readings(fixtures):
     )
     unassigned = deck.query(**scope).get(**properties)
     matched = deck.query(**scope, entity_assignments=assignments).get(**properties)
-    return unassigned, matched, component
+    return unassigned, matched
 
 
 def print_reading(label, reading):
@@ -115,13 +117,9 @@ def main():
         print_reading("1TCD with MolSys and Deck", unassigned)
         print_reading("1TCD with its original coordinate file", matched)
 
-        unassigned, matched, component = ligand_readings(args.fixtures)
+        unassigned, matched = ligand_readings(args.fixtures)
         print_reading("1SUX BTS with MolSys and Deck", unassigned)
         print_reading("1SUX BTS with an explicit deposited assignment", matched)
-        print(
-            "  Original CCD BTS chem_comp.formula_weight =",
-            component["chem_comp"]["formula_weight"],
-        )
 
 
 if __name__ == "__main__":

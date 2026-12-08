@@ -6,6 +6,13 @@ molecules such as deposited solvent. The Card records a literal
 the native kind and identity outcome. PDB and disease Tiles use independent
 versioned payloads and content pins. [Deck inventory plan](pending_proposals/pdb_entity_deck.md#deck-membership-and-persistence)
 
+Schema 0.3.15 also records the CCD formula mass in the existing
+`properties.physchem.molecular_weight` field. The PDB CCD SourceAssertion
+retains the original value, unit and `source_metadata.record_path` for
+`chem_comp.formula_weight`. New captures acquire the value from CCD.
+Earlier Cards retain their original assertions and pins.
+[Sabueso #157](https://git.uibcdf.org/MolI/sabueso/issues/157)
+
 Retained display filtering (#191) adds exploration envelope @14 and an explicit
 display policy; it changes no Card field, scientific classification or source
 assertion. Original Card schema 0.3.14 and saved scientific formats stay fixed.

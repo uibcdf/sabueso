@@ -20,6 +20,7 @@ therefore different anchors (``devguide/archive/molecule_identity.md``).
 from __future__ import annotations
 
 import re
+from math import isfinite
 from typing import Any, Dict, List, Tuple
 
 from sabueso.core.relationship_store import make_relationship
@@ -162,10 +163,12 @@ def map_ccd_identity(
     if not (standard and is_standard_inchikey(key)):
         return mapping, None
 
-    def field(fp: str, value: Any, normalized: Any = None) -> None:
+    def field(fp: str, value: Any, normalized: Any = None, *, metadata=None) -> None:
         assertion = make_source_assertion(fp, value, "PDB CCD", code, retrieved_at)
         if normalized is not None and normalized != value:
             assertion["normalized_value"] = normalized
+        if metadata is not None:
+            assertion["source_metadata"] = metadata
         mapping["fields"][fp] = normalized if normalized is not None else value
         mapping["source_assertions"].append(assertion)
         mapping["field_source_assertions"][fp] = [assertion["id"]]
@@ -177,6 +180,13 @@ def map_ccd_identity(
             "properties.physchem.formula",
             component["formula"],
             _formula(component["formula"]),
+        )
+    weight = component.get("formula_weight")
+    if type(weight) in (int, float) and isfinite(weight) and weight > 0:
+        field(
+            "properties.physchem.molecular_weight",
+            weight,
+            metadata={"unit": "Da", "record_path": ["chem_comp", "formula_weight"]},
         )
     stated = make_source_assertion(
         "relationships.same_as",

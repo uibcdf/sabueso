@@ -63,7 +63,9 @@ def test_a_structure_ligand_and_a_measured_molecule_are_one_entity(identifier):
     assert resolution.decision["rules"] == ["standard_inchikey_anchor"]
 
 
-def test_fields_come_from_the_molecule_records_and_agree():
+def test_fields_preserve_agreement_and_report_molecular_weight_disagreement():
+    import pyunitwizard as puw
+
     card, _ = resolve_molecule_card("pdb.ligand:BTS", **_clients())
     inchikey = card.get("identifiers.inchikey")
     assert inchikey["value"] == BTS_KEY
@@ -73,7 +75,18 @@ def test_fields_come_from_the_molecule_records_and_agree():
     )
     assert stated_by == ["ChEMBL", "PDB CCD"]
     assert card.get("properties.physchem.formula")["value"] == "C10H11NO3S3"
-    assert not card.quality.get("conflicts")
+    assert [conflict["field"] for conflict in card.quality["conflicts"]] == [
+        "properties.physchem.molecular_weight"
+    ]
+    mass = card.get(molecular_weight=True, output="both")
+    assert mass.status == "conflicting" and mass.value is None
+    assert {
+        (source.name, source.record_id): puw.get_value(
+            alternative.value, to_unit="dalton"
+        )
+        for alternative in mass.alternatives
+        for source in alternative.sources
+    } == {("PDB CCD", "BTS"): 289.394, ("ChEMBL", "CHEMBL1161789"): 289.40}
 
 
 def test_duplicate_components_share_one_anchor_and_gaps_are_recorded():

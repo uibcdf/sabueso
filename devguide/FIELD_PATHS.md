@@ -162,7 +162,9 @@ Existing comparative values, original scientific rules and saved pins are unchan
 
 ### properties.*
 - `properties.physchem.formula`
-- `properties.physchem.molecular_weight` (quantity node, `dalton`)
+- `properties.physchem.molecular_weight` (quantity node, `dalton`; PDB CCD
+  assertions retain the [original formula mass field](https://mmcif.wwpdb.org/dictionaries/mmcif_std.dic/Items/_chem_comp.formula_weight.html)
+  at `chem_comp.formula_weight`)
 - `properties.physchem.logp`
 - `properties.physchem.tpsa` (quantity node, `angstrom ** 2`)
 - `properties.physchem.hbd`

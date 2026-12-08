@@ -20,12 +20,11 @@ CCD responses. It runs two queries:
   the annotated binding sites and their citations. The same UniProt positions
   12 and 14 map to native group indices 8/10 and 257/259, respectively.
 - **1SUX.** The public PDB file bundled with MolSysMT identifies BTS at chain B,
-  residue 401. The example reads its InChIKey from CCD and uses both records in
-  an explicit entity assignment. The query then returns the formula and
-  InChIKey for native molecule 9, citing CCD BTS. The original CCD record reports
-  `formula_weight` as 289.394. In this capture the Card getter reports
-  `unknown_coverage` for molecular weight because the CCD mapper does not
-  project that source field.
+  residue 401. The example passes `pdb.ligand:BTS` in an explicit entity
+  assignment. The Card's CCD assertion binds that code to its InChIKey.
+  The query returns the formula, InChIKey and molecular weight for native
+  molecule 9. The weight is a PyUnitWizard quantity of 289.394 Da, with
+  a citation to `chem_comp.formula_weight` in CCD record BTS.
 
 ## Human Card exploration
 

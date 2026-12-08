@@ -51,6 +51,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
             "explicit_only": True,
             "entity_types": ("molecular_entity",),
         },
+        {
+            "path": "source_assertion_store[].source_metadata.record_path",
+            "filled_by": "pdb_ccd",
+            "explicit_only": True,
+            "entity_types": ("small_molecule",),
+        },
     ],
     "0.3.14": [
         {
