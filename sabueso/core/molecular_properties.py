@@ -660,6 +660,24 @@ def _reported_list(value):
     return value
 
 
+def _reported_labels(value):
+    labels = _reported_list(value)
+    if any(not _reported_text(label) for label in labels):
+        raise ValueError("Expected nonempty reported labels.")
+    return labels
+
+
+def _reported_synonyms(value):
+    synonyms = _reported_list(value)
+    for synonym in synonyms:
+        synonym = _reported_mapping(synonym)
+        if not (
+            _reported_text(synonym.get("name")) and _reported_text(synonym.get("kind"))
+        ):
+            raise ValueError("Expected a reported synonym and its type.")
+    return synonyms
+
+
 def _reported_mapping(value):
     if not isinstance(value, dict):
         raise ValueError("Expected a reported record.")
@@ -697,6 +715,33 @@ def _study_field(tile, pin, *, cite, project):
     return _tile_field(
         tile, pin, cite=cite, field_name="protocolSection", project=from_protocol
     )
+
+
+def _reported_enrollment(value):
+    record = _reported_mapping(value)
+    count = record.get("count")
+    kind = record.get("type")
+    if count is not None and (type(count) is not int or count < 0):
+        raise ValueError("Expected a nonnegative enrollment count.")
+    if kind is not None:
+        kind = _reported_text(kind)
+    if count is None and kind is None:
+        return None
+    return {"count": count, "type": kind}
+
+
+def study_enrollment(tile, pin, *, cite):
+    answer = _study_field(
+        tile,
+        pin,
+        cite=cite,
+        project=_nested_field(
+            "designModule", "enrollmentInfo", project=_reported_enrollment
+        ),
+    )
+    if answer.value is not None and None in answer.value.values():
+        return replace(answer, status="partial", reason="enrollment_details_not_stated")
+    return answer
 
 
 def reported_title(tile, pin, *, cite):
@@ -1149,6 +1194,39 @@ PROPERTIES = {
         logp,
         "List of reported dimensionless logP values and their methods, with separate source support.",
         card_types=("small_molecule",),
+    ),
+    "synonyms": Property(
+        partial(
+            _tile_field,
+            field_name="names.synonyms",
+            assertion_path="names.synonyms",
+            project=_reported_synonyms,
+        ),
+        "List of reported disease synonyms with their original synonym types.",
+        tile_types=("disease",),
+    ),
+    "equivalent_ids": Property(
+        partial(
+            _tile_field,
+            field_name="identifiers.equivalent_ids",
+            assertion_path="identifiers.equivalent_ids",
+            project=_reported_labels,
+        ),
+        "List of identifiers the source declares equivalent to the disease.",
+        tile_types=("disease",),
+    ),
+    "study_phases": Property(
+        partial(
+            _study_field,
+            project=_nested_field("designModule", "phases", project=_reported_labels),
+        ),
+        "List of clinical study phases as reported by the registry.",
+        tile_types=("clinical_study",),
+    ),
+    "study_enrollment": Property(
+        study_enrollment,
+        "The reported participant count and enrollment type, such as actual or estimated.",
+        tile_types=("clinical_study",),
     ),
 }
 

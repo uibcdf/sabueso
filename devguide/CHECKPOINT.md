@@ -1,15 +1,22 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-07**. Start from `main` in
+Current working-state checkpoint is **2026-12-08**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
 ## Python property census
 
-The Python getter exposes 39 named properties across four Card types and
+The Python getter exposes 43 named properties across four Card types and
 six Tile kinds. The same registry supplies keyword admission, property
-discovery and the generated user reference. Linux Python 3.14.10 in the
+discovery and the generated user reference. The four additions expose
+MONDO synonym types and declared equivalences plus ClinicalTrials.gov study
+phases and the reported enrollment count and type. The selected query, Tile
+and saved disease journey checks passed 85 cases. The clinical acquisition
+and new getter cases passed a separate 57-case selection. Sphinx built the
+updated reference with warnings fatal.
+
+For the preceding 39-property checkpoint, Linux Python 3.14.10 in the
 editable `MolI_dev@3.14` profile passed 179 selected offline cases across
 the molecular query, entity Deck, Tile transition, argument, isoform,
 PubChem resolution, sequence-change and ligand-site modules. The public

@@ -167,10 +167,16 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "assembly_generators",
                 "assembly_operators",
             ),
-            "disease": ("name", "definition"),
+            "disease": ("name", "definition", "synonyms", "equivalent_ids"),
             "publication": ("title", "journal", "publication_year"),
             "assay": ("assay_organism", "assay_confidence_score"),
-            "clinical_study": ("title", "study_status", "study_conditions"),
+            "clinical_study": (
+                "title",
+                "study_status",
+                "study_conditions",
+                "study_phases",
+                "study_enrollment",
+            ),
         },
     }
     protein = census["cards"]["protein"]
@@ -205,12 +211,14 @@ def test_property_census_matches_types_and_generated_reference(deck):
     assert sab.query(tiles=[]).list_properties() == (
         *census["tiles"]["pdb_entry"][:2],
         *census["tiles"]["publication"],
-        *census["tiles"]["disease"],
+        *census["tiles"]["disease"][:2],
         *census["tiles"]["pdb_assembly"],
         *census["tiles"]["assay"],
         "study_status",
         "study_conditions",
         *census["tiles"]["pdb_entry"][2:],
+        *census["tiles"]["disease"][2:],
+        *census["tiles"]["clinical_study"][3:],
     )
     assert Card(meta={"entity_type": "disease"}).list_properties() == ()
     assert Card().query().list_properties() == ()
@@ -603,7 +611,12 @@ def test_populated_tile_censuses_preserve_source_fields(deck):
         (
             disease,
             "MONDO",
-            {"name": "names.canonical_name", "definition": "annotations.definition"},
+            {
+                "name": "names.canonical_name",
+                "definition": "annotations.definition",
+                "synonyms": "names.synonyms",
+                "equivalent_ids": "identifiers.equivalent_ids",
+            },
         ),
         (
             assay,
@@ -620,6 +633,8 @@ def test_populated_tile_censuses_preserve_source_fields(deck):
                 "title": "protocolSection",
                 "study_status": "protocolSection",
                 "study_conditions": "protocolSection",
+                "study_phases": "protocolSection",
+                "study_enrollment": "protocolSection",
             },
         ),
     )
@@ -662,6 +677,75 @@ def test_populated_tile_censuses_preserve_source_fields(deck):
     query = sab.query(tiles=[publication, assembly, study])
     assert query.list_properties().count("title") == 1
     assert query.get(title=True) == [publication.get(title=True), None, study_title]
+
+
+def test_disease_synonym_scope_and_equivalences():
+    from sabueso.tools.db.mondo import FixtureMONDOClient
+
+    disease = sab.get_tile("ORPHA:868", mondo_client=FixtureMONDOClient(DATA))
+    flags = dict(synonyms=True, equivalent_ids=True)
+    answer = disease.get(**flags, output="both")
+    assert {"name": "TPI deficiency", "kind": "related_synonym"} in answer[
+        "synonyms"
+    ].value
+    assert "Orphanet:868" in answer["equivalent_ids"].value
+    related_ids = disease.fields["identifiers.related_ids"]["value"]
+    assert related_ids and set(related_ids).isdisjoint(answer["equivalent_ids"].value)
+    assert disease.get(**flags, output="source") == {
+        name: response.sources for name, response in answer.items()
+    }
+    assert sab.query(tiles=[disease, disease]).get(equivalent_ids=True) == [
+        answer["equivalent_ids"].value,
+        answer["equivalent_ids"].value,
+    ]
+    assert all(
+        citation.name == "MONDO" and citation.record_id == "MONDO:0014221"
+        for response in answer.values()
+        for citation in response.sources
+    )
+
+
+def test_clinical_enrollment_preserves_registry_count_type_and_scope():
+    from sabueso.tools.db.clinicaltrials import FixtureClinicalTrialsClient
+
+    study = sab.get_tile(
+        "NCT00123916", clinicaltrials_client=FixtureClinicalTrialsClient(DATA)
+    )
+    answer = study.get(study_phases=True, study_enrollment=True, output="both")
+    assert answer["study_phases"].value == ["PHASE3"]
+    assert answer["study_enrollment"].value == {"count": 2854, "type": "ACTUAL"}
+    assert answer["study_enrollment"].sources == answer["study_phases"].sources
+    (source,) = answer["study_enrollment"].sources
+    assert source.locator == ["studies", "NCT00123916", "protocolSection"]
+
+    def reading(enrollment, *, nct_id="NCT00123916"):
+        document = study.to_dict()
+        protocol = document["fields"]["protocolSection"]["value"]
+        protocol["identificationModule"]["nctId"] = nct_id
+        protocol["designModule"]["enrollmentInfo"] = enrollment
+        claim = make_source_assertion(
+            "clinical_study.protocolSection",
+            protocol,
+            "ClinicalTrials.gov",
+            study.subject_ref,
+            "fixture",
+            subject_ref=study.subject_ref,
+        )
+        document["source_assertions"].append(claim)
+        document["fields"]["protocolSection"]["source_assertion_ids"] = [claim["id"]]
+        return Tile(document).get(study_enrollment=True, output="both")
+
+    assert reading({"count": 0, "type": "ESTIMATED"}).value == {
+        "count": 0,
+        "type": "ESTIMATED",
+    }
+    partial = reading({"count": 12})
+    assert (partial.value, partial.status) == ({"count": 12, "type": None}, "partial")
+    assert partial.sources
+    assert reading({}).status == "unknown_coverage"
+    assert reading({"count": True}).status == "unavailable"
+    foreign = reading({"count": 2854, "type": "ACTUAL"}, nct_id="NCT99999999")
+    assert (foreign.value, foreign.status, foreign.sources) == (None, "unavailable", [])
 
 
 def test_selected_support_and_conflicting_assertions(deck):

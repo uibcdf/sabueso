@@ -200,6 +200,18 @@ compound.get(tpsa=True, logp=True, output="both")
 `isoforms` returns the captured identifiers and sequence statuses.
 Inspect the detailed status for entries that report no isoforms.
 
+Disease synonyms retain their source type. `equivalent_ids` lists only
+identifiers for which the source declares equivalence. Clinical study phases
+retain their registry labels and order. `study_enrollment` returns the
+reported participant count and enrollment type, for example
+`{"count": 2854, "type": "ACTUAL"}`. When a capture has only part of this
+record, the detailed answer reports partial coverage.
+
+```python
+disease.get(synonyms=True, equivalent_ids=True)
+study.get(study_phases=True, study_enrollment=True, output="both")
+```
+
 <!-- BEGIN GENERATED PROPERTY CENSUS -->
 
 #### `protein` Cards
@@ -263,6 +275,8 @@ Inspect the detailed status for entries that report no isoforms.
 | --- | --- | --- | --- |
 | `name` | The preferred name of the molecular entity or disease in the capture. |  | `tile.get(name=True)` |
 | `definition` | The reported disease definition with its references when supplied. |  | `tile.get(definition=True)` |
+| `synonyms` | List of reported disease synonyms with their original synonym types. |  | `tile.get(synonyms=True)` |
+| `equivalent_ids` | List of identifiers the source declares equivalent to the disease. |  | `tile.get(equivalent_ids=True)` |
 
 #### `pdb_assembly` Tiles
 
@@ -294,6 +308,8 @@ Inspect the detailed status for entries that report no isoforms.
 | `title` | The reported article title or the registry's brief study title as text. |  | `tile.get(title=True)` |
 | `study_status` | The clinical registry's reported overall study status. |  | `tile.get(study_status=True)` |
 | `study_conditions` | The clinical registry's reported conditions in source order. |  | `tile.get(study_conditions=True)` |
+| `study_phases` | List of clinical study phases as reported by the registry. |  | `tile.get(study_phases=True)` |
+| `study_enrollment` | The reported participant count and enrollment type, such as actual or estimated. |  | `tile.get(study_enrollment=True)` |
 
 <!-- END GENERATED PROPERTY CENSUS -->
 
