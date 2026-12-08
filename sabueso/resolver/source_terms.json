@@ -72,9 +72,9 @@
    "licence": "CC-BY-4.0",
    "attribution": "BRENDA Enzyme Database, DSMZ Digital Diversity; Hauenstein et al. (2026), doi:10.1093/nar/gkaf1113; CC BY 4.0.",
    "statement": "https://brenda-enzymes.org/license.php",
-   "reviewed": "2026-10-07",
+   "reviewed": "2026-12-08",
    "caveats": [
-    "This slice contains EC-class descriptions only. The prototype does not declare its dataset or individual EC record revision; the main website release is not assigned to it. SOAP requires registration and bulk files require active licence acceptance; neither route is used."
+    "The EC prototype does not declare its dataset or record revision. The synonym route requires a supplied release. The official bulk download requires active licence acceptance."
    ]
   },
   "BigSolDB": {

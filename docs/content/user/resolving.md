@@ -28,6 +28,31 @@ are available in `error.extra["resolution"]["candidates"]`. A missing record rai
 `RecordNotFoundError` and a failed source request raises `ConnectorError`. Use
 `get_tile()` for PDB entries or diseases and `get_deck()` for a PDB entry's molecules.
 
+### Optional enzyme synonyms from BRENDA
+
+To resolve published enzyme synonyms such as `TcTIM`, supply a BRENDA synonym
+index. Download the official JSON release after accepting its CC BY 4.0 terms,
+then build the index once in a directory you can reuse or share.
+[BRENDA download](https://www.brenda-enzymes.org/download.php)
+
+```python
+from sabueso.tools.db import brenda
+
+brenda.build_synonym_index("brenda_2026_1.json.tar.gz", "brenda-synonyms.sqlite")
+client = brenda.SnapshotBrendaSynonymClient("brenda-synonyms.sqlite")
+
+rows = brenda.get_synonyms("TcTIM", client=client)
+card = sab.get_card(name="TcTIM", organism=5693, brenda_client=client)
+```
+
+To use the index for an entire session, set `SABUESO_BRENDA_SYNONYM_INDEX` to
+the index path. With the 2026.1 index configured, `sab.get_card("TcTIM")`
+returns `P52270`. A scoped name lookup tries UniProt first and consults the
+index after a complete UniProt search finds no matches. An NCBI taxonomy ID
+is translated to its scientific name for the BRENDA lookup. The resolved
+UniProt accession supplies the Card, whose resolution retains the original
+BRENDA record and citations. `TIM` without a taxon returns multiple candidates.
+
 ## Inspect the resolution
 
 `sabueso.resolve(query, **options)` returns the Card together with the decision.

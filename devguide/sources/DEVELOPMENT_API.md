@@ -66,7 +66,11 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
   occurrence IDs. Native labels/systematic names/descriptions are source statements;
   they do not assign an EC or catalytic activity to a protein. Dataset/class revisions
   remain unknown. Empty OPTIONAL literals differ from missing bindings and empty
-  solutions differ from failed access. No kinetics, linked acquisition or card intake.
+  solutions differ from failed access. The separate `brenda.get_synonyms(name,
+  client=...)` lookup reads a supplied release index. The result includes native
+  synonym records, their JSON locators, their linked proteins and references, and
+  the versioned source digest. The resolver admits only explicit UniProt links.
+  [Index setup](../../docs/content/user/resolving.md#optional-enzyme-synonyms-from-brenda)
 
 - `sabueso.tools.db.pharos.get_target(identifier, client=None)` reads five native
   target fields through exact base-accession GraphQL access. Online, fixture and

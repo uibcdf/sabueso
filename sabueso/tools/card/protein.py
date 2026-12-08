@@ -110,6 +110,8 @@ def resolve_protein_card(
     europepmc_client: Any | None = None,
     terms: str | None = None,
     skip_digestion: bool = False,
+    *,
+    brenda_client: Any | None = None,
 ) -> Tuple[Card | None, EntityResolution]:
     """Resolve ``query`` and build the ProteinCard of the resolved entity.
 
@@ -254,10 +256,15 @@ def resolve_protein_card(
     profile. Sources with unknown terms (e.g. PubChem BioAssay's depositors) are
     excluded too.
     """
+    if ncbi_gene or brenda_client is not None or taxonomy_client is not None:
+        resolver = copy.copy(resolver) if resolver is not None else EntityResolver()
+        if brenda_client is not None:
+            resolver.brenda = brenda_client
+        if taxonomy_client is not None:
+            resolver.taxonomy = taxonomy_client
     if ncbi_gene:
         from sabueso.tools.db.ncbi_gene import OnlineNCBIGeneClient
 
-        resolver = copy.copy(resolver) if resolver is not None else EntityResolver()
         resolver.ncbi_gene = (
             ncbi_gene_client or resolver.ncbi_gene or OnlineNCBIGeneClient()
         )
@@ -809,17 +816,29 @@ def _candidate_card(
         "source_assertions": [],
         "field_source_assertions": {},
     }
-    for fp, value in (
-        ("identifiers.uniprot", accession),
-        ("annotations.organism", basis.get("organism_name")),
-        ("sequence.length", basis.get("length")),
-    ):
-        if value is None:
-            continue
-        assertion = make_source_assertion(fp, value, "UniProt", accession, retrieved_at)
-        mapping["fields"][fp] = value
-        mapping["source_assertions"].append(assertion)
-        mapping["field_source_assertions"][fp] = [assertion["id"]]
+    if basis.get("source") == "BRENDA":
+        ids = basis["source_assertion_ids"]
+        mapping["source_assertions"] = [
+            assertion
+            for assertion in resolution.source_assertions
+            if assertion["id"] in ids
+        ]
+        mapping["fields"]["identifiers.uniprot"] = accession
+        mapping["field_source_assertions"]["identifiers.uniprot"] = ids
+    else:
+        for fp, value in (
+            ("identifiers.uniprot", accession),
+            ("annotations.organism", basis.get("organism_name")),
+            ("sequence.length", basis.get("length")),
+        ):
+            if value is None:
+                continue
+            assertion = make_source_assertion(
+                fp, value, "UniProt", accession, retrieved_at
+            )
+            mapping["fields"][fp] = value
+            mapping["source_assertions"].append(assertion)
+            mapping["field_source_assertions"][fp] = [assertion["id"]]
     card = build_card_from_mapping(
         mapping,
         meta={"entity_type": "protein"},

@@ -1,4 +1,4 @@
-"""Explicit BRENDA EC-class descriptions through its public SPARQL prototype."""
+"""BRENDA EC-class descriptions and exact synonyms from a supplied release."""
 
 from __future__ import annotations
 
@@ -19,10 +19,30 @@ from sabueso.core.source_acquisition import (
     capture_acquisitions,
     missing_fixture,
 )
-from sabueso.mappings.brenda import URL, response_query, validate_enzyme_class
+from sabueso.mappings.brenda import (
+    URL,
+    response_query,
+    validate_enzyme_class,
+    validate_synonyms,
+)
+from sabueso.tools.db._brenda_synonyms import (
+    SnapshotBrendaSynonymClient,
+    build_synonym_index,
+    configured_synonym_client,
+)
 from sabueso.tools.db._http import stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 from sabueso.tools.source_snapshot import _json, load_source_snapshot
+
+__all__ = [
+    "FixtureBrendaClient",
+    "OnlineBrendaClient",
+    "SnapshotBrendaClient",
+    "SnapshotBrendaSynonymClient",
+    "build_synonym_index",
+    "get_enzyme_class",
+    "get_synonyms",
+]
 
 
 def _summarize(result, query, fixture, requests):
@@ -175,3 +195,21 @@ def get_enzyme_class(identifier, client=None, skip_digestion=False):
         if key in result:
             envelope[key] = deepcopy(result[key])
     return envelope
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_synonyms(name, *, client=None, skip_digestion=False):
+    """Read exact BRENDA synonym matches and their linked protein and reference rows."""
+    source = client if client is not None else configured_synonym_client()
+    if source is None:
+        raise ConnectorError(
+            "Supply a BRENDA synonym client or set SABUESO_BRENDA_SYNONYM_INDEX."
+        )
+    lookup = getattr(source, "synonyms", None)
+    if not callable(lookup):
+        raise ConnectorError("The supplied BRENDA client does not read synonyms.")
+    result = lookup(name)
+    validate_synonyms(result, name)
+    return deepcopy(result)

@@ -7,6 +7,9 @@
   The last form searches UniProt's protein names, including indexed short names,
   within the supplied scientific name or NCBI taxonomy ID. Resolution errors
   retain the status, decision and candidates in `error.extra["resolution"]`.
+  A supplied `brenda_client=` or `SABUESO_BRENDA_SYNONYM_INDEX` enables exact
+  BRENDA synonym lookup for bare names and after a scoped UniProt no-match.
+  [BRENDA index setup](../docs/content/user/resolving.md#optional-enzyme-synonyms-from-brenda)
 - `sabueso.get_deck(pdb_accession_or_molsys)` returns a molecular Deck.
   A PDB input captures its deposited inventory and its entry Tile. A native
   MolSys captures the represented entities. Use `Deck.explore()` to read

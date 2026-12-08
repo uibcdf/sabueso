@@ -14,7 +14,8 @@
    :members: get_substrate_report, OnlineIPTMnetClient, FixtureIPTMnetClient, SnapshotIPTMnetClient
 
 .. automodule:: sabueso.tools.db.brenda
-   :members: get_enzyme_class, OnlineBrendaClient, FixtureBrendaClient, SnapshotBrendaClient
+   :members: get_enzyme_class, get_synonyms, build_synonym_index, OnlineBrendaClient, FixtureBrendaClient, SnapshotBrendaClient, SnapshotBrendaSynonymClient
+   :imported-members:
 
 .. automodule:: sabueso.tools.db.pharos
    :members: get_target, OnlinePharosClient, FixturePharosClient, SnapshotPharosClient

@@ -5,6 +5,19 @@ Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
+## BRENDA synonym lookup
+
+[Sabueso #158](https://git.uibcdf.org/MolI/sabueso/issues/158) adds optional
+lookup from an index of a supplied BRENDA JSON release. Qualification used
+the official 2026.1 archive with SHA-256
+`f58eb18241837fda0c9f8c2009ae593b101fb81fbd8398858329a969f15f6cd3`.
+The index contains 129,653 synonym rows. Bare, scientific-name-scoped and
+taxon-5693 calls returned `P52270` for `TcTIM` with live UniProt. Card
+reopening retained the original pointer `/data/5.3.1.1/synonyms/26`,
+PubMed `15321726`, and the exact Card pin. `TIM` returned 27 candidate
+accessions. `TbTIM` returned no indexed synonym, and `GlTIM` retained an
+unresolved source row. [Opt-in setup](../docs/content/user/resolving.md#optional-enzyme-synonyms-from-brenda)
+
 ## Python property census
 
 The direct `sab.get` API uses the same census. A live

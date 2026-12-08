@@ -66,8 +66,10 @@ bindings preserve systematic names even if descriptions are missing. No LIMIT,
 OFFSET, row repair or protein/organism projection. Every received solution validates
 before mapping; coverage refers to received solutions, not database completeness.
 Online, fixture, bound JSON/gzip/hash/time and zero-network replay retain native
-support. Prototype dataset revision is unknown; main-site release is not assigned.
-SOAP account and bulk active acceptance remain separate unused acquisition routes.
+support. The prototype dataset revision is unknown. The optional synonym route uses
+a separate user-supplied BRENDA 2.0.0 JSON release. Its index retains original
+synonym, protein and citation rows alongside the declared release and input digest.
+The published download requires active licence acceptance.
 
 ASD's actual download script lists release artifacts but requires a licence
 application/login state and prohibits third-party data distribution. No gated

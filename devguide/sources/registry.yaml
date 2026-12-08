@@ -2122,11 +2122,11 @@ resources:
     url: https://brenda-enzymes.org/
     category: sites_families
     status: in_use
-    description: "Explicit EC-class label, systematic name and description through the public SPARQL prototype; broader enzyme kinetics remain unqueried."
+    description: "EC-class descriptions from the public SPARQL prototype and exact synonyms with native protein and literature links from a supplied BRENDA JSON release."
     since: 2026-10-07
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
-    reason: Recover source EC-class descriptions on their exact native URI without inferring a protein assignment or catalytic activity.
-    access: One public GET to the officially linked https://sparql.dsmz.de/api/brenda for a fixed four-field exact numeric EC query, without LIMIT or OFFSET; fixture and bound JSON/gzip/hash/time clients plus archive replay.
+    reason: Read descriptive EC records and identify enzyme names when BRENDA declares an explicit accession for the matching synonym.
+    access: A fixed four-field exact EC query to the public SPARQL endpoint with snapshot and archive replay. An opt-in local synonym lookup indexes the official user-supplied JSON release version 2.0.0 and retains its release identifier and SHA-256.
     module: [sabueso.tools.db.brenda, sabueso.mappings.brenda]
     licence: CC BY 4.0 for BRENDA data and online use; SOAP account and bulk active acceptance are separate routes.
     terms:
@@ -2134,9 +2134,9 @@ resources:
       licence: CC-BY-4.0
       attribution: BRENDA Enzyme Database, DSMZ Digital Diversity; Hauenstein et al. (2026), doi:10.1093/nar/gkaf1113; CC BY 4.0.
       statement: https://brenda-enzymes.org/license.php
-      reviewed: 2026-10-07
-      caveats: [This slice contains EC-class descriptions only. The prototype does not declare its dataset or individual EC record revision; the main website release is not assigned to it. SOAP requires registration and bulk files require active licence acceptance; neither route is used.]
-    note: Native EC 5.3.1.1 and 2.7.1.1 plus an empty exact-query response qualify this descriptive slice. RDF URI/language/datatype terms, missing OPTIONAL bindings, empty literals and repeated/conflicting solutions retain full native support. Every received solution validates before mapping. No kinetics, inhibitors, cofactors, protein/organism assignment, linked acquisition or automatic card enrichment. The prior inhibitor HTTP 500 remains a separate unqualified scope and is not retried.
+      reviewed: 2026-12-08
+      caveats: [The EC prototype does not declare its dataset or record revision. The synonym route requires a supplied release. The official bulk download requires active licence acceptance.]
+    note: The EC route preserves native RDF terms and repeated solutions. The exact-synonym route keeps original rows, local record identifiers, and citations. Only source-declared UniProt links can settle identity. Competing accessions remain separate. Enzyme kinetics and inhibitors are outside this scope.
     links: ["#83", "#94"]
   - id: sabio_rk
     name: "SABIO-RK"

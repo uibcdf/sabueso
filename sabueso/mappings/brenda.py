@@ -19,6 +19,141 @@ PREFIXES = (
 )
 STRING = "http://www.w3.org/2001/XMLSchema#string"
 LANG_STRING = "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString"
+SYNONYM_FORMAT = "sabueso.brenda_synonym_index@1"
+SYNONYM_RULE = "brenda_protein_synonym@1"
+UNIPROT_SOURCES = frozenset({"uniprot", "swissprot", "trembl"})
+
+
+def synonym_key(name):
+    return name.strip().casefold()
+
+
+def synonym_rows(entries):
+    """Join synonym rows to their own native protein and reference records."""
+    for ec, entry in entries.items():
+        for index, row in enumerate(entry.get("synonyms", ())):
+            if not isinstance(row.get("value"), str) or not synonym_key(row["value"]):
+                raise StorageError(f"Missing BRENDA synonym literal at {ec}:{index}.")
+            yield {
+                "ec": ec,
+                "locator": f"/data/{ec}/synonyms/{index}",
+                "synonym": row,
+                "proteins": {
+                    key: entry.get("protein", {}).get(key)
+                    for key in row.get("proteins", ())
+                },
+                "references": {
+                    key: entry.get("reference", {}).get(key)
+                    for key in row.get("references", ())
+                },
+            }
+
+
+def _valid_synonym_links(records, ids):
+    return (
+        isinstance(ids, (list, tuple))
+        and all(isinstance(key, str) for key in ids)
+        and isinstance(records, dict)
+        and records.keys() == set(ids)
+        and all(
+            record is None or (isinstance(record, dict) and record.get("id") == key)
+            for key, record in records.items()
+        )
+    )
+
+
+def validate_synonyms(result, name):
+    """Require a complete exact-name response bound to a supplied source capture."""
+    if not isinstance(result, dict):
+        raise ConnectorError("Expected a BRENDA synonym response.")
+    receipt = result.get("snapshot_receipt")
+    rows = result.get("record")
+    if (
+        result.get("source") != "BRENDA"
+        or result.get("kind") != "synonyms"
+        or result.get("query") != {"name": name}
+        or result.get("truncated") is not False
+        or not isinstance(receipt, dict)
+        or receipt.get("format") != SYNONYM_FORMAT
+        or not re.fullmatch(r"20\d{2}\.[12]", str(receipt.get("release", "")))
+        or result.get("version") != receipt["release"]
+        or not re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("input_sha256", "")))
+        or not isinstance(rows, list)
+    ):
+        raise ConnectorError("Expected a complete versioned BRENDA synonym response.")
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("ec"), str)
+            or not isinstance(row.get("locator"), str)
+            or not isinstance(row.get("synonym"), dict)
+            or not isinstance(row["synonym"].get("value"), str)
+            or synonym_key(row["synonym"]["value"]) != synonym_key(name)
+            or not _valid_synonym_links(
+                row.get("proteins"), row["synonym"].get("proteins", ())
+            )
+            or not _valid_synonym_links(
+                row.get("references"), row["synonym"].get("references", ())
+            )
+        ):
+            raise ConnectorError(
+                "The BRENDA synonym rows differ from the requested scope."
+            )
+
+
+def synonym_support(rows, organism):
+    """Separate linked accessions and unresolved records within an exact scope."""
+    from sabueso.resolver.entity_resolver import UNIPROT_ACCESSION
+
+    matches, unresolved = {}, []
+    for row in rows:
+        for protein_id, protein in (row["proteins"] or {None: None}).items():
+            protein = protein or {}
+            native_organism = protein.get("organism")
+            if (
+                organism is not None
+                and native_organism
+                and synonym_key(native_organism) != synonym_key(organism)
+            ):
+                continue
+            linked = {
+                acc
+                for acc in protein.get("accessions", ())
+                if protein.get("source") in UNIPROT_SOURCES
+                and UNIPROT_ACCESSION.fullmatch(acc)
+            }
+            if linked and (organism is None or native_organism):
+                for accession in sorted(linked):
+                    matches.setdefault(accession, []).append((row, protein_id))
+            else:
+                unresolved.append(
+                    {
+                        "locator": row["locator"],
+                        "protein_id": protein_id,
+                        "organism": native_organism,
+                    }
+                )
+    return matches, unresolved
+
+
+def map_protein_synonym(result, accession, row, protein_id):
+    """Capture the original BRENDA assertion supporting the stated accession."""
+    version = result["version"]
+    assertion = make_source_assertion(
+        "identifiers.uniprot",
+        accession,
+        "BRENDA",
+        f"{version}:{row['locator']}:{protein_id}:{accession}",
+        result.get("retrieved_at"),
+        subject_ref=f"uniprot:{accession}",
+    )
+    assertion["source"]["version"] = version
+    assertion["source_metadata"] = {
+        "native_row": deepcopy(row),
+        "protein_id": protein_id,
+        "snapshot_receipt": deepcopy(result["snapshot_receipt"]),
+    }
+    return assertion
 
 
 def response_query(identifier):

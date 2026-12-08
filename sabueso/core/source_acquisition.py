@@ -32,6 +32,7 @@ COVERAGE = {
         "PubChem",
         "PubChem BioAssay",
         "BindingDB",
+        "BRENDA",
         "PDB CCD",
         "UniChem",
         "PDBe-KB",

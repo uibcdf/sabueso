@@ -198,12 +198,17 @@ class EntityResolver:
         rcsb_client: Any | None = None,
         ncbi_gene_client: Any | None = None,
         skip_digestion: bool = False,
+        *,
+        brenda_client: Any | None = None,
+        taxonomy_client: Any | None = None,
     ) -> None:
         self.uniprot = uniprot_client or OnlineUniProtClient()
         self.rcsb = rcsb_client or OnlineRCSBClient()
         self.policy = policy
         # Consulted only when two candidates state loci that cannot be compared (#69).
         self.ncbi_gene = ncbi_gene_client
+        self.brenda = brenda_client
+        self.taxonomy = taxonomy_client
         #: The UniProt entries the last resolution read, so that a card tool building
         #: from it does not ask UniProt again (#100).
         self._read: Dict[str, Tuple[Dict[str, Any], str]] = {}
@@ -236,6 +241,10 @@ class EntityResolver:
                     return self._resolve_uniprot(
                         match["accession"], match["isoform"], query, decision
                     )
+                if value == query.identifier:
+                    synonym = self._resolve_brenda_synonym(value, query, decision)
+                    if synonym is not None:
+                        return synonym
                 decision["rules"].append("invalid_identifier_format")
                 return EntityResolution("unsupported", decision=decision)
             if namespace in PDB_QUERY_NAMESPACES and re.fullmatch(
@@ -244,14 +253,129 @@ class EntityResolver:
                 return self._resolve_pdb(value.upper(), decision)
             decision["rules"].append(f"unsupported_namespace:{namespace}")
             return EntityResolution("unsupported", decision=decision)
+        if query.name and query.organism is not None:
+            result = self._resolve_name(query, decision)
+            if result.status == "not_found":
+                return (
+                    self._resolve_brenda_synonym(query.name, query, decision) or result
+                )
+            return result
         if query.name:
-            if query.organism is None:
-                # Too broad to resolve responsibly (e.g. ~30k UniProt matches for a TIM name).
-                decision["rules"].append("name_without_organism")
-                return EntityResolution("unsupported", decision=decision)
-            return self._resolve_name(query, decision)
+            synonym = self._resolve_brenda_synonym(query.name, query, decision)
+            if synonym is not None:
+                return synonym
+            # Too broad to resolve responsibly in UniProt (many hits for a TIM name).
+            decision["rules"].append("name_without_organism")
+            return EntityResolution("unsupported", decision=decision)
         decision["rules"].append("unsupported_query")
         return EntityResolution("unsupported", decision=decision)
+
+    def _resolve_brenda_synonym(self, name, query, decision):
+        from sabueso.mappings.brenda import (
+            SYNONYM_RULE,
+            map_protein_synonym,
+            synonym_support,
+        )
+        from sabueso.tools.db.brenda import configured_synonym_client, get_synonyms
+        from sabueso.tools.db.ncbi_taxonomy import get_taxon
+
+        client = self.brenda if self.brenda is not None else configured_synonym_client()
+        if client is None:
+            return None
+        decision["rules"].append(SYNONYM_RULE)
+        if query.include_subtaxa:
+            decision["rules"].append("brenda_requires_exact_organism_scope")
+            return EntityResolution("unsupported", decision=decision)
+        source = {"name": "BRENDA", "query": {"name": name}}
+        decision["sources"].append(source)
+        try:
+            envelope = get_synonyms(name, client=client)
+        except ConnectorError as error:
+            source.update(outcome="unavailable", detail=str(error))
+            return EntityResolution("error", decision=decision)
+        rows = envelope["record"]
+        source.update(
+            outcome="received" if rows else "no_match",
+            release=envelope["version"],
+            input_sha256=envelope["snapshot_receipt"]["input_sha256"],
+        )
+        if not rows:
+            decision["rules"].append("brenda_synonym_no_match")
+            return EntityResolution("not_found", decision=decision)
+
+        organism = query.organism
+        if organism is not None and str(organism).isdigit():
+            taxon_source = {"name": "NCBI Taxonomy", "record": str(organism)}
+            decision["sources"].append(taxon_source)
+            try:
+                taxon = get_taxon(str(organism), client=self.taxonomy)
+            except RecordNotFoundError:
+                taxon_source["outcome"] = "not_found"
+                return EntityResolution("not_found", decision=decision)
+            except ConnectorError as error:
+                taxon_source.update(outcome="unavailable", detail=str(error))
+                return EntityResolution("error", decision=decision)
+            organism = taxon["record"]["organism_name"]
+            taxon_source.update(organism=organism, retrieved_at=taxon["retrieved_at"])
+
+        matches, unresolved = synonym_support(rows, organism)
+        decision["brenda_synonym"] = {
+            "organism_scope": organism,
+            "unresolved_rows": unresolved,
+        }
+        if not matches:
+            decision["rules"].append(
+                "brenda_synonym_without_uniprot_link"
+                if unresolved
+                else "brenda_synonym_other_organism"
+            )
+            return EntityResolution(
+                "unsupported" if unresolved else "not_found", decision=decision
+            )
+
+        claims = {
+            accession: [
+                map_protein_synonym(envelope, accession, row, key)
+                for row, key in support
+            ]
+            for accession, support in sorted(matches.items())
+        }
+        if len(claims) > 1:
+            decision["rules"].append("brenda_synonym_ambiguous")
+            candidates = [
+                {
+                    "entity_ref": protein_ref(accession),
+                    "basis": {
+                        "source": "BRENDA",
+                        "accession": accession,
+                        "source_assertion_ids": [
+                            assertion["id"] for assertion in assertions
+                        ],
+                    },
+                }
+                for accession, assertions in claims.items()
+            ]
+            return EntityResolution(
+                "ambiguous",
+                candidates=candidates,
+                decision=decision,
+                source_assertions=[
+                    assertion
+                    for assertions in claims.values()
+                    for assertion in assertions
+                ],
+            )
+        ((accession, assertions),) = claims.items()
+        decision["brenda_synonym"].update(
+            accession=accession,
+            source_assertion_ids=[assertion["id"] for assertion in assertions],
+        )
+        match = UNIPROT_ACCESSION.fullmatch(accession)
+        resolution = self._resolve_uniprot(
+            match["accession"], match["isoform"], query, decision
+        )
+        resolution.source_assertions.extend(assertions)
+        return resolution
 
     # PDB entry ----------------------------------------------------------------------
 

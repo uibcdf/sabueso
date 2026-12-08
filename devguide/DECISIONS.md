@@ -1,5 +1,13 @@
 # Sabueso — Decision Log
 
+## Resolve enzyme synonyms from a supplied BRENDA release (2026-12-08)
+
+Sabueso indexes exact synonyms in a user-supplied official BRENDA JSON release.
+`brenda_protein_synonym@1` uses the source's synonym-to-protein link and
+UniProt accession within the requested scope. The result records the native
+row, its citation, release, location and input checksum. A bare name with
+multiple linked accessions yields explicit candidates. [Sabueso #158](https://git.uibcdf.org/MolI/sabueso/issues/158)
+
 ## Build a molecular Card from an identifier or an organism-scoped name (2026-12-08)
 
 `get_card` returns one molecular Card through the existing `resolve` route.
