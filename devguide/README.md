@@ -436,7 +436,7 @@ remains separate; continue molecule-target/context and the broader profiles.
 | [ARCHITECTURE](ARCHITECTURE.md), [DATA_FLOW](DATA_FLOW.md), [GLOSSARY](GLOSSARY.md) | Responsibilities, objects, information flow and terminology |
 | [SCIENTIFIC_POTENTIAL](SCIENTIFIC_POTENTIAL.md), [FUTURE_EXPANSIONS](FUTURE_EXPANSIONS.md) | Long-term directions; they are not automatic release commitments |
 | [Human exploration plan](pending_proposals/card_human_exploration_api.md) and [nature-specific detailed design](pending_proposals/card_exploration_detailed_design.md) | Accepted interaction design; original staged sequences are read through the current completion inventory |
-| [Molecular query API and property census](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census) · [Direct lookup plan](MOLECULAR_QUERY_API_DRAFT.md#direct-molecular-property-lookup) | Captured getters, molecular copy order and validation by type. Planned lookup from molecular systems or identifying clues |
+| [Molecular query API and property census](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census) · [Direct lookup](MOLECULAR_QUERY_API_DRAFT.md#direct-molecular-property-lookup) | Captured and direct getters, molecular copy order and property validation by type |
 | [Agent access contract](pending_proposals/card_agent_access_v1_contract.md) | Compact structured access with full scientific support and explicit budgets |
 | [Shared publication exploration](pending_proposals/card_literature_exploration.md) | Current B4 literature increment, original support/navigation and the clean-capture boundary before saved reading |
 | [Global audit](GLOBAL_AUDIT_20261104.md) | Dated engineering/scientific findings, limitations and acceptance evidence requirements |

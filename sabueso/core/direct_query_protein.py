@@ -1,0 +1,330 @@
+"""Protein candidates and focused property reads from retained source records."""
+
+from dataclasses import replace
+from functools import cache
+
+from sabueso.mappings.uniparc import AMINO_ACIDS, REFERENCE
+from sabueso.tools.db import uniprot
+from sabueso.tools.db._record import source_record
+from sabueso.tools.deck.entity_inventory import _alignment_candidates
+from sabueso.tools.sequence import find_protein_candidates
+
+from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFoundError
+from .molecular_properties import PROPERTIES, PropertyAnswer
+
+
+def source_failure(error):
+    if isinstance(error, (NotArchivedError, OfflineError)):
+        status = "not_queried"
+    elif isinstance(error, RecordNotFoundError):
+        records = getattr(error, "acquisition_trace", {}).get("records", [])
+        status = (
+            "unavailable"
+            if any(row.get("outcome") == "unavailable" for row in records)
+            else "not_stated"
+        )
+    else:
+        status = "unavailable"
+    return PropertyAnswer(status=status, reason=str(error))
+
+
+def read_source(function, *args, **kwargs):
+    try:
+        return function(*args, **kwargs)
+    except (ConnectorError, RecordNotFoundError) as exc:
+        return source_failure(exc)
+
+
+def primary_accession(identifier):
+    if not isinstance(identifier, str):
+        return None
+    accession = identifier.removeprefix("uniprot:").removeprefix("uniprot_id:")
+    match = REFERENCE.fullmatch(accession)
+    return accession if match and not (match["revision"] or match["isoform"]) else None
+
+
+def _entry_matches(envelope, accession):
+    row = envelope["record"]
+    return row.get("primaryAccession") == accession and row.get("entryType") in {
+        "UniProtKB reviewed (Swiss-Prot)",
+        "UniProtKB unreviewed (TrEMBL)",
+    }
+
+
+def _names(row):
+    description = row.get("proteinDescription") or {}
+    for name in (
+        description.get("recommendedName") or {},
+        *(description.get("alternativeNames") or []),
+        *(description.get("submissionNames") or []),
+    ):
+        for field in (name.get("fullName") or {}, *(name.get("shortNames") or [])):
+            text = field.get("value")
+            if isinstance(text, str) and text.strip():
+                yield " ".join(text.casefold().split())
+
+
+def _check_hints(envelope, hints):
+    row = envelope["record"]
+    if "taxon_id" in hints:
+        taxon = (row.get("organism") or {}).get("taxonId")
+        if type(taxon) is not int or taxon < 1:
+            return "source_taxon_unverified"
+        if taxon != hints["taxon_id"]:
+            return "source_taxon_differs"
+    if "name" in hints:
+        names = tuple(_names(row))
+        if not names:
+            return "source_name_unverified"
+        if hints["name"].casefold() not in names:
+            return "source_name_differs"
+    return None
+
+
+def protein_sequence(msm, system, groups=None):
+    from molsysmt._private.smonitor import ArgumentError as ProviderArgumentError
+
+    names = (
+        groups
+        if groups is not None
+        else msm.get(system, element="group", group_name=True)
+    )
+    if not names or any(not isinstance(name, str) or len(name) != 3 for name in names):
+        return None
+    codes = "".join(names)
+    try:
+        sequence = msm.convert("amino_acids_3:" + codes, to_form="string:amino_acids_1")
+    except (ProviderArgumentError, KeyError, ValueError):
+        return None
+    sequence = sequence.removeprefix("amino_acids_1:")
+    if not sequence or len(sequence) != len(names) or set(sequence) - AMINO_ACIDS:
+        return None
+    restored = msm.convert("amino_acids_1:" + sequence, to_form="string:amino_acids_3")
+    if restored.removeprefix("amino_acids_3:").upper() == codes.upper():
+        return sequence
+    return None
+
+
+class _Entries:
+    """Share individual UniProt reads, including failures, across all routes."""
+
+    def __init__(self, client):
+        self.client = client or uniprot.OnlineUniProtClient()
+        self._fetch = cache(self._fetch_once)
+
+    def _fetch_once(self, accession):
+        try:
+            return self.client.fetch_entry(accession)
+        except (ConnectorError, RecordNotFoundError) as exc:
+            return exc
+
+    def fetch_entry(self, accession):
+        result = self._fetch(accession)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+
+class ProteinLookup:
+    def __init__(self, msm, hints, uniprot_client, uniparc_client, reference_sequences):
+        self.msm = msm
+        self.hints = hints
+        self.entries = _Entries(uniprot_client)
+        self.uniparc_client = uniparc_client
+        self.references = reference_sequences or {}
+        self.entry = cache(self._entry)
+        self.exact = cache(self._exact)
+        self.clues = cache(self._clues)
+        self._cards = {}
+        self._values = {}
+
+    def _entry(self, accession):
+        result = read_source(uniprot.get_entry, accession, client=self.entries)
+        if isinstance(result, PropertyAnswer) or _entry_matches(result, accession):
+            return result
+        return PropertyAnswer(
+            status="unassigned", reason="primary_accession_unverified"
+        )
+
+    def property(self, key, envelope):
+        if isinstance(envelope, PropertyAnswer):
+            return envelope
+        accession = envelope["record"]["primaryAccession"]
+        if accession not in self._cards:
+            self._cards[accession] = uniprot.create_protein_card_from_json(
+                envelope["record"], envelope["retrieved_at"]
+            )
+        if (accession, key) not in self._values:
+            card = self._cards[accession]
+            self._values[accession, key] = PROPERTIES[key].reader(
+                card, card.pinned_ref(), cite=True
+            )
+        return self._values[accession, key]
+
+    def assigned(self, key, accession):
+        envelope = self.entry(accession)
+        if not isinstance(envelope, PropertyAnswer):
+            reason = _check_hints(envelope, self.hints)
+            if reason:
+                return PropertyAnswer(status="unassigned", reason=reason)
+        return self.property(key, envelope)
+
+    def _clues(self):
+        result = read_source(
+            uniprot.explore_search,
+            self.hints["name"],
+            self.hints["taxon_id"],
+            client=self.entries.client,
+        )
+        if isinstance(result, PropertyAnswer):
+            return result, [], {}
+        source = result.original
+        coverage = {**result.coverage}
+        checks = []
+        exact = []
+        seen = set()
+        for i, row in enumerate(source["record"]["results"]):
+            accession = primary_accession(row.get("primaryAccession"))
+            if accession in seen or accession is None:
+                coverage["status"] = "partial"
+                continue
+            seen.add(accession)
+            envelope = (
+                source_record(
+                    "UniProt",
+                    "entry",
+                    {"accession": accession},
+                    source["retrieved_at"],
+                    (row.get("entryAudit") or {}).get("entryVersion"),
+                    row,
+                )
+                if tuple(_names(row))
+                and row.get("sequence")
+                and row.get("features") is not None
+                else self.entry(accession)
+            )
+            if not isinstance(envelope, PropertyAnswer) and not _entry_matches(
+                envelope, accession
+            ):
+                coverage["status"] = "partial"
+                continue
+            if isinstance(envelope, PropertyAnswer):
+                reason = envelope.status
+                coverage["status"] = "partial"
+            else:
+                reason = _check_hints(envelope, self.hints)
+                if reason is None:
+                    exact.append(envelope)
+                elif reason.endswith("_unverified"):
+                    coverage["status"] = "partial"
+            if reason != "source_taxon_differs":
+                checks.append(
+                    (accession, envelope, {"row": i, "status": reason or "exact"})
+                )
+        uniquely_verified = len(exact) == 1 and coverage["status"] == "complete"
+        status = "ambiguous" if len(exact) > 1 else "unassigned"
+        detail = {"coverage": coverage, "capture": source}
+        return (
+            exact[0] if uniquely_verified else PropertyAnswer(status=status),
+            checks,
+            detail,
+        )
+
+    def _exact(self, sequence):
+        report = find_protein_candidates(
+            sequence,
+            taxon_id=self.hints.get("taxon_id"),
+            uniparc_client=self.uniparc_client,
+            uniprot_client=self.entries,
+        )
+        records = {v["accession"]: v.get("record") for v in report["verifications"]}
+        checks = [
+            (hit["accession"], records[hit["accession"]], hit["basis"])
+            for hit in report["candidates"]
+            if _check_hints(records[hit["accession"]], self.hints) is None
+        ]
+        reference_records = dict(self.references)
+        source_error = report.get("search_error")
+        if "name" in self.hints and "taxon_id" in self.hints:
+            _, named, coverage = self.clues()
+            report["name_search"] = coverage
+            for accession, entry, basis in named:
+                if basis["status"] == "exact" and entry["record"].get("sequence"):
+                    records[accession] = entry
+                    reference_records.setdefault(
+                        accession,
+                        {
+                            "source": "UniProt",
+                            "record": accession,
+                            "version": entry["version"],
+                            "sequence": entry["record"]["sequence"]["value"],
+                        },
+                    )
+        current = {accession for accession, *_ in checks}
+        comparisons = (
+            _alignment_candidates(
+                self.msm,
+                {"instances": [{"chain_index": None, "observed_sequence": sequence}]},
+                reference_records,
+            )
+            if reference_records
+            else []
+        )
+        for comparison in comparisons:
+            for match in comparison["candidates"]:
+                accession = match["accession"]
+                if accession in current:
+                    continue
+                entry = records.get(accession)
+                if self.hints and (entry is None or _check_hints(entry, self.hints)):
+                    continue
+                reference = reference_records[accession]
+                if entry and (
+                    not _entry_matches(entry, accession)
+                    or reference["source"] != "UniProt"
+                    or (entry["record"].get("sequence") or {}).get("value")
+                    != reference["sequence"]
+                ):
+                    entry = None
+                checks.append(
+                    (
+                        accession,
+                        entry,
+                        {
+                            **match,
+                            "rule": comparison["rule"],
+                            "scope": comparison["scope"],
+                            "catalogue": comparison["catalogue"],
+                        },
+                    )
+                )
+        if source_error and not checks and report["status"] == "failed":
+            status = (
+                "not_queried"
+                if source_error["type"] in {"OfflineError", "NotArchivedError"}
+                else "unavailable"
+            )
+        else:
+            status = "unassigned"
+        return PropertyAnswer(status=status), checks, report
+
+    def candidates(self, key, result, binding):
+        answer, checks, detail = result
+        candidates = [
+            {
+                "source": basis.get("source", "UniProt")
+                if isinstance(basis, dict)
+                else "UniProt",
+                "record_id": accession,
+                "basis": basis,
+                "answer": self.property(key, entry)
+                if entry is not None
+                else PropertyAnswer(status="not_queried"),
+            }
+            for accession, entry, basis in checks
+        ]
+        if not isinstance(answer, PropertyAnswer):
+            answer = self.property(key, answer)
+        return replace(
+            answer, binding={**binding, "candidates": candidates, "search": detail}
+        )

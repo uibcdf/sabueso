@@ -127,6 +127,8 @@ BATCH_QUERY = STRUCTURE_QUERY.replace(
 BATCH_SIZE = 25
 COORDINATE_REFERENCE_BYTES = 2 * 1024**2
 COORDINATE_REFERENCE_EXPANDED_BYTES = 16 * 1024**2
+MODEL_BYTES = 32 * 1024**2
+MODEL_EXPANDED_BYTES = 128 * 1024**2
 
 
 def fetch_many(client: Any, pdb_ids: Any) -> Dict[str, Any]:
@@ -204,6 +206,25 @@ def _download_coordinate_reference(accession, timeout):
 class OnlineRCSBClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition("RCSB PDB", "model", summarize=_summarize_coordinate_reference)
+    def fetch_model(self, pdb_id: str) -> bytes:
+        """Read the deposited BinaryCIF model through the archive-aware transport."""
+        accession = pdb_accession(pdb_id)
+        stamp("RCSB PDB")
+        url = f"https://models.rcsb.org/{accession.lower()}.bcif.gz"
+        try:
+            with urlopen(
+                url, timeout=self.timeout, max_response_bytes=MODEL_BYTES
+            ) as response:
+                return response.read()
+        except HTTPError as exc:
+            exc.close()
+            if exc.code == 404:
+                raise RecordNotFoundError(f"RCSB has no model {accession}") from exc
+            raise ConnectorError(f"RCSB model {accession}: HTTP {exc.code}.") from exc
+        except (URLError, OSError) as exc:
+            raise ConnectorError(f"RCSB model unavailable for {accession}.") from exc
 
     @acquisition(
         "RCSB PDB", "coordinate_reference", summarize=_summarize_coordinate_reference

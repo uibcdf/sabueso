@@ -8,6 +8,7 @@ working with decks, curating the literature, and keeping knowledge so it can be 
 - {doc}`quickstart`
 - {doc}`resolving`
 - {doc}`sequence_candidates`
+- {doc}`direct_properties`
 - {doc}`concepts`
 - {doc}`card_exploration`
 - {doc}`journeys`
@@ -45,6 +46,7 @@ overview
 quickstart
 resolving
 sequence_candidates
+direct_properties
 concepts
 card_exploration
 journeys

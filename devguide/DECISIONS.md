@@ -1,8 +1,8 @@
 # Sabueso — Decision Log
 
-## Plan a direct property lookup from a molecular system or clues (2026-12-08)
+## Read properties directly from a molecular system or clues (2026-12-08)
 
-The planned `sab.get` accepts MolSysMT molecular forms and a separate `hints`
+`sab.get` accepts MolSysMT molecular forms and a separate `hints`
 mapping. Molecular results follow selected copies in native order. A clues-only
 lookup answers for one search subject. Candidate records retain their own
 annotations and measured chemical forms retain their individual observations.

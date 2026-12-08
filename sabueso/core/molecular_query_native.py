@@ -233,7 +233,15 @@ def _same_positions(msm, system, original):
 
 
 def _archive_bindings(
-    scope, system, container, digest, tiles, *, capture_groups, check_positions=False
+    scope,
+    system,
+    container,
+    digest,
+    tiles,
+    *,
+    capture_groups,
+    check_positions=False,
+    original=None,
 ):
     msm = scope.msm
     entries = _rows(container, "entry")
@@ -262,19 +270,24 @@ def _archive_bindings(
         return {}, "unsupported_model_or_alternate_location"
     if msm.get(system, n_structures=True) != 1:
         return {}, "coordinate_scope_mismatch"
-    original = msm.convert(container, get_missing_bonds=not check_positions)
-    if topology_signature(
+    if original is None:
+        original = msm.convert(container, get_missing_bonds=not check_positions)
+    if original is not system and topology_signature(
         msm, original, molecule_topology(msm, original)
     ) != topology_signature(msm, system, scope.topology):
         return {}, "coordinate_topology_mismatch"
     native = _atom_scope(msm, system)
-    original_atoms = _atom_scope(msm, original)
+    original_atoms = native if original is system else _atom_scope(msm, original)
     if native != original_atoms or len(set(native["atom_id"])) != len(atoms):
         return {}, "coordinate_atom_scope_mismatch"
     by_id = {str(row["id"]): row for row in atoms}
     if set(native["atom_id"]) != by_id.keys():
         return {}, "coordinate_atom_scope_mismatch"
-    if check_positions and not _same_positions(msm, system, original):
+    if (
+        check_positions
+        and original is not system
+        and not _same_positions(msm, system, original)
+    ):
         return {}, "coordinate_positions_mismatch"
 
     axes = _axes(container, tile)

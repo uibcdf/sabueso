@@ -29,10 +29,14 @@ from typing import Any, Dict
 
 from sabueso.core.errors import StorageError
 from sabueso.tools.db._mirror import MODES, releases, root, using
+from sabueso.tools.db.bigsoldb import BigSolDBMirror
 from sabueso.tools.db.bindingdb_mirror import BindingDBMirror
 
 #: Sources that can be mirrored, by name.
-ADAPTERS: Dict[str, Any] = {"bindingdb": BindingDBMirror()}
+ADAPTERS: Dict[str, Any] = {
+    "bindingdb": BindingDBMirror(),
+    "bigsoldb": BigSolDBMirror(),
+}
 POLICIES = ("manual", "notify", "auto")
 
 __all__ = ["ADAPTERS", "MODES", "install", "remove", "status", "update", "using"]

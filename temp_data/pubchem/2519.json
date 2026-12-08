@@ -1,0 +1,21 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 2519,
+        "MolecularFormula": "C8H10N4O2",
+        "MolecularWeight": "194.19",
+        "SMILES": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+        "ConnectivitySMILES": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+        "InChI": "InChI=1S/C8H10N4O2/c1-10-4-9-6-5(10)7(13)12(3)8(14)11(6)2/h4H,1-3H3",
+        "InChIKey": "RYYVLZVUVIJVGH-UHFFFAOYSA-N",
+        "XLogP": -0.1,
+        "TPSA": 58.4,
+        "HBondDonorCount": 0,
+        "HBondAcceptorCount": 3,
+        "RotatableBondCount": 0,
+        "Title": "Caffeine"
+      }
+    ]
+  }
+}

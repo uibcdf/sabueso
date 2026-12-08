@@ -583,8 +583,10 @@ def _alignment_candidates(msm, row, references):
     return comparisons
 
 
-def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_cards):
-    report = msm.physchem.get_chemical_readiness(molsys, selection=selection)
+def _ligand_chemistry(molsys, msm, selection, *, structure_indices="all"):
+    report = msm.physchem.get_chemical_readiness(
+        molsys, selection=selection, structure_indices=structure_indices
+    )
     orders = report["fields"]["bond_order"]
     multiplicity = report["fields"]["covalent_multiplicity"]
     chemistry = {
@@ -603,8 +605,7 @@ def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_ca
             name: field["status"] for name, field in report["fields"].items()
         },
     }
-    outcome["chemistry"] = chemistry
-    if (
+    incomplete = (
         chemistry["state"] != "resolved"
         or chemistry["crossing_bonds"]
         or chemistry["invalid_bonds"]
@@ -612,7 +613,14 @@ def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_ca
             orders["status"] not in {"present", "empty"}
             and multiplicity["status"] != "present"
         )
-    ):
+    )
+    return chemistry, incomplete
+
+
+def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_cards):
+    chemistry, incomplete = _ligand_chemistry(molsys, msm, selection)
+    outcome["chemistry"] = chemistry
+    if incomplete:
         return None, {**outcome, "reason": "insufficient_chemical_state"}
     if pubchem_client is None:
         return None, {**outcome, "reason": "compound_lookup_not_requested"}

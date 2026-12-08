@@ -1,8 +1,12 @@
 """Read BigSolDB 2.0 records from the pinned Zenodo CSV or its public fixture."""
 
+import json
 from copy import deepcopy
 from functools import cached_property
+from hashlib import file_digest
 from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 from smonitor import signal
 
@@ -18,6 +22,55 @@ DOI = "10.5281/zenodo.15094979"
 SHA256 = "879f55f39db977e295c705e304d011d89d6e10da1daaa3f069181108c1de38b0"
 SIZE = 18280116
 ROW_COUNT = 103944
+FILENAME = "BigSolDB.csv"
+
+
+def _verify(path):
+    if not path.is_file() or path.stat().st_size != SIZE:
+        raise ConnectorError("Expected the original BigSolDB 2.0 CSV.")
+    with path.open("rb") as stream:
+        if file_digest(stream, "sha256").hexdigest() != SHA256:
+            raise ConnectorError(
+                "The BigSolDB snapshot SHA-256 differs from the release."
+            )
+
+
+class BigSolDBMirror:
+    """Install a caller-supplied copy of the pinned public release."""
+
+    def latest(self):
+        return VERSION
+
+    def install(self, release, directory, *, from_file=None, md5=None):
+        if release != VERSION or from_file is None:
+            raise ConnectorError("Supply the original BigSolDB 2.0 CSV with from_file.")
+        info = {
+            "source": "bigsoldb",
+            "release": VERSION,
+            "doi": DOI,
+            "sha256": SHA256,
+            "size": SIZE,
+            "rows": ROW_COUNT,
+        }
+        directory.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".bigsoldb-", dir=directory.parent) as scratch:
+            staged = Path(scratch) / VERSION
+            staged.mkdir()
+            copyfile(from_file, staged / FILENAME)
+            _verify(staged / FILENAME)
+            (staged / "release.json").write_text(json.dumps(info), encoding="utf-8")
+            try:
+                staged.rename(directory)
+            except OSError:
+                _verify(directory / FILENAME)
+                if json.loads((directory / "release.json").read_text()) != info:
+                    raise ConnectorError(
+                        "The installed BigSolDB release metadata differs."
+                    )
+        return info
+
+    def client(self, directory):
+        return SnapshotBigSolDBClient(directory / FILENAME)
 
 
 class SnapshotBigSolDBClient:

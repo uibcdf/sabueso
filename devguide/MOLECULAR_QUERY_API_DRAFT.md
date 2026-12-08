@@ -290,7 +290,7 @@ Extend the existing [entity Deck](../tests/core/test_pdb_entity_deck_offline.py)
 
 ## Direct molecular property lookup
 
-**Implementation plan agreed on 2026-12-08.** The calls in this section specify the proposed `sab.get`. A researcher supplies a molecular system or identifying clues and requests just the properties they need. Sabueso selects the sources needed for that question. The first delivery covers protein accessions, taxonomy, canonical sequences, reported sequence changes and small-molecule solubility.
+**First implementation in development.** A researcher supplies a molecular system or identifying clues to `sab.get` and requests just the properties they need. Sabueso selects the sources needed for that question. The first delivery covers protein accessions, taxonomy, canonical sequences, reported sequence changes and small-molecule solubility. [User examples](../docs/content/user/direct_properties.md) · [Direct lookup acceptance](../tests/core/test_direct_property_lookup_offline.py)
 
 ### 1. Accept a molecular system or identifying clues
 
@@ -354,6 +354,8 @@ Keep natural variants and experimental mutagenesis under their original kinds, a
 `sab.get(smiles, solubility=True)` reads reported measurements for the compound represented by the SMILES. `sab.get(molsys, selection=ligand_selection, solubility=True)` asks the same question for each selected molecule. Establish the measured chemical identity from the source structure match or a source-backed assignment. For a native graph, obtain each selected molecule's atoms through MolSysMT's public molecule membership and reuse the verified chemical-state and bond-order checks. A native type of `unknown` permits a compound lookup when its chemical graph is sufficiently specified. Keep the original native type and selection. [Native chemical identity](../sabueso/tools/deck/entity_inventory.py)
 
 The caffeine SDF represents ordinary hydrogens explicitly. The BigSolDB record represents them implicitly. Give the comparison of these depictions its own rule version alongside `native_pubchem_isomeric_smiles@1`, retaining both original representations and the supporting PubChem record. Require the same isotope labels, connectivity, bond orders, charge, hydrogen counts, stereochemistry and components after normalizing redundant ordinary hydrogens. A salt, a different protonation state or an unspecified stereoisomer requires its own source support. An InChIKey alone is insufficient for this comparison.
+
+For an original PDB input, the model can supply an explicit nonpolymer component declaration for a native copy. If its atom graph lacks chemical detail, read the declared component's stereochemical SMILES from the Chemical Component Dictionary, verify the deposited component code and formula, and compare that depiction against PubChem. Retain the component, native instance, file hash and revision in the binding. In 3PTB, CCD `BEN` expresses imine stereochemistry that PubChem CID `2332` leaves unspecified. The lookup preserves both descriptions and leaves the solubility unresolved.
 
 The first source is BigSolDB 2.0, joined by a supported PubChem CID. Give a supplied `bigsoldb_client` precedence. For ordinary calls, connect the existing snapshot reader to the active `sabueso.mirrors.using(...)` context for an explicitly installed, checksum-verified CSV. With no configured source, return `None` and `not_queried`. [Local source policy](CACHE_POLICY.md) · [BigSolDB reader](../sabueso/tools/db/bigsoldb.py)
 

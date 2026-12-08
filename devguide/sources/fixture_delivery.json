@@ -1650,6 +1650,30 @@
       "statement": "https://rest.uniprot.org/help/license",
       "basis": "Original UniProtKB entry for the human chain A of the public 1KLG Explorer journey.",
       "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
+    },
+    {
+      "path": "temp_data/pubchem/2519.json",
+      "source_id": "pubchem",
+      "sha256": "1475cc7acd3e735389c4c25e1420eaa75834066b468b73c0b3d5196e4a102661",
+      "bytes": 590,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Native PubChem-generated property table for caffeine. NLM attribution and terms are stated in temp_data/NOTICE.md.",
+      "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
+      "path": "temp_data/uniprot_search/tctim_exact_20261208.json",
+      "source_id": "uniprot",
+      "sha256": "b3ed81f84d19110a35148f0fe4e26bbc241766b705a7963d80560b5ad3553f7d",
+      "bytes": 17573,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "basis": "Original UniProtKB search response for exact TcTIM name and taxon. Licence, release, outcome and attribution are stated in temp_data/NOTICE.md.",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
     }
   ],
   "local_qualification_tests": {

@@ -7,6 +7,15 @@ See [ONBOARDING](ONBOARDING.md) for project context and the November
 
 ## Python property census
 
+The direct `sab.get` API uses the same census for five properties. A live
+1TCD lookup returned `P52270` and the 251-residue canonical sequence for
+both native protein copies. A live PubChem lookup followed by the pinned
+BigSolDB 2.0 mirror returned the same 103 caffeine measurements from its
+SMILES and from a native system converted from the public SDF. The PDB
+3PTB component BEN gave an unresolved result because its CCD depiction
+specifies imine stereochemistry that the PubChem record leaves unspecified.
+[Direct query design and acceptance](MOLECULAR_QUERY_API_DRAFT.md#direct-molecular-property-lookup)
+
 The Python getter exposes 43 named properties across four Card types and
 six Tile kinds. The same registry supplies keyword admission, property
 discovery and the generated user reference. The four additions expose

@@ -70,6 +70,19 @@
      ]
     }
    }
+  },
+  {
+   "kind": "smiles",
+   "query": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+   "http_status": 200,
+   "retrieved": "2026-12-08",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      2519
+     ]
+    }
+   }
   }
  ]
 }

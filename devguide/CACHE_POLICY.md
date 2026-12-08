@@ -89,6 +89,9 @@ Built, released in 0.8.0 (`sabueso.RetrievalArchive`):
   mode="mirror_first"|"offline", releases={...})` makes card tools read installed
   mirrors; `offline` never asks the network (what has no mirror or archived answer is
   `not_queried`, `offline`). First mirror: BindingDB's monthly TSV (#98).
+  Direct solubility reads also accept the pinned BigSolDB 2.0 CSV. Install it
+  explicitly with `mirrors.install("bigsoldb", from_file=...)`. The active
+  mirror supplies it to `sab.get` when the caller supplies no client.
 - The `Link` header is kept (0.9.0), so paginated answers (UniRef's members) replay.
 - **Validation runs record, never reuse** (`DECISIONS.md`, 2026-10-01). A pilot run
   asks every source again, and keeps what they answered in a local archive of the run;

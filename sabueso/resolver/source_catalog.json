@@ -6189,7 +6189,8 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
-      "temp_data/pubchem/titles__66414_3717450_2244.json"
+      "temp_data/pubchem/titles__66414_3717450_2244.json",
+      "temp_data/pubchem/2519.json"
      ],
      "local_only": []
     },
@@ -6762,7 +6763,8 @@
       "temp_data/alphafold_archive/uniprot/Q8WZ42.json",
       "temp_data/rcsb_headers/uniprot/P68871.json",
       "temp_data/rcsb_headers/uniprot/P69905.json",
-      "temp_data/rcsb_1klg/uniprot/P01903.json"
+      "temp_data/rcsb_1klg/uniprot/P01903.json",
+      "temp_data/uniprot_search/tctim_exact_20261208.json"
      ],
      "local_only": []
     },

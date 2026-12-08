@@ -940,6 +940,7 @@ class Property:
     client_option: str | None = None
     acquire_pdb_entry: bool = False
     local_capture: bool = False
+    direct_route: str | None = None
 
     def types_for(self, category):
         return self.card_types if category == "cards" else self.tile_types
@@ -952,6 +953,7 @@ PROPERTIES = {
         card_types=("protein",),
         aliases=("canonical_sequences",),
         shortcut="deck.proteins.canonical_sequences()",
+        direct_route="protein",
     ),
     "annotated_binding_sites": Property(
         annotated_binding_sites,
@@ -966,6 +968,7 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.sequence_changes()",
         positional=True,
+        direct_route="protein",
     ),
     "resolution": Property(
         resolution,
@@ -979,6 +982,7 @@ PROPERTIES = {
         card_types=("small_molecule",),
         shortcut="deck.small_molecules.solubility(bigsoldb_client=client)",
         client_option="bigsoldb_client",
+        direct_route="compound",
     ),
     "experimental_methods": Property(
         experimental_methods,
@@ -1102,6 +1106,7 @@ PROPERTIES = {
         partial(_card_field, path="annotations.taxon_id", project=_taxon_id),
         "The reported NCBI taxonomy identifier as an integer.",
         card_types=("protein",),
+        direct_route="protein",
     ),
     "pdb_entries": Property(
         pdb_entries,
@@ -1155,6 +1160,7 @@ PROPERTIES = {
         partial(_card_field, path="identifiers.uniprot", project=_card_text),
         "The UniProt accession attached to the protein Card.",
         card_types=("protein",),
+        direct_route="protein",
     ),
     "catalytic_activity": Property(
         partial(_card_annotation_list, path="annotations.catalytic_activity"),

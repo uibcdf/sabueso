@@ -294,6 +294,7 @@ def urlopen(
     allow_empty_body: bool = False,
     *,
     bounded_json: bool = False,
+    max_response_bytes: int | None = None,
 ):
     """``urllib.request.urlopen`` with Sabueso's user agent and retries for transient
     failures, and the answer archived when an archive is recording; with
@@ -307,7 +308,7 @@ def urlopen(
     max_bytes = (
         (_JSON_RESPONSE_BYTES.get() or DEFAULT_JSON_RESPONSE_BYTES)
         if expect_json or bounded_json
-        else None
+        else max_response_bytes
     )
     if not expect_json:
         return _urlopen_once(target, timeout, sleep, max_bytes)
