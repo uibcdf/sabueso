@@ -1,8 +1,32 @@
 # Resolving an entity
 
-`sabueso.resolve(query, **options)` is the entry point. It decides which entity a query
-refers to, builds that entity's card from the sources, and returns the card together
-with the resolution that explains every choice:
+## Get one molecular Card
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270")
+card = sab.get_card("TcTIM")
+```
+
+Both calls build the protein Card `sabueso:protein:uniprot:P52270`. The reference
+alias `TcTIM` comes from the [primary publication](https://pubmed.ncbi.nlm.nih.gov/9761683/).
+[RCSB 1TCD](https://www.rcsb.org/structure/1TCD) cites that publication and links its
+polymer entity 1 to [UniProt P52270](https://www.uniprot.org/uniprotkb/P52270/entry)
+through SIFTS. The Card stores the lookup rule and source references in
+`card.quality["entity_resolution"]["decision"]`. The alias is matched case-insensitively
+as a bare name and selects that specific reference protein.
+
+Pass enrichment options such as `structures=["1TCD"]` or `interfaces=True` when
+you need those details. An ambiguous query raises `ResolverError`; the candidates
+are available in `error.extra["resolution"]["candidates"]`. A missing record raises
+`RecordNotFoundError` and a failed source request raises `ConnectorError`. Use
+`get_tile()` for PDB entries or diseases and `get_deck()` for a PDB entry's molecules.
+
+## Inspect the resolution
+
+`sabueso.resolve(query, **options)` returns the Card together with the decision.
+Inspect the status and candidates even when the query produces no Card:
 
 ```python
 import sabueso
@@ -17,6 +41,7 @@ print(resolution.decision["route"], resolution.decision["rules"])
 | Query | Entity |
 |---|---|
 | a UniProt accession (`P60174`, `uniprot:P60174`) | protein |
+| a registered reference alias (`TcTIM`) | protein, anchored by cited source records |
 | an isoform (`P60174-3`) | the protein, with the isoform in `resolution.qualifiers` |
 | `pdb_id:<id>` | a structure record with the mapped proteins in `resolution.related` |
 | `EntityQuery(name=..., organism=..., include_subtaxa=False)` | protein, found by name within an organism (taxon id or scientific name) |

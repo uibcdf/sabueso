@@ -61,7 +61,7 @@ from sabueso.tools.literature import extract_literature_mentions
 from sabueso.tools.navigate import expand, expand_associations
 from sabueso.tools.packet import knowledge_packet
 from sabueso.tools.query import list_properties, query
-from sabueso.tools.resolve import resolve
+from sabueso.tools.resolve import get_card, resolve
 from sabueso.tools.tile import get_tile
 
 # SMonitor is configured when Sabueso is imported (uibcdf/sabueso#31).
@@ -84,6 +84,7 @@ __all__ = [
     "create_molecule_card_online",
     "resolve",
     "get",
+    "get_card",
     "get_deck",
     "get_tile",
     "query",

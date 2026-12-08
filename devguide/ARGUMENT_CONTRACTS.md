@@ -585,11 +585,10 @@ taxonomy, native totals/pages/releases and scope are validated independently.
   `digest_<name>(value, caller=None)`. Shared helpers live in `_shared.py`, outside the
   digester package.
 - `sabueso/_private/argdigest/function/`: function contracts (axis 1). A closed signature
-  needs none. `sabueso.resolve` takes `**options`, and its contract admits the
-  `card_options` domain (`sabueso/_private/argdigest/domain/card_options.py`). That
-  domain is the union of the options of `resolve_protein_card` and
-  `resolve_molecule_card`, read from their signatures so the two cannot drift. The tool
-  `resolve` routes to refuses an option that belongs only to the other tool.
+  needs none. `sabueso.resolve` and `sabueso.get_card` take `**options` and use the
+  `card_options` domain (`sabueso/_private/argdigest/domain/card_options.py`). The
+  domain reads the options from the signatures of the protein, small-molecule and
+  legacy disease card tools. The selected tool validates its own options.
 
 ## Decorated functions
 
@@ -598,7 +597,7 @@ of `sabueso.tools.db` and every decorated public method of `Card`, `Deck`,
 `KnowledgeStore`, `CurationStore`, `ExtractionStore` and `KnowledgePacket`, so that a new one cannot miss its digesters. As of
 2026-09-26 they are:
 
-- **Tools:** `resolve`, `resolve_protein_card`, `resolve_molecule_card`, `ligand_deck`,
+- **Tools:** `get_card`, `resolve`, `resolve_protein_card`, `resolve_molecule_card`, `ligand_deck`,
   `ambiguity_deck`, `knowledge_packet`, `to_dataframe`, `expand`, and every
   source-access function (`get_*`, `uniprot.search`).
   Since 0.13.0, `extract_literature_mentions` digests `text`, `identifier`, `publication`

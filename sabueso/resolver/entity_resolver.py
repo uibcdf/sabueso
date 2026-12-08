@@ -15,6 +15,7 @@ organisms.
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -36,6 +37,31 @@ UNIPROT_ACCESSION = re.compile(
     r"|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-(?P<isoform>[0-9]+))?$"
 )
 PDB_QUERY_NAMESPACES = ("pdb_id", "pdb", "pdbid")
+
+# Each name is anchored to a published reference. Its scope is the mapped protein
+# of that reference, regardless of how the abbreviation is used elsewhere.
+_REFERENCE_PROTEIN_ALIAS_RULE = "reference_protein_alias@1"
+_REFERENCE_PROTEIN_ALIASES = {
+    "tctim": {
+        "name": "TcTIM",
+        "accession": "P52270",
+        "sources": [
+            {
+                "record": "pubmed:9761683",
+                "locator": "abstract",
+                "reported_name": "TcTIM",
+                "organism": "Trypanosoma cruzi",
+            },
+            {
+                "record": "pdb:1TCD",
+                "revision": "1.4",
+                "primary_citation": "pubmed:9761683",
+                "polymer_entity": "1",
+                "reference_sequence_mapping": {"SIFTS": "uniprot:P52270"},
+            },
+        ],
+    },
+}
 
 STATUSES = ("resolved", "ambiguous", "not_found", "unsupported", "error")
 
@@ -75,8 +101,6 @@ class EntityResolution:
     @property
     def acquisition_trace(self) -> Dict[str, Any] | None:
         """Detached runtime access, including when resolution produces no card."""
-        from copy import deepcopy
-
         return deepcopy(getattr(self, "_acquisition_trace", None))
 
 
@@ -229,6 +253,11 @@ class EntityResolver:
             "sabueso_version": __version__,
         }
         if query.identifier:
+            alias = _REFERENCE_PROTEIN_ALIASES.get(query.identifier.casefold())
+            if alias is not None:
+                decision["rules"].append(_REFERENCE_PROTEIN_ALIAS_RULE)
+                decision["reference_alias"] = deepcopy(alias)
+                return self._resolve_uniprot(alias["accession"], None, query, decision)
             namespace, _, value = query.identifier.rpartition(":")
             if namespace in ("", "uniprot"):
                 match = UNIPROT_ACCESSION.match(value)

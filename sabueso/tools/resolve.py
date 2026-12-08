@@ -26,6 +26,7 @@ from smonitor import signal
 
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.card import Card
+from sabueso.core.errors import ConnectorError, RecordNotFoundError, ResolverError
 from sabueso.core.source_acquisition import capture_acquisitions
 from sabueso.resolver.entity_resolver import (
     PDB_QUERY_NAMESPACES,
@@ -180,6 +181,61 @@ def resolve(
     if card is not None and extractions is not None:
         extractions.apply(card)
     return card, resolution
+
+
+@signal(tags=["api"])
+@arg_digest()
+def get_card(
+    query: EntityQuery | str,
+    *,
+    entity_type: str | None = None,
+    profile: str | None = None,
+    curations: Any = None,
+    skip_digestion: bool = False,
+    extractions: Any = None,
+    **options: Any,
+) -> Card:
+    """Build one molecular Card from an identifier or a supported name.
+
+    For example, ``"P52270"`` and the reference alias ``"TcTIM"`` both select the
+    UniProt reference protein. The options are those of :func:`resolve`.
+
+    If no Card can be built, raise a Sabueso error with the status, decision and
+    any candidates in ``error.extra["resolution"]`` when resolution was run.
+    Use ``get_tile`` for a database entry or a disease and ``get_deck`` for a PDB
+    entry's molecular inventory.
+    """
+    kind, _ = _route(query, entity_type)
+    if kind == DISEASE:
+        raise ResolverError("Use get_tile() to obtain a disease record.")
+
+    card, resolution = resolve(
+        query,
+        entity_type=entity_type,
+        profile=profile,
+        curations=curations,
+        extractions=extractions,
+        skip_digestion=skip_digestion,
+        **options,
+    )
+    if card is not None:
+        return card
+
+    error_type, message = {
+        "not_found": (RecordNotFoundError, "No molecular record matched the query."),
+        "error": (ConnectorError, "A source failed during Card resolution."),
+        "resolved": (
+            ResolverError,
+            "The query resolved to a PDB entry. Use get_tile() for the entry or "
+            "get_deck() for its molecular inventory.",
+        ),
+    }.get(
+        resolution.status,
+        (ResolverError, f"Card resolution returned {resolution.status}."),
+    )
+    error = error_type(message, extra={"resolution": resolution.to_dict()})
+    error.acquisition_trace = resolution.acquisition_trace
+    raise error
 
 
 #: Details of requests that were not made, by the reason (#100).

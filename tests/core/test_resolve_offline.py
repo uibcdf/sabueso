@@ -6,7 +6,13 @@ import argdigest
 import pytest
 
 import sabueso
-from sabueso.core.errors import ArgumentError
+from sabueso.core.card import Card
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    RecordNotFoundError,
+    ResolverError,
+)
 from sabueso.resolver import (
     EntityQuery,
     EntityResolver,
@@ -45,6 +51,90 @@ def test_a_protein_identifier_resolves_to_its_protein_card(resolver, query):
         "tool": "resolve_protein_card",
         "basis": "default",
     }
+
+
+def test_get_card_accepts_the_accession_and_its_reference_alias(resolver):
+    accession_card = sabueso.get_card("P52270", resolver=resolver)
+    for query in ("TcTIM", " tctim "):
+        card = sabueso.get_card(query, resolver=resolver)
+        assert card.id == accession_card.id == "sabueso:protein:uniprot:P52270"
+        assert card.get(canonical_sequence=True) == accession_card.get(
+            canonical_sequence=True
+        )
+        decision = card.quality["entity_resolution"]["decision"]
+        assert decision["query"]["identifier"] == query.strip()
+        assert decision["rules"] == [
+            "reference_protein_alias@1",
+            "active_primary_accession",
+        ]
+        publication, entry = decision["reference_alias"]["sources"]
+        assert publication["record"] == entry["primary_citation"] == "pubmed:9761683"
+        assert publication["reported_name"] == "TcTIM"
+        assert (entry["record"], entry["polymer_entity"]) == ("pdb:1TCD", "1")
+        assert entry["reference_sequence_mapping"] == {"SIFTS": "uniprot:P52270"}
+        assert decision["sources"] == [
+            {"name": "UniProt", "record": "P52270", "retrieved_at": "fixture"}
+        ]
+        restored = Card.from_dict(card.to_dict())
+        assert restored.quality["entity_resolution"]["decision"] == decision
+
+
+def test_get_card_passes_enrichments_to_the_protein_builder(resolver):
+    from sabueso.tools.db.pdbe_kb import FixturePDBeKBClient
+
+    card = sabueso.get_card(
+        "TcTIM",
+        resolver=resolver,
+        structures=["1TCD"],
+        interfaces=True,
+        pdbe_kb_client=FixturePDBeKBClient("temp_data"),
+    )
+    assert card.get(biological_assemblies=True)
+    assert card.get(interfaces=True)
+
+
+def test_get_card_exposes_unresolved_candidates(resolver):
+    with pytest.raises(ResolverError, match="ambiguous") as raised:
+        sabueso.get_card("P00938", resolver=resolver)
+    resolution = raised.value.extra["resolution"]
+    assert resolution["status"] == "ambiguous"
+    assert [item["entity_ref"] for item in resolution["candidates"]] == [
+        "sabueso:protein:uniprot:P60174",
+        "sabueso:protein:uniprot:P60175",
+    ]
+
+
+@pytest.mark.parametrize(
+    "query, error, status",
+    [
+        ("uniprot:TcTIM", ResolverError, "unsupported"),
+        ("P99999", RecordNotFoundError, "not_found"),
+        ("TcTIM", ConnectorError, "error"),
+    ],
+)
+def test_get_card_keeps_unsupported_missing_and_failed_lookups_distinct(
+    query, error, status
+):
+    resolver = EntityResolver(FixtureUniProtClient("temp_data", failing={"P52270"}))
+    with pytest.raises(error) as raised:
+        sabueso.get_card(query, resolver=resolver)
+    assert raised.value.extra["resolution"]["status"] == status
+
+
+def test_get_card_routes_molecules_and_defers_nonmolecular_records(resolver):
+    assert sabueso.get_card("pdb.ligand:BTS", **_molecule_clients()).id == BTS
+    with pytest.raises(ResolverError, match=r"get_tile\(\)") as pdb:
+        sabueso.get_card("pdb_id:1TCD", resolver=resolver)
+    assert pdb.value.extra["resolution"]["entity_ref"] == "pdb:1TCD"
+    with pytest.raises(ResolverError, match=r"get_tile\(\)"):
+        sabueso.get_card("mondo:0014221")
+
+
+def test_get_card_validates_the_query_and_options(resolver):
+    with pytest.raises(ArgumentError):
+        sabueso.get_card(" ")
+    with pytest.raises(argdigest.UnknownArgumentError):
+        sabueso.get_card("TcTIM", resolvr=resolver)
 
 
 @pytest.mark.parametrize("prefix", ["pdb_id", "pdb", "pdbid"])
