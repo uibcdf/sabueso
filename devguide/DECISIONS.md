@@ -1,14 +1,14 @@
 # Sabueso — Decision Log
 
-## Build a molecular Card from a reference identifier or alias (2026-12-08)
+## Build a molecular Card from an identifier or an organism-scoped name (2026-12-08)
 
 `get_card` returns one molecular Card through the existing `resolve` route.
-Failed resolutions retain their decision and candidates. `reference_protein_alias@1`
-recognizes exact bare aliases whose references establish a specific protein.
-For `TcTIM`, the primary publication uses the name and the SIFTS mapping in
-its PDB entry 1TCD anchors entity 1 to UniProt P52270. The alias is part of the
-resolution decision and the Card's molecular names retain their source assertions.
-[Usage and references](../docs/content/user/resolving.md#get-one-molecular-card)
+Failed resolutions retain their decision and candidates. A protein name and
+organism query uses the UniProt protein-name index, including source short names.
+For example, `TIM` resolves within *Trypanosoma cruzi* and *Trypanosoma brucei* to
+their respective reviewed entries. The local reference-alias table was withdrawn
+in favor of search against provider annotations.
+[Usage](../docs/content/user/resolving.md#get-one-molecular-card)
 
 ## Expose quaternary properties through the molecular getter (2026-12-08)
 

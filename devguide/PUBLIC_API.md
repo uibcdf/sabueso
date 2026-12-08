@@ -3,9 +3,10 @@
 ## Molecular inventories and source Tiles
 
 - `sabueso.get_card(query, **options)` builds one molecular Card using `resolve`.
-  A UniProt accession such as `P52270` and its source-backed reference alias
-  `TcTIM` both return the protein Card. Resolution errors retain the status,
-  decision and candidates in `error.extra["resolution"]`.
+  Pass an identifier such as `P52270`, an `EntityQuery`, or `name=` and `organism=`.
+  The last form searches UniProt's protein names, including indexed short names,
+  within the supplied scientific name or NCBI taxonomy ID. Resolution errors
+  retain the status, decision and candidates in `error.extra["resolution"]`.
 - `sabueso.get_deck(pdb_accession_or_molsys)` returns a molecular Deck.
   A PDB input captures its deposited inventory and its entry Tile. A native
   MolSys captures the represented entities. Use `Deck.explore()` to read

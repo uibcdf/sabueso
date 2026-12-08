@@ -6,16 +6,21 @@
 import sabueso as sab
 
 card = sab.get_card("P52270")
-card = sab.get_card("TcTIM")
 ```
 
-Both calls build the protein Card `sabueso:protein:uniprot:P52270`. The reference
-alias `TcTIM` comes from the [primary publication](https://pubmed.ncbi.nlm.nih.gov/9761683/).
-[RCSB 1TCD](https://www.rcsb.org/structure/1TCD) cites that publication and links its
-polymer entity 1 to [UniProt P52270](https://www.uniprot.org/uniprotkb/P52270/entry)
-through SIFTS. The Card stores the lookup rule and source references in
-`card.quality["entity_resolution"]["decision"]`. The alias is matched case-insensitively
-as a bare name and selects that specific reference protein.
+Search by a protein name or short name recorded by UniProt, together with the
+organism:
+
+```python
+card = sab.get_card(name="Triosephosphate isomerase", organism="Trypanosoma cruzi")
+card = sab.get_card(name="TIM", organism=5693)  # Trypanosoma cruzi
+card = sab.get_card(name="TIM", organism=5702)  # Trypanosoma brucei
+```
+
+An NCBI taxonomy ID filters to the exact taxon. An organism-name search can
+include strain entries. The same resolution policy and candidate reporting apply
+to both forms. Abbreviations used in publications, such as `TcTIM` and `TbTIM`,
+are searchable through this route when UniProt indexes them as protein names.
 
 Pass enrichment options such as `structures=["1TCD"]` or `interfaces=True` when
 you need those details. An ambiguous query raises `ResolverError`; the candidates
@@ -41,7 +46,6 @@ print(resolution.decision["route"], resolution.decision["rules"])
 | Query | Entity |
 |---|---|
 | a UniProt accession (`P60174`, `uniprot:P60174`) | protein |
-| a registered reference alias (`TcTIM`) | protein, anchored by cited source records |
 | an isoform (`P60174-3`) | the protein, with the isoform in `resolution.qualifiers` |
 | `pdb_id:<id>` | a structure record with the mapped proteins in `resolution.related` |
 | `EntityQuery(name=..., organism=..., include_subtaxa=False)` | protein, found by name within an organism (taxon id or scientific name) |

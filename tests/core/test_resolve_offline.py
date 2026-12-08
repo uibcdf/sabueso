@@ -53,37 +53,41 @@ def test_a_protein_identifier_resolves_to_its_protein_card(resolver, query):
     }
 
 
-def test_get_card_accepts_the_accession_and_its_reference_alias(resolver):
+def test_get_card_by_name_and_taxon_matches_the_accession(resolver):
     accession_card = sabueso.get_card("P52270", resolver=resolver)
-    for query in ("TcTIM", " tctim "):
-        card = sabueso.get_card(query, resolver=resolver)
-        assert card.id == accession_card.id == "sabueso:protein:uniprot:P52270"
-        assert card.get(canonical_sequence=True) == accession_card.get(
-            canonical_sequence=True
-        )
-        decision = card.quality["entity_resolution"]["decision"]
-        assert decision["query"]["identifier"] == query.strip()
-        assert decision["rules"] == [
-            "reference_protein_alias@1",
-            "active_primary_accession",
-        ]
-        publication, entry = decision["reference_alias"]["sources"]
-        assert publication["record"] == entry["primary_citation"] == "pubmed:9761683"
-        assert publication["reported_name"] == "TcTIM"
-        assert (entry["record"], entry["polymer_entity"]) == ("pdb:1TCD", "1")
-        assert entry["reference_sequence_mapping"] == {"SIFTS": "uniprot:P52270"}
-        assert decision["sources"] == [
-            {"name": "UniProt", "record": "P52270", "retrieved_at": "fixture"}
-        ]
-        restored = Card.from_dict(card.to_dict())
-        assert restored.quality["entity_resolution"]["decision"] == decision
+    card = sabueso.get_card(
+        name="triosephosphate isomerase", organism="5693", resolver=resolver
+    )
+    assert card.id == accession_card.id == "sabueso:protein:uniprot:P52270"
+    assert card.get(canonical_sequence=True) == accession_card.get(
+        canonical_sequence=True
+    )
+    decision = card.quality["entity_resolution"]["decision"]
+    assert decision["query"]["organism"] == 5693
+    assert decision["rules"] == ["name_organism_single_match"]
+    assert decision["sources"][0]["name"] == "UniProt search"
+    restored = Card.from_dict(card.to_dict())
+    assert restored.quality["entity_resolution"]["decision"] == decision
+
+
+def test_get_card_sends_the_short_name_and_organism_to_uniprot(monkeypatch, resolver):
+    fixture_search = resolver.uniprot.search
+
+    def search(name, organism, include_subtaxa):
+        assert (name, organism, include_subtaxa) == ("TIM", "Trypanosoma cruzi", False)
+        return fixture_search("triosephosphate isomerase", 5693)
+
+    monkeypatch.setattr(resolver.uniprot, "search", search)
+    card = sabueso.get_card(name="TIM", organism="Trypanosoma cruzi", resolver=resolver)
+    assert card.id == "sabueso:protein:uniprot:P52270"
 
 
 def test_get_card_passes_enrichments_to_the_protein_builder(resolver):
     from sabueso.tools.db.pdbe_kb import FixturePDBeKBClient
 
     card = sabueso.get_card(
-        "TcTIM",
+        name="triosephosphate isomerase",
+        organism=5693,
         resolver=resolver,
         structures=["1TCD"],
         interfaces=True,
@@ -107,9 +111,10 @@ def test_get_card_exposes_unresolved_candidates(resolver):
 @pytest.mark.parametrize(
     "query, error, status",
     [
-        ("uniprot:TcTIM", ResolverError, "unsupported"),
+        ("TcTIM", ResolverError, "unsupported"),
+        ("TbTIM", ResolverError, "unsupported"),
         ("P99999", RecordNotFoundError, "not_found"),
-        ("TcTIM", ConnectorError, "error"),
+        ("P52270", ConnectorError, "error"),
     ],
 )
 def test_get_card_keeps_unsupported_missing_and_failed_lookups_distinct(
@@ -130,11 +135,26 @@ def test_get_card_routes_molecules_and_defers_nonmolecular_records(resolver):
         sabueso.get_card("mondo:0014221")
 
 
-def test_get_card_validates_the_query_and_options(resolver):
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {},
+        {"query": " "},
+        {"name": "TIM"},
+        {"organism": 5693},
+        {"name": "TIM", "organism": False},
+        {"query": "P52270", "name": "TIM", "organism": 5693},
+        {"name": "TIM", "organism": 5693, "entity_type": "small_molecule"},
+    ],
+)
+def test_get_card_validates_the_number_and_kind_of_search_inputs(arguments):
     with pytest.raises(ArgumentError):
-        sabueso.get_card(" ")
+        sabueso.get_card(**arguments)
+
+
+def test_get_card_refuses_an_unknown_option(resolver):
     with pytest.raises(argdigest.UnknownArgumentError):
-        sabueso.get_card("TcTIM", resolvr=resolver)
+        sabueso.get_card("P52270", resolvr=resolver)
 
 
 @pytest.mark.parametrize("prefix", ["pdb_id", "pdb", "pdbid"])

@@ -26,7 +26,12 @@ from smonitor import signal
 
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.card import Card
-from sabueso.core.errors import ConnectorError, RecordNotFoundError, ResolverError
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    RecordNotFoundError,
+    ResolverError,
+)
 from sabueso.core.source_acquisition import capture_acquisitions
 from sabueso.resolver.entity_resolver import (
     PDB_QUERY_NAMESPACES,
@@ -186,8 +191,10 @@ def resolve(
 @signal(tags=["api"])
 @arg_digest()
 def get_card(
-    query: EntityQuery | str,
+    query: EntityQuery | str | None = None,
     *,
+    name: str | None = None,
+    organism: int | str | None = None,
     entity_type: str | None = None,
     profile: str | None = None,
     curations: Any = None,
@@ -197,14 +204,25 @@ def get_card(
 ) -> Card:
     """Build one molecular Card from an identifier or a supported name.
 
-    For example, ``"P52270"`` and the reference alias ``"TcTIM"`` both select the
-    UniProt reference protein. The options are those of :func:`resolve`.
+    Pass an identifier such as ``"P52270"`` or an ``EntityQuery``. To search
+    UniProt by a recorded protein name or short name, pass both ``name`` and
+    ``organism`` (a scientific name or an NCBI taxonomy ID). The options are those
+    of :func:`resolve`.
 
     If no Card can be built, raise a Sabueso error with the status, decision and
     any candidates in ``error.extra["resolution"]`` when resolution was run.
     Use ``get_tile`` for a database entry or a disease and ``get_deck`` for a PDB
     entry's molecular inventory.
     """
+    if query is None:
+        if name is None or organism is None:
+            raise ArgumentError("Provide query or both name and organism.")
+        if entity_type not in (None, PROTEIN):
+            raise ArgumentError("A name and organism search resolves a protein.")
+        query = EntityQuery(name=name, organism=organism)
+    elif name is not None or organism is not None:
+        raise ArgumentError("Choose either query or the name and organism pair.")
+
     kind, _ = _route(query, entity_type)
     if kind == DISEASE:
         raise ResolverError("Use get_tile() to obtain a disease record.")
