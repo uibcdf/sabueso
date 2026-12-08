@@ -1,5 +1,13 @@
 # Sabueso — Decision Log
 
+## Locate protein copies and represented deposited assemblies (2026-12-08)
+
+`Card.find_in` compares a loaded native system with source-associated deposited
+coordinates. It resolves native indices through the entry revision and the
+polymer-to-UniProt cross-reference. An assembly grouping further requires the
+deposited generator membership and represented operator occurrences. Incomplete
+or conflicting correspondence has a detailed outcome. [Sabueso #159](https://git.uibcdf.org/MolI/sabueso/issues/159)
+
 ## Resolve enzyme synonyms from a supplied BRENDA release (2026-12-08)
 
 Sabueso indexes exact synonyms in a user-supplied official BRENDA JSON release.

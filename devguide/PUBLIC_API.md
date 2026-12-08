@@ -39,6 +39,10 @@
 - `Card.pdb_entries(related_tiles=())` lists captured associations and the
   sources each association cites. A supplied matching Tile adds its exact
   pin. Open an associated entry with `get_tile()`.
+- `Card.find_in(molecular_system, oligomeric_state=None)` locates verified
+  native molecule groups for a UniProt protein Card. `output="both"` retains the
+  coordinate comparison, assembly operators, source citations and coverage.
+  [Molecule extraction example](../docs/content/user/sites_and_interfaces.md#find-the-represented-copies-and-assemblies-in-a-molsys)
 - `sabueso.expand_associations(card, predicates)` builds molecular Cards
   within the requested scope and returns supported links for related Tiles.
 - `sabueso.tools.db.rcsb.explore_entry()` reads the source resource hierarchy.

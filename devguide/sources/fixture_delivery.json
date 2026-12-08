@@ -95,10 +95,10 @@
       "bytes": 484,
       "delivery": "repository",
       "recorded_licence": "CC-BY-4.0",
-      "reviewed": "2026-10-07",
+      "reviewed": "2026-12-08",
       "statement": "https://brenda-enzymes.org/license.php",
       "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
-      "terms_sha256": "7d36177592682a991370ede9bd408b61f6283e02bf87afcfd752e476be0b234e"
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
     },
     {
       "path": "temp_data/brenda/enzyme_class__5.3.1.1.json",
@@ -107,10 +107,10 @@
       "bytes": 346,
       "delivery": "repository",
       "recorded_licence": "CC-BY-4.0",
-      "reviewed": "2026-10-07",
+      "reviewed": "2026-12-08",
       "statement": "https://brenda-enzymes.org/license.php",
       "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
-      "terms_sha256": "7d36177592682a991370ede9bd408b61f6283e02bf87afcfd752e476be0b234e"
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
     },
     {
       "path": "temp_data/brenda/enzyme_class__7.99.99.99999.json",
@@ -119,10 +119,10 @@
       "bytes": 79,
       "delivery": "repository",
       "recorded_licence": "CC-BY-4.0",
-      "reviewed": "2026-10-07",
+      "reviewed": "2026-12-08",
       "statement": "https://brenda-enzymes.org/license.php",
       "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
-      "terms_sha256": "7d36177592682a991370ede9bd408b61f6283e02bf87afcfd752e476be0b234e"
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
     },
     {
       "path": "temp_data/cath/v4_4_0/domain_summary__1cukA01.json",
@@ -1662,6 +1662,18 @@
       "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
       "basis": "Native PubChem-generated property table for caffeine. NLM attribution and terms are stated in temp_data/NOTICE.md.",
       "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
+      "path": "temp_data/uniprot_search/TIM__5693.json",
+      "source_id": "uniprot",
+      "sha256": "ff80518782a961ea7f0b263560700836b4398432401838652bf57bc1b64adc12",
+      "bytes": 5289,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "basis": "Exact UniProtKB TIM protein-name search within taxon 5693. The complete single-result response is used by the archived Card.find_in journey for Sabueso #159.",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
     },
     {
       "path": "temp_data/uniprot_search/tctim_exact_20261208.json",

@@ -103,6 +103,43 @@ coordinate source to identify a deposited assembly. A bare UniProt accession
 can read the protein state and partner residues. The assembly lookup remains
 unqueried until a specific PDB context is supplied.
 
+### Find the represented copies and assemblies in a MolSys
+
+```python
+import molsysmt as msm
+import sabueso as sab
+
+card = sab.get_card(name="TIM", organism=5693)
+molsys = msm.convert("pdb_id:1TCD")
+copies = card.find_in(molsys)  # [[0], [1]]
+dimers = card.find_in(molsys, oligomeric_state="homodimer")  # [[0, 1]]
+one_dimer = msm.extract(molsys, element="molecule", selection=dimers[0])
+```
+
+`find_in` compares the loaded single-model MolSys against deposited coordinates
+for entries associated with the Card. An exact match supports the chain-to-
+molecule correspondence. Grouping also uses the matched entry's assembly
+generators and operators. The result lists zero-based indices in MolSysMT's
+molecule order and omits waters and other nonpolymer molecules from the groups.
+
+```python
+answer = card.find_in(molsys, oligomeric_state="homodimer", output="both")
+print(answer.status, answer.value, answer.sources)
+print(answer.binding["assemblies"][0]["members"])
+```
+
+The detailed answer distinguishes `absent` after evaluation, `unresolved`
+when correspondence is insufficient, `conflicting` declarations and
+`requires_generation` when a verified deposited model lacks a required
+symmetry-generated occurrence. It includes chain labels, operator IDs and
+citations for supported declarations. Use MolSysMT to generate the missing
+copies. Assembly-expanded, edited or reordered inputs whose coordinates and
+topology fail verification return an unresolved result.
+
+Sabueso checks up to 12 associated PDB entries by default. A higher `limit` can
+extend that search. When the entry is known, `structure_ref="pdb:1TCD"` limits
+the comparison to that entry. Supply `rcsb_client=` to read a local archive.
+
 ### Open the detailed PISA report for an assembly
 
 ```python

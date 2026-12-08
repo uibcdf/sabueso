@@ -255,6 +255,7 @@ do not regenerate it to satisfy a later reader.
 | `skempi/skempi_v2.csv` | SKEMPI 2.0 (Jankauskaitė et al. 2019), the 105 rows of the barnase–barstar complexes (1BRS, 1B2S, 1B2U, 1B3S, 1X1W, 1X1X), header kept; a subset of the whole file, rows unchanged | 2.0 (CSV of 2018-06-06) | 2026-09-29 | CC BY 4.0 |
 | `Q4D3W2.json`, `Q4QGX0.json` | UniProtKB (UniProt Consortium), a *T. cruzi* and an *L. major* entry with PHI-base records | release 2026_03 | 2026-09-27 | CC BY 4.0 |
 | `phi_base/*.json` | PHI-base 5 (Zenodo record 21196331), the curation sessions naming Q4D3W2, H2DQH1 and Q4QGX0, as split by `sabueso.tools.db.phi_base.split_release` | 5.6 | 2026-09-27 | CC BY 4.0 (cite PHI-base; Urban et al., Nucleic Acids Res. 2025) |
+| `uniprot_search/TIM__5693.json` | UniProt Consortium, complete public UniProtKB search for `(protein_name:"TIM") AND (organism_id:5693)`, one result P52270. Used in Sabueso #159. | release 2026_04 | 2026-12-08 | [CC BY 4.0](https://rest.uniprot.org/help/license) |
 | `uniprot_search/*.json` | UniProtKB search responses; refreshed with lineage and gene-locus cross-references, and the Trichomonas vaginalis search added, on 2026-09-25 (same release, same results) | release 2026_03 | 2026-09-23 | CC BY 4.0 |
 | `uniprot_search/tctim_exact_20261208.json` | Original UniProtKB response for the exact TcTIM name and taxon 5693 | release 2026_04 | 2026-12-08 | CC BY 4.0 |
 | `alphafold/*.json` | AlphaFold DB (Google DeepMind and EMBL-EBI), prediction API responses | model version 6 | 2026-09-25 | CC BY 4.0 |

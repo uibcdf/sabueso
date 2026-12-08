@@ -195,7 +195,9 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
     )
 
 
-def captured_coordinate_bindings(scope, system, source, tiles, *, capture_groups):
+def captured_coordinate_bindings(
+    scope, system, source, tiles, *, capture_groups, include_deposited=False
+):
     """Check the native system against an archive model held by the Deck."""
     from sabueso.tools.db.rcsb import COORDINATE_REFERENCE_EXPANDED_BYTES
 
@@ -220,6 +222,7 @@ def captured_coordinate_bindings(scope, system, source, tiles, *, capture_groups
         tiles,
         capture_groups=capture_groups,
         check_positions=True,
+        include_deposited=include_deposited,
     )
 
 
@@ -242,6 +245,7 @@ def _archive_bindings(
     capture_groups,
     check_positions=False,
     original=None,
+    include_deposited=False,
 ):
     msm = scope.msm
     entries = _rows(container, "entry")
@@ -314,6 +318,8 @@ def _archive_bindings(
             continue
         label = next(iter(local_labels))
         if label not in axes:
+            if include_deposited:
+                bindings[molecule] = {"label_asym_id": label, "identifier": None}
             continue
         ent, accession, author, regions, sequence = axes[label]
         groups = defaultdict(set)

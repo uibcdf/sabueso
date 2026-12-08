@@ -5,6 +5,17 @@ Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
+## Locate a Card in a native molecular system
+
+[Sabueso #159](https://git.uibcdf.org/MolI/sabueso/issues/159) adds
+`Card.find_in`. The archived UniProt `TIM` search for taxon 5693 and deposited
+1TCD coordinate and graph records give two native copies, `[0]` and `[1]`,
+and one assembly-1 homodimer, `[0, 1]`. Each reported group passed MolSysMT
+molecule extraction. Detailed outcomes retain the source declarations,
+operators and detected gaps. The source-defined symmetry control preserves its
+required operator and leaves the unrepresented copy without a native index.
+[Extraction example](../docs/content/user/sites_and_interfaces.md#find-the-represented-copies-and-assemblies-in-a-molsys)
+
 ## BRENDA synonym lookup
 
 [Sabueso #158](https://git.uibcdf.org/MolI/sabueso/issues/158) adds optional

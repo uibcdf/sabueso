@@ -265,6 +265,37 @@ class Card:
                 )
         return results
 
+    @arg_digest()
+    def find_in(
+        self,
+        molecular_system,
+        *,
+        oligomeric_state=None,
+        output="value",
+        structure_ref=None,
+        limit=12,
+        rcsb_client=None,
+        skip_digestion=False,
+    ):
+        """Locate verified copies or represented oligomers in a loaded MolSys.
+
+        Return groups of zero-based molecule indices in native order. Use
+        ``output="both"`` for match status, assembly declarations, operators and
+        citations. ``structure_ref`` optionally restricts the deposited references
+        compared, and ``limit`` bounds automatic reference searches.
+        """
+        from .card_find_in import find_in
+
+        return find_in(
+            self,
+            molecular_system,
+            oligomeric_state,
+            output,
+            structure_ref,
+            limit,
+            rcsb_client,
+        )
+
     @receiving
     @arg_digest()
     def structures(
