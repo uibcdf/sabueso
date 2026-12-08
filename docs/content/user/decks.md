@@ -103,17 +103,30 @@ protein, while the coordinate correspondence places its annotated positions.
 
 ```python
 molsys = msm.convert(str(coordinate_file))
-q = deck.query(molecular_system=molsys, coordinate_source=coordinate_file)
-indices, sequences = q.proteins.canonical_sequences(return_indices=True)
-sites = q.proteins.annotated_binding_sites()
+scope = dict(molecular_system=molsys, selection='molecule_type == "protein"')
+indices, readings = deck.query(**scope, coordinate_source=coordinate_file).get(
+    canonical_sequence=True,
+    annotated_binding_sites=True,
+    return_indices=True,
+    output="both",
+)
+sequence = readings["canonical_sequence"][0].value
+sites = readings["annotated_binding_sites"][0].value
+site_sources = readings["annotated_binding_sites"][0].sources
 ```
 
 The matched 1TCD original gives indices `[0, 1]` and the same full canonical
-sequence in both cells. Each site keeps its reference position. A verified
-`site["placements"]` entry also carries the copy's zero-based `group_index`.
-The initial coordinate receiver covers single-model deposited inputs with
-unambiguous archive correspondence. To read one site's source statements, request
-`output="both"` and use each citation's `item_indices`.
+sequence in both cells. For this separately loaded MolSys and Deck, omitting
+`coordinate_source` leaves both rows with status `unassigned` and value `None`.
+Each site keeps its reference position. A verified `site["placements"]` entry
+also carries the copy's zero-based `group_index`. The coordinate receiver
+covers single-model deposited inputs with unambiguous archive correspondence.
+Each source citation's `item_indices` identifies the sites it supports.
+
+The {download}`offline molecular-system example <../../../examples/user_journeys/molecular_system_query.py>`
+also reads the formula and InChIKey of the BTS ligand in 1SUX. It uses the
+deposited ligand record and its CCD identifier for an explicit entity assignment.
+Run it from the development checkout with the public fixtures available.
 
 A PDB Tile has its own properties. For example,
 `deck.tile().get(resolution=True, output="both")` returns the deposited

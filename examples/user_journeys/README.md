@@ -5,6 +5,28 @@ Sabueso APIs, public test systems and frozen responses declared in
 `temp_data/NOTICE.md`. These examples are development work in this
 checkout; its local validation is separate from published-package qualification.
 
+## Molecular properties by native molecule
+
+```bash
+python examples/user_journeys/molecular_system_query.py --fixtures temp_data
+```
+
+This offline example uses MolSysMT and the retained public RCSB, UniProt and
+CCD responses. It runs two queries:
+
+- **1TCD.** Both protein copies initially have status `unassigned`. Supplying
+  the original BinaryCIF to the same query binds molecule indices 0 and 1 to
+  UniProt P52270. One call returns the full 251-residue canonical sequence,
+  the annotated binding sites and their citations. The same UniProt positions
+  12 and 14 map to native group indices 8/10 and 257/259, respectively.
+- **1SUX.** The public PDB file bundled with MolSysMT identifies BTS at chain B,
+  residue 401. The example reads its InChIKey from CCD and uses both records in
+  an explicit entity assignment. The query then returns the formula and
+  InChIKey for native molecule 9, citing CCD BTS. The original CCD record reports
+  `formula_weight` as 289.394. In this capture the Card getter reports
+  `unknown_coverage` for molecular weight because the CCD mapper does not
+  project that source field.
+
 ## Human Card exploration
 
 ### Combined protein contexts
