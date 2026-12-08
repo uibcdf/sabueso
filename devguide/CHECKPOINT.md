@@ -14,6 +14,11 @@ BigSolDB 2.0 mirror returned the same 103 caffeine measurements from its
 SMILES and from a native system converted from the public SDF. The PDB
 3PTB component BEN gave an unresolved result because its CCD depiction
 specifies imine stereochemistry that the PubChem record leaves unspecified.
+The direct lookup closeout verified all three output projections and their
+source requests, plus scientific and citation parity with the captured
+getters for shared records. A supplied CID and a structure match now share
+the same BigSolDB read. UniProt selections preserve source errors when the
+sequence needed to apply the selection is unavailable.
 [Direct query design and acceptance](MOLECULAR_QUERY_API_DRAFT.md#direct-molecular-property-lookup)
 
 The Python getter exposes 43 named properties across four Card types and

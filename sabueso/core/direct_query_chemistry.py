@@ -6,7 +6,7 @@ from sabueso.tools.db import pdb_ccd, pubchem
 from sabueso.tools.deck.entity_inventory import _ligand_chemistry
 
 from .errors import ConnectorError
-from .molecular_properties import PropertyAnswer, solubility
+from .molecular_properties import PropertyAnswer
 
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
 
@@ -83,7 +83,7 @@ def ccd_structure(read, declaration):
     return text, {"ccd": record}
 
 
-def compound_reading(read, normalized, bigsoldb_client, *, cid=None):
+def compound_reading(read, normalized, measurements, *, cid=None):
     binding = {"rule": CHEMICAL_RULE, "normalized_smiles": normalized}
     if cid is None:
         match = read(pubchem.get_structure_match, normalized)
@@ -123,6 +123,4 @@ def compound_reading(read, normalized, bigsoldb_client, *, cid=None):
         return PropertyAnswer(
             status="unassigned", reason="source_chemical_representation_not_verified"
         ), binding
-    return solubility(
-        card, card.pinned_ref(), cite=True, client=bigsoldb_client
-    ), binding
+    return measurements(cid, card), binding

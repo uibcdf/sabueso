@@ -132,16 +132,30 @@ class ProteinLookup:
         self.entries = _Entries(uniprot_client)
         self.uniparc_client = uniparc_client
         self.references = reference_sequences or {}
-        self.entry = cache(self._entry)
+        self._entry = cache(self._read_entry)
         self.exact = cache(self._exact)
         self.clues = cache(self._clues)
         self._cards = {}
         self._values = {}
 
-    def _entry(self, accession):
-        result = read_source(uniprot.get_entry, accession, client=self.entries)
-        if isinstance(result, PropertyAnswer) or _entry_matches(result, accession):
+    def _read_entry(self, accession):
+        try:
+            return uniprot.get_entry(accession, client=self.entries)
+        except (ConnectorError, RecordNotFoundError) as exc:
+            return exc
+
+    def entry(self, accession, *, required=False):
+        result = self._entry(accession)
+        if isinstance(result, Exception):
+            if required:
+                raise result
+            return source_failure(result)
+        if _entry_matches(result, accession):
             return result
+        if required:
+            raise ConnectorError(
+                f"UniProt {accession} did not supply a verified primary record."
+            )
         return PropertyAnswer(
             status="unassigned", reason="primary_accession_unverified"
         )

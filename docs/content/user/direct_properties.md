@@ -26,6 +26,10 @@ indices and expressions. Each column follows the selected molecules in order,
 including repeated indices. A selected molecule with no resolved value occupies
 its own slot with `None`. A selection of zero molecules yields empty columns.
 If Sabueso cannot obtain a required PDB model, the public source error explains why.
+A residue selection on a UniProt accession also needs the entry's sequence.
+An offline request or a missing archive record keeps its corresponding source error.
+A whole-accession lookup has a known single slot and reports unqueried properties
+with `not_queried` in detailed output.
 
 ```python
 import molsysmt as msm

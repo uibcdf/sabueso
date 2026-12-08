@@ -1,4 +1,6 @@
+import csv
 import json
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -6,9 +8,15 @@ import pytest
 
 import sabueso as sab
 from sabueso import mirrors
-from sabueso.core.errors import ArgumentError, NotArchivedError, OfflineError
+from sabueso.core.deck import Deck
+from sabueso.core.errors import (
+    ArgumentError,
+    NotArchivedError,
+    OfflineError,
+    RecordNotFoundError,
+)
 from sabueso.tools.db import bigsoldb, pubchem, rcsb, uniparc, uniprot
-from sabueso.tools.db._http import Answer
+from sabueso.tools.db._http import Answer, _answered_at
 
 DATA = Path("temp_data")
 ARCHIVE = DATA / "rcsb_structural_context"
@@ -21,6 +29,35 @@ def no_network(monkeypatch):
         pytest.fail("Direct lookup attempted a network connection.")
 
     monkeypatch.setattr("socket.socket.connect", forbidden)
+
+
+def check_output_modes(read, requests):
+    """All projections must use the same acquisitions and return the same facts."""
+    requests.clear()
+    detail = read("both")
+    expected_requests = requests.copy()
+    assert expected_requests
+
+    def project(answers, attribute):
+        if isinstance(answers, dict):
+            return {key: project(answer, attribute) for key, answer in answers.items()}
+        if isinstance(answers, list):
+            return [getattr(answer, attribute) for answer in answers]
+        return getattr(answers, attribute)
+
+    for mode, attribute in (("value", "value"), ("source", "sources")):
+        requests.clear()
+        assert read(mode) == project(detail, attribute)
+        assert requests == expected_requests
+    return detail, expected_requests
+
+
+def assert_same_knowledge(direct, captured):
+    assert direct.value == captured.value
+    assert direct.sources == captured.sources
+    assert direct.status == captured.status
+    assert direct.coverage == captured.coverage
+    assert direct.alternatives == captured.alternatives
 
 
 def test_deposit_keeps_copy_order_and_shares_one_entry():
@@ -76,6 +113,52 @@ def test_deposit_keeps_copy_order_and_shares_one_entry():
     assert accessions == ["P52270", "P52270"] and entries.requests == ["P52270"] * 4
     assert sab.get("1TCD", selection=[], uniprot_accession=True) == []
 
+    record = sab.create_protein_card_from_file(
+        DATA / "P52270.json", entries.retrieved_at
+    )
+    captured = Deck([record]).get(canonical_sequence=True, taxon_id=True, output="both")
+    requests = []
+
+    class CountModel(Model):
+        def fetch_coordinate_reference(self, accession):
+            requests.append(("model", accession))
+            return super().fetch_coordinate_reference(accession)
+
+        def fetch_structure(self, accession):
+            requests.append(("structure", accession))
+            return super().fetch_structure(accession)
+
+        def fetch_entry_header(self, accession):
+            requests.append(("header", accession))
+            return super().fetch_entry_header(accession)
+
+    class CountEntries(uniprot.FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            requests.append(("entry", accession))
+            return super().fetch_entry(accession)
+
+    def read(output):
+        return sab.get(
+            "1TCD",
+            selection=[1, 0, 1],
+            canonical_sequence=True,
+            taxon_id=True,
+            rcsb_client=CountModel(ARCHIVE),
+            uniprot_client=CountEntries(DATA),
+            output=output,
+        )
+
+    direct, acquired = check_output_modes(read, requests)
+    assert acquired == [
+        ("model", "1TCD"),
+        ("structure", "1TCD"),
+        ("header", "1TCD"),
+        ("entry", "P52270"),
+    ]
+    for key, answers in direct.items():
+        for answer in answers:
+            assert_same_knowledge(answer, captured[key][0])
+
 
 def test_deposit_reference_survives_failed_sequence_and_honours_access_policy(tmp_path):
     pytest.importorskip("molsysmt")
@@ -126,6 +209,50 @@ def test_deposit_reference_survives_failed_sequence_and_honours_access_policy(tm
         ) == ["P52270"]
 
 
+def test_uniprot_selection_preserves_source_errors_and_shares_the_entry(tmp_path):
+    pytest.importorskip("molsysmt")
+    options = {"selection": "group_index == 0", "canonical_sequence": True}
+    with mirrors.using(tmp_path, mode="offline"), pytest.raises(OfflineError):
+        sab.get("uniprot_id:P52270", **options)
+    with (
+        sab.RetrievalArchive(tmp_path / "empty.sqlite").replaying(),
+        pytest.raises(NotArchivedError),
+    ):
+        sab.get("uniprot_id:P52270", **options)
+    with pytest.raises(RecordNotFoundError):
+        sab.get(
+            "uniprot_id:P00001",
+            uniprot_client=uniprot.FixtureUniProtClient(DATA),
+            **options,
+        )
+
+    requests = []
+
+    class Entries(uniprot.FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            requests.append(accession)
+            return super().fetch_entry(accession)
+
+    client = Entries(DATA)
+
+    def read(output):
+        return sab.get(
+            "uniprot_id:P52270",
+            taxon_id=True,
+            uniprot_client=client,
+            output=output,
+            **options,
+        )
+
+    direct, acquired = check_output_modes(read, requests)
+    assert acquired == ["P52270"]
+    card = sab.create_protein_card_from_file(DATA / "P52270.json", client.retrieved_at)
+    captured = card.get(canonical_sequence=True, taxon_id=True, output="both")
+    for key, answers in direct.items():
+        assert len(answers) == 1
+        assert_same_knowledge(answers[0], captured[key])
+
+
 def test_native_mixed_copies_without_deposit_assignment():
     msm = pytest.importorskip("molsysmt")
     model = msm.convert(
@@ -156,6 +283,36 @@ def test_native_mixed_copies_without_deposit_assignment():
         entity_assignments=assignments,
         uniprot_client=uniprot.FixtureUniProtClient(DATA),
     ) == ["P52270", "P60174", None, "P52270", "P60174", "P52270", "P60174"]
+
+    requests = []
+
+    class OneFailure(uniprot.FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            requests.append(accession)
+            return super().fetch_entry(accession)
+
+    source = OneFailure(DATA, failing={"P60174"})
+
+    def read(output):
+        return sab.get(
+            system,
+            canonical_sequence=True,
+            entity_assignments=assignments,
+            uniprot_client=source,
+            output=output,
+        )
+
+    details, acquired = check_output_modes(read, requests)
+    assert acquired == ["P52270", "P60174"]
+    assert [a.status for a in details] == [
+        "known",
+        "unavailable",
+        "not_applicable",
+        "known",
+        "unavailable",
+        "known",
+        "unavailable",
+    ]
     (answer,) = sab.get(
         model,
         selection=[0],
@@ -184,9 +341,12 @@ def test_uniprot_clues_require_declared_name_and_complete_coverage(monkeypatch):
         '(protein_name:"Triosephosphate isomerase, glycosomal") AND (organism_id:5693)'
     )
     total = 1
+    requests = []
 
     def frozen(url, **kwargs):
         assert parse_qs(urlsplit(url).query)["query"] == [expected]
+        requests.append(url)
+        _answered_at("2026-12-08T20:13:28Z")
         return Answer(
             capture.read_bytes(),
             200,
@@ -199,9 +359,22 @@ def test_uniprot_clues_require_declared_name_and_complete_coverage(monkeypatch):
 
     monkeypatch.setattr(uniprot, "urlopen", frozen)
     hints = {"name": "Triosephosphate isomerase, glycosomal", "taxon_id": 5693}
-    result = sab.get(hints=hints, uniprot_accession=True, taxon_id=True, output="both")
+
+    def read(output):
+        return sab.get(
+            hints=hints, uniprot_accession=True, taxon_id=True, output=output
+        )
+
+    result, acquired = check_output_modes(read, requests)
+    assert len(acquired) == 1
     assert result["uniprot_accession"].value == "P52270"
     assert result["taxon_id"].value == 5693
+    card = sab.create_protein_card_from_json(
+        json.loads(capture.read_bytes())["results"][0], "2026-12-08T20:13:28Z"
+    )
+    captured = card.get(uniprot_accession=True, taxon_id=True, output="both")
+    for key, answer in result.items():
+        assert_same_knowledge(answer, captured[key])
     total = 2
     answer = sab.get(hints=hints, uniprot_accession=True, output="both")
     assert (
@@ -224,9 +397,22 @@ def test_sequences_keep_open_identity_and_annotations_per_record():
     native = json.loads((DATA / "P60174.json").read_text())
     seq = "amino_acids_1:" + native["sequence"]["value"]
     three = msm.convert(seq, to_form="string:amino_acids_3")
+    requests = []
+
+    class UniParc(uniparc.FixtureUniParcClient):
+        def records(self, checksum, limit):
+            requests.append(("UniParc", checksum))
+            return super().records(checksum, limit)
+
+    class Entries(uniprot.FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            requests.append(("UniProt", accession))
+            return super().fetch_entry(accession)
+
+    entries = Entries(DATA)
     controls = dict(
-        uniparc_client=uniparc.FixtureUniParcClient(),
-        uniprot_client=uniprot.FixtureUniProtClient(DATA),
+        uniparc_client=UniParc(),
+        uniprot_client=entries,
     )
     for text in (seq, three):
         indices, readings = sab.get(
@@ -251,6 +437,23 @@ def test_sequences_keep_open_identity_and_annotations_per_record():
             "natural_variant"
         }
         assert {citation.record_id for citation in human.sources} == {"P60174"}
+
+    def read(output):
+        return sab.get(
+            seq, selection=[0, 0], sequence_changes=True, output=output, **controls
+        )
+
+    details, acquired = check_output_modes(read, requests)
+    assert acquired[0][0] == "UniParc" and acquired[1:]
+    assert len(acquired) == len(set(acquired))
+    for candidate in details[0].binding["candidates"]:
+        accession = candidate["record_id"]
+        card = sab.create_protein_card_from_file(
+            DATA / f"{accession}.json", entries.retrieved_at
+        )
+        assert_same_knowledge(
+            candidate["answer"], card.get(sequence_changes=True, output="both")
+        )
     (filtered,) = sab.get(
         seq, hints={"taxon_id": 9606}, taxon_id=True, output="both", **controls
     )
@@ -272,33 +475,90 @@ def test_sequences_keep_open_identity_and_annotations_per_record():
     assert (
         contradiction.value is None and contradiction.reason == "source_taxon_differs"
     )
+    requests.clear()
     with pytest.raises(ArgumentError):
-        sab.get("1TCD", molecular_weight=True)
+        sab.get(seq, molecular_weight=True, **controls)
+    assert requests == []
 
 
 def test_smiles_and_native_caffeine_share_measurements_and_citations():
     msm = pytest.importorskip("molsysmt")
     model = msm.convert(msm.systems["caffeine"]["caffeine.sdf"])
-    client = pubchem.FixturePubChemClient(DATA, retrieved_at="2026-12-08")
+    assert msm.get(model, n_atoms=True, n_groups=True) == [24, 0]
+    requests = []
+
+    class PubChem(pubchem.FixturePubChemClient):
+        def structure(self, notation, structure):
+            requests.append(("structure", structure))
+            return super().structure(notation, structure)
+
+        def compound(self, cid):
+            requests.append(("compound", cid))
+            return super().compound(cid)
+
+    class BigSolDB(bigsoldb.FixtureBigSolDBClient):
+        def fetch_solubility(self, cid):
+            requests.append(("measurements", cid))
+            return super().fetch_solubility(cid)
+
+    client = PubChem(DATA, retrieved_at="2026-12-08")
     options = dict(
         solubility=True,
         pubchem_client=client,
-        bigsoldb_client=bigsoldb.FixtureBigSolDBClient(
-            DATA / "bigsoldb/caffeine_2_0.json"
+        bigsoldb_client=BigSolDB(DATA / "bigsoldb/caffeine_2_0.json"),
+    )
+    (answer,), acquired = check_output_modes(
+        lambda output: sab.get(CAFFEINE, output=output, **options),
+        requests,
+    )
+    assert acquired == [
+        ("structure", CAFFEINE.removeprefix("smiles:")),
+        ("compound", "2519"),
+        ("measurements", "2519"),
+    ]
+    indices, (single_copy,) = sab.get(
+        model, selection=[0], return_indices=True, output="both", **options
+    )
+    assert indices == [0]
+
+    pair = msm.merge([model, model], keep_ids=False)
+    entity = int(msm.get(pair, element="molecule", entity_index=True)[0])
+    (assigned, native, repeat), acquired = check_output_modes(
+        lambda output: sab.get(
+            pair,
+            selection=[0, 1, 0],
+            output=output,
+            entity_assignments={
+                entity: {
+                    "identifier": "pubchem:2519",
+                    "source": "fixture",
+                    "record": "2519",
+                    "locator": "first copy",
+                }
+            },
+            **options,
         ),
+        requests,
     )
-    (answer,) = sab.get(CAFFEINE, output="both", **options)
-    indices, (native,) = sab.get(
-        model, selection=[0], output="both", return_indices=True, **options
-    )
-    assert indices == [0] and answer.status == native.status == "known"
-    assert len(answer.value) == len(native.value) == 103
-    assert answer.value == native.value and answer.sources == native.sources
+    assert acquired == [
+        ("compound", "2519"),
+        ("measurements", "2519"),
+        ("structure", CAFFEINE.removeprefix("smiles:")),
+    ]
+    assert assigned.binding["assignment"]["identifier"] == "pubchem:2519"
+    assert native.binding["assignment"] is None
+    assert len(answer.value) == 103 and answer.status == "known"
     assert native.binding["input_smiles"] != answer.binding["input_smiles"]
     assert native.binding["source_smiles"] == answer.binding["source_smiles"]
     assert native.binding["cid"] == answer.binding["cid"] == "2519"
-    assert sab.get(CAFFEINE, output="source", **options) == [answer.sources]
-    assert sab.get(CAFFEINE, **options) == [answer.value]
+    card = sab.create_compound_card_from_file(
+        DATA / "pubchem/2519.json", client.retrieved_at
+    )
+    captured = card.get(
+        solubility=True, output="both", bigsoldb_client=options["bigsoldb_client"]
+    )
+    for detail in [answer, single_copy, assigned, native, repeat]:
+        assert_same_knowledge(detail, captured)
     (unconfigured,) = sab.get(CAFFEINE, solubility=True, output="both")
     assert unconfigured.status == "not_queried"
 
@@ -366,3 +626,146 @@ def test_solubility_does_not_cross_chemical_state_or_unreadable_mirror(tmp_path)
     msm.set(native, element="bond", selection=[0], bond_order=None)
     (incomplete,) = sab.get(native, **options)
     assert incomplete.reason == "insufficient_chemical_state"
+
+
+@pytest.mark.parametrize(
+    ("observed", "reference"),
+    [
+        ("[13CH3]n1c(=O)c2c(ncn2C)n(C)c1=O", CAFFEINE.removeprefix("smiles:")),
+        ("Cn1c(=O)c2c([nH+]cn2C)n(C)c1=O", CAFFEINE.removeprefix("smiles:")),
+        ("C[C@H](O)F", "C[C@@H](O)F"),
+    ],
+    ids=["isotope", "charge", "stereo"],
+)
+def test_selected_ligand_refuses_a_different_source_graph(
+    tmp_path, observed, reference
+):
+    msm = pytest.importorskip("molsysmt")
+    chem = pytest.importorskip("rdkit.Chem")
+    sdf = tmp_path / "observed.sdf"
+    sdf.write_text(
+        chem.MolToMolBlock(chem.AddHs(chem.MolFromSmiles(observed))) + "$$$$\n"
+    )
+    system = msm.convert(str(sdf), stereo_engine="rdkit")
+    calls = []
+
+    class BroadMatch:
+        """Simulate a source returning a different form for a structure query."""
+
+        def structure(self, notation, structure):
+            return {"retrieved_at": "fixture", "cids": ["1234"], "fault": None}
+
+        def compound(self, cid):
+            return {
+                "retrieved_at": "fixture",
+                "record": {
+                    "PropertyTable": {
+                        "Properties": [
+                            {
+                                "CID": int(cid),
+                                "SMILES": reference,
+                                "InChIKey": chem.MolToInchiKey(
+                                    chem.MolFromSmiles(reference)
+                                ),
+                            }
+                        ]
+                    }
+                },
+            }
+
+    class NoMeasurements:
+        def fetch_solubility(self, cid):
+            calls.append(cid)
+            return [], True
+
+    indices, (answer,) = sab.get(
+        system,
+        selection=[0],
+        return_indices=True,
+        solubility=True,
+        pubchem_client=BroadMatch(),
+        bigsoldb_client=NoMeasurements(),
+        output="both",
+    )
+    assert indices == [0]
+    assert (answer.status, answer.reason, answer.value) == (
+        "unassigned",
+        "source_chemical_representation_not_verified",
+        None,
+    )
+    assert answer.binding["source_smiles"] == reference
+    assert calls == []
+
+
+def test_solubility_uses_the_installed_snapshot_and_distinguishes_empty_reads(
+    tmp_path, monkeypatch
+):
+    import pyunitwizard as puw
+
+    client = pubchem.FixturePubChemClient(DATA, retrieved_at="2026-12-08")
+    fixture = DATA / "bigsoldb/caffeine_2_0.json"
+    rows = json.loads(fixture.read_bytes())["compounds"]["2519"]
+    first = next(r["record"] for r in rows if r["row"] == 3812)
+    csv_path = tmp_path / "csv"
+    with csv_path.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=first)
+        writer.writeheader()
+        writer.writerow(first)
+    # Check the actual installer and reader with a small, separately pinned snapshot.
+    monkeypatch.setattr(bigsoldb, "SIZE", csv_path.stat().st_size)
+    monkeypatch.setattr(bigsoldb, "SHA256", sha256(csv_path.read_bytes()).hexdigest())
+    monkeypatch.setattr(bigsoldb, "ROW_COUNT", 1)
+    info = mirrors.install("bigsoldb", from_file=csv_path, mirror_dir=tmp_path)
+    options = dict(solubility=True, pubchem_client=client, output="both")
+    with mirrors.using(tmp_path, mode="offline", releases={"bigsoldb": "2.0"}):
+        (installed,) = sab.get(CAFFEINE, **options)
+        (item,) = installed.value
+        assert item["solvent"] == "ethanol"
+        assert puw.get_value(item["temperature"], to_unit="kelvin") == pytest.approx(
+            293.2
+        )
+        (citation,) = installed.sources
+        assert citation.locator[1] == 1 and citation.revision == "2.0"
+
+        snapshot = Path(info["directory"]) / bigsoldb.FILENAME
+        snapshot.write_bytes(b"unreadable")
+        (damaged,) = sab.get(CAFFEINE, **options)
+        assert damaged.status == "unavailable" and damaged.value is None
+
+        nonempty = tmp_path / "nonempty.json"
+        nonempty.write_text(
+            json.dumps({"release_sha256": bigsoldb.SHA256, "compounds": {"2519": rows}})
+        )
+        (supplied,) = sab.get(
+            CAFFEINE,
+            bigsoldb_client=bigsoldb.FixtureBigSolDBClient(nonempty),
+            **options,
+        )
+        by_row = {
+            cite.locator[1]: supplied.value[cite.item_indices[0]]
+            for cite in supplied.sources
+        }
+        for row, kelvin in ((3812, 293.2), (3813, 298.2)):
+            assert by_row[row]["solvent"] == "ethanol"
+            assert puw.get_value(
+                by_row[row]["temperature"], to_unit="kelvin"
+            ) == pytest.approx(kelvin)
+        assert by_row[26581]["solvent"] == "water"
+        assert puw.get_value(
+            by_row[26581]["value"], to_unit="dimensionless"
+        ) == pytest.approx(0.00193)
+
+        for compounds, status, value in (
+            ({"2519": []}, "not_stated", []),
+            ({}, "partial", None),
+        ):
+            source = tmp_path / "coverage.json"
+            source.write_text(
+                json.dumps({"release_sha256": bigsoldb.SHA256, "compounds": compounds})
+            )
+            (empty,) = sab.get(
+                CAFFEINE,
+                bigsoldb_client=bigsoldb.FixtureBigSolDBClient(source),
+                **options,
+            )
+            assert (empty.status, empty.value, empty.sources) == (status, value, [])

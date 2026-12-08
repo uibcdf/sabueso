@@ -156,9 +156,18 @@ def _compound_lookup(pubchem_client, bigsoldb_client):
     def read(method, identifier):
         return read_source(method, identifier, client=pubchem_client)
 
+    by_cid = {}
+
+    def measurements(cid, card):
+        if cid not in by_cid:
+            by_cid[cid] = PROPERTIES["solubility"].reader(
+                card, card.pinned_ref(), cite=True, client=bigsoldb_client
+            )
+        return by_cid[cid]
+
     @cache
     def lookup(normalized, cid):
-        return read_source(compound_reading, read, normalized, bigsoldb_client, cid=cid)
+        return read_source(compound_reading, read, normalized, measurements, cid=cid)
 
     return lookup
 
@@ -531,13 +540,14 @@ def _single_input(msm, system, form, selection, keys, protein, compound):
         indices = selection
     else:
         if topology is None and accession is not None:
-            envelope = protein.entry(accession)
-            if isinstance(envelope, PropertyAnswer):
+            envelope = protein.entry(accession, required=True)
+            sequence = (envelope["record"].get("sequence") or {}).get("value")
+            if not isinstance(sequence, str) or not sequence:
                 raise ConnectorError(
-                    "The UniProt sequence is needed for this selection."
+                    f"UniProt {accession} did not supply the sequence needed for this selection."
                 )
             topology = msm.convert(
-                "amino_acids_1:" + envelope["record"]["sequence"]["value"],
+                "amino_acids_1:" + sequence,
                 to_form="molsysmt.Topology",
             )
         elif topology is None:
