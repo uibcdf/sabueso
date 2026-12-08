@@ -7,6 +7,7 @@ from functools import partial
 from math import isfinite
 from typing import Any
 
+from . import quaternary_properties
 from .errors import StorageError
 from .snapshot import canonical_json
 from .source_assertion_store import assertion_value
@@ -1233,6 +1234,34 @@ PROPERTIES = {
         study_enrollment,
         "The reported participant count and enrollment type, such as actual or estimated.",
         tile_types=("clinical_study",),
+    ),
+    "oligomeric_state": Property(
+        quaternary_properties.oligomeric_state,
+        "Reported protein subunit statements with exact recognized states and counts.",
+        card_types=("protein",),
+        shortcut="deck.proteins.oligomeric_state()",
+        direct_route="protein",
+    ),
+    "biological_assemblies": Property(
+        quaternary_properties.biological_assemblies,
+        "Deposited assembly declarations with their structure identifiers and stoichiometry.",
+        card_types=("protein",),
+        tile_types=("pdb_entry",),
+        shortcut="deck.proteins.biological_assemblies()",
+        direct_route="protein",
+    ),
+    "interfaces": Property(
+        quaternary_properties.interfaces,
+        "Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly.",
+        card_types=("protein",),
+        tile_types=("pdb_assembly",),
+        shortcut="deck.proteins.interfaces()",
+        direct_route="protein",
+    ),
+    "pisa_summary": Property(
+        quaternary_properties.pisa_summary,
+        "The captured PDBePISA assembly summary with computed surface area and interface count.",
+        tile_types=("pdb_assembly",),
     ),
 }
 

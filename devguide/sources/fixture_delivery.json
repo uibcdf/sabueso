@@ -1674,6 +1674,30 @@
       "statement": "https://rest.uniprot.org/help/license",
       "basis": "Original UniProtKB search response for exact TcTIM name and taxon. Licence, release, outcome and attribution are stated in temp_data/NOTICE.md.",
       "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
+    },
+    {
+      "path": "temp_data/pdbe_pisa/assembly__1TCD__1.json",
+      "source_id": "pdbe_pisa",
+      "sha256": "eb82c009f47f81f9bf97cdee4a3551918f1596de6cf952e1d690a61c37b95fec",
+      "bytes": 469,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://github.com/PDBe-KB/pdbe-pisa-json#license",
+      "basis": "Original PISA-lite assembly-scoped response for the public 1TCD validation entry. Attribution and exact source appear in the fixture notice.",
+      "terms_sha256": "b0de58b17e512bf3868df08e9e1110baf7e9404cc59937505b8e3da3e193f30b"
+    },
+    {
+      "path": "temp_data/pdbe_pisa/interface__1TCD__1__1.json",
+      "source_id": "pdbe_pisa",
+      "sha256": "d30caa5ecc20ad75c4f5af2d830c2407c685b06f9e0e72b45004bd27eef9d6c5",
+      "bytes": 52181,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://github.com/PDBe-KB/pdbe-pisa-json#license",
+      "basis": "Original PISA-lite assembly-scoped response for the public 1TCD validation entry. Attribution and exact source appear in the fixture notice.",
+      "terms_sha256": "b0de58b17e512bf3868df08e9e1110baf7e9404cc59937505b8e3da3e193f30b"
     }
   ],
   "local_qualification_tests": {

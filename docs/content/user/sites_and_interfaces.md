@@ -66,6 +66,83 @@ rule. [Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
 
 ## Oligomer and interfaces
 
+### Read the reported state, assemblies and interfaces
+
+```python
+import sabueso as sab
+
+card, _ = sab.resolve_protein_card("P52270", structures=["1TCD"], interfaces=True)
+known = card.get(
+    oligomeric_state=True, biological_assemblies=True, interfaces=True, output="both"
+)
+
+indices, by_copy = sab.get(
+    "pdb_id:1TCD",
+    selection='molecule_type == "protein"',
+    oligomeric_state=True,
+    biological_assemblies=True,
+    interfaces=True,
+    return_indices=True,
+    output="both",
+)
+```
+
+`oligomeric_state` keeps each original protein subunit statement. A recognized
+standalone term such as `Homodimer` supplies the normalized state, subunit count
+and composition through `literal_oligomeric_state@1`. Qualified or unfamiliar
+text remains readable with the normalized fields unset. An unqualified
+`Dimer` supplies a count of two and leaves composition unspecified.
+`deck.proteins.oligomeric_state()`, `.biological_assemblies()` and
+`.interfaces()` offer the same captured properties.
+
+The Card returns its captured PDB assembly declarations and PDBe-KB's
+partner-specific residue records. A direct PDB lookup verifies each molecule's
+original label asym ID for the assembly list, and keeps PDBe-KB residues linked
+to that entry. An independent native system requires a verified original
+coordinate source to identify a deposited assembly. A bare UniProt accession
+can read the protein state and partner residues. The assembly lookup remains
+unqueried until a specific PDB context is supplied.
+
+### Open the detailed PISA report for an assembly
+
+```python
+declaration = next(
+    row
+    for row in known["biological_assemblies"].value
+    if row["structure_ref"] == "pdb:1TCD"
+)
+entry = sab.get_tile(declaration["structure_ref"])
+assembly = entry.assembly(declaration["id"], pisa=True)
+report = assembly.get(pisa_summary=True, interfaces=True, output="both")
+
+interface = report["interfaces"].value[0]
+print(interface["chains"], interface["interface_area"])
+print(interface["contact_counts"])
+print(interface["contacts"]["hydrogen_bonds"][0])
+```
+
+The assembly Tile keeps the RCSB declaration and the original PDBePISA
+responses under their respective citations. Interface rows carry source
+contact types, both atom identifiers and distances as PyUnitWizard quantities.
+The `reported` field keeps the native contact and residue arrays, including
+the original author, label and UniProt numbering. The exact report reopens from
+the saved Tile or from an entry reading saved with that assembly. PDBe-KB's
+protein-level interface records and PISA's assembly-specific contact records
+have their own scopes and citations. [PDBe PISA-lite API](https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite)
+
+The PISA response states its method version in the assembly summary. The
+coordinate revision comes from the captured RCSB declaration. The binding
+checks the requested assembly, the stated polymer count and original chain
+labels when present.
+
+The detailed capture reads the declared interface count and each numbered
+interface from the explicit assembly. If a required response is unavailable
+or its identifiers conflict, the acquisition raises a source error. For
+source-only reads use `pdbe_pisa.get_assembly` and `pdbe_pisa.get_interface`
+in `sabueso.tools.db`.
+
+### Inspect the full captured view
+
 The examples below describe development behavior planned for 0.15.0: default
 `interface_site_agreement@3` and `oligomer_explanation@3`. Published 0.14.0 uses
 `@2`; explicit historical readers remain available as described below.

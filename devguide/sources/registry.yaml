@@ -1108,6 +1108,23 @@ resources:
       reviewed: 2026-09-29
     module: [sabueso.tools.db.pdbe_kb]
     links: ["#28", "#40"]
+  - id: pdbe_pisa
+    name: PDBePISA
+    url: https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite
+    category: sites_families
+    status: in_use
+    description: Computed summary and per-interface atom and residue records for a single deposited assembly.
+    since: 2026-12-08
+    reason: Preserve original assembly-scoped contact records alongside the PDB declaration.
+    access: Explicit PDBe PISA-lite assembly and individual interface JSON endpoints through the shared transport, with public offline fixtures.
+    licence: CC BY 4.0
+    terms:
+      source_names: [PDBePISA]
+      licence: CC-BY-4.0
+      attribution: PDBe-KB and CCP4, EMBL-EBI, PDBePISA data, CC BY 4.0.
+      statement: https://github.com/PDBe-KB/pdbe-pisa-json#license
+      reviewed: 2026-12-08
+    module: [sabueso.tools.db.pdbe_pisa, sabueso.mappings.pdbe_pisa]
   - id: interpro
     name: InterPro and member databases (Pfam, CDD, PANTHER, PROSITE, SUPFAM, Gene3D/CATH)
     url: https://www.ebi.ac.uk/interpro/

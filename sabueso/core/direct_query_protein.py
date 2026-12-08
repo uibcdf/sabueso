@@ -4,7 +4,7 @@ from dataclasses import replace
 from functools import cache
 
 from sabueso.mappings.uniparc import AMINO_ACIDS, REFERENCE
-from sabueso.tools.db import uniprot
+from sabueso.tools.db import pdbe_kb, uniprot
 from sabueso.tools.db._record import source_record
 from sabueso.tools.deck.entity_inventory import _alignment_candidates
 from sabueso.tools.sequence import find_protein_candidates
@@ -126,17 +126,27 @@ class _Entries:
 
 
 class ProteinLookup:
-    def __init__(self, msm, hints, uniprot_client, uniparc_client, reference_sequences):
+    def __init__(
+        self,
+        msm,
+        hints,
+        uniprot_client,
+        uniparc_client,
+        reference_sequences,
+        pdbe_kb_client=None,
+    ):
         self.msm = msm
         self.hints = hints
         self.entries = _Entries(uniprot_client)
         self.uniparc_client = uniparc_client
+        self.pdbe_kb_client = pdbe_kb_client
         self.references = reference_sequences or {}
         self._entry = cache(self._read_entry)
         self.exact = cache(self._exact)
         self.clues = cache(self._clues)
         self._cards = {}
         self._values = {}
+        self._interface_cards = {}
 
     def _read_entry(self, accession):
         try:
@@ -160,7 +170,7 @@ class ProteinLookup:
             status="unassigned", reason="primary_accession_unverified"
         )
 
-    def property(self, key, envelope):
+    def property(self, key, envelope, *, acquire_interfaces=False, structure_ref=None):
         if isinstance(envelope, PropertyAnswer):
             return envelope
         accession = envelope["record"]["primaryAccession"]
@@ -168,6 +178,17 @@ class ProteinLookup:
             self._cards[accession] = uniprot.create_protein_card_from_json(
                 envelope["record"], envelope["retrieved_at"]
             )
+        if key == "biological_assemblies":
+            return PropertyAnswer(
+                status="not_queried", reason="explicit_pdb_assembly_context_required"
+            )
+        if key == "interfaces":
+            if not acquire_interfaces:
+                return PropertyAnswer(
+                    status="not_queried",
+                    reason="candidate_interface_source_not_queried",
+                )
+            return self._interfaces(accession, structure_ref)
         if (accession, key) not in self._values:
             card = self._cards[accession]
             self._values[accession, key] = PROPERTIES[key].reader(
@@ -175,13 +196,54 @@ class ProteinLookup:
             )
         return self._values[accession, key]
 
-    def assigned(self, key, accession):
+    def _interfaces(self, accession, structure_ref):
+        from sabueso.mappings.pdbe_kb import map_interfaces
+
+        if accession not in self._interface_cards:
+            response = read_source(
+                pdbe_kb.get_interface_residues, accession, client=self.pdbe_kb_client
+            )
+            if isinstance(response, PropertyAnswer):
+                self._interface_cards[accession] = response
+            else:
+                mapped = map_interfaces(
+                    {
+                        "accession": accession,
+                        "record": response["record"],
+                    },
+                    response["retrieved_at"],
+                )
+                original = self._cards[accession]
+                card = type(original).from_dict(original.to_dict())
+                for assertion in mapped["source_assertions"]:
+                    card.source_assertion_store.add(assertion)
+                for relationship in mapped["relationships"]:
+                    card.relationship_store.add(relationship)
+                self._interface_cards[accession] = (
+                    card
+                    if mapped["relationships"]
+                    else PropertyAnswer(
+                        [],
+                        status="not_stated",
+                        coverage=[{"source": "PDBe-KB", "count": 0}],
+                    )
+                )
+        card = self._interface_cards[accession]
+        if isinstance(card, PropertyAnswer):
+            return card
+        return PROPERTIES["interfaces"].reader(
+            card, card.pinned_ref(), cite=True, structure_ref=structure_ref
+        )
+
+    def assigned(self, key, accession, *, structure_ref=None):
         envelope = self.entry(accession)
         if not isinstance(envelope, PropertyAnswer):
             reason = _check_hints(envelope, self.hints)
             if reason:
                 return PropertyAnswer(status="unassigned", reason=reason)
-        return self.property(key, envelope)
+        return self.property(
+            key, envelope, acquire_interfaces=True, structure_ref=structure_ref
+        )
 
     def _clues(self):
         result = read_source(
@@ -338,7 +400,7 @@ class ProteinLookup:
             for accession, entry, basis in checks
         ]
         if not isinstance(answer, PropertyAnswer):
-            answer = self.property(key, answer)
+            answer = self.property(key, answer, acquire_interfaces=True)
         return replace(
             answer, binding={**binding, "candidates": candidates, "search": detail}
         )

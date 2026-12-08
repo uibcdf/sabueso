@@ -528,6 +528,13 @@
    "statement": "https://www.ebi.ac.uk/pdbe/pdbe-kb/",
    "reviewed": "2026-09-29"
   },
+  "PDBePISA": {
+   "registry_id": "pdbe_pisa",
+   "licence": "CC-BY-4.0",
+   "attribution": "PDBe-KB and CCP4, EMBL-EBI, PDBePISA data, CC BY 4.0.",
+   "statement": "https://github.com/PDBe-KB/pdbe-pisa-json#license",
+   "reviewed": "2026-12-08"
+  },
   "PHI-base": {
    "registry_id": "phi_base",
    "licence": "CC-BY-4.0",

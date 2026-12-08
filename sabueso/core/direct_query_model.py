@@ -151,7 +151,10 @@ def model_context(scope, system, client, *, deposit, coordinate_source, position
             if index is not None:
                 labels.setdefault(index, set()).add(by_atom[atom]["label_asym_id"])
         rows = {
-            index: by_label[next(iter(names))]
+            index: {
+                **by_label[next(iter(names))],
+                "coordinate_label_asym_id": next(iter(names)),
+            }
             for index, names in labels.items()
             if len(names) == 1 and next(iter(names)) in by_label
         }

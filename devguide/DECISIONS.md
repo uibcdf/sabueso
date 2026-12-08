@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Expose quaternary properties through the molecular getter (2026-12-08)
+
+The protein census exposes `oligomeric_state`, `biological_assemblies` and
+`interfaces`. Exact subunit labels retain the original source text and
+`literal_oligomeric_state@1`. PDB declarations preserve the deposited assembly
+scope and PDBe-KB records retain partner residues and their PDB occurrences.
+An assembly Tile can explicitly capture source-specific PDBePISA summaries and
+numbered interfaces alongside the original RCSB declaration. The source capture
+has its own citations and restores from that assembly's pinned reading.
+[Quaternary properties and PDBePISA](../docs/content/user/sites_and_interfaces.md#oligomer-and-interfaces)
+
 ## Read properties directly from a molecular system or clues (2026-12-08)
 
 `sab.get` accepts MolSysMT molecular forms and a separate `hints`

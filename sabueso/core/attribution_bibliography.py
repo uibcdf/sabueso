@@ -268,6 +268,12 @@ _DESCRIPTIONS = {
         "title": "PDBe API: entry-wide validation metrics and percentiles",
         "url": "https://www.ebi.ac.uk/pdbe/api/",
     },
+    "PDBePISA": {
+        "id": "url:https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite",
+        "type": "dataset",
+        "title": "PDBePISA assembly and interface data",
+        "url": "https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite",
+    },
     "SIFTS": {
         "id": "url:https://www.ebi.ac.uk/pdbe/docs/sifts/",
         "type": "dataset",

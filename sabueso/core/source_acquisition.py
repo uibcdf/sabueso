@@ -35,6 +35,7 @@ COVERAGE = {
         "PDB CCD",
         "UniChem",
         "PDBe-KB",
+        "PDBePISA",
         "AlphaFold DB",
         "InterPro",
         "MONDO",

@@ -7,7 +7,7 @@ See [ONBOARDING](ONBOARDING.md) for project context and the November
 
 ## Python property census
 
-The direct `sab.get` API uses the same census for five properties. A live
+The direct `sab.get` API uses the same census. A live
 1TCD lookup returned `P52270` and the 251-residue canonical sequence for
 both native protein copies. A live PubChem lookup followed by the pinned
 BigSolDB 2.0 mirror returned the same 103 caffeine measurements from its
@@ -21,14 +21,20 @@ the same BigSolDB read. UniProt selections preserve source errors when the
 sequence needed to apply the selection is unavailable.
 [Direct query design and acceptance](MOLECULAR_QUERY_API_DRAFT.md#direct-molecular-property-lookup)
 
-The Python getter exposes 43 named properties across four Card types and
+The Python getter exposes 47 named properties across four Card types and
 six Tile kinds. The same registry supplies keyword admission, property
-discovery and the generated user reference. The four additions expose
+discovery and the generated user reference. The earlier census extension exposed
 MONDO synonym types and declared equivalences plus ClinicalTrials.gov study
 phases and the reported enrollment count and type. The selected query, Tile
 and saved disease journey checks passed 85 cases. The clinical acquisition
 and new getter cases passed a separate 57-case selection. Sphinx built the
 updated reference with warnings fatal.
+
+The quaternary getters add protein subunit states, deposited biological
+assemblies and PDBe-KB partner residues. The assembly Tile can explicitly
+acquire the PDBePISA summary and complete named interfaces. The public 1TCD
+capture exercises separate RCSB and PISA citations, physical quantities,
+original contact arrays and source-free reopening.
 
 For the preceding 39-property checkpoint, Linux Python 3.14.10 in the
 editable `MolI_dev@3.14` profile passed 179 selected offline cases across

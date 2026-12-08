@@ -41,6 +41,7 @@ from sabueso.core.molecular_query import (
     _query_options,
     _selection,
 )
+from sabueso.core.quaternary_properties import deposited_assemblies
 from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.tools.db import rcsb
 from sabueso.tools.db._mirror import client_for
@@ -65,6 +66,7 @@ def _options(
     pubchem_client,
     ccd_client,
     bigsoldb_client,
+    pdbe_kb_client,
     skip_digestion=False,
 ):
     return (
@@ -204,7 +206,9 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
     if coordinate and key == "uniprot_accession" and not protein.hints:
         answer = _deposited_accession(accession, coordinate, tile, row)
     else:
-        answer = protein.assigned(key, accession)
+        answer = protein.assigned(
+            key, accession, structure_ref=tile.subject_ref if coordinate else None
+        )
     if answer.value and PROPERTIES[key].positional:
         value = deepcopy(answer.value)
         verified = coordinate
@@ -334,7 +338,12 @@ def _native_rows(
     read_ccd,
 ):
     bindings, deposited, tile, reason = coordinates
-    proteins = [key for key in keys if PROPERTIES[key].direct_route == "protein"]
+    assemblies_requested = "biological_assemblies" in keys
+    proteins = [
+        key
+        for key in keys
+        if PROPERTIES[key].direct_route == "protein" and key != "biological_assemblies"
+    ]
     rows = {}
     for index in scope.indices:
         if index in rows:
@@ -352,6 +361,18 @@ def _native_rows(
             "selected_groups": scope.selected_groups,
         }
         column = {}
+        if assemblies_requested:
+            row = deposited.get(index)
+            if scope.types[index] != "protein":
+                assembly = _incompatible()
+            elif tile and row:
+                assembly = deposited_assemblies(tile, row["coordinate_label_asym_id"])
+            else:
+                assembly = context_error or PropertyAnswer(
+                    status="not_queried",
+                    reason=reason or "explicit_pdb_assembly_context_required",
+                )
+            column["biological_assemblies"] = assembly
         if compound is not None:
             column["solubility"] = _compound_cell(
                 compound, scope, system, binding, components.get(index), read_ccd
@@ -390,6 +411,7 @@ def get(
     pubchem_client=None,
     ccd_client=None,
     bigsoldb_client=None,
+    pdbe_kb_client=None,
     skip_digestion=False,
     **flags,
 ):
@@ -418,6 +440,7 @@ def get(
         pubchem_client,
         ccd_client,
         bigsoldb_client,
+        pdbe_kb_client,
         skip_digestion=skip_digestion,
     )
     hints = digest_hints(hints)
@@ -438,12 +461,24 @@ def get(
                 "Selection, indices and assignments require a molecular input."
             )
         protein = ProteinLookup(
-            None, hints, uniprot_client, uniparc_client, sequence_references
+            None,
+            hints,
+            uniprot_client,
+            uniparc_client,
+            sequence_references,
+            pdbe_kb_client,
         )
         row = {
-            key: protein.candidates(key, protein.clues(), {"hints": hints})
-            if PROPERTIES[key].direct_route == "protein"
-            else _incompatible()
+            key: (
+                PropertyAnswer(
+                    status="not_queried",
+                    reason="explicit_pdb_assembly_context_required",
+                )
+                if key == "biological_assemblies"
+                else protein.candidates(key, protein.clues(), {"hints": hints})
+                if PROPERTIES[key].direct_route == "protein"
+                else _incompatible()
+            )
             for key in keys
         }
         return _output(keys, [row], None, True, output, return_indices)
@@ -457,7 +492,7 @@ def get(
     if select == []:
         return _output(keys, [], [], False, output, return_indices)
     protein = ProteinLookup(
-        msm, hints, uniprot_client, uniparc_client, sequence_references
+        msm, hints, uniprot_client, uniparc_client, sequence_references, pdbe_kb_client
     )
     compound = (
         _compound_lookup(pubchem_client, bigsoldb_client)
@@ -567,6 +602,10 @@ def _single_input(msm, system, form, selection, keys, protein, compound):
             )
         elif form == SMILES or PROPERTIES[key].direct_route == "compound":
             row[key] = _incompatible()
+        elif key == "biological_assemblies":
+            row[key] = PropertyAnswer(
+                status="not_queried", reason="explicit_pdb_assembly_context_required"
+            )
         elif accession is not None:
             row[key] = protein.assigned(key, accession)
         else:

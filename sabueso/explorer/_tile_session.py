@@ -39,8 +39,12 @@ class _TileSession:
                     "Supply one retained capture per linked Tile subject."
                 )
             if root.kind == "pdb_entry" and tile.kind == "pdb_assembly":
+                from sabueso.core.pisa_tile import base_document
+
                 assembly_id = tile.subject_ref.rsplit(":", 1)[-1]
-                if root.assembly(assembly_id).pinned_ref() != tile.pinned_ref():
+                if canonical_json(
+                    base_document(root.assembly(assembly_id).to_dict())
+                ) != canonical_json(base_document(tile.to_dict())):
                     raise ArgumentError(
                         "The assembly belongs to a different entry capture."
                     )

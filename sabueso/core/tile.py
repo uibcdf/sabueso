@@ -50,6 +50,10 @@ class Tile:
             raise StorageError("Unsupported Tile format or identity.")
         if self.id != f"sabueso:tile/{self.kind}/{self.subject_ref}":
             raise StorageError("Tile subject and identity differ.")
+        if self.kind == "pdb_assembly":
+            from .pisa_tile import validate_pisa_tile
+
+            validate_pisa_tile(self._document)
         assertions = self._document["source_assertions"]
         additional = self._document.get("additional_source_assertions", [])
         ids = {row["id"] for row in assertions}
@@ -179,11 +183,18 @@ class Tile:
         return MolecularQuery(self, **options)
 
     @arg_digest()
-    def assembly(self, assembly_id, skip_digestion=False):
+    def assembly(
+        self, assembly_id, skip_digestion=False, *, pisa=False, pisa_client=None
+    ):
         """Open an assembly declaration from this exact PDB entry capture."""
         from sabueso.tools._pdb_assembly_tiles import assembly_tile
 
-        return assembly_tile(self, assembly_id)
+        tile = assembly_tile(self, assembly_id)
+        if pisa:
+            from .pisa_tile import with_pisa
+
+            return with_pisa(tile, pisa_client)
+        return tile
 
     @arg_digest()
     def save_reading(

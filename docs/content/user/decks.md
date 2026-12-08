@@ -252,6 +252,9 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 | `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  |  |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |
+| `oligomeric_state` | Reported protein subunit statements with exact recognized states and counts. |  | `deck.proteins.oligomeric_state()` |
+| `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. |  | `deck.proteins.biological_assemblies()` |
+| `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. |  | `deck.proteins.interfaces()` |
 
 #### `small_molecule` Cards
 
@@ -291,6 +294,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 | `deposition_date` | The original PDB deposition date as an ISO calendar date. |  | `tile.get(deposition_date=True)` |
 | `primary_citation` | The PDB entry's reported primary citation record, including identifiers and authors when supplied. |  | `tile.get(primary_citation=True)` |
 | `assembly_refs` | List of unambiguous PDB assembly references in deposited order. |  | `tile.get(assembly_refs=True)` |
+| `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. |  | `tile.get(biological_assemblies=True)` |
 
 #### `disease` Tiles
 
@@ -308,6 +312,8 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 | `assembly_details` | The deposited assembly description and oligomeric details. |  | `tile.get(assembly_details=True)` |
 | `assembly_generators` | The deposited generator records with chain lists and operator expressions. |  | `tile.get(assembly_generators=True)` |
 | `assembly_operators` | The deposited assembly operator records in source order. |  | `tile.get(assembly_operators=True)` |
+| `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. |  | `tile.get(interfaces=True)` |
+| `pisa_summary` | The captured PDBePISA assembly summary with computed surface area and interface count. |  | `tile.get(pisa_summary=True)` |
 
 #### `publication` Tiles
 

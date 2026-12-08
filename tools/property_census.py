@@ -28,9 +28,11 @@ def render_page(page):
                 for name in names:
                     definition = PROPERTIES[name]
                     aliases = ", ".join(f"`{alias}`" for alias in definition.aliases)
-                    shortcut = definition.shortcut
-                    if not shortcut and label == "Tile":
-                        shortcut = f"tile.get({name}=True)"
+                    shortcut = (
+                        f"tile.get({name}=True)"
+                        if label == "Tile"
+                        else definition.shortcut
+                    )
                     shortcut = f"`{shortcut}`" if shortcut else ""
                     lines.append(
                         f"| `{name}` | {definition.description} | {aliases}"

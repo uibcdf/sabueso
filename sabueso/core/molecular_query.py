@@ -765,6 +765,18 @@ class ProteinQueries(_FamilyQueries):
         """Read retained natural variants and experimental mutagenesis."""
         return self._get("sequence_changes", options)
 
+    def oligomeric_state(self, **options):
+        """Read the protein's source-declared subunit organization."""
+        return self._get("oligomeric_state", options)
+
+    def biological_assemblies(self, **options):
+        """Read the retained assemblies by PDB entry."""
+        return self._get("biological_assemblies", options)
+
+    def interfaces(self, **options):
+        """Read the source-declared partner and residue records."""
+        return self._get("interfaces", options)
+
 
 class SmallMoleculeQueries(_FamilyQueries):
     """Discoverable small-molecule properties on a Deck or a bound query."""

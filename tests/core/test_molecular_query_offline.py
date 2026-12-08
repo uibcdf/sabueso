@@ -138,6 +138,9 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "catalytic_activity",
                 "subcellular_locations",
                 "isoforms",
+                "oligomeric_state",
+                "biological_assemblies",
+                "interfaces",
             ),
             "small_molecule": (
                 "solubility",
@@ -161,11 +164,14 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "deposition_date",
                 "primary_citation",
                 "assembly_refs",
+                "biological_assemblies",
             ),
             "pdb_assembly": (
                 "assembly_details",
                 "assembly_generators",
                 "assembly_operators",
+                "interfaces",
+                "pisa_summary",
             ),
             "disease": ("name", "definition", "synonyms", "equivalent_ids"),
             "publication": ("title", "journal", "publication_year"),
@@ -203,8 +209,9 @@ def test_property_census_matches_types_and_generated_reference(deck):
             "component_id",
             *protein[3:7],
             *census["cards"]["small_molecule"][2:6],
-            *protein[7:],
+            *protein[7:-3],
             *census["cards"]["small_molecule"][6:],
+            *protein[-3:],
         )
     )
     assert deck.tile().list_properties() == sab.list_properties(tile_type="pdb_entry")
@@ -212,13 +219,16 @@ def test_property_census_matches_types_and_generated_reference(deck):
         *census["tiles"]["pdb_entry"][:2],
         *census["tiles"]["publication"],
         *census["tiles"]["disease"][:2],
-        *census["tiles"]["pdb_assembly"],
+        *census["tiles"]["pdb_assembly"][:3],
         *census["tiles"]["assay"],
         "study_status",
         "study_conditions",
-        *census["tiles"]["pdb_entry"][2:],
+        *census["tiles"]["pdb_entry"][2:-1],
         *census["tiles"]["disease"][2:],
         *census["tiles"]["clinical_study"][3:],
+        "biological_assemblies",
+        "interfaces",
+        "pisa_summary",
     )
     assert Card(meta={"entity_type": "disease"}).list_properties() == ()
     assert Card().query().list_properties() == ()
@@ -640,7 +650,10 @@ def test_populated_tile_censuses_preserve_source_fields(deck):
     )
     for tile, provider, fields in fixtures:
         reopened = Tile.from_dict(tile.to_dict())
-        assert reopened.list_properties() == tuple(fields)
+        additional = (
+            ("interfaces", "pisa_summary") if reopened.kind == "pdb_assembly" else ()
+        )
+        assert reopened.list_properties() == (*fields, *additional)
         for name, raw_field in fields.items():
             flags = {name: True}
             direct = reopened.get(**flags, output="both")

@@ -112,5 +112,7 @@ flags, the return value is a dictionary keyed by canonical property name.
 an `(indices, payload)` pair.
 
 The direct property flags are `uniprot_accession`, `taxon_id`,
-`canonical_sequence`, `sequence_changes` and `solubility`. The source
+`canonical_sequence`, `sequence_changes`, `solubility`, `oligomeric_state`,
+`biological_assemblies` and `interfaces`. The [oligomer and interfaces guide](sites_and_interfaces.md#oligomer-and-interfaces)
+shows the distinct protein and deposited assembly scopes. The source
 policies for offline mode and archive replay also govern direct lookups.
