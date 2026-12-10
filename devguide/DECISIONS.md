@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Per-call provenance for Card lookup and matching (2026-12-10)
+
+`get_card` and `Card.find_in` declare one operation each in Recorda's
+`scientific_analysis` profile. Sabueso supplies bounded scientific summaries
+and exact references to captures. Recorda owns session selection, journals,
+filtering and operation views. The default keeps native results and joins an
+active session when present. `return_recorda=True` returns the native result
+and its view. Scientific status and operation lifecycle status are independent.
+[Sabueso #162](https://git.uibcdf.org/MolI/sabueso/issues/162) · [MolI #99](https://git.uibcdf.org/MolI/MolI/issues/99)
+
 ## Verify alternate observations and separate sequence compatibility (2026-12-09)
 
 `Card.find_in` verifies alternate observations on the MolSysMT site axis against

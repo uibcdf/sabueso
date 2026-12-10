@@ -12,6 +12,7 @@ from .errors import ArgumentError, ConnectorError, RecordNotFoundError, Resolver
 from .molecular_properties import PropertyAnswer, _citations
 from .oligomer import declaration_scope
 from .quaternary_properties import _state
+from .recorda_provenance import match_summary, record_output
 from .source_assertion_store import SourceAssertionStore
 
 RULE = "deposited_molecule_groups@1"
@@ -474,6 +475,7 @@ def find_in(
         raise ArgumentError("Expected a positive reference limit.", argument="limit")
     scope = native.NativeScope(system, "all", capture_groups=False)
     rule = RULE
+    deposited = None
     if mode == "sequence":
         status, reason, sources, details = (
             "unresolved",
@@ -491,6 +493,7 @@ def find_in(
             limit,
             rcsb_client,
         )
+        deposited = {"rule": RULE, "status": status, "reason": reason}
     details["match_by"] = mode
     if mode == "sequence" or (
         mode == "auto"
@@ -517,6 +520,20 @@ def find_in(
             details["deposited_reason"] = reason
             reason = "assembly_membership_unverified"
     groups = [item["molecule_indices"] for item in details["matches"]]
+    subject_ref = card.pinned_ref() if output == "both" and card.id else None
+    record_output(
+        "match",
+        match_summary,
+        card,
+        subject_ref,
+        state,
+        rule,
+        status,
+        reason,
+        sources,
+        details,
+        deposited,
+    )
     if output == "value":
         return groups
     if output == "source":
@@ -527,7 +544,7 @@ def find_in(
         status=status,
         coverage=details["references"],
         binding=details,
-        subject_ref=card.pinned_ref() if card.id else None,
+        subject_ref=subject_ref,
         reason=reason,
         selection_rule=rule,
     )

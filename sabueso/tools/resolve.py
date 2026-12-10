@@ -32,6 +32,11 @@ from sabueso.core.errors import (
     RecordNotFoundError,
     ResolverError,
 )
+from sabueso.core.recorda_provenance import (
+    record_output,
+    recorded_operation,
+    resolution_summary,
+)
 from sabueso.core.source_acquisition import capture_acquisitions
 from sabueso.resolver.entity_resolver import (
     PDB_QUERY_NAMESPACES,
@@ -188,6 +193,7 @@ def resolve(
     return card, resolution
 
 
+@recorded_operation("sabueso.get_card")
 @signal(tags=["api"])
 @arg_digest()
 def get_card(
@@ -200,14 +206,18 @@ def get_card(
     curations: Any = None,
     skip_digestion: bool = False,
     extractions: Any = None,
+    return_recorda: bool = False,
     **options: Any,
-) -> Card:
+) -> Card | Tuple[Card, Any]:
     """Build one molecular Card from an identifier or a supported name.
 
     Pass an identifier such as ``"P52270"`` or an ``EntityQuery``. To search
     UniProt by a recorded protein name or short name, pass both ``name`` and
     ``organism`` (a scientific name or an NCBI taxonomy ID). The options are those
     of :func:`resolve`.
+
+    Set ``return_recorda=True`` to return ``(card, operation_record)`` using
+    Recorda. The operation joins an active Recorda session automatically.
 
     If no Card can be built, raise a Sabueso error with the status, decision and
     any candidates in ``error.extra["resolution"]`` when resolution was run.
@@ -236,6 +246,7 @@ def get_card(
         skip_digestion=skip_digestion,
         **options,
     )
+    record_output("resolution", resolution_summary, card, resolution)
     if card is not None:
         return card
 

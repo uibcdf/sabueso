@@ -142,6 +142,22 @@ Sabueso checks up to 12 associated PDB entries by default. A higher `limit` can
 extend that search. When the entry is known, `structure_ref="pdb:1TCD"` limits
 the comparison to that entry. Supply `rcsb_client=` to read a local archive.
 
+With the development Recorda per-call API, the match and its operation record
+can be returned together in any output mode.
+
+```python
+dimers, match = card.find_in(molsys, oligomeric_state="homodimer", return_recorda=True)
+recorded = match.operations[0]["outputs"]["match"]
+print(recorded["status"], recorded["groups"])
+```
+
+The record retains the Card pin, scientific status, methods attempted and
+selection rule, together with a bounded sample of native index groups and
+supporting source references. `output="both"` gives the complete match answer.
+An unresolved match can complete successfully with an empty group list and
+an `unresolved` scientific status in the journal. A raised provider exception
+marks the operation as failed and propagates to the caller.
+
 ### Compare local sequences when the origin is unknown
 
 `match_by="deposited"` is the default for `find_in`. Use `match_by="sequence"`

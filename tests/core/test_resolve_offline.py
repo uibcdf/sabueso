@@ -108,6 +108,83 @@ def test_get_card_exposes_unresolved_candidates(resolver):
     ]
 
 
+@pytest.fixture
+def recorda_calls(monkeypatch, tmp_path):
+    recorda = pytest.importorskip("recorda")
+    if not hasattr(recorda, "call"):
+        pytest.skip("Recorda per-call API required")
+    monkeypatch.setenv("RECORDA_JOURNAL_DIR", str(tmp_path))
+    return recorda
+
+
+def test_get_card_records_one_resolution_in_a_private_journal(resolver, recorda_calls):
+    card, view = sabueso.get_card("P52270", resolver=resolver, return_recorda=True)
+    (operation,) = view.operations
+    assert operation["name"] == "sabueso.get_card"
+    assert view.status == recorda_calls.inspect(view.journal_path).status == "succeeded"
+    result = operation["outputs"]["resolution"]
+    assert result["status"] == "resolved"
+    assert result["card_ref"] == card.pinned_ref()
+    assert result["rules"]["items"] == ["active_primary_accession"]
+    assert result["sources"]["items"][0]["record"] == "P52270"
+    assert result["acquisition_trace_id"] == card.acquisition_trace["id"]
+    assert result["acquisitions"]["items"][0]["response_sha256"]
+    assert card.get(canonical_sequence=True) not in view.to_json()
+
+
+@pytest.mark.parametrize(
+    "query, error, status, rule",
+    [
+        ("P00938", ResolverError, "ambiguous", "inactive_demerged_ambiguous"),
+        ("P52270", ConnectorError, "error", "source_error"),
+    ],
+)
+def test_get_card_preserves_native_failure_and_resolution(
+    recorda_calls, tmp_path, query, error, status, rule
+):
+    resolver = EntityResolver(FixtureUniProtClient("temp_data", failing={"P52270"}))
+    with pytest.raises(error) as raised:
+        sabueso.get_card(query, resolver=resolver, return_recorda=True)
+    resolution = raised.value.extra["resolution"]
+    assert resolution["status"] == status
+    (path,) = tmp_path.glob("*.jsonl")
+    (operation,) = recorda_calls.inspect(path).operations
+    assert operation["status"] == "failed"
+    assert any(
+        str(path) in note and operation["id"] in note for note in raised.value.__notes__
+    )
+    result = operation["outputs"]["resolution"]
+    assert result["status"] == status and rule in result["rules"]["items"]
+    assert result["card_ref"] is None
+    assert result["candidates"]["items"] == [
+        row["entity_ref"] for row in resolution["candidates"]
+    ]
+
+
+def test_get_card_records_native_validation_errors(recorda_calls, tmp_path):
+    with pytest.raises(ArgumentError):
+        sabueso.get_card(" ", return_recorda=True)
+    (path,) = tmp_path.glob("*.jsonl")
+    (operation,) = recorda_calls.inspect(path).operations
+    assert operation["name"] == "sabueso.get_card"
+    assert operation["status"] == "failed" and operation["outputs"] == {}
+
+
+def test_return_recorda_requires_a_bool():
+    with pytest.raises(ArgumentError):
+        sabueso.get_card("P52270", return_recorda=1, skip_digestion=True)
+
+
+def test_older_recorda_remains_optional(resolver, recorda_calls, monkeypatch, tmp_path):
+    from sabueso.core.errors import LibraryNotFoundError
+
+    monkeypatch.delattr(recorda_calls, "call")
+    assert sabueso.get_card("P52270", resolver=resolver).id.endswith(":P52270")
+    with pytest.raises(LibraryNotFoundError, match="per-call recording API"):
+        sabueso.get_card("P52270", resolver=resolver, return_recorda=True)
+    assert not list(tmp_path.iterdir())
+
+
 @pytest.mark.parametrize(
     "query, error, status",
     [

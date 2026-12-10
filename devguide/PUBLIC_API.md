@@ -10,6 +10,9 @@
   A supplied `brenda_client=` or `SABUESO_BRENDA_SYNONYM_INDEX` enables exact
   BRENDA synonym lookup for bare names and after a scoped UniProt no-match.
   [BRENDA index setup](../docs/content/user/resolving.md#optional-enzyme-synonyms-from-brenda)
+  With the development Recorda per-call API, `return_recorda=True` adds a scoped
+  operation record with the Card pin and resolution summary to the native value.
+  [Recording a Card lookup](../docs/content/user/resolving.md#record-a-card-lookup)
 - `sabueso.get_deck(pdb_accession_or_molsys)` returns a molecular Deck.
   A PDB input captures its deposited inventory and its entry Tile. A native
   MolSys captures the represented entities. Use `Deck.explore()` to read
@@ -46,6 +49,8 @@
   `match_by="auto"` checks deposition first and keeps the sequence result separate
   from a competing deposited accession. Set `sequence_criteria=` to adjust the
   identity, query coverage and reference coverage fractions.
+  `return_recorda=True` pairs any native output with a scoped operation record
+  that includes the scientific outcome and the evidence used by the match.
   [Molecule extraction example](../docs/content/user/sites_and_interfaces.md#find-the-represented-copies-and-assemblies-in-a-molsys)
 - `sabueso.expand_associations(card, predicates)` builds molecular Cards
   within the requested scope and returns supported links for related Tiles.

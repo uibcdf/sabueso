@@ -237,6 +237,144 @@ def test_auto_uses_sequence_on_extraction_and_deposited_evidence_on_assembly(exa
     )
 
 
+@pytest.fixture
+def recorda_calls(tmp_path, monkeypatch):
+    recorda = pytest.importorskip("recorda")
+    if not hasattr(recorda, "call"):
+        pytest.skip("Recorda per-call API required")
+    monkeypatch.setenv("RECORDA_JOURNAL_DIR", str(tmp_path / "private"))
+    return recorda
+
+
+@pytest.mark.parametrize("output", ["value", "source", "both"])
+def test_find_in_records_deposited_match_without_changing_output(
+    example, recorda_calls, output
+):
+    _, card, system = example
+    options = dict(oligomeric_state="homodimer", output=output)
+    expected = card.find_in(system, **options)
+    native, view = card.find_in(system, return_recorda=True, **options)
+    assert native == expected
+    operation = view.operations[0]
+    assert operation["id"] == view.operation_id
+    assert sum(op["name"] == "sabueso.Card.find_in" for op in view.operations) == 1
+    result = operation["outputs"]["match"]
+    assert operation["name"] == "sabueso.Card.find_in"
+    assert result["card_ref"] == card.pinned_ref()
+    assert result["status"] == "found" and result["structure_ref"] == "pdb:1TCD"
+    assert [attempt["method"] for attempt in result["attempts"]] == ["deposited"]
+    (group,) = result["groups"]["items"]
+    assert group["molecule_indices"] == {"items": [0, 1], "count": 2}
+    assert group["assembly_ref"].startswith(
+        "sabueso:tile/pdb_assembly/pdb_assembly:1TCD:1@sha256:"
+    )
+    (assembly,) = result["assemblies"]["items"]
+    assert assembly["assembly_ref"] == group["assembly_ref"]
+    assert (
+        assembly["status"] == "represented"
+        and assembly["source_assertion_ids"]["items"]
+    )
+    assert result["entry_revision"] and result["coordinate_sha256"]
+    assert all(
+        source["assertion_id"] and source["capture_ref"]
+        for source in result["sources"]["items"]
+    )
+    assert recorda_calls.inspect(view.journal_path).status == "succeeded"
+
+
+def test_both_operations_share_the_callers_session_once(
+    example, recorda_calls, tmp_path
+):
+    msm, _, system = example
+    chain = msm.extract(system, element="molecule", selection=[1])
+    with recorda_calls.session("notebook", path=tmp_path / "shared.jsonl") as session:
+        with recorda_calls.call("workflow", return_recorda=True) as workflow:
+            card = sab.get_card(name="TIM", organism=5693)
+            native, match = card.find_in(chain, match_by="auto", return_recorda=True)
+            assert native == [[0]]
+        card.find_in(system)
+    assert not (tmp_path / "private").exists()
+    assert match.session_id == session.id == workflow.record.session_id
+    operations = [
+        op
+        for op in workflow.record.operations
+        if op["id"] == workflow.operation_id or op["name"].startswith("sabueso.")
+    ]
+    assert [op["name"] for op in operations] == [
+        "workflow",
+        "sabueso.get_card",
+        "sabueso.Card.find_in",
+    ]
+    assert match.operation_id == operations[2]["id"]
+    assert match == recorda_calls.inspect_operation(session.path, match.operation_id)
+    assert not any(op["name"] == "sabueso.get_card" for op in match.operations)
+    assert match.operations[0]["parent_id"] == workflow.operation_id
+    assert [
+        op["name"]
+        for op in session.record.operations
+        if op["name"].startswith("sabueso.")
+    ] == [
+        "sabueso.get_card",
+        "sabueso.Card.find_in",
+        "sabueso.Card.find_in",
+    ]
+    result = match.operations[0]["outputs"]["match"]
+    assert result["selection_rule"] == "card_sequence_compatibility@1"
+    assert [
+        (attempt["method"], attempt["status"]) for attempt in result["attempts"]
+    ] == [
+        ("deposited", "unresolved"),
+        ("sequence", "compatible"),
+    ]
+    assert result["attempts"][1]["sequence_versions"]["items"] == [1]
+    assert card.get(canonical_sequence=True) not in match.to_json()
+    assert "placements" not in match.to_json()
+
+
+def test_unresolved_match_succeeds_and_filtered_call_returns_receipt(
+    example, recorda_calls, tmp_path
+):
+    _, card, system = example
+    options = dict(match_by="sequence", oligomeric_state="homodimer")
+    native, view = card.find_in(system, return_recorda=True, **options)
+    result = view.operations[0]["outputs"]["match"]
+    assert native == [] and view.status == "succeeded"
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "assembly_membership_unverified"
+    assert result["attempts"][0]["status"] == "compatible"
+
+    filtered = recorda_calls.CapturePolicy(profiles=["other"])
+    with recorda_calls.session(
+        "filtered", path=tmp_path / "filtered.jsonl", capture_policy=filtered
+    ) as session:
+        native, excluded = card.find_in(system, return_recorda=True, **options)
+    assert native == [] and excluded.status == "excluded_by_policy"
+    assert excluded.session_id == session.id and excluded.operation_id is None
+    assert excluded.operations == []
+
+
+def test_find_in_records_the_original_provider_exception(
+    example, recorda_calls, tmp_path, monkeypatch
+):
+    from sabueso.core import card_find_in
+    from sabueso.core.errors import ConnectorError
+
+    _, card, system = example
+    failure = ConnectorError("Provider execution failed.")
+
+    def fail():
+        raise failure
+
+    monkeypatch.setattr(card_find_in.native, "provider", fail)
+    with pytest.raises(ConnectorError) as raised:
+        card.find_in(system, return_recorda=True)
+    assert raised.value is failure
+    (path,) = (tmp_path / "private").glob("*.jsonl")
+    (operation,) = recorda_calls.inspect(path).operations
+    assert operation["status"] == "failed" and operation["outputs"] == {}
+    assert any(operation["id"] in note for note in failure.__notes__)
+
+
 def test_sequence_with_an_alignment_provider_that_cannot_check_uniqueness(
     example, monkeypatch
 ):

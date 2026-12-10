@@ -1,9 +1,21 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-09**. Start from `main` in
+Current working-state checkpoint is **2026-12-10**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
+
+## Optional per-call Recorda provenance
+
+[Sabueso #162](https://git.uibcdf.org/MolI/sabueso/issues/162) adds
+`return_recorda=True` to `sab.get_card` and `Card.find_in`. Local development
+uses editable Recorda `90017534c0d4019111f143f5b25c0301a901bb5a` in
+`MolI_dev@3.14`. The scoped operation record carries Card and source
+references, scientific outcome and selection rules, and native index groups
+for a match. The two calls join an active session with the default flag.
+The selected offline receptor run passed 269 tests, including borrowed and
+private journals, policy filtering, unresolved matching and native failures.
+[Usage](../docs/content/user/resolving.md#record-a-card-lookup)
 
 ## Locate a Card in a native molecular system
 

@@ -53,6 +53,29 @@ is translated to its scientific name for the BRENDA lookup. The resolved
 UniProt accession supplies the Card, whose resolution retains the original
 BRENDA record and citations. `TIM` without a taxon returns multiple candidates.
 
+## Record a Card lookup
+
+With a development version of Recorda that provides `recorda.call`, request the
+Card and its operation record together.
+
+```python
+card, lookup = sab.get_card("P52270", return_recorda=True)
+result = lookup.operations[0]["outputs"]["resolution"]
+print(result["card_ref"], result["rules"]["items"])
+```
+
+The record identifies the pinned Card and summarizes the resolution status,
+candidates, rules and sources consulted. `items` holds a bounded sample and
+`count` gives the total. Use the Card or the original resolution to inspect the
+complete scientific result. The call also joins an active Recorda session when
+the flag is omitted, with the usual Card as its return value.
+
+An explicit request outside a session creates a private journal. Its location
+is available as `lookup.journal_path`. If the call raises, the original exception
+includes a note with the journal path and operation ID when recorded. A session
+that excludes the `scientific_analysis` profile returns an empty
+`excluded_by_policy` operation view alongside the native result.
+
 ## Inspect the resolution
 
 `sabueso.resolve(query, **options)` returns the Card together with the decision.

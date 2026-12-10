@@ -10,6 +10,7 @@ from sabueso._private.argdigest import arg_digest
 from .assembly_requests import DEFAULT_OPERATION_BUDGET
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
+from .recorda_provenance import recorded_operation
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
 from .relationship_store import Relationship, RelationshipStore
 from .source_assertion_store import SourceAssertionStore
@@ -265,6 +266,7 @@ class Card:
                 )
         return results
 
+    @recorded_operation("sabueso.Card.find_in")
     @arg_digest()
     def find_in(
         self,
@@ -278,6 +280,7 @@ class Card:
         limit=12,
         rcsb_client=None,
         skip_digestion=False,
+        return_recorda=False,
     ):
         """Locate verified copies or represented oligomers in a loaded MolSys.
 
@@ -287,6 +290,9 @@ class Card:
         followed by sequence comparison when needed. ``sequence_criteria`` controls
         the identity and coverage fractions. ``structure_ref`` and ``limit`` scope
         the deposited lookup.
+
+        Set ``return_recorda=True`` to return the requested output with its
+        Recorda operation view. The operation joins an active session automatically.
         """
         from .card_find_in import find_in
 

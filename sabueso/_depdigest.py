@@ -20,6 +20,7 @@ LIBRARIES = {
     "gemmi": {"type": "soft", "pypi": "gemmi", "conda": "gemmi"},
     # Views as DataFrames: sabueso.to_dataframe (#46).
     "pandas": {"type": "soft", "pypi": "pandas", "conda": "pandas"},
+    "recorda": {"type": "soft", "pypi": "recorda", "conda": "recorda"},
     # Only requested for Zstandard on Python 3.11–3.13, never on import/3.14.
     "backports.zstd": {
         "type": "soft",
