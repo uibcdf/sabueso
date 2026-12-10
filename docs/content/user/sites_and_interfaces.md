@@ -121,6 +121,8 @@ for entries associated with the Card. An exact match supports the chain-to-
 molecule correspondence. Grouping also uses the matched entry's assembly
 generators and operators. The result lists zero-based indices in MolSysMT's
 molecule order and omits waters and other nonpolymer molecules from the groups.
+For alternate locations, correspondence checks the observation currently
+represented at each atom site against its original deposited coordinates.
 
 ```python
 answer = card.find_in(molsys, oligomeric_state="homodimer", output="both")
@@ -139,6 +141,46 @@ topology fail verification return an unresolved result.
 Sabueso checks up to 12 associated PDB entries by default. A higher `limit` can
 extend that search. When the entry is known, `structure_ref="pdb:1TCD"` limits
 the comparison to that entry. Supply `rcsb_client=` to read a local archive.
+
+### Compare local sequences when the origin is unknown
+
+`match_by="deposited"` is the default for `find_in`. Use `match_by="sequence"`
+to compare each observed protein or peptide with the Card's captured canonical
+sequence using MolSysMT. The comparison uses the loaded system and the Card,
+so it also works offline with an extracted chain. A compatible copy can share
+its observed sequence with several accessions.
+
+```python
+answer = card.find_in(molsys, match_by="sequence", output="both")
+print(answer.value, answer.status)
+copies = answer.binding["sequence"]["copies"]
+placements = copies[0]["placements"]
+
+variants = card.find_in(
+    molsys,
+    match_by="sequence",
+    sequence_criteria={"min_identity": 0.98, "min_query_coverage": 0.98},
+)
+```
+
+The default criteria require 100% identity among aligned residue pairs, 100%
+observed-sequence coverage and at least 90% reference coverage. Coverage is the
+number of aligned residue pairs divided by the length of the respective
+sequence. A 20-residue exact fragment of a 251-residue reference therefore has
+100% observed coverage and 20/251 reference coverage. Override any threshold
+with `min_identity`, `min_query_coverage` or `min_reference_coverage` in
+`sequence_criteria`. The detailed answer includes both coverages, gaps,
+substitutions, alignment counts and the canonical sequence citation and version.
+When several alignments are optimal, its metrics describe one alignment and
+`placement_status="ambiguous"` leaves group-to-reference positions unresolved.
+Unambiguous positions are one-based in the canonical sequence.
+
+`match_by="auto"` checks deposited correspondence first and offers a separate
+sequence comparison when more support is needed. A conflicting accession from
+a verified deposit stays visible alongside the sequence result. An oligomer
+request still requires a verified assembly. With only compatible sequences,
+`output="both"` exposes the copies in `binding["sequence"]` and the assembly
+value is empty.
 
 ### Open the detailed PISA report for an assembly
 

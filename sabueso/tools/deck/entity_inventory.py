@@ -513,6 +513,8 @@ def _native_resolution(
 
 
 def _alignment_candidates(msm, row, references):
+    from sabueso.core.sequence_alignment import measurements
+
     catalogue = {
         "entries": len(references),
         "digest": digest(
@@ -541,27 +543,13 @@ def _alignment_candidates(msm, row, references):
                 f"amino_acids_1:{query}",
                 reference_molecular_system=f"amino_acids_1:{sequence}",
             )
-            pairs = [
-                (a, b)
-                for a, b in zip(aligned_query, aligned_reference, strict=True)
-                if "-" not in (a, b)
-            ]
-            identity = sum(a == b for a, b in pairs)
             candidates.append(
                 {
                     "accession": accession,
                     "source": reference["source"],
                     "record": reference.get("record") or accession,
                     "version": reference.get("version"),
-                    "matches": identity,
-                    "query_length": len(query),
-                    "reference_length": len(sequence),
-                    "paired": len(pairs),
-                    "substitutions": len(pairs) - identity,
-                    "query_coverage": len(pairs) / len(query),
-                    "reference_coverage": len(pairs) / len(sequence),
-                    "aligned_query": aligned_query,
-                    "aligned_reference": aligned_reference,
+                    **measurements(query, sequence, aligned_query, aligned_reference),
                 }
             )
         candidates.sort(

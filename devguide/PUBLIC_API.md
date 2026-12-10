@@ -42,6 +42,10 @@
 - `Card.find_in(molecular_system, oligomeric_state=None)` locates verified
   native molecule groups for a UniProt protein Card. `output="both"` retains the
   coordinate comparison, assembly operators, source citations and coverage.
+  `match_by="sequence"` compares local copies with the Card's canonical sequence.
+  `match_by="auto"` checks deposition first and keeps the sequence result separate
+  from a competing deposited accession. Set `sequence_criteria=` to adjust the
+  identity, query coverage and reference coverage fractions.
   [Molecule extraction example](../docs/content/user/sites_and_interfaces.md#find-the-represented-copies-and-assemblies-in-a-molsys)
 - `sabueso.expand_associations(card, predicates)` builds molecular Cards
   within the requested scope and returns supported links for related Tiles.

@@ -1,4 +1,4 @@
-"""Archived 1TCD molecule and assembly placement with real MolSysMT extraction."""
+"""Archived molecule and assembly placement with real MolSysMT extraction."""
 
 from copy import deepcopy
 from pathlib import Path
@@ -13,7 +13,6 @@ from sabueso.tools.db import rcsb, uniprot
 
 DATA = Path("temp_data")
 ARCHIVE = DATA / "rcsb_structural_context"
-ORIGINAL = ARCHIVE / "coordinates/1tcd.bcif.gz"
 
 
 @pytest.fixture
@@ -24,8 +23,7 @@ def example(monkeypatch):
         pytest.fail("Card.find_in attempted live access in the archived example.")
 
     def download(pdb_id, *, output_filename, **options):
-        assert pdb_id.upper() == "1TCD"
-        copyfile(ORIGINAL, output_filename)
+        copyfile(ARCHIVE / "coordinates" / f"{pdb_id.lower()}.bcif.gz", output_filename)
         return output_filename
 
     client = rcsb.FixtureRCSBClient(ARCHIVE)
@@ -38,6 +36,224 @@ def example(monkeypatch):
         lambda: uniprot.FixtureUniProtClient(DATA),
     )
     return msm, sab.get_card(name="TIM", organism=5693), msm.convert("pdb_id:1TCD")
+
+
+def test_1sux_deposited_alternates_keep_the_original_molecule_axis(example):
+    msm, card, _ = example
+    molsys = msm.convert("pdb_id:1SUX")
+    locations = msm.get(molsys, element="atom", alternate_location=True)[0]
+    assert sorted(len(site["atom_id"]) for site in locations.values()) == [1] + [2] * 13
+    assert [
+        list(site["location_id"])
+        for site in locations.values()
+        if len(site["atom_id"]) == 1
+    ] == [["B"]]
+    options = {"structure_ref": "pdb:1SUX"}
+    assert card.find_in(molsys, **options) == [[0], [1]]
+    answer = card.find_in(
+        molsys, oligomeric_state="homodimer", output="both", **options
+    )
+    assert (answer.value, answer.status) == ([[0, 1]], "found")
+    assert (
+        answer.binding["coordinate_rule"]
+        == "pdb_captured_alternate_coordinate_correspondence@1"
+    )
+    (assembly,) = answer.binding["matches"]
+    assert assembly["assembly_id"] == "1"
+    assert [
+        (row["label_asym_id"], row["operator_ids"]) for row in assembly["members"]
+    ] == [("A", ["1"]), ("B", ["1"])]
+    for group, expected in (([0], ["A"]), ([1], ["B"]), (answer.value[0], ["A", "B"])):
+        extracted = msm.extract(molsys, element="molecule", selection=group)
+        assert msm.get(extracted, element="chain", chain_id=True) == expected
+    assert msm.get(
+        molsys, element="group", selection="molecule_index == 9", group_name=True
+    ) == ["BTS"]
+
+
+@pytest.mark.parametrize(
+    "change", ["selected", "foreign_id", "duplicate_label", "new_coordinates"]
+)
+def test_1sux_checks_the_actual_selected_observation(example, change):
+    msm, card, _ = example
+    molsys = msm.convert("pdb_id:1SUX")
+    alt = msm.get(molsys, element="atom", alternate_location=True)[0]
+    index, site = next(
+        (index, site) for index, site in alt.items() if len(site["atom_id"]) == 2
+    )
+    chosen = site["atom_id"].index(
+        msm.get(molsys, element="atom", selection=[index], atom_id=True)[0]
+    )
+    other = 1 - chosen
+    if change == "selected":
+        msm.set(
+            molsys,
+            element="atom",
+            selection=[index],
+            atom_id=[site["atom_id"][other]],
+            coordinates=site["coordinates"][None, other : other + 1],
+        )
+    elif change == "foreign_id":
+        msm.set(molsys, element="atom", selection=[index], atom_id=["999999"])
+    elif change == "duplicate_label":
+        labels = molsys.structures.alternate_location[0][index]["location_id"]
+        labels[other] = labels[chosen]
+    else:
+        coordinates = site["coordinates"][
+            None, chosen : chosen + 1
+        ] + 0.01 * msm.pyunitwizard.unit("angstrom")
+        msm.set(molsys, element="atom", selection=[index], coordinates=coordinates)
+    result = card.find_in(molsys, structure_ref="pdb:1SUX", output="both")
+    if change == "selected":
+        assert msm.get(molsys, element="atom", selection=[index], atom_id=True) == [
+            site["atom_id"][other]
+        ]
+        assert result.status == "found" and result.value == [[0], [1]]
+        assert card.find_in(
+            molsys, structure_ref="pdb:1SUX", oligomeric_state="homodimer"
+        ) == [[0, 1]]
+    else:
+        reasons = {
+            "foreign_id": "coordinate_alternate_site_mismatch",
+            "duplicate_label": "coordinate_alternate_observation_mismatch",
+            "new_coordinates": "coordinate_positions_mismatch",
+        }
+        assert result.status == "unresolved" and result.value == []
+        assert result.coverage[0]["status"] == reasons[change]
+
+
+@pytest.mark.parametrize("entry, lengths", [("1SUX", [250, 250]), ("1TCD", [248, 249])])
+def test_sequence_mode_reads_only_the_loaded_card_and_molsys(
+    example, monkeypatch, entry, lengths
+):
+    msm, card, _ = example
+    molsys = msm.convert(str(ARCHIVE / "coordinates" / f"{entry.lower()}.bcif.gz"))
+    monkeypatch.setattr(
+        rcsb,
+        "OnlineRCSBClient",
+        lambda: pytest.fail("sequence lookup tried to open RCSB"),
+    )
+    answer = card.find_in(molsys, match_by="sequence", output="both")
+    assert answer.value == [[0], [1]] and answer.status == "compatible"
+    sequence = answer.binding["sequence"]
+    assert sequence["rule"] == "card_sequence_compatibility@1"
+    assert sequence["reference"]["sequence_versions"] == [1]
+    for index, (row, length) in enumerate(
+        zip(sequence["copies"], lengths, strict=True)
+    ):
+        assert row["molecule_indices"] == [index]
+        assert row["chain_ids"] == ["AB"[index]]
+        assert (
+            row["matches"],
+            row["paired"],
+            row["query_length"],
+            row["reference_length"],
+        ) == (length, length, length, 251)
+        assert row["query_coverage"] == 1 and row["reference_coverage"] == length / 251
+        assert len(row["placements"]) == length
+        assert row["placement_status"] == "unique"
+    assert [source.name for source in answer.sources] == ["UniProt"]
+    assembly = card.find_in(
+        molsys, match_by="sequence", oligomeric_state="homodimer", output="both"
+    )
+    assert assembly.status == "unresolved" and assembly.value == []
+    assert [
+        row["molecule_indices"]
+        for row in assembly.binding["sequence"]["copies"]
+        if row["status"] == "compatible"
+    ] == [[0], [1]]
+
+
+def test_sequence_reports_fragment_variant_and_ambiguous_positions(example):
+    from collections import Counter
+
+    msm, card, _ = example
+    reference = card.get(canonical_sequence=True)
+
+    def compare(sequence, **options):
+        molsys = msm.convert(f"amino_acids_1:{sequence}", to_form="molsysmt.MolSys")
+        result = card.find_in(molsys, match_by="sequence", output="both", **options)
+        (row,) = result.binding["sequence"]["copies"]
+        return result, row
+
+    fragment, row = compare(reference[:20])
+    assert fragment.value == [] and fragment.status == "absent"
+    assert row["query_identity"] == 1 and row["reference_coverage"] == 20 / 251
+    variant = reference[:45] + "A" + reference[46:]
+    strict, _ = compare(variant)
+    permissive, row = compare(
+        variant, sequence_criteria={"min_identity": 0.98, "min_query_coverage": 0.98}
+    )
+    assert strict.value == [] and permissive.value == [[0]]
+    assert row["substitutions"] == 1
+    motifs = Counter(
+        reference[index : index + 3] for index in range(len(reference) - 2)
+    )
+    repeat = next(motif for motif, count in motifs.items() if count > 1)
+    ambiguous, row = compare(repeat, sequence_criteria={"min_reference_coverage": 0.0})
+    assert ambiguous.value == [[0]] and row["placement_status"] == "ambiguous"
+    assert row["placements"] == []
+
+
+def test_auto_keeps_deposited_conflict_separate_from_sequence(example):
+    msm, card, _ = example
+    molsys = msm.convert("pdb_id:6TIM")
+    result = card.find_in(
+        molsys,
+        match_by="auto",
+        structure_ref="pdb:6TIM",
+        output="both",
+        sequence_criteria={
+            "min_identity": 0.5,
+            "min_query_coverage": 0.5,
+            "min_reference_coverage": 0.5,
+        },
+    )
+    assert (result.status, result.reason, result.value) == (
+        "conflicting",
+        "deposited_accession_differs",
+        [],
+    )
+    (assignment,) = result.binding["deposited_assignments"]
+    assert assignment["identifier"] == "uniprot:P04789"
+    assert [copy["molecule_indices"] for copy in assignment["copies"]] == [[0], [1]]
+    assert result.binding["sequence"]["status"] == "compatible"
+    assert {source.name for source in result.sources} == {"RCSB PDB", "UniProt"}
+
+
+def test_auto_uses_sequence_on_extraction_and_deposited_evidence_on_assembly(example):
+    msm, card, molsys = example
+    chain_b = msm.extract(molsys, element="molecule", selection=[1])
+    sequence = card.find_in(chain_b, match_by="auto", output="both")
+    assert (sequence.value, sequence.status) == ([[0]], "compatible")
+    (copy,) = sequence.binding["sequence"]["copies"]
+    assert copy["chain_ids"] == ["B"]
+    assembly = card.find_in(
+        molsys, match_by="auto", oligomeric_state="homodimer", output="both"
+    )
+    assert (
+        assembly.value == [[0, 1]]
+        and assembly.binding["matches"][0]["assembly_id"] == "1"
+    )
+
+
+def test_sequence_with_an_alignment_provider_that_cannot_check_uniqueness(
+    example, monkeypatch
+):
+    msm, card, molsys = example
+    align = msm.topology.get_sequence_alignment
+
+    def legacy_alignment(molecular_system, reference_molecular_system):
+        return align(
+            molecular_system, reference_molecular_system=reference_molecular_system
+        )
+
+    monkeypatch.setattr(msm.topology, "get_sequence_alignment", legacy_alignment)
+    result = card.find_in(molsys, match_by="sequence", output="both")
+    assert result.value == [[0], [1]]
+    for copy in result.binding["sequence"]["copies"]:
+        assert copy["placement_status"] == "uniqueness_unavailable"
+        assert copy["placements"] == []
 
 
 def test_public_card_find_in_and_extract(example):
@@ -106,7 +322,8 @@ class DeclaredAssembly(rcsb.FixtureRCSBClient):
         return entry, time
 
 
-def test_required_symmetry_copy_never_becomes_a_deposited_index(example):
+@pytest.mark.parametrize("match_by", ["deposited", "auto"])
+def test_required_symmetry_copy_never_becomes_a_deposited_index(example, match_by):
     _, card, molsys = example
 
     def rewrite(rows):
@@ -128,6 +345,7 @@ def test_required_symmetry_copy_never_becomes_a_deposited_index(example):
         molsys,
         oligomeric_state="homodimer",
         output="both",
+        match_by=match_by,
         structure_ref="pdb:1TCD",
         rcsb_client=DeclaredAssembly(rewrite),
     )

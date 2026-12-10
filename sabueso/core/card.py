@@ -272,6 +272,8 @@ class Card:
         *,
         oligomeric_state=None,
         output="value",
+        match_by="deposited",
+        sequence_criteria=None,
         structure_ref=None,
         limit=12,
         rcsb_client=None,
@@ -280,9 +282,11 @@ class Card:
         """Locate verified copies or represented oligomers in a loaded MolSys.
 
         Return groups of zero-based molecule indices in native order. Use
-        ``output="both"`` for match status, assembly declarations, operators and
-        citations. ``structure_ref`` optionally restricts the deposited references
-        compared, and ``limit`` bounds automatic reference searches.
+        ``output="both"`` for the match status and its support. ``match_by`` selects
+        deposited evidence, local sequence compatibility, or deposited evidence
+        followed by sequence comparison when needed. ``sequence_criteria`` controls
+        the identity and coverage fractions. ``structure_ref`` and ``limit`` scope
+        the deposited lookup.
         """
         from .card_find_in import find_in
 
@@ -291,6 +295,8 @@ class Card:
             molecular_system,
             oligomeric_state,
             output,
+            match_by,
+            sequence_criteria,
             structure_ref,
             limit,
             rcsb_client,

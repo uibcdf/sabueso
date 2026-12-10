@@ -266,12 +266,13 @@ def _archive_bindings(
         return {}, "entry_revision_mismatch" if not matches else "ambiguous_entry_tile"
     tile = next(iter(matches.values()))
     atoms = _rows(container, "atom_site")
-    if (
-        not atoms
-        or {str(r["pdbx_PDB_model_num"]) for r in atoms} != {"1"}
-        or any(r["label_alt_id"] not in (".", "?") for r in atoms)
-    ):
-        return {}, "unsupported_model_or_alternate_location"
+    if not atoms or {str(r["pdbx_PDB_model_num"]) for r in atoms} != {"1"}:
+        return {}, "unsupported_coordinate_model"
+    from .deposited_alternates import UNLABELLED, check_active_observations
+
+    alternate = any(row["label_alt_id"] not in UNLABELLED for row in atoms)
+    if alternate and not check_positions:
+        return {}, "alternate_locations_require_coordinate_verification"
     if msm.get(system, n_structures=True) != 1:
         return {}, "coordinate_scope_mismatch"
     if original is None:
@@ -282,17 +283,40 @@ def _archive_bindings(
         return {}, "coordinate_topology_mismatch"
     native = _atom_scope(msm, system)
     original_atoms = native if original is system else _atom_scope(msm, original)
-    if native != original_atoms or len(set(native["atom_id"])) != len(atoms):
-        return {}, "coordinate_atom_scope_mismatch"
     by_id = {str(row["id"]): row for row in atoms}
-    if set(native["atom_id"]) != by_id.keys():
+    if len(by_id) != len(atoms):
         return {}, "coordinate_atom_scope_mismatch"
-    if (
-        check_positions
-        and original is not system
-        and not _same_positions(msm, system, original)
-    ):
-        return {}, "coordinate_positions_mismatch"
+    rule = (
+        "pdb_captured_coordinate_correspondence@1"
+        if check_positions
+        else "pdb_coordinate_correspondence@1"
+    )
+    if alternate:
+        if any(
+            native[field] != original_atoms[field]
+            for field in native
+            if field != "atom_id"
+        ):
+            return {}, "coordinate_atom_scope_mismatch"
+        reason = check_active_observations(
+            msm, system, original, native["atom_id"], original_atoms["atom_id"], by_id
+        )
+        if reason is not None:
+            return {}, reason
+        rule = "pdb_captured_alternate_coordinate_correspondence@1"
+    else:
+        if (
+            native != original_atoms
+            or len(native["atom_id"]) != len(atoms)
+            or set(native["atom_id"]) != by_id.keys()
+        ):
+            return {}, "coordinate_atom_scope_mismatch"
+        if (
+            check_positions
+            and original is not system
+            and not _same_positions(msm, system, original)
+        ):
+            return {}, "coordinate_positions_mismatch"
 
     axes = _axes(container, tile)
     atom_groups = defaultdict(list)
@@ -346,11 +370,7 @@ def _archive_bindings(
             native_positions[int(group)].add(position)
         bindings[molecule] = {
             "identifier": f"uniprot:{accession}",
-            "rule": (
-                "pdb_captured_coordinate_correspondence@1"
-                if check_positions
-                else "pdb_coordinate_correspondence@1"
-            ),
+            "rule": rule,
             "tile_ref": tile.pinned_ref(),
             "file_sha256": digest,
             "entry": entry,

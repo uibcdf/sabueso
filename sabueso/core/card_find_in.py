@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 from . import assembly_operations_v1 as operations
 from . import molecular_query_native as native
 from .assembly_requests import DEFAULT_OPERATION_BUDGET
+from .card_sequence_match import RULE as SEQUENCE_RULE
+from .card_sequence_match import compare_copies
 from .errors import ArgumentError, ConnectorError, RecordNotFoundError, ResolverError
 from .molecular_properties import PropertyAnswer, _citations
 from .oligomer import declaration_scope
@@ -338,9 +340,41 @@ def _locate(card, scope, system, requested, structure_ref, limit, rcsb_client):
     target_labels = {binding["label_asym_id"] for binding in copies.values()}
     accession = subject.removeprefix("uniprot:")
     details.update(structure_ref=tile.subject_ref, entry_revision=tile.revision)
+    competing = defaultdict(list)
+    for molecule, binding in sorted(bindings.items()):
+        identifier = binding["identifier"]
+        if (
+            identifier
+            and identifier != subject
+            and binding["label_asym_id"] in polymers
+        ):
+            competing[identifier].append(_copy_info(molecule, binding, polymers))
+    details["deposited_assignments"] = []
+    competing_sources = []
+    for identifier, observations in competing.items():
+        citations = _structural_support(tile, identifier)
+        if citations:
+            competing_sources.extend(citations)
+            details["deposited_assignments"].append(
+                {
+                    "identifier": identifier,
+                    "copies": observations,
+                    "source_assertion_ids": [
+                        citation.assertion_id for citation in citations
+                    ],
+                }
+            )
     support = _structural_support(tile, subject)
     if not copies or not support:
+        if competing_sources:
+            return (
+                "conflicting",
+                "deposited_accession_differs",
+                competing_sources,
+                details,
+            )
         return "unresolved", "target_correspondence_unverified", support, details
+    support.extend(competing_sources)
     reference = next(iter(copies.values()))
     details.update(
         coordinate_sha256=reference["file_sha256"],
@@ -410,28 +444,78 @@ def _locate(card, scope, system, requested, structure_ref, limit, rcsb_client):
     return "absent", "no_matching_assembly", support, details
 
 
-def find_in(card, system, oligomeric_state, output, structure_ref, limit, rcsb_client):
+def find_in(
+    card,
+    system,
+    oligomeric_state,
+    output,
+    match_by,
+    sequence_criteria,
+    structure_ref,
+    limit,
+    rcsb_client,
+):
+    from sabueso._private.argdigest.argument.match_by import digest_match_by
     from sabueso._private.argdigest.argument.oligomeric_state import (
         digest_oligomeric_state,
     )
     from sabueso._private.argdigest.argument.output import digest_output
+    from sabueso._private.argdigest.argument.sequence_criteria import (
+        digest_sequence_criteria,
+    )
     from sabueso._private.argdigest.argument.structure_ref import digest_structure_ref
 
     digest_output(output)
     state = digest_oligomeric_state(oligomeric_state)
+    mode = digest_match_by(match_by)
+    criteria = digest_sequence_criteria(sequence_criteria)
     structure_ref = digest_structure_ref(structure_ref)
     if type(limit) is not int or limit < 1:
         raise ArgumentError("Expected a positive reference limit.", argument="limit")
     scope = native.NativeScope(system, "all", capture_groups=False)
-    status, reason, sources, details = _locate(
-        card,
-        scope,
-        system,
-        _state(state) if state else None,
-        structure_ref,
-        limit,
-        rcsb_client,
-    )
+    rule = RULE
+    if mode == "sequence":
+        status, reason, sources, details = (
+            "unresolved",
+            None,
+            [],
+            {"matches": [], "references": [], "assemblies": []},
+        )
+    else:
+        status, reason, sources, details = _locate(
+            card,
+            scope,
+            system,
+            _state(state) if state else None,
+            structure_ref,
+            limit,
+            rcsb_client,
+        )
+    details["match_by"] = mode
+    if mode == "sequence" or (
+        mode == "auto"
+        and status in {"unresolved", "conflicting", "requires_generation"}
+    ):
+        local, local_sources, local_status, local_reason = compare_copies(
+            card, scope, system, criteria
+        )
+        local.update(status=local_status, reason=local_reason)
+        details["sequence"] = local
+        sources.extend(local_sources)
+        if mode == "sequence" or (
+            status == "unresolved" and not state and local_status == "compatible"
+        ):
+            rule = SEQUENCE_RULE
+            status, reason = local_status, local_reason
+            if state and status == "compatible":
+                status, reason = "unresolved", "assembly_membership_unverified"
+            if not state:
+                details["matches"] = [
+                    row for row in local["copies"] if row["status"] == "compatible"
+                ]
+        elif status == "unresolved" and state and local_status == "compatible":
+            details["deposited_reason"] = reason
+            reason = "assembly_membership_unverified"
     groups = [item["molecule_indices"] for item in details["matches"]]
     if output == "value":
         return groups
@@ -445,5 +529,5 @@ def find_in(card, system, oligomeric_state, output, structure_ref, limit, rcsb_c
         binding=details,
         subject_ref=card.pinned_ref() if card.id else None,
         reason=reason,
-        selection_rule=RULE,
+        selection_rule=rule,
     )

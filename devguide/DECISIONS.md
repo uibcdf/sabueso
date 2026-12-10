@@ -1,5 +1,13 @@
 # Sabueso — Decision Log
 
+## Verify alternate observations and separate sequence compatibility (2026-12-09)
+
+`Card.find_in` verifies alternate observations on the MolSysMT site axis against
+the original archive. Sequence mode measures local compatibility with one
+captured canonical reference. Auto mode keeps that interpretation separate from
+deposited assignments and assembly membership. The default remains deposited
+verification. [#160](https://git.uibcdf.org/MolI/sabueso/issues/160) · [#161](https://git.uibcdf.org/MolI/sabueso/issues/161)
+
 ## Locate protein copies and represented deposited assemblies (2026-12-08)
 
 `Card.find_in` compares a loaded native system with source-associated deposited

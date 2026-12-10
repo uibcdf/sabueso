@@ -1,11 +1,21 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-08**. Start from `main` in
+Current working-state checkpoint is **2026-12-09**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
 ## Locate a Card in a native molecular system
+
+[Sabueso #160](https://git.uibcdf.org/MolI/sabueso/issues/160) verifies the
+deposited 1SUX copies and assembly across alternate observations. The fixture
+has 13 two-observation sites and one singleton with label B. Its BTS component
+remains an independent molecule at index 9.
+[Sabueso #161](https://git.uibcdf.org/MolI/sabueso/issues/161) adds local
+sequence compatibility. 1SUX gives two 250/250 observations against the
+251-residue P52270 reference. 1TCD gives 248/248 and 249/249. The verified
+6TIM deposit identifies P04789, which Auto mode reports separately from the
+sequence comparison with P52270.
 
 [Sabueso #159](https://git.uibcdf.org/MolI/sabueso/issues/159) adds
 `Card.find_in`. The archived UniProt `TIM` search for taxon 5693 and deposited
