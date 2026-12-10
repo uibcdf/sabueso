@@ -5,6 +5,15 @@ Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
+## Locate a canonical annotation on a deposited protein fragment
+
+In the archived 1TCD chain B, native groups 254–258 contain the UniProt P52270
+binding-site annotation at position 12. Its local group is 3. Position 14 is
+present elsewhere on the parent chain. Both the reopened Deck and the direct
+getter report the same two placements when supplied with the original
+coordinate file. The technical and participant scopes are recorded in the
+[B3 follow-up](pending_proposals/structural_journey_acceptance_20261104.md#canonical-annotations-on-an-extracted-1tcd-fragment).
+
 ## Optional per-call Recorda provenance
 
 [Sabueso #162](https://git.uibcdf.org/MolI/sabueso/issues/162) adds

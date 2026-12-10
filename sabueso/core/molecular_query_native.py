@@ -191,7 +191,13 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
         if file_digest(stream, "sha256").hexdigest() != digest:
             return {}, "coordinate_file_changed"
     return _archive_bindings(
-        scope, system, container, digest, tiles, capture_groups=capture_groups
+        scope,
+        system,
+        container,
+        digest,
+        tiles,
+        capture_groups=capture_groups,
+        allow_fragment=True,
     )
 
 
@@ -235,6 +241,70 @@ def _same_positions(msm, system, original):
     return isfinite(actual).all() and array_equal(actual, recorded)
 
 
+def _fragment_groups(scope, system, original, atoms, parent_atoms):
+    """Verify one contiguous extraction of whole protein groups against its parent."""
+    msm = scope.msm
+    if list(scope.types) != ["protein"] or msm.get(system, n_chains=True) != 1:
+        return None, "coordinate_topology_mismatch"
+    source_ids = parent_atoms["atom_id"]
+    by_id = dict(zip(source_ids, parent_atoms["group_index"], strict=True))
+    ids = atoms["atom_id"]
+    identifiers = set(ids)
+    if (
+        len(ids) == 0
+        or len(ids) >= len(source_ids)
+        or len(by_id) != len(source_ids)
+        or len(identifiers) != len(ids)
+        or not identifiers.issubset(by_id)
+    ):
+        return None, "coordinate_atom_scope_mismatch"
+    groups = sorted({by_id[i] for i in ids})
+    if groups[-1] - groups[0] + 1 != len(groups):
+        return None, "fragment_groups_not_contiguous"
+    parent_molecules = set(
+        msm.get(original, element="group", selection=groups, molecule_index=True)
+    )
+    if len(parent_molecules) != 1:
+        return None, "coordinate_topology_mismatch"
+    expected = msm.extract(original, element="group", selection=groups)
+    if topology_signature(
+        msm, expected, molecule_topology(msm, expected)
+    ) != topology_signature(msm, system, scope.topology):
+        return None, "coordinate_topology_mismatch"
+    if atoms != _atom_scope(msm, expected) or msm.get(
+        system, element="atom", atom_type=True
+    ) != msm.get(expected, element="atom", atom_type=True):
+        return None, "coordinate_atom_scope_mismatch"
+    if any(msm.get(system, element="atom", alternate_location=True) or []):
+        return None, "unsupported_fragment_alternate_locations"
+    if not _same_positions(msm, system, expected):
+        return None, "coordinate_positions_mismatch"
+
+    return (parent_molecules.pop(), groups), None
+
+
+def _local_fragment_binding(parent, parent_molecule, groups):
+    # Resolve ambiguity on the parent axis before projecting to local indices.
+    local_indices = {group: index for index, group in enumerate(groups)}
+    placements = {}
+    outside = set()
+    for position, location in parent["groups"].items():
+        if location is None:
+            placements[position] = None
+        elif location[0] in local_indices:
+            placements[position] = (local_indices[location[0]], 0)
+        else:
+            outside.add(position)
+    return {
+        **parent,
+        "rule": "pdb_coordinate_fragment_correspondence@1",
+        "parent_molecule_index": int(parent_molecule),
+        "parent_group_range": [int(groups[0]), int(groups[-1])],
+        "groups": placements,
+        "outside_fragment": outside,
+    }
+
+
 def _archive_bindings(
     scope,
     system,
@@ -246,6 +316,7 @@ def _archive_bindings(
     check_positions=False,
     original=None,
     include_deposited=False,
+    allow_fragment=False,
 ):
     msm = scope.msm
     entries = _rows(container, "entry")
@@ -277,12 +348,21 @@ def _archive_bindings(
         return {}, "coordinate_scope_mismatch"
     if original is None:
         original = msm.convert(container, get_missing_bonds=not check_positions)
-    if original is not system and topology_signature(
+    different_topology = original is not system and topology_signature(
         msm, original, molecule_topology(msm, original)
-    ) != topology_signature(msm, system, scope.topology):
+    ) != topology_signature(msm, system, scope.topology)
+    if different_topology and (not allow_fragment or alternate):
         return {}, "coordinate_topology_mismatch"
     native = _atom_scope(msm, system)
     original_atoms = native if original is system else _atom_scope(msm, original)
+    fragment = None
+    if different_topology:
+        fragment, reason = _fragment_groups(
+            scope, system, original, native, original_atoms
+        )
+        if reason:
+            return {}, reason
+        native = original_atoms
     by_id = {str(row["id"]): row for row in atoms}
     if len(by_id) != len(atoms):
         return {}, "coordinate_atom_scope_mismatch"
@@ -314,6 +394,7 @@ def _archive_bindings(
         if (
             check_positions
             and original is not system
+            and fragment is None
             and not _same_positions(msm, system, original)
         ):
             return {}, "coordinate_positions_mismatch"
@@ -328,7 +409,7 @@ def _archive_bindings(
         native["chain_index"],
         strict=True,
     ):
-        if molecule is None:
+        if molecule is None or (fragment is not None and molecule != fragment[0]):
             continue
         row = by_id[atom_id]
         label = row["label_asym_id"]
@@ -386,6 +467,15 @@ def _archive_bindings(
                 for position, values in groups.items()
             },
         }
+    if fragment is not None:
+        parent_molecule, groups = fragment
+        if parent_molecule not in bindings:
+            return {}, "fragment_reference_unverified"
+        return {
+            0: _local_fragment_binding(
+                bindings[parent_molecule], parent_molecule, groups
+            )
+        }, None
     return bindings, None
 
 
@@ -401,6 +491,15 @@ def observed_protein_sequence(scope, system, index):
     if isinstance(sequence, str) and set(sequence) <= set("ACDEFGHIKLMNOPQRSTUVWY"):
         return sequence or None
     return None
+
+
+def coordinate_summary(coordinate):
+    """Public source references and selection scope for a detailed property answer."""
+    return {
+        key: value
+        for key, value in coordinate.items()
+        if key not in {"groups", "outside_fragment", "reference_sequence"}
+    }
 
 
 def place(item, binding, molecule, selected_groups):
@@ -420,7 +519,9 @@ def place(item, binding, molecule, selected_groups):
         }
         if coord is not None and item["reference"] == coord["identifier"]:
             groups = coord["groups"]
-            if position not in groups:
+            if position in coord.get("outside_fragment", ()):
+                row["status"] = "outside_fragment"
+            elif position not in groups:
                 row["status"] = "unrepresented"
             elif groups[position] is None:
                 row["status"] = "ambiguous"

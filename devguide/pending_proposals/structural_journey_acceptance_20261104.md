@@ -433,3 +433,43 @@ transitions and independent whole-session workload acceptance remain open.
 Review the count/identity questions and technically received finite task with a
 scientist and a researcher. Passing a script does not establish their acceptance;
 keep the agreed task finite while completing the remaining structural routes.
+
+## Canonical annotations on an extracted 1TCD fragment
+
+The 2026-12-10 follow-up uses the frozen revision 1.4 coordinate file with
+SHA-256 `6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125`.
+It starts from five deposited groups on chain B and the two binding-site
+annotations retained for UniProt P52270. The captured Deck and direct lookup
+both locate position 12 at local group 3 and report position 14 outside the
+fragment. A JSONL Deck reopened from disk reproduces the answer using its
+original Card and Tile and the same supplied coordinate file.
+[Public walkthrough](../../docs/content/user/sites_and_interfaces.md#locate-binding-sites-in-an-extracted-fragment)
+
+In the Linux editable workspace with Python 3.14.10, the parent
+model had 3,983 atoms and the fragment had 37. One offline run measured
+0.51 s for the reopened Deck getter and 0.38 s for the direct getter with
+fixture clients. These times cover the individual queries after model
+loading, extraction and Deck reopening.
+
+The regression also exercises two explicitly synthetic annotations. The parent
+chain A lacks coordinates for canonical position 3. Chain B represents that
+position outside the chosen fragment. A separate identity assignment lets a
+caller retain the UniProt sites when coordinate verification fails and see the
+reason for the unmapped positions.
+[Regression cases](../../tests/core/test_molecular_query_offline.py)
+
+The Linux offline receptor passed 107 cases for the public getters, copy and
+assembly matching and the structural journey. Another 72 cases passed for
+model fragments, regional reading, source navigation and saved/agent parity.
+The seven fragment-specific cases also passed with Python importing MolSysMT
+from the unmodified Forgejo source at `b863232b95147898085ab043bb77474334e2120b`.
+
+For the pending participant observation, give the researcher the 1TCD Deck,
+the original model and the extracted chain B fragment. Ask which annotated
+sites have a group in the fragment and which source supports each answer. Then
+ask how many protein copies are present in the fragment and in the parent
+assembly. Use the retained 2V5B example to ask which component declarations
+belong to each alternative assembly and which physical copies the researcher
+can verify. Record the navigation used and any point at which the reference
+position, parent index or fragment index is unclear. Independent scientific
+and researcher observations remain pending under [#128](https://git.uibcdf.org/MolI/sabueso/issues/128).

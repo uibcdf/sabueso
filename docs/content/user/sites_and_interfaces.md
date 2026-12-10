@@ -160,6 +160,9 @@ marks the operation as failed and propagates to the caller.
 
 ### Compare local sequences when the origin is unknown
 
+See [locating binding sites in an extracted fragment](#locate-binding-sites-in-an-extracted-fragment)
+when you have the original coordinate file.
+
 `match_by="deposited"` is the default for `find_in`. Use `match_by="sequence"`
 to compare each observed protein or peptide with the Card's captured canonical
 sequence using MolSysMT. The comparison uses the loaded system and the Card,
@@ -197,6 +200,52 @@ a verified deposit stays visible alongside the sequence result. An oligomer
 request still requires a verified assembly. With only compatible sequences,
 `output="both"` exposes the copies in `binding["sequence"]` and the assembly
 value is empty.
+
+### Locate binding sites in an extracted fragment
+
+Supply the original coordinate file with the fragment to read the UniProt
+annotations on its local group axis. This example uses the deposited 1TCD
+model at revision 1.4. The five groups come from chain B.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+
+source = "1tcd.bcif.gz"
+model = msm.convert(source)
+fragment = msm.extract(model, element="group", selection=list(range(254, 259)))
+(answer,) = sab.get(
+    fragment, coordinate_source=source, annotated_binding_sites=True, output="both"
+)
+for site in answer.value:
+    for placement in site["placements"]:
+        print(
+            placement["reference_position"],
+            placement["status"],
+            placement["group_index"],
+        )
+# 12 placed 3
+# 14 outside_fragment None
+```
+
+With an existing 1TCD Deck, use
+`deck.proteins.annotated_binding_sites(molecular_system=fragment, coordinate_source=source, output="both")`.
+This also works after reopening the Deck from JSONL. Each source citation identifies
+the UniProt record and the annotations it supports. The coordinate binding identifies
+the parent molecule, original group range, PDB entry revision, Tile and file digest.
+
+Position 12 is on the canonical protein. Group 3 is its zero-based index in
+this fragment, and group 257 is its index in the original system. Position 14
+has coordinates on the deposited chain outside this fragment. `unrepresented`
+means the verified chain has no mapped group for the position. `outside_selection`
+means a subsequent selection omitted a group that the fragment contains.
+
+Sabueso verifies a contiguous run of complete deposited groups from one protein
+chain in a single-model file without alternate locations. The atom IDs, elements,
+names, topology and coordinates must match the extraction from that file. Edited
+or partial residues require another basis for placement. The deposited assembly
+describes the parent entry. To check which copies form a represented oligomer,
+use `Card.find_in` on the molecular system of interest.
 
 ### Open the detailed PISA report for an assembly
 

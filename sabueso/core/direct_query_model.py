@@ -136,6 +136,7 @@ def model_context(scope, system, client, *, deposit, coordinate_source, position
         capture_groups=positional,
         check_positions=True,
         original=system if deposit is not None else None,
+        allow_fragment=coordinate_source is not None,
     )
     by_label = {
         instance["asym_id"]: row

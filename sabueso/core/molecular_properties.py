@@ -962,6 +962,7 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.annotated_binding_sites()",
         positional=True,
+        direct_route="protein",
     ),
     "sequence_changes": Property(
         sequence_changes,

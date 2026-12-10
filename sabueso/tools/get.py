@@ -228,11 +228,7 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
         answer = replace(answer, value=value)
     details = {k: v for k, v in binding.items() if k != "selected_groups"}
     if coordinate is not None:
-        details["coordinate"] = {
-            k: v
-            for k, v in coordinate.items()
-            if k not in {"groups", "reference_sequence"}
-        }
+        details["coordinate"] = native.coordinate_summary(coordinate)
     return replace(answer, binding={**details, **(answer.binding or {})})
 
 
@@ -274,6 +270,8 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
     accession = primary_accession((assignment or {}).get("identifier"))
     declared = primary_accession(coordinate["identifier"]) if coordinate else None
     details = {k: v for k, v in binding.items() if k != "selected_groups"}
+    if coordinate and "outside_fragment" in coordinate:
+        details["coordinate"] = native.coordinate_summary(coordinate)
     if kind != "protein":
         answer = (
             _incompatible()

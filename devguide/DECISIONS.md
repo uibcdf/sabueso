@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Bind an extracted protein fragment to its coordinate source (2026-12-10)
+
+`pdb_coordinate_fragment_correspondence@1` requires an explicit deposit file,
+the matching entry revision and one verified extraction. It projects the
+parent chain's canonical positions onto local group indices only after
+checking its whole-group membership, atom identities and coordinates.
+Ambiguity on the parent axis carries through the projection. Molecular
+identity and reported sites keep their original sources.
+[Sabueso #128](https://git.uibcdf.org/MolI/sabueso/issues/128)
+
 ## Per-call provenance for Card lookup and matching (2026-12-10)
 
 `get_card` and `Card.find_in` declare one operation each in Recorda's

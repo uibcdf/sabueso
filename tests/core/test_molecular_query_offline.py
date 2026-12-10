@@ -1164,6 +1164,131 @@ def test_per_copy_placement_and_captured_query(deck, model):
     )
 
 
+def test_1tcd_fragment_sites_survive_deck_reopening_and_direct_lookup(
+    deck, model, tmp_path
+):
+    msm = pytest.importorskip("molsysmt")
+    # Parent B groups 254–258 correspond to canonical positions 9–13.
+    fragment = msm.extract(model, element="group", selection=list(range(254, 259)))
+    options = dict(
+        molecular_system=fragment, coordinate_source=COORDINATES, output="both"
+    )
+    saved = tmp_path / "1tcd.jsonl"
+    deck.to_jsonl(saved)
+    restored = Deck.from_jsonl(saved)
+    (expected,) = deck.proteins.annotated_binding_sites(**options)
+    (reopened,) = restored.proteins.annotated_binding_sites(**options)
+    assert expected == reopened
+    (direct,) = sab.get(
+        annotated_binding_sites=True,
+        **options,
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+        uniprot_client=uniprot.FixtureUniProtClient(DATA),
+    )
+    assert expected.value == direct.value
+    assert [
+        (source.record_id, source.assertion_id, source.item_indices)
+        for source in direct.sources
+    ] == [
+        (source.record_id, source.assertion_id, source.item_indices)
+        for source in expected.sources
+    ]
+    assert expected.subject_ref == restored.cards[0].pinned_ref()
+    (unknown,) = deck.proteins.annotated_binding_sites(
+        molecular_system=fragment, output="both"
+    )
+    assert unknown.status == "unassigned" and unknown.value is None
+    assembly = deck.cards[0].find_in(
+        fragment,
+        oligomeric_state="homodimer",
+        structure_ref="pdb:1TCD",
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+        output="both",
+    )
+    assert assembly.status == "unresolved" and assembly.value == []
+    for answer in (direct, reopened):
+        coordinate = answer.binding["coordinate"]
+        assert coordinate["entry_revision"] == (1, 4, "2024-05-22")
+        assert coordinate["tile_ref"] == deck.tile().pinned_ref()
+        assert (
+            coordinate["file_sha256"]
+            == "6f15f9412a97e38ffb01e0aec8ffa6016ac5d1ddf50042e0129583caf65be125"
+        )
+        assert coordinate["parent_group_range"] == [254, 258]
+        assert (coordinate["label_asym_id"], coordinate["parent_molecule_index"]) == (
+            "B",
+            1,
+        )
+        assert [source.record_id for source in answer.sources] == ["P52270", "P52270"]
+        assert [
+            (row["reference_position"], row["status"], row["group_index"])
+            for item in answer.value
+            for row in item["placements"]
+        ] == [
+            (12, "placed", 3),
+            (14, "outside_fragment", None),
+        ]
+        assert answer.value[0]["placements"][0]["chain_index"] == 0
+    (selected,) = deck.proteins.annotated_binding_sites(
+        selection="group_index == 0", **options
+    )
+    assert [item["placements"][0]["status"] for item in selected.value] == [
+        "outside_selection",
+        "outside_fragment",
+    ]
+
+
+@pytest.mark.parametrize(
+    "change,reason",
+    [
+        ("translated", "coordinate_positions_mismatch"),
+        ("partial_group", "coordinate_atom_scope_mismatch"),
+        ("duplicate_id", "coordinate_atom_scope_mismatch"),
+        ("discontinuous", "fragment_groups_not_contiguous"),
+        ("revision", "entry_revision_mismatch"),
+    ],
+)
+def test_unverified_fragment_preserves_sites_without_placing_them(
+    deck, model, change, reason
+):
+    msm = pytest.importorskip("molsysmt")
+    groups = (
+        [254, 256, 257, 258] if change == "discontinuous" else list(range(254, 259))
+    )
+    fragment = msm.extract(model, element="group", selection=groups)
+    if change == "translated":
+        fragment = msm.structure.translate(
+            fragment,
+            translation=[1, 0, 0] * msm.pyunitwizard.unit("angstrom"),
+            in_place=False,
+        )
+    elif change == "partial_group":
+        fragment = msm.extract(fragment, selection="atom_index > 0")
+    elif change == "duplicate_id":
+        ids = msm.get(fragment, element="atom", atom_id=True)
+        msm.set(fragment, element="atom", selection=[0], atom_id=[ids[1]])
+    tile = deck.tile()
+    if change == "revision":
+        data = tile.to_dict()
+        data.pop("pin")
+        data["revision"] = [1, 3, "2024-05-22"]
+        tile = Tile(data)
+
+    (result,) = sab.query(
+        cards=[deck.cards[0]],
+        tiles=[tile],
+        molecular_system=fragment,
+        coordinate_source=COORDINATES,
+        entity_assignments=ASSIGNMENTS,
+    ).proteins.annotated_binding_sites(output="both")
+    assert result.binding["coordinate_status"] == reason
+    assert result.binding["coordinate"] is None
+    assert [
+        (item["positions"], item["placements"][0]["status"]) for item in result.value
+    ] == [([12], "unmapped"), ([14], "unmapped")]
+    assert all(s.record_id == "P52270" for s in result.sources)
+
+
 def test_sequence_changes_keep_original_kind_and_unrepresented_position(deck, model):
     record = json.loads((DATA / "P52270.json").read_text())
     for kind, position in [("Natural variant", 3), ("Mutagenesis", 12)]:
@@ -1199,6 +1324,22 @@ def test_sequence_changes_keep_original_kind_and_unrepresented_position(deck, mo
         257,
     )
     assert all(len(answer.sources) == 2 for answer in copies)
+    # Position 3 has no coordinates on the deposited A chain, and lies outside
+    # this B fragment on its parent chain. Both fragments contain position 12.
+    msm = pytest.importorskip("molsysmt")
+    for start, first_status in ((5, "unrepresented"), (254, "outside_fragment")):
+        fragment = msm.extract(
+            model, element="group", selection=list(range(start, start + 5))
+        )
+        (answer,) = sab.query(
+            cards=[person],
+            tiles=[deck.tile()],
+            molecular_system=fragment,
+            coordinate_source=COORDINATES,
+        ).proteins.sequence_changes(output="both")
+        placements = {item["kind"]: item["placements"][0] for item in answer.value}
+        assert placements["natural_variant"]["status"] == first_status
+        assert placements["mutagenesis"]["group_index"] == 3
 
 
 def test_native_runtime_association_and_bound_capture(model):

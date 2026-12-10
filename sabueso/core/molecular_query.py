@@ -689,11 +689,7 @@ class MolecularQuery:
         if binding is not None and binding["coordinate"] is not None:
             binding = {
                 **binding,
-                "coordinate": {
-                    k: v
-                    for k, v in binding["coordinate"].items()
-                    if k not in ("groups", "reference_sequence")
-                },
+                "coordinate": native.coordinate_summary(binding["coordinate"]),
             }
         return replace(
             deepcopy(answer),
