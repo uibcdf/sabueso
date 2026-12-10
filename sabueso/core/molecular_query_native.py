@@ -116,15 +116,46 @@ def _reference_position(regions, position):
     return next(iter(positions)) if len(positions) == 1 else None
 
 
-def _axes(container, tile):
+def _accession_coverage(observed, expected, regions):
+    """Retain two source mappings when every deposited span fits its RCSB counterpart."""
+    if not observed or len(observed) != len(expected):
+        return None
+    if any(type(value) is not int for span in expected for value in span):
+        return None
+    deposited, rcsb = sorted(observed), sorted(expected)
+    for spans in (deposited, rcsb):
+        next_entity = next_reference = 1
+        for entity, reference, length in spans:
+            if entity < next_entity or reference < next_reference or length < 1:
+                return None
+            next_entity, next_reference = entity + length, reference + length
+    for (entity, reference, length), (start, ref_start, total) in zip(
+        deposited, rcsb, strict=True
+    ):
+        offset = entity - start
+        if offset != reference - ref_start or offset < 0 or offset + length > total:
+            return None
+    return {
+        "rule": "deposited_accession_coverage@1",
+        "scope": "molecule_only",
+        "deposited_spans": [
+            {"entity_beg_seq_id": entity, "ref_beg_seq_id": ref, "length": length}
+            for entity, ref, length in observed
+        ],
+        "rcsb_spans": regions,
+    }
+
+
+def _axes(container, tile, *, allow_accession_only=False):
     """Read chains whose archive and RCSB reference declarations agree."""
     inventory = tile.source_entry().inventory
     if inventory["status"] != "complete":
-        return {}
+        return {}, {}
     references = _rows(container, "struct_ref")
     spans = _rows(container, "struct_ref_seq")
     chains = {r["id"]: str(r["entity_id"]) for r in _rows(container, "struct_asym")}
     axes = {}
+    accession_coverage = {}
     for row in inventory["entities"]:
         ids = row.get("uniprot_ids", [])
         if len(ids) != 1:
@@ -136,18 +167,26 @@ def _axes(container, tile):
             if a["reference_database_name"] == "UniProt"
             and a["reference_database_accession"] == accession
         ]
+        entity_refs = [r for r in references if str(r["entity_id"]) == row["entity_id"]]
         refs = [
             r
-            for r in references
+            for r in entity_refs
             if r["db_name"] == "UNP"
             and r["pdbx_db_accession"] == accession
-            and str(r["entity_id"]) == row["entity_id"]
             and r.get("pdbx_db_isoform") in (None, ".", "?")
         ]
         if len(alignments) != 1 or len(refs) != 1:
             continue
         regions = alignments[0]
         reference = refs[0]
+        single_accession = len(row["alignments"]) == 1 and all(
+            ref is reference
+            or (
+                ref["db_name"] == "PDB"
+                and ref["pdbx_db_accession"] == inventory["entry_id"]
+            )
+            for ref in entity_refs
+        )
         sequence = "".join(reference["pdbx_seq_one_letter_code"].split())
         for instance in row["instances"]:
             label = instance["asym_id"]
@@ -155,27 +194,47 @@ def _axes(container, tile):
             if chains.get(label) != row["entity_id"] or len(author_ids) != 1:
                 continue
             author = author_ids[0]
-            observed = {
+            chain_spans = [
+                s
+                for s in spans
+                if s["ref_id"] == reference["id"] and s["pdbx_strand_id"] == author
+            ]
+            observed = [
                 (
                     int(s["seq_align_beg"]),
                     int(s["db_align_beg"]),
                     int(s["seq_align_end"]) - int(s["seq_align_beg"]) + 1,
                 )
-                for s in spans
-                if s["ref_id"] == reference["id"]
-                and s["pdbx_strand_id"] == author
-                and s["pdbx_db_accession"] == accession
+                for s in chain_spans
+                if s["pdbx_db_accession"] == accession
                 and str(s["pdbx_PDB_id_code"]).upper() == tile.subject_ref.split(":")[1]
                 and int(s["db_align_end"]) - int(s["db_align_beg"])
                 == int(s["seq_align_end"]) - int(s["seq_align_beg"])
-            }
-            expected = {
+            ]
+            expected = [
                 (r["entity_beg_seq_id"], r["ref_beg_seq_id"], r["length"])
                 for r in regions
-            }
-            if expected and expected == observed:
-                axes[label] = (row["entity_id"], accession, author, regions, sequence)
-    return axes
+            ]
+            if not expected or set(expected) != set(observed):
+                if (
+                    not allow_accession_only
+                    or not single_accession
+                    or len(chain_spans) != len(observed)
+                ):
+                    continue
+                if any(
+                    value not in (None, ".", "?")
+                    for span in chain_spans
+                    for key, value in span.items()
+                    if key.endswith("_ins_code")
+                ):
+                    continue
+                coverage = _accession_coverage(observed, expected, regions)
+                if coverage is None:
+                    continue
+                accession_coverage[label] = coverage
+            axes[label] = (row["entity_id"], accession, author, regions, sequence)
+    return axes, accession_coverage
 
 
 def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
@@ -399,7 +458,10 @@ def _archive_bindings(
         ):
             return {}, "coordinate_positions_mismatch"
 
-    axes = _axes(container, tile)
+    axes, accession_coverage = _axes(
+        container, tile, allow_accession_only=include_deposited and not capture_groups
+    )
+    copy_owners = {label: set() for label in accession_coverage}
     atom_groups = defaultdict(list)
     labels = defaultdict(set)
     for atom_id, molecule, group, chain in zip(
@@ -409,10 +471,12 @@ def _archive_bindings(
         native["chain_index"],
         strict=True,
     ):
-        if molecule is None or (fragment is not None and molecule != fragment[0]):
-            continue
         row = by_id[atom_id]
         label = row["label_asym_id"]
+        if label in copy_owners:
+            copy_owners[label].add(molecule)
+        if molecule is None or (fragment is not None and molecule != fragment[0]):
+            continue
         labels[molecule].add(label)
         if capture_groups and label in axes:
             atom_groups[molecule].append((row, group, chain))
@@ -422,7 +486,13 @@ def _archive_bindings(
         if len(local_labels) != 1:
             continue
         label = next(iter(local_labels))
-        if label not in axes:
+        if label not in axes or (
+            label in copy_owners
+            and (
+                copy_owners[label] != {molecule}
+                or scope.types[molecule] not in {"protein", "peptide"}
+            )
+        ):
             if include_deposited:
                 bindings[molecule] = {"label_asym_id": label, "identifier": None}
             continue
@@ -451,6 +521,11 @@ def _archive_bindings(
             native_positions[int(group)].add(position)
         bindings[molecule] = {
             "identifier": f"uniprot:{accession}",
+            **(
+                {"accession_coverage": accession_coverage[label]}
+                if label in accession_coverage
+                else {}
+            ),
             "rule": rule,
             "tile_ref": tile.pinned_ref(),
             "file_sha256": digest,

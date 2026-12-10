@@ -13,6 +13,157 @@ from sabueso.tools.db import rcsb, uniprot
 
 DATA = Path("temp_data")
 ARCHIVE = DATA / "rcsb_structural_context"
+ALTERNATIVES = DATA / "rcsb_nonpolymer_instances"
+
+
+@pytest.fixture
+def alternative_assemblies(monkeypatch):
+    msm = pytest.importorskip("molsysmt")
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("The 2V5B walkthrough attempted network access.")
+
+    monkeypatch.setattr("socket.socket.connect", forbidden)
+    client = rcsb.FixtureRCSBClient(ALTERNATIVES)
+    deck = sab.get_deck(
+        "2V5B", rcsb_client=client, uniprot_client=uniprot.FixtureUniProtClient(DATA)
+    )
+    model = msm.convert(str(ALTERNATIVES / "coordinates/2v5b.bcif.gz"))
+    return deck, model, client
+
+
+def test_2v5b_distinguishes_alternative_assemblies_on_one_verified_protein(
+    alternative_assemblies,
+):
+    deck, model, client = alternative_assemblies
+    card = deck.cards[0]
+    options = {"structure_ref": "pdb:2V5B", "rcsb_client": client, "output": "both"}
+    assert card.id == "sabueso:protein:uniprot:P52270"
+    assert [
+        (entity["kind"], entity["instances"][0]["asym_id"])
+        for entity in deck.tile().inventory["entities"]
+    ] == [("polymer", "A"), ("water", "B")]
+    copies = card.find_in(model, **options)
+    assert copies.value == [[0]] and copies.status == "found"
+    assert (
+        copies.binding["coordinate_sha256"]
+        == "2f2e7a8accd7075daa15cfda7e2a329f42aec572fcd31e8081031f5546e5848e"
+    )
+    assert tuple(copies.binding["entry_revision"]) == (1, 5, "2024-10-23")
+
+    def span(entity, reference, length):
+        return {
+            "entity_beg_seq_id": entity,
+            "ref_beg_seq_id": reference,
+            "length": length,
+        }
+
+    assert copies.binding["accession_coverage"] == {
+        "A": {
+            "rule": "deposited_accession_coverage@1",
+            "scope": "molecule_only",
+            "deposited_spans": [span(1, 1, 68), span(77, 84, 168)],
+            "rcsb_spans": [span(1, 1, 71), span(73, 80, 172)],
+        }
+    }
+    monomer = card.find_in(model, oligomeric_state="monomer", **options)
+    assert (monomer.status, monomer.value) == ("found", [[0]])
+    (represented,) = monomer.binding["matches"]
+    assert (
+        represented["assembly_id"] == "2"
+        and represented["declaration"]["pdbx_struct_assembly"]["details"]
+        == "author_defined_assembly"
+    )
+    dimer = card.find_in(model, oligomeric_state="homodimer", **options)
+    assert (dimer.status, dimer.value) == ("requires_generation", [])
+    alternatives = {row["assembly_id"]: row for row in dimer.binding["assemblies"]}
+    assert alternatives["2"]["reason"] == "different_oligomeric_state"
+    assert (
+        alternatives["1"]["declaration"]["pdbx_struct_assembly"]["method_details"]
+        == "PQS"
+    )
+    assert [
+        (m["label_asym_id"], m["operator_ids"], m["molecule_index"], m["status"])
+        for m in alternatives["1"]["members"]
+    ] == [("A", ["1"], 0, "represented"), ("A", ["2"], None, "requires_generation")]
+    assert set(alternatives["1"]["source_assertion_ids"]) <= {
+        s.assertion_id for s in dimer.sources
+    }
+
+
+@pytest.mark.parametrize("change", ["shift", "overlap", "shorter", "extra_accession"])
+def test_2v5b_requires_consistent_accession_coverage(
+    alternative_assemblies, change, monkeypatch
+):
+    deck, model, client = alternative_assemblies
+    fetch = client.fetch_structure
+
+    def changed(accession):
+        entry, time = fetch(accession)
+        alignments = entry["polymer_entities"][0]["rcsb_polymer_entity_align"]
+        first, second = alignments[0]["aligned_regions"]
+        if change == "shift":
+            second["ref_beg_seq_id"] += 1
+        elif change == "overlap":
+            first["length"] = 76
+        elif change == "shorter":
+            second["length"] -= 1
+        else:
+            alignments.append(
+                {**alignments[0], "reference_database_accession": "P04789"}
+            )
+        return entry, time
+
+    monkeypatch.setattr(client, "fetch_structure", changed)
+    answer = deck.cards[0].find_in(
+        model,
+        structure_ref="pdb:2V5B",
+        oligomeric_state="monomer",
+        rcsb_client=client,
+        output="both",
+    )
+    assert (answer.status, answer.reason, answer.value) == (
+        "unresolved",
+        "target_correspondence_unverified",
+        [],
+    )
+
+
+def test_copy_only_ranges_cannot_place_residues(alternative_assemblies):
+    from sabueso.core import molecular_query_native as native
+
+    deck, model, client = alternative_assemblies
+    scope = native.NativeScope(model, "all", capture_groups=True)
+    bindings, reason = native.captured_coordinate_bindings(
+        scope,
+        model,
+        client.fetch_coordinate_reference("2V5B"),
+        (deck.tile(),),
+        capture_groups=True,
+        include_deposited=True,
+    )
+    assert reason is None and bindings[0] == {"identifier": None, "label_asym_id": "A"}
+
+
+def test_one_label_split_between_native_molecules_is_not_a_verified_copy(
+    alternative_assemblies, monkeypatch
+):
+    from sabueso.core import molecular_query_native as native
+
+    deck, model, client = alternative_assemblies
+    atom_scope = native._atom_scope
+
+    def split(msm, system):
+        atoms = atom_scope(msm, system)
+        indices = list(atoms["molecule_index"])
+        indices[indices.index(0)] = 1
+        return {**atoms, "molecule_index": indices}
+
+    monkeypatch.setattr(native, "_atom_scope", split)
+    answer = deck.cards[0].find_in(
+        model, structure_ref="pdb:2V5B", rcsb_client=client, output="both"
+    )
+    assert (answer.status, answer.value) == ("unresolved", [])
 
 
 @pytest.fixture

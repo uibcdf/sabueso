@@ -6297,6 +6297,8 @@
       "temp_data/rcsb_nonpolymer_instances/rcsb/1HTI.json",
       "temp_data/rcsb_nonpolymer_instances/rcsb/1SUX.json",
       "temp_data/rcsb_nonpolymer_instances/rcsb/2V5B.json",
+      "temp_data/rcsb_nonpolymer_instances/coordinates/2v5b.bcif.gz",
+      "temp_data/rcsb_nonpolymer_instances/rcsb_headers/2V5B.xml.gz",
       "temp_data/rcsb_nonpolymer_instances/wire/1HTI.graphql.json",
       "temp_data/rcsb_nonpolymer_instances/wire/1HTI.request.json",
       "temp_data/rcsb_nonpolymer_instances/wire/1SUX.graphql.json",

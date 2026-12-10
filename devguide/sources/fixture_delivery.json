@@ -1257,6 +1257,32 @@
       "decision_reviewed": "2026-11-03"
     },
     {
+      "path": "temp_data/rcsb_nonpolymer_instances/coordinates/2v5b.bcif.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "2f2e7a8accd7075daa15cfda7e2a329f42aec572fcd31e8081031f5546e5848e",
+      "bytes": 45730,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original public RCSB/wwPDB BinaryCIF coordinates for 2V5B revision 1.5, downloaded 2026-12-10 UTC. CC0 1.0 under the RCSB usage policy. Used with the existing GraphQL capture for Sabueso Forgejo #128.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-10"
+    },
+    {
+      "path": "temp_data/rcsb_nonpolymer_instances/rcsb_headers/2V5B.xml.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "bba162bd70b89cccf92e8960fa9e540f6effdef2024516022c415f0db7bcb799",
+      "bytes": 23570,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original public RCSB/wwPDB coordinate-free PDBML header for 2V5B revision 1.5, downloaded 2026-12-10 UTC. CC0 1.0 under the RCSB usage policy. Used with the existing GraphQL capture for Sabueso Forgejo #128.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-10"
+    },
+    {
       "path": "temp_data/rcsb_nonpolymer_instances/wire/1HTI.graphql.json",
       "source_id": "rcsb_pdb",
       "sha256": "323eb7124779dc0453f90e0c30fd874aa01c120d306c056ad416900fefc1ad04",

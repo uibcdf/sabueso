@@ -146,6 +146,14 @@ input rights and publication/software grants remain separate. See
 
 ## Contents
 
+The 2V5B BinaryCIF coordinates in `rcsb_nonpolymer_instances/coordinates/2v5b.bcif.gz`
+and coordinate-free PDBML header in `rcsb_nonpolymer_instances/rcsb_headers/2V5B.xml.gz`
+are original archive bytes downloaded on 2026-12-10 UTC. Both belong to entry
+revision 1.5 (2024-10-23) and accompany the existing GraphQL capture below.
+Credit RCSB PDB and wwPDB. [BinaryCIF](https://models.rcsb.org/2v5b.bcif.gz) ·
+[PDBML](https://files.rcsb.org/download/2v5b-noatom.xml.gz) ·
+[RCSB usage policy, CC0 1.0](https://www.rcsb.org/pages/usage-policy).
+
 `tests/core/data/disease_association_live_sdk227.tar.gz` is a derived compatibility
 capsule captured on 2026-11-08 (local date) from clean Sabueso `0e17f85` / SDK227,
 before independent disease association saved reading. It preserves public MONDO,

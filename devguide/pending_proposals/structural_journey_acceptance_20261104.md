@@ -473,3 +473,39 @@ belong to each alternative assembly and which physical copies the researcher
 can verify. Record the navigation used and any point at which the reference
 position, parent index or fragment index is unclear. Independent scientific
 and researcher observations remain pending under [#128](https://git.uibcdf.org/MolI/sabueso/issues/128).
+
+## Verify both 2V5B alternatives on one deposited model
+
+The 2026-12-10 technical check pairs the existing RCSB GraphQL capture
+with the original BinaryCIF and coordinate-free PDBML, all at entry
+revision 1.5 (2024-10-23). The BinaryCIF SHA-256 is
+`2f2e7a8accd7075daa15cfda7e2a329f42aec572fcd31e8081031f5546e5848e`.
+The inventory resolves label asym ID B as water even though both A and B
+have author chain ID A. The earlier saved Card reading above retains its
+original, more limited component declarations.
+
+In the deposited model, the author-defined assembly 2 is represented by
+protein molecule 0 under operation 1. In the PQS assembly 1, operation 1
+represents the same molecule and operation 2 requires generation. The two
+assemblies are alternative descriptions of this model. Adding their
+protein counts would count the same molecule twice.
+
+The archive assigns entity residues 1–68 and 77–244 to P52270 positions
+1–68 and 84–251. RCSB assigns entity residues 1–71 and 73–244 to positions
+1–71 and 80–251. Both support the molecular assignment. The two range
+records remain distinct for inspection. The negative controls cover shifted,
+overlapping and too-short ranges, a competing accession and a split native
+molecule assignment.
+
+One online run on Ixtlilton in `MolI_dev@3.14` took 2.84 s to load the model
+with `msm.convert("pdb_id:2V5B")` and resolve the Card with
+`sab.get_card("P52270")`. With `structure_ref="pdb:2V5B"`, the monomer
+lookup took 1.86 s and the homodimer lookup 1.28 s. Each verified the
+deposited coordinates. These timings cover one scripted run.
+
+For an uncoached session, give the participant the model and P52270 Card,
+ask which protein groups they can extract, and ask where they found the
+source for each alternative. Keep the expected answers in this maintainer
+record until after the task. Record their navigation, time and any ambiguity.
+[Public walkthrough](../../docs/content/user/sites_and_interfaces.md#which-2v5b-assembly-can-i-extract-from-the-deposited-model) ·
+[Offline regression](../../tests/core/test_card_find_in_offline.py)

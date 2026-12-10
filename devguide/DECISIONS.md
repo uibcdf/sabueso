@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Distinguish deposited protein copies from canonical residue placement (2026-12-10)
+
+`deposited_molecule_groups@2` admits a molecule-only assignment under
+`deposited_accession_coverage@1` when the verified archive and entry name
+one UniProt accession, and their ordered, disjoint alignment spans pair
+one-to-one. Each archive span must fit inside the corresponding RCSB span
+with the same reference offset. Both declarations remain visible under the
+original label asym ID. Residue placement retains its exact-span requirement.
+[Sabueso #128](https://git.uibcdf.org/MolI/sabueso/issues/128)
+
 ## Bind an extracted protein fragment to its coordinate source (2026-12-10)
 
 `pdb_coordinate_fragment_correspondence@1` requires an explicit deposit file,

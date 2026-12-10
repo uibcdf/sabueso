@@ -158,6 +158,49 @@ An unresolved match can complete successfully with an empty group list and
 an `unresolved` scientific status in the journal. A raised provider exception
 marks the operation as failed and propagates to the caller.
 
+### Which 2V5B assembly can I extract from the deposited model?
+
+The [2V5B entry](https://www.rcsb.org/structure/2V5B) lists two alternatives
+for the same protein. To see which copies have coordinates in your MolSys,
+ask about each state using the same Card and model.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+
+model = msm.convert("pdb_id:2V5B")
+card = sab.get_card("P52270")
+options = {"structure_ref": "pdb:2V5B", "output": "both"}
+monomer = card.find_in(model, oligomeric_state="monomer", **options)
+dimer = card.find_in(model, oligomeric_state="homodimer", **options)
+print(monomer.status, monomer.value)  # found [[0]]
+print(dimer.status, dimer.value)  # requires_generation []
+for assembly in dimer.binding["assemblies"]:
+    for member in assembly["members"]:
+        print(
+            assembly["assembly_id"],
+            member["label_asym_id"],
+            member["operator_ids"],
+            member["molecule_index"],
+            member["status"],
+        )
+```
+
+| Assembly ID | Source | Protein copies in the deposited MolSys |
+| --- | --- | --- |
+| 2 | Authors, monomer | Operation 1 places chain A at molecule index 0. |
+| 1 | PQS, homodimer | Operation 1 gives the same index 0. Operation 2 requires a symmetry copy and has no native index. |
+
+Both generators also list label asym ID B. The deposited inventory identifies
+B as water. Only A counts toward the protein stoichiometry. The empty dimer
+result means there is no complete group of native indices to extract.
+
+Here the archive and RCSB identify the same accession and give different
+residue spans. Each deposited span fits within the corresponding RCSB span
+at the same offset. Inspect `dimer.binding["accession_coverage"]["A"]` for
+both declarations. The `molecule_only` scope supports counting copies.
+Locating a canonical residue requires its own coordinate correspondence.
+
 ### Compare local sequences when the origin is unknown
 
 See [locating binding sites in an extracted fragment](#locate-binding-sites-in-an-extracted-fragment)

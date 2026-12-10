@@ -15,7 +15,7 @@ from .quaternary_properties import _state
 from .recorda_provenance import match_summary, record_output
 from .source_assertion_store import SourceAssertionStore
 
-RULE = "deposited_molecule_groups@1"
+RULE = "deposited_molecule_groups@2"
 GLOBAL_OLIGOMER = re.compile(r"(?:(homo|hetero)\s+)?([1-9]\d{0,5})-mer")
 
 
@@ -341,6 +341,13 @@ def _locate(card, scope, system, requested, structure_ref, limit, rcsb_client):
     target_labels = {binding["label_asym_id"] for binding in copies.values()}
     accession = subject.removeprefix("uniprot:")
     details.update(structure_ref=tile.subject_ref, entry_revision=tile.revision)
+    coverage = {
+        binding["label_asym_id"]: binding["accession_coverage"]
+        for binding in bindings.values()
+        if "accession_coverage" in binding
+    }
+    if coverage:
+        details["accession_coverage"] = coverage
     competing = defaultdict(list)
     for molecule, binding in sorted(bindings.items()):
         identifier = binding["identifier"]

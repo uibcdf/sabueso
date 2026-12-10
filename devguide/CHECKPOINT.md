@@ -5,6 +5,15 @@ Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
+## Verify the two 2V5B assemblies against the same deposited model
+
+`Card.find_in` locates the author-defined monomer at molecule index 0.
+For the PQS homodimer it identifies that same chain A and the required
+symmetry copy. The coordinate archive and RCSB agree on P52270 for the
+protein and retain different residue spans. Independent scientific and
+researcher review remains open in [#128](https://git.uibcdf.org/MolI/sabueso/issues/128).
+[Reproduce the comparison](../docs/content/user/sites_and_interfaces.md#which-2v5b-assembly-can-i-extract-from-the-deposited-model)
+
 ## Locate a canonical annotation on a deposited protein fragment
 
 In the archived 1TCD chain B, native groups 254–258 contain the UniProt P52270
