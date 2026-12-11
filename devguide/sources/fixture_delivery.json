@@ -1552,6 +1552,54 @@
       "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
     },
     {
+      "path": "temp_data/alphafold_complex/alphafold/A0A3Q8IMM9-complexes.json",
+      "source_id": "alphafold_db",
+      "sha256": "512b4d47396b3c50ec2c5f785105730d68524b248f75026806b96f788373273f",
+      "bytes": 6241,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Original public prediction response or native gzip artifact for Forgejo #169. The recorded fixture extension reflects the original encoding and leaves the payload intact.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/gzip/AF-0000000073991892-confidence_v1.json.gz",
+      "source_id": "alphafold_db",
+      "sha256": "ddc05929d959d06eb08d727b6282f398a1feb48112c011ebf349ee4326a2a718",
+      "bytes": 1816,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Original public prediction response or native gzip artifact for Forgejo #169. The recorded fixture extension reflects the original encoding and leaves the payload intact.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/gzip/AF-0000000073991892-model_v1.cif.gz",
+      "source_id": "alphafold_db",
+      "sha256": "b8b7e7c93d4686e4cd0478f4dcbc8afcc5a3c858862cc98adc9be29c04e2095d",
+      "bytes": 76798,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Original public prediction response or native gzip artifact for Forgejo #169. The recorded fixture extension reflects the original encoding and leaves the payload intact.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/gzip/AF-0000000073991892-predicted_aligned_error_v1.json.gz",
+      "source_id": "alphafold_db",
+      "sha256": "06d6ce9bc9f2b382281ad774bdc715e4c9002e80d2eb0a103d46f738b6191719",
+      "bytes": 349538,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Original public prediction response or native gzip artifact for Forgejo #169. The recorded fixture extension reflects the original encoding and leaves the payload intact.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
       "path": "temp_data/alphafold_complex/AF-0000000066251434-v1.cif.gz",
       "source_id": "alphafold_db",
       "sha256": "d26591e4767561876e7b62c5bd39466e8feac3408497672bb315b6c3fd0da90b",

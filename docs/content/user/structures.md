@@ -542,6 +542,9 @@ with alphafold.open_prediction_bundle(model, accession=reading["accession"]) as 
 The context fetches the candidate's versioned ModelCIF and any advertised
 PAE and pLDDT files. It verifies the links and parses the artifacts before
 yielding. Each `bundle["artifacts"]` item gives `path`, `sha256` and `url`.
+The temporary filename follows the compression of the received bytes.
+Gzip responses use `.cif.gz` or `.json.gz` and keep their original
+bytes, URLs and SHA-256 digests.
 The paths are temporary and expire on context exit. You can keep the Tile,
 version and digests after exit. Supply the same PAE bytes again to read
 matrix blocks later.

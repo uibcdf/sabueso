@@ -42,7 +42,9 @@ and both chain statements for `AF-0000000066251434` v1. The confidence
 Tile binds the original chain axes and retains both PAE directions, local
 pLDDT and reported interface metrics. `open_prediction_bundle()` retrieves
 and verifies the selected version into temporary files, with retrieval
-archive replay or an injected artifact client.
+archive replay or an injected artifact client. For gzip responses the
+returned paths use `.cif.gz` or `.json.gz`, so readers such as MolSysMT
+can interpret the original bytes. [Sabueso #169](https://git.uibcdf.org/MolI/sabueso/issues/169)
 [Sabueso #167](https://git.uibcdf.org/MolI/sabueso/issues/167)
 
 ## Read exact RefSeq protein versions

@@ -299,6 +299,8 @@ def open_prediction_bundle(
                 raise ConnectorError(
                     f"AlphaFold DB {role} does not match its expected SHA-256."
                 )
+            if raw.startswith(b"\x1f\x8b"):
+                name += ".gz"
             path = Path(directory) / name
             path.write_bytes(raw)
             artifacts[role] = {"path": path, "sha256": digest, "url": url}

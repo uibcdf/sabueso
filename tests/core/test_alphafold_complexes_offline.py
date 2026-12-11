@@ -237,6 +237,10 @@ def test_temporary_prediction_bundle_replays_without_network(
                 ref["path"].read_bytes() == payloads[ref["url"]]
                 for ref in artifacts.values()
             )
+            assert all(
+                ref["path"].name == ref["url"].rsplit("/", 1)[1]
+                for ref in artifacts.values()
+            )
             tile = opened["confidence"]
             assert (
                 tile.pae(artifacts["pae"]["path"], ("A", "B"))["status"] == "acquired"
@@ -311,3 +315,66 @@ def test_bundle_verifies_fixed_version_hashes_and_injected_client(
         assert opened["confidence"].interface_confidence(("B", "A"))[
             "global_metrics"
         ] == {"iptm": 0.94}
+
+
+def test_source_gzip_bundle_paths_load_and_replay_with_original_hashes(
+    tmp_path, monkeypatch
+):
+    msm = pytest.importorskip("molsysmt")
+    accession = "A0A3Q8IMM9"
+    model_id = "AF-0000000073991892"
+    discovery_url = f"{alphafold.ALPHAFOLD_API}/{accession}?include_complexes=true"
+    bodies = {
+        discovery_url: (DATA / "alphafold" / f"{accession}-complexes.json").read_bytes()
+    }
+    bodies.update(
+        {
+            f"https://alphafold.ebi.ac.uk/files/{path.name.removesuffix('.gz')}": path.read_bytes()
+            for path in (DATA / "gzip").glob(f"{model_id}-*")
+        }
+    )
+    expected = {
+        "coordinates": "b8b7e7c93d4686e4cd0478f4dcbc8afcc5a3c858862cc98adc9be29c04e2095d",
+        "pae": "06d6ce9bc9f2b382281ad774bdc715e4c9002e80d2eb0a103d46f738b6191719",
+        "plddt": "ddc05929d959d06eb08d727b6282f398a1feb48112c011ebf349ee4326a2a718",
+    }
+    archive = sab.RetrievalArchive(tmp_path / "source-gzip.sqlite")
+
+    def source(request, timeout, sleep):
+        return _http.Answer(bodies[request.full_url], 200, {}, "")
+
+    def open_and_read():
+        reading = alphafold.get_prediction_candidates(accession, include_complexes=True)
+        model = next(row for row in reading["models"] if row["model_id"] == model_id)
+        with alphafold.open_prediction_bundle(
+            model, accession=accession, expected_hashes=expected
+        ) as opened:
+            artifacts = opened["bundle"]["artifacts"]
+            assert {
+                role: ref["path"].suffixes[-2:] for role, ref in artifacts.items()
+            } == {
+                "coordinates": [".cif", ".gz"],
+                "pae": [".json", ".gz"],
+                "plddt": [".json", ".gz"],
+            }
+            for role, ref in artifacts.items():
+                assert ref["url"] == model["artifacts"][role]
+                assert ref["sha256"] == expected[role]
+                assert ref["path"].read_bytes() == bodies[ref["url"]]
+            system = msm.convert(
+                str(artifacts["coordinates"]["path"]), to_form="molsysmt.MolSys"
+            )
+            assert msm.get(system, n_atoms=True) == 3824
+            assert list(msm.get(system, element="chain", chain_id=True)) == ["A", "B"]
+            return opened["confidence"].pinned_ref()
+
+    monkeypatch.setattr(_http, "_open", source)
+    with archive.recording():
+        original_pin = open_and_read()
+
+    def forbid_network(*args):
+        pytest.fail("The AlphaFold DB gzip replay attempted a network request.")
+
+    monkeypatch.setattr(_http, "_open", forbid_network)
+    with archive.replaying():
+        assert open_and_read() == original_pin

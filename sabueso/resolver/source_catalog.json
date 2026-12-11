@@ -3948,6 +3948,10 @@
     ],
     "recovery_inputs": {
      "repository": [
+      "temp_data/alphafold_complex/alphafold/A0A3Q8IMM9-complexes.json",
+      "temp_data/alphafold_complex/gzip/AF-0000000073991892-confidence_v1.json.gz",
+      "temp_data/alphafold_complex/gzip/AF-0000000073991892-model_v1.cif.gz",
+      "temp_data/alphafold_complex/gzip/AF-0000000073991892-predicted_aligned_error_v1.json.gz",
       "temp_data/alphafold_complex/AF-0000000066251434-v1.cif.gz",
       "temp_data/alphafold_complex/AF-0000000066251434-v1.pae.json.gz",
       "temp_data/alphafold_complex/AF-0000000066251434-v1.plddt.json",
