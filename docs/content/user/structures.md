@@ -398,6 +398,11 @@ summary fields. Supply the same PAE artifact again to read a block.
 Each read bounds encoded and decoded artifact bytes and returned matrix
 cells. The JSON reader parses the complete bounded input.
 
+If the individual AlphaFold DB file URLs are unavailable, the EMBL-EBI
+Dbfetch service offers `mmcif` and PAE `json` for a model ID. Check the
+model revision against the prediction API when you capture the files.
+[Dbfetch formats](https://www.ebi.ac.uk/Tools/dbfetch/dbfetch/dbfetch.databases?style=html#afdb)
+
 For an AlphaFold 3 output, supply `provider="AlphaFold 3"`, the native
 coordinate entry ID as `model_id`, the exported `sample` identifier and
 optional `rank` and `version`. The manifest roles are `coordinates`,
@@ -405,6 +410,10 @@ optional `rank` and `version`. The manifest roles are `coordinates`,
 token axes, pass `("A", "B")` or `("B", "A")` to `tile.pae`. Use
 `tile.interface_confidence(("A", "B"))` for original chain-pair scores
 with a stated summary axis. Monomer interface queries are inapplicable.
+Some older summaries omit chain IDs. Supply the full confidence JSON from
+the same sample. Sabueso uses the first occurrence of each ID on its token
+axis and verifies every directional PAE minimum against the summary within
+the precision of the exports. The result reports its axis basis.
 A model can also contain modified residues and ligands. The Tile preserves
 their original matrix offsets and reports unbound token indices in
 `unmapped_tokens`. Blocks report `partial` when the requested range

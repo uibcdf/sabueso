@@ -30,6 +30,10 @@ CELL_LIMIT = 100_000
 _COLUMN_ORDER = ["aligned_on", "predicted_position"]
 # AlphaFold Server may differ by 0.10 between the two pLDDT exports.
 _AF3_PLDDT_EXPORT_TOLERANCE = 0.1 + 1e-8
+# Older Server PAE uses tenths of an angstrom, while its summary uses hundredths.
+_AF3_PAE_EXPORT_TOLERANCE = 0.05 + 0.005 + 1e-8
+_AF3_SUMMARY_AXIS_RULE = "af3_summary_token_chain_order@1"
+_AF3_PAIR_METRICS = {"chain_pair_iptm": 1, "chain_pair_pae_min": None}
 _STANDARD_AMINO_ACIDS = frozenset(
     "ALA CYS ASP GLU PHE GLY HIS ILE LYS LEU MET ASN PRO GLN ARG SER THR VAL TRP TYR".split()
 )
@@ -237,7 +241,22 @@ def _pae_matrix(provider, record):
     return record.get("pae")
 
 
-def _af3_metrics(summary, chains):
+def _af3_summary_axis(pae, token_chains, summary_minima):
+    """Check the exporter's chain order against the directional PAE minima."""
+    chain_indices = defaultdict(list)
+    for index, chain in enumerate(token_chains):
+        chain_indices[chain].append(index)
+    for i, rows in enumerate(chain_indices.values()):
+        for j, columns in enumerate(chain_indices.values()):
+            minimum = min(pae[r][c] for r in rows for c in columns)
+            if abs(minimum - summary_minima[i][j]) > _AF3_PAE_EXPORT_TOLERANCE:
+                raise _error(
+                    "AlphaFold 3 summary and full PAE disagree on the chain-pair minima."
+                )
+    return list(chain_indices)
+
+
+def _af3_metrics(summary, chains, *, pae=None, token_chains=None):
     if summary is None:
         return {}, {}
     if not isinstance(summary, dict):
@@ -251,17 +270,26 @@ def _af3_metrics(summary, chains):
         raise _error("Invalid global pTM or ipTM.")
     if len(chains) < 2:
         global_scores.pop("iptm", None)
-    metrics = {}
+    metrics = {
+        name: _matrix(summary[name], len(chains), maximum)
+        for name, maximum in _AF3_PAIR_METRICS.items()
+        if name in summary
+    }
     if "chain_ids" in summary:
         axis = summary["chain_ids"]
-        if not isinstance(axis, list) or sorted(axis) != sorted(chains):
+        if (
+            not isinstance(axis, list)
+            or len(axis) != len(chains)
+            or any(not isinstance(chain, str) for chain in axis)
+            or set(axis) != set(chains)
+        ):
             raise _error("Summary chain IDs disagree with coordinates.")
-        for key, maximum in (("chain_pair_iptm", 1), ("chain_pair_pae_min", None)):
-            if key in summary:
-                metrics[key] = _matrix(summary[key], len(axis), maximum)
-        metrics["chain_ids"] = axis
-    elif {"chain_pair_iptm", "chain_pair_pae_min"} & summary.keys():
-        metrics["status"] = "unavailable"
+        metrics.update(chain_ids=axis, axis_basis="summary_chain_ids")
+    elif pae is not None and "chain_pair_pae_min" in metrics:
+        axis = _af3_summary_axis(pae, token_chains, metrics["chain_pair_pae_min"])
+        metrics.update(chain_ids=axis, axis_basis=_AF3_SUMMARY_AXIS_RULE)
+    elif metrics:
+        metrics = {"status": "unavailable"}
     return global_scores, metrics
 
 
@@ -276,8 +304,8 @@ def _af3_confidence(bundle, block, atoms, residues, atom_axis, record, summary):
             for key in ("model_id", "sample", "rank")
         ):
             raise _error("The confidence JSON names a different sample or rank.")
-    globals_, pairs = _af3_metrics(summary, chains)
     if record is None:
+        globals_, pairs = _af3_metrics(summary, chains)
         return [], [], globals_, pairs
     pae = _pae_matrix("AlphaFold 3", record)
     values = record.get("atom_plddts")
@@ -300,7 +328,9 @@ def _af3_confidence(bundle, block, atoms, residues, atom_axis, record, summary):
         {**row, "value": value} for row, value in zip(atom_axis, values, strict=True)
     ]
     axis = _af3_pae_axis(block, chains, residues, atom_axis, record)
-    _matrix(pae, len(record["token_chain_ids"]))
+    token_chains = record["token_chain_ids"]
+    _matrix(pae, len(token_chains))
+    globals_, pairs = _af3_metrics(summary, chains, pae=pae, token_chains=token_chains)
     return axis, positions, globals_, pairs
 
 
@@ -528,7 +558,15 @@ def get_prediction_confidence(
         (
             "interface_confidence",
             pairs,
-            ["coordinates", *(["summary"] if "summary" in declarations else [])],
+            [
+                "coordinates",
+                *(["summary"] if "summary" in declarations else []),
+                *(
+                    ["confidence"]
+                    if pairs.get("axis_basis") == _AF3_SUMMARY_AXIS_RULE
+                    else []
+                ),
+            ],
         ),
         (
             "pae",
@@ -669,12 +707,17 @@ def interface_confidence(tile, pair):
             "value": None,
             "reason": "summary_chain_axis_not_stated",
         }
-    if not ({"chain_pair_iptm", "chain_pair_pae_min"} & metrics.keys()):
+    if not (_AF3_PAIR_METRICS.keys() & metrics.keys()):
         return {"status": "not_stated", "value": None}
     i, j = (metrics["chain_ids"].index(chain) for chain in pair)
-    value = {key: matrix[i][j] for key, matrix in metrics.items() if key != "chain_ids"}
+    value = {key: metrics[key][i][j] for key in _AF3_PAIR_METRICS if key in metrics}
     if "chain_pair_pae_min" in value:
         value["chain_pair_pae_min"] = puw.quantity(
             value["chain_pair_pae_min"], "angstrom"
         )
-    return {"status": "acquired", "value": value, "chain_pair": pair}
+    return {
+        "status": "acquired",
+        "value": value,
+        "chain_pair": pair,
+        "axis_basis": metrics.get("axis_basis", "summary_chain_ids"),
+    }

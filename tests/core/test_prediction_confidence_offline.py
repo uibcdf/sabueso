@@ -196,6 +196,38 @@ def test_oriented_pae_blocks_and_pair_metrics_are_pin_bound(complex_bundle):
         tile.pae(complex_bundle["artifacts"]["summary"]["path"], ("A", "B"))
 
 
+@pytest.mark.parametrize("case", ["verified", "swapped", "summary_only"])
+def test_legacy_af3_summary_axis_uses_the_pinned_full_pae(complex_bundle, case):
+    import pyunitwizard as puw
+
+    artifacts = complex_bundle["artifacts"]
+    path = artifacts["summary"]["path"]
+    summary = json.loads(path.read_text())
+    summary.pop("chain_ids")
+    summary["chain_pair_pae_min"] = [[0, 2.04], [4.96, 0]]
+    if case == "swapped":
+        summary["chain_pair_pae_min"] = [[0, 4.96], [2.04, 0]]
+    if case == "summary_only":
+        artifacts.pop("confidence")
+    path.write_text(json.dumps(summary))
+    artifacts["summary"] = artifact(path)
+    if case == "swapped":
+        with pytest.raises(ConnectorError, match="disagree on the chain-pair minima"):
+            sab.get_prediction_confidence(complex_bundle)
+        return
+    tile = sab.Tile.from_dict(sab.get_prediction_confidence(complex_bundle).to_dict())
+    ab = tile.interface_confidence(("A", "B"))
+    if case == "summary_only":
+        assert ab["status"] == "unavailable"
+        assert tile.fields["global_confidence"]["value"] == {"ptm": 0.7, "iptm": 0.6}
+        return
+    ba = tile.interface_confidence(("B", "A"))
+    assert ab["axis_basis"] == "af3_summary_token_chain_order@1"
+    assert puw.get_value(ab["value"]["chain_pair_pae_min"], to_unit="angstrom") == 2.04
+    assert puw.get_value(ba["value"]["chain_pair_pae_min"], to_unit="angstrom") == 4.96
+    assert len(tile.fields["interface_confidence"]["source_assertion_ids"]) == 3
+
+
 def test_af3_retains_matrix_offsets_for_modified_residues_and_ligands(complex_bundle):
     import pyunitwizard as puw
 

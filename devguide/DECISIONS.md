@@ -14,6 +14,13 @@ reads recheck the artifact digest and preserve row and column orientation.
 [Sabueso #163](https://git.uibcdf.org/MolI/sabueso/issues/163) ·
 [Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
 
+For an AlphaFold 3 summary without `chain_ids`,
+`af3_summary_token_chain_order@1` uses the order defined by the exporter's
+full confidence token chain list. It verifies that order against every
+directional PAE minimum within the two exports' precision. Both artifacts
+belong to the same supplied sample. A summary without sufficient
+axis data can still report its global scores.
+
 ## Distinguish deposited protein copies from canonical residue placement (2026-12-10)
 
 `deposited_molecule_groups@2` admits a molecule-only assignment under

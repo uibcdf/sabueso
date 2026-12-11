@@ -74,6 +74,7 @@ file. The listed digests pin the contents used for those checkpoints.
 
 | Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
 | --- | --- | ---: | --- |
+| `validation/prediction-confidence-164-20261211` | Original AF-P52270-F1 v6 ModelCIF, PAE and prediction API response from EMBL-EBI. [Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164) | 364,570 | `7257cdb2c0af7b33b8ac018ba23f39d0675ca5631c481c35e31ba51bedbb45d6` |
 | `explorer/visual-receiving-2026-12-01` | Public BTS, PGA/SO4 and 1BRS inputs, 1TCD and pinned Sketcher/Viewer handoffs. The received native-controls site is under `inputs/linked-1brs-native-controls-v1/site`. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) · [#149](https://git.uibcdf.org/MolI/sabueso/issues/149) | 50,688,415 | `c498eceb8e4cce44e277e873a258e7df0124f646619eac79071580623ed02290` |
 | `explorer/sketcher-receiving-0.16.0` | Repeated BTS Deck used in the Sketcher receiving checks. [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149) | 22,806 | `f249e95ecc893fc619683e4bb2a440856c79e743d2130baeb20757d927a19b9f` |
 | `explorer/researcher-workflows-0.17.0` | Verified BTS source and TcTIM/HsTIM comparison workspaces with their Qt receipts. [Sabueso 0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0) · [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 4,755,761 | `877a0fcec771df34bc3913982022a3017a99ea377002508203bd05984e19aaf5` |
