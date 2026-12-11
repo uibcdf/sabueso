@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Keep RefSeq structural references separate from identity (2026-12-11)
+
+An exact RefSeq protein Card may hold its sequence and locus without
+any structural links. The `XP_628120.1` XML has no PDB or active UniProt
+pointer. NCBI [ELink](https://www.ncbi.nlm.nih.gov/entrez/query/static/entrezlinks.html)
+returns a protein-to-MMDB reference. [MMDB](https://www.ncbi.nlm.nih.gov/Structure/MMDB/docs/mmdb_help.html)
+can relate records through gene or sequence equivalence. This supports
+entry discovery for reading, with chain correspondence still open.
+
+`refseq_structure_references@1` binds a detached report to an existing
+Card snapshot. It preserves the ELink set and a separate MMDB assertion
+for each PDB accession. For predicted models it requires a literal,
+versioned RefSeq cross-reference and a unique matching AlphaFold DB
+pointer on the active UniProtKB entry. An isoform-specific reference
+stays on its own axis. The returned model metadata retain UniProt axes.
+No link adds molecular equivalence, assigns a chain, changes the Card,
+opens a Tile or selects a template. The [access contract](SOURCE_ACCESS.md#refseq-structural-references)
+records scope and failure handling.
+
 ## Anchor exact RefSeq protein Cards to their accession and version (2026-12-11)
 
 `refseq_accession_version@1` returns the exact protein sequence and source

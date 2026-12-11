@@ -1375,6 +1375,24 @@ resources:
       reviewed: 2026-09-29
     module: [sabueso.mappings.uniprot, sabueso.tools.db.ncbi_gene, sabueso.mappings.ncbi_gene]
     links: ["#54", "#55", "#69"]
+  - id: ncbi_mmdb
+    name: NCBI MMDB
+    url: https://www.ncbi.nlm.nih.gov/structure/
+    category: structures_models
+    status: in_use
+    description: Entrez protein-to-structure links and MMDB summaries with PDB accessions.
+    since: 2026-12-11
+    reason: Retain source-declared references for a versioned RefSeq protein independently of chain identity.
+    access: NCBI ELink protein_structure with accession echo and Structure ESummary by UID, archive replay and fixtures.
+    licence: NCBI-authored metadata in the US public domain. Contributed data retain their terms.
+    terms:
+      source_names: ["NCBI MMDB"]
+      licence: US-PD
+      attribution: "NCBI MMDB, National Library of Medicine (https://www.ncbi.nlm.nih.gov/structure/)"
+      statement: https://www.ncbi.nlm.nih.gov/home/about/policies/
+      reviewed: 2026-12-11
+    module: [sabueso.tools.db.mmdb, sabueso.mappings.mmdb, sabueso.core.refseq_structures]
+    links: ["https://www.ncbi.nlm.nih.gov/Structure/MMDB/docs/mmdb_help.html"]
   - id: ncbi_refseq
     name: NCBI RefSeq
     url: https://www.ncbi.nlm.nih.gov/refseq/

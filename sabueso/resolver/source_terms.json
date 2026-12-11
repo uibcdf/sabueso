@@ -439,6 +439,13 @@
    "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
    "reviewed": "2026-09-29"
   },
+  "NCBI MMDB": {
+   "registry_id": "ncbi_mmdb",
+   "licence": "US-PD",
+   "attribution": "NCBI MMDB, National Library of Medicine (https://www.ncbi.nlm.nih.gov/structure/)",
+   "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+   "reviewed": "2026-12-11"
+  },
   "NCBI RefSeq": {
    "registry_id": "ncbi_refseq",
    "licence": "US-PD",

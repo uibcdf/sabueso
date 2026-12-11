@@ -36,7 +36,7 @@ from sabueso.mappings.uniprot_isoforms import (
     select_isoform,
     validate_components,
 )
-from sabueso.tools.db._http import stamp, urlopen
+from sabueso.tools.db._http import json_response_budget, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 from sabueso.tools.source_snapshot import _json, load_source_snapshot
 
@@ -118,6 +118,13 @@ SEARCH_FIELDS = (
     "xref_veupathdb,xref_geneid"
 )
 SEARCH_SIZE = 500
+_REFSEQ_SIZE = 100
+
+
+def _refseq_query(identifier):
+    from sabueso.tools.db.refseq import exact_accession
+
+    return f"xref:refseq-{exact_accession(identifier)}"
 
 
 def search_query(name: str, organism: int | str, include_subtaxa: bool = False) -> str:
@@ -139,6 +146,50 @@ def search_key(name: str, organism: int | str, include_subtaxa: bool = False) ->
 class OnlineUniProtClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition("UniProt", "search")
+    def refseq_links(self, identifier):
+        query = _refseq_query(identifier)
+        params = urlencode(
+            {
+                "query": query,
+                "format": "json",
+                "size": _REFSEQ_SIZE,
+                "fields": "accession,xref_refseq,xref_alphafolddb",
+            }
+        )
+        retrieved = stamp("UniProt")
+        try:
+            with (
+                json_response_budget(8 * 1024**2),
+                urlopen(
+                    f"{UNIPROT_REST}/search?{params}",
+                    timeout=self.timeout,
+                    expect_json=True,
+                ) as response,
+            ):
+                data = _json(response.read().decode("utf-8"))
+                total = response.headers.get("X-Total-Results")
+                release = response.headers.get("X-UniProt-Release")
+                if (
+                    not isinstance(data, dict)
+                    or "results" not in data
+                    or "messages" in data
+                ):
+                    raise ValueError("Missing UniProtKB results.")
+                return {
+                    "query": query,
+                    "total": int(total) if total is not None else None,
+                    "release": release,
+                    "retrieved_at": retrieved.value,
+                    "results": data["results"],
+                }
+        except (HTTPError, URLError, OSError, ValueError, RecursionError) as error:
+            if isinstance(error, HTTPError):
+                error.close()
+            raise ConnectorError(
+                "UniProtKB RefSeq cross-reference search failed."
+            ) from error
 
     @acquisition("UniProt", "entry")
     def fetch_entry(self, accession: str) -> Tuple[Dict[str, Any], str]:
@@ -290,6 +341,23 @@ class FixtureUniProtClient:
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
 
+    @acquisition("UniProt", "search", fixture=True)
+    def refseq_links(self, identifier):
+        from sabueso.tools.db.refseq import exact_accession
+
+        path = self.directory / "refseq" / f"{exact_accession(identifier)}.json"
+        if identifier in self.failing:
+            raise ConnectorError("UniProtKB RefSeq search failed (simulated).")
+        if not path.is_file():
+            raise missing_fixture("The UniProtKB RefSeq search fixture is unavailable.")
+        try:
+            saved = _json(path.read_text(encoding="utf-8"))
+            return {**saved, "retrieved_at": self.retrieved_at}
+        except (OSError, TypeError, ValueError, RecursionError) as error:
+            raise ConnectorError(
+                "Unreadable UniProtKB RefSeq search fixture."
+            ) from error
+
     @acquisition("UniProt", "entry", fixture=True)
     def fetch_entry(self, accession: str) -> Tuple[Dict[str, Any], str]:
         if accession in self.failing:
@@ -314,6 +382,34 @@ class FixtureUniProtClient:
 
 
 # --- Public source access (uibcdf/sabueso#49) -----------------------------------------
+
+
+@arg_digest()
+@capture_acquisitions
+def get_refseq_links(identifier, *, client=None, skip_digestion=False):
+    """Read one bounded UniProtKB search page with RefSeq and AlphaFold DB links."""
+    from sabueso.tools.db.refseq import exact_accession
+
+    accession = exact_accession(identifier)
+    result = online(client, OnlineUniProtClient).refseq_links(accession)
+    total = result.get("total")
+    rows = result.get("results")
+    if (
+        result.get("query") != _refseq_query(accession)
+        or not isinstance(rows, list)
+        or len(rows) > _REFSEQ_SIZE
+        or (total is not None and (type(total) is not int or total < len(rows)))
+    ):
+        raise ConnectorError("Invalid UniProtKB RefSeq search page.")
+    return source_record(
+        "UniProt",
+        "refseq_links",
+        {"query": result["query"], "size": _REFSEQ_SIZE},
+        result["retrieved_at"],
+        result.get("release"),
+        {"total": total, "results": rows},
+        truncated=None if total is None else total > len(rows),
+    )
 
 
 def _isoform_parent_summary(result, query, fixture, requests):

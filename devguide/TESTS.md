@@ -967,6 +967,14 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 
 ## Behavior-based gate selection
 
+For RefSeq structural references, run `test_refseq_structures_offline.py`
+with RefSeq Card, AlphaFold complex, source acquisition and archive
+checks. Exercise the exact accession echo, UID binding, lookup limits,
+withdrawn and isoform-specific pointers, competing references and the
+explicit Tile path. Compare the stored Card pin and both report branches
+under pinned offline replay. Check registry and fixture delivery when
+either source coverage or the public controls change.
+
 For default/explicit `bioactivity_class@4` (#184/#185), run
 `test_bioactivity_class_v4_offline.py`, affected bioactivity/explanation/grouping,
 curation/ligand, argument, quantity and packet cases, and the isolated receiving

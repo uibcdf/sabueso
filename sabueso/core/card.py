@@ -227,6 +227,25 @@ class Card:
 
         return residue_composition(self, residues, sequence_ref, source_assertions)
 
+    @arg_digest()
+    def refseq_structure_references(
+        self,
+        *,
+        mmdb_client=None,
+        uniprot_client=None,
+        alphafold_client=None,
+        skip_digestion=False,
+    ):
+        """Look up structural references for this exact RefSeq protein version.
+
+        Return a detached report of NCBI MMDB links and UniProtKB pointers.
+        Read AlphaFold DB model metadata only for one unambiguous explicit
+        pointer. Leave the Card, PDB Tiles and model files untouched.
+        """
+        from .refseq_structures import structure_references
+
+        return structure_references(self, mmdb_client, uniprot_client, alphafold_client)
+
     @receiving
     @arg_digest()
     def pdb_entries(self, skip_digestion=False, *, related_tiles=()):

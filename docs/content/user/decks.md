@@ -100,6 +100,59 @@ Use `RetrievalArchive.recording()` and `RetrievalArchive.replaying()`
 around both calls for replay. For local tests, pass a `FixtureRefSeqClient`
 as `refseq_client`, alongside fixture RCSB and UniProt clients.
 
+### Find structural references without loading structures
+
+Ask the exact RefSeq Card for a separate report when you need links.
+
+```python
+references = card.refseq_structure_references()
+experimental = references["experimental"]
+predicted = references["predicted"]
+print(experimental["status"], [row["entry_ref"] for row in experimental["entries"]])
+print(predicted["status"], predicted["model_status"])
+```
+
+For `XP_628120.1`, the December 2026 capture gives `acquired ['pdb:3KRS']`
+and `absent not_queried`. NCBI links this version to MMDB 78490, which
+lists 3KRS. UniProtKB returned no exact cross-reference. The prediction
+service was never queried. This leaves model availability open.
+
+Each entry has an `mmdb_id` and two `source_assertion_ids` pointing into
+`experimental["source_assertions"]`. A link provides a lead for inspection.
+Chain identity, sequence correspondence and template suitability need
+separate checks. To fetch a PDB Tile, choose a row and call
+`sab.get_tile(row["entry_ref"])`. The lookup leaves `card.pdb_entries()`
+and the Card snapshot unchanged.
+
+Inspect `predicted["pointers"]` for the matching UniProtKB records.
+Sabueso asks AlphaFold DB for metadata, including complexes, only for
+one unambiguous accession with an explicit matching AlphaFold DB link.
+`predicted["models"]` keeps versioned candidates on their UniProt axes.
+For example, the `NP_010335.1` control returned a monomer and a complex.
+Model files require a separate request.
+
+Check each branch's `status` before using its rows. `absent` applies only
+to the checked scope. `ambiguous` retains alternatives. `partial` marks
+incomplete coverage, including the limit of 100 MMDB summaries or
+100 UniProtKB results. `unavailable` covers unsupported scope or missing
+archived inputs. `retrieval_failed` reports a source or response error.
+
+To repeat a specific lookup, save the input Card and keep the report
+alongside the archive.
+
+```python
+store = sab.KnowledgeStore("cards.sqlite")
+pin = store.save(card)
+archive = sab.RetrievalArchive("references.sqlite")
+with archive.recording():
+    references = card.refseq_structure_references()
+with archive.replaying(of=references["retrievals"]):
+    replay = store.load(pin).refseq_structure_references()
+assert replay["card_ref"] == references["card_ref"]
+assert replay["experimental"] == references["experimental"]
+assert replay["predicted"] == references["predicted"]
+```
+
 ## Read molecular properties and their sources
 
 Ask for a property by its public name. A Deck returns one cell per Card

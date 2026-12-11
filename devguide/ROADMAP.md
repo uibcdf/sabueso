@@ -4,8 +4,8 @@
 milestones cover the Explorer and its researcher workflows. Work on
 `main` has since added molecular Decks, reusable Tiles, direct property
 queries and source-bound assembly and prediction data for Praxis.
-The next proposed step connects stages 4 and 5 by assessing structural
-references for exact RefSeq proteins. See the
+Stages 4 and 5 now include [structural references for exact RefSeq
+proteins](SOURCE_ACCESS.md#refseq-structural-references). See the
 [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 and [development review](ISSUE_TRACKING.md#development-review).
 

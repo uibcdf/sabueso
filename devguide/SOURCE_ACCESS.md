@@ -18,6 +18,45 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## RefSeq structural references
+
+Call `card.refseq_structure_references()` explicitly. The Card ID,
+field and original NCBI assertion must agree on one accession.version.
+The report identifies that Card and its supporting assertion. Pass
+`mmdb_client`, `uniprot_client` and `alphafold_client` to substitute
+clients for the three providers.
+
+- `mmdb.get_structure_links(identifier)` uses ELink with
+  `dbfrom=protein`, `db=structure`, `linkname=protein_structure` and
+  `idtype=acc`. Require an exact echoed version. An empty set with the
+  correct echo is a checked empty answer. Exclude related-structure
+  links. At 10,000 UIDs treat coverage as potentially truncated.
+- `mmdb.get_summaries(identifiers)` matches ESummary by UID in both
+  the index and the record. Resolve at most the first 100 in ELink
+  order and retain all returned UIDs. An incomplete or mismatched
+  summary set leaves the original links visible with partial status.
+  Preserve the SHA-256 of each native JSON response. The E-utility
+  format revision is independent of a PDB entry revision.
+- `uniprot.get_refseq_links(identifier)` queries
+  `xref:refseq-<accession.version>` with the accession, RefSeq and
+  AlphaFold DB projections. Keep the release and declared result total.
+  Check the literal version against each native RefSeq row. An unknown
+  or truncated total prevents unique selection. Preserve all alternatives.
+- For a single unscoped target, use
+  `alphafold.get_prediction_candidates(..., include_complexes=True)`.
+  Retain the API model IDs, versions, occurrences and original statements.
+  Foreign, conflicting or unversioned results stay in `unresolved_models`.
+  `model_status=not_queried` leaves prediction availability open, even when
+  a complete cross-reference search returned no links.
+
+The [offline cases](../tests/core/test_refseq_structures_offline.py)
+cover missing inputs, empty answers, mismatches, ambiguity, partial
+results, independent failures and exact replay. Reopen the pinned input
+from `KnowledgeStore` and replay the report's `retrievals` manifest.
+Rebuilding a Card under a different archive mode can change its
+recorded quality and therefore its snapshot. Runtime acquisition IDs
+are specific to the invocation.
+
 ## HTTP response lifetime (#151)
 
 The shared transport closes transient `HTTPError` responses that it discards

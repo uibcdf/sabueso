@@ -8,6 +8,27 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Structural references for exact RefSeq Cards
+
+On 2026-12-11 the Linux editable checkout in `MolI_dev@3.14` received
+two live controls through [the public lookup](SOURCE_ACCESS.md#refseq-structural-references).
+For each, reopening the input Card from storage and replaying the
+lookup with the network blocked reproduced its Card pin, provider
+statements and retrieval record references.
+
+| RefSeq | MMDB | UniProtKB and AlphaFold DB |
+| --- | --- | --- |
+| `XP_628120.1` | 78490 points to 3KRS | Zero exact matches in UniProtKB 2026_04. Model inventory remains unknown. The withdrawn accession in the separately supplied entry stays historical. |
+| `NP_010335.1` | Eight PDB references | A single pointer to P00942 led to AF-P00942-F1 v6 and AF-0000000066251772 v1. |
+
+The captured `NP_000356.1` search has three alternatives. The lookup
+keeps all three without choosing a preferred accession. The 333 targeted
+offline checks passed with resource and unraisable warnings treated as
+errors, including 32 [reference cases](../tests/core/test_refseq_structures_offline.py).
+Two enrichment warnings came from the existing unavailable UniRef fixture
+test. These checks cover source metadata and replay. No coordinate or
+assembly policy changed.
+
 ## Source and fixture checks
 
 On 2026-12-11, starting from `9e319dd4`, the retrieval test reproduced

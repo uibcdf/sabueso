@@ -2241,6 +2241,35 @@
    ]
   },
   {
+   "id": "ncbi_mmdb",
+   "name": "NCBI MMDB",
+   "url": "https://www.ncbi.nlm.nih.gov/structure/",
+   "category": "structures_models",
+   "status": "in_use",
+   "description": "Entrez protein-to-structure links and MMDB summaries with PDB accessions.",
+   "since": "2026-12-11",
+   "reason": "Retain source-declared references for a versioned RefSeq protein independently of chain identity.",
+   "access": "NCBI ELink protein_structure with accession echo and Structure ESummary by UID, archive replay and fixtures.",
+   "licence": "NCBI-authored metadata in the US public domain. Contributed data retain their terms.",
+   "terms": {
+    "source_names": [
+     "NCBI MMDB"
+    ],
+    "licence": "US-PD",
+    "attribution": "NCBI MMDB, National Library of Medicine (https://www.ncbi.nlm.nih.gov/structure/)",
+    "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+    "reviewed": "2026-12-11"
+   },
+   "module": [
+    "sabueso.tools.db.mmdb",
+    "sabueso.mappings.mmdb",
+    "sabueso.core.refseq_structures"
+   ],
+   "links": [
+    "https://www.ncbi.nlm.nih.gov/Structure/MMDB/docs/mmdb_help.html"
+   ]
+  },
+  {
    "id": "ncbi_refseq",
    "name": "NCBI RefSeq",
    "url": "https://www.ncbi.nlm.nih.gov/refseq/",
@@ -3960,7 +3989,8 @@
       "temp_data/alphafold_archive/AF-Q8WZ42-F2-model_v6.cif.gz",
       "temp_data/alphafold_archive/AF-Q8WZ42-F2-model_v6.tar-header.bin",
       "temp_data/alphafold_archive/capture.json",
-      "temp_data/alphafold_archive/modelcif_metadata.json"
+      "temp_data/alphafold_archive/modelcif_metadata.json",
+      "temp_data/refseq_context/alphafold/P00942-complexes.json"
      ],
      "local_only": []
     },
@@ -5666,6 +5696,31 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "ncbi_mmdb": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.mmdb.get_structure_links",
+     "sabueso.tools.db.mmdb.get_summaries"
+    ],
+    "mapping_functions": [],
+    "client_classes": [
+     "sabueso.tools.db.mmdb.FixtureMMDBClient",
+     "sabueso.tools.db.mmdb.OnlineMMDBClient"
+    ],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [
+      "temp_data/refseq_context/mmdb/78490.json",
+      "temp_data/refseq_context/mmdb/XP_628120.1.json",
+      "temp_data/refseq_context/mmdb/NP_010335.1.json",
+      "temp_data/refseq_context/mmdb/102190_21871_21870_16586_3383_3124_2976_2490.json"
+     ],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "ncbi_refseq": {
     "adoption_status": "in_use",
     "via": null,
@@ -5682,7 +5737,8 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
-      "temp_data/refseq_context/refseq/XP_628120.1.xml"
+      "temp_data/refseq_context/refseq/XP_628120.1.xml",
+      "temp_data/refseq_context/refseq/NP_010335.1.xml"
      ],
      "local_only": []
     },
@@ -6918,7 +6974,8 @@
     "get_functions": [
      "sabueso.tools.db.uniprot.get_canonical_sequence",
      "sabueso.tools.db.uniprot.get_entry",
-     "sabueso.tools.db.uniprot.get_isoform_sequence"
+     "sabueso.tools.db.uniprot.get_isoform_sequence",
+     "sabueso.tools.db.uniprot.get_refseq_links"
     ],
     "mapping_functions": [
      "sabueso.mappings.uniprot.map_protein",
@@ -6947,7 +7004,10 @@
       "temp_data/uniprot_search/TIM__5693.json",
       "temp_data/uniprot_search/tctim_exact_20261208.json",
       "temp_data/rcsb_structural_context/uniprot/A2FT29.json",
-      "temp_data/rcsb_structural_context/uniprot/P04789.json"
+      "temp_data/rcsb_structural_context/uniprot/P04789.json",
+      "temp_data/refseq_context/uniprot/refseq/NP_000356.1.json",
+      "temp_data/refseq_context/uniprot/refseq/XP_628120.1.json",
+      "temp_data/refseq_context/uniprot/refseq/NP_010335.1.json"
      ],
      "local_only": []
     },
@@ -7172,6 +7232,7 @@
     "ecod",
     "eppic",
     "interactome3d",
+    "ncbi_mmdb",
     "pdb_redo",
     "pdbe_validation",
     "pdbtm",

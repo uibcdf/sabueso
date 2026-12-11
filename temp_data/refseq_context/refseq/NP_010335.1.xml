@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!DOCTYPE GBSet PUBLIC "-//NCBI//NCBI GBSeq/EN" "https://www.ncbi.nlm.nih.gov/dtd/NCBI_GBSeq.dtd">
+<GBSet>
+  <GBSeq>
+
+    <GBSeq_locus>NP_010335</GBSeq_locus>
+    <GBSeq_length>248</GBSeq_length>
+    <GBSeq_moltype>AA</GBSeq_moltype>
+    <GBSeq_topology>linear</GBSeq_topology>
+    <GBSeq_division>PLN</GBSeq_division>
+    <GBSeq_update-date>10-JUL-2026</GBSeq_update-date>
+    <GBSeq_create-date>09-NOV-1999</GBSeq_create-date>
+    <GBSeq_definition>triose-phosphate isomerase TPI1 [Saccharomyces cerevisiae S288C]</GBSeq_definition>
+    <GBSeq_primary-accession>NP_010335</GBSeq_primary-accession>
+    <GBSeq_accession-version>NP_010335.1</GBSeq_accession-version>
+    <GBSeq_other-seqids>
+      <GBSeqid>ref|NP_010335.1|</GBSeqid>
+      <GBSeqid>gi|6320255</GBSeqid>
+    </GBSeq_other-seqids>
+    <GBSeq_project>PRJNA128</GBSeq_project>
+    <GBSeq_keywords>
+      <GBKeyword>RefSeq</GBKeyword>
+    </GBSeq_keywords>
+    <GBSeq_source>Saccharomyces cerevisiae S288C</GBSeq_source>
+    <GBSeq_organism>Saccharomyces cerevisiae S288C</GBSeq_organism>
+    <GBSeq_taxonomy>Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Saccharomyces</GBSeq_taxonomy>
+    <GBSeq_references>
+      <GBReference>
+        <GBReference_reference>1</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_authors>
+          <GBAuthor>Engel,S.R.</GBAuthor>
+          <GBAuthor>Wong,E.D.</GBAuthor>
+          <GBAuthor>Nash,R.S.</GBAuthor>
+          <GBAuthor>Aleksander,S.</GBAuthor>
+          <GBAuthor>Alexander,M.</GBAuthor>
+          <GBAuthor>Douglass,E.</GBAuthor>
+          <GBAuthor>Karra,K.</GBAuthor>
+          <GBAuthor>Miyasato,S.R.</GBAuthor>
+          <GBAuthor>Simison,M.</GBAuthor>
+          <GBAuthor>Skrzypek,M.S.</GBAuthor>
+          <GBAuthor>Weng,S.</GBAuthor>
+          <GBAuthor>Cherry,J.M.</GBAuthor>
+        </GBReference_authors>
+        <GBReference_title>New data and collaborations at the Saccharomyces Genome Database: updated reference genome, alleles, and the Alliance of Genome Resources</GBReference_title>
+        <GBReference_journal>Genetics 220 (4) (2022)</GBReference_journal>
+        <GBReference_xref>
+          <GBXref>
+            <GBXref_dbname>doi</GBXref_dbname>
+            <GBXref_id>10.1093/genetics/iyab224</GBXref_id>
+          </GBXref>
+        </GBReference_xref>
+        <GBReference_pubmed>34897464</GBReference_pubmed>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>2</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_authors>
+          <GBAuthor>Jacq,C.</GBAuthor>
+          <GBAuthor>Alt-Morbe,J.</GBAuthor>
+          <GBAuthor>Andre,B.</GBAuthor>
+          <GBAuthor>Arnold,W.</GBAuthor>
+          <GBAuthor>Bahr,A.</GBAuthor>
+          <GBAuthor>Ballesta,J.P.</GBAuthor>
+          <GBAuthor>Bargues,M.</GBAuthor>
+          <GBAuthor>Baron,L.</GBAuthor>
+          <GBAuthor>Becker,A.</GBAuthor>
+          <GBAuthor>Biteau,N.</GBAuthor>
+          <GBAuthor>Blocker,H.</GBAuthor>
+          <GBAuthor>Blugeon,C.</GBAuthor>
+          <GBAuthor>Boskovic,J.</GBAuthor>
+          <GBAuthor>Brandt,P.</GBAuthor>
+          <GBAuthor>Bruckner,M.</GBAuthor>
+          <GBAuthor>Buitrago,M.J.</GBAuthor>
+          <GBAuthor>Coster,F.</GBAuthor>
+          <GBAuthor>Delaveau,T.</GBAuthor>
+          <GBAuthor>del Rey,F.</GBAuthor>
+          <GBAuthor>Dujon,B.</GBAuthor>
+          <GBAuthor>Eide,L.G.</GBAuthor>
+          <GBAuthor>Garcia-Cantalejo,J.M.</GBAuthor>
+          <GBAuthor>Goffeau,A.</GBAuthor>
+          <GBAuthor>Gomez-Peris,A.</GBAuthor>
+          <GBAuthor>Zaccaria,P.</GBAuthor>
+          <GBAuthor>et al.</GBAuthor>
+        </GBReference_authors>
+        <GBReference_title>The nucleotide sequence of Saccharomyces cerevisiae chromosome IV</GBReference_title>
+        <GBReference_journal>Nature 387 (6632 SUPPL), 75-78 (1997)</GBReference_journal>
+        <GBReference_pubmed>9169867</GBReference_pubmed>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>3</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_authors>
+          <GBAuthor>Goffeau,A.</GBAuthor>
+          <GBAuthor>Barrell,B.G.</GBAuthor>
+          <GBAuthor>Bussey,H.</GBAuthor>
+          <GBAuthor>Davis,R.W.</GBAuthor>
+          <GBAuthor>Dujon,B.</GBAuthor>
+          <GBAuthor>Feldmann,H.</GBAuthor>
+          <GBAuthor>Galibert,F.</GBAuthor>
+          <GBAuthor>Hoheisel,J.D.</GBAuthor>
+          <GBAuthor>Jacq,C.</GBAuthor>
+          <GBAuthor>Johnston,M.</GBAuthor>
+          <GBAuthor>Louis,E.J.</GBAuthor>
+          <GBAuthor>Mewes,H.W.</GBAuthor>
+          <GBAuthor>Murakami,Y.</GBAuthor>
+          <GBAuthor>Philippsen,P.</GBAuthor>
+          <GBAuthor>Tettelin,H.</GBAuthor>
+          <GBAuthor>Oliver,S.G.</GBAuthor>
+        </GBReference_authors>
+        <GBReference_title>Life with 6000 genes</GBReference_title>
+        <GBReference_journal>Science 274 (5287), 546 (1996)</GBReference_journal>
+        <GBReference_pubmed>8849441</GBReference_pubmed>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>4</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_consortium>NCBI Genome Project</GBReference_consortium>
+        <GBReference_title>Direct Submission</GBReference_title>
+        <GBReference_journal>Submitted (10-JUL-2026) National Center for Biotechnology Information, NIH, Bethesda, MD 20894, USA</GBReference_journal>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>5</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_consortium>Saccharomyces Genome Database</GBReference_consortium>
+        <GBReference_title>Direct Submission</GBReference_title>
+        <GBReference_journal>Submitted (16-JAN-2015) Department of Genetics, Stanford University, Stanford, CA 94305-5120, USA</GBReference_journal>
+        <GBReference_remark>Protein update by submitter</GBReference_remark>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>6</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_consortium>Saccharomyces Genome Database</GBReference_consortium>
+        <GBReference_title>Direct Submission</GBReference_title>
+        <GBReference_journal>Submitted (06-FEB-2013) Department of Genetics, Stanford University, Stanford, CA 94305-5120, USA</GBReference_journal>
+        <GBReference_remark>Protein update by submitter</GBReference_remark>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>7</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_consortium>Saccharomyces Genome Database</GBReference_consortium>
+        <GBReference_title>Direct Submission</GBReference_title>
+        <GBReference_journal>Submitted (04-MAY-2012) Department of Genetics, Stanford University, Stanford, CA 94305-5120, USA</GBReference_journal>
+        <GBReference_remark>Protein update by submitter</GBReference_remark>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>8</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_consortium>Saccharomyces Genome Database</GBReference_consortium>
+        <GBReference_title>Direct Submission</GBReference_title>
+        <GBReference_journal>Submitted (31-MAR-2011) Department of Genetics, Stanford University, Stanford, CA 94305-5120, USA</GBReference_journal>
+        <GBReference_remark>Sequence update by submitter</GBReference_remark>
+      </GBReference>
+      <GBReference>
+        <GBReference_reference>9</GBReference_reference>
+        <GBReference_position>1..248</GBReference_position>
+        <GBReference_consortium>Saccharomyces Genome Database</GBReference_consortium>
+        <GBReference_title>Direct Submission</GBReference_title>
+        <GBReference_journal>Submitted (11-DEC-2009) Department of Genetics, Stanford University, Stanford, CA 94305-5120, USA</GBReference_journal>
+      </GBReference>
+    </GBSeq_references>
+    <GBSeq_comment>REVIEWED REFSEQ: This record has been curated by SGD. The reference sequence is identical to DAA11897.; ##Genome-Annotation-Data-START## ; Annotation Provider :: SGD ; Annotation Status :: Full Annotation ; Annotation Version :: R64-5-1 ; URL :: http://www.yeastgenome.org/ ; ##Genome-Annotation-Data-END##; Method: conceptual translation.</GBSeq_comment>
+    <GBSeq_source-db>REFSEQ: accession NM_001180358.1</GBSeq_source-db>
+    <GBSeq_feature-table>
+      <GBFeature>
+        <GBFeature_key>source</GBFeature_key>
+        <GBFeature_location>1..248</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_from>1</GBInterval_from>
+            <GBInterval_to>248</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>organism</GBQualifier_name>
+            <GBQualifier_value>Saccharomyces cerevisiae S288C</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>strain</GBQualifier_name>
+            <GBQualifier_value>S288C</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>taxon:559292</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>chromosome</GBQualifier_name>
+            <GBQualifier_value>IV</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+      <GBFeature>
+        <GBFeature_key>Protein</GBFeature_key>
+        <GBFeature_location>1..248</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_from>1</GBInterval_from>
+            <GBInterval_to>248</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>product</GBQualifier_name>
+            <GBQualifier_value>triose-phosphate isomerase TPI1</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>EC_number</GBQualifier_name>
+            <GBQualifier_value>5.3.1.1</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>calculated_mol_wt</GBQualifier_name>
+            <GBQualifier_value>26664</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+      <GBFeature>
+        <GBFeature_key>Region</GBFeature_key>
+        <GBFeature_location>5..245</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_from>5</GBInterval_from>
+            <GBInterval_to>245</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>region_name</GBQualifier_name>
+            <GBQualifier_value>TIM</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>note</GBQualifier_name>
+            <GBQualifier_value>Triosephosphate isomerase (TIM) is a glycolytic enzyme that catalyzes the interconversion of dihydroxyacetone phosphate and D-glyceraldehyde-3-phosphate. The reaction is very efficient and requires neither cofactors nor metal ions. TIM, usually...; cd00311</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>CDD:238190</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+      <GBFeature>
+        <GBFeature_key>Site</GBFeature_key>
+        <GBFeature_location>order(10,12,95,165,171,211,230,232..233)</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_point>10</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>12</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>95</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>165</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>171</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>211</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>230</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_from>232</GBInterval_from>
+            <GBInterval_to>233</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_operator>order</GBFeature_operator>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>site_type</GBQualifier_name>
+            <GBQualifier_value>other</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>note</GBQualifier_name>
+            <GBQualifier_value>substrate binding site [chemical binding]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>CDD:238190</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+      <GBFeature>
+        <GBFeature_key>Site</GBFeature_key>
+        <GBFeature_location>order(10,13,44..46,48,51,64,82,85..86,97..98)</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_point>10</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>13</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_from>44</GBInterval_from>
+            <GBInterval_to>46</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>48</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>51</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>64</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>82</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_from>85</GBInterval_from>
+            <GBInterval_to>86</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_from>97</GBInterval_from>
+            <GBInterval_to>98</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_operator>order</GBFeature_operator>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>site_type</GBQualifier_name>
+            <GBQualifier_value>other</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>note</GBQualifier_name>
+            <GBQualifier_value>dimer interface [polypeptide binding]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>CDD:238190</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+      <GBFeature>
+        <GBFeature_key>Site</GBFeature_key>
+        <GBFeature_location>order(12,95,165)</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_point>12</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>95</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+          <GBInterval>
+            <GBInterval_point>165</GBInterval_point>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_operator>order</GBFeature_operator>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>site_type</GBQualifier_name>
+            <GBQualifier_value>active</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>note</GBQualifier_name>
+            <GBQualifier_value>catalytic triad [active]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>CDD:238190</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+      <GBFeature>
+        <GBFeature_key>CDS</GBFeature_key>
+        <GBFeature_location>1..248</GBFeature_location>
+        <GBFeature_intervals>
+          <GBInterval>
+            <GBInterval_from>1</GBInterval_from>
+            <GBInterval_to>248</GBInterval_to>
+            <GBInterval_accession>NP_010335.1</GBInterval_accession>
+          </GBInterval>
+        </GBFeature_intervals>
+        <GBFeature_quals>
+          <GBQualifier>
+            <GBQualifier_name>gene</GBQualifier_name>
+            <GBQualifier_value>TPI1</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>locus_tag</GBQualifier_name>
+            <GBQualifier_value>YDR050C</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>coded_by</GBQualifier_name>
+            <GBQualifier_value>NM_001180358.1:1..747</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>experiment</GBQualifier_name>
+            <GBQualifier_value>EXISTENCE:direct assay:GO:0004807 triose-phosphate isomerase activity [PMID:236471]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>experiment</GBQualifier_name>
+            <GBQualifier_value>EXISTENCE:direct assay:GO:0005737 cytoplasm [PMID:27385335|PMID:11914276]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>experiment</GBQualifier_name>
+            <GBQualifier_value>EXISTENCE:direct assay:GO:0005739 mitochondrion [PMID:16962558|PMID:24769239]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>experiment</GBQualifier_name>
+            <GBQualifier_value>EXISTENCE:direct assay:GO:0005886 plasma membrane [PMID:16622836]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>experiment</GBQualifier_name>
+            <GBQualifier_value>EXISTENCE:mutant phenotype:GO:0006096 glycolytic process [PMID:11329176]</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>note</GBQualifier_name>
+            <GBQualifier_value>Triose phosphate isomerase, abundant glycolytic enzyme; mRNA half-life is regulated by iron availability; transcription is controlled by activators Reb1p, Gcr1p, and Rap1p through binding sites in the 5&apos; non-coding region; inhibition of Tpi1p activity by PEP (phosphoenolpyruvate) stimulates redox metabolism in respiring cells; E104D mutation in human homolog TPI1 causes a rare autosomal disease; human TPI1 can complement yeast null mutant</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>transl_table</GBQualifier_name>
+            <GBQualifier_value>1</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>GeneID:851620</GBQualifier_value>
+          </GBQualifier>
+          <GBQualifier>
+            <GBQualifier_name>db_xref</GBQualifier_name>
+            <GBQualifier_value>SGD:S000002457</GBQualifier_value>
+          </GBQualifier>
+        </GBFeature_quals>
+      </GBFeature>
+    </GBSeq_feature-table>
+    <GBSeq_sequence>martffvggnfklngskqsikeiverlntasipenvevvicppatyldysvslvkkpqvtvgaqnaylkasgaftgensvdqikdvgakwvilghserrsyfheddkfiadktkfalgqgvgvilcigetleekkagktldvverqlnavleevkdwtnvvvayepvwaigtglaatpedaqdihasirkflasklgdkaaselrilyggsangsnavtfkdkadvdgflvggaslkpefvdiinsrn</GBSeq_sequence>
+    <GBSeq_xrefs>
+      <GBXref>
+        <GBXref_dbname>BioProject</GBXref_dbname>
+        <GBXref_id>PRJNA128</GBXref_id>
+      </GBXref>
+    </GBSeq_xrefs>
+  </GBSeq>
+
+</GBSet>

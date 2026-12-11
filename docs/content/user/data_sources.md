@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 88, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
+Summary: in use 89, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
 
 ## In use
 
@@ -75,6 +75,7 @@ Summary: in use 88, evaluating 11, queued 2, deferred 37, retired 3, out of scop
 | [OrthoDB](https://www.orthodb.org/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only, through UniProt (CC BY 4.0) | 2026-09-25 |
 | [eggNOG](http://eggnog5.embl.de/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only, through UniProt (CC BY 4.0) | 2026-09-25 |
 | [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/) | Targets, sequence and basic pharmacology | via UniProt cross-references; Entrez E-utilities efetch (XML), optional NCBI key, when resolve(..., ncbi_gene=True) | US public domain (NLM policy) | 2026-09-25 |
+| [NCBI MMDB](https://www.ncbi.nlm.nih.gov/structure/) | Macromolecular structures, models and dynamics | NCBI ELink protein_structure with accession echo and Structure ESummary by UID, archive replay and fixtures. | NCBI-authored metadata in the US public domain. Contributed data retain their terms. | 2026-12-11 |
 | [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/) | Targets, sequence and basic pharmacology | NCBI Protein EFetch XML with retrieval archive replay and a fixture client. | NCBI-authored records in the US public domain; see NCBI molecular data policy for contributed data. | 2026-12-11 |
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only | 2026-09-25 |
 | [OMA (Orthologous MAtrix)](https://omabrowser.org/) | Targets, sequence and basic pharmacology | REST API, no key: the cross-references of the accession, then its orthologs (one request, about 10-20 s), and UniProt's accessions for the entry names (100 per request), when resolve(..., oma={}) (options limit, rel_type, taxa) | CC BY 4.0 (OMA's Terms of Use, 'Unless otherwise noted, OMA data is licensed under CC BY 4.0', in its browser's source, DessimozLab/pyomabrowser, 2023-06); its FAQ (2023-01) says the OMA Browser is under CC BY-SA 2.5 | 2026-09-30 |

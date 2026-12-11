@@ -7,26 +7,16 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
-1. **Next proposed scientific task — structural references for a RefSeq
-   protein.** [#168](https://git.uibcdf.org/MolI/sabueso/issues/168) covers
-   an exact Card and comparison with a supplied PDB Tile. First determine
-   whether a source explicitly links a versioned protein to a PDB entry
-   or predicted model. Inspect what the existing Card already retains.
-   Document the source, direction, version scope and gaps before adding
-   a lookup. Preserve lazy access to linked Tiles.
-   - Reuse the public `XP_628120.1` and `3KRS` captures. Keep construct
-     agreement, residue mapping and an asserted identity separate. A
-     withdrawn UniProt accession remains historical. Sequence equality
-     alone cannot establish a cross-reference.
-   - Check a supported link, an ambiguous link, no links in a complete
-     search, an unavailable inventory and a failed retrieval. Replay the
-     same statements and pins offline. Praxis owns template selection.
-     If a source cannot support the link, state that limit explicitly.
-2. **Independent technical work.** Reproduce both legacy Card integrity
+The [RefSeq references](CHECKPOINT.md#structural-references-for-exact-refseq-cards)
+follow-up to [#168](https://git.uibcdf.org/MolI/sabueso/issues/168) is
+implemented. Keep structural links, molecular identity, coordinate mapping
+and template selection separate. Praxis owns selection.
+
+1. **Next technical task.** Reproduce both legacy Card integrity
    cases in [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) before
    choosing a reader or migration change. Compare raw loading with exact
    pinned replay. Preserve the meaning of every saved original.
-3. **Work needing a decision or a participant.** Keep the native comparison
+2. **Work needing a decision or a participant.** Keep the native comparison
    default in [#127](https://git.uibcdf.org/MolI/sabueso/issues/127) and
    measurement defaults in [#129](https://git.uibcdf.org/MolI/sabueso/issues/129)
    unchanged pending review. Schedule the structural tasks in

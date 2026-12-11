@@ -1,0 +1,1 @@
+{"header":{"type":"elink","version":"0.3"},"linksets":[{"dbfrom":"protein","ids":["NP_010335.1"],"linksetdbs":[{"dbto":"structure","linkname":"protein_structure","links":["102190","21871","21870","16586","3383","3124","2976","2490"]}]}]}
