@@ -6371,7 +6371,13 @@
       "temp_data/rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/B.json",
       "temp_data/rcsb_structural_context/rcsb_headers/1TCD.xml.gz",
       "temp_data/rcsb_structural_context/rcsb/3QST.json",
-      "temp_data/rcsb_structural_context/rcsb_headers/3QST.xml.gz"
+      "temp_data/rcsb_structural_context/rcsb_headers/3QST.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb/1MSS.json",
+      "temp_data/rcsb_structural_context/rcsb_headers/1MSS.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb/1TPD.json",
+      "temp_data/rcsb_structural_context/rcsb_headers/1TPD.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb/2JK2.json",
+      "temp_data/rcsb_structural_context/rcsb_headers/2JK2.xml.gz"
      ],
      "local_only": []
     },
@@ -6872,7 +6878,8 @@
       "temp_data/rcsb_1klg/uniprot/P01903.json",
       "temp_data/uniprot_search/TIM__5693.json",
       "temp_data/uniprot_search/tctim_exact_20261208.json",
-      "temp_data/rcsb_structural_context/uniprot/A2FT29.json"
+      "temp_data/rcsb_structural_context/uniprot/A2FT29.json",
+      "temp_data/rcsb_structural_context/uniprot/P04789.json"
      ],
      "local_only": []
     },

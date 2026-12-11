@@ -114,6 +114,7 @@ def _inventory(entry, accession, reference):
             member = {
                 "entity_id": entity["entity_id"],
                 "kind": entity["kind"],
+                "polymer_type": entity.get("polymer_type"),
                 "component_id": entity["component_id"],
                 "auth_asym_ids": instance["auth_asym_ids"],
                 "locators": entity["locators"],
@@ -323,12 +324,19 @@ def _candidate(tile, assembly_id, labels, inventory_status, budget):
     }, budget
 
 
-def assembly_candidates(card, structure_ref, client, operation_budget):
+def assembly_candidates(
+    card, structure_ref, client, operation_budget, assembly_claims=()
+):
+    from sabueso._private.argdigest.argument.assembly_claims import (
+        digest_assembly_claims,
+    )
     from sabueso._private.argdigest.argument.operation_budget import (
         digest_operation_budget,
     )
     from sabueso._private.argdigest.argument.structure_ref import digest_structure_ref
     from sabueso.tools._pdb_assembly_tiles import _declarations
+
+    from .assembly_corroboration import attach
 
     structure_ref = digest_structure_ref(structure_ref)
     budget = digest_operation_budget(operation_budget)
@@ -350,6 +358,16 @@ def assembly_candidates(card, structure_ref, client, operation_budget):
         raise ArgumentError(
             "The PDB entry is not linked to this Card.", argument="structure_ref"
         )
+    claims = digest_assembly_claims(assembly_claims)
+    claim_index = defaultdict(list)
+    for index, claim in enumerate(claims):
+        key = (
+            claim["structure_ref"],
+            tuple(claim["entry_revision"]),
+            claim["assembly_id"],
+        )
+        claim_index[key].append(index)
+    attached = set()
     entries = []
     for ref in [structure_ref] if structure_ref else linked:
         item = {
@@ -373,6 +391,7 @@ def assembly_candidates(card, structure_ref, client, operation_budget):
         item.update(
             entry_ref=tile.pinned_ref(),
             entry_revision=tile.revision,
+            construct_differences=tile.construct_differences(),
             experiment={
                 name: tile.fields[name]
                 for name in ("methods", "resolution", "citation")
@@ -406,6 +425,26 @@ def assembly_candidates(card, structure_ref, client, operation_budget):
                     "status": "conflicting",
                     "reason": "duplicate_assembly_id",
                 }
+            else:
+                selected = claim_index.get(
+                    (ref, tuple(tile.revision or ()), assembly_id), ()
+                )
+                if selected:
+                    corroborated = attach(
+                        tile.assembly(assembly_id),
+                        [claims[index] for index in selected],
+                        candidate["occurrences"],
+                        candidate["status"] == "acquired",
+                    )
+                    candidate.update(
+                        assembly_ref=corroborated.pinned_ref(),
+                        assembly_tile=corroborated.to_dict(),
+                        corroboration=corroborated.fields["assembly_corroboration"][
+                            "value"
+                        ],
+                        sources=corroborated.source_assertions,
+                    )
+                    attached.update(selected)
             item["assemblies"].append(candidate)
         item["status"] = (
             "not_stated"
@@ -428,4 +467,13 @@ def assembly_candidates(card, structure_ref, client, operation_budget):
             "sources": [asdict(source) for source in reference.sources],
         },
         "entries": entries,
+        **(
+            {
+                "unplaced_assembly_claims": [
+                    claim for index, claim in enumerate(claims) if index not in attached
+                ]
+            }
+            if claims
+            else {}
+        ),
     }

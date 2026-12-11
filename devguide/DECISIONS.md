@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Keep construct disclosures and publication scope tied to the deposit (2026-12-11)
+
+`pdb_deposited_construct_differences@1` retains the original archive rows
+for the exact PDB entry revision. Deposited reference positions and residue
+identifiers remain available when a canonical projection is missing.
+Header availability and the presence of declarations have separate states.
+
+`pdb_assembly_corroboration@1` keeps a located publication paraphrase as a
+SourceAssertion. A separate reviewed mapping identifies the assembly and
+revision and gives the comparison scope. A statement about stoichiometry
+supports a count. A mapping to specific occurrences requires the operator
+tuples and a note explaining their basis. The comparison retains conflicts,
+and the archive declaration remains available alongside it.
+[Sabueso #165](https://git.uibcdf.org/MolI/sabueso/issues/165) ·
+[Sabueso #166](https://git.uibcdf.org/MolI/sabueso/issues/166)
+
 ## Expose source-backed structure inputs for Praxis (2026-12-11)
 
 `assembly_candidates@1` reads biological assembly declarations against

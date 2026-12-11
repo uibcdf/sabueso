@@ -325,6 +325,57 @@ as in 2V5B, the original declarations and their source locators support
 inspection of the difference. `operation_budget` bounds expansion of
 operator tuples across the request.
 
+### Read deposited construct differences
+
+An entry Tile exposes the rows the archive declares about the construct.
+The same report appears as `construct_differences` on each entry returned
+by `Card.assembly_candidates()`.
+
+```python
+entry = sab.get_tile("pdb_id:1MSS")
+differences = entry.construct_differences()
+for row in differences["items"]:
+    print(row["label_asym_id"], row["kind"], row["reference_position"])
+```
+
+The report links each item to its original `struct_ref_seq_dif` row, the
+header digest and the entry revision. A reference position belongs to the
+accession declared in the deposit. The canonical position stays empty
+until a separate correspondence establishes it. `not_stated` indicates a
+complete header without this category. `unavailable` indicates that the
+required header could not be verified.
+
+### Compare a reviewed publication with a specific assembly
+
+Pass reviewed claims with `assembly_claims` on `Card.assembly_candidates()`
+or `Tile.assembly()`. The [worked file](
+https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/assembly_claims.json)
+contains two occurrence claims for 1TPD and a stoichiometry claim for 2JK2.
+Use the file from a checkout to repeat the comparison.
+
+```python
+import json
+from pathlib import Path
+
+claims = json.loads(
+    Path("examples/user_journeys/assembly_claims.json").read_text(encoding="utf-8")
+)
+tile = sab.get_tile("pdb_id:1TPD")
+assembly = tile.assembly("3", assembly_claims=[claims[1]])
+for comparison in assembly.fields["assembly_corroboration"]["value"]["comparisons"]:
+    print(comparison["mapping"]["scope"], comparison["status"])
+```
+
+Each claim gives the PDB entry, revision and assembly ID, a PMID, a locator
+and a reviewed paraphrase. Use `protein_occurrences` with label asym IDs,
+operator tuples and a note explaining the mapping to the archive.
+`stoichiometry` compares only the protein subunit count. Use `unavailable`
+when the publication cannot support either comparison. A match reports
+`agrees`, a difference reports `conflicts`, and an incomplete archive
+comparison reports `unavailable`. Sabueso preserves the original archive
+declaration and the reviewed statement. The candidate view also retains
+out-of-scope claims in `unplaced_assembly_claims`.
+
 ## Predicted structures
 
 `sabueso.resolve(..., predicted_structures=True)` adds the AlphaFold DB models of a

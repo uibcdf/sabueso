@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-10**. Start from `main` in
+Current working-state checkpoint is **2026-12-11**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
@@ -28,6 +28,13 @@ protein residue blocks. EMBL-EBI Dbfetch supplied the exact TcTIM ModelCIF
 and PAE. The original DRAM2 workshop bundle qualified the native chain-pair
 summary, and Praxis verified an AlphaFold 3 donor through H5MSM and Recorda.
 [Sources, hashes and receiving controls](evidence/prediction_confidence_receiving_20261211.md)
+
+The assembly reading now retains deposited construct differences with their
+original archive axes and reviewed publication statements at a declared
+scope. The offline controls cover 1MSS with no canonical projection, the
+two independent 1TPD dimers and 2JK2 with stoichiometry only.
+[Sabueso #165](https://git.uibcdf.org/MolI/sabueso/issues/165) ·
+[Sabueso #166](https://git.uibcdf.org/MolI/sabueso/issues/166)
 
 ## Verify the two 2V5B assemblies against the same deposited model
 

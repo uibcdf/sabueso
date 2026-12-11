@@ -151,6 +151,12 @@ class Tile:
         header = sources[0] if sources else None
         return EntryResult(graph, header, self.inventory["reason"], scope="deposited")
 
+    def construct_differences(self):
+        """Read original construct differences on a pinned PDB entry's native axes."""
+        from .deposited_construct import construct_differences
+
+        return construct_differences(self)
+
     @property
     def source_assertions(self):
         return deepcopy(
@@ -189,12 +195,22 @@ class Tile:
 
     @arg_digest()
     def assembly(
-        self, assembly_id, skip_digestion=False, *, pisa=False, pisa_client=None
+        self,
+        assembly_id,
+        skip_digestion=False,
+        *,
+        pisa=False,
+        pisa_client=None,
+        assembly_claims=(),
     ):
         """Open an assembly declaration from this exact PDB entry capture."""
         from sabueso.tools._pdb_assembly_tiles import assembly_tile
 
         tile = assembly_tile(self, assembly_id)
+        if assembly_claims:
+            from sabueso.core.assembly_corroboration import corroborate_from_entry
+
+            tile = corroborate_from_entry(self, tile, assembly_id, assembly_claims)
         if pisa:
             from .pisa_tile import with_pisa
 

@@ -150,6 +150,8 @@ input rights and publication/software grants remain separate. See
 | --- | --- | --- | --- | --- |
 | `rcsb_structural_context/rcsb/3QST.json`, `rcsb_structural_context/rcsb_headers/3QST.xml.gz` | RCSB GraphQL entry decoded and re-encoded, and original coordinate-free wwPDB archive header | 3QST revision 1.2 (2024-02-21) | 2026-12-11 UTC | [CC0 1.0](https://www.rcsb.org/pages/usage-policy). Credit RCSB PDB and wwPDB. |
 | `rcsb_structural_context/uniprot/A2FT29.json` | Original [UniProtKB REST record](https://rest.uniprot.org/uniprotkb/A2FT29.json) | Entry version 102, sequence version 1 | 2026-12-11 UTC | [CC BY 4.0](https://www.uniprot.org/help/license). Credit UniProt Consortium. |
+| `rcsb_structural_context/rcsb/1MSS.json`, `rcsb_structural_context/rcsb/1TPD.json`, `rcsb_structural_context/rcsb/2JK2.json`, `rcsb_structural_context/rcsb_headers/1MSS.xml.gz`, `rcsb_structural_context/rcsb_headers/1TPD.xml.gz`, `rcsb_structural_context/rcsb_headers/2JK2.xml.gz` | RCSB GraphQL entries decoded and re-encoded, and original coordinate-free wwPDB archive headers for deposited construct differences and scoped assembly comparisons (Forgejo #165 and #166). | 1MSS 1.6 and 1TPD 1.5 (2024-02-14), 2JK2 1.3 (2023-12-13) | 2026-12-11 UTC | [CC0 1.0](https://www.rcsb.org/pages/usage-policy). Credit RCSB PDB and wwPDB. |
+| `rcsb_structural_context/uniprot/P04789.json` | Original [UniProtKB REST record](https://rest.uniprot.org/uniprotkb/P04789.json) | Entry version 160, sequence version 2 | 2026-12-11 UTC | [CC BY 4.0](https://www.uniprot.org/help/license). Credit UniProt Consortium. |
 
 The 2V5B BinaryCIF coordinates in `rcsb_nonpolymer_instances/coordinates/2v5b.bcif.gz`
 and coordinate-free PDBML header in `rcsb_nonpolymer_instances/rcsb_headers/2V5B.xml.gz`

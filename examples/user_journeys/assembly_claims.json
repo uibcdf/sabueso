@@ -1,0 +1,40 @@
+[
+  {
+    "structure_ref": "pdb:1TPD",
+    "entry_revision": [1, 5, "2024-02-14"],
+    "assembly_id": "1",
+    "pmid": "8356028",
+    "locator": "Abstract, paragraph 2",
+    "statement": "Each deposited protein subunit belongs to a separate dimer formed across a crystallographic twofold axis.",
+    "scope": "protein_occurrences",
+    "mapping_note": "The reviewer linked the first deposited protein copy to assembly 1 using the current archive generators.",
+    "occurrences": [
+      {"label_asym_id": "A", "operator_ids": ["1"]},
+      {"label_asym_id": "A", "operator_ids": ["2"]}
+    ]
+  },
+  {
+    "structure_ref": "pdb:1TPD",
+    "entry_revision": [1, 5, "2024-02-14"],
+    "assembly_id": "3",
+    "pmid": "8356028",
+    "locator": "Abstract, paragraph 2",
+    "statement": "Each deposited protein subunit belongs to a separate dimer formed across a crystallographic twofold axis.",
+    "scope": "protein_occurrences",
+    "mapping_note": "The reviewer linked the second deposited protein copy to assembly 3 using the current archive generators.",
+    "occurrences": [
+      {"label_asym_id": "B", "operator_ids": ["1"]},
+      {"label_asym_id": "B", "operator_ids": ["3"]}
+    ]
+  },
+  {
+    "structure_ref": "pdb:2JK2",
+    "entry_revision": [1, 3, "2023-12-13"],
+    "assembly_id": "1",
+    "pmid": "18562316",
+    "locator": "Abstract, paragraph 2",
+    "statement": "The wild-type protein retained its dimeric state under the conditions examined.",
+    "scope": "stoichiometry",
+    "subunit_count": 2
+  }
+]

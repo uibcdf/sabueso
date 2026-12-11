@@ -1129,12 +1129,15 @@ class Card:
         *,
         rcsb_client=None,
         operation_budget=DEFAULT_OPERATION_BUDGET,
+        assembly_claims=(),
         skip_digestion=False,
     ):
         """Read source-declared occurrences by biological assembly of this protein."""
         from .assembly_candidates import assembly_candidates
 
-        return assembly_candidates(self, structure_ref, rcsb_client, operation_budget)
+        return assembly_candidates(
+            self, structure_ref, rcsb_client, operation_budget, assembly_claims
+        )
 
     @arg_digest()
     def assembly_generation(
