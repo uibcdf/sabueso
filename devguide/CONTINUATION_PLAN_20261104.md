@@ -1,5 +1,45 @@
 # Sabueso — Integrated continuation plan after the audit
 
+## Current priorities
+
+Updated 2026-12-11. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
+remaining decisions. The November schedule below records the original
+B0–B8 dependencies. Its version targets and estimates are historical.
+
+1. **Next proposed scientific task — structural references for a RefSeq
+   protein.** [#168](https://git.uibcdf.org/MolI/sabueso/issues/168) covers
+   an exact Card and comparison with a supplied PDB Tile. First determine
+   whether a source explicitly links a versioned protein to a PDB entry
+   or predicted model. Inspect what the existing Card already retains.
+   Document the source, direction, version scope and gaps before adding
+   a lookup. Preserve lazy access to linked Tiles.
+   - Reuse the public `XP_628120.1` and `3KRS` captures. Keep construct
+     agreement, residue mapping and an asserted identity separate. A
+     withdrawn UniProt accession remains historical. Sequence equality
+     alone cannot establish a cross-reference.
+   - Check a supported link, an ambiguous link, no links in a complete
+     search, an unavailable inventory and a failed retrieval. Replay the
+     same statements and pins offline. Praxis owns template selection.
+     If a source cannot support the link, state that limit explicitly.
+2. **Independent technical work.** Reproduce both legacy Card integrity
+   cases in [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) before
+   choosing a reader or migration change. Compare raw loading with exact
+   pinned replay. Preserve the meaning of every saved original.
+3. **Work needing a decision or a participant.** Keep the native comparison
+   default in [#127](https://git.uibcdf.org/MolI/sabueso/issues/127) and
+   measurement defaults in [#129](https://git.uibcdf.org/MolI/sabueso/issues/129)
+   unchanged pending review. Schedule the structural tasks in
+   [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks
+   in [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) when independent
+   reviewers are available.
+
+Use targeted Linux checks in the editable development environment. The
+source milestones and consumer checks leave package delivery, other
+platforms and independent scientific review at their recorded scopes.
+
+## November 2026 plan
+
 **Functional closeout priority, 2026-11-12:** the
 [0.15.0 closeout](pending_proposals/functional_closeout_0150.md) implements the
 maintainer's priority of conceptual completion and subsequent development over
@@ -834,6 +874,9 @@ platform/technology selection remains the next discussion. Broader export, video
 and other directions keep their separate future scope and actual dependencies.
 
 ## Immediate next work session
+
+This sequence belongs to the November checkpoint. For current work use
+[Current priorities](#current-priorities).
 
 1. Preserve committed checkpoint `276160a` and its selected 1,109-case original
    bioactivity receiving. Follow [the current action plan](#destination-review-and-next-actions)

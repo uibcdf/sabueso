@@ -6,9 +6,40 @@ historical references. Cite internal work as `MolI/sabueso#number` or use the
 full Forgejo URL. Retain `uibcdf/sabueso#number` in existing source records.
 Numbers cited in the imported source text retain their GitHub meaning.
 
+## Development review
+
+On 2026-12-11 Forgejo listed 53 open issues and no open pull requests after
+Praxis confirmed [#165](https://git.uibcdf.org/MolI/sabueso/issues/165)
+through [#169](https://git.uibcdf.org/MolI/sabueso/issues/169).
+Seventeen of the 53 are partial recovery records (#132–#148). Preserve
+their historical identifiers and reconcile their original status when
+access returns. The table below records the outcome of the selected
+code and receipt checks. The [work order](CONTINUATION_PLAN_20261104.md#current-priorities)
+tracks the remaining decisions.
+
+| Forgejo issue | What to carry forward |
+| --- | --- |
+| [#2](https://git.uibcdf.org/MolI/sabueso/issues/2) | The [Card, Deck and Tile decision](DECISIONS.md#cards-decks-and-tiles-2026-12-05) places entry facts on a shared PDB Tile. The molecular Deck retains occurrences. The [complex and reopening tests](../tests/core/test_pdb_entity_deck_offline.py) exercise that choice. |
+| [#16](https://git.uibcdf.org/MolI/sabueso/issues/16) | [Terms profiles](../tests/core/test_terms_offline.py) exclude unapproved retrievals and [refresh](../tests/core/test_refresh_scope_offline.py) retains the request and profile. Broader rights and source coverage remain under [#4](https://git.uibcdf.org/MolI/sabueso/issues/4). |
+| [#24](https://git.uibcdf.org/MolI/sabueso/issues/24) | The seven reported fixture modules and the adjacent terms and archive readers now close their files. [Strict warning checks](CHECKPOINT.md#source-and-fixture-checks) cover the reported cases. |
+| [#124](https://git.uibcdf.org/MolI/sabueso/issues/124) and [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | Both source tags are available. Preserve source and package qualification separately. The Explorer still needs an independent task-only researcher session under #153. |
+| [#149](https://git.uibcdf.org/MolI/sabueso/issues/149) and [#152](https://git.uibcdf.org/MolI/sabueso/issues/152) | [Sketcher decisions D53–D55](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/e481cdfafa736b1ac73338589f8d84173c175b3c/devguide/DECISIONS.md) cover editable preparation and the accepted 1BRS Qt budgets. The provider retired speech from its scope. Keep the earlier Orca observations as historical results. |
+| [#155](https://git.uibcdf.org/MolI/sabueso/issues/155) | All 12 [documented bundles](README.md#shared-development-data) passed manifest digest, payload hash and size checks on Ixtlilton (620 files). Revisit a bundle when its owner supersedes an input. |
+
+The recovered reports for [typed qualifiers #137](https://git.uibcdf.org/MolI/sabueso/issues/137),
+[retained filters #143](https://git.uibcdf.org/MolI/sabueso/issues/143),
+[ligand flags #144](https://git.uibcdf.org/MolI/sabueso/issues/144) and
+[Deck envelopes #147](https://git.uibcdf.org/MolI/sabueso/issues/147)
+have passing regressions on the reviewed source. The comparison change in
+[#145](https://git.uibcdf.org/MolI/sabueso/issues/145) is available as
+`card_knowledge_diff@2`. Native calls still default to `@1` pending
+[#127](https://git.uibcdf.org/MolI/sabueso/issues/127). The `project.license`
+table tracked in [#148](https://git.uibcdf.org/MolI/sabueso/issues/148)
+is still present in [pyproject.toml](../pyproject.toml).
+
 ## New internal continuations
 
-[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) owns new forward-looking
+[Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124) records
 0.16.0 explorer work and [workspace continuity](FORGEJO_HANDOFF_20261119.md) after
 receiving the unpublished local checkpoints. This is a new issue, not a migrated
 copy or renumbering of GitHub #148/#153/#154. Their original records and missing
@@ -24,7 +55,7 @@ identifies LMMV as the author of the locally preserved material missing from For
 
 | Historical GitHub issue | Current continuation or summary | Current action and evidence |
 | --- | --- | --- |
-| [#192](https://github.com/uibcdf/sabueso/issues/192) | [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125) | Review the deferred [ligand flag aggregation semantics](pending_bugs/ligand_investigation_flag_ordering.md) before a later release |
+| [#192](https://github.com/uibcdf/sabueso/issues/192) | [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125) | Closed after adopting the [entity investigation rule](pending_bugs/ligand_investigation_flag_ordering.md#use-the-approved-entity-rule-by-default) for new groupings |
 | [#194](https://github.com/uibcdf/sabueso/issues/194) | [Sabueso Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126) and [MolI Forgejo #62](https://git.uibcdf.org/MolI/MolI/issues/62) | Track [deferred native Windows/macOS testing](DECISIONS.md#defer-native-windows-and-macos-testing-2026-11-30) and keep the [macOS exception and requalification](pending_proposals/macos_support_exception.md) available for platform and candidate review |
 | [#193](https://github.com/uibcdf/sabueso/issues/193) | [Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) | Decide the [native comparison default and compatibility](pending_proposals/card_knowledge_comparison_exploration.md) in B2 |
 | [#108](https://github.com/uibcdf/sabueso/issues/108) | [Source coverage summary in Forgejo #22](https://git.uibcdf.org/MolI/sabueso/issues/22#issuecomment-8655) | Retain acquisition and bibliography scope and two original comment IDs |
@@ -32,7 +63,7 @@ identifies LMMV as the author of the locally preserved material missing from For
 | [#173](https://github.com/uibcdf/sabueso/issues/173) | [Sabueso Forgejo #128](https://git.uibcdf.org/MolI/sabueso/issues/128) | Carry the [bounded assembly interoperability gate](pending_proposals/structural_journey_acceptance_20261104.md) and remaining B3 review |
 | [#186](https://github.com/uibcdf/sabueso/issues/186) and [#188](https://github.com/uibcdf/sabueso/issues/188) | [Sabueso Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) | Keep the [six-case scientific review](pending_proposals/measurement_correspondence_review_20261104.md) and [opt-in target-scope receiving](pending_bugs/bioactivity_target_scope.md) together for the B2 default decisions |
 | [#167](https://github.com/uibcdf/sabueso/issues/167) and [#178](https://github.com/uibcdf/sabueso/issues/178) | [Transport context in Forgejo #124](https://git.uibcdf.org/MolI/sabueso/issues/124#issuecomment-8666) | Apply the existing [saved-file bounds](pending_proposals/exploration_file_transport.md) when aligning save and reopen in the explorer |
-| [#174](https://github.com/uibcdf/sabueso/issues/174) | [Sabueso Forgejo #130](https://git.uibcdf.org/MolI/sabueso/issues/130) | Define bounded HTTP response admission with explicit response completeness and refusal |
+| [#174](https://github.com/uibcdf/sabueso/issues/174) | [Sabueso Forgejo #130](https://git.uibcdf.org/MolI/sabueso/issues/130) | Closed with [bounded JSON responses](SOURCE_ACCESS.md#json-response-budgets), including archive reuse and HTTP errors |
 | [#157](https://github.com/uibcdf/sabueso/issues/157) and [#182](https://github.com/uibcdf/sabueso/issues/182) | [Sabueso Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131) | Review legacy quantity seals and nested glossary validation with versioned historical compatibility |
 
 ## GitHub to Forgejo

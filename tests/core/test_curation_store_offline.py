@@ -210,7 +210,8 @@ def test_records_of_another_entity_are_ignored(resolver, tmp_path):
 
 def test_a_quantity_keeps_its_id_across_rebuilds(tmp_path):
     def molecule():
-        record = json.loads(open("temp_data/CHEMBL90555.json", encoding="utf-8").read())
+        with open("temp_data/CHEMBL90555.json", encoding="utf-8") as stream:
+            record = json.load(stream)
         return single_molecule_card(
             chembl={"retrieved_at": "2026-02-01", "molecules": {"CHEMBL90555": record}}
         )

@@ -1,25 +1,29 @@
 # Sabueso — Roadmap
 
-**Development resumes on 2026-11-23** in the Forgejo workspace with
-`MolI_dev@3.14`. The
-[reference reading](pending_proposals/interactive_reference_reading_0160.md)
-adds an independent temporary panel. The
-[prepared researcher review](pending_proposals/interactive_researcher_review_0160.md)
-now includes this interaction.
-The [November 20 handoff](PAUSE_HANDOFF_20261120.md) records workspace recovery
-and retirement. GitHub access and publication remain paused.
+**Development after the 0.17.0 source tag, 2026-12-11.** The Forgejo
+milestones cover the Explorer and its researcher workflows. Work on
+`main` has since added molecular Decks, reusable Tiles, direct property
+queries and source-bound assembly and prediction data for Praxis.
+The next proposed step connects stages 4 and 5 by assessing structural
+references for exact RefSeq proteins. See the
+[current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
+and [development review](ISSUE_TRACKING.md#development-review).
 
 This page owns long-term objectives, their dependency structure and the integration
 of foundational and pilot-driven work. [CHECKPOINT](CHECKPOINT.md) owns current
-source/qualification; the [continuation plan](CONTINUATION_PLAN_20261104.md#execution-order)
-owns the active B0–B8 schedule within the accepted long-term stages below.
+source and qualification. The [continuation plan](CONTINUATION_PLAN_20261104.md#current-priorities)
+owns the work order within the accepted long-term stages below.
 The [Card, Deck and Tile transition plan](pending_proposals/card_deck_tile_transition.md#implementation-order-and-acceptance)
 sets the delivery order for molecular Decks and independently readable Tiles.
 New contributors start with [ONBOARDING](ONBOARDING.md).
 The [workstation handoff](WORKSTATION_HANDOFF_20261106.md) preserves the transfer
-procedure and source-machine facts. The
+procedure and source-machine facts.
+
+## November Explorer milestones
+
+These notes trace implementation before the December source tags. The
 [functional 0.15.0 closeout](pending_proposals/functional_closeout_0150.md)
-records its accepted implementation scope; the next product objective is
+records the accepted implementation scope that preceded
 [interactive exploration for 0.16.0](pending_proposals/interactive_exploration_0160.md).
 Keep outstanding 0.15.0 delivery/acceptance separate from continued development. The
 [destination action plan](CONTINUATION_PLAN_20261104.md#destination-review-and-next-actions)
@@ -120,10 +124,10 @@ of complete source coverage, live health, consumer usefulness or human acceptanc
 
 ## Accepted long-term execution stages
 
-Prospective platform scope for the 0.15.0 line is Linux and Windows under the
-[bounded macOS exception](pending_proposals/macos_support_exception.md) in #194.
-Review it before every later release and restore macOS after actual qualification;
-historical 0.14.0 evidence and all remaining B7/B8 dependencies stay distinct.
+Current local checks use Linux. [Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126)
+tracks the deferred platform checks and the
+[prospective macOS exception](pending_proposals/macos_support_exception.md).
+Review platform claims and installed-package evidence before a later release.
 
 The maintainer has resumed the complete six-stage program. The stages retain
 their dependencies and separate acceptance requirements. The accepted 0.16.0
@@ -168,15 +172,17 @@ recorded in CHECKPOINT; they expose a molecule context correction with its own
 receiving scope. Review those results and obtain the remaining B7 decisions. Test counts do not replace
 researcher feedback, scientific review or the actual consumer's acceptance.
 
-## Latest release: 0.14.0 (#134)
+## Public package and internal source milestones
 
-Published on 2026-10-09 from `78623d0`, schema 0.3.13. Exact source, staging,
+Sabueso **0.14.0** was published on 2026-10-09 from `78623d0`, schema 0.3.13. Exact source, staging,
 installed OS/Python gates, public clean installation and Zenodo archival are in
 [the immutable receipt](../devtools/conda-build/receipts/sabueso_0.14.0_public_2026-10-09.json).
-That artifact remains fixed. Current development targets **0.15.0**, schema 0.3.14;
-no candidate selection, freeze, staging or publication is authorized yet.
+The later Forgejo tags
+[0.16.0](CHECKPOINT.md#0160-forgejo-source-milestone) and
+[0.17.0](CHECKPOINT.md#continue-from-the-0170-forgejo-source-milestone)
+record Linux source milestones. Public delivery remains paused.
 
-## Current consolidation after recovery (#112)
+## November consolidation after recovery (#112)
 
 The stash recovery is historical: accepted material became maintained code,
 contracts and public controls; deferred provider needs retain explicit reopening
@@ -186,6 +192,10 @@ consolidation. Preserve provenance and existing meanings while completing cohere
 scientific/human/agent journeys.
 
 ### Immediate resumption sequence
+
+Follow [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
+for new work. The sequence below retains the November order and its original
+qualification results.
 
 Destination restoration and the earlier
 [complete local checkpoint](evidence/destination_checkpoint_20261106.json) retain

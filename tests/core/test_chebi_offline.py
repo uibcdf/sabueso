@@ -72,7 +72,8 @@ def test_the_definition_is_read_as_text_and_kept_as_written(card):
 
 
 def test_an_entry_whose_inchikey_is_another_joins_no_card():
-    entries = json.load(open("temp_data/chebi/compounds.json"))["compounds"]
+    with open("temp_data/chebi/compounds.json", encoding="utf-8") as stream:
+        entries = json.load(stream)["compounds"]
     other = entries["CHEBI:17150"]  # 2-phosphoglycolic acid
     mapping, key = map_chebi_identity(other, "fixture")
     assert key == "ASCFNMCAHFUBCO-UHFFFAOYSA-N"

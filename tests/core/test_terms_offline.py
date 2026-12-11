@@ -16,13 +16,10 @@ from sabueso.core.terms import source_terms, verdict
 
 @pytest.fixture(scope="module")
 def hstim():
-    return Card.from_dict(
-        json.loads(
-            open(
-                "temp_data/frozen_cards/schema_0.3.6__P60174.json", encoding="utf-8"
-            ).read()
-        )
-    )
+    with open(
+        "temp_data/frozen_cards/schema_0.3.6__P60174.json", encoding="utf-8"
+    ) as stream:
+        return Card.from_dict(json.load(stream))
 
 
 @pytest.fixture(scope="module")

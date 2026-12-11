@@ -157,10 +157,9 @@ def test_the_glossary_round_trips(tctim, clients):
 
 
 def test_a_card_without_a_glossary_still_loads():
-    data = json.loads(
-        open(
-            "temp_data/frozen_cards/schema_0.3.0__P52270.json", encoding="utf-8"
-        ).read()
-    )
+    with open(
+        "temp_data/frozen_cards/schema_0.3.0__P52270.json", encoding="utf-8"
+    ) as stream:
+        data = json.load(stream)
     card = Card.from_dict(data)
     assert card.entity("uniprot:P52270")["anchor"] == "uniprot:P52270"

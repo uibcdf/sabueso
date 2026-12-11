@@ -88,14 +88,18 @@ def test_an_extraction_names_its_tool_and_version():
         make_acquisition("guessing")
 
 
-def test_extracted_statements_are_counted_by_extractor_and_never_as_curated():
-    card = Card.from_dict(
-        json.loads(
-            open(
-                "temp_data/frozen_cards/schema_0.3.6__P60174.json", encoding="utf-8"
-            ).read()
-        )
-    )
+@pytest.fixture
+def frozen_hstim():
+    with open(
+        "temp_data/frozen_cards/schema_0.3.6__P60174.json", encoding="utf-8"
+    ) as stream:
+        return Card.from_dict(json.load(stream))
+
+
+def test_extracted_statements_are_counted_by_extractor_and_never_as_curated(
+    frozen_hstim,
+):
+    card = frozen_hstim
     sa = make_source_assertion(
         "annotations.subunit",
         "Homodimer.",
@@ -119,16 +123,9 @@ def test_extracted_statements_are_counted_by_extractor_and_never_as_curated():
     assert "curation" not in report["methods"]
 
 
-def test_a_card_stored_before_acquisition_was_recorded_says_not_recorded():
-    card = Card.from_dict(
-        json.loads(
-            open(
-                "temp_data/frozen_cards/schema_0.3.6__P60174.json", encoding="utf-8"
-            ).read()
-        )
-    )
-    assert set(card.acquisition()["methods"]) == {"not_recorded"}
-    (sa,) = card.source_assertion_store.to_list()[:1]
+def test_a_card_stored_before_acquisition_was_recorded_says_not_recorded(frozen_hstim):
+    assert set(frozen_hstim.acquisition()["methods"]) == {"not_recorded"}
+    (sa,) = frozen_hstim.source_assertion_store.to_list()[:1]
     assert acquisition_of(sa) == {"method": "not_recorded"}
 
 

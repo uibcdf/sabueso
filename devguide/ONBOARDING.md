@@ -11,11 +11,13 @@ or change scientific policy. Read the [root instructions](../AGENTS.md) and
 Sabueso is the Knowledge component of MOLI's Scientific Context. A researcher or
 agent uses it to understand what sources say about a molecular system, inspect
 support/conflicts/gaps and make an informed next decision. **Sabueso knows; it does
-not discover.** It supports protein, small-molecule and MONDO-anchored disease
-Cards. Peptide is a schema type with further scientific source/view work pending.
+not discover.** Read the [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
+and [checkpoint](CHECKPOINT.md) before choosing a task.
 
-A Card contains one entity's retained knowledge; a Deck is a reproducible
-collection with membership, exclusions and derivation context. Selection preserves
+A Card describes one molecular entity. A Deck holds molecular Cards and
+their occurrence context. A Tile describes a reusable subject such as a
+PDB entry or disease. [Earlier disease Cards](pending_proposals/card_deck_tile_transition.md#5-migrate-disease-workflows)
+remain readable. Selection preserves
 original SourceAssertions and alternatives. Named rules derive findings from
 retained inputs; those findings are not new SourceAssertions. Nextia owns project
 Evidence, Praxis owns methodological context and MolSysSuite owns molecular
@@ -154,7 +156,11 @@ values without a dedicated rich panel. See [PUBLIC_API](PUBLIC_API.md) and
    authority. Prepare concrete private/local material when permission is pending;
    do not route around it. Remove only owned disposable outputs after jobs finish.
 
-## What we still need before 0.15.0
+## Historical 0.15.0 qualification scope
+
+The following November assessment predates the
+[functional closeout](pending_proposals/functional_closeout_0150.md)
+and both subsequent Forgejo source milestones.
 
 The [B0–B8 table](CONTINUATION_PLAN_20261104.md#execution-order) and
 [broad inventory](pending_proposals/card_exploration_completion_0150.md) define the

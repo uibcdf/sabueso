@@ -114,9 +114,8 @@ def test_scale_discrepancy(a, b, orders):
 def slipped(tmp_path):
     """HsTIM's ChEMBL response with one IC50 repeated at 1000x its value, as a later
     paper would report it after writing nM where µM was meant."""
-    saved = json.loads(
-        open("temp_data/chembl/CHEMBL4880.json", encoding="utf-8").read()
-    )
+    with open("temp_data/chembl/CHEMBL4880.json", encoding="utf-8") as stream:
+        saved = json.load(stream)
     original = next(
         a
         for a in saved["activities"]

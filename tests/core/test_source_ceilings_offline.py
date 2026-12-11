@@ -55,7 +55,8 @@ def test_pubchem_rows_are_cut_by_a_named_order_and_the_cut_is_reported():
 def test_the_row_order_puts_confirmatory_measured_rows_first():
     import json
 
-    record = json.load(open("temp_data/pubchem_bioassay/P52270.json"))
+    with open("temp_data/pubchem_bioassay/P52270.json", encoding="utf-8") as stream:
+        record = json.load(stream)
     kept = keep_rows(record, "P52270", 10)
     cells = [
         dict(zip(t["Columns"]["Column"], row["Cell"]))

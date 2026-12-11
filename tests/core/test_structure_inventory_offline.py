@@ -260,7 +260,8 @@ def test_a_partial_rcsb_entry_is_kept_and_reported(tmp_path):
         "temp_data", tmp_path / "data", ignore=shutil.ignore_patterns("rcsb")
     )
     (tmp_path / "data" / "rcsb").mkdir()
-    entry = json.loads(open("temp_data/rcsb/1TCD.json").read())
+    with open("temp_data/rcsb/1TCD.json", encoding="utf-8") as stream:
+        entry = json.load(stream)
     for pe in entry["polymer_entities"]:
         for instance in pe["polymer_entity_instances"]:
             instance.pop("rcsb_polymer_instance_feature", None)

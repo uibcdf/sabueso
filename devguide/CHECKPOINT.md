@@ -4,8 +4,45 @@ Current working-state checkpoint is **2026-12-11**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
+Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
+to resume and the [development review](ISSUE_TRACKING.md#development-review)
+to distinguish completed work from pending decisions.
+
+## Source and fixture checks
+
+On 2026-12-11, starting from `9e319dd4`, the retrieval test reproduced
+the failure recorded in [#167](https://git.uibcdf.org/MolI/sabueso/issues/167).
+The registry already included PDBePISA. The test now reads actual
+`stamp()` calls and resolves each client's local or imported `SOURCE`.
+It checked 111 calls and 79 distinct names. Substituting an unregistered
+name in memory failed at the PDBePISA call site as expected.
+
+Treating resource warnings as errors reproduced the eight reader failures
+in [#24](https://git.uibcdf.org/MolI/sabueso/issues/24) and exposed another
+open frozen Card in the terms tests. The tests now close the files they
+open. Fixture bytes, scientific assertions and the global warning policy
+are unchanged.
+
+The Linux Python 3.14.10 editable checkout passed three disjoint offline
+selections through Pytest Receptor.
+
+| Cases | Scope |
+| ---: | --- |
+| 200 | Seven fixture modules from #24 plus retrieval archive, HTTP, quaternary properties, source registry and terms, with `-W error::ResourceWarning -W error::pytest.PytestUnraisableExceptionWarning` |
+| 214 | Deck envelope admission, retained filtering, relationships, ligand flags, comparison v2, literature terms and two molecular Deck cases |
+| 21 | Assembly source support, AlphaFold complexes, RefSeq Cards and refresh of a terms-excluded request |
+
+These checks cover the changes and the selected historical cases. The
+earlier complete-suite and installed-package receipts retain their own scope.
 
 ## Assembly inventory and prediction confidence for Praxis
+
+Praxis confirmed the five deliveries in Forgejo #165–#169, closed on
+2026-12-11. It received the assembly and construct reports at `c4163b99`,
+versioned complex retrieval and replay at `b3f0d526`, the RefSeq Card at
+`de8329fc` and gzip paths at `9e319dd4`. The two gzip replays passed the
+original paths to MolSysMT and preserved coordinates for 3,824 and 3,812
+atoms respectively. See the linked issues below for the consumer results.
 
 `Card.assembly_candidates()` gives the biological assembly inventory,
 target copies, source-backed residue coverage and ligand membership before
@@ -52,6 +89,9 @@ can interpret the original bytes. [Sabueso #169](https://git.uibcdf.org/MolI/sab
 `get_card("refseq:XP_628120.1")` anchors the Card to the exact RefSeq
 protein version. An explicit 3KRS entry capture preserves both
 construct comparisons and the original withdrawn UniProt reference.
+Praxis reproduced the exact Card offline. Its automatic selection reported
+`reference_source_inventory_unavailable`. A candidate inventory derived
+from a RefSeq reference alone remains a separate proposed capability.
 [Sabueso #168](https://git.uibcdf.org/MolI/sabueso/issues/168)
 
 ## Verify the two 2V5B assemblies against the same deposited model

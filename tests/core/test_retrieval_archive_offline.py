@@ -1,9 +1,12 @@
 """The retrieval archive (#100): record what the sources answered, replay a build
 without the network, and reuse fresh answers."""
 
+import ast
 import json
 from datetime import timedelta
 from email.message import Message
+from importlib import import_module
+from pathlib import Path
 from urllib.error import URLError
 
 import pytest
@@ -12,8 +15,10 @@ import sabueso
 from sabueso.core.errors import NotArchivedError
 from sabueso.tools.db import _http
 
-FLAT = json.load(open("temp_data/pubchem/structures.json"))["lookups"][1]["query"]
-PROPERTIES = open("temp_data/pubchem/3717450.json", "rb").read()
+PUBCHEM = Path("temp_data/pubchem")
+with (PUBCHEM / "structures.json").open(encoding="utf-8") as stream:
+    FLAT = json.load(stream)["lookups"][1]["query"]
+PROPERTIES = (PUBCHEM / "3717450.json").read_bytes()
 
 
 class _Answer:
@@ -140,21 +145,42 @@ def test_each_answer_is_its_source_s_and_explain_links_a_statement_to_them(
     assert held["PubChem"]["retention"]["keep"] == "yes"
 
 
-def test_every_client_names_a_source_whose_terms_are_recorded():
-    import re
-    from pathlib import Path
+def _stamped_sources(path):
+    """Resolve literal names and the client's own or imported SOURCE binding."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for call in ast.walk(tree):
+        if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+            continue
+        if call.func.id != "stamp":
+            continue
+        location = f"{path.name}:{call.lineno}"
+        match call.args, call.keywords:
+            case [argument], []:
+                source = argument
+            case [], [keyword] if keyword.arg == "source":
+                source = keyword.value
+            case _:
+                pytest.fail(f"{location} expected one source in stamp()")
+        if isinstance(source, ast.Name) and source.id == "SOURCE":
+            client = import_module(f"{_http.__package__}.{path.stem}")
+            yield location, client.SOURCE
+        elif isinstance(source, ast.Constant) and isinstance(source.value, str):
+            yield location, source.value
+        else:
+            pytest.fail(f"{location} unsupported stamp source {ast.unparse(source)}")
 
+
+def test_every_client_names_a_source_whose_terms_are_recorded():
     from sabueso.core.terms import source_terms
 
     known = set(source_terms())
-    for path in Path("sabueso/tools/db").glob("*.py"):
-        text = path.read_text()
-        constant = re.search(r'^SOURCE = "([^"]+)"', text, re.M)
-        for name in re.findall(r"stamp\(([^)]*)\)", text):
-            if not name or path.name == "_http.py":
-                continue
-            value = constant.group(1) if name == "SOURCE" else name.strip('"')
-            assert value in known, (path.name, value)
+    checked = set()
+    for path in sorted(Path(_http.__file__).parent.glob("*.py")):
+        for location, name in _stamped_sources(path):
+            assert name in known, (location, name)
+            checked.add(name)
+    # Cover an imported constant, a local constant and a literal in real clients.
+    assert {"PDBePISA", "OMA", "PubChem"} <= checked
 
 
 @pytest.mark.parametrize(

@@ -3,9 +3,9 @@
 [Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
 GitHub issue mappings and recovery status.
 
-**Development resumes on 2026-11-23.** Work in `MolI_dev@3.14` through Forgejo.
-Start with [CHECKPOINT](CHECKPOINT.md) and the
-[reference reading increment](pending_proposals/interactive_reference_reading_0160.md).
+Work on Forgejo `main` in `MolI_dev@3.14`. Start with the
+[current checkpoint](CHECKPOINT.md), [next steps](CONTINUATION_PLAN_20261104.md#current-priorities)
+and [review of open work](ISSUE_TRACKING.md#development-review).
 The [pause/restart handoff](PAUSE_HANDOFF_20261120.md) and
 [Forgejo workspace handoff](FORGEJO_HANDOFF_20261119.md) record recovered commits,
 local resources and the old checkout's retirement. GitHub access and
@@ -29,13 +29,12 @@ records the earlier recovery procedure.
 | --- | --- |
 | What does Sabueso do, and why? | [VISION](VISION.md), [ARCHITECTURE](ARCHITECTURE.md), [DATA_FLOW](DATA_FLOW.md), [GLOSSARY](GLOSSARY.md) |
 | What is published, what is local, and what is next? | [CHECKPOINT](CHECKPOINT.md) |
-| In what order do we work? | [Living 0.16.0 plan](pending_proposals/interactive_implementation_0160.md#resume-here) and [prepared researcher review](pending_proposals/interactive_researcher_review_0160.md), within the [integrated B0–B8 plan](CONTINUATION_PLAN_20261104.md#execution-order) |
+| In what order do we work? | [Current priorities](CONTINUATION_PLAN_20261104.md#current-priorities) and the [integrated B0–B8 plan](CONTINUATION_PLAN_20261104.md#execution-order) |
 | What must the complete Card experience deliver? | [Broad exploration inventory](pending_proposals/card_exploration_completion_0150.md) and [observable wow criteria](CONTINUATION_PLAN_20261104.md#required-wow-experience-in-0150) |
 | How can an independent researcher review it? | [Participant invitation and tasks](../docs/content/user/researcher_review.md), [blank worksheet](../docs/_static/researcher_review_worksheet.txt) and [maintainer preparation](pending_proposals/researcher_acceptance_0150.md); the maintainer defers this trial until after 0.15.0, with no independent acceptance claimed |
 | What are the long-term goals and dependencies? | [Accepted six-stage program](ROADMAP.md#accepted-long-term-execution-stages) and [its execution](CONTINUATION_PLAN_20261104.md#accepted-six-stage-program) |
-| What is the next product objective for 0.16.0? | [Interactive Card/Deck exploration](pending_proposals/interactive_exploration_0160.md), with [PySide6/QWebEngine selected](pending_proposals/standalone_gpu_scale_20261113.md), a portable web workspace, Python backend and live MolSysViewer |
-| How do we implement 0.16.0, and where do we resume? | [Living implementation plan and checkpoint](pending_proposals/interactive_implementation_0160.md): stage/microstage states, exit criteria, evidence, dependencies and the next concrete task |
-| Which accepted 0.16.0 journeys work, and what remains? | [Twenty-journey functional inventory](pending_proposals/functional_inventory_review_0160.md): implementation, receiving, original compatibility and provider/human/version remainders; this starts partial S6.3 without accepting the version |
+| Which Explorer workflows have been received? | [0.16.0 source milestone](CHECKPOINT.md#0160-forgejo-source-milestone), [0.17.0 source milestone](CHECKPOINT.md#continue-from-the-0170-forgejo-source-milestone) and [remaining researcher tasks](https://git.uibcdf.org/MolI/sabueso/issues/153) |
+| Where are the original Explorer requirements? | [Interactive Card/Deck design](pending_proposals/interactive_exploration_0160.md), [implementation plan](pending_proposals/interactive_implementation_0160.md) and [twenty-journey inventory](pending_proposals/functional_inventory_review_0160.md) |
 | What decisions explain the design? | [DECISIONS](DECISIONS.md), the owning issue and its feature analysis; use the [onboarding history map](ONBOARDING.md#how-the-project-reached-this-point) rather than reading the full log sequentially |
 | How do I change and verify something? | [Root instructions](../AGENTS.md), [API conventions](API_CONVENTIONS.md), [TESTS](TESTS.md) |
 | How do I resume on another machine without losing work? | [Current checkpoint](CHECKPOINT.md) and [shared development data](#shared-development-data) |
@@ -115,11 +114,17 @@ Keep confidential pilot data with the authorized project. [MolI #73](https://git
 ## Current development boundary
 
 Routine development uses `MolI_dev@3.14`, with editable Sabueso and participating
-components under `repos@MolI`. The
-[checked fixed-cohort explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
-is separately retained under this checkout's owned build area for historical
-comparison. Its earlier receiving and shared-prefix pause do not describe the
-new default environment; see the [current handoff](FORGEJO_HANDOFF_20261119.md).
+components under `repos@MolI`. Use the [shared inputs](#shared-development-data)
+and local Linux checks. The [fixed-cohort Explorer workspace](pending_proposals/interactive_development_workspace_0160.md)
+documents an earlier environment. The [current checkpoint](CHECKPOINT.md)
+distinguishes the Forgejo tags from subsequent development and public packages.
+
+## Historical implementation notes
+
+The following November notes describe each workflow at its original checkpoint.
+Use the [development review](ISSUE_TRACKING.md#development-review) when deciding
+whether to resume a task.
+
 The [normal-close increment](pending_proposals/interactive_workspace_close_0160.md)
 now adds complete-workspace save status, save/discard/cancel, failed-save retention
 and explicit pending-query exclusion. The
