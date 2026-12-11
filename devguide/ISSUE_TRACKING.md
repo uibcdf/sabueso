@@ -8,10 +8,11 @@ Numbers cited in the imported source text retain their GitHub meaning.
 
 ## Development review
 
-On 2026-12-11 Forgejo listed 53 open issues and no open pull requests after
-Praxis confirmed [#165](https://git.uibcdf.org/MolI/sabueso/issues/165)
-through [#169](https://git.uibcdf.org/MolI/sabueso/issues/169).
-Seventeen of the 53 are partial recovery records (#132–#148). Preserve
+On 2026-12-11 the [development audit](GLOBAL_AUDIT_20261211.md) found
+51 open issues and no open pull requests after the closure of #127, #170
+and #171 and the arrival of [#172](https://git.uibcdf.org/MolI/sabueso/issues/172)
+on oligomer support.
+Seventeen of the 51 are partial recovery records (#132–#148). Preserve
 their historical identifiers and reconcile their original status when
 access returns. The table below records the outcome of the selected
 code and receipt checks. The [work order](CONTINUATION_PLAN_20261104.md#current-priorities)

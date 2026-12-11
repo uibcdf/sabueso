@@ -2,6 +2,8 @@
 
 [Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
 GitHub issue mappings and recovery status.
+The [December audit](GLOBAL_AUDIT_20261211.md) records reproducible
+findings, test limits and proposed priorities after the 0.17.0 source tag.
 
 Work on Forgejo `main` in `MolI_dev@3.14`. Start with the
 [current checkpoint](CHECKPOINT.md), [next steps](CONTINUATION_PLAN_20261104.md#current-priorities)

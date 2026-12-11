@@ -8,6 +8,15 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Development audit
+
+The [2026-12-11 audit](GLOBAL_AUDIT_20261211.md) of `355c6068` found
+a collection error in the structure input tests and a stale glossary in
+a packet test. The temporary test corrections passed separately. Both
+findings remain open on this source. The report also records a retrieval
+metadata verification gap, asymmetric Card comparison admission and
+scope limits in the short oligomer reading.
+
 ## Native knowledge comparisons
 
 [Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) now defaults
