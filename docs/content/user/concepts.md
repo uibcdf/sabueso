@@ -19,9 +19,11 @@ node:
 
 Cards expose core methods such as:
 
-- `get(field_path)`
+- `get(field_path)` for a stored node, or `get(canonical_sequence=True)`
+  for a named property in development
 - `extract(field_paths)`
-- `compare(other, fields=None, mode="strict|tolerant")`
+- `compare(other, fields=["names.canonical_name"])` to display selected
+  literal fields side by side
 - `to_dict()`, `to_json(path)`, `to_sqlite(path, ...)`
 - `from_json(path)`, `from_sqlite(path, ...)`
 
@@ -100,7 +102,11 @@ proteins side by side. See {doc}`structures`.
 
 ## Comparing two cards
 
-`card.compare_knowledge(other)` lists, per field, relationship predicate and knowledge
+Use `card.compare_knowledge(other)` with two molecular Cards of the same
+declared type. Cross-type pairs are rejected in either order. An optional
+residue map requires two protein Cards.
+
+The result lists, per field, relationship predicate and knowledge
 state, what both cards state, what only one states, and what they state differently.
 Positional features are compared only when you pass `residue_map={position here:
 position there}`, for example from a MolSysMT alignment. The same number in two
@@ -131,6 +137,15 @@ A `Deck` is a collection of cards that records why each card is in it, which can
 were left out, and how it was derived. It filters, sorts, groups by lineage and rank,
 audits identities, lists names, inventories structures and compares; it is saved and
 pinned like a card. See {doc}`decks`.
+
+## Tile
+
+A `Tile` holds a structured subject that can be shared across Cards. For
+example, `deck.tile()` on a deposited Deck opens its captured PDB entry.
+Use `card.pdb_entries()` to list a protein's references without fetching
+the related entries. `sabueso.get_tile("pdb_id:1TCD")` explicitly requests
+an entry. New disease lookups can use a disease Tile while legacy disease
+Card readings retain their original format.
 
 ## SourceAssertion
 

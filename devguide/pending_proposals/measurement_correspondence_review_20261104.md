@@ -127,6 +127,35 @@ and source/protocol references actually reviewed. "Pending" remains the state
 until a reviewer supplies a response. Maintainer policy choice, independent
 scientific review and uncoached researcher usability acceptance are separate.
 
+## Review record
+
+Start with cases 2 and 6. Their resolved originals allow a reviewer to
+decide target eligibility separately from the meaning of a missing
+comparison operator. Then review each unresolved case. Shared assay
+references in cases 3–5 still require a separate assessment per molecule.
+
+For each row record reviewer, date, source or method inspected, the
+conclusions supported and withheld, rationale and requested presentation.
+Use a linked review note if the response is long.
+
+| Case | What the reviewer needs to decide | Response |
+| --- | --- | --- |
+| 2 | Should a copy marked D enter a direct-only answer when its resolved original is H? How should the missing equality qualifier be shown? | Pending |
+| 6 | Does the same target decision apply here? What can a summary say when the copy loses the original strict lower bound? | Pending |
+| 1 | Which claims can be made while the assay resolves but the molecule row does not? | Pending |
+| 3 | What does the stated depositor outcome support for SID341104385 without a resolved original or relation? | Pending |
+| 4 | Which source fields support a result for SID341104384 and what is missing? | Pending |
+| 5 | Which source fields support a result for SID341104383 and what is missing? | Pending |
+
+After review, record separate maintainer decisions under
+[#129](https://git.uibcdf.org/MolI/sabueso/issues/129).
+
+| Decision | Current behavior | Decision and rationale |
+| --- | --- | --- |
+| Eligibility for a direct-only answer | `bioactivity_target_scope@1` by default, `@2` opt-in | Pending |
+| Grouping and abstention for the molecule summary | `measurement_identity@1` by default, `@2` opt-in | Pending |
+| Reopening old answers and explicitly recomputing with another rule | Retain the original reading and rule identifiers | Pending |
+
 ## Delivery boundary
 
 Default adoption remains pending. Existing rules, source data, Card pins and

@@ -33,7 +33,12 @@ from sabueso.core.errors import (
     RecordNotFoundError,
     StorageError,
 )
-from sabueso.core.molecular_properties import PROPERTIES, PropertyAnswer, SourceCitation
+from sabueso.core.molecular_properties import (
+    PROPERTIES,
+    PropertyAnswer,
+    SourceCitation,
+    property_names,
+)
 from sabueso.core.molecular_query import (
     UNSET,
     _properties,
@@ -420,9 +425,7 @@ def get(
     clues alone return one answer per property. Use output="both" for supporting
     statements, unresolved candidates and source coverage.
     """
-    keys = _properties(
-        "cards", [k for k, p in PROPERTIES.items() if p.direct_route], flags
-    )
+    keys = _properties("cards", property_names("cards", direct=True), flags)
     output, return_indices = _query_options(
         output, return_indices, skip_digestion=skip_digestion
     )

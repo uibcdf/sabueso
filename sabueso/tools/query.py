@@ -8,14 +8,27 @@ from sabueso.core.tile import KINDS
 
 
 @arg_digest()
-def list_properties(*, card_type=None, tile_type=None, include_aliases=False):
+def list_properties(
+    *, card_type=None, tile_type=None, include_aliases=False, direct=False
+):
     """List the scientific getter keywords without opening subjects or sources.
 
     Specify one type to get an ordered tuple of names. With neither type,
-    return the complete census grouped by category and type.
+    return the complete census grouped by category and type. Use
+    ``direct=True`` for the flags accepted by ``sabueso.get``, optionally
+    filtered by molecular Card type.
     """
     if card_type is not None and tile_type is not None:
         raise ArgumentError("Choose either card_type or tile_type.")
+    if direct:
+        if tile_type is not None:
+            raise ArgumentError(
+                "The direct getter takes molecular inputs, not Tiles.",
+                argument="tile_type",
+            )
+        return property_names(
+            "cards", card_type, direct=True, include_aliases=include_aliases
+        )
     for category, kind in (("cards", card_type), ("tiles", tile_type)):
         if kind is not None:
             return property_names(category, kind, include_aliases=include_aliases)

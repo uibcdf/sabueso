@@ -16,7 +16,14 @@ Both [legacy Card integrity cases](CHECKPOINT.md#legacy-card-integrity)
 from [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) now have
 raw refusal, pinned replay and explicit migration checks.
 
-1. **Scientific review.** Review the six measurement cases in
+The [audit follow-up](CHECKPOINT.md#development-audit) covers offline
+discovery, retrieval integrity, annotation support, comparison scope and
+property discovery. The [walkthrough](../examples/user_journeys/direct_to_deck.py)
+is the starting point for checking those getter and storage routes.
+
+1. **Scientific review.** Start with cases 2 and 6 in the
+   [review record](pending_proposals/measurement_correspondence_review_20261104.md#review-record).
+   Review all six measurement cases in
    [#129](https://git.uibcdf.org/MolI/sabueso/issues/129) before changing
    measurement defaults. [#127](https://git.uibcdf.org/MolI/sabueso/issues/127)
    adopted typed native comparisons independently.
@@ -24,6 +31,11 @@ raw refusal, pinned replay and explicit migration checks.
    [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks
    in [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) when independent
    reviewers are available.
+3. **Stored knowledge over time.** Start with a saved subject, two
+   revisions and a question about one property. Show which assertion
+   changed and which coverage gaps remain. Keep the local save date,
+   retrieval time and provider version distinct. See the
+   [existing store checks](../tests/core/test_navigate_offline.py).
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

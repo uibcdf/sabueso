@@ -5,6 +5,19 @@ Sabueso APIs, public test systems and frozen responses declared in
 `temp_data/NOTICE.md`. These examples are development work in this
 checkout; its local validation is separate from published-package qualification.
 
+## From a direct question to a saved Deck
+
+Run the [development walkthrough](direct_to_deck.py) from the checkout root.
+
+```bash
+python -m examples.user_journeys.direct_to_deck
+```
+
+This uses local fixtures and a temporary store. Expect `[0, 1] P52270 251`
+for the molecule indices, UniProt record and canonical sequence length.
+The reopened entry Tile reports `['X-RAY DIFFRACTION']`. The example checks
+both the protein answer with its sources and the exact entry reference.
+
 ## Molecular properties by native molecule
 
 ```bash

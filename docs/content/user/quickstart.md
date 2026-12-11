@@ -1,7 +1,30 @@
 # Quickstart
 
-A first session: install, resolve two proteins, read what their cards know, and keep the
-result so it can be cited.
+Use the development walkthrough for direct queries, molecular Cards and
+shared Tiles. The public 0.14.0 package supports the separate protein
+resolution and storage examples below.
+
+## Development walkthrough
+
+In a current editable checkout with MolSysMT, run this from the repository
+root. The example uses the bundled public 1TCD data offline.
+
+```bash
+python -m examples.user_journeys.direct_to_deck
+```
+
+The two protein copies at molecule indices 0 and 1 both map to P52270.
+The Deck has one protein Card with a 251-residue canonical sequence.
+The experimental method belongs to the entry Tile. Reopening the Deck
+recovers the detailed answer and the exact entry pin.
+
+```{literalinclude} ../../../examples/user_journeys/direct_to_deck.py
+:language: python
+```
+
+Use `sab.list_properties(direct=True)` to discover which flags a direct
+query accepts. See {doc}`direct_properties` for additional inputs and
+{doc}`decks` to explore a captured subject.
 
 ## Install
 
@@ -12,8 +35,8 @@ conda install -c uibcdf -c conda-forge 'sabueso>=0.10.0'
 ```
 
 Published 0.14.0 has recorded Linux, Apple Silicon macOS (arm64) and Windows
-qualification. For the development line preparing 0.15.0, the prospective
-supported scope is Linux and Windows. macOS support is temporarily suspended
+qualification. Development after the 0.17.0 source tag uses local Linux
+checks. Native Windows testing is deferred. macOS support is temporarily suspended
 under [#194](https://github.com/uibcdf/sabueso/issues/194), reviewed before each
 later release and restored only after qualification. Intel macOS remains outside
 the supported matrix.

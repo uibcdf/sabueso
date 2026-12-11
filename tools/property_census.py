@@ -20,6 +20,10 @@ def render_page(page):
         label = "Card" if category == "cards" else "Tile"
         for kind, names in types.items():
             lines.append(f"#### `{kind}` {label}s\n\n")
+            if label == "Card":
+                direct = list_properties(direct=True, card_type=kind)
+                flags = ", ".join(f"`{name}`" for name in direct)
+                lines.append(f"Available through `sab.get` — {flags or 'none'}.\n\n")
             if names:
                 lines.append(
                     "| Property | Default value per subject | Alias | Shortcut |\n"

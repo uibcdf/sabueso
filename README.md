@@ -9,17 +9,21 @@
 
 Sabueso is the **Knowledge** component of the MOLI platform: a scientific Python library for aggregating and normalizing biomolecular data across multiple public databases.
 
-Given a molecular system (protein, peptide, small molecule, etc.), it produces a structured **Card** of resolved molecular knowledge in which every value is linked to the **SourceAssertions** — what each external source asserts — that support it. A **Deck** is a collection of cards with consistent operations.
+The development API lets you [ask for a property](docs/content/user/direct_properties.md)
+with `sabueso.get` or keep the subjects for further questions. A **Card**
+represents a molecular entity, a **Deck** collects Cards and a **Tile**
+holds a reusable record such as a PDB entry. Values link back to what
+their sources asserted. Try the [offline 1TCD walkthrough](docs/content/user/quickstart.md#development-walkthrough).
 
 ## Status
 
 Active early-stage implementation. Sabueso is directly governed by MOLI for shared platform and engineering contracts while retaining ownership of its implementation, scientific behavior, tests, and local API.
 
-Python 3.11, 3.12, 3.13, and 3.14 are currently supported and exercised by the offline CI suite. Python 3.14 is the routine development version under MOLI's direct-component baseline.
-
-The coverage badge measures the Sabueso package with offline pytest on
-Linux/Python 3.14 after pushes to `main`. It does not cover online service tests;
-the displayed report may briefly lag a new push while CI finishes.
+The compatibility range is Python 3.11–3.14. As of 2026-12-11 development
+uses local Linux checks on Python 3.14. GitHub automation and package
+publication are paused. The badges reflect historical hosted runs.
+The 0.16.0 and 0.17.0 source tags precede the molecular getter and Tile
+changes on the development branch. See the [current checkpoint](devguide/CHECKPOINT.md).
 
 ## Current release status
 
@@ -99,8 +103,8 @@ components:
 conda install -c uibcdf -c conda-forge sabueso
 ```
 
-It targets Linux and Windows with Python 3.11–3.14 for the development line
-preparing 0.15.0. Prospective macOS support is temporarily suspended under
+The prospective development targets are Linux and Windows with Python
+3.11–3.14. Native Windows testing is deferred. Prospective macOS support is temporarily suspended under
 [#194](https://github.com/uibcdf/sabueso/issues/194): no suitable qualification
 route is currently available. Review this bounded exception before each later
 release and restore support only after the applicable Apple Silicon source and

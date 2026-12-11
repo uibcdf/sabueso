@@ -1,7 +1,11 @@
 # Sabueso — Vision
 
 ## Definition
-Sabueso is a scientific Python library that aggregates, normalizes, and traces biomolecular data across multiple public databases. It transforms **SourceAssertions** from multiple sources into **resolved molecular knowledge**, preserving conflicts, traceability, and the original assertions. Given a molecular system (protein, peptide, small molecule, etc.), Sabueso returns a structured **card** that contains curated, ordered information in which every value is linked to the SourceAssertions that support it.
+Sabueso is a scientific Python library that aggregates, normalizes and traces
+biomolecular data across public databases. A researcher can ask for a property
+of a molecular system directly or keep Cards, Decks and Tiles to explore later.
+The original source statements, competing values and their scope remain
+available alongside derived answers.
 
 **A SourceAssertion records what an external source asserts about an entity or property.** In MOLI Platform Architecture 1.0 (`uibcdf/moli`), Sabueso is the Knowledge component of the Scientific Context: `SourceAssertion` belongs to Sabueso, `Evidence` belongs to Nextia, and `Provenance` is cross-cutting (`SourceAssertion ≠ Evidence ≠ Provenance`).
 
@@ -31,16 +35,19 @@ biology, and computer‑assisted molecular design, and the MOLI components and a
 work for them.
 
 ## Scope
-- **Entities.** Proteins, small molecules and MONDO-anchored diseases today. Peptides are in the schema, without
-  a peptide source or view yet.
+- **Entities.** Development supports molecular Cards for proteins, small
+  molecules, peptides and other molecular entities. Peptides expose native
+  declarations and observed sequences. Disease Tiles coexist with legacy
+  disease Cards. The [property census](../docs/content/user/decks.md)
+  distinguishes the supported operations by type.
 - **Sources.** The original plan named UniProt, PDB, ChEMBL, PubChem, eMolecules,
   ChemSpider and DrugBank.
   - The first four are in use, with many more.
   - eMolecules and ChemSpider are queued, and DrugBank is deferred.
   - `devguide/sources/registry.yaml` is the single index of sources, their status and
     the reason for it.
-- **Output.** One card per entity, with nested sections and standardized field paths;
-  relationships; decks; views.
+- **Output.** Direct answers, molecular Cards, Decks, linked Tiles and
+  views with explicit source support and versioned interpretations.
 - **How the scope is advanced.** Through two integrated routes, the foundational plan
   and the pilot-driven route (`ROADMAP.md`).
 

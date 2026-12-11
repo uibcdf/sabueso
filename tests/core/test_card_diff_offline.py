@@ -85,3 +85,55 @@ def test_arguments_are_checked(tims):
         tc.compare_knowledge(hs, residue_map={0: 1})
     with pytest.raises(ArgumentError):
         tc.compare_knowledge("P60174")
+
+
+@pytest.mark.parametrize("rule", [LEGACY, "card_knowledge_diff@2"])
+@pytest.mark.parametrize("skip", [False, True])
+def test_comparison_checks_both_card_types_before_comparing(rule, skip):
+    from sabueso.core.card import Card
+    from sabueso.core.card_diff import compare_knowledge
+
+    def sample(kind, name):
+        c = Card(
+            meta={"card_id": f"sabueso:{kind}:synthetic:{name}", "entity_type": kind}
+        )
+        c.set("names.canonical_name", name, [])
+        return c
+
+    opts = {"skip_digestion": skip, "comparison_rule": rule}
+    protein = sample("protein", "first")
+    for kind in ("small_molecule", "molecular_entity", "peptide"):
+        a, b = sample(kind, "first"), sample(kind, "second")
+        for left, right in ((a, b), (b, a)):
+            diff = left.compare_knowledge(right, **opts)
+            assert diff["fields"]["names.canonical_name"]["status"] == "differs"
+            with pytest.raises(ArgumentError):
+                left.compare_knowledge(right, residue_map={1: 1}, **opts)
+        for left, right in ((protein, a), (a, protein)):
+            with pytest.raises(ArgumentError):
+                left.compare_knowledge(right, **opts)
+            with pytest.raises(ArgumentError):
+                compare_knowledge(left, right, comparison_rule=rule)
+    for unsupported in (
+        Card(),
+        sample("disease", "other"),
+        sample(None, "unknown"),
+        "P52270",
+    ):
+        with pytest.raises(ArgumentError):
+            protein.compare_knowledge(unsupported, **opts)
+    with pytest.raises(ArgumentError):
+        Card().compare_knowledge(protein, **opts)
+
+
+def test_entry_water_and_protein_use_a_symmetric_comparison_contract():
+    deck = sabueso.get_deck(
+        "1TCD",
+        rcsb_client=FixtureRCSBClient("temp_data/rcsb_structural_context"),
+        uniprot_client=FixtureUniProtClient("temp_data"),
+    )
+    protein, water = deck.cards
+    for left, right in ((protein, water), (water, protein)):
+        with pytest.raises(ArgumentError):
+            left.compare_knowledge(right)
+    assert water.compare_knowledge(water)["inputs"]["other"] == water.pinned_ref()

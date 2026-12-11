@@ -1528,3 +1528,25 @@ def test_six_native_protein_copies_keep_molecule_order(deck, model, monkeypatch)
         [0, 1, 3, 4, 5, 6],
         [seq_a, None, seq_a, None, seq_a, None],
     )
+
+
+def test_direct_property_census_tracks_the_getter_and_never_acquires():
+    from sabueso.core.molecular_properties import PROPERTIES
+
+    expected = tuple(k for k, p in PROPERTIES.items() if p.direct_route)
+    assert sab.list_properties(direct=True) == expected
+    assert sab.list_properties(direct=True, card_type="small_molecule") == (
+        "solubility",
+    )
+    assert sab.list_properties(direct=True, card_type="peptide") == ()
+    proteins = sab.list_properties(
+        direct=True, card_type="protein", include_aliases=True
+    )
+    assert "canonical_sequences" in proteins and "canonical_sequence" in proteins
+    assert not {"name", "refseq_accession", "solubility"}.intersection(proteins)
+    for key in sab.list_properties(direct=True, include_aliases=True):
+        assert sab.get("1TCD", selection=[], **{key: True}) == []
+    with pytest.raises(ArgumentError):
+        sab.list_properties(direct=True, tile_type="pdb_entry")
+    with pytest.raises(ArgumentError):
+        sab.list_properties(direct="yes")

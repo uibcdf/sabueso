@@ -4,16 +4,17 @@ Sabueso turns what public databases and publications state about a molecular ent
 structured, traceable knowledge. It is the knowledge component of the MOLI platform:
 **Sabueso knows; it does not discover.**
 
-## What Sabueso produces
+## What Sabueso produces in development
 
-- **Card**: one entity (a protein or a small molecule) with its resolved field values,
-  each linked to the SourceAssertions that support it, and its relationships to other
-  entities (structures, bioactivities, interactions, classifications…).
-- **Deck**: a collection of cards that records why each card is in it and how it was
-  derived.
-- **Views**: knowledge derived on demand, such as structures, bioactivities, ligands,
-  oligomer, literature, knowledge states, comparisons and identity audits. Each view
-  names the rule that derived it.
+- Ask a question directly with `sabueso.get`. Choose `output="both"` to see
+  the source, status and molecular binding of each answer.
+- A **Card** holds one molecular entity, its resolved values, supporting
+  SourceAssertions and relationships to other subjects.
+- A **Deck** collects Cards and records each occurrence and its origin.
+- A **Tile** represents a reusable subject such as a PDB entry, an assembly,
+  a disease or a publication. Multiple Cards can refer to one Tile.
+- **Views** answer questions about captured subjects using named rules.
+  Examples include oligomer declarations, measured activities and identity audits.
 
 ## What Sabueso preserves
 

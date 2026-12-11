@@ -18,6 +18,13 @@ access returns. The table below records the outcome of the selected
 code and receipt checks. The [work order](CONTINUATION_PLAN_20261104.md#current-priorities)
 tracks the remaining decisions.
 
+Since that snapshot, [#172](https://git.uibcdf.org/MolI/sabueso/issues/172)
+closed with [the annotation support API](CHECKPOINT.md#annotation-dependencies)
+in [383d2439](https://git.uibcdf.org/MolI/sabueso/commit/383d243987728cc713965daeb2b60fffd6023bd4).
+The [audit follow-up](CHECKPOINT.md#development-audit) records the bounded
+archive and API changes under [#20](https://git.uibcdf.org/MolI/sabueso/issues/20)
+and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 | Forgejo issue | What to carry forward |
 | --- | --- |
 | [#2](https://git.uibcdf.org/MolI/sabueso/issues/2) | The [Card, Deck and Tile decision](DECISIONS.md#cards-decks-and-tiles-2026-12-05) places entry facts on a shared PDB Tile. The molecular Deck retains occurrences. The [complex and reopening tests](../tests/core/test_pdb_entity_deck_offline.py) exercise that choice. |

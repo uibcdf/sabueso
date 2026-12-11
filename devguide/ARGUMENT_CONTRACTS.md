@@ -873,12 +873,25 @@ the recorded coverage or `unknown_coverage`.
 
 ### Explicit knowledge comparison rule
 
+The `other` digester admits Cards for `Card.compare_knowledge`. Both
+operands must declare the same supported molecular type. Native dispatch
+checks both rules, including when digestion is disabled. Only protein
+pairs take a residue map. Protein-specific operations retain their own
+restrictions.
+
 `Card.compare_knowledge` accepts keyword-only `comparison_rule` through its named
 ArgDigest digester. The default is `card_knowledge_diff@2`. Explicit
 `card_knowledge_diff@1` retains the legacy format. Unknown versions are refused. The new
 native rule independently validates one-to-one positive integer map pairs and
 bounds where sequence lengths are stated, including when digestion is skipped.
 The older rule and the shared `residue_map` digester retain their existing scope.
+
+### Direct property discovery
+
+`sabueso.list_properties(direct=True)` returns the same ordered flags that
+`sabueso.get` accepts. The Boolean selector combines with `card_type` and
+`include_aliases`. A Tile selector is incompatible with direct discovery.
+The full captured census remains the default.
 
 ## Captured Deck exploration (#153)
 

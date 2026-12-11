@@ -2,6 +2,15 @@
 
 ## Molecular inventories and source Tiles
 
+- `sabueso.get(molecular_system, **properties)` accepts the flags in
+  `sabueso.list_properties(direct=True)`. Use `card_type=` to limit that
+  tuple by family and `include_aliases=True` to list alternate spellings.
+  Use `output="both"` for source-bearing answers and `return_indices=True`
+  for molecular positions. [Direct reads](../docs/content/user/direct_properties.md)
+- `sabueso.query(subject)` and `subject.query()` bind supplied captures.
+  The default `sabueso.list_properties()` groups the full captured census
+  by Card and Tile type. [Property census](../docs/content/user/decks.md)
+
 - `sabueso.get_card(query, **options)` builds one molecular Card using `resolve`.
   Pass an identifier such as `P52270`, an `EntityQuery`, or `name=` and `organism=`.
   The last form searches UniProt's protein names, including indexed short names,
@@ -698,7 +707,9 @@ not promise card enrichment, live availability or public-package delivery.
     extraction, #92);
   - `entities()` and `entity(ref)`;
   - `compare(other, fields=None)` and `compare_knowledge(other, residue_map=None, *, comparison_rule="card_knowledge_diff@2")`.
-    New comparisons retain typed values and all competing candidates.
+    Knowledge comparisons require two molecular Cards of the same declared
+    type. Residue maps require proteins. New comparisons retain typed values
+    and all competing candidates.
     Pass `comparison_rule="card_knowledge_diff@1"` to request the legacy format.
     See the [result migration guide](../docs/content/user/concepts.md#comparing-two-cards).
 - **Tables.** `table(view, **options)` gives flat rows; `sabueso.to_dataframe(rows,

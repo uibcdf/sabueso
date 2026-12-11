@@ -7,6 +7,16 @@ through these parts; `PUBLIC_API.md` lists the public surface.
 
 ## Layers
 
+In development after the 0.17.0 source tag, [direct molecular
+queries](../docs/content/user/direct_properties.md) and [captured
+queries](../docs/content/user/decks.md) share one property registry.
+The direct route resolves the supplied input and requests the needed
+source context. A captured query reads supplied subjects. A molecular
+Card represents one entity, a Deck retains membership and occurrences,
+and a Tile carries reusable context such as a deposited entry. See the
+[transition decision](DECISIONS.md#cards-decks-and-tiles-2026-12-05)
+for legacy disease Card compatibility.
+
 Traceability is a required Sabueso product property, including failed or empty
 source access. Knowledge support, observed execution and bibliography retain their
 separate meanings. Runtime records must state their coverage and gaps; a returned
@@ -22,9 +32,9 @@ do not implement project routing, EventLedger persistence or strict commit polic
    - Each source has:
      - a client with an online and a fixture implementation, sharing one protocol;
      - public `get_*` functions that return raw records in a provenance envelope.
-   - The planned source API adds focused data extraction and an independently
-     explorable, hierarchical result. Source parsers serve Python callers and
-     the Card and Tile mappings. [Public source exploration](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
+   - RCSB and UniProt already offer focused reads and hierarchical source
+     exploration. Other providers have different levels of support.
+     [Public source exploration](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
    - Failures are `ConnectorError`; absences are `RecordNotFoundError`.
    - Sources in use are listed in `sources/registry.yaml`.
 2. **Mappings** (`sabueso.mappings.<source>`). They translate a source record into:

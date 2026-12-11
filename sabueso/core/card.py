@@ -1416,7 +1416,8 @@ class Card:
         comparison_rule: str = DEFAULT_COMPARISON_RULE,
     ) -> Dict[str, Any]:
         """What this card and ``other`` both state, what only one states, and what they
-        state differently (#59). Positional features are compared only through
+        state differently (#59). Both Cards must have the same molecular type.
+        Protein positional features are compared only through
         ``residue_map`` ({position here: position in other}, e.g. from a MolSysMT
         alignment). The default ``card_knowledge_diff@2`` retains typed values,
         units, sources, ambiguous candidates and exact supplied map pairs.

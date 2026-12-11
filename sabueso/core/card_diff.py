@@ -206,7 +206,19 @@ def compare_knowledge(
     comparison_rule: str = DEFAULT_COMPARISON_RULE,
 ) -> Dict[str, Any]:
     """Use typed comparison unless the caller requests the legacy result."""
+    from .card import Card
     from .errors import ArgumentError
+    from .molecular_properties import CARD_TYPES
+
+    if not isinstance(card, Card) or not isinstance(other, Card):
+        raise ArgumentError("Knowledge comparison requires two molecular Cards.")
+    kind = card.meta.get("entity_type")
+    if kind not in CARD_TYPES or other.meta.get("entity_type") != kind:
+        raise ArgumentError("Compare Cards with the same declared molecular type.")
+    if residue_map is not None and kind != "protein":
+        raise ArgumentError(
+            "Residue mapping requires two protein Cards.", argument="residue_map"
+        )
 
     if isinstance(comparison_rule, str) and comparison_rule == DIFF_RULE:
         return _compare_knowledge_v1(card, other, residue_map)

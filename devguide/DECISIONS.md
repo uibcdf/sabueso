@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Compare like molecular subjects and expose direct flags (2026-12-11)
+
+After the [audit](GLOBAL_AUDIT_20261211.md), apply the same type check to
+both operands of native knowledge comparison under both rule versions.
+Allow pairs of the same declared molecular type. Reserve residue mapping for
+proteins. Literal field comparison remains available across types. Keep
+the existing direct routes in the property registry as the single source
+for discovery, validation and the user reference. Selecting `direct=True`
+lists admissible requests without making source calls.
+
 ## Keep annotation dependencies separate from independent support (2026-12-11)
 
 [Forgejo #172](https://git.uibcdf.org/MolI/sabueso/issues/172) adds

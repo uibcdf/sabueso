@@ -1296,9 +1296,11 @@ PROPERTIES = {
 }
 
 
-def property_names(category, kind=None, *, include_aliases=False):
+def property_names(category, kind=None, *, include_aliases=False, direct=False):
     names = []
     for name, definition in PROPERTIES.items():
+        if direct and not definition.direct_route:
+            continue
         types = definition.types_for(category)
         if types and (kind is None or kind in types):
             names.append(name)

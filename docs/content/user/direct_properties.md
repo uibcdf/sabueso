@@ -3,6 +3,20 @@
 Use `sabueso.get` to ask for named properties of a molecular system or a source
 record. The direct getter shares the property names and readers used by Cards
 and Decks. It consults the sources needed for the requested properties.
+List the supported flags before choosing an input. These calls perform no
+source requests.
+
+```python
+import sabueso as sab
+
+sab.list_properties(direct=True)
+sab.list_properties(direct=True, card_type="protein", include_aliases=True)
+```
+
+The full {doc}`Card and Tile census <decks>` also includes properties
+available only on captured subjects. A flag's presence in the direct
+census describes which calls are accepted. Availability of a value still
+depends on identity, source access and scope.
 
 ## Proteins in a PDB entry
 

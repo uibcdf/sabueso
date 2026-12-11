@@ -252,6 +252,8 @@ family. Listing uses local type metadata.
 sab.list_properties(card_type="protein")
 sab.list_properties(tile_type="pdb_entry")
 sab.list_properties()  # Full census grouped by category and type.
+sab.list_properties(direct=True)  # Only the names accepted by sab.get.
+sab.list_properties(direct=True, card_type="protein", include_aliases=True)
 deck.proteins.list_properties(include_aliases=True)
 deck.tile().get(experimental_methods=True, output="both")  # Deposited 1TCD methods.
 ```
@@ -328,6 +330,8 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `sequence_changes`, `taxon_id`, `uniprot_accession`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
 | `canonical_sequence` | Complete canonical amino acid sequence as a string. | `canonical_sequences` | `deck.proteins.canonical_sequences()` |
@@ -348,6 +352,8 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `small_molecule` Cards
 
+Available through `sab.get` — `solubility`.
+
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
 | `solubility` | List of experimental solute mole fractions with solvent, temperature and publication from a supplied BigSolDB 2.0 snapshot. |  | `deck.small_molecules.solubility(bigsoldb_client=client)` |
@@ -363,12 +369,16 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `peptide` Cards
 
+Available through `sab.get` — none.
+
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
 | `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. |  |  |
 | `observed_sequences` | List of observed peptide sequences with the input chain indices, labels and projection rules. |  |  |
 
 #### `molecular_entity` Cards
+
+Available through `sab.get` — none.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |

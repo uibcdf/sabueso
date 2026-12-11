@@ -25,6 +25,16 @@ def offline_molecular_system(monkeypatch):
     monkeypatch.setattr("socket.socket.connect", forbidden)
 
 
+def test_from_direct_query_to_a_saved_deck(tmp_path):
+    from examples.user_journeys.direct_to_deck import walkthrough
+
+    reopened = walkthrough(DATA, tmp_path)
+    (protein,) = reopened.proteins.canonical_sequence(output="both")
+    assert len(protein.value) == 251
+    assert [(s.name, s.record_id) for s in protein.sources] == [("UniProt", "P52270")]
+    assert reopened.tile().get(experimental_methods=True) == ["X-RAY DIFFRACTION"]
+
+
 def test_1tcd_aligns_two_proteins_sites_and_sources_by_native_index():
     (indices, unassigned), (matched_indices, matched) = protein_readings(DATA)
     assert indices == matched_indices == [0, 1]

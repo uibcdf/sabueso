@@ -2,6 +2,9 @@
 
 [Audited source](https://git.uibcdf.org/MolI/sabueso/commit/355c606822dc4a809c0d08e3346b3d0e1b7d7209) · [Design review #23](https://git.uibcdf.org/MolI/sabueso/issues/23) · [Previous assessment](GLOBAL_AUDIT_20261104.md)
 
+The findings below describe the audited revision. See the
+[follow-up checks](CHECKPOINT.md#development-audit) for the changes on main.
+
 ## Recommendation
 
 Keep the molecular Card, Deck and Tile model. The two entry points already serve

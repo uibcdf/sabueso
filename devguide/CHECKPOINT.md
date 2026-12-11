@@ -31,6 +31,23 @@ binding, response integrity and ordered retry. The 179 selected archive,
 transport and provider cases passed. Two existing consumer captures
 still reopened with exact original pins.
 
+The [direct property census](../docs/content/user/direct_properties.md)
+and `sab.get` now share the same nine flags. Both knowledge comparison
+rules require Cards of the same declared molecular type in either order.
+Only two protein Cards can take a residue map. The
+[offline walkthrough](../examples/user_journeys/direct_to_deck.py) follows
+two 1TCD occurrences to one protein Card, the entry Tile and a saved Deck.
+The comparison, property, support and activity selection passed 373 tests.
+Offline collection found 11,002 tests. These checks cover selected modules,
+with the full suite only collected.
+
+When replaying an existing capture, check the imported path and installed
+version from both the checkout and a different working directory. A stale
+generated `sabueso.egg-info` in this checkout shadowed the editable
+installation metadata. Removing that obsolete copy restored the original
+Card pins without changing saved data. Record the Git revision separately
+from the version assigned at installation.
+
 ## Native knowledge comparisons
 
 [Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) now defaults
