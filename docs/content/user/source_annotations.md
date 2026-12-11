@@ -963,8 +963,38 @@ not immutable model IDs or acquired files. Native API/query/model-creation/PDB-r
 dates remain separate from unknown record/model/sequence revisions. Explicit empty
 structure arrays, unavailable files and failed requests stay distinct.
 
-No linked coordinates, templates, sequences or publications are queried. Source
-data retain [CC BY-SA 4.0 attribution and share-alike](https://swissmodel.expasy.org/docs/terms_of_use);
+To open an existing file, choose its index in the **full** array, including
+PDB entries. The following example reuses the P60174 metadata above and
+an archive containing the original ModelCIF. It will fail on a cache miss.
+
+```python
+from sabueso import RetrievalArchive
+from sabueso.tools.db import swissmodel
+
+archive = RetrievalArchive("repository.sqlite")
+pin = "9ea41e0ff7221ad77ce8e743e8498edc3e7cbe7e01cc010f4824fa00a4192231"
+with (
+    archive.replaying(),
+    swissmodel.open_model_bundle(record, occurrence=29, expected_sha256=pin) as model,
+):
+    file = model["artifacts"]["coordinates"]
+    print(file["path"], file["sha256"], file["url"])
+    print(model["structure"]["chains"], model["structure"].get("ligand_chains"))
+```
+
+Use `archive.recording()` for an explicit first download. Omit the hash
+when receiving a new file and keep its SHA-256 for later verification.
+Save the metadata and `model["retrievals"]` to replay that download with
+`archive.replaying(of=...)`. The path expires when the context closes.
+Use MolSysMT to read the original file inside the context. A changed
+hash raises `swissmodel.ModelHashMismatchError`. An empty array raises
+`swissmodel.EmptyCatalogueError`, a missing file or link raises
+`RecordNotFoundError` and a failed transfer raises `ConnectorError`.
+The file reader checks ModelCIF declarations with Gemmi. Creation date,
+HTTP modification time and a stated revision have separate meanings.
+Neither operation requests a new model.
+
+Source data retain [CC BY-SA 4.0 attribution and share-alike](https://swissmodel.expasy.org/docs/terms_of_use);
 parent PDB/UniProt and publication rights remain separate. Acquisition includes
 the resource and modelling citations and original query/time/hash; source mapping
 creates no new acquisition credit or automatic card enrichment.

@@ -8,6 +8,21 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Repository files and template search
+
+[Forgejo #170](https://git.uibcdf.org/MolI/sabueso/issues/170) and
+[#171](https://git.uibcdf.org/MolI/sabueso/issues/171) have independent
+[provider operations](SOURCE_ACCESS.md#existing-models-and-sequence-search).
+Offline reception of the original public P60174 occurrence 29 and
+A0A8R1TZW0 occurrence 0 reproduced both reported file hashes and their
+pinned replay. E0SA87 had an empty array. Coordinate handling belongs to
+[MolSysMT #735](https://git.uibcdf.org/MolI/molsysmt/issues/735).
+Synthetic search pages exercise the protocol independently of original
+PDB GraphQL and header records. For 1TPD entity 1 the three assemblies
+retain two, one and two copies. No live search or scientific selection
+is claimed. [Praxis #18](https://git.uibcdf.org/MolI/praxis/issues/18)
+owns downstream review.
+
 ## Legacy Card integrity
 
 On 2026-12-11 [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131)

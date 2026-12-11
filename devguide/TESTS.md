@@ -967,6 +967,15 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 
 ## Behavior-based gate selection
 
+For repository files and template discovery run the SWISS-MODEL metadata
+and bundle tests, RCSB homologs, acquisition and archive tests, assembly
+candidates and source support, RefSeq Cards, argument contracts and source
+registry checks. In `tests/tools/test_rcsb_homologs_offline.py` the wire
+is simulated, including opt-in, pagination, changed totals, failure,
+recording and replay. Keep the original PDB assembly inputs independent
+of the synthetic hit list. Live sequence submission requires a separate
+explicit choice.
+
 For legacy Card integrity run `test_legacy_card_integrity_offline.py`
 alongside quantities, entity glossary, qualifier parents, derivation
 applications, schema, migration and storage. Check both external pins,

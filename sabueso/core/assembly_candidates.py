@@ -122,22 +122,23 @@ def _inventory(entry, accession, reference):
             if entity["kind"] == "polymer":
                 ids = set(entity["uniprot_ids"])
                 member["uniprot_ids"] = sorted(ids)
-                member["target"] = (
-                    "matched"
-                    if ids == {accession}
-                    else "conflicting"
-                    if accession in ids
-                    else "different_accession"
-                    if ids
-                    else "not_stated"
-                )
+                if accession is not None:
+                    member["target"] = (
+                        "matched"
+                        if ids == {accession}
+                        else "conflicting"
+                        if accession in ids
+                        else "different_accession"
+                        if ids
+                        else "not_stated"
+                    )
                 member["modified_residues"] = (
                     _observation("acquired", modifications[label])
                     if header
                     else _observation("unavailable")
                 )
                 row = polymers.get(entity["entity_id"])
-                if member["target"] == "matched" and row is not None:
+                if member.get("target") == "matched" and row is not None:
                     scheme = schemes[label]
                     atoms = (
                         {int(r["seq_id"]) for r in scheme if r.get("pdb_mon_id")}
@@ -324,6 +325,65 @@ def _candidate(tile, assembly_id, labels, inventory_status, budget):
     }, budget
 
 
+def _describe_entry(entry, accession, reference, budget):
+    """Read deposited assemblies with optional exact Card alignment."""
+    from sabueso.tools._pdb_assembly_tiles import _declarations
+
+    tile = pdb_tile(entry)
+    inventory = entry.inventory
+    item = {"assemblies": []}
+    item.update(
+        entry_ref=tile.pinned_ref(),
+        entry_revision=tile.revision,
+        construct_differences=tile.construct_differences(),
+        experiment={
+            name: tile.fields[name]
+            for name in ("methods", "resolution", "citation")
+            if name in tile.fields
+        },
+        inventory_status=inventory["status"],
+        inventory_reason=inventory["reason"],
+        sources=[
+            {
+                "name": source["source"],
+                "kind": source["kind"],
+                "query": source["query"],
+                "retrieved_at": source["retrieved_at"],
+                "sha256": source["record"].get("sha256"),
+            }
+            for source in entry.sources
+        ],
+    )
+    labels = _inventory(entry, accession, reference)
+    rows = tile.fields.get("assemblies", {}).get("value")
+    declarations = list(_declarations(rows))
+    counts = Counter(assembly_id for _, assembly_id, _ in declarations)
+    for assembly_id in counts:
+        try:
+            candidate, budget = _candidate(
+                tile, assembly_id, labels, inventory["status"], budget
+            )
+        except ResolverError:
+            candidate = {
+                "assembly_id": assembly_id,
+                "status": "conflicting",
+                "reason": "duplicate_assembly_id",
+            }
+        item["assemblies"].append(candidate)
+    item["status"] = (
+        "not_stated"
+        if rows is None
+        else "incomplete"
+        if len(declarations) != len(rows)
+        else "conflicting"
+        if any(row["status"] == "conflicting" for row in item["assemblies"])
+        else "incomplete"
+        if any(row["status"] == "incomplete" for row in item["assemblies"])
+        else "acquired"
+    )
+    return tile, item, budget
+
+
 def assembly_candidates(
     card, structure_ref, client, operation_budget, assembly_claims=()
 ):
@@ -334,7 +394,6 @@ def assembly_candidates(
         digest_operation_budget,
     )
     from sabueso._private.argdigest.argument.structure_ref import digest_structure_ref
-    from sabueso.tools._pdb_assembly_tiles import _declarations
 
     from .assembly_corroboration import attach
 
@@ -386,46 +445,13 @@ def assembly_candidates(
                 reason=str(exc),
             )
             continue
-        tile = pdb_tile(entry)
-        inventory = entry.inventory
-        item.update(
-            entry_ref=tile.pinned_ref(),
-            entry_revision=tile.revision,
-            construct_differences=tile.construct_differences(),
-            experiment={
-                name: tile.fields[name]
-                for name in ("methods", "resolution", "citation")
-                if name in tile.fields
-            },
-            inventory_status=inventory["status"],
-            inventory_reason=inventory["reason"],
-            sources=[
-                {
-                    "name": source["source"],
-                    "kind": source["kind"],
-                    "query": source["query"],
-                    "retrieved_at": source["retrieved_at"],
-                    "sha256": source["record"].get("sha256"),
-                }
-                for source in entry.sources
-            ],
+        tile, description, budget = _describe_entry(
+            entry, accession, reference.value, budget
         )
-        labels = _inventory(entry, accession, reference.value)
-        rows = tile.fields.get("assemblies", {}).get("value")
-        declarations = list(_declarations(rows))
-        counts = Counter(assembly_id for _, assembly_id, _ in declarations)
-        for assembly_id in counts:
-            try:
-                candidate, budget = _candidate(
-                    tile, assembly_id, labels, inventory["status"], budget
-                )
-            except ResolverError:
-                candidate = {
-                    "assembly_id": assembly_id,
-                    "status": "conflicting",
-                    "reason": "duplicate_assembly_id",
-                }
-            else:
+        item.update(description)
+        for candidate in item["assemblies"]:
+            assembly_id = candidate["assembly_id"]
+            if "occurrences" in candidate:
                 selected = claim_index.get(
                     (ref, tuple(tile.revision or ()), assembly_id), ()
                 )
@@ -445,18 +471,6 @@ def assembly_candidates(
                         sources=corroborated.source_assertions,
                     )
                     attached.update(selected)
-            item["assemblies"].append(candidate)
-        item["status"] = (
-            "not_stated"
-            if rows is None
-            else "incomplete"
-            if len(declarations) != len(rows)
-            else "conflicting"
-            if any(row["status"] == "conflicting" for row in item["assemblies"])
-            else "incomplete"
-            if any(row["status"] == "incomplete" for row in item["assemblies"])
-            else "acquired"
-        )
     return {
         "rule": RULE,
         "card_ref": card.pinned_ref(),
@@ -477,3 +491,43 @@ def assembly_candidates(
             else {}
         ),
     }
+
+
+def template_assemblies(entry, entity_id, operation_budget):
+    """Resolve a PDB entity in its own archive scope without inventing a Card."""
+    from .assembly_requests import budget
+
+    _, description, _ = _describe_entry(entry, None, None, budget(operation_budget))
+    entities = [
+        item
+        for item in entry.inventory["entities"]
+        if item["entity_id"] == entity_id and item["kind"] == "polymer"
+    ]
+    entity = entities[0] if len(entities) == 1 else None
+    description["entity"] = entity
+    if entity is None:
+        description["status"] = (
+            "conflicting"
+            if description["inventory_status"] == "complete"
+            else "incomplete"
+        )
+        description["reason"] = "hit_polymer_entity_unresolved"
+    for assembly in description["assemblies"]:
+        assembly.pop("target_copies", None)
+        copies = [
+            i
+            for i, occurrence in enumerate(assembly.get("occurrences", []))
+            if occurrence["member"]
+            and occurrence["member"]["entity_id"] == entity_id
+            and occurrence["member"]["kind"] == "polymer"
+        ]
+        assembly["entity_occurrence_indices"] = copies
+        state = assembly["status"]
+        if not entity:
+            state = description["status"]
+        elif state == "acquired" and not copies:
+            state = "absent"
+        assembly["entity_copies"] = _observation(
+            state, len(copies) if state in {"acquired", "absent"} else None
+        )
+    return description

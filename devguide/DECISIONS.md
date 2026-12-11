@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Keep repository files and search matches independently pinned (2026-12-11)
+
+[SWISS-MODEL #170](https://git.uibcdf.org/MolI/sabueso/issues/170)
+binds a catalogue occurrence to a checked file hash. A mutable link can
+yield new bytes. Preserve the native entry and per-chain declarations,
+the file and its time separately. [RCSB #171](https://git.uibcdf.org/MolI/sabueso/issues/171)
+keeps sequence matching outside Card relationships. Sending a sequence
+requires an explicit decision. A second request by identifier resolves
+an entity against its own PDB revision and assemblies. Consumers decide
+whether to admit a candidate. See the [source contract](SOURCE_ACCESS.md#existing-models-and-sequence-search).
+
 ## Verify legacy Card content before interpretation (2026-12-11)
 
 [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131) joins

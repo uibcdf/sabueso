@@ -375,9 +375,11 @@ and unknown scientific revisions stay explicit.
   original target sequence and chain alignment. MD5 hashes the target sequence;
   coordinate/ModelCIF URLs are mutable pointers. Native scores and API/query/
   creation/release dates stay separate from unknown record/model/sequence revisions.
-  Shared fixture/archive transport retains original times and hashes. No model
-  selection, current UniProt projection, coordinate/template/publication download,
-  modelling job or card enrichment is added.
+  `swissmodel.open_model_bundle(metadata, occurrence=i, expected_sha256=...)`
+  checks one explicit repository file. See the [source contract](../SOURCE_ACCESS.md#existing-models-and-sequence-search).
+- `sabueso.tools.db.rcsb.get_homologs(sequence_or_card, allow_remote=False)`
+  reads supplied or archived polymer entity pages by default.
+  `rcsb.get_template_assemblies(hit)` resolves one occurrence by identifier.
 - `sabueso.tools.db.amypro.get_entry(identifier, client=None)` reads AmyPro's whole
   native JSON export, validates all entries and selects one exact `AP` plus five-digit
   ID. The envelope retains the full export. `map_entry` preserves native context;

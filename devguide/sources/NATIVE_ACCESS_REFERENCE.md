@@ -495,8 +495,9 @@ mutable coordinate/ModelCIF pointers survive independently. Native API/query/
 creation/release dates are separate from unknown record/model/sequence revisions.
 Shared fixture/archive access retains full responses and original retrieval times.
 Explicit empty arrays, missing files and failed HTTP remain distinct; HTTP 404
-does not declare biological absence. Linked sequences/coordinates/templates/
-publications are unqueried; no model selection, job or card enrichment is added.
+does not declare biological absence. Only an explicit `open_model_bundle`
+call retrieves a selected ModelCIF. See [file and search scope](../SOURCE_ACCESS.md#existing-models-and-sequence-search)
+for the checks on original files and the independent RCSB sequence service.
 
 Development `amypro.get_entry(identifier)` reads `https://amypro.net/data/amypro.json`
 once and validates the full native entry array before exact AmyPro ID selection.

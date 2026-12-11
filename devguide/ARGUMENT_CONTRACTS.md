@@ -490,6 +490,14 @@ exactly; no canonical fallback, multi-record parsing or sequence repair is allow
 Client/envelope cuts and unsupported revisions are refused. Missing declaration
 scope, explicit empty arrays and unsupported sequence statuses remain distinct.
 
+For an existing file, `metadata` is the whole native envelope and `occurrence`
+is an integer index from zero. Check the optional SHA-256 and byte ceilings
+before reading the selected file. For RCSB sequence search, `sequence_or_card`
+takes raw text or a Card. Enforce strict boolean `allow_remote`, positive
+`limit`, `page_size` from 1 to 10000, fractional `identity_cutoff` and a
+finite positive `evalue_cutoff`. Recheck consent even when digestion is
+skipped. Validate the `hit` pin and operation budget before an entry read.
+
 Development SWISS-MODEL `get_metadata` reuses `identifier` and `client` digesters,
 then requires a base UniProt accession before access, even when digestion is skipped.
 Native v2 query identity/unfiltered scope, full sequence length/MD5, entry references,

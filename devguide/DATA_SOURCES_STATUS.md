@@ -598,8 +598,9 @@ pages and CIViC monthly accepted items are recovered. The implemented sections b
   no current UniProt equivalence, author/label projection or quality class is inferred.
 - **Terms/limits:** CC BY-SA 4.0 for provider-generated data, with attribution/
   share-alike and separate parent-resource/article rights. Explicit empty arrays,
-  unavailable files and HTTP failures stay distinct. No structure selection,
-  coordinate/template/publication query, modelling job or card enrichment is added.
+  unavailable files and HTTP failures stay distinct. `open_model_bundle`
+  receives one explicit occurrence and verifies its file. No jobs or Card
+  enrichment are performed.
 
 ### AmyPro — investigated-sequence aggregation context (development recovery)
 

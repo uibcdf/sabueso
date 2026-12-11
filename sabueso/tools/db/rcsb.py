@@ -36,10 +36,12 @@ from urllib.request import Request
 from depdigest import dep_digest
 
 from sabueso._private.argdigest import arg_digest
+from sabueso.core.assembly_requests import DEFAULT_OPERATION_BUDGET
 from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.rcsb_acquisition import summarize
 from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import acquisition, capture_acquisitions
+from sabueso.tools.db import _archive, _rcsb_search
 from sabueso.tools.db._http import json_response_budget, stamp, urlopen
 from sabueso.tools.db._rcsb_entry import (
     HEADER_BYTES,
@@ -390,6 +392,27 @@ class FixtureRCSBClient:
 
     @acquisition(
         "RCSB PDB",
+        "sequence_search",
+        fixture=True,
+        summarize=_rcsb_search.summarize_page,
+    )
+    def search_sequence(self, query):
+        """Read one response indexed by the exact sequence digest and page parameters."""
+        from sabueso.core.source_acquisition import missing_fixture
+        from sabueso.tools.source_snapshot import _json
+
+        name = sha256(canonical_json(query).encode()).hexdigest()
+        path = self.directory / "rcsb_search" / f"{name}.json"
+        try:
+            record = _json(path.read_text(encoding="utf-8"))
+        except FileNotFoundError as exc:
+            raise missing_fixture("RCSB search fixture not available.") from exc
+        except (OSError, ValueError) as exc:
+            raise ConnectorError("RCSB search fixture is unreadable.") from exc
+        return {"record": record, "retrieved_at": self.retrieved_at}
+
+    @acquisition(
+        "RCSB PDB",
         "coordinate_reference",
         fixture=True,
         summarize=_summarize_coordinate_reference,
@@ -619,3 +642,81 @@ def get_deposited_entities(
     if isinstance(entry_input, EntryResult):
         return entry_input.inventory
     return explore_entry(entry_input, scope="deposited", client=client).inventory
+
+
+@capture_acquisitions
+@arg_digest()
+def get_homologs(
+    sequence_or_card,
+    *,
+    limit=100,
+    page_size=25,
+    identity_cutoff=0.3,
+    evalue_cutoff=0.1,
+    allow_remote=False,
+    client=None,
+    skip_digestion=False,
+):
+    """Read experimental polymer entity hits without creating target relationships.
+
+    A raw protein sequence or exact Card supplies the query. Only allow_remote=True
+    authorizes transmission. Replay and injected pages work without that permission.
+    A custom client receives the digest and request parameters, never the raw input.
+    """
+    from sabueso._private.argdigest.argument.allow_remote import digest_allow_remote
+    from sabueso._private.argdigest.argument.evalue_cutoff import digest_evalue_cutoff
+    from sabueso._private.argdigest.argument.identity_cutoff import (
+        digest_identity_cutoff,
+    )
+    from sabueso._private.argdigest.argument.limit import digest_limit
+    from sabueso._private.argdigest.argument.page_size import digest_page_size
+
+    return _rcsb_search.search(
+        sequence_or_card,
+        digest_limit(limit),
+        digest_page_size(page_size),
+        digest_identity_cutoff(identity_cutoff),
+        digest_evalue_cutoff(evalue_cutoff),
+        digest_allow_remote(allow_remote),
+        client,
+    )
+
+
+@capture_acquisitions
+@arg_digest()
+def get_template_assemblies(
+    hit, *, client=None, operation_budget=DEFAULT_OPERATION_BUDGET, skip_digestion=False
+):
+    """Resolve one unchanged search occurrence against the deposited PDB entry.
+
+    Reads entry and header by identifier only. Copies refer to the hit entity. No
+    sequence is sent and no homology, eligibility or target identity is inferred.
+    """
+    from sabueso._private.argdigest.argument.hit import digest_hit
+    from sabueso.core.assembly_candidates import template_assemblies
+    from sabueso.core.assembly_requests import budget
+
+    hit = digest_hit(hit)
+    operation_budget = budget(operation_budget)
+    result = {
+        "rule": "rcsb_template_assemblies@1",
+        "hit_pin": hit["pin"],
+        "structure_ref": hit["structure_ref"],
+        "entity_id": hit["entity_id"],
+        "assemblies": [],
+        "retrievals": None,
+    }
+    with _archive.collecting() as made:
+        try:
+            entry = explore_entry(
+                hit["structure_ref"], scope="deposited", client=client
+            )
+        except (ConnectorError, RecordNotFoundError) as error:
+            result.update(status="unavailable", reason=type(error).__name__)
+        else:
+            result.update(
+                template_assemblies(entry, hit["entity_id"], operation_budget)
+            )
+    if _archive.active():
+        result["retrievals"] = _archive.manifest(_archive.active(), made)
+    return result

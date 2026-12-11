@@ -281,6 +281,57 @@ The pin stays readable after another acquisition is saved. A store lacking that 
 raises an error. Saving is required before resolving the returned item references in a
 store; computing an explanation does not save anything.
 
+## Find PDB polymer entities by sequence
+
+Use `rcsb.get_homologs` with a single raw protein sequence or an exact
+UniProt or versioned RefSeq protein Card. The default **keeps the sequence
+local**. Outside strict replay, a call without a supplied client returns
+`not_queried`. Only pass `allow_remote=True` when you have explicitly
+chosen to send this sequence to the [RCSB Search API](https://search.rcsb.org/index.html).
+A search does not order predictions or add relationships to the Card.
+
+```python
+from sabueso import RetrievalArchive
+from sabueso.tools.db import rcsb
+
+
+def read_templates(card, archive_path):
+    archive = RetrievalArchive(archive_path)
+    with archive.replaying():
+        result = rcsb.get_homologs(card, limit=50, page_size=25)
+        print(result["status"], result["reason"], result["total_count"])
+        for hit in result["hits"]:
+            print(hit["identifier"], hit["score"], hit["alignments"])
+            entry = rcsb.get_template_assemblies(hit)
+            for assembly in entry["assemblies"]:
+                print(assembly["assembly_id"], assembly["entity_copies"])
+                print(assembly["entity_occurrence_indices"], assembly["ligands"])
+```
+
+The example assumes both the pages and the selected entries were captured
+with the same parameters. Keep each result's `retrievals` for pinned replay.
+For supplied pages use a client with `search_sequence(query)` returning
+`{"record": native_page, "retrieved_at": timestamp}`. The query contains
+`sequence_sha256`, `start`, `rows` and the search settings. For a local
+entry and header pass a separate `client=rcsb.FixtureRCSBClient(directory)`
+to `get_template_assemblies`.
+
+The report keeps every hit in source order, including self hits. A
+`success` or `empty` result covers the reported count under the requested
+filters. A caller limit, inconsistent counts, repeated identifiers or
+an interruption after a page can leave a `partial` result. `unsupported`
+and `unavailable` mean the request could not be used or answered.
+Never treat them as an empty search.
+
+Read native sequence identity, E-value, coverage and endpoints where
+present in each node's `match_context`. RCSB's result score is a relevance
+score. It cannot substitute for missing identity or coverage. The separate
+entry read uses the hit's PDB identifier, obtains its revision and deposited
+entity, and lists assemblies including those with zero or unresolved
+copies. Each index in `entity_occurrence_indices` refers to the assembly's
+`occurrences`. Different operators can generate copies of one chain.
+A matching entity remains distinct from the query protein.
+
 ## Compare biological assemblies before loading coordinates
 
 ```python

@@ -223,6 +223,7 @@ def map_structures(envelope):
     result = payload["result"]
     sequence_hash = hashlib.sha256(result["sequence"].encode()).hexdigest()
     sequence_id = f"SWISS-MODEL:{identifier}:sha256:{sequence_hash}"
+    response_hash = digest(canonical_json(payload))
     assertions = []
     for index, row in enumerate(result["structures"]):
         row_hash = digest(canonical_json(row))
@@ -244,7 +245,7 @@ def map_structures(envelope):
             "native_response_context": deepcopy(
                 {k: v for k, v in payload.items() if k != "result"}
             ),
-            "response_hash": digest(canonical_json(payload)),
+            "response_hash": response_hash,
             "native_query": deepcopy(payload["query"]),
             "native_query_date": payload["query_date"],
             "native_api_version": payload["api_version"],
@@ -273,3 +274,105 @@ def map_structures(envelope):
             )
         assertions.append(assertion)
     return assertions
+
+
+def model_declarations(text, assertion, identifier, sha256, retrieved_at):
+    """Bind an original ModelCIF to repository declarations without reading coordinates."""
+    from sabueso.mappings.alphafold_modelcif_v1 import _gemmi
+
+    gemmi = _gemmi()
+    native = assertion["asserted_value"]["native_structure"]
+    sequence = assertion["source_metadata"]["sequence"]
+    try:
+        document = gemmi.cif.read_string(text)
+        document.check_for_duplicates()
+        document.check_for_missing_values()
+        block = document.sole_block()
+        entry_id = gemmi.cif.as_string(block.find_value("_entry.id"))
+        tables = {
+            category: block.get_mmcif_category(f"_{category}.")
+            for category in (
+                "ma_model_list",
+                "ma_target_ref_db_details",
+                "ma_template_ref_db_details",
+                "ma_template_details",
+                "ma_template_non_poly",
+                "ma_target_template_poly_mapping",
+                "ma_alignment_details",
+                "ma_alignment",
+                "ma_qa_metric",
+                "ma_qa_metric_global",
+                "pdbx_audit_revision_history",
+            )
+        }
+        if (
+            not entry_id
+            or len(tables["ma_model_list"]["ordinal_id"]) != 1
+            or not len(block.find_values("_atom_site.id"))
+        ):
+            raise ValueError("Missing single model or atom table")
+        target = tables["ma_target_ref_db_details"]
+        indices = [
+            i
+            for i, ac in enumerate(target["db_accession"])
+            if ac == identifier and target["db_name"][i] in ("UNP", "UniProt")
+        ]
+        if not indices or any(
+            target.get("seq_db_sequence_checksum")
+            and target["seq_db_sequence_checksum"][i]
+            and target["seq_db_sequence_checksum"][i].upper()
+            != sequence["crc64"].upper()
+            for i in indices
+        ):
+            raise ValueError("Target accession or checksum differs")
+        templates = tables["ma_template_ref_db_details"]
+        template_id = native["template"].split(".")[0].upper()
+        if not any(
+            name == "PDB" and code.upper() == template_id
+            for name, code in zip(
+                templates["db_name"], templates["db_accession_code"], strict=True
+            )
+        ):
+            raise ValueError("Template differs")
+        details = tables["ma_template_details"]
+        chains = {
+            label
+            for label, kind in zip(
+                details["target_asym_id"], details["template_entity_type"], strict=True
+            )
+            if kind == "polymer"
+        }
+        if chains != {chain["id"] for chain in native["chains"]}:
+            raise ValueError("Polymer chain declarations differ")
+        alignment = tables["ma_alignment"]
+        if alignment:
+            targets = [
+                residues.replace("-", "")
+                for residues, flag in zip(
+                    alignment["sequence"],
+                    alignment["target_template_flag"],
+                    strict=True,
+                )
+                if flag == "1"
+            ]
+            if not targets or any(target != sequence["value"] for target in targets):
+                raise ValueError("ModelCIF target alignment differs from the catalogue")
+    except (
+        RuntimeError,
+        TypeError,
+        ValueError,
+        KeyError,
+        IndexError,
+        AttributeError,
+    ) as exc:
+        raise ConnectorError(
+            "Invalid or inconsistent SWISS-MODEL ModelCIF declarations."
+        ) from exc
+    return make_source_assertion(
+        "structures.repository_entries.swissmodel.modelcif",
+        {"entry_id": entry_id, **tables},
+        SOURCE,
+        f"{identifier}:modelcif:sha256:{sha256}",
+        retrieved_at,
+        subject_ref=f"swissmodel:sha256:{sha256}",
+    )

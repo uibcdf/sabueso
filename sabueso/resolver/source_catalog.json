@@ -3122,8 +3122,8 @@
    "status": "in_use",
    "description": "Experimental structures (X-ray, cryo-EM, NMR), polymer entities, assemblies, ligand instances and contacts.",
    "since": "2026-02-07",
-   "reason": "Structure-level facts of the protein's experimental structures.",
-   "access": "GraphQL and REST APIs",
+   "reason": "Experimental PDB records and separate polymer entity search occurrences with assembly references.",
+   "access": "GraphQL, REST and archive headers. Sequence search requires explicit remote consent or supplied or archived pages.",
    "licence": "CC0 1.0",
    "terms": {
     "source_names": [
@@ -3136,11 +3136,13 @@
    },
    "module": [
     "sabueso.tools.db.rcsb",
-    "sabueso.tools.db.pdb"
+    "sabueso.tools.db.pdb",
+    "sabueso.mappings.rcsb_search"
    ],
    "links": [
     "#21",
-    "#40"
+    "#40",
+    "https://search.rcsb.org/index.html"
    ]
   },
   {
@@ -3425,7 +3427,7 @@
    "since": "2026-10-06",
    "description": "Precomputed homology models and experimental PDB references with native target sequences and chain alignments.",
    "reason": "Recover all native repository occurrences and modelling context while preserving source sequence identity and mutable model pointers.",
-   "access": "One public unfiltered metadata GET for a base UniProt accession through shared transport/archive; unchanged native v2 supplied-file fixture.",
+   "access": "Unfiltered metadata for a base UniProt accession and an optional explicit ModelCIF occurrence through shared HTTP, archive or fixtures.",
    "licence": "CC BY-SA 4.0 for SWISS-MODEL generated data; original contributing resources retain their terms.",
    "module": [
     "sabueso.tools.db.swissmodel",
@@ -3435,7 +3437,7 @@
     "https://swissmodel.expasy.org/docs/repository_help",
     "https://swissmodel.expasy.org/repository/api-docs"
    ],
-   "note": "All providers and chain segments survive; each target alignment matches the returned source sequence. Native MD5 identifies the full target sequence, not a model. Coordinate/ModelCIF URLs are mutable pointers, not acquired files or immutable IDs. API/query/creation/release dates are separate from unknown metadata, model and sequence revisions. Scores remain native literals; no ranking, probability or quality class is inferred. No coordinate/template/publication queries, current UniProt projection, model selection, job submission or card enrichment.",
+   "note": "All providers and chain segments survive; each target alignment matches the returned source sequence. Native MD5 identifies the full target sequence, not a model. The optional ModelCIF reader checks declarations and pins the original bytes independently of the mutable URL. API/query/creation/release dates are separate from unknown metadata, model and sequence revisions. Scores remain native literals; no ranking, probability or quality class is inferred. No implicit selection, template or publication queries, current UniProt projection, job submission or card enrichment.",
    "terms": {
     "source_names": [
      "SWISS-MODEL Repository"
@@ -6440,7 +6442,9 @@
     "via": null,
     "get_functions": [
      "sabueso.tools.db.rcsb.get_deposited_entities",
-     "sabueso.tools.db.rcsb.get_entry"
+     "sabueso.tools.db.rcsb.get_entry",
+     "sabueso.tools.db.rcsb.get_homologs",
+     "sabueso.tools.db.rcsb.get_template_assemblies"
     ],
     "mapping_functions": [],
     "client_classes": [

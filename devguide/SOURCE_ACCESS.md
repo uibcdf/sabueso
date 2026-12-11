@@ -18,6 +18,59 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Existing models and sequence search
+
+[Forgejo #170](https://git.uibcdf.org/MolI/sabueso/issues/170) uses
+`swissmodel_repository_bundle@1`. Supply a complete `get_metadata`
+envelope and the zero-based index in its unfiltered structure array.
+Only a SWISSMODEL occurrence with the repository link for that accession,
+range and template may initiate a file request. The original row in
+`structure` preserves creation date, per-chain segments, ligand assertions,
+oligomer and raw score dictionaries. Missing, null and numeric values
+remain distinct. The catalogue assertion binds row and full response hashes.
+The ModelCIF assertion captures file declarations separately. Check the
+target accession, declared checksum and target alignment when supplied,
+template PDB code and polymer chain labels. Native intervals describe the
+catalogue. MolSysMT interprets coordinates. The download URL and entry ID
+can persist across file changes. Only the original SHA-256 pins those bytes.
+
+The injected method `modelcif(url, *, max_encoded_bytes)` returns
+`content` as original bytes with `retrieved_at` and optional `last_modified`.
+The fixture client uses `swissmodel/modelcif__<hex SHA-256 of URL>.cif`.
+Default encoded and decoded limits are each 64 MiB. Preserve the original
+bytes, including gzip, and expose a matching temporary suffix. The
+`retrievals` manifest covers the file call. Keep the original catalogue
+envelope separately. A missing link, empty catalogue, failed acquisition
+and changed pin have distinct error paths.
+
+[Forgejo #171](https://git.uibcdf.org/MolI/sabueso/issues/171) adds
+`rcsb_protein_sequence_hits@1` alongside the established entry and
+Card-linked assembly readers. The [Search API](https://search.rcsb.org/index.html)
+uses a sequence terminal, experimental polymer entities, verbose results
+and explicit pagination. The query records the uppercase sequence digest,
+input namespace, filters and bounds. Built-in searches require explicit
+`allow_remote=True` outside strict replay, including when recording or
+reusing an archive. A supplied `search_sequence(query)` method receives a
+digest and page settings only. Return a dictionary with `record` and
+`retrieved_at`. Optionally echo `query` for a checked page binding.
+`FixtureRCSBClient` reads `rcsb_search/<hash>.json` using the lowercase
+hex SHA-256 of the canonical JSON page query. A provider page may itself
+contain sequence fragments. Protect retained responses accordingly.
+
+Read `status`, `complete` and `reason` before using the ordered `hits`.
+Completion refers to the reported total for that request. A short page,
+repeated identifier, changed total, caller limit or later failure cannot
+establish complete coverage. The search assertion preserves the exact
+native row and page locator. Each node keeps its scores and literal
+`match_context` list. Do not infer a unit, endpoint convention, coverage
+or identity from a normalized relevance score. Preserve self hits.
+`rcsb_template_assemblies@1` reads each chosen PDB entity using the entry
+and coordinate-free header. Its `entity_copies` applies only to that
+entity. Unresolved membership keeps counts unknown. Original operators,
+ligands, construct statements and other assembly members remain available.
+No target Card mutation, template ranking, placement or modeling job occurs.
+See [public examples](../docs/content/user/structures.md#find-pdb-polymer-entities-by-sequence).
+
 ## RefSeq structural references
 
 Call `card.refseq_structure_references()` explicitly. The Card ID,
