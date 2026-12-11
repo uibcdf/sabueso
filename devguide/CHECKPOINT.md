@@ -40,7 +40,9 @@ The AlphaFold DB provider now offers `get_prediction_candidates()` with
 explicit complex scope. The P48499 control retains the original monomer
 and both chain statements for `AF-0000000066251434` v1. The confidence
 Tile binds the original chain axes and retains both PAE directions, local
-pLDDT and reported interface metrics.
+pLDDT and reported interface metrics. `open_prediction_bundle()` retrieves
+and verifies the selected version into temporary files, with retrieval
+archive replay or an injected artifact client.
 [Sabueso #167](https://git.uibcdf.org/MolI/sabueso/issues/167)
 
 ## Verify the two 2V5B assemblies against the same deposited model

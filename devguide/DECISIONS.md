@@ -14,6 +14,13 @@ metric suffixes. The original metric rows remain accessible. Praxis owns
 model admission.
 [Sabueso #167](https://git.uibcdf.org/MolI/sabueso/issues/167)
 
+The provider opens selected versioned artifacts in a context that owns the
+temporary paths. It verifies each supplied digest and binds the artifacts
+through the confidence reader before returning the Tile and manifest.
+The same provider access uses retrieval archive recording and replay.
+The interface result carries global ipTM separately from directional
+pair metrics.
+
 ## Keep construct disclosures and publication scope tied to the deposit (2026-12-11)
 
 `pdb_deposited_construct_differences@1` retains the original archive rows
@@ -4105,7 +4112,9 @@ uibcdf/sabueso#57.
   one. A model of an older sequence version is flagged, not dropped.
 - `predicted_structures=True` is an opt-in enrichment. Its outcome is a knowledge
   state like any other: known, not stated (no model), not queried, or unavailable.
-- Sabueso records models; it never downloads coordinates (MolSysMT).
+- Card enrichment records model metadata. MolSysMT loads molecular systems.
+  See [the explicit provider download](#keep-alphafold-db-complex-rows-and-native-confidence-axes-2026-12-11)
+  for retrieving known versioned artifacts.
 
 ## Curated ligand engagement (2026-09-25)
 uibcdf/sabueso#61.

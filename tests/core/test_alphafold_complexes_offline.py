@@ -11,8 +11,13 @@ import pytest
 import pyunitwizard as puw
 
 import sabueso as sab
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
-from sabueso.tools.db import alphafold
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    NotArchivedError,
+    RecordNotFoundError,
+)
+from sabueso.tools.db import _http, alphafold
 
 DATA = Path("temp_data/alphafold_complex")
 MODEL = "AF-0000000066251434"
@@ -176,7 +181,11 @@ def test_native_complex_confidence_reopens_with_oriented_axes_and_metrics(
         metrics = tile.interface_confidence(pair)
         assert metrics["status"] == "acquired"
         assert metrics["value"]["ipsae"] == ipsae
+        assert metrics["value"]["pdockq2"] == (
+            0.900461 if pair == ("A", "B") else 0.900588
+        )
         assert set(metrics["value"]) == {"ipsae", "pdockq2", "lis"}
+        assert metrics["global_metrics"] == {"iptm": 0.94}
 
 
 @pytest.mark.parametrize("role", ["pae", "plddt"])
@@ -190,3 +199,115 @@ def test_native_complex_refuses_relabelled_confidence_axes(bundle, role):
     ref["sha256"] = hashlib.sha256(raw).hexdigest()
     with pytest.raises(ConnectorError, match="chain axes disagree"):
         sab.get_prediction_confidence(bundle)
+
+
+@pytest.fixture
+def candidate_and_bytes(bundle):
+    client = alphafold.FixtureAlphaFoldClient(DATA)
+    _, model = alphafold.get_prediction_candidates(
+        "P48499", include_complexes=True, client=client
+    )["models"]
+    payloads = {
+        model["artifacts"][role]: artifact["path"].read_bytes()
+        for role, artifact in bundle["artifacts"].items()
+    }
+    return model, payloads
+
+
+def test_temporary_prediction_bundle_replays_without_network(
+    candidate_and_bytes, tmp_path, monkeypatch
+):
+    model, payloads = candidate_and_bytes
+    archive = sab.RetrievalArchive(tmp_path / "afdb.sqlite")
+    calls = []
+
+    def open_transport(request, timeout, sleep):
+        calls.append(request.full_url)
+        return _http.Answer(payloads[request.full_url], 200, {}, "")
+
+    monkeypatch.setattr(_http, "_open", open_transport)
+    expected = {role: digest for role, (_, digest) in ORIGINALS.items()}
+    with sab.attribution() as run, archive.recording():
+        with alphafold.open_prediction_bundle(
+            model, accession="P48499", expected_hashes=expected
+        ) as opened:
+            artifacts = opened["bundle"]["artifacts"]
+            assert {role: ref["sha256"] for role, ref in artifacts.items()} == expected
+            assert all(
+                ref["path"].read_bytes() == payloads[ref["url"]]
+                for ref in artifacts.values()
+            )
+            tile = opened["confidence"]
+            assert (
+                tile.pae(artifacts["pae"]["path"], ("A", "B"))["status"] == "acquired"
+            )
+    assert calls == list(payloads)
+    assert [record["operation"] for record in run.acquisitions] == [
+        "prediction_artifact"
+    ] * 3
+    assert {archive.find("GET", url, None)["source"] for url in calls} == {
+        "AlphaFold DB"
+    }
+    assert all(not ref["path"].exists() for ref in artifacts.values())
+
+    def no_network(*args):
+        pytest.fail("A pinned replay attempted a network request.")
+
+    monkeypatch.setattr(_http, "_open", no_network)
+    empty_archive = sab.RetrievalArchive(tmp_path / "empty.sqlite")
+    with empty_archive.replaying(), pytest.raises(NotArchivedError):
+        with alphafold.open_prediction_bundle(model, accession="P48499"):
+            pytest.fail("An uncaptured artifact was exposed in replay.")
+    with (
+        archive.replaying(),
+        alphafold.open_prediction_bundle(
+            model, accession="P48499", expected_hashes=expected
+        ) as replayed,
+    ):
+        assert replayed["confidence"].pinned_ref() == tile.pinned_ref()
+        assert (
+            replayed["bundle"]["artifacts"]["pae"]["path"] != artifacts["pae"]["path"]
+        )
+
+
+def test_bundle_verifies_fixed_version_hashes_and_injected_client(
+    candidate_and_bytes,
+):
+    model, payloads = candidate_and_bytes
+    calls = []
+
+    class Client:
+        def prediction_artifact(self, url, *, max_encoded_bytes):
+            assert max_encoded_bytes == 32 * 1024**2
+            calls.append(url)
+            return payloads[url]
+
+    client = Client()
+    bad_model = {
+        **model,
+        "artifacts": {
+            **model["artifacts"],
+            "pae": model["artifacts"]["pae"].replace("_v1.json", "_v2.json"),
+        },
+    }
+    with pytest.raises(ArgumentError, match="model and version"):
+        with alphafold.open_prediction_bundle(
+            bad_model, accession="P48499", client=client
+        ):
+            pytest.fail("An unbound artifact was exposed.")
+    assert not calls
+    with pytest.raises(ConnectorError, match="expected SHA-256"):
+        with alphafold.open_prediction_bundle(
+            model,
+            accession="P48499",
+            client=client,
+            expected_hashes={"coordinates": "f" * 64},
+        ):
+            pytest.fail("An unverified artifact was exposed.")
+    assert calls == [model["artifacts"]["coordinates"]]
+    with alphafold.open_prediction_bundle(
+        model, accession="P48499", client=client
+    ) as opened:
+        assert opened["confidence"].interface_confidence(("B", "A"))[
+            "global_metrics"
+        ] == {"iptm": 0.94}

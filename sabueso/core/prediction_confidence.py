@@ -855,10 +855,15 @@ def interface_confidence(tile, pair):
         return {"status": "inapplicable", "value": None}
     _check_chains(tile, pair)
     metrics = _result(tile, "interface_confidence")
-    if "native_pairs" in metrics:
-        for row in metrics["native_pairs"]:
+    if _result(tile, "model")["provider"] == "AlphaFold DB":
+        global_iptm = _result(tile, "global_confidence").get("iptm")
+        info = (
+            {"global_metrics": {"iptm": global_iptm}} if global_iptm is not None else {}
+        )
+        for row in metrics.get("native_pairs", ()):
             if tuple(row["chain_pair"]) == tuple(pair):
                 return {
+                    **info,
                     "status": "acquired",
                     "value": row["value"],
                     "chain_pair": pair,
@@ -866,10 +871,12 @@ def interface_confidence(tile, pair):
                 }
         if metrics.get("status") == "unavailable":
             return {
+                **info,
                 "status": "unavailable",
                 "value": None,
                 "reason": "native_metric_chain_suffix_unbound",
             }
+        return {**info, "status": "not_stated", "value": None}
     if metrics.get("status") == "unavailable":
         return {
             "status": "unavailable",

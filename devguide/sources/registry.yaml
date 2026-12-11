@@ -1254,7 +1254,7 @@ resources:
     description: Predicted monomers and complexes with per-residue confidence (pLDDT), PAE and reported interface metrics.
     since: 2026-09-25
     reason: Structural representation of proteins without experimental structures, kept apart from experimental ones.
-    access: REST API with optional complex scope; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.
+    access: REST API with optional complex scope; versioned ModelCIF and confidence downloads with archive replay; supplied native artifacts.
     licence: CC BY 4.0
     terms:
       source_names: ["AlphaFold DB"]

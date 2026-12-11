@@ -508,42 +508,58 @@ rows by entry and version and keeps the original row assertions. Each
 candidate reports its chain occurrences, declared composition and artifact
 URLs. The chain rows can cover only part of a declared composition.
 `chain_occurrences_status` records whether the occurrence list is complete,
-partial or conflicting. Model and confidence downloads remain explicit.
+partial or conflicting.
+
+Each `chain_occurrences` item has `chain_id`, `accession`,
+`reference_start`, `reference_end` and `source_assertion_id`. The interval
+is inclusive on the reported reference. Missing or unresolved fields are
+`None`. `composition` entries have `identifier_type`, `identifier` and
+`stoichiometry`. The candidate's `artifacts` maps each available role to
+its URL. The roles are `coordinates` (ModelCIF), `pae`, `plddt`, `bcif`,
+`pdb`, `pae_image` and `msa`.
 
 `complexes_status="absent"` means the completed expanded response reported
 no complexes. `unavailable` means the response leaves the complex scope
 unclear. Request failures raise the source exception.
 
-To read a complex, pass the declared model ID, version, query accession
-and local artifacts to `sab.get_prediction_confidence()`. The optional
-`plddt` artifact uses the same `path`, `sha256` and optional `url` keys
-as `coordinates` and `pae`.
+### Open the versioned files for a selected candidate
 
 ```python
-model_id = "AF-0000000066251434"
-pae_path = f"{model_id}-predicted_aligned_error_v1.json"
-complex_tile = sab.get_prediction_confidence(
-    {
-        "provider": "AlphaFold DB",
-        "model_id": model_id,
-        "accession": "P48499",
-        "version": 1,
-        "artifacts": {
-            "coordinates": artifact(f"{model_id}-model_v1.cif"),
-            "pae": artifact(pae_path),
-        },
-    }
+model = next(
+    row
+    for row in reading["models"]
+    if row["model_id"] == "AF-0000000066251434" and row["version"] == 1
 )
-ab = complex_tile.pae(pae_path, ("A", "B"))
-ba = complex_tile.pae(pae_path, ("B", "A"))
-global_scores = complex_tile.get(global_confidence=True)
-ab_metrics = complex_tile.interface_confidence(("A", "B"))
+with alphafold.open_prediction_bundle(model, accession=reading["accession"]) as opened:
+    bundle = opened["bundle"]
+    tile = opened["confidence"]
+    pae_path = bundle["artifacts"]["pae"]["path"]
+    ab = tile.pae(pae_path, ("A", "B"))
+    ba = tile.pae(pae_path, ("B", "A"))
+    ab_metrics = tile.interface_confidence(("A", "B"))
 ```
+
+The context fetches the candidate's versioned ModelCIF and any advertised
+PAE and pLDDT files. It verifies the links and parses the artifacts before
+yielding. Each `bundle["artifacts"]` item gives `path`, `sha256` and `url`.
+The paths are temporary and expire on context exit. You can keep the Tile,
+version and digests after exit. Supply the same PAE bytes again to read
+matrix blocks later.
+
+Use `RetrievalArchive.recording()` around lookup and opening to capture their
+responses, or `RetrievalArchive.replaying()` to repeat them offline. Pass
+`expected_hashes={role: digest}` to verify that a repeat uses the known
+bytes. A client supplied as `client` can implement
+`prediction_artifact(url, *, max_encoded_bytes)` and return the original
+bytes. With existing local files, use `sab.get_prediction_confidence()`
+directly.
 
 Sabueso verifies the native confidence chain declarations against the
 coordinate label-asym axis before returning data. In the tested AlphaFold
 DB export, ModelCIF reports global ipTM and the pair metrics ipSAE, pDockQ2
-and LIS. The Tile preserves their original declarations. Pair metrics
+and LIS. `interface_confidence()` returns these pair metrics in `value`
+and the model-wide ipTM in `global_metrics["iptm"]` when declared. The
+Tile preserves the original declarations. Pair metrics
 without a usable chain label remain unavailable. An absent metric reports
 `not_stated`. A complete chain axis establishes the model indexing for a
 comparison. The caller decides whether the model meets its scientific criteria.
