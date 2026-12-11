@@ -1,5 +1,13 @@
 # Sabueso — Card Schema Notes
 
+Schema 0.3.15 optionally anchors a protein Card to `identifiers.refseq`
+using an exact accession.version. `annotations.refseq_record_comment`
+retains the original NCBI comment, including provisional annotation.
+`quality.refseq_pdb_context` retains a separate construct comparison and
+cites the original PDB and historical UniProt assertions when the caller
+supplies a captured PDB entry. Existing Cards keep their original anchors
+and source assertions. [Sabueso #168](https://git.uibcdf.org/MolI/sabueso/issues/168)
+
 Schema 0.3.15 adds the `molecular_entity` Card kind for input-scoped
 molecules such as deposited solvent. The Card records a literal
 `molecular_entity.declaration` SourceAssertion. Its Deck occurrence keeps

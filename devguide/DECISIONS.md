@@ -1,5 +1,19 @@
 # Sabueso — Decision Log
 
+## Anchor exact RefSeq protein Cards to their accession and version (2026-12-11)
+
+`refseq_accession_version@1` returns the exact protein sequence and source
+annotations for a requested accession.version. Missing records and
+declared replacement or withdrawal have separate outcomes. A record for a
+different version cannot stand in for the requested sequence.
+
+`pdb_refseq_construct_comparison@1` requires a pinned PDB entry capture.
+Matching deposited taxon, locus and full reference sequence gives a
+construct comparison on the declared chain axes. The original UniProt
+reference and its independently retrieved lifecycle have separate
+SourceAssertions. Molecular equivalence and selection of a structure need
+their own evidence. [Sabueso #168](https://git.uibcdf.org/MolI/sabueso/issues/168)
+
 ## Keep AlphaFold DB complex rows and native confidence axes (2026-12-11)
 
 The provider groups explicit complex search results by declared entry and

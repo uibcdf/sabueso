@@ -64,6 +64,42 @@ Open that file with **Open reading…** in Explorer. Choose an assembly to
 inspect its operator expression, then choose **View original assembly
 declaration** for the exact source row.
 
+## Read an exact RefSeq protein Card
+
+```python
+import sabueso as sab
+
+card = sab.get_card("refseq:XP_628120.1")
+sequence = card.get(canonical_sequence=True, output="both")
+taxon_id = card.get(taxon_id=True)
+accession = card.get(refseq_accession=True)
+```
+
+A bare accession.version works as well. `canonical_sequence` reads
+the Card's primary sequence for that exact RefSeq version. NCBI's
+annotation status remains visible in
+`card.get("annotations.refseq_record_comment.value")`. The version
+suffix selects a sequence. A supersession claim requires a provider
+response about the record's lifecycle. When the provider declines the exact
+lookup, `sab.resolve()` exposes `record_status` in the decision. Possible
+outcomes include `missing`, `superseded`, `withdrawn` and `retrieval_failed`.
+
+```python
+entry = sab.get_tile("pdb_id:3KRS")
+card = sab.get_card("refseq:XP_628120.1", pdb_entry=entry)
+context = card.quality["refseq_pdb_context"]
+```
+
+The optional captured entry supplies the deposited chain and sequence
+declarations. Sabueso compares declared constructs with RefSeq after
+matching the recorded taxon and locus. The original UniProt accession
+and any reported withdrawal stay in the context, with their own source
+references. Molecular identity and template admission require their own evidence.
+
+Use `RetrievalArchive.recording()` and `RetrievalArchive.replaying()`
+around both calls for replay. For local tests, pass a `FixtureRefSeqClient`
+as `refseq_client`, alongside fixture RCSB and UniProt clients.
+
 ## Read molecular properties and their sources
 
 Ask for a property by its public name. A Deck returns one cell per Card
@@ -249,6 +285,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 | `taxon_id` | The reported NCBI taxonomy identifier as an integer. |  |  |
 | `pdb_entries` | List of retained PDB entry references with the sources for each association. |  |  |
 | `uniprot_accession` | The UniProt accession attached to the protein Card. |  |  |
+| `refseq_accession` | The exact RefSeq protein accession and version. |  |  |
 | `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  |  |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |

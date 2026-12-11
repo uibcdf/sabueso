@@ -462,6 +462,10 @@ card_base:
       value: string
       source_assertion_ids:
       - string
+    refseq:
+      value: string
+      source_assertion_ids:
+      - string
     uniref:
       value:
         uniref100: string
@@ -593,6 +597,10 @@ card_base:
       source_assertion_ids:
       - string
   annotations:
+    refseq_record_comment:
+      value: string
+      source_assertion_ids:
+      - string
     function:
       value:
       - string

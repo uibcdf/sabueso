@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, TypedDict
 # freezes stable referencability, not the identifier format.
 SOURCE_NAMESPACES: Dict[str, str] = {
     "UniProt": "uniprot",
+    "NCBI RefSeq": "refseq",
     "RCSB PDB": "pdb",
     "PDB CCD": "pdb.ligand",  # wwPDB Chemical Component Dictionary (served by RCSB)
     "UniChem": "unichem",

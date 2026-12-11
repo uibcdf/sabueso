@@ -439,6 +439,13 @@
    "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
    "reviewed": "2026-09-29"
   },
+  "NCBI RefSeq": {
+   "registry_id": "ncbi_refseq",
+   "licence": "US-PD",
+   "attribution": "NCBI RefSeq, National Library of Medicine (https://www.ncbi.nlm.nih.gov/refseq/)",
+   "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+   "reviewed": "2026-12-11"
+  },
   "NCBI Taxonomy": {
    "registry_id": "ncbi_taxonomy",
    "licence": "US-PD",

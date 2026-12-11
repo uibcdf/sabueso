@@ -97,6 +97,7 @@ def fixture_cards() -> List[dict]:
     from sabueso.tools.db.pubchem import create_compound_card_from_file
     from sabueso.tools.db.pubchem_bioassay import FixturePubChemBioAssayClient
     from sabueso.tools.db.reactome import FixtureReactomeClient
+    from sabueso.tools.db.refseq import FixtureRefSeqClient
     from sabueso.tools.db.skempi import FixtureSKEMPIClient
     from sabueso.tools.db.stringdb import FixtureStringClient
     from sabueso.tools.db.unichem import FixtureUniChemClient
@@ -382,8 +383,18 @@ def fixture_cards() -> List[dict]:
             europepmc={"article_ids": ["PMC:PMC12400196", "MED:18562316"]},
             europepmc_client=FixtureEuropePMCClient(data),
         )
+    refseq_data = Path(data) / "refseq_context"
+    refseq_card = sabueso.get_card(
+        "refseq:XP_628120.1",
+        refseq_client=FixtureRefSeqClient(refseq_data),
+        pdb_entry=sabueso.get_tile(
+            "pdb_id:3KRS", rcsb_client=FixtureRCSBClient(refseq_data)
+        ),
+        uniprot_client=FixtureUniProtClient(refseq_data / "uniprot"),
+    )
     cards = (
         located,
+        refseq_card,
         tctim,
         hstim,
         molecule,

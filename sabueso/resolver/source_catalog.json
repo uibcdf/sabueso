@@ -2211,13 +2211,13 @@
   },
   {
    "id": "ncbi_gene",
-   "name": "NCBI Gene / RefSeq",
+   "name": "NCBI Gene",
    "url": "https://www.ncbi.nlm.nih.gov/gene/",
    "category": "targets_sequence",
    "status": "in_use",
-   "description": "Gene records and standard identifiers; RefSeq sequences.",
+   "description": "Gene records and standard locus identifiers.",
    "since": "2026-09-25",
-   "reason": "NCBI Gene ids are gene-locus identity anchors (via UniProt). Gene records are read directly for one purpose, relating two UniProt entries that state their gene in different databases: NCBI Gene lists the UniProt entries of a gene's products (#69). RefSeq is not used.",
+   "reason": "NCBI Gene ids are gene-locus identity anchors (via UniProt). Gene records relate entries that state their locus in different databases through NCBI Gene's product list (#69).",
    "access": "via UniProt cross-references; Entrez E-utilities efetch (XML), optional NCBI key, when resolve(..., ncbi_gene=True)",
    "licence": "US public domain (NLM policy)",
    "terms": {
@@ -2238,6 +2238,36 @@
     "#54",
     "#55",
     "#69"
+   ]
+  },
+  {
+   "id": "ncbi_refseq",
+   "name": "NCBI RefSeq",
+   "url": "https://www.ncbi.nlm.nih.gov/refseq/",
+   "category": "targets_sequence",
+   "status": "in_use",
+   "description": "Exact versioned protein reference records, sequence and source-declared taxonomy and locus.",
+   "since": "2026-12-11",
+   "reason": "Anchor a protein Card to a RefSeq accession.version.",
+   "access": "NCBI Protein EFetch XML with retrieval archive replay and a fixture client.",
+   "licence": "NCBI-authored records in the US public domain; see NCBI molecular data policy for contributed data.",
+   "terms": {
+    "source_names": [
+     "NCBI RefSeq"
+    ],
+    "licence": "US-PD",
+    "attribution": "NCBI RefSeq, National Library of Medicine (https://www.ncbi.nlm.nih.gov/refseq/)",
+    "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+    "reviewed": "2026-12-11"
+   },
+   "module": [
+    "sabueso.tools.db.refseq",
+    "sabueso.tools.card.refseq",
+    "sabueso.mappings.refseq",
+    "sabueso.core.refseq_pdb"
+   ],
+   "links": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/168"
    ]
   },
   {
@@ -5632,6 +5662,29 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "ncbi_refseq": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.refseq.get_protein"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.refseq.map_protein"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.refseq.FixtureRefSeqClient",
+     "sabueso.tools.db.refseq.OnlineRefSeqClient"
+    ],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [
+      "temp_data/refseq_context/refseq/XP_628120.1.xml"
+     ],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "ncbi_taxonomy": {
     "adoption_status": "in_use",
     "via": null,
@@ -6370,6 +6423,8 @@
       "temp_data/rcsb_structural_context/rcsb/1TCD.json",
       "temp_data/rcsb_structural_context/wire/1TCD.graphql.json",
       "temp_data/rcsb_structural_context/wire/1TCD.request.json",
+      "temp_data/refseq_context/rcsb/3KRS.json",
+      "temp_data/refseq_context/rcsb_headers/3KRS.xml.gz",
       "temp_data/rcsb/4HHB.json",
       "temp_data/rcsb_headers/4HHB.xml.gz",
       "temp_data/rcsb_structural_context/rcsb_core/assembly/1TCD/1.json",
@@ -6880,6 +6935,7 @@
       "temp_data/uniprot_isoforms/P60174-3.fasta",
       "temp_data/uniprot_isoforms/P60174-4.fasta",
       "temp_data/uniprot_isoforms/P60174.json",
+      "temp_data/refseq_context/uniprot/Q5CSE7.json",
       "temp_data/alphafold_archive/uniprot/Q8WZ42.json",
       "temp_data/rcsb_headers/uniprot/P68871.json",
       "temp_data/rcsb_headers/uniprot/P69905.json",
@@ -7009,6 +7065,7 @@
     "iptmnet",
     "mobidb",
     "ncbi_gene",
+    "ncbi_refseq",
     "oma",
     "pride",
     "rhea",

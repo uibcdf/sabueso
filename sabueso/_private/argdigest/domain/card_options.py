@@ -8,10 +8,18 @@ def _members():
 
     from sabueso.tools.card.disease import resolve_disease_card
     from sabueso.tools.card.protein import resolve_protein_card
+    from sabueso.tools.card.refseq import (
+        resolve_protein_card as resolve_refseq_protein_card,
+    )
     from sabueso.tools.card.small_molecule import resolve_molecule_card
 
     names = set()
-    for tool in (resolve_protein_card, resolve_molecule_card, resolve_disease_card):
+    for tool in (
+        resolve_protein_card,
+        resolve_refseq_protein_card,
+        resolve_molecule_card,
+        resolve_disease_card,
+    ):
         names |= set(inspect.signature(inspect.unwrap(tool)).parameters)
     return tuple(sorted(names - {"query", "identifier", "skip_digestion"}))
 

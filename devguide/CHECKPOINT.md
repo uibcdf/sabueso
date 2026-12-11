@@ -45,6 +45,13 @@ and verifies the selected version into temporary files, with retrieval
 archive replay or an injected artifact client.
 [Sabueso #167](https://git.uibcdf.org/MolI/sabueso/issues/167)
 
+## Read exact RefSeq protein versions
+
+`get_card("refseq:XP_628120.1")` anchors the Card to the exact RefSeq
+protein version. An explicit 3KRS entry capture preserves both
+construct comparisons and the original withdrawn UniProt reference.
+[Sabueso #168](https://git.uibcdf.org/MolI/sabueso/issues/168)
+
 ## Verify the two 2V5B assemblies against the same deposited model
 
 `Card.find_in` locates the author-defined monomer at molecule index 0.

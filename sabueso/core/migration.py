@@ -46,6 +46,24 @@ MIGRATION_RULE = "card_migration@1"
 SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     "0.3.15": [
         {
+            "path": "identifiers.refseq",
+            "filled_by": "refseq",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
+            "path": "annotations.refseq_record_comment",
+            "filled_by": "refseq",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
+            "path": "quality.refseq_pdb_context",
+            "filled_by": "refseq",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "source_assertion_store[].asserted_value.molecular_entity_declaration",
             "filled_by": "entity_inventory",
             "explicit_only": True,

@@ -50,7 +50,11 @@ PROTEIN, SMALL_MOLECULE, DISEASE = "protein", "small_molecule", "disease"
 def _route(query: EntityQuery | str, entity_type: str | None) -> Tuple[str, str]:
     """``(entity type, basis)`` for a query."""
     from sabueso.tools.card.small_molecule import _parse
+    from sabueso.tools.db.refseq import looks_like_refseq
 
+    identifier = query.identifier if isinstance(query, EntityQuery) else query
+    if entity_type in (None, PROTEIN) and looks_like_refseq(identifier):
+        return PROTEIN, "namespace:refseq"
     if entity_type is not None:
         return entity_type, "entity_type"
     if isinstance(query, EntityQuery):
@@ -305,7 +309,26 @@ def _resolve(
             "overridden": sorted(set(given) & set(options)),
         }
         options = {**given, **options}
-    if kind == DISEASE:
+    if basis == "namespace:refseq":
+        from sabueso.tools.card.refseq import resolve_protein_card
+
+        if profile is not None or curations is not None:
+            raise ArgumentError(
+                "RefSeq Cards take exact source inputs instead of UniProt enrichment profiles."
+            )
+        identifier = query.identifier if isinstance(query, EntityQuery) else query
+        card, resolution = resolve_protein_card(identifier, **options)
+        if (
+            card is not None
+            and isinstance(query, EntityQuery)
+            and query.organism is not None
+            and not _organism_fits(card, query.organism)
+        ):
+            resolution.status = "not_found"
+            resolution.decision["rules"].append("refseq_organism_mismatch")
+            card = None
+        tool = "resolve_refseq_protein_card"
+    elif kind == DISEASE:
         from sabueso.tools.card.disease import resolve_disease_card
 
         identifier = query.identifier if isinstance(query, EntityQuery) else query

@@ -291,6 +291,9 @@ Records of how the card was resolved and enriched, not source-stated fields:
 - `annotations.gpcr_residues` (GPCRdb: `{gpcrdb_position, residue, segment, generic_number, generic_numbers: [{scheme, label}], location?, placed_via?, numbering, not_placed?}`, residues with a generic number; rule `gpcrdb_sequence_numbering@1`; since 0.3.8)
 - `annotations.gpcr_structures` (GPCRdb: `{structure, chain, state, method?, resolution?, publication?, publication_date?, ligands?: [{name, pdb_ccd?, type?, function?}], apo?, signalling_protein?: {type, partners}}`; `resolution` in angstrom; since 0.3.8)
 - `identifiers.uniref` (UniProt's UniRef clusters: `{uniref100, uniref90, uniref50}`; since 0.3.9, #103)
+- `identifiers.refseq` gives the exact RefSeq protein accession.version on RefSeq Cards.
+- `annotations.refseq_record_comment` holds the original NCBI Protein comment.
+- `quality.refseq_pdb_context` holds explicit deposited construct comparisons and historical UniProt lifecycle assertions by PDB entry pin.
 - `identifiers.ensembl_transcripts` (UniProt's Ensembl cross-references: `{transcript, protein?, gene?, isoform?}`, `transcript` versioned as UniProt states it, `isoform` when UniProt names the isoform it encodes; read by `Card.isoform_tissue_usage()`; since 0.3.10, #102)
 - `annotations.tissue_terms` (GTEx, for each tissue the card's pext names: `{gtex_id, name, tissue_site?, ontology_id, ontology_iri?}`, the term UBERON or EFO as GTEx states it; joined to the pext's tissues by `gtex_tissue_key@1`; since 0.3.10, #102)
 - `annotations.exon_usage_by_tissue` (gnomAD pext: `{gene, assembly, chromosome, start, end, mean, tissues: [{tissue, value}]}`, per coding region in GRCh38, GTEx v10 tissues; read by `Card.variant_tissue_usage()`, published rule `pext_at_variant@1`, development `@2`; since 0.3.8, #102)

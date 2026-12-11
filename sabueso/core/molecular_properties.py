@@ -1188,6 +1188,11 @@ PROPERTIES = {
         card_types=("protein",),
         direct_route="protein",
     ),
+    "refseq_accession": Property(
+        partial(_card_field, path="identifiers.refseq", project=_card_text),
+        "The exact RefSeq protein accession and version.",
+        card_types=("protein",),
+    ),
     "catalytic_activity": Property(
         partial(_card_annotation_list, path="annotations.catalytic_activity"),
         "List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied.",

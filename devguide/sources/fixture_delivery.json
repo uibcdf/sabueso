@@ -1504,6 +1504,54 @@
       "decision_reviewed": "2026-11-05"
     },
     {
+      "path": "temp_data/refseq_context/refseq/XP_628120.1.xml",
+      "source_id": "ncbi_refseq",
+      "sha256": "633cd8b5c7bfe3bd4f5067b2bde05883b1af6e3bb9a7fe6389957c42639d95c1",
+      "bytes": 14825,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-12-11",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Public accession.version and deposited construct control for Forgejo #168. The fixture notice records source-specific attribution.",
+      "terms_sha256": "c31d1b5c0a50f0010737195e15446e3bac71a1366a984d007eac8dcdffbd2a4c"
+    },
+    {
+      "path": "temp_data/refseq_context/rcsb/3KRS.json",
+      "source_id": "rcsb_pdb",
+      "sha256": "0c4247f99ed14df3dc3c6df9e99d9de90284d7581f40facd67053251dbecd223",
+      "bytes": 72901,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public accession.version and deposited construct control for Forgejo #168. The fixture notice records source-specific attribution.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7"
+    },
+    {
+      "path": "temp_data/refseq_context/rcsb_headers/3KRS.xml.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "bd979038588c05a9d929bd421a918e7e06d40335955cd88e3476325920c6396a",
+      "bytes": 40447,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public accession.version and deposited construct control for Forgejo #168. The fixture notice records source-specific attribution.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7"
+    },
+    {
+      "path": "temp_data/refseq_context/uniprot/Q5CSE7.json",
+      "source_id": "uniprot",
+      "sha256": "11af2440805e7f55b4757ee511caac5d82ccb6cc6e76c94ea4f1852c9af29300",
+      "bytes": 258,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "basis": "Public accession.version and deposited construct control for Forgejo #168. The fixture notice records source-specific attribution.",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
+    },
+    {
       "path": "temp_data/alphafold_complex/AF-0000000066251434-v1.cif.gz",
       "source_id": "alphafold_db",
       "sha256": "d26591e4767561876e7b62c5bd39466e8feac3408497672bb315b6c3fd0da90b",

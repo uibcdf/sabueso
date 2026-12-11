@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 87, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
+Summary: in use 88, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
 
 ## In use
 
@@ -74,7 +74,8 @@ Summary: in use 87, evaluating 11, queued 2, deferred 37, retired 3, out of scop
 | [Rhea](https://www.rhea-db.org/) | Targets, sequence and basic pharmacology | via UniProt | CC BY 4.0 | 2026-09-23 |
 | [OrthoDB](https://www.orthodb.org/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only, through UniProt (CC BY 4.0) | 2026-09-25 |
 | [eggNOG](http://eggnog5.embl.de/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only, through UniProt (CC BY 4.0) | 2026-09-25 |
-| [NCBI Gene / RefSeq](https://www.ncbi.nlm.nih.gov/gene/) | Targets, sequence and basic pharmacology | via UniProt cross-references; Entrez E-utilities efetch (XML), optional NCBI key, when resolve(..., ncbi_gene=True) | US public domain (NLM policy) | 2026-09-25 |
+| [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/) | Targets, sequence and basic pharmacology | via UniProt cross-references; Entrez E-utilities efetch (XML), optional NCBI key, when resolve(..., ncbi_gene=True) | US public domain (NLM policy) | 2026-09-25 |
+| [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/) | Targets, sequence and basic pharmacology | NCBI Protein EFetch XML with retrieval archive replay and a fixture client. | NCBI-authored records in the US public domain; see NCBI molecular data policy for contributed data. | 2026-12-11 |
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only | 2026-09-25 |
 | [OMA (Orthologous MAtrix)](https://omabrowser.org/) | Targets, sequence and basic pharmacology | REST API, no key: the cross-references of the accession, then its orthologs (one request, about 10-20 s), and UniProt's accessions for the entry names (100 per request), when resolve(..., oma={}) (options limit, rel_type, taxa) | CC BY 4.0 (OMA's Terms of Use, 'Unless otherwise noted, OMA data is licensed under CC BY 4.0', in its browser's source, DessimozLab/pyomabrowser, 2023-06); its FAQ (2023-01) says the OMA Browser is under CC BY-SA 2.5 | 2026-09-30 |
 | [Open Targets Platform](https://platform.opentargets.org/) | Target validation, genetics and functional networks | GraphQL API v4 (pages of 3000), no key, when resolve(..., open_targets={}), in Open Targets' order | CC0 1.0 (cite the latest Open Targets publication; third-party sources inside keep their terms, agreed for unrestricted use by its users) | 2026-09-25 |

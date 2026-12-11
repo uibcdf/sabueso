@@ -1358,13 +1358,13 @@ resources:
     module: [sabueso.mappings.uniprot]
     links: ["#54"]
   - id: ncbi_gene
-    name: NCBI Gene / RefSeq
+    name: NCBI Gene
     url: https://www.ncbi.nlm.nih.gov/gene/
     category: targets_sequence
     status: in_use
-    description: Gene records and standard identifiers; RefSeq sequences.
+    description: Gene records and standard locus identifiers.
     since: 2026-09-25
-    reason: "NCBI Gene ids are gene-locus identity anchors (via UniProt). Gene records are read directly for one purpose, relating two UniProt entries that state their gene in different databases: NCBI Gene lists the UniProt entries of a gene's products (#69). RefSeq is not used."
+    reason: "NCBI Gene ids are gene-locus identity anchors (via UniProt). Gene records relate entries that state their locus in different databases through NCBI Gene's product list (#69)."
     access: "via UniProt cross-references; Entrez E-utilities efetch (XML), optional NCBI key, when resolve(..., ncbi_gene=True)"
     licence: US public domain (NLM policy)
     terms:
@@ -1375,6 +1375,24 @@ resources:
       reviewed: 2026-09-29
     module: [sabueso.mappings.uniprot, sabueso.tools.db.ncbi_gene, sabueso.mappings.ncbi_gene]
     links: ["#54", "#55", "#69"]
+  - id: ncbi_refseq
+    name: NCBI RefSeq
+    url: https://www.ncbi.nlm.nih.gov/refseq/
+    category: targets_sequence
+    status: in_use
+    description: Exact versioned protein reference records, sequence and source-declared taxonomy and locus.
+    since: 2026-12-11
+    reason: Anchor a protein Card to a RefSeq accession.version.
+    access: NCBI Protein EFetch XML with retrieval archive replay and a fixture client.
+    licence: NCBI-authored records in the US public domain; see NCBI molecular data policy for contributed data.
+    terms:
+      source_names: ["NCBI RefSeq"]
+      licence: US-PD
+      attribution: "NCBI RefSeq, National Library of Medicine (https://www.ncbi.nlm.nih.gov/refseq/)"
+      statement: https://www.ncbi.nlm.nih.gov/home/about/policies/
+      reviewed: 2026-12-11
+    module: [sabueso.tools.db.refseq, sabueso.tools.card.refseq, sabueso.mappings.refseq, sabueso.core.refseq_pdb]
+    links: ["https://git.uibcdf.org/MolI/sabueso/issues/168"]
   - id: veupathdb_ids
     name: VEuPathDB gene identifiers
     url: https://veupathdb.org/
