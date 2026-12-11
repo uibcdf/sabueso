@@ -692,6 +692,8 @@ not promise card enrichment, live availability or public-package delivery.
     Its [rich molecule-profile continuation](pending_proposals/chemical_classification_exploration.md)
     remains required; this native reader is not the complete human panel;
   - `knowledge_state()`;
+  - `annotation_support(field_path)` for [typed support and shared dependencies](../docs/content/user/sites_and_interfaces.md#which-statements-share-a-source-or-a-rule)
+    on the exact stored Card. Preserves each assertion, scope and conflict offline.
   - `acquisition()` (how the card's statements entered: database, curation,
     extraction, #92);
   - `entities()` and `entity(ref)`;

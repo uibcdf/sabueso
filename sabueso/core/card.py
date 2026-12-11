@@ -735,6 +735,21 @@ class Card:
         return knowledge_state(self)
 
     @arg_digest()
+    def annotation_support(
+        self, field_path: str, skip_digestion: bool = False
+    ) -> Dict[str, Any]:
+        """Read the support for each stored declaration at a literal field path.
+
+        For example, ``annotation_support("annotations.subunit")`` returns
+        source-bound ECO interpretations, molecule scopes and dependency keys.
+        Shared keys identify references. They establish no experiment count.
+        No source is contacted and the Card remains unchanged.
+        """
+        from .annotation_support import annotation_support
+
+        return annotation_support(self, field_path)
+
+    @arg_digest()
     def explain_knowledge_state(
         self,
         knowledge_area: str | None = None,

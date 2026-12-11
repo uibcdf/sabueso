@@ -8,6 +8,17 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Annotation dependencies
+
+[Forgejo #172](https://git.uibcdf.org/MolI/sabueso/issues/172) adds the
+[source support reading](../docs/content/user/sites_and_interfaces.md#which-statements-share-a-source-or-a-rule).
+Two independent Card captures reproduced the shared automatic rule key,
+the original Card references and the unchanged oligomer explanations in
+strict replay. JSON reopening with each expected pin preserved the new
+report offline. The [tests](../tests/core/test_annotation_support_offline.py)
+use synthetic declarations and public fixtures for mixed support, missing
+qualifiers, shared publications, competing claims and molecule scope.
+
 ## Development audit
 
 The [2026-12-11 audit](GLOBAL_AUDIT_20261211.md) of `355c6068` found

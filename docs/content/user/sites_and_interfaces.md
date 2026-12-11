@@ -103,6 +103,50 @@ coordinate source to identify a deposited assembly. A bare UniProt accession
 can read the protein state and partner residues. The assembly lookup remains
 unqueried until a specific PDB context is supplied.
 
+### Which statements share a source or a rule?
+
+Use a literal field path on the captured Card. This call needs no network.
+The same method works for other fields such as `annotations.catalytic_activity`.
+
+```python
+report = card.annotation_support("annotations.subunit")
+print(report["status"], report["gaps"])
+for item in report["declarations"]:
+    print(item["value"], item["basis"], item["support_status"])
+    print(item["dependency_keys"], item["molecules"])
+    for row in item["source_assertions"]:
+        print(row["source_assertion_ref"], row["version"], row["evidence"])
+```
+
+Each index refers to the original field. Read each assertion's `molecule`
+restriction before applying a statement to an isoform. A repeated value with
+several possible assertion assignments leaves an explicit gap. Inspect
+`other_assertions`, `conflicts` and `alternatives` alongside the selected rows.
+`status` describes the field, including `not_queried`, `not_stated`,
+`unknown_coverage` or `conflicting`. Even a known statement can have
+`support_status="missing"` when the source supplies no ECO attribution.
+
+`annotation_support@1` records the following bounded interpretation of
+[UniProt evidence codes](https://www.uniprot.org/help/evidences) under
+`annotation_eco_basis@1`. The [UniProt ECO table](https://www.ebi.ac.uk/drupal_legacy_assets/groups/uniprot/posters/michele_biocuration2016.pdf)
+describes the distinction between manual and automatic assertions.
+
+| Source attribution | `basis` |
+| --- | --- |
+| ECO:0000256 | `automatic` |
+| ECO:0000269 | `experimental` |
+| ECO:0000250, ECO:0000255, ECO:0000305 | `inference` |
+| Multiple distinct classified bases | `mixed` |
+| No recognized code | `unknown` |
+
+Unmapped ECO rows remain available verbatim. The support status is
+`classified` for a fully mapped set, `partial` for both mapped and unknown
+or missing support, and `unknown` for unmapped codes alone. A paper ID alone
+cannot supply an experimental basis. A shared key such as
+`ARBA:ARBA00011738` or `pubmed:18562316` identifies a common dependency.
+Local reference numbers such as `Ref.1` stay local. Different keys cannot
+establish independent observations. No score or model decision is implied.
+
 ### Find the represented copies and assemblies in a MolSys
 
 ```python

@@ -863,6 +863,14 @@ methods validate finite dimensionless `threshold` in [0, 1]; booleans, nonnumber
 nonfinite values and oversized integers fail through SMonitor/ArgumentError.
 
 
+### Annotation support
+
+`Card.annotation_support` accepts a dotted field path to a stored node.
+The shared `field_path` digester dispatches by caller. Curation retains
+its narrower write allowlist. Native validation also rejects malformed
+paths and value leaves with digestion disabled. Absent fields retain
+the recorded coverage or `unknown_coverage`.
+
 ### Explicit knowledge comparison rule
 
 `Card.compare_knowledge` accepts keyword-only `comparison_rule` through its named

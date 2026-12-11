@@ -2,7 +2,11 @@ from sabueso._private.argdigest._shared import refuse
 
 
 def digest_field_path(field_path, caller=None):
-    """A card field that takes curated literature assertions (``curation``)."""
+    """An annotation path for reading, or a curatable field for writing."""
+    if caller == "sabueso.core.card.annotation_support":
+        from sabueso.core.annotation_support import validate_path
+
+        return validate_path(field_path)
     if caller == "sabueso.core.card_exploration.inspect":
         if field_path is None:
             return None

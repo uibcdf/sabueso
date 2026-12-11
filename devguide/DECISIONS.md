@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Keep annotation dependencies separate from independent support (2026-12-11)
+
+[Forgejo #172](https://git.uibcdf.org/MolI/sabueso/issues/172) adds
+`Card.annotation_support(field_path)` as a derived reading at the original
+Card pin. [The mapping](../docs/content/user/sites_and_interfaces.md#which-statements-share-a-source-or-a-rule)
+interprets only the listed ECO codes and records its version and table.
+Each assertion retains its original metadata and molecule restriction.
+Named dependencies allow clients to recognize repeated references across
+Cards. A shared reference establishes neither experimental independence
+nor eligibility. Praxis owns selection. Existing getters, serialized
+Cards and oligomer explanations keep their original representation.
+
 ## Use typed comparison for new native calls (2026-12-11)
 
 [Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) adopts
