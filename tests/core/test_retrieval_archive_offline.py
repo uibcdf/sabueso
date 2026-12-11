@@ -17,7 +17,12 @@ from sabueso.tools.db import _http
 
 PUBCHEM = Path("temp_data/pubchem")
 with (PUBCHEM / "structures.json").open(encoding="utf-8") as stream:
-    FLAT = json.load(stream)["lookups"][1]["query"]
+    (FLAT,) = (
+        row["query"]
+        for row in json.load(stream)["lookups"]
+        if row["kind"] == "smiles"
+        and row["response"].get("IdentifierList", {}).get("CID") == [3717450]
+    )
 PROPERTIES = (PUBCHEM / "3717450.json").read_bytes()
 
 

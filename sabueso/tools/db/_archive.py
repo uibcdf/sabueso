@@ -103,6 +103,33 @@ def _sha256(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+def _reference(record):
+    """Preserve the format-1 reference independently of attribution or storage."""
+    text = json.dumps(record, sort_keys=True, separators=(",", ":"))
+    return PREFIX + _sha256(text.encode("utf-8"))
+
+
+def _verified_record(
+    ref, method, url, request_hash, status, headers, when, content_hash
+):
+    try:
+        record = {
+            "method": method,
+            "url": url,
+            "request_hash": request_hash,
+            "status": status,
+            "headers": json.loads(headers),
+            "retrieved_at": when,
+            "content_hash": content_hash,
+        }
+        actual = _reference(record)
+    except (TypeError, ValueError, RecursionError) as error:
+        raise StorageError(f"Unreadable metadata for retrieval {ref}.") from error
+    if actual != ref:
+        raise StorageError(f"Retrieval {ref} no longer matches its recorded metadata.")
+    return record
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -168,8 +195,7 @@ class RetrievalArchive:
             "retrieved_at": retrieved_at or _now(),
             "content_hash": _sha256(content),
         }
-        text = json.dumps(record, sort_keys=True, separators=(",", ":"))
-        ref = PREFIX + _sha256(text.encode("utf-8"))
+        ref = _reference(record)
         with self._lock, self._session() as conn:
             conn.execute(
                 "INSERT OR IGNORE INTO contents VALUES (?, ?, ?)",
@@ -232,7 +258,8 @@ class RetrievalArchive:
         """The latest record of this request (within ``max_age`` of now), or None."""
         request_hash = _sha256(request_body) if request_body else None
         query = (
-            "SELECT ref, retrieved_at FROM retrievals WHERE method = ? AND url = ? "
+            "SELECT ref, status, headers, retrieved_at, content_hash "
+            "FROM retrievals WHERE method = ? AND url = ? "
             "AND request_hash IS ? ORDER BY retrieved_at DESC, rid DESC LIMIT 1"
         )
         with self._session() as conn:
@@ -240,7 +267,10 @@ class RetrievalArchive:
         if row is None:
             return None
         if max_age is not None:
-            when = datetime.fromisoformat(row[1])
+            # A changed timestamp must not turn a damaged record into a
+            # cache miss and an unexpected new fetch. Avoid loading stale bodies.
+            record = _verified_record(row[0], method, url, request_hash, *row[1:])
+            when = datetime.fromisoformat(record["retrieved_at"])
             if datetime.now(timezone.utc) - when > max_age:
                 return None
         return self.get(row[0], max_response_bytes=max_response_bytes)
@@ -248,8 +278,8 @@ class RetrievalArchive:
     # --- reading -----------------------------------------------------------------------
 
     def get(self, ref: str, *, max_response_bytes: int | None = None) -> Dict[str, Any]:
-        """A record, with its stored response (``content``, bytes), checked against its
-        content hash. A supplied byte budget applies before response decompression."""
+        """Verify the record reference and its stored response (``content``, bytes).
+        A supplied byte budget applies before response decompression."""
         with self._session() as conn:
             row = conn.execute(
                 "SELECT r.method, r.url, r.request_hash, r.status, r.headers, "
@@ -260,18 +290,9 @@ class RetrievalArchive:
             ).fetchone()
         if row is None:
             raise StorageError(f"No retrieval {ref} in {self.path}.")
-        (
-            method,
-            url,
-            request_hash,
-            status,
-            headers,
-            when,
-            content_hash,
-            source,
-            size,
-            body,
-        ) = row
+        record = _verified_record(ref, *row[:7])
+        source, size, body = row[7:]
+        status = record["status"]
         if max_response_bytes is None:
             content = zlib.decompress(body)
         else:
@@ -285,20 +306,14 @@ class RetrievalArchive:
                 raise StorageError(
                     f"Retrieval {ref} has an incomplete compressed response."
                 )
-        if len(content) != size or _sha256(content) != content_hash:
+        if len(content) != size or _sha256(content) != record["content_hash"]:
             raise StorageError(
                 f"Retrieval {ref} in {self.path} no longer matches its content hash; "
                 "the archive was changed outside Sabueso."
             )
         return {
             "ref": ref,
-            "method": method,
-            "url": url,
-            "request_hash": request_hash,
-            "status": status,
-            "headers": json.loads(headers),
-            "retrieved_at": when,
-            "content_hash": content_hash,
+            **record,
             "source": source,
             "retention": retention(source),
             "content": content,
@@ -376,6 +391,10 @@ class Mode:
             if not refs:
                 return None
             record = self.archive.get(refs[0], max_response_bytes=max_response_bytes)
+            if (record["method"], record["url"], record["request_hash"]) != key:
+                raise StorageError(
+                    "The pinned retrieval does not match the planned request."
+                )
             if len(refs) > 1:
                 refs.pop(0)
             return record

@@ -21,12 +21,15 @@ qualifiers, shared publications, competing claims and molecule scope.
 
 ## Development audit
 
-The [2026-12-11 audit](GLOBAL_AUDIT_20261211.md) of `355c6068` found
-a collection error in the structure input tests and a stale glossary in
-a packet test. The temporary test corrections passed separately. Both
-findings remain open on this source. The report also records a retrieval
-metadata verification gap, asymmetric Card comparison admission and
-scope limits in the short oligomer reading.
+The [2026-12-11 audit](GLOBAL_AUDIT_20261211.md) describes `355c6068`.
+The follow-up restored collection by selecting PubChem examples by their
+original outcome. The packet regression now checks both refusal of a stale
+glossary and a coherent change of the source record. All 102 selected tests
+passed, including the Explorer loopback check on a socket-enabled host.
+[Archive verification](SOURCE_ACCESS.md) now covers metadata, request
+binding, response integrity and ordered retry. The 179 selected archive,
+transport and provider cases passed. Two existing consumer captures
+still reopened with exact original pins.
 
 ## Native knowledge comparisons
 

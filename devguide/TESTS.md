@@ -8,6 +8,20 @@ in [CHECKPOINT](CHECKPOINT.md); use the
 [current workstation profile](#current-workstation-profile) for new selections.
 Old source-machine receipts do not qualify later code or different workloads.
 
+After a shared fixture or collection change, check discovery across the
+offline suite before running the affected modules. This cheap check
+catches import-time assumptions about the length or order of shared inputs.
+
+```bash
+python -m pytest -m "not online" --receptor=llm --collect-only -q
+```
+
+Collection executes no test cases. Exercise all affected readers separately.
+For retrieval integrity include `test_retrieval_integrity_offline.py`,
+`test_retrieval_archive_offline.py`, the transport tests and affected
+provider replay. Preserve the original format-1 reference and response
+budgets. An inconsistent record must fail before reuse or cursor advancement.
+
 Chemical classification uses `test_chemical_classification_offline.py`: public
 vincristine/PGA inputs, exact field/subject/identity/observation binding, competing
 anchors, changed normalized values, missing support, literal boolean states,

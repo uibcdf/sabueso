@@ -16,7 +16,18 @@ from sabueso.tools.db.pubchem import FixturePubChemClient
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "temp_data"
-LOOKUPS = json.loads((DATA / "pubchem/structures.json").read_text())["lookups"]
+
+
+def _smiles(cid):
+    rows = json.loads((DATA / "pubchem/structures.json").read_text())["lookups"]
+    (query,) = (
+        row["query"]
+        for row in rows
+        if row["kind"] == "smiles"
+        and row["response"].get("IdentifierList", {}).get("CID") == cid
+        and row["http_status"] == (400 if cid is None else 200)
+    )
+    return query
 
 
 @pytest.fixture
@@ -50,7 +61,7 @@ def resolver(monkeypatch):
     "kind,query,nature",
     [
         ("uniprot", "P52270", "protein"),
-        ("smiles", LOOKUPS[0]["query"], "small_molecule"),
+        ("smiles", _smiles([5978]), "small_molecule"),
         ("disease", "MONDO:0014221", "disease"),
     ],
 )
@@ -82,9 +93,9 @@ def test_pdb_does_not_fabricate_a_card_or_acquire_its_proteins(resolver):
     assert "has_structure" in result.panel()["original_text"]
 
 
-@pytest.mark.parametrize("index,status", [(3, "not_found"), (4, "unsupported")])
-def test_distinct_source_outcomes_are_preserved(index, status, resolver):
-    result = _resolve("smiles", LOOKUPS[index]["query"], resolver)
+@pytest.mark.parametrize("cid,status", [([0], "not_found"), (None, "unsupported")])
+def test_distinct_source_outcomes_are_preserved(cid, status, resolver):
+    result = _resolve("smiles", _smiles(cid), resolver)
     assert result.card is None and result.panel()["status"] == status
     assert "decision" in json.loads(result.panel()["original_text"])["resolution"]
 

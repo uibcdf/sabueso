@@ -157,6 +157,12 @@ status. It produces no partial record, retrieval reference or response
 hash. The refusal does not trigger an unreadable-JSON retry. Complete
 responses retain normal status classification and archive identity.
 An ordered replay advances past a pinned record after its read succeeds.
+The reader recomputes the format-1 reference over the method, URL,
+request digest, HTTP status, retained headers, retrieval time and response
+digest. Reuse verifies the timestamp before deciding freshness. Planned
+replay checks the request against its record. Source attribution and storage
+size stay outside the original reference. Body length and digest are
+checked independently. See [the integrity cases](../tests/core/test_retrieval_integrity_offline.py).
 
 For a deliberate exception, wrap the source lookup in
 `sabueso.tools.db._http.json_response_budget(max_bytes)` with a positive

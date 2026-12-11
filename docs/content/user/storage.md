@@ -156,7 +156,12 @@ archive.get(ref)["content"]  # the response itself, checked against its hash
   BioAssay, three structures and Europe PMC kept 1.4 MB of responses in 158 KB.
 - A 404 is an answer ("not found") and is kept too.
 
-The same archive rebuilds a card without the network, or saves asking again:
+Each read verifies the request, HTTP status, retained headers, time and
+response digest against the retrieval reference. A mismatch raises
+`StorageError`, including during reuse or replay. The reference covers
+the stored request and answer. The archive keeps the source label separately.
+
+The same archive can rebuild a card offline or reuse recent responses.
 
 ```python
 with archive.replaying(of=card):  # never asks the network

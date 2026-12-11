@@ -225,7 +225,27 @@ def test_retrieval_times_change_the_pin_but_not_the_knowledge(query, clients):
     assert later.same_knowledge(first)
     changed = subject.to_dict()
     changed["sections"]["names"]["canonical_name"]["value"] = "Another name"
-    other = sabueso.compose_packet(query, Card.from_dict(changed), comparator)
+    with pytest.raises(StorageError, match="glossary"):
+        Card.from_dict(changed)
+
+    class Variant(FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            from copy import deepcopy
+
+            raw, when = super().fetch_entry(accession)
+            raw = deepcopy(raw)
+            if accession == "P60174":
+                raw["proteinDescription"]["recommendedName"]["fullName"]["value"] = (
+                    "Another name"
+                )
+            return raw, when
+
+    options["resolver"] = EntityResolver(
+        Variant("temp_data"), rcsb_client=FixtureRCSBClient("temp_data")
+    )
+    altered = _resolve("P60174", **options)[0]
+    assert altered.get("names.canonical_name.value") == "Another name"
+    other = sabueso.compose_packet(query, Card.from_dict(altered.to_dict()), comparator)
     assert not other.same_knowledge(first)
 
 

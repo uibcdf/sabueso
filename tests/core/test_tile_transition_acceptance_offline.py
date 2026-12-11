@@ -288,7 +288,12 @@ def test_native_compound_comparison_respects_bond_order_provenance(tmp_path):
     msm = pytest.importorskip("molsysmt")
     chem = pytest.importorskip("rdkit.Chem")
     fixtures = json.loads((DATA / "pubchem/structures.json").read_text())
-    original = fixtures["lookups"][0]
+    (original,) = (
+        row
+        for row in fixtures["lookups"]
+        if row["kind"] == "smiles"
+        and row["response"].get("IdentifierList", {}).get("CID") == [5978]
+    )
     native = msm.convert("smiles:" + original["query"], to_form="molsysmt.MolSys")
 
     class EquivalentFixture(FixturePubChemClient):

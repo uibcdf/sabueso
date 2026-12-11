@@ -7,6 +7,7 @@ from PubChem PUG REST on 2026-09-29 (temp_data/pubchem/structures.json).
 """
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -19,12 +20,25 @@ from sabueso.tools.db.pubchem import FixturePubChemClient
 from sabueso.tools.db.unichem import FixtureUniChemClient
 
 VCR = "sabueso:small_molecule:inchikey:OGWKCGZFUXNPDA-XQKSVPLYSA-N"
-LOOKUPS = json.loads(
-    open("temp_data/pubchem/structures.json", encoding="utf-8").read()
-)["lookups"]
-VCR_SMILES, FLAT_SMILES, VCR_INCHI, ABSENT, UNREADABLE = (
-    lookup["query"] for lookup in LOOKUPS
-)
+LOOKUPS = json.loads(Path("temp_data/pubchem/structures.json").read_text())["lookups"]
+
+
+def _example(kind, status, ids):
+    (query,) = (
+        row["query"]
+        for row in LOOKUPS
+        if row["kind"] == kind
+        and row["http_status"] == status
+        and row["response"].get("IdentifierList", {}).get("CID") == ids
+    )
+    return query
+
+
+VCR_SMILES = _example("smiles", 200, [5978])
+FLAT_SMILES = _example("smiles", 200, [3717450])
+VCR_INCHI = _example("inchi", 200, [5978])
+ABSENT = _example("smiles", 200, [0])
+UNREADABLE = _example("smiles", 400, None)
 
 
 def _clients(**options):
