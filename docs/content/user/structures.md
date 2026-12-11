@@ -281,6 +281,50 @@ The pin stays readable after another acquisition is saved. A store lacking that 
 raises an error. Saving is required before resolving the returned item references in a
 store; computing an explanation does not save anything.
 
+## Compare biological assemblies before loading coordinates
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270")
+candidates = card.assembly_candidates("pdb:1TCD")
+for entry in candidates["entries"]:
+    for assembly in entry["assemblies"]:
+        print(entry["structure_ref"], assembly["assembly_id"])
+        print(assembly["target_copies"], assembly["ligands"]["status"])
+        for occurrence in assembly["occurrences"]:
+            print(
+                occurrence["label_asym_id"],
+                occurrence["operator_ids"],
+                occurrence["operation"],
+                occurrence["member"],
+            )
+```
+
+Omit `structure_ref` to read the PDB entries linked to the Card, or supply
+an `rcsb_client` for an offline capture. The result gives the Card pin,
+canonical sequence and its sources, each PDB revision and the original
+assembly declarations. An occurrence gives its label asym ID, operator IDs
+and positions in the declaration. `identity` and `transformed` describe
+the declared operators. Use `Card.find_in` to verify which copies are
+represented in coordinates you have loaded.
+
+Ligand membership is scoped to the assembly, with nonpolymer and branched
+entity occurrences and water reported separately. `ligands.status ==
+"absent"` requires a complete inventory and a verified declaration with
+no nonpolymer or branched members. `incomplete` may include a partial
+list. An operator-generated occurrence may include a ligand even when
+its protein partner needs generation. The caller applies its own rules
+for template selection, including the treatment of salts and ions.
+
+`observed_ranges` uses the archived residue scheme and a concordant
+UniProt correspondence. Sequence differences are comparisons with the
+Card's captured sequence. Modified residues retain the original archive
+record at the member's label asym ID. When the alignment spans differ,
+as in 2V5B, the original declarations and their source locators support
+inspection of the difference. `operation_budget` bounds expansion of
+operator tuples across the request.
+
 ## Predicted structures
 
 `sabueso.resolve(..., predicted_structures=True)` adds the AlphaFold DB models of a
@@ -294,6 +338,77 @@ protein, and `card.predicted_structures()` lists them:
 
 In development, predicted-structure scope @1/@2 verifies the corresponding stored
 AlphaFold sequence context instead of using present Card fields as a substitute.
+
+### Read local and interface confidence for an exact model
+
+Call `card.predicted_structures(include_confidence=True)` for the original
+versioned confidence and coordinate links when the captured provider record
+identifies them. Open a prediction confidence Tile using the exact supplied
+artifacts and their SHA-256 digests. For an AlphaFold DB model, use the accession
+declared in its ModelCIF and the model version from the download record.
+
+```python
+from hashlib import file_digest
+from pathlib import Path
+
+import sabueso as sab
+
+
+def artifact(path):
+    with Path(path).open("rb") as stream:
+        return {"path": path, "sha256": file_digest(stream, "sha256").hexdigest()}
+
+
+tile = sab.get_prediction_confidence(
+    {
+        "provider": "AlphaFold DB",
+        "model_id": "AF-P60174-F1",
+        "accession": "P60174",
+        "version": 6,
+        "artifacts": {
+            "coordinates": artifact("AF-P60174-F1-model_v6.cif"),
+            "pae": artifact("AF-P60174-F1-predicted_aligned_error_v6.json"),
+        },
+    }
+)
+segment_with_flanks = tile.plddt("A", region=[[9, 24]])
+global_scores = tile.fields["global_confidence"]["value"]
+block = tile.pae(
+    "AF-P60174-F1-predicted_aligned_error_v6.json",
+    ("A", "A"),
+    aligned_region=[[9, 12]],
+    predicted_region=[[13, 24]],
+)
+```
+
+The file hashes pin the selected bytes. Supply hashes from the same
+trusted model record or export when you already have them. The manifest
+records which version or sample the artifacts belong to. For formats
+that omit those identifiers, Sabueso has only the supplied manifest and
+the native coordinate and confidence fields it can compare.
+
+`region`, `aligned_region` and `predicted_region` use positive
+coordinate label sequence positions, with inclusive endpoints.
+AlphaFold DB pLDDT has a residue axis and includes UniProt positions
+when declared by the file. AlphaFold 3 pLDDT uses an atom axis.
+PAE rows give the alignment frame and columns give the position whose
+error is predicted. Returned PAE values use PyUnitWizard quantities in
+ångströms. The Tile retains artifact hashes, axes and selected local and
+summary fields. Supply the same PAE artifact again to read a block.
+Each read bounds encoded and decoded artifact bytes and returned matrix
+cells. The JSON reader parses the complete bounded input.
+
+For an AlphaFold 3 output, supply `provider="AlphaFold 3"`, the native
+coordinate entry ID as `model_id`, the exported `sample` identifier and
+optional `rank` and `version`. The manifest roles are `coordinates`,
+`confidence` and `summary`. For a standard protein complex with verified
+token axes, pass `("A", "B")` or `("B", "A")` to `tile.pae`. Use
+`tile.interface_confidence(("A", "B"))` for original chain-pair scores
+with a stated summary axis. Monomer interface queries are inapplicable.
+A missing confidence field is `not_stated`. A supplied field whose axis
+cannot be bound is `unavailable`. A contradictory sample, digest,
+coordinate axis or confidence value raises `ConnectorError`.
+[AlphaFold 3 output format](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md)
 New context @2 accepts `sequenceStart`/`sequenceEnd` and the legacy
 `uniprotStart`/`uniprotEnd`: coexisting pairs must agree, and invalid or incomplete
 pairs cannot silently fall back to another alias. The complete `range_basis`

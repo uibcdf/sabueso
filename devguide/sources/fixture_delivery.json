@@ -1744,6 +1744,32 @@
       "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7"
     },
     {
+      "path": "temp_data/rcsb_structural_context/rcsb/3QST.json",
+      "source_id": "rcsb_pdb",
+      "sha256": "9e13b55b3e493e75a09936b8b9d46f872707139268583eb68517d1143c4e1133",
+      "bytes": 27544,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public assembly candidate control for 3QST/A2FT29, decoded and re-encoded GraphQL entry, captured 2026-12-11 UTC for Forgejo #163.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-11"
+    },
+    {
+      "path": "temp_data/rcsb_structural_context/rcsb_headers/3QST.xml.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "6f71077081b4e0fc0b73210025abd16f9a853b60fff760e6085e975bf2a7a0dd",
+      "bytes": 26437,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public assembly candidate control for 3QST/A2FT29, unchanged archive PDBML, captured 2026-12-11 UTC for Forgejo #163.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-11"
+    },
+    {
       "path": "temp_data/rcsb_1klg/uniprot/P01903.json",
       "source_id": "uniprot",
       "sha256": "e56f0007e432cdf5d6d116410db5c735eb3cce9a03afd390d2c627de5f917946",
@@ -1790,6 +1816,19 @@
       "statement": "https://rest.uniprot.org/help/license",
       "basis": "Original UniProtKB search response for exact TcTIM name and taxon. Licence, release, outcome and attribution are stated in temp_data/NOTICE.md.",
       "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666"
+    },
+    {
+      "path": "temp_data/rcsb_structural_context/uniprot/A2FT29.json",
+      "source_id": "uniprot",
+      "sha256": "355414117c0bbf9a497b92fd5ec7ae0b7fa25452583558c06f80189ca536897c",
+      "bytes": 12970,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "basis": "Public assembly candidate control for 3QST/A2FT29, unchanged UniProt API response, captured 2026-12-11 UTC for Forgejo #163.",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
+      "decision_reviewed": "2026-12-11"
     },
     {
       "path": "temp_data/pdbe_pisa/assembly__1TCD__1.json",

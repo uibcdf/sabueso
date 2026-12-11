@@ -690,11 +690,20 @@ class Card:
 
         return card_table(self, view, **options)
 
-    def predicted_structures(self) -> Dict[str, Any]:
+    @arg_digest()
+    def predicted_structures(
+        self, *, include_confidence=False, skip_digestion=False
+    ) -> Dict[str, Any]:
         """Predicted models (AlphaFold DB), apart from experimental structures (#57)."""
         from .structures import predicted_structures_view
 
-        return predicted_structures_view(self)
+        result = predicted_structures_view(self)
+        if include_confidence:
+            from .predicted_structures import confidence_link
+
+            for item in result["items"]:
+                item["confidence_tile"] = confidence_link(self, item)
+        return result
 
     def knowledge_state(self) -> Dict[str, Any]:
         """Per area and source: known, conflicting, not stated, not queried or
@@ -1112,6 +1121,20 @@ class Card:
         from .oligomer_explanation import explain_oligomer
 
         return explain_oligomer(self, agreement_rule)
+
+    @arg_digest()
+    def assembly_candidates(
+        self,
+        structure_ref=None,
+        *,
+        rcsb_client=None,
+        operation_budget=DEFAULT_OPERATION_BUDGET,
+        skip_digestion=False,
+    ):
+        """Read source-declared occurrences by biological assembly of this protein."""
+        from .assembly_candidates import assembly_candidates
+
+        return assembly_candidates(self, structure_ref, rcsb_client, operation_budget)
 
     @arg_digest()
     def assembly_generation(

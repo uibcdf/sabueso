@@ -57,6 +57,13 @@
 - `sabueso.tools.db.rcsb.explore_entry()` reads the source resource hierarchy.
   `rcsb.get_deposited_entities()` reads the inventory from an accession or
   from that captured resource. [Source contract](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
+- `Card.assembly_candidates()` reads biological assembly occurrences, target
+  alignment and ligand membership for the entries linked to the exact Card.
+- `Card.predicted_structures(include_confidence=True)` gives versioned links
+  when the stored record names the confidence artifacts.
+  `sabueso.get_prediction_confidence()` captures one supplied model in a Tile
+  with `plddt()`, `pae()` and `interface_confidence()`.
+  [Development API walkthrough](../docs/content/user/structures.md#read-local-and-interface-confidence-for-an-exact-model)
 
 This document records the public surface of release 0.14.0 and explicitly labelled
 future development additions. Anything not listed here, or not exported by `sabueso`, is internal.

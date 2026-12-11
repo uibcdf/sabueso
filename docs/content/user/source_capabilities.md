@@ -22,7 +22,8 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [3did](https://3did.irbbarcelona.org/) | 1 / 1 | none declared | 0 / 1 |
 | [AAindex](https://www.genome.jp/aaindex/) | 1 / 1 | none declared | 0 / 0 |
 | [AlphaFill](https://alphafill.eu/) | 1 / 2 | none declared | 1 / 0 |
-| [AlphaFold DB](https://alphafold.ebi.ac.uk/) | 2 / 3 | `predicted_structures` | 4 / 0 |
+| [AlphaFold 3 (supplied output)](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md) | 1 / 0 | none declared | 0 / 0 |
+| [AlphaFold DB](https://alphafold.ebi.ac.uk/) | 3 / 3 | `predicted_structures` | 4 / 0 |
 | [AlphaMissense](https://github.com/google-deepmind/alphamissense) | 1 / 1 | none declared | 2 / 0 |
 | [AmyPro](https://amypro.net/) | 1 / 2 | none declared | 0 / 1 |
 | [APPRIS](https://appris.bioinfo.cnio.es/) | 1 / 1 | none declared | 1 / 0 |
@@ -87,7 +88,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [ProBiS-Database](http://probis.cmm.ki.si/?what=database) | 1 / 1 | none declared | 0 / 1 |
 | [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 2 / 0 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | 1 / 1 | none declared | 0 / 0 |
-| [RCSB PDB](https://www.rcsb.org/) | 2 / 0 | none declared | 41 / 0 |
+| [RCSB PDB](https://www.rcsb.org/) | 2 / 0 | none declared | 43 / 0 |
 | [Reactome](https://reactome.org/) | 1 / 1 | `reactome` | 0 / 0 |
 | [Rhea](https://www.rhea-db.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |
@@ -100,7 +101,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [TTD (Therapeutic Target Database)](https://ttd.idrblab.cn/) | 1 / 1 | none declared | 0 / 1 |
 | [UniChem](https://www.ebi.ac.uk/unichem/) | 1 / 0 | none declared | 0 / 0 |
 | [UniParc (UniProt Archive)](https://www.uniprot.org/help/uniparc) | 1 / 1 | none declared | 1 / 0 |
-| [UniProtKB](https://www.uniprot.org/) | 3 / 2 | none declared | 12 / 0 |
+| [UniProtKB](https://www.uniprot.org/) | 3 / 2 | none declared | 13 / 0 |
 | [UniRef (UniProt)](https://www.uniprot.org/help/uniref) | 1 / 1 | `uniref` | 0 / 0 |
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [WikiPathways](https://www.wikipathways.org/) | 1 / 1 | none declared | 1 / 0 |

@@ -1,5 +1,19 @@
 # Sabueso — Decision Log
 
+## Expose source-backed structure inputs for Praxis (2026-12-11)
+
+`assembly_candidates@1` reads biological assembly declarations against
+the revision-matched deposited inventory. It preserves operator tuple
+order and member identity. Ligand absence requires a complete inventory.
+Praxis owns ranking and MolSysMT owns coordinate construction.
+
+`sabueso.prediction_confidence_tile@1` binds a single supplied prediction
+to explicit artifact digests. The native fields support each score and
+axis. Model versions, sample and rank retain their declared basis. PAE
+reads recheck the artifact digest and preserve row and column orientation.
+[Sabueso #163](https://git.uibcdf.org/MolI/sabueso/issues/163) ·
+[Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
+
 ## Distinguish deposited protein copies from canonical residue placement (2026-12-10)
 
 `deposited_molecule_groups@2` admits a molecule-only assignment under

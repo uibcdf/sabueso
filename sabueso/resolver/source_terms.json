@@ -43,6 +43,13 @@
     "Original archival files may be redistributed freely. Modified files require parent-file attribution. Parent AlphaFold policies apply where applicable. BSD software licence is not assigned to data; the policy does not name a separate Creative Commons licence."
    ]
   },
+  "AlphaFold 3": {
+   "registry_id": "alphafold_3",
+   "licence": "NOT-STATED",
+   "attribution": "AlphaFold 3 output, Google DeepMind. Artifact origin is supplied by the caller.",
+   "statement": "https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md",
+   "reviewed": "2026-12-11"
+  },
   "AlphaFold DB": {
    "registry_id": "alphafold_db",
    "licence": "CC-BY-4.0",

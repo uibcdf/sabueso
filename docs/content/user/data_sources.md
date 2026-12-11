@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 86, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
+Summary: in use 87, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
 
 ## In use
 
@@ -67,7 +67,8 @@ Summary: in use 86, evaluating 11, queued 2, deferred 37, retired 3, out of scop
 | [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | Chemical space, synthesis, ADMET and safety | PUG REST (compounds by CID; structure lookups by SMILES or InChI, | US public domain (NLM policy); depositor terms may apply | 2026-02-07 |
 | [UniChem](https://www.ebi.ac.uk/unichem/) | Chemical space, synthesis, ADMET and safety | REST API | No restrictions of its own; the linked resources' rights apply | 2026-09-23 |
 | [STRING](https://string-db.org/) | Protein–protein interactions and structural modulation | REST API | CC BY 4.0 | 2026-02-07 |
-| [AlphaFold DB](https://alphafold.ebi.ac.uk/) | Macromolecular structures, models and dynamics | REST API; explicit supplied single-model plain/gzip ModelCIF metadata, with no implicit archive/API fallback. | CC BY 4.0 | 2026-09-25 |
+| [AlphaFold DB](https://alphafold.ebi.ac.uk/) | Macromolecular structures, models and dynamics | REST API; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts. | CC BY 4.0 | 2026-09-25 |
+| [AlphaFold 3 (supplied output)](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md) | Macromolecular structures, models and dynamics | Explicit local artifact manifest with SHA-256 digests. | Depends on the supplied artifacts | 2026-12-11 |
 | [Gene Ontology annotations](https://geneontology.org/) | Targets, sequence and basic pharmacology | via UniProt cross-references | CC BY 4.0 | 2026-09-23 |
 | [IntAct](https://www.ebi.ac.uk/intact/) | Protein–protein interactions and structural modulation | REST PSICQUIC single-page query; also via UniProt | CC BY 4.0 | 2026-09-23 |
 | [Rhea](https://www.rhea-db.org/) | Targets, sequence and basic pharmacology | via UniProt | CC BY 4.0 | 2026-09-23 |

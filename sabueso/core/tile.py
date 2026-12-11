@@ -13,11 +13,13 @@ PDB_TILE = re.compile(r"sabueso:tile/pdb_entry/pdb:[0-9][A-Z0-9]{3}\Z")
 DISEASE_FORMAT = "sabueso.disease_tile@1"
 DISEASE_TILE = re.compile(r"sabueso:tile/disease/mondo:MONDO:[0-9]+\Z")
 ASSEMBLY_FORMAT = "sabueso.pdb_assembly_tile@1"
+PREDICTION_CONFIDENCE_FORMAT = "sabueso.prediction_confidence_tile@1"
 ASSEMBLY_ID = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 KINDS = {
     FORMAT: "pdb_entry",
     DISEASE_FORMAT: "disease",
     ASSEMBLY_FORMAT: "pdb_assembly",
+    PREDICTION_CONFIDENCE_FORMAT: "prediction_confidence",
     "sabueso.publication_tile@1": "publication",
     "sabueso.assay_tile@1": "assay",
     "sabueso.clinical_study_tile@1": "clinical_study",
@@ -27,6 +29,9 @@ PATTERNS = {
     DISEASE_FORMAT: DISEASE_TILE,
     ASSEMBLY_FORMAT: re.compile(
         rf"sabueso:tile/pdb_assembly/pdb_assembly:[0-9][A-Z0-9]{{3}}:{ASSEMBLY_ID}\Z"
+    ),
+    PREDICTION_CONFIDENCE_FORMAT: re.compile(
+        r"sabueso:tile/prediction_confidence/(alphafold|alphafold3):[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z"
     ),
     "sabueso.publication_tile@1": re.compile(
         r"sabueso:tile/publication/(pubmed|pmc|doi):[^\s@#]+\Z"
@@ -195,6 +200,63 @@ class Tile:
 
             return with_pisa(tile, pisa_client)
         return tile
+
+    @arg_digest()
+    def plddt(self, chain_id, *, region=None, skip_digestion=False):
+        """Read pLDDT on the source atom or coordinate-residue axis."""
+        from sabueso._private.argdigest.argument.chain_id import digest_chain_id
+
+        from .prediction_confidence import confidence_plddt
+
+        return confidence_plddt(self, digest_chain_id(chain_id), region)
+
+    @arg_digest()
+    def pae(
+        self,
+        path,
+        chain_pair,
+        *,
+        aligned_region=None,
+        predicted_region=None,
+        max_encoded_bytes=32 * 1024**2,
+        max_decoded_bytes=32 * 1024**2,
+        operation_budget=100_000,
+        skip_digestion=False,
+    ):
+        """Read an ordered block from the exact PAE artifact pinned by this Tile."""
+        from sabueso._private.argdigest.argument.chain_pair import digest_chain_pair
+        from sabueso._private.argdigest.argument.max_decoded_bytes import (
+            digest_max_decoded_bytes,
+        )
+        from sabueso._private.argdigest.argument.max_encoded_bytes import (
+            digest_max_encoded_bytes,
+        )
+        from sabueso._private.argdigest.argument.operation_budget import (
+            digest_operation_budget,
+        )
+        from sabueso._private.argdigest.argument.path import digest_path
+
+        from .prediction_confidence import pae_block
+
+        return pae_block(
+            self,
+            digest_path(path),
+            digest_chain_pair(chain_pair),
+            aligned_region,
+            predicted_region,
+            digest_max_encoded_bytes(max_encoded_bytes),
+            digest_max_decoded_bytes(max_decoded_bytes),
+            digest_operation_budget(operation_budget),
+        )
+
+    @arg_digest()
+    def interface_confidence(self, chain_pair, *, skip_digestion=False):
+        """Read source-declared chain-pair metrics in the requested order."""
+        from sabueso._private.argdigest.argument.chain_pair import digest_chain_pair
+
+        from .prediction_confidence import interface_confidence
+
+        return interface_confidence(self, digest_chain_pair(chain_pair))
 
     @arg_digest()
     def save_reading(

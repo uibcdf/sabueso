@@ -5,6 +5,17 @@ Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 
+## Assembly inventory and prediction confidence for Praxis
+
+`Card.assembly_candidates()` gives the biological assembly inventory,
+target copies, source-backed residue coverage and ligand membership before
+loading coordinates. `get_prediction_confidence()` opens a digest-bound
+Tile for one supplied model and its confidence artifacts. Local confidence,
+oriented PAE blocks and reported interface metrics have explicit axes.
+[Usage](../docs/content/user/structures.md) ·
+[Sabueso #163](https://git.uibcdf.org/MolI/sabueso/issues/163) ·
+[Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
+
 ## Verify the two 2V5B assemblies against the same deposited model
 
 `Card.find_in` locates the author-defined monomer at molecule index 0.

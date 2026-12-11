@@ -180,3 +180,44 @@ def predicted_structures_view(card, *, include_range_aliases=True):
         }
         items.append(item)
     return {"items": sorted(items, key=lambda item: item["model_ref"])}
+
+
+def confidence_link(card, item):
+    """Use the original versioned model record for a confidence artifact link."""
+    import re
+
+    subject, version = item["model_ref"], item["model_version"]
+    if (
+        not re.fullmatch(r"alphafold:AF-[A-Za-z0-9-]+", subject)
+        or type(version) is not int
+    ):
+        return None
+    if item["qualifier_conflicts"].get("model_version"):
+        return None
+    model_id = subject.partition(":")[2]
+    root = f"https://alphafold.ebi.ac.uk/files/{model_id}"
+    coordinates = f"{root}-model_v{version}.cif"
+    pae = f"{root}-predicted_aligned_error_v{version}.json"
+    matches = []
+    for identifier in item["source_assertion_ids"]:
+        assertion = card.source_assertion_store.get(identifier) or {}
+        value = assertion.get("asserted_value", {})
+        model = value.get("model", {}) if isinstance(value, dict) else {}
+        if (
+            assertion.get("source", {}).get("name") == "AlphaFold DB"
+            and value.get("object_ref") == subject
+            and model.get("latestVersion") == version
+            and model.get("cifUrl") == coordinates
+        ):
+            matches.append((identifier, model))
+    if len(matches) != 1:
+        return None
+    assertion_id, model = matches[0]
+    return {
+        "tile_id": "sabueso:tile/prediction_confidence/" + subject,
+        "model_ref": subject,
+        "version": version,
+        "source_assertion_id": assertion_id,
+        "coordinates": coordinates,
+        "pae": pae if model.get("paeDocUrl") == pae else None,
+    }

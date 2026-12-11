@@ -1254,7 +1254,7 @@ resources:
     description: Predicted structural models with per-residue confidence (pLDDT) and PAE.
     since: 2026-09-25
     reason: Structural representation of proteins without experimental structures, kept apart from experimental ones.
-    access: REST API; explicit supplied single-model plain/gzip ModelCIF metadata, with no implicit archive/API fallback.
+    access: REST API; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.
     licence: CC BY 4.0
     terms:
       source_names: ["AlphaFold DB"]
@@ -1262,8 +1262,26 @@ resources:
       attribution: "AlphaFold Protein Structure Database, DeepMind and EMBL-EBI (https://alphafold.ebi.ac.uk/), CC BY 4.0"
       statement: https://alphafold.ebi.ac.uk/faq
       reviewed: 2026-09-29
-    module: [sabueso.tools.db.alphafold, sabueso.mappings.alphafold, sabueso.tools.db.alphafold_modelcif, sabueso.mappings.alphafold_modelcif_v1, sabueso.mappings.alphafold_modelcif_reference_v1]
-    links: ["#57", "#148"]
+    module: [sabueso.tools.db.alphafold, sabueso.mappings.alphafold, sabueso.tools.db.alphafold_modelcif, sabueso.mappings.alphafold_modelcif_v1, sabueso.mappings.alphafold_modelcif_reference_v1, sabueso.core.prediction_confidence]
+    links: ["#57", "#148", "https://git.uibcdf.org/MolI/sabueso/issues/164"]
+  - id: alphafold_3
+    name: AlphaFold 3 (supplied output)
+    url: https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md
+    category: structures_models
+    status: in_use
+    description: Atom pLDDT, token PAE and reported global and chain-pair metrics for one supplied prediction sample.
+    since: 2026-12-11
+    reason: Read confidence for exact models supplied by the caller.
+    access: Explicit local artifact manifest with SHA-256 digests.
+    licence: Depends on the supplied artifacts
+    terms:
+      source_names: ["AlphaFold 3"]
+      licence: NOT-STATED
+      attribution: "AlphaFold 3 output, Google DeepMind. Artifact origin is supplied by the caller."
+      statement: https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md
+      reviewed: 2026-12-11
+    module: [sabueso.core.prediction_confidence]
+    links: ["https://git.uibcdf.org/MolI/sabueso/issues/164"]
   - id: gene_ontology
     name: Gene Ontology annotations
     url: https://geneontology.org/

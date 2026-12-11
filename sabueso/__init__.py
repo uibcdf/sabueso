@@ -27,6 +27,7 @@ from sabueso.core.extraction_store import ExtractionStore
 from sabueso.core.knowledge_store import KnowledgeStore
 from sabueso.core.migration import migrate_card, refresh_card
 from sabueso.core.packets import KnowledgePacket, KnowledgeQuery, compose_packet
+from sabueso.core.prediction_confidence import get_prediction_confidence
 from sabueso.core.tables import to_dataframe
 from sabueso.core.tile import Tile
 from sabueso.tools.card.disease import (
@@ -87,6 +88,7 @@ __all__ = [
     "get_card",
     "get_deck",
     "get_tile",
+    "get_prediction_confidence",
     "query",
     "list_properties",
     "Tile",

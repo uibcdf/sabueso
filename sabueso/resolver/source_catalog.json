@@ -113,6 +113,33 @@
    }
   },
   {
+   "id": "alphafold_3",
+   "name": "AlphaFold 3 (supplied output)",
+   "url": "https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md",
+   "category": "structures_models",
+   "status": "in_use",
+   "description": "Atom pLDDT, token PAE and reported global and chain-pair metrics for one supplied prediction sample.",
+   "since": "2026-12-11",
+   "reason": "Read confidence for exact models supplied by the caller.",
+   "access": "Explicit local artifact manifest with SHA-256 digests.",
+   "licence": "Depends on the supplied artifacts",
+   "terms": {
+    "source_names": [
+     "AlphaFold 3"
+    ],
+    "licence": "NOT-STATED",
+    "attribution": "AlphaFold 3 output, Google DeepMind. Artifact origin is supplied by the caller.",
+    "statement": "https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md",
+    "reviewed": "2026-12-11"
+   },
+   "module": [
+    "sabueso.core.prediction_confidence"
+   ],
+   "links": [
+    "https://git.uibcdf.org/MolI/sabueso/issues/164"
+   ]
+  },
+  {
    "id": "alphafold_db",
    "name": "AlphaFold DB",
    "url": "https://alphafold.ebi.ac.uk/",
@@ -121,7 +148,7 @@
    "description": "Predicted structural models with per-residue confidence (pLDDT) and PAE.",
    "since": "2026-09-25",
    "reason": "Structural representation of proteins without experimental structures, kept apart from experimental ones.",
-   "access": "REST API; explicit supplied single-model plain/gzip ModelCIF metadata, with no implicit archive/API fallback.",
+   "access": "REST API; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.",
    "licence": "CC BY 4.0",
    "terms": {
     "source_names": [
@@ -137,11 +164,13 @@
     "sabueso.mappings.alphafold",
     "sabueso.tools.db.alphafold_modelcif",
     "sabueso.mappings.alphafold_modelcif_v1",
-    "sabueso.mappings.alphafold_modelcif_reference_v1"
+    "sabueso.mappings.alphafold_modelcif_reference_v1",
+    "sabueso.core.prediction_confidence"
    ],
    "links": [
     "#57",
-    "#148"
+    "#148",
+    "https://git.uibcdf.org/MolI/sabueso/issues/164"
    ]
   },
   {
@@ -3840,10 +3869,27 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "alphafold_3": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.core.prediction_confidence.get_prediction_confidence"
+    ],
+    "mapping_functions": [],
+    "client_classes": [],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "alphafold_db": {
     "adoption_status": "in_use",
     "via": null,
     "get_functions": [
+     "sabueso.core.prediction_confidence.get_prediction_confidence",
      "sabueso.tools.db.alphafold.get_prediction",
      "sabueso.tools.db.alphafold_modelcif.get_modelcif_metadata"
     ],
@@ -6323,7 +6369,9 @@
       "temp_data/rcsb_structural_context/rcsb_core/polymer_entity/1TCD/1.json",
       "temp_data/rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/A.json",
       "temp_data/rcsb_structural_context/rcsb_core/polymer_entity_instance/1TCD/B.json",
-      "temp_data/rcsb_structural_context/rcsb_headers/1TCD.xml.gz"
+      "temp_data/rcsb_structural_context/rcsb_headers/1TCD.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb/3QST.json",
+      "temp_data/rcsb_structural_context/rcsb_headers/3QST.xml.gz"
      ],
      "local_only": []
     },
@@ -6823,7 +6871,8 @@
       "temp_data/rcsb_headers/uniprot/P69905.json",
       "temp_data/rcsb_1klg/uniprot/P01903.json",
       "temp_data/uniprot_search/TIM__5693.json",
-      "temp_data/uniprot_search/tctim_exact_20261208.json"
+      "temp_data/uniprot_search/tctim_exact_20261208.json",
+      "temp_data/rcsb_structural_context/uniprot/A2FT29.json"
      ],
      "local_only": []
     },
@@ -7041,6 +7090,7 @@
    "name": "Macromolecular structures, models and dynamics",
    "in_use": [
     "alphafill",
+    "alphafold_3",
     "alphafold_db",
     "cath",
     "ecod",
