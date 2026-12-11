@@ -106,4 +106,10 @@ The 8 Å limit accepted and the 0.1 Å limit rejected the donor. Reopening
 the accepted H5MSM preserved the 89 original coordinates and matched the
 confidence evidence in Recorda. The test used the public MolSysMT reader
 fix at `2bbad62257bd58123d620cdd3f9fd18d45f83854`.
+The source checkpoint is `e37c4f4b4afa7132f6e634c2d08c750ae42114ed` on the
+Praxis branch `checkpoint-af3-residue-donor`. The tests read the pinned
+original AURKA–TPX2 files and use Sabueso `2914b5cb` and Recorda `90017534`.
+An independent shallow checkout of the Praxis commit passed all six
+targeted donor and confidence tests with those providers.
+[Praxis checkpoint](https://git.uibcdf.org/MolI/praxis/commit/e37c4f4b4afa7132f6e634c2d08c750ae42114ed) ·
 [Praxis receiving report in Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
