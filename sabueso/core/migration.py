@@ -46,6 +46,16 @@ MIGRATION_RULE = "card_migration@1"
 SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     "0.3.15": [
         {
+            "path": "relationships.<predicate>.qualifier_conflicts",
+            "filled_by": "relationship_conflict_columns@2",
+            "explicit_only": True,
+        },
+        {
+            "path": "entities",
+            "filled_by": "entity_glossary@2",
+            "explicit_only": True,
+        },
+        {
             "path": "identifiers.refseq",
             "filled_by": "refseq",
             "explicit_only": True,
@@ -800,10 +810,11 @@ def within_line_gaps(
     return gaps
 
 
-def migrate_card(data: Dict[str, Any], store: Any = None) -> Any:
+def migrate_card(data: Dict[str, Any], store: Any = None, *, expected_ref=None) -> Any:
     """A card of the current schema from stored card data; see the module docstring."""
     from .card import CARD_SCHEMA_VERSION, Card
-    from .quantities import seal
+    from .entities import GLOSSARY_RULE
+    from .quantities import CONFLICT_COLUMNS_RULE, seal
     from .snapshot import snapshot_id
 
     original = copy.deepcopy(dict(data))
@@ -818,6 +829,13 @@ def migrate_card(data: Dict[str, Any], store: Any = None) -> Any:
         raise StorageError(
             f"Card {meta.get('card_id')} has schema {meta['schema_version']}, newer than {CARD_SCHEMA_VERSION}; it cannot be migrated backwards."
         )
+    # Check readable input before generating any replacement seal. A migration
+    # cannot supply an independent original pin by hashing its own input.
+    original_card = None
+    if same_line(stated, current):
+        original_card = Card.from_dict(original, expected_ref=expected_ref)
+    elif expected_ref is not None:
+        raise StorageError("Pinned replay requires a readable original schema line.")
     records: List[Dict[str, Any]] = []
     work = copy.deepcopy(original)
     version = stated
@@ -845,18 +863,26 @@ def migrate_card(data: Dict[str, Any], store: Any = None) -> Any:
         )
         version = nxt
     from_version = f"{version[0]}.{version[1]}.{version[2]}"
-    if version != current:
+    converted = []
+    if original_card is not None:
+        if original_card._legacy_conflict_seal:
+            converted.append(CONFLICT_COLUMNS_RULE)
+        if original_card._original_glossary is not None:
+            converted.append(GLOSSARY_RULE)
+    if version != current or converted:
         gaps = within_line_gaps(work, from_version, CARD_SCHEMA_VERSION)
         records.append(
             {
                 "from": from_version,
                 "to": CARD_SCHEMA_VERSION,
                 "step": "within_line",
-                "converted": [],
+                "converted": converted,
                 "gaps": gaps,
             }
         )
     work["meta"]["schema_version"] = CARD_SCHEMA_VERSION
+    if original_card is not None:
+        work["entities"] = original_card.entities()
     stamp = {
         "rule": MIGRATION_RULE,
         "at": _now(),
@@ -869,9 +895,9 @@ def migrate_card(data: Dict[str, Any], store: Any = None) -> Any:
     work["quantities"] = seal(work)
     migrated = Card.from_dict(work)
     if store is not None:
-        if same_line(stated, current):
+        if original_card is not None:
             store.save(
-                Card.from_dict(original),
+                original_card,
                 note=f"schema {meta.get('schema_version')}, before migration",
             )
         store.save(migrated, note=f"migrated to schema {CARD_SCHEMA_VERSION}")

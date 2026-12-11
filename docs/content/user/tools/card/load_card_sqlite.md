@@ -27,5 +27,6 @@ print(card.get("identifiers.uniprot")["value"])
 ## Notes
 
 - If `card_id` is omitted, the latest row is returned.
-- The card's quantities seal is verified; a card changed outside Sabueso is refused with
-  `StorageError`.
+- The loader verifies the quantity seal. Pass `expected_ref=ref` to
+  check the complete selected Card against a previously saved snapshot.
+  A mismatch raises `StorageError`.

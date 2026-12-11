@@ -967,6 +967,13 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 
 ## Behavior-based gate selection
 
+For legacy Card integrity run `test_legacy_card_integrity_offline.py`
+alongside quantities, entity glossary, qualifier parents, derivation
+applications, schema, migration and storage. Check both external pins,
+mixed seal coverage, unverified migration refusal, typed lookup, mutation
+and unchanged frozen forms. Include saved literal reading, Deck and
+query detachment when changing the historical projection.
+
 For RefSeq structural references, run `test_refseq_structures_offline.py`
 with RefSeq Card, AlphaFold complex, source acquisition and archive
 checks. Exercise the exact accession echo, UID binding, lookup limits,

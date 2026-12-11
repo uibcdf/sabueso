@@ -153,7 +153,7 @@ def _subjects(values, *, inventory=None, detach):
     for i, value in enumerate(values):
         if isinstance(value, Card):
             if id(value) not in copies:
-                card = Card.from_dict(value.to_dict()) if detach else value
+                card = value._detached_copy() if detach else value
                 ref = card.pinned_ref() if card.id else card.snapshot_id()
                 copies[id(value)] = (card, ref)
             card, ref = copies[id(value)]

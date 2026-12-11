@@ -1,5 +1,42 @@
 # Sabueso — Card Schema Notes
 
+## Historical Card integrity
+
+Under [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131)
+the 0.3.15 writer uses `relationship_conflict_columns@2` and
+`entity_glossary@2` in existing fields. Published files, their
+schema definitions and the snapshot hash algorithm stay fixed.
+
+1. Raw input must supply the complete negotiated PyUnitWizard columns.
+   An original missing coverage of conflict quantities needs a matching
+   independent Card pin. Check all units against the current closed paths
+   and verify exactly the narrower historical bundle. That bundle included
+   conflicts on rows with derivation applications. The exception never
+   permits an arbitrary subset. Writing again covers all conflicts. The
+   seal is derived and excluded from the Card content hash.
+2. Only nonblank text supplies qualifier-derived names, types and identifiers.
+   Polymer partners and ligands require lists of mapping rows. UniProt
+   partner IDs require a list. Keep literal input and independently declared
+   relationships. Preserve malformed context for inspection.
+3. A supplied glossary must reproduce the typed projection. If it differs,
+   the reader requires the original pin and an exact reconstruction under
+   `entity_glossary@1`. Expose only the typed glossary through live entity
+   lookups. Preserve the historical serialized glossary, including its
+   absence on the 0.3.0 control, while the complete state is unchanged.
+   A changed state receives the typed projection.
+4. A stored snapshot, a bound saved capture or a caller's `expected_ref`
+   supplies the identity check. Standalone JSON, SQLite and dictionary
+   readers accept the whole-Card pin. Migration verifies readable originals
+   before resealing and records conversions under
+   `quality.migration[].steps[].converted`. For older exchange files
+   without the necessary reference, recover an independently saved original
+   or obtain a fresh capture.
+
+See the [decision](DECISIONS.md#verify-legacy-card-content-before-interpretation-2026-12-11)
+and [raw and pinned controls](../tests/core/test_legacy_card_integrity_offline.py).
+
+## Additions and historical scope
+
 Schema 0.3.15 optionally anchors a protein Card to `identifiers.refseq`
 using an exact accession.version. `annotations.refseq_record_comment`
 retains the original NCBI comment, including provisional annotation.
@@ -373,9 +410,9 @@ the card's own entity. Structures, publications and terms are not entities.
 - **Merging.** Records merge only where a source states they are one entity: a
   resolved identity, `same_as` links, or the ChEMBL and DrugBank ids PDBe-KB states for
   a ligand.
-- **Derivation.** It is derived from the relationships and the resolved identities, and
-  rebuilt deterministically whenever the card is stored. On loading, only the resolved
-  identities are taken from it.
+- **Derivation.** Relationships and resolved identities determine the glossary.
+  [Historical Card integrity](#historical-card-integrity) describes the two
+  projection rules and original replay.
 - **References.** Relationships keep citing the record their source gave; curated
   bioactivities cite `molecule_ref`. `Card.entity(ref)` finds any record's entity.
 
@@ -824,9 +861,8 @@ A Relationship is first-class, traceable knowledge:
   retain extra values for inspection; they are not additional source assertions.
   Application qualifier/conflict quantities use separately negotiated/sealed
   columns, with the same units as their relationship paths. Merged relationship
-  alternatives are also sealed when the application contract is present. Legacy
-  records without that contract retain their original column inventory; the
-  historical conflict-quantity limit is tracked in #157.
+  alternatives are sealed independently of the application contract.
+  [Historical Card integrity](#historical-card-integrity) covers older originals.
 - **SourceAssertions that support a relationship** use
   `field_path = relationships.<predicate>`.
   UniProt binding-site features keep their `ligand` (`name`, ChEBI `id`, and the `label`

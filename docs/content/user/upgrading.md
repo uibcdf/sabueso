@@ -21,7 +21,9 @@ Every card states the card schema it was written with (`meta.schema_version`):
 | 0.14.0 | 0.3.13 |
 | 0.13.0 | 0.3.12 |
 
-- A card of an older version of the same line (`0.3.x`) is read as it is.
+- A Card from the same line (`0.3.x`) retains its schema on read.
+  [Two historical cases](storage.md#reopen-an-older-card-against-its-original-reference)
+  require the original snapshot reference.
 - A card of a newer version of the line is read with a warning, keeping the keys this
   version does not know.
 - A card of another line is refused until a migration exists.
@@ -32,7 +34,8 @@ To bring an older card up to date, and to know what it lacks:
 import json
 import sabueso
 
-data = json.load(open("old_card.json"))
+with open("old_card.json", encoding="utf-8") as stream:
+    data = json.load(stream)
 card = sabueso.migrate_card(data)
 for step in card.quality["migration"][-1]["steps"]:
     for gap in step["gaps"]:
@@ -44,6 +47,10 @@ refreshed, _ = sabueso.refresh_card(card, curations="curation.jsonl")
 print(refreshed.quality["migration"][-1]["completed"])
 ```
 
+- Migration checks the input before writing a new quantity seal. Use
+  `sabueso.migrate_card(data, expected_ref=ref, store=store)` with the
+  reference you kept when saving the original. The migration record
+  lists any glossary and conflict-column conversions under `converted`.
 - The original is never changed. With `store=` (a `KnowledgeStore`), the original and
   the migrated card are kept as two revisions of one card.
 - `refresh_card` rebuilds the card with the options it records, re-applies curations

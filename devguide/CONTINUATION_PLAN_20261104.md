@@ -12,14 +12,15 @@ follow-up to [#168](https://git.uibcdf.org/MolI/sabueso/issues/168) is
 implemented. Keep structural links, molecular identity, coordinate mapping
 and template selection separate. Praxis owns selection.
 
-1. **Next technical task.** Reproduce both legacy Card integrity
-   cases in [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) before
-   choosing a reader or migration change. Compare raw loading with exact
-   pinned replay. Preserve the meaning of every saved original.
-2. **Work needing a decision or a participant.** Keep the native comparison
+Both [legacy Card integrity cases](CHECKPOINT.md#legacy-card-integrity)
+from [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) now have
+raw refusal, pinned replay and explicit migration checks.
+
+1. **Default decisions.** Keep the native comparison
    default in [#127](https://git.uibcdf.org/MolI/sabueso/issues/127) and
    measurement defaults in [#129](https://git.uibcdf.org/MolI/sabueso/issues/129)
-   unchanged pending review. Schedule the structural tasks in
+   unchanged pending review.
+2. **Independent sessions.** Schedule the structural tasks in
    [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks
    in [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) when independent
    reviewers are available.

@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Verify legacy Card content before interpretation (2026-12-11)
+
+[Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131) joins
+the historical #157 and #182 cases. The Card hash covers literal
+relationships and the serialized glossary. It excludes the derived
+quantity seal. This permits a complete seal on the next write while
+retaining the original snapshot identity. A changed glossary would
+change the identity, so the reader preserves the exact old projection
+only for the unchanged state. Live entity lookup always uses typed inputs.
+
+Allow the narrower historical columns and original glossary only after
+matching the original pin and verifying their respective historical
+rules. Recheck the rebuilt content against the pin. A matching pin
+cannot excuse a failed original seal or a made-up glossary. A migration
+performs the same intake before recording any conversion. No automatic
+migration or recovery by guessing a version from an input filename.
+See the [reader contract](SCHEMA.md#historical-card-integrity).
+
 ## Keep RefSeq structural references separate from identity (2026-12-11)
 
 An exact RefSeq protein Card may hold its sequence and locus without

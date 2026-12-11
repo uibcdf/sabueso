@@ -328,11 +328,12 @@ not promise exact old requests. See [the correction](pending_proposals/comparati
   execution/output association. Their `recorded_context` is not an original
   application; do not transfer the first singular derivation's certification to
   every qualifier alternative or claim refresh recovers historical applications.
-- **Legacy conflict quantities ([#157](https://github.com/uibcdf/sabueso/issues/157)):**
-  raw legacy Card loading does not seal quantities in relationship qualifier
-  alternatives. The original external snapshot pin detects the demonstrated
-  content edit. New derivation-application outputs and their merged alternatives
-  are sealed; define a versioned historical route without rewriting old originals.
+- **Legacy files without an independent reference.** [Historical Card
+  integrity](SCHEMA.md#historical-card-integrity) covers the narrower
+  conflict seal and historical glossary projection under Forgejo #131.
+  A current hash computed from an unverified exchange file cannot establish
+  what the author originally stored. Recover the original reference or
+  rebuild from the sources.
 - **Historical structure-contact mapping basis (#148):** new RCSB mappings now
   retain original inputs and scoped `rcsb_ligand_contacts@1` derivation, with
   explicit unidentified instances and ambiguous mappings. The

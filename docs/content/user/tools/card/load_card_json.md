@@ -30,4 +30,5 @@ print(card.quantity("sequence.molecular_weight"))  # a quantity, with its unit
 - The card's quantities seal is verified on the way in. A card changed outside Sabueso
   (a hand-edited value or unit, a removed seal) is refused with `StorageError`; there is
   no default unit.
-- `Card.from_json(path)` does the same.
+- Pass `expected_ref=ref` to check the complete Card against a previously
+  saved snapshot reference. `Card.from_json` accepts the same keyword.

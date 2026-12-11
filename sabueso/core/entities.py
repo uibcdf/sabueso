@@ -148,8 +148,59 @@ def _subject_ref(card: Any) -> str | None:
     return card_id[len(prefix) :] if card_id.startswith(prefix) else None
 
 
-def build_entities(card: Any) -> Dict[str, Any]:
-    """The card's glossary, derived from its relationships and stored identities."""
+GLOSSARY_RULE = "entity_glossary@2"
+ORIGINAL_GLOSSARY_RULE = "entity_glossary@1"
+
+
+def _text(value):
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def _typed_qualifiers(predicate, qualifiers):
+    """Read only supported inner values, leaving every source row untouched."""
+    if predicate != "has_structure":
+        return {key: _text(value) for key, value in qualifiers.items()}
+
+    partners, ligands = [], []
+    rows = qualifiers.get("other_entities")
+    for row in rows if isinstance(rows, list) else ():
+        if not isinstance(row, dict):
+            continue
+        identifiers = row.get("uniprot")
+        polymer = _text(row.get("polymer_entity"))
+        if identifiers is None or identifiers == []:
+            if not polymer:
+                continue
+            accessions = []
+        elif isinstance(identifiers, list):
+            accessions = [value for value in identifiers if _text(value)]
+            if not accessions:
+                continue
+        else:
+            continue
+        partners.append(
+            {
+                "polymer_entity": polymer,
+                "uniprot": accessions,
+                "description": _text(row.get("description")),
+            }
+        )
+    rows = qualifiers.get("ligands")
+    for row in rows if isinstance(rows, list) else ():
+        if isinstance(row, dict) and _text(row.get("comp_id")):
+            ligands.append(
+                {
+                    "comp_id": row["comp_id"],
+                    "description": _text(row.get("description")),
+                }
+            )
+    return {"other_entities": partners, "ligands": ligands}
+
+
+def build_entities(card: Any, *, rule=GLOSSARY_RULE) -> Dict[str, Any]:
+    """Use typed context for live knowledge and the original rule only for replay."""
+    if rule not in (GLOSSARY_RULE, ORIGINAL_GLOSSARY_RULE):
+        raise ValueError("Unknown entity glossary rule.")
     g = _Glossary()
     subject = _subject_ref(card)
     entity_type = card.meta.get("entity_type") or "unknown"
@@ -169,6 +220,8 @@ def build_entities(card: Any) -> Dict[str, Any]:
         # explicit relationship endpoints/predicates retain their own meaning.
         qualifiers = rel.get("qualifiers")
         q = qualifiers if isinstance(qualifiers, dict) else {}
+        if rule == GLOSSARY_RULE:
+            q = _typed_qualifiers(predicate, q)
         if predicate == "same_as" and (
             str(obj).startswith("mondo:") or q.get("source") == "MedGen"
         ):

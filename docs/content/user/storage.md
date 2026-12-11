@@ -18,8 +18,8 @@ Card persistence:
 
 - `card.to_json(path)`
 - `card.to_sqlite(path, table='cards', id_field=None)`
-- `Card.from_json(path)`
-- `Card.from_sqlite(path, table='cards', card_id=None)`
+- `Card.from_json(path, expected_ref=None)`
+- `Card.from_sqlite(path, table='cards', card_id=None, expected_ref=None)`
 
 Deck persistence:
 
@@ -66,6 +66,38 @@ store.relationships(object_ref="chembl:CHEMBL1288605", predicate="has_bioactivit
   compressed. A store written by Sabueso 0.7.0 or earlier is upgraded in place the
   first time a newer Sabueso opens it; older versions of Sabueso cannot open it after
   that.
+
+### Reopen an older Card against its original reference
+
+Keep the whole reference returned by `store.save(card)` or
+`card.pinned_ref()` alongside your project record. The store checks
+its own snapshot references automatically. To check a separate copy
+against a reference you already trust, pass it as `expected_ref`.
+
+```python
+from sabueso.core.card import Card
+
+reopened = Card.from_json("protein.card.json", expected_ref=ref)
+assert reopened.pinned_ref() == ref
+```
+
+`Card.from_dict`, `Card.from_sqlite`, `load_card_json` and
+`load_card_sqlite` accept the same keyword. The reference must name
+one complete Card snapshot. Computing a new hash from the file being
+checked cannot establish its original contents.
+
+Two historical cases require this check. Some older files left physical
+quantities in conflicting alternatives outside the quantity seal. Some
+glossaries turned a nontext identifier into a record name. Without the
+original reference Sabueso refuses these files. Recover the original
+from a trusted store or rebuild from the sources if necessary.
+
+When reopening an original, `card.entities()` reads typed identifiers.
+The stored glossary remains available in the unchanged snapshot for
+literal inspection. Writing a Card seals every quantity alternative.
+The quantity seal is separate from the snapshot hash. Use
+[explicit migration](upgrading.md) to save the current interpretation
+as another revision.
 
 ### What the store knew on a date
 

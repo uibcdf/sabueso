@@ -472,14 +472,16 @@ class KnowledgeStore:
         if ref.startswith("sabueso:tile/"):
             return self.load_tile(ref)
         with self._session() as conn:
-            _, sid, item = self._resolve(conn, ref)
+            card_id, sid, item = self._resolve(conn, ref)
             if item:
                 raise StorageError(
                     f"{ref!r} names an item, not a card; use source_assertion() or "
                     "relationship()."
                 )
             data = self._assemble(conn, sid)
-        return Card.from_dict(data)
+        # _assemble verified the independent content address. The reader also
+        # checks that reconstruction preserves it, even on a latest-state read.
+        return Card._restore(data, pinned_ref(card_id, sid))
 
     def __contains__(self, ref: str) -> bool:
         try:

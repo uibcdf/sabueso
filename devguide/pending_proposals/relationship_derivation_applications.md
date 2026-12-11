@@ -62,8 +62,9 @@ Output-context physical quantities retain their original units in separate
 PyUnitWizard seal columns under `relationships.<predicate>.derivation_applications`.
 Both `qualifiers` and legacy `qualifier_conflicts` application contexts are sealed,
 as are the merged relationship alternatives when the new application contract is
-present. Original legacy seals keep their original column inventory; their
-unsealed conflict-quantity limit is separately tracked in [#157](https://github.com/uibcdf/sabueso/issues/157).
+present. The [Forgejo #131 follow-up](../SCHEMA.md#historical-card-integrity)
+extends new seals to every conflict quantity and checks the original
+inventory during pinned replay of [#157](https://github.com/uibcdf/sabueso/issues/157).
 External original pins still detect content changes; the reproduced gap concerns
 raw Card loading, not a bypass of verified pinned storage. Editing an
 application quantity without changing the original seal is refused on load.

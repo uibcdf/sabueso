@@ -6,8 +6,8 @@ outside Sabueso is refused on read; and the session's unit policy never changes 
 card stores.
 """
 
+import ast
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -293,19 +293,44 @@ def test_the_writer_refuses_a_quantity_where_none_was_negotiated(protein):
 # --- guard: no bare number leaves a quantity without a stated unit ---------------------------------
 
 
+def _unitless_calls(code):
+    def named(call, name):
+        return isinstance(call, ast.Call) and (
+            isinstance(call.func, ast.Name)
+            and call.func.id == name
+            or isinstance(call.func, ast.Attribute)
+            and call.func.attr == name
+        )
+
+    def targeted(call):
+        return any(arg.arg == "to_unit" for arg in call.keywords)
+
+    for node in ast.walk(ast.parse(code)):
+        if not named(node, "get_value") or targeted(node):
+            continue
+        if node.args and named(node.args[0], "convert") and targeted(node.args[0]):
+            continue
+        yield node.lineno
+
+
+def test_unit_guard_checks_whole_calls_and_ignores_comments():
+    assert list(
+        _unitless_calls(
+            'get_value(\n x, to_unit="angstrom"\n)\npuw.get_value(x)  # to_unit\n'
+            "puw.get_value(puw.convert(x, to_unit=unit))\nget_value(convert(x))"
+        )
+    ) == [4, 6]
+
+
 def test_no_value_is_extracted_without_a_target_unit():
     # Standard units belong to the user's session (uibcdf/moli#11); a value stripped of its
     # unit without `to_unit` is in whatever unit the session chose (uibcdf/molsysviewer#96).
     allowed = {
         "sabueso/core/quantities.py": 1
-    }  # verify(): the unit is checked on the line before
+    }  # _verify_columns(): the unit is checked on the line before
     offenders = {}
     for path in Path("sabueso").rglob("*.py"):
-        hits = [
-            line
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if re.search(r"\bget_value\(", line) and "to_unit" not in line
-        ]
+        hits = list(_unitless_calls(path.read_text(encoding="utf-8")))
         if len(hits) > allowed.get(path.as_posix(), 0):
             offenders[path.as_posix()] = hits
     assert offenders == {}

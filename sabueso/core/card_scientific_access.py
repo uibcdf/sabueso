@@ -142,7 +142,7 @@ class _CapturedCard:
     def __init__(self, capture):
         from .card import Card
 
-        self._card = Card.from_dict(capture.data)
+        self._card = Card._restore(deepcopy(capture.data), capture.pin)
         self._pin = capture.pin
 
     def __getattr__(self, name):

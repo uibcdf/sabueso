@@ -1257,8 +1257,15 @@ def _check_capture(data):
     from .quantities import verify
     from .schema_version import check_card_schema
 
-    check_card_schema(data.get("meta"), CARD_SCHEMA_VERSION)
-    verify(data, data.get("quantities"))
+    newer = check_card_schema(data.get("meta"), CARD_SCHEMA_VERSION)
+    # Only named, snapshot-bound historical captures can use the old column
+    # inventory. The reader checks the snapshot, Card pin and map key together
+    # against the saved envelope before admitting the capture.
+    verify(
+        data,
+        data.get("quantities"),
+        pinned_original=bool(data["meta"].get("card_id")) and not newer,
+    )
     snapshot = snapshot_id(data)
     card_id = data["meta"].get("card_id")
     if card_id:

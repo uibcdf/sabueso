@@ -2,8 +2,14 @@ schema:
   name: sabueso-card
   version: 0.3.15
   created_at: 2026-02-10
-  updated_at: 2026-12-01
+  updated_at: 2026-12-11
   note: |
+    Forgejo #131. relationship_conflict_columns@2 covers every negotiated
+    qualifier_conflicts quantity, including rows without derivation_applications.
+    entity_glossary@2 uses typed nested relationship context. Exact historical
+    replay requires a verified original pin for a narrower seal or an original
+    entity_glossary@1 projection. These rules reuse the existing quantities,
+    entities and migration fields. No new biological fields are introduced.
     Optional RCSB ligand investigation inputs (Sabueso Forgejo #125) preserve
     the native nonpolymer_entities response at SourceAssertion
     asserted_value.ligand_investigation_inputs.nonpolymer_entities. Preserve
@@ -119,9 +125,8 @@ schema:
     applications deduplicate deterministically. derivation remains the first stored
     compatibility record, not certification of every selected/alternative qualifier.
     Original output/context quantities and merged alternatives have separate
-    negotiated/sealed columns under the new application contract. Legacy seals
-    retain their original column inventory; historical conflict quantities remain
-    tracked separately in #157.
+    negotiated/sealed columns under the application contract. The historical
+    inventory is accepted only for verified original replay under Forgejo #131.
     Unique legacy records load unchanged; migration never reconstructs lost
     applications. Refresh records new applications, not historical recovery.
     0.3.14 also adds optional has_structure.derivation for the scoped rule

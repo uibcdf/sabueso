@@ -214,6 +214,8 @@ def _walk(obj: Any, template: str) -> Iterator[Tuple[str, Dict[str, Any]]]:
 
 def iter_quantity_nodes(
     card_data: Mapping[str, Any],
+    *,
+    _legacy=False,
 ) -> Iterator[Tuple[str, Dict[str, Any]]]:
     """``(path template, node)`` for every quantity node, in deterministic order.
 
@@ -230,10 +232,9 @@ def iter_quantity_nodes(
             relationship.get("qualifiers") or {},
             f"relationships.{relationship.get('predicate')}",
         )
-        if "derivation_applications" in relationship:
-            # The additive application contract seals the merged alternatives as
-            # well as the original per-application outputs. Legacy seals without
-            # this contract must keep their original column inventory.
+        if not _legacy or "derivation_applications" in relationship:
+            # The original inventory only covered alternatives on relationships
+            # with applications. Reproduce that exact subset solely for replay.
             yield from _walk(
                 relationship.get("qualifier_conflicts") or {},
                 f"relationships.{relationship.get('predicate')}.qualifier_conflicts",
@@ -247,9 +248,11 @@ def iter_quantity_nodes(
                 )
 
 
-def _columns(card_data: Mapping[str, Any]) -> Dict[str, Tuple[str, List[float]]]:
+def _columns(
+    card_data: Mapping[str, Any], *, legacy=False
+) -> Dict[str, Tuple[str, List[float]]]:
     columns: Dict[str, Tuple[str, List[float]]] = {}
-    for template, node in iter_quantity_nodes(card_data):
+    for template, node in iter_quantity_nodes(card_data, _legacy=legacy):
         key = f"{template}|{node['unit']}"
         columns.setdefault(key, (node["unit"], []))[1].append(float(node["value"]))
     return columns
@@ -289,12 +292,11 @@ def seal(card_data: Mapping[str, Any]) -> Dict[str, Any]:
     return QuantityRecordBundle.from_quantities(columns).to_dict()
 
 
-def verify(card_data: Mapping[str, Any], sealed: Any) -> None:
-    """Refuse a stored card whose quantities do not match their seal."""
-    import numpy as np
-    import pyunitwizard as puw
-    from pyunitwizard import QuantityRecordBundle
+CONFLICT_COLUMNS_RULE = "relationship_conflict_columns@2"
 
+
+def verify(card_data: Mapping[str, Any], sealed: Any, *, pinned_original=False) -> bool:
+    """Verify the bundle. Return True only for the original, narrower inventory."""
     card_id = (card_data.get("meta") or {}).get("card_id")
     if sealed is None:
         raise StorageError(
@@ -309,7 +311,34 @@ def verify(card_data: Mapping[str, Any], sealed: Any) -> None:
             f"another unit: {unexpected}."
         )
     try:
+        _verify_columns(card_id, columns, sealed)
+        return False
+    except StorageError:
+        # The independent Card pin covers the literal alternatives. It cannot
+        # replace verification of any column that the original writer sealed.
+        original = _columns(card_data, legacy=True)
+        if original == columns:
+            raise
+        _verify_columns(card_id, original, sealed)
+        if not pinned_original:
+            raise StorageError(
+                "Legacy qualifier_conflicts contain quantities outside the original seal. "
+                "Supply the independently retained whole-Card pin as expected_ref."
+            ) from None
+        return True
+
+
+def _verify_columns(card_id, columns, sealed):
+    import numpy as np
+    import pyunitwizard as puw
+    from pyunitwizard import QuantityRecordBundle
+
+    try:
         bundle = QuantityRecordBundle.from_dict(sealed)
+        if set(sealed["entries"]) != set(columns):
+            raise ValueError(
+                "The stored quantity columns differ from the expected inventory."
+            )
         # The expectation is Sabueso's, per column: the negotiated unit's dimensionality.
         stored = bundle.to_quantities(
             expected={key: _dimensionality(unit) for key, (unit, _) in columns.items()},

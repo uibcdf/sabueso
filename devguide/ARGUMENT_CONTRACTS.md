@@ -1,5 +1,11 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+`expected_ref` accepts `None` or a canonical whole-Card pin. The Card
+reader applies its digester directly on classmethod paths and checks
+the input and reconstructed content against the retained reference.
+Bare IDs, item references and whitespace-padded pins are refused.
+See [historical Card integrity](SCHEMA.md#historical-card-integrity).
+
 Scientific getters use an ArgDigest keyword domain and scoped alias declarations
 derived from the property census. The shared query validates Boolean flags against
 the declared type before evaluation, including when optional digestion is skipped.

@@ -69,6 +69,8 @@ class Card:
         self.relationship_store = relationship_store
         self.selection_rules = selection_rules or {}
         self.quality = quality or {}
+        self._original_glossary = None
+        self._legacy_conflict_seal = False
         self._acquisition_trace = None
         self._literature_intake_traces = []
 
@@ -1494,14 +1496,8 @@ class Card:
         walk("", self.sections)
         return out
 
-    def to_dict(self) -> Dict[str, Any]:
-        """The stored form: every quantity node sealed by ``quantities`` (#32).
-
-        It is independent of the card: changing one never changes the other.
-        """
-        import copy
-
-        data = {
+    def _content(self):
+        return {
             "meta": self.meta,
             "sections": self.sections,
             "source_assertion_store": self.source_assertion_store.to_list(),
@@ -1511,9 +1507,33 @@ class Card:
             "entities": self.entities(),
             **self.unknown_stored,
         }
-        data = copy.deepcopy(data)
+
+    def _stored_content(self):
+        """Retain the original projection only while the whole state is unchanged."""
+        data = self._content()
+        if self._original_glossary is not None:
+            from .snapshot import snapshot_id
+
+            current, original = self._original_glossary
+            if snapshot_id(data) == current:
+                data.pop("entities")
+                data.update(original)
+        return data
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Return detached Card content with a complete quantity seal."""
+        data = copy.deepcopy(self._stored_content())
         data["quantities"] = seal(data)
         return data
+
+    def _detached_copy(self):
+        """Reopen in-memory content without carrying runtime acquisition credit."""
+        pin = (
+            self.pinned_ref()
+            if self._original_glossary is not None and self.id
+            else None
+        )
+        return Card.from_dict(self.to_dict(), expected_ref=pin)
 
     def to_json(self, path: str) -> None:
         from sabueso.tools.card.storage import save_card_json
@@ -1553,22 +1573,44 @@ class Card:
         save_card_sqlite(self, path, table=table, id_field=id_field)
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "Card":
+    def from_dict(cls, data: Dict[str, Any], *, expected_ref=None) -> "Card":
         """Rebuild a Card, including its SourceAssertionStore, from ``to_dict()`` output.
 
         The card's schema version is checked first (``sabueso.core.schema_version``): a
         card of another schema line is refused, and one of a newer version of this line is
-        read with a warning. Then the quantities seal is verified; a card whose quantities
-        were changed outside Sabueso is refused (StorageError).
+        read with a warning. A legacy conflict quantity outside the original seal
+        or a glossary produced by historical coercion requires a previously saved
+        whole-Card pin. Never derive that pin from the input being checked.
         """
-        import copy
+        from sabueso._private.argdigest.argument.expected_ref import digest_expected_ref
 
-        from .schema_version import check_card_schema
+        from .errors import StorageError
+        from .snapshot import pinned_ref, snapshot_id
 
         # The card owns its content: later changes to ``data`` do not reach it.
         data = copy.deepcopy(dict(data))
+        if expected_ref is not None:
+            digest_expected_ref(expected_ref, caller="sabueso.core.card.Card.from_dict")
+            if (
+                pinned_ref((data.get("meta") or {}).get("card_id"), snapshot_id(data))
+                != expected_ref
+            ):
+                raise StorageError("The stored Card does not match the expected pin.")
+        return cls._restore(data, expected_ref)
+
+    @classmethod
+    def _restore(cls, data, expected_ref):
+        """Read owned data after the caller has verified any supplied pin."""
+        from .errors import StorageError
+        from .schema_version import check_card_schema
+        from .snapshot import pinned_ref, snapshot_id
+
         newer = check_card_schema(data.get("meta"), CARD_SCHEMA_VERSION)
-        verify(data, data.pop("quantities", None))
+        legacy_seal = verify(
+            data,
+            data.pop("quantities", None),
+            pinned_original=expected_ref is not None and not newer,
+        )
         known = {
             "meta",
             "sections",
@@ -1579,29 +1621,70 @@ class Card:
             "entities",
         }
         card = cls(**{k: v for k, v in data.items() if k in known})
+        card._legacy_conflict_seal = legacy_seal
         card.unknown_stored = {k: v for k, v in data.items() if k not in known}
+        if not newer:
+            card._admit_glossary(data, expected_ref)
+        if (
+            expected_ref is not None
+            and pinned_ref(card.id, snapshot_id(card._stored_content())) != expected_ref
+        ):
+            raise StorageError("Rebuilding the Card changed its expected pin.")
         if newer:
             from sabueso._private.smonitor.outcomes import report_newer_schema
 
             report_newer_schema(card.id or "", card.meta["schema_version"])
         return card
 
+    def _admit_glossary(self, data, expected_ref):
+        from .entities import ORIGINAL_GLOSSARY_RULE, build_entities
+        from .errors import StorageError
+        from .snapshot import canonical_json, snapshot_id
+
+        if "entities" not in data:
+            if self.meta["schema_version"] == "0.3.0":
+                self._original_glossary = (snapshot_id(self._content()), {})
+            return
+        stored = data["entities"]
+        if stored == self.entities():
+            return
+        if expected_ref is None:
+            raise StorageError(
+                "The stored entity glossary differs from the typed projection. Historical replay requires the original Card pin."
+            )
+        try:
+            original = build_entities(self, rule=ORIGINAL_GLOSSARY_RULE)
+        except (AttributeError, ValueError, TypeError) as error:
+            raise StorageError(
+                "Cannot reproduce the original entity glossary."
+            ) from error
+        if canonical_json(stored) != canonical_json(original):
+            raise StorageError(
+                "The stored entity glossary matches neither supported rule."
+            )
+        self._original_glossary = (snapshot_id(self._content()), {"entities": stored})
+
     @classmethod
-    def from_json(cls, path: str) -> "Card":
+    def from_json(cls, path: str, *, expected_ref=None) -> "Card":
         from sabueso.tools.card.storage import _read_card_json
 
-        return cls.from_dict(_read_card_json(path))
+        return cls.from_dict(_read_card_json(path), expected_ref=expected_ref)
 
     @classmethod
     def from_sqlite(
-        cls, path: str, table: str = "cards", card_id: str | None = None
+        cls,
+        path: str,
+        table: str = "cards",
+        card_id: str | None = None,
+        *,
+        expected_ref=None,
     ) -> "Card | None":
         from sabueso.tools.card.storage import _read_card_sqlite
 
         data = _read_card_sqlite(path, table=table, card_id=card_id)
         if data is None:
             return None
-        return cls.from_dict(data)
+        return cls.from_dict(data, expected_ref=expected_ref)
 
     def to_deck(self) -> Any:
         from .deck import Deck

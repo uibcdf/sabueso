@@ -1,5 +1,11 @@
 # Sabueso — Canonical Field Paths
 
+Schema 0.3.15 uses the existing
+`relationships.<predicate>.qualifier_conflicts.<path>` quantity columns
+even on rows without derivation applications. The stored `entities`
+glossary and `quality.migration[].steps[].converted` keep their existing
+shapes. See [historical Card integrity](SCHEMA.md#historical-card-integrity).
+
 Schema 0.3.15 records input-scoped molecular declarations at the
 `molecular_entity.declaration` SourceAssertion path. It adds
 `meta.entity_type = "molecular_entity"`. The native kind and mapped chains

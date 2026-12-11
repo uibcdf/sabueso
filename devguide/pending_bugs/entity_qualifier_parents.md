@@ -54,8 +54,9 @@ No actual published artifact was changed or presented as this control.
 [#182](https://github.com/uibcdf/sabueso/issues/182) owns typed glossary inputs and
 named/versioned original-glossary interpretation/pin acceptance. The broader
 prototype was retained as owner-local proof and removed from this implementation.
-The interim [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131) carries
-that decision and the related legacy quantity-seal review from #157.
+The [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131)
+follow-up adopts [versioned glossary replay](../SCHEMA.md#historical-card-integrity)
+and covers the related legacy quantity-seal review from #157.
 Only the parent mapping read boundary and current structural parent refusal are
 part of #181; accepted historical glossary algorithms are not rewritten here.
 

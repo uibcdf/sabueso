@@ -8,6 +8,32 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Legacy Card integrity
+
+On 2026-12-11 [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131)
+was reproduced on `1bec6bc1` with synthetic changes to the public P52270
+0.3.9 Card, keeping the 1SUX relationship. The
+[regression cases](../tests/core/test_legacy_card_integrity_offline.py)
+retain the complete pre-change reference strings.
+
+| Control | Before | Current reader |
+| --- | --- | --- |
+| Conflict resolution edited from 3 to 4 angstroms | The original seal did not cover the edit. Raw loading accepted it. The pin changed from `9d0cf0e4` to `ada813b9`. | Raw input with the historical gap requires an independent original pin. The edited input fails against that pin. A fresh seal covers both alternatives. |
+| Numeric component identifier `17` | A glossary entry appeared as `pdb.ligand:17`. Dropping that entry during replay would change `98d361ad` to `a0fb0d9a`. | Verified replay preserves the original serialized entry. Live lookup excludes the inferred record. A changed or migrated revision uses the typed projection. |
+| Original 0.3.0 Card without `entities` | Serializing the reopened Card added the derived glossary and changed its pin. | The unchanged snapshot keeps the field absent. Live lookup remains available. |
+
+All 15 public frozen forms and pins survived. No published fixture was
+edited. The [reader contract](SCHEMA.md#historical-card-integrity)
+also covers explicit migration, original saved reading and what a
+trusted pin can verify. On Linux Python 3.14, 587 targeted cases passed.
+These covered 539 cases with resource and unraisable warnings treated
+as errors, 13 additional migration cases, the mixed historical column
+control, 24 saved Deck cases and 10 Explorer and package-data checks.
+The unit guard now examines complete calls, including explicit nested
+conversions. Its former line scan had flagged an angstrom request split
+across lines in `deposited_alternates.py`. The shape remains at 2,161
+paths. Complete-suite and installed-platform receipts retain their prior scope.
+
 ## Structural references for exact RefSeq Cards
 
 On 2026-12-11 the Linux editable checkout in `MolI_dev@3.14` received

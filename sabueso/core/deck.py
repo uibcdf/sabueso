@@ -93,13 +93,11 @@ class Deck:
             self._cards = self._distinct_members(self._cards)
 
     def _distinct_members(self, cards, seen=None):
-        from .card import Card
-
         seen = set() if seen is None else seen
         members = []
         for card in cards:
             if id(card) in seen:
-                card = Card.from_dict(card.to_dict())
+                card = card._detached_copy()
             seen.add(id(card))
             members.append(card)
         return members
