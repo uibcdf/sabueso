@@ -16,6 +16,17 @@ oriented PAE blocks and reported interface metrics have explicit axes.
 [Sabueso #163](https://git.uibcdf.org/MolI/sabueso/issues/163) ·
 [Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
 
+Praxis received the assembly inventory API in `095ebfbc`. It selected
+1TCD assembly 1, reproduced 3,818 protein-atom coordinates from the
+explicit extraction and replayed 41 decisions offline. #163 is closed.
+
+The follow-up under #164 verified the archive-format PAE of AlphaFold DB
+AF-P69905-F1 v6 and both orientations in the AlphaFold Server AURKA–TPX2
+example. The latter includes atom tokens for modified residues and ligands.
+The reader now retains their original offsets when returning verified
+standard protein residue blocks. The source locators, hashes and checks
+are recorded in [the receiving note](evidence/prediction_confidence_receiving_20261211.md).
+
 ## Verify the two 2V5B assemblies against the same deposited model
 
 `Card.find_in` locates the author-defined monomer at molecule index 0.

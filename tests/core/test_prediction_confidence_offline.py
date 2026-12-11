@@ -196,6 +196,42 @@ def test_oriented_pae_blocks_and_pair_metrics_are_pin_bound(complex_bundle):
         tile.pae(complex_bundle["artifacts"]["summary"]["path"], ("A", "B"))
 
 
+def test_af3_retains_matrix_offsets_for_modified_residues_and_ligands(complex_bundle):
+    import pyunitwizard as puw
+
+    artifacts = complex_bundle["artifacts"]
+    model = artifacts["coordinates"]["path"]
+    cif = model.read_text()
+    cif = cif.replace("B 2\n", "B 2\nC 3\n", 1)
+    cif = cif.replace("1 2 PRO\n", "1 1 TPO\n1 2 PRO\n").replace("1 1 ALA\n", "")
+    cif = cif.replace(
+        "1 A 1 ALA 92.5 1 0 1 1\n", "1 A 1 TPO 92.5 1 0 1 1\n4 A 1 TPO 92.5 1 1 1 1\n"
+    )
+    model.write_text(cif + "5 C . LIG 87.0 1 0 0 0\n")
+    confidence = artifacts["confidence"]["path"]
+    rows = json.loads(confidence.read_text())
+    rows.update(
+        atom_chain_ids=["A", "A", "A", "B", "C"],
+        atom_plddts=[92.4, 92.6, 96.5, 87.0, 87.0],
+        token_chain_ids=["A", "A", "A", "B", "C"],
+        token_res_ids=[1, 1, 2, 1, 1],
+        pae=[[10 * i + j for j in range(5)] for i in range(5)],
+    )
+    confidence.write_text(json.dumps(rows))
+    complex_bundle["artifacts"] = {
+        "coordinates": artifact(model),
+        "confidence": artifact(confidence),
+    }
+    tile = sab.get_prediction_confidence(complex_bundle)
+    ab = tile.pae(confidence, ("A", "B"))
+    ba = tile.pae(confidence, ("B", "A"), predicted_region=[2])
+    assert ab["status"] == "partial" and ab["unmapped_tokens"]["aligned_on"] == [0, 1]
+    assert ba["status"] == "acquired"
+    assert puw.get_value(ab["value"], to_unit="angstrom").tolist() == [[23]]
+    assert puw.get_value(ba["value"], to_unit="angstrom").tolist() == [[32]]
+    assert tile.pae(confidence, ("A", "C"))["status"] == "unavailable"
+
+
 @pytest.mark.parametrize("change", ["sample", "plddt", "token_axis"])
 def test_same_size_wrong_sample_or_axis_is_refused(complex_bundle, change):
     file = complex_bundle["artifacts"]["confidence"]["path"]
@@ -203,7 +239,7 @@ def test_same_size_wrong_sample_or_axis_is_refused(complex_bundle, change):
     if change == "sample":
         record["sample"] = "seed-1_sample-1"
     elif change == "plddt":
-        record["atom_plddts"][0] = 99.5
+        record["atom_plddts"][0] += 0.11
     else:
         record["token_chain_ids"] = ["B", "A", "A"]
     file.write_text(json.dumps(record))

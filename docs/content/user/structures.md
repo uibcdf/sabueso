@@ -405,6 +405,12 @@ optional `rank` and `version`. The manifest roles are `coordinates`,
 token axes, pass `("A", "B")` or `("B", "A")` to `tile.pae`. Use
 `tile.interface_confidence(("A", "B"))` for original chain-pair scores
 with a stated summary axis. Monomer interface queries are inapplicable.
+A model can also contain modified residues and ligands. The Tile preserves
+their original matrix offsets and reports unbound token indices in
+`unmapped_tokens`. Blocks report `partial` when the requested range
+contains both verified and unbound tokens. AlphaFold Server atom pLDDT
+is retained from the confidence JSON. Its cross-check against the CIF
+accepts an absolute difference of up to 0.10 score points.
 A missing confidence field is `not_stated`. A supplied field whose axis
 cannot be bound is `unavailable`. A contradictory sample, digest,
 coordinate axis or confidence value raises `ConnectorError`.

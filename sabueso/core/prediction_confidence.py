@@ -4,7 +4,7 @@ import gzip
 import json
 import math
 import zlib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -28,6 +28,11 @@ from .tile import PREDICTION_CONFIDENCE_FORMAT, Tile
 BYTE_LIMIT = 32 * 1024**2
 CELL_LIMIT = 100_000
 _COLUMN_ORDER = ["aligned_on", "predicted_position"]
+# AlphaFold Server may differ by 0.10 between the two pLDDT exports.
+_AF3_PLDDT_EXPORT_TOLERANCE = 0.1 + 1e-8
+_STANDARD_AMINO_ACIDS = frozenset(
+    "ALA CYS ASP GLU PHE GLY HIS ILE LYS LEU MET ASN PRO GLN ARG SER THR VAL TRP TYR".split()
+)
 
 
 def _error(message):
@@ -276,13 +281,16 @@ def _af3_confidence(bundle, block, atoms, residues, atom_axis, record, summary):
         return [], [], globals_, pairs
     pae = _pae_matrix("AlphaFold 3", record)
     values = record.get("atom_plddts")
+    coordinate_scores = [float(atom["B_iso_or_equiv"]) for atom in atoms]
     if (
         not isinstance(values, list)
         or len(values) != len(atom_axis)
         or record.get("atom_chain_ids") != [row["chain_id"] for row in atom_axis]
         or not all(
-            _number(v, 100) and abs(v - float(atom["B_iso_or_equiv"])) <= 0.011
-            for v, atom in zip(values, atoms, strict=True)
+            _number(v, 100)
+            and _number(observed, 100)
+            and abs(v - observed) <= _AF3_PLDDT_EXPORT_TOLERANCE
+            for v, observed in zip(values, coordinate_scores, strict=True)
         )
     ):
         raise _error(
@@ -291,8 +299,27 @@ def _af3_confidence(bundle, block, atoms, residues, atom_axis, record, summary):
     positions = [
         {**row, "value": value} for row, value in zip(atom_axis, values, strict=True)
     ]
-    # Standard proteins use one token per residue. Require the complete sequence
-    # from the coordinate file and the source's token chain IDs in that order.
+    axis = _af3_pae_axis(block, chains, residues, atom_axis, record)
+    _matrix(pae, len(record["token_chain_ids"]))
+    return axis, positions, globals_, pairs
+
+
+def _af3_pae_axis(block, chains, residues, atom_axis, record):
+    """Keep matrix offsets while binding supported native protein tokens."""
+    token_chains = record.get("token_chain_ids")
+    token_positions = record.get("token_res_ids")
+    if (
+        not isinstance(token_chains, list)
+        or any(not isinstance(chain, str) for chain in token_chains)
+        or set(token_chains) != set(chains)
+        or token_positions is not None
+        and (
+            not isinstance(token_positions, list)
+            or len(token_positions) != len(token_chains)
+            or any(type(pos) is not int or pos < 1 for pos in token_positions)
+        )
+    ):
+        raise _error("Confidence token axes disagree with the coordinate sample.")
     entity_by_chain = {
         row["id"]: row["entity_id"] for row in _table(block, "struct_asym")
     }
@@ -302,26 +329,55 @@ def _af3_confidence(bundle, block, atoms, residues, atom_axis, record, summary):
         sequence[row["entity_id"]].append((int(row["num"]), row["mon_id"]))
     by_chain = defaultdict(list)
     for row in residues:
-        by_chain[row["chain_id"]].append((row["position"], row["component_id"]))
-    standard = set(
-        "ALA CYS ASP GLU PHE GLY HIS ILE LYS LEU MET ASN PRO GLN ARG SER THR VAL TRP TYR".split()
-    )
-    if not all(
-        chain in entity_by_chain
-        and polytypes.get(entity_by_chain[chain]) == "polypeptide(L)"
-        and by_chain[chain]
-        and by_chain[chain] == sorted(sequence[entity_by_chain[chain]])
-        and all(component in standard for _, component in by_chain[chain])
-        for chain in chains
+        by_chain[row["chain_id"]].append(row)
+    atom_counts = Counter((row["chain_id"], row["position"]) for row in atom_axis)
+    token_indices = defaultdict(list)
+    for index, chain in enumerate(token_chains):
+        token_indices[chain].append(index)
+    axis = [
+        {
+            "chain_id": chain,
+            "position": token_positions[i] if token_positions else None,
+            "binding": "unavailable",
+        }
+        for i, chain in enumerate(token_chains)
+    ]
+    for chain in chains:
+        entity = entity_by_chain.get(chain)
+        rows = by_chain[chain]
+        if polytypes.get(entity) != "polypeptide(L)" or not rows:
+            continue
+        if [(r["position"], r["component_id"]) for r in rows] != sorted(
+            sequence[entity]
+        ):
+            continue
+        # Modified residues can contribute several atom tokens. Count them to
+        # keep subsequent offsets, and bind only the standard residue tokens.
+        count = [
+            1
+            if r["component_id"] in _STANDARD_AMINO_ACIDS
+            else atom_counts[chain, r["position"]]
+            for r in rows
+        ]
+        if token_positions is None and any(n != 1 for n in count):
+            continue
+        expected = [r for r, n in zip(rows, count, strict=True) for _ in range(n)]
+        indices = token_indices[chain]
+        if len(indices) != len(expected) or (
+            token_positions is not None
+            and [token_positions[i] for i in indices]
+            != [r["position"] for r in expected]
+        ):
+            raise _error("Confidence token axes disagree with the coordinate sample.")
+        for index, row in zip(indices, expected, strict=True):
+            if row["component_id"] in _STANDARD_AMINO_ACIDS:
+                axis[index] = row
+    if token_positions is None and all(
+        row.get("binding") != "unavailable" for row in axis
     ):
-        return [], positions, globals_, pairs
-    if record.get("token_chain_ids") != [row["chain_id"] for row in residues] or (
-        "token_res_ids" in record
-        and record["token_res_ids"] != [row["position"] for row in residues]
-    ):
-        raise _error("Confidence token axes disagree with the coordinate sample.")
-    _matrix(pae, len(residues))
-    return residues, positions, globals_, pairs
+        if token_chains != [row["chain_id"] for row in residues]:
+            raise _error("Confidence token axes disagree with coordinate order.")
+    return axis
 
 
 def confidence_subject(provider, model_id):
@@ -483,7 +539,7 @@ def get_prediction_confidence(
                 "status": "not_stated"
                 if pae_role not in declarations
                 else "acquired"
-                if axis
+                if any(row.get("binding") != "unavailable" for row in axis)
                 else "unavailable",
                 "artifact": declarations.get(pae_role),
             },
@@ -564,7 +620,21 @@ def pae_block(
         return {"status": pae["status"], "value": None}
     rows = _select(pae["axis"], pair[0], aligned_region)
     cols = _select(pae["axis"], pair[1], predicted_region)
+    unmapped = {
+        role: [i for i, row in axis if row.get("binding") == "unavailable"]
+        for role, axis in zip(pae["orientation"], (rows, cols), strict=True)
+    }
+    rows = [(i, row) for i, row in rows if row.get("binding") != "unavailable"]
+    cols = [(i, row) for i, row in cols if row.get("binding") != "unavailable"]
     if not rows or not cols:
+        if any(unmapped.values()) or any(
+            not any(
+                row["chain_id"] == chain and row.get("binding") != "unavailable"
+                for row in pae["axis"]
+            )
+            for chain in pair
+        ):
+            return {"status": "unavailable", "value": None, "unmapped_tokens": unmapped}
         return {"status": "absent", "value": None}
     if budget is not None and len(rows) * len(cols) > budget:
         raise ArgumentError(
@@ -574,7 +644,7 @@ def pae_block(
     record = _json(_read(path, pae["artifact"]["sha256"], encoded, decoded))
     matrix = _pae_matrix(provider, record)
     return {
-        "status": "acquired",
+        "status": "partial" if any(unmapped.values()) else "acquired",
         "orientation": pae["orientation"],
         "aligned_on": [row for _, row in rows],
         "predicted_position": [row for _, row in cols],
@@ -582,6 +652,7 @@ def pae_block(
             np.array([[matrix[i][j] for j, _ in cols] for i, _ in rows]), "angstrom"
         ),
         "source": pae["artifact"],
+        "unmapped_tokens": unmapped,
     }
 
 
