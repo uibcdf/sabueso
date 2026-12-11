@@ -2425,7 +2425,8 @@ Include the unchanged SDK239 original/history/saved modules and prior sequence/
 variant receiving. Use the shared-resource limits above; a small representative
 run precedes increased concurrency. Never edit source before its gate closes.
 
-Require typed scalar/nested distinctions, unchanged @1 defaults, full duplicate
+Require typed scalar/nested distinctions, native @2 defaults, explicit legacy
+@1 results, full duplicate
 candidate groups, original item indices, exact map pairs, canonical source axes,
 partial/unplaced/foreign/uncertain scope and declared sequence bounds. Keep large
 interval handling bounded by actual map coverage. Preserve quantities, source

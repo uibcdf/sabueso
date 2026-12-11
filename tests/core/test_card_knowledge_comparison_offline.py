@@ -278,9 +278,7 @@ def test_public_tim_native_output_and_quantity_source_bindings_remain_exact(
 ):
     left, right = public_cards
     mapping = {12: 12, 14: 14, 96: 96, 168: 166}
-    expected = left.compare_knowledge(
-        right, residue_map=mapping, comparison_rule="card_knowledge_diff@2"
-    )
+    expected = left.compare_knowledge(right, residue_map=mapping)
     explorer = left.explore(related_cards=[right])
     actual = question(explorer, mapping)
     assert canonical_json(actual.native_payload) == canonical_json(expected)

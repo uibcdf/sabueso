@@ -30,6 +30,7 @@ def forbidden(*args, **kwargs):
     raise RuntimeError('An independent reader cannot acquire or generate credit')
 ackredit.register_item = ackredit.track_item = forbidden
 sabueso.resolve = sabueso.ligand_deck = sabueso.compose_packet = forbidden
+Card.compare_knowledge = forbidden
 for name in ('get_residues', 'get_residue', 'residue_composition', 'residue_knowledge'):
     setattr(Card, name, forbidden)
 sabueso.__version__ = '999.reader'
@@ -85,14 +86,23 @@ def test_independent_reader_preserves_original_comparison_support_units_and_cita
     assert reader["original_report"] == report
     assert len(report["resolutions"]["comparator"]["alternatives"]) > 0
     assert len(report["ligand_comparison"]["shared"]) == 14
-    assert report["knowledge_comparison"]["fields"][
-        "features_positional.active_site"
-    ] == {
-        "status": "not_compared",
-        "reason": "no residue mapping",
+    comparison = report["knowledge_comparison"]
+    assert comparison["rule"]["rule"] == "card_knowledge_diff@2"
+    assert comparison["inputs"] == {
+        "self": original["cards"]["subject"],
+        "other": original["cards"]["comparator"],
     }
+    active = comparison["fields"]["features_positional.active_site"]
+    assert (
+        active["status"] == "not_compared" and active["reason"] == "no residue mapping"
+    )
+    assert active["support"]["self"]["selected_source_assertions"]
     mass = report["proteins"]["subject"]["mass"]
     assert (mass["value"], mass["unit"]) == (27329, "dalton")
+    assert comparison["fields"]["sequence.molecular_weight"]["self"] == {
+        "value": mass["value"],
+        "unit": mass["unit"],
+    }
     assert all(row["found"] for row in report["proteins"]["subject"]["support"])
     measurements = report["proteins"]["subject"]["bioactivities"]["items"][0][
         "measurements"

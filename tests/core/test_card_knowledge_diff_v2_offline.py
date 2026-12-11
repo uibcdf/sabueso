@@ -8,6 +8,7 @@ import pytest
 
 from sabueso.core.aggregator import build_card_from_mapping
 from sabueso.core.card import Card
+from sabueso.core.card_diff import compare_knowledge
 from sabueso.core.errors import ArgumentError
 from sabueso.core.relationship_store import make_relationship
 from sabueso.core.snapshot import canonical_json
@@ -101,16 +102,18 @@ def test_original_typed_values_are_distinct(a, b):
 
 
 @pytest.mark.parametrize("a,b", [(0, False), (1, 1.0), ({"x": [0]}, {"x": [False]})])
-def test_published_default_equality_stays_explicitly_available(a, b):
+def test_default_distinguishes_types_and_legacy_equality_remains_available(a, b):
     left, right = card(), card("RIGHT")
     stated(left, "annotations.taxon_id", a)
     stated(right, "annotations.taxon_id", b)
     default = left.compare_knowledge(right)
     explicit = left.compare_knowledge(right, comparison_rule="card_knowledge_diff@1")
-    assert default == explicit
-    assert default["fields"]["annotations.taxon_id"] == {"status": "same"}
-    assert default["rule"]["rule"] == "card_knowledge_diff@1"
-    assert ask(left, right)["fields"]["annotations.taxon_id"]["status"] == "differs"
+    assert default["rule"]["rule"] == RULE
+    assert default["fields"]["annotations.taxon_id"]["status"] == "differs"
+    assert canonical_json(default) == canonical_json(ask(left, right))
+    assert canonical_json(default) == canonical_json(compare_knowledge(left, right))
+    assert explicit["rule"]["rule"] == "card_knowledge_diff@1"
+    assert explicit["fields"]["annotations.taxon_id"] == {"status": "same"}
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -125,7 +128,7 @@ def test_all_identity_candidates_are_retained_without_first_choice(reverse):
         candidates.reverse()
     stated(left, PATH, [original])
     stated(right, PATH, candidates)
-    row = ask(left, right, {1: 1})["fields"][PATH]
+    row = left.compare_knowledge(right, residue_map={1: 1})["fields"][PATH]
     assert row["status"] == "partial" and not row["both"] and not row["differ"]
     (group,) = row["ambiguous"]
     assert group["self"] == [{"index": 0, "item": original}]
@@ -252,6 +255,8 @@ def test_rule_rejects_invalid_or_nonbijective_maps_even_without_digestion(mappin
     left, right = card(), card("RIGHT")
     with pytest.raises(ArgumentError):
         ask(left, right, mapping, skip_digestion=True)
+    with pytest.raises(ArgumentError):
+        left.compare_knowledge(right, residue_map=mapping, skip_digestion=True)
 
 
 @pytest.mark.parametrize("invalid", [None, False, 2, "card_knowledge_diff@3", [], {}])
@@ -400,3 +405,28 @@ def test_public_tim_comparison_uses_only_the_supplied_correspondence(public_card
     assert len(row["both"]) + len(row["differ"]) == 2
     assert mapped["fields"]["annotations.function"]["status"] == "only_other"
     assert [c.to_dict() for c in public_cards] == before
+
+
+@pytest.mark.parametrize("mapping", [None, {12: 12, 14: 14, 96: 96, 168: 166}])
+def test_native_defaults_match_explicit_typed_public_comparison(public_cards, mapping):
+    left, right = public_cards
+    expected = canonical_json(ask(left, right, mapping))
+    for actual in (
+        left.compare_knowledge(right, mapping),
+        left.compare_knowledge(right, mapping, skip_digestion=True),
+        compare_knowledge(left, right, mapping),
+    ):
+        assert canonical_json(actual) == expected
+        assert actual["inputs"] == {
+            "self": left.pinned_ref(),
+            "other": right.pinned_ref(),
+        }
+        mass = actual["fields"]["sequence.molecular_weight"]
+        assert mass["self"] == {"value": 27329, "unit": "dalton"}
+        assert mass["support"]["self"]["selected_source_assertions"]
+        assert actual["knowledge_states"]
+        assert all(
+            isinstance(row[side], list)
+            for row in actual["knowledge_states"]
+            for side in ("self", "other")
+        )

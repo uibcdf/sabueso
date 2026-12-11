@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Use typed comparison for new native calls (2026-12-11)
+
+[Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) adopts
+`card_knowledge_diff@2` in `Card.compare_knowledge` and its underlying function.
+Python scalar equality can merge distinct observations and item order can
+hide ambiguity. The typed rule keeps units, original sources and competing
+candidates. It compares stored representations without converting units.
+The [caller review](pending_proposals/card_knowledge_comparison_exploration.md#default-compatibility-review-2026-12-05)
+documents the change in result shape and group counts. Consumers can select
+`comparison_rule="card_knowledge_diff@1"` during migration. Keep saved results,
+Card schemas and the distinct measurement correspondence decision unchanged.
+
 ## Keep repository files and search matches independently pinned (2026-12-11)
 
 [SWISS-MODEL #170](https://git.uibcdf.org/MolI/sabueso/issues/170)

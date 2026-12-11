@@ -13,6 +13,7 @@ from sabueso.core.errors import ArgumentError
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 
 MAPPING = {12: 12, 14: 14, 96: 96, 168: 166}
+LEGACY = "card_knowledge_diff@1"
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +26,7 @@ def tims():
 
 def test_what_both_state_and_what_only_one_states(tims):
     tc, hs = tims
-    diff = tc.compare_knowledge(hs)
+    diff = tc.compare_knowledge(hs, comparison_rule=LEGACY)
     assert (diff["self"], diff["other"]) == (tc.id, hs.id)
     assert diff["rule"]["rule"] == "card_knowledge_diff@1"
     fields = diff["fields"]
@@ -48,21 +49,27 @@ def test_what_both_state_and_what_only_one_states(tims):
 
 def test_positions_are_compared_only_through_a_residue_mapping(tims):
     tc, hs = tims
-    unmapped = tc.compare_knowledge(hs)["fields"]["features_positional.active_site"]
+    unmapped = tc.compare_knowledge(hs, comparison_rule=LEGACY)["fields"][
+        "features_positional.active_site"
+    ]
     assert unmapped == {"status": "not_compared", "reason": "no residue mapping"}
-    mapped = tc.compare_knowledge(hs, residue_map=MAPPING)["fields"]
+    mapped = tc.compare_knowledge(hs, residue_map=MAPPING, comparison_rule=LEGACY)[
+        "fields"
+    ]
     active = mapped["features_positional.active_site"]
     assert active["status"] == "same" and len(active["both"]) == 2
     assert mapped["features_positional.binding_site"]["status"] == "same"
     # A position the mapping does not cover cannot be compared.
-    partial = tc.compare_knowledge(hs, residue_map={12: 12, 14: 14, 96: 96})["fields"]
+    partial = tc.compare_knowledge(
+        hs, residue_map={12: 12, 14: 14, 96: 96}, comparison_rule=LEGACY
+    )["fields"]
     active = partial["features_positional.active_site"]
     assert len(active["not_comparable"]) == 1 and active["status"] == "differs"
 
 
 def test_relationships_and_knowledge_states(tims):
     tc, hs = tims
-    diff = tc.compare_knowledge(hs)
+    diff = tc.compare_knowledge(hs, comparison_rule=LEGACY)
     classified = diff["relationships"]["classified_in"]
     assert "interpro:IPR000652" in classified["both"]
     assert "orthodb:9472880at2759" in classified["only_other"]

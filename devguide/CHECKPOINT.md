@@ -8,6 +8,18 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Native knowledge comparisons
+
+[Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) now defaults
+new comparisons to `card_knowledge_diff@2`. The
+[migration guide](../docs/content/user/concepts.md#comparing-two-cards)
+covers explicit legacy calls and the result shape. The six targeted offline
+modules passed 163 tests. Four original SDK243 cases (typed zero, competing
+matches, caller map and quantity units) and the Explorer Deck comparison
+passed separately. The [0.17.0 workspace](evidence/knowledge_comparison_default_review_20261205.json)
+reopened at the same third occurrence with both pins and the original result
+digest intact while Card construction, comparison and HTTP were blocked.
+
 ## Repository files and template search
 
 [Forgejo #170](https://git.uibcdf.org/MolI/sabueso/issues/170) and
@@ -21,7 +33,8 @@ Synthetic search pages exercise the protocol independently of original
 PDB GraphQL and header records. For 1TPD entity 1 the three assemblies
 retain two, one and two copies. No live search or scientific selection
 is claimed. [Praxis #18](https://git.uibcdf.org/MolI/praxis/issues/18)
-owns downstream review.
+owns downstream review. Both provider issues closed after independent
+consumer replay on `679e38f6` with the same boundary on synthetic search.
 
 ## Legacy Card integrity
 
@@ -391,8 +404,8 @@ The [native comparison review](pending_proposals/card_knowledge_comparison_explo
 reopened the original 0.17.0 TcTIM/HsTIM workspace and compared `@1` and `@2`
 over its exact captures. All 34 field states and nine relationship partitions
 agreed. Return shapes differ for quantities, source support and knowledge-state
-rows. Three genuine saved-reader cases passed. The native adoption decision
-is open in [Sabueso #127](https://git.uibcdf.org/MolI/sabueso/issues/127).
+rows. Three genuine saved-reader cases passed. See the subsequent
+[native adoption](#native-knowledge-comparisons) under [Sabueso #127](https://git.uibcdf.org/MolI/sabueso/issues/127).
 
 MolSysSketcher accepted the P5.2 timing and memory budgets on its connected
 Nauta profile with Sabueso `0.17.0`. The acceptance covers 24 cycles per
@@ -2443,8 +2456,8 @@ support, full relationship records and repeated state rows remain inspectable.
 Caller maps retain exact pairs and both input pins; unavailable axes, uncertain
 boundaries and incomplete correspondence stay explicit. No acquisition, alignment,
 Card reconstruction, identity merge or SourceAssertion creation is performed.
-The published/default native @1 and all older saved meanings stay fixed; B2
-scientific/default review remains deferred.
+At this checkpoint the native default was @1. The [later change](#native-knowledge-comparisons)
+preserves explicit @1 and all older saved meanings.
 
 All **2,370 distinct selected offline cases pass** in 71 disjoint complete modules
 on one unchanged 1,311-path map: 369 owning/native/argument/original/history/saved

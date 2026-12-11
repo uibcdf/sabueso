@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from sabueso._private.argdigest import arg_digest
 
 from .assembly_requests import DEFAULT_OPERATION_BUDGET
+from .card_diff import DEFAULT_COMPARISON_RULE
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
 from .recorda_provenance import recorded_operation
@@ -1397,14 +1398,15 @@ class Card:
         residue_map: Dict[int, int] | None = None,
         skip_digestion: bool = False,
         *,
-        comparison_rule: str = "card_knowledge_diff@1",
+        comparison_rule: str = DEFAULT_COMPARISON_RULE,
     ) -> Dict[str, Any]:
         """What this card and ``other`` both state, what only one states, and what they
         state differently (#59). Positional features are compared only through
         ``residue_map`` ({position here: position in other}, e.g. from a MolSysMT
-        alignment). The explicit ``card_knowledge_diff@2`` rule retains typed values,
-        ambiguous item identities and exact supplied map pairs. The default remains
-        ``card_knowledge_diff@1``. See ``sabueso.core.card_diff``."""
+        alignment). The default ``card_knowledge_diff@2`` retains typed values,
+        units, sources, ambiguous candidates and exact supplied map pairs.
+        Use ``comparison_rule="card_knowledge_diff@1"`` for the legacy result
+        format. See ``sabueso.core.card_diff``."""
         from .card_diff import compare_knowledge
 
         return compare_knowledge(

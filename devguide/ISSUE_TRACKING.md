@@ -32,7 +32,7 @@ The recovered reports for [typed qualifiers #137](https://git.uibcdf.org/MolI/sa
 [Deck envelopes #147](https://git.uibcdf.org/MolI/sabueso/issues/147)
 have passing regressions on the reviewed source. The comparison change in
 [#145](https://git.uibcdf.org/MolI/sabueso/issues/145) is available as
-`card_knowledge_diff@2`. Native calls still default to `@1` pending
+`card_knowledge_diff@2`. Native calls now use it by default under
 [#127](https://git.uibcdf.org/MolI/sabueso/issues/127). The `project.license`
 table tracked in [#148](https://git.uibcdf.org/MolI/sabueso/issues/148)
 is still present in [pyproject.toml](../pyproject.toml).
@@ -57,7 +57,7 @@ identifies LMMV as the author of the locally preserved material missing from For
 | --- | --- | --- |
 | [#192](https://github.com/uibcdf/sabueso/issues/192) | [Sabueso Forgejo #125](https://git.uibcdf.org/MolI/sabueso/issues/125) | Closed after adopting the [entity investigation rule](pending_bugs/ligand_investigation_flag_ordering.md#use-the-approved-entity-rule-by-default) for new groupings |
 | [#194](https://github.com/uibcdf/sabueso/issues/194) | [Sabueso Forgejo #126](https://git.uibcdf.org/MolI/sabueso/issues/126) and [MolI Forgejo #62](https://git.uibcdf.org/MolI/MolI/issues/62) | Track [deferred native Windows/macOS testing](DECISIONS.md#defer-native-windows-and-macos-testing-2026-11-30) and keep the [macOS exception and requalification](pending_proposals/macos_support_exception.md) available for platform and candidate review |
-| [#193](https://github.com/uibcdf/sabueso/issues/193) | [Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) | Decide the [native comparison default and compatibility](pending_proposals/card_knowledge_comparison_exploration.md) in B2 |
+| [#193](https://github.com/uibcdf/sabueso/issues/193) | [Sabueso Forgejo #127](https://git.uibcdf.org/MolI/sabueso/issues/127) | Adopted [native @2 with explicit @1 compatibility](pending_proposals/card_knowledge_comparison_exploration.md) |
 | [#108](https://github.com/uibcdf/sabueso/issues/108) | [Source coverage summary in Forgejo #22](https://git.uibcdf.org/MolI/sabueso/issues/22#issuecomment-8655) | Retain acquisition and bibliography scope and two original comment IDs |
 | [#112](https://github.com/uibcdf/sabueso/issues/112) | [Release coordination summary in Forgejo #23](https://git.uibcdf.org/MolI/sabueso/issues/23#issuecomment-8656) | Carry the accepted functional milestone and exact-source candidate requirements forward; retain two original comment IDs |
 | [#173](https://github.com/uibcdf/sabueso/issues/173) | [Sabueso Forgejo #128](https://git.uibcdf.org/MolI/sabueso/issues/128) | Carry the [bounded assembly interoperability gate](pending_proposals/structural_journey_acceptance_20261104.md) and remaining B3 review |

@@ -18,9 +18,9 @@ calculation is requested. MolSysMT remains the alignment/modeling owner.
 
 ## Native meaning and compatibility
 
-`Card.compare_knowledge(..., comparison_rule="card_knowledge_diff@2")` explicitly
-selects typed stored-representation comparison. The published/default
-`card_knowledge_diff@1` is the current native default. Source inspection of tag
+`Card.compare_knowledge(...)` selects `card_knowledge_diff@2` by default
+in development as of 2026-12-11. The earlier `card_knowledge_diff@1`
+remains available explicitly. Source inspection of tag
 0.14.0 and synthetic controls show that @1
 uses Python scalar equality and selects the first list identity candidate. Real
 source prevalence and clean installed-release impact remain unverified. The concrete
@@ -63,13 +63,11 @@ with scalar states. `@2` returned those 23 and 37 additional groups because
 it compares the complete retained rows. Callers must account for the
 quantity objects and row lists when migrating their result readers.
 
-The native API and the Python examples in the quickstart and journeys
-currently rely on the implicit `@1` default. Proposed adoption would make
-`@2` the default for new native comparisons, document the changed result
-shape, and retain explicit `comparison_rule="card_knowledge_diff@1"` as the
-compatibility route for callers that need the previous shape. The Explorer
-readers resolve the rule carried by each saved result independently. The
-maintainer decision on native adoption is open in [Sabueso #127](https://git.uibcdf.org/MolI/sabueso/issues/127).
+The quickstart and journeys now use the implicit `@2` default. Callers that
+read scalar quantities or one state per group can request the previous shape
+with `comparison_rule="card_knowledge_diff@1"` while migrating their readers.
+See the [migration guide](../../docs/content/user/concepts.md#comparing-two-cards).
+Explorer readers resolve the rule carried by each saved result independently.
 
 ## Caller maps
 

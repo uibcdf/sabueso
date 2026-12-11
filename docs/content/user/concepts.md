@@ -106,6 +106,25 @@ Positional features are compared only when you pass `residue_map={position here:
 position there}`, for example from a MolSysMT alignment. The same number in two
 entries is not the same residue. Free text is never compared.
 
+New comparisons use `card_knowledge_diff@2` by default. To keep a reader that
+expects the earlier result format working, select the old rule explicitly.
+
+```python
+current = card.compare_knowledge(other)
+legacy = card.compare_knowledge(other, comparison_rule="card_knowledge_diff@1")
+```
+
+When migrating a reader, check `current["rule"]["rule"]` before interpreting
+the result. Saved comparisons keep their original rule and values.
+
+| Part of the result | What to read under `@2` |
+| --- | --- |
+| `inputs` | The exact pins of both cards. |
+| `fields` | Booleans, integers and floats are distinct. Quantities retain `value` and `unit`. Each field's `support` gives the sources on each side. |
+| List matches | Each occurrence retains its `index` and `item`. Check `ambiguous` for competing matches before using a partial result. |
+| `residue_map` | Read `pairs` and `sequence_lengths`. Supply one-to-one pairs of positive integer positions within known sequence bounds. |
+| `knowledge_states` | Each side contains the full rows in the group. Differences in row details may produce additional groups. |
+
 ## Deck
 
 A `Deck` is a collection of cards that records why each card is in it, which candidates

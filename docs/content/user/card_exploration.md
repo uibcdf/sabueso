@@ -391,8 +391,8 @@ selection = explorer.access.select(
 page = selection.page(max_bytes=16000)
 ```
 
-This mode explicitly uses `card_knowledge_diff@2`; the default native
-`Card.compare_knowledge` still uses @1. Save the executed comparison and its
+This mode uses `card_knowledge_diff@2`, also the default for new native
+`Card.compare_knowledge` calls. Save the executed comparison and its
 original source context for independent reading:
 
 ```python

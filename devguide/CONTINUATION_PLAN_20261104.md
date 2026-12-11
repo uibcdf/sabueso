@@ -16,10 +16,10 @@ Both [legacy Card integrity cases](CHECKPOINT.md#legacy-card-integrity)
 from [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) now have
 raw refusal, pinned replay and explicit migration checks.
 
-1. **Default decisions.** Keep the native comparison
-   default in [#127](https://git.uibcdf.org/MolI/sabueso/issues/127) and
-   measurement defaults in [#129](https://git.uibcdf.org/MolI/sabueso/issues/129)
-   unchanged pending review.
+1. **Scientific review.** Review the six measurement cases in
+   [#129](https://git.uibcdf.org/MolI/sabueso/issues/129) before changing
+   measurement defaults. [#127](https://git.uibcdf.org/MolI/sabueso/issues/127)
+   adopted typed native comparisons independently.
 2. **Independent sessions.** Schedule the structural tasks in
    [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks
    in [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) when independent

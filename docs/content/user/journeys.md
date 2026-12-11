@@ -30,6 +30,8 @@ hs_ligands = sabueso.ligand_deck(hstim)
 shared = tctim.compare_ligands(tc_ligands, hstim, hs_ligands)
 ```
 
+The {doc}`comparison guide <concepts>` describes how to read the typed values
+and sources in `comparison` and how to request the legacy format.
 Each derived result names its rule. Without an explicit residue map, positional
 features remain `not_compared`: identical numbers in two proteins are not aligned
 positions. Shared molecular identity and activity classes do not by themselves

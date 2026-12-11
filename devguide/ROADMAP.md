@@ -143,7 +143,7 @@ these stages.
 
 | Stage | Accepted objective and completion boundary |
 | --- | --- |
-| 1 — Complete the rich 0.15.0 profiles | Finish B3–B6's required structural, activity/literature, molecule/clinical/disease and variant/isoform/comparative/association journeys, including human/agent/source continuity and independent original saved reading. Use the broad inventory for the complete scope. B2 scientific/default review remains explicitly deferred; current defaults and historical meanings stay fixed |
+| 1 — Complete the rich 0.15.0 profiles | Finish B3–B6's required structural, activity/literature, molecule/clinical/disease and variant/isoform/comparative/association journeys, including human/agent/source continuity and independent original saved reading. Use the broad inventory for the complete scope. B2 measurement review remains deferred. [Native comparison @2](CHECKPOINT.md#native-knowledge-comparisons) preserves explicit @1 and historical reading |
 | 2 — Accept and deliver 0.15.0 | Obtain B7's remaining scientific, agent, workload and actual-consumer acceptance; retain the explicit independent-researcher deferral and its post-0.15.0 follow-up. Resume B8 only with maintainer authorization, then qualify the exact candidate source and installed artifacts through the existing release route |
 | 3 — Expand semantic and temporal knowledge access | Broaden KnowledgeQuery, packets and source-supported temporal questions with explicit unknowns, original support and real consumer receiving; preserve shared MOLI contracts and distinguish stored history from unqueried historical sources |
 | 4 — Expand real interoperability | Complete useful MOLI and MolSysSuite exchanges with their actual consumers, retaining identity, units, support and the ownership of Knowledge, Evidence, geometry and provenance |
@@ -295,8 +295,9 @@ The clean SDK239 original remains immutable; public saving preserves observed
 questions, finite agent requests, typed values and distinct actual accesses. The
 [saved checkpoint](evidence/protein_context_saved_checkpoint_20261109.json) owns
 local qualification. The next [knowledge/map comparison profile](pending_proposals/card_knowledge_comparison_exploration.md)
-now implements shared LIVE typed comparison under explicit native @2, without
-changing the default @1. Its clean SDK243
+implements shared LIVE typed comparison under explicit native @2. The
+[native default](CHECKPOINT.md#native-knowledge-comparisons) followed on
+2026-12-11. Its clean SDK243
 [genuine original](evidence/knowledge_comparison_live_original_20261110.json) now
 preserves all 37 complete cases, original values/source/access graphs and finite
 requests. Independent logical @35 / shared @36 reading and public saving now preserve

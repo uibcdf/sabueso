@@ -866,8 +866,8 @@ nonfinite values and oversized integers fail through SMonitor/ArgumentError.
 ### Explicit knowledge comparison rule
 
 `Card.compare_knowledge` accepts keyword-only `comparison_rule` through its named
-ArgDigest digester. Only `card_knowledge_diff@1` (unchanged default) and explicit
-`card_knowledge_diff@2` are accepted; unknown versions are not coerced. The new
+ArgDigest digester. The default is `card_knowledge_diff@2`. Explicit
+`card_knowledge_diff@1` retains the legacy format. Unknown versions are refused. The new
 native rule independently validates one-to-one positive integer map pairs and
 bounds where sequence lengths are stated, including when digestion is skipped.
 The older rule and the shared `residue_map` digester retain their existing scope.

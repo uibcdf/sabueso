@@ -1,4 +1,7 @@
-"""Compare the knowledge of two cards (uibcdf/sabueso#59, rule ``card_knowledge_diff@1``).
+"""Compare two Cards using typed values by default (MolI/sabueso#127).
+
+The default implementation lives in ``card_knowledge_diff_v2``. This module also
+retains the original ``card_knowledge_diff@1`` result format for explicit callers.
 
 For paralogs, orthologs, or a target and its counterpart in another species, the
 comparison says, area by area, what both cards state, what only one states, and what
@@ -26,6 +29,9 @@ from __future__ import annotations
 import copy
 from typing import Any, Dict, List
 
+from .card_knowledge_diff_v2 import RULE as DEFAULT_COMPARISON_RULE
+
+# Keep the original rule name on legacy derivations.
 DIFF_RULE = "card_knowledge_diff@1"
 
 
@@ -197,14 +203,14 @@ def compare_knowledge(
     other: Any,
     residue_map: Dict[int, int] | None = None,
     *,
-    comparison_rule: str = DIFF_RULE,
+    comparison_rule: str = DEFAULT_COMPARISON_RULE,
 ) -> Dict[str, Any]:
-    """Compare under an explicit rule; the published default keeps its meaning."""
+    """Use typed comparison unless the caller requests the legacy result."""
     from .errors import ArgumentError
 
     if isinstance(comparison_rule, str) and comparison_rule == DIFF_RULE:
         return _compare_knowledge_v1(card, other, residue_map)
-    if isinstance(comparison_rule, str) and comparison_rule == "card_knowledge_diff@2":
+    if isinstance(comparison_rule, str) and comparison_rule == DEFAULT_COMPARISON_RULE:
         from .card_knowledge_diff_v2 import compare
 
         return compare(card, other, residue_map)
