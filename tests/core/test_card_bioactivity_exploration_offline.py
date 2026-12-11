@@ -28,7 +28,7 @@ DEFAULTS = {
     "thresholds": None,
     "classification_rule": "bioactivity_class@4",
     "measurement_rule": "measurement_identity@1",
-    "target_scope_rule": "bioactivity_target_scope@1",
+    "target_scope_rule": "bioactivity_target_scope@2",
 }
 
 

@@ -28,9 +28,10 @@ requested rule if retained. See the
 
 `target_scope_rule` is a keyword-only exact string selector on `Card.bioactivities`,
 `explain_bioactivity`, `ligands`, `explain_ligand` and `compare_ligands`, also
-forwarded by their tables. Default/original `bioactivity_target_scope@1` preserves
-existing behavior; opt-in `bioactivity_target_scope@2` requires retained original
-scope for declared copies. Other values fail through ArgDigest or the native
+forwarded by their tables. Default `bioactivity_target_scope@2` requires
+retained direct original scope for declared copies. Explicit
+`bioactivity_target_scope@1` applies the earlier record-only filter.
+Other values fail through ArgDigest or the native
 validator before interpretation/pinning, including `skip_digestion=True`.
 `explain_measurement` inspects original identity without a target filter and has
 no such selector. See [#188's contract](pending_bugs/bioactivity_target_scope.md).

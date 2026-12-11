@@ -77,7 +77,7 @@ replays the original interpretation, including the known censoring and dose-role
 [issue #184](https://github.com/uibcdf/sabueso/issues/184) and
 [issue #185](https://github.com/uibcdf/sabueso/issues/185). Selecting @4 does not
 change the original stored Card. Current ligand views/explanations share @4, and
-new packets use mapping @15. Stored packets keep their original mapping and
+new packets use mapping @17. Stored packets keep their original mapping and
 interpretation; loading them does not recompute classes. `single_point_min` is
 explicitly unused by @4. Independent scientific/researcher review and remaining
 rich exploration integration are still in progress.
@@ -123,37 +123,36 @@ remain visible in `unresolved_copies`. Copy-only groups have no original class v
 and remain inconclusive, while their individual source measurements/classes stay
 available. This differs explicitly from @1's original copy-only fallback.
 
-Independent scientific/consumer review and default adoption are pending. Current
-packets, including mapping @15, explicitly retain measurement @1. No new packet
-meaning or scientific saved explorer is provided by this opt-in selector; existing
-stored answers retain their own exact interpretations. Activity exploration panels
-remain separate work.
+Independent review of measurement grouping is pending. Current packets
+retain measurement @1. The direct-target filter below applies independently
+of the chosen grouping policy.
 
 ## Does a copied result belong in the direct-target answer?
 
-A copy's mapped target assignment can differ from its retained original. The
-opt-in development policy below checks this before admitting the copy into the
-direct-only answer. It also excludes copies whose original cannot be uniquely
-resolved on this Card, and explains that uncertainty. Default target scope stays
-`bioactivity_target_scope@1`; selecting measurement @2 alone does not enable this
-additional check.
+New development queries use `bioactivity_target_scope@2`. A declared copy
+needs a unique original with a direct assignment to this protein. An explicit
+assignment on the copy must agree with it. A matching number or publication
+cannot establish this link.
+
+Inspect `excluded` to distinguish a disagreement
+(`copy_and_original_assignments_differ`) from an unresolved original
+(`original_not_resolved`). A missing original on the Card leaves the
+target uncertain. Neither reason implies inactivity.
 
 ```python
-target_policy = "bioactivity_target_scope@2"
-direct = card.bioactivities(target_scope_rule=target_policy)
+direct = card.bioactivities()
 for excluded in direct["excluded"][:5]:
     decision = excluded["target_scope"]
-    print(decision["interpretation"])
+    print(excluded["activity_id"], decision["reason"], decision["interpretation"])
     print(decision["originals"])  # exact original records, assignments and support
-    why = card.explain_bioactivity(
-        excluded["summary_molecule_ref"], target_scope_rule=target_policy
-    )
+    why = card.explain_bioactivity(excluded["summary_molecule_ref"])
     print(why["status"], why["records"])
 
 # A deliberate broader answer includes all retained rows, with the same diagnostics.
-all_retained = card.bioactivities(
-    include_indirect=True, target_scope_rule=target_policy
-)
+all_retained = card.bioactivities(include_indirect=True)
+
+# Reproduce the earlier filter that used each record's own assignment.
+legacy = card.bioactivities(target_scope_rule="bioactivity_target_scope@1")
 ```
 
 A known item with no admitted records has explanation status `outside_scope`;
@@ -168,8 +167,11 @@ identity.
 Pass the same `target_scope_rule` to `ligands`, `explain_ligand`, `compare_ligands`
 and activity/ligand tables. It can be combined with either `measurement_rule`.
 `explain_measurement` inspects retained identity independently of this filter.
-Scientific/default adoption and rich activity exploration remain pending; original
-packets, including mapping @15, keep target scope @1.
+Activity exploration records the effective options in `view.context["options"]`.
+On reopening, the saved activity root supplies its own target scope. An
+explicit request for a policy that was never saved returns `not_saved`.
+For a session with several policies, pass the original options to select
+the exact result. Packet mappings through @16 keep the original filter.
 
 ## Explain a stored measurement or class (since 0.13.0)
 

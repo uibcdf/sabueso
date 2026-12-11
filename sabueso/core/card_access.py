@@ -968,6 +968,12 @@ class CardAccess:
                             descriptor as activity_context_descriptor,
                         )
                     data["activity_context"] = activity_context_descriptor()
+                    from .card_bioactivity_dispatch import retained_options
+
+                    context = data["activity_context"]
+                    context["options"].update(
+                        retained_options(self, {}, adapter=context["adapter"])
+                    )
                     data["activity_context"].update(
                         availability="retained"
                         if "activity_context" in self.capabilities["scientific_topics"]
@@ -1012,7 +1018,7 @@ class CardAccess:
 
                     data["bioactivities"] = bioactivity_descriptor()
                 else:
-                    from .card_bioactivity_dispatch import history
+                    from .card_bioactivity_dispatch import history, retained_options
 
                     bioactivity_descriptor = history(self).descriptor
 
@@ -1020,6 +1026,10 @@ class CardAccess:
                         **bioactivity_descriptor(),
                         "availability": "retained_requests_only",
                     }
+                    activity = data["bioactivities"]
+                    activity["options"].update(
+                        retained_options(self, {}, adapter=activity["adapter"])
+                    )
                 if self.mode == "live":
                     from .card_scientific_access import descriptor
 

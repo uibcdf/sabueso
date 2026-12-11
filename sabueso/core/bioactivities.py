@@ -59,6 +59,7 @@ import math
 import re
 from typing import Any, Dict, List, Tuple
 
+from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .labels import molecule_label
 from .quantities import (
     CHEMBL_UNITS,
@@ -429,7 +430,7 @@ def bioactivities_view(
     _support=None,
     classification_rule="bioactivity_class@4",
     measurement_rule="measurement_identity@1",
-    target_scope_rule="bioactivity_target_scope@1",
+    target_scope_rule=DEFAULT_TARGET_SCOPE_RULE,
 ) -> Dict[str, Any]:
     """Molecule-centric summary of the card's ``has_bioactivity`` relationships.
 

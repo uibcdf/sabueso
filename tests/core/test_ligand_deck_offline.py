@@ -114,6 +114,10 @@ def test_structure_meets_bioactivity(cards, decks):
         "best_pchembl": 4.48,
         "measurements": 1,
         "records": 1,
+        "independence_status": "not_established",
+        "measurement_count_scope": view["measurement_counting"]["parameters"][
+            "measurement_count_scope"
+        ],
     }
     assert SULFATE not in items
     assert view["unmatched"] == []  # additives and ions are not unmatched molecules

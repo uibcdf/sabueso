@@ -4,7 +4,7 @@ issue: uibcdf/sabueso#188
 status: open
 opened: 2026-11-04
 closed:
-verification: reproduced
+verification: default_adopted_summary_review_pending
 area: [scientific-interpretation, bioactivity, public-api]
 blocked_by: []
 supersedes: []
@@ -15,13 +15,17 @@ supersedes: []
 [Sabueso Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) tracks the
 current target-scope and scientific review follow-up from historical #188/#186.
 
-Owner: [#188](https://github.com/uibcdf/sabueso/issues/188), a B2 prerequisite
-for #186/#148/#112. This is a Sabueso selection defect, not a demonstrated provider
-error. Scientific/default adoption remains pending. The maintainer will review
-the [six-case dossier](../pending_proposals/measurement_correspondence_review_20261104.md)
-and explicitly deferred that review on 2026-11-04.
+## Development default, 2026-12-11
 
-## Reproduction and scope
+Diego adopted `bioactivity_target_scope@2` for new queries. The
+[decision record](../pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+covers both assignment disagreements and unresolved copies. The prior
+record-only selection stays available through explicit @1. Measurement
+grouping stays at @1 pending its separate scientific review. New packet
+mapping @17 names target scope @2. Mappings through @16 keep their
+original selection. See the [checkpoint](../CHECKPOINT.md#direct-activity-selection).
+
+## Reproduction under @1
 
 The retained public HsTIM three-source Card includes two PubChem copies whose
 resolved ChEMBL originals are excluded by the direct-only filter: ChEMBL activities
@@ -33,11 +37,11 @@ in the [casebook](../evidence/measurement_correspondence_review_cases_20261104.j
 This establishes inconsistent retained selection; it does not establish the
 experimental target from the accession, molecule name or article title.
 
-## Opt-in correction
+## Copy-aware selection
 
 `target_scope_rule="bioactivity_target_scope@2"` is a separate, named selection
 interpretation shared by `bioactivities`, `explain_bioactivity`, `ligands`,
-`explain_ligand`, `compare_ligands` and their flat tables. Default and explicit
+`explain_ligand`, `compare_ligands` and their flat tables. Explicit
 `bioactivity_target_scope@1` preserve original behavior and shapes. Classification
 and measurement policies are independent selectors.
 
@@ -55,11 +59,10 @@ these diagnostics. No new acquisition occurs. Each decision links the original
 record and its original(s) to their SourceAssertions; raw D/H fields, measurements,
 units and Card pins are untouched. A known molecule excluded from the new scope
 has explanation status `outside_scope`, rather than `not_on_card`, and retains
-its excluded source support. New activity explanation @4 and ligand explanation
-@5 name this scope. Original packet mappings, including @15, explicitly keep @1;
-this slice adds no rich explorer panel or saved-scientific adapter.
+its excluded source support. Activity explanation @4 and default ligand
+explanation @6 name this scope.
 
-## Same-input comparison and receiving
+## Historical comparison and receiving, November 2026
 
 Four retained public Cards are compared under both measurement policies. Eight
 genuine ca9e0f3 views were captured before the change. Default and explicit @1
@@ -91,13 +94,8 @@ receiving, not independent scientific/default/consumer or researcher acceptance.
 The maintainer's scientific review remains deferred; #188 stays open and the
 original target-scope default remains unchanged. Later docs add no runtime change.
 
-## Experience review and next step
+## Remaining review
 
-A researcher can now distinguish a retained excluded result from an absent item,
-read why an original/copy disagreement prevents direct-only inclusion, inspect
-both source supports and deliberately widen scope. The same structured decisions
-serve agents and tables. The observed example calls still require knowing policy
-names and dictionary keys; a coherent readable activity explorer and compact
-saved agent route remain B4 work. No uncoached researcher task or wow acceptance
-has been performed. Review the six cases and target-scope consequences before
-any default or consumer adoption; unrelated B3 technical work can continue.
+Study how the wider answer presents copied measurements, missing qualifiers
+and summary abstention. Independent researcher review is separate from
+the decision to use a stricter direct-target filter.

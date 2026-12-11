@@ -21,11 +21,11 @@ discovery, retrieval integrity, annotation support, comparison scope and
 property discovery. The [walkthrough](../examples/user_journeys/direct_to_deck.py)
 is the starting point for checking those getter and storage routes.
 
-1. **Scientific review.** Start with cases 2 and 6 in the
-   [review record](pending_proposals/measurement_correspondence_review_20261104.md#review-record).
-   Review all six measurement cases in
-   [#129](https://git.uibcdf.org/MolI/sabueso/issues/129) before changing
-   measurement defaults. [#127](https://git.uibcdf.org/MolI/sabueso/issues/127)
+1. **Scientific review.** [#129](https://git.uibcdf.org/MolI/sabueso/issues/129)
+   adopted target scope @2 for new queries. Review the six cases in
+   [the wider reading](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+   before deciding how to group measurements or summarize a copy without
+   an original voter. [#127](https://git.uibcdf.org/MolI/sabueso/issues/127)
    adopted typed native comparisons independently.
 2. **Independent sessions.** Schedule the structural tasks in
    [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks

@@ -26,6 +26,7 @@ from ._molecule_activity_history_v1.selection import (
 )
 from ._saved_result_replay import expected as replay_expected
 from .card_access import _Entry, _handle
+from .card_bioactivity_dispatch import retained_options
 from .card_exploration_literature import ADAPTERS as PREVIOUS_ADAPTERS
 from .card_exploration_literature import _literal_selection, _literal_state
 from .card_molecule_activity_history_v1 import (
@@ -397,6 +398,7 @@ def _saved_topic_view(explorer, options):
 def saved_topic(explorer, origin, options=None):
     from .card_exploration_storage import not_saved
 
+    options = retained_options(explorer.access, options, adapter=ADAPTER)
     options = options_for_activity_context(options)
     view = _saved_topic_view(explorer, options)
     if view is not None:
@@ -858,6 +860,7 @@ def verify_view(view, record):
 def saved_selection(access, fields, options, where, item_refs, order_by):
     from .card_exploration_storage import missing_selection
 
+    options = retained_options(access, options, adapter=ADAPTER)
     options, fields = options_for_activity_context(options), projection(fields)
     query = normalize(where, item_refs, order_by)
     for selection in access._selections.values():
@@ -1694,6 +1697,7 @@ def verify_literature_view(view, record):
 def saved_answer(explorer, options, origin):
     from .card_exploration_storage import not_saved
 
+    options = retained_options(explorer.access, options, adapter=ADAPTER)
     options = options_for_activity_context(options)
     request = {"question": "measured_targets", "topic": TOPIC, "options": options}
     for view in explorer._session.get("original_nodes", {}).values():

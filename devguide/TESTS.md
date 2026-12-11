@@ -508,16 +508,18 @@ contact collections from empty ones. Review alongside native nonpolymer keys,
 component navigation and model-question receiving; this is technical/source-contract
 scope, not independent scientist/researcher acceptance or physical reconstruction.
 
-For opt-in target scope @2 (#188), run
+For default target scope @2 (Forgejo #129, historical #188), run
 `test_bioactivity_target_scope_offline.py`, public PubChem copy and measurement
 cases, affected activity/ligand/explanation/table/argument/quantity/packet/public
 journey gates, and its isolated installed-receiving selector. Both CI and staged
 installed scopes copy/select the standalone module. Compare all eight genuine
-pre-change controls, both measurement policies, wider complete inclusion and exact
+pre-change controls across four public inputs and both measurement policies.
+Check both target policies, wider inclusion and exact
 Card/source pins. Test excluded-known `outside_scope` and source support, foreign
-subjects, missing/ambiguous/cyclic originals and assignment disagreements. Defaults,
-original grouping and historical packet reading must retain their own meanings;
-technical passing is not scientific/default or researcher acceptance.
+subjects, missing/ambiguous/cyclic originals and assignment disagreements.
+Check @16 and @17 packets, saved activity roots under both policies, and
+explicit requests for a different scope. Retain the original grouping and
+historical packet meanings. Review of summary policy remains separate.
 
 For opt-in measurement correspondence @2 (#186), run
 `tests/core/test_measurement_correspondence_offline.py`, public PubChem copy and

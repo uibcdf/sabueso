@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Require a confirmed original for copied direct activity (2026-12-11)
+
+For [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129), Diego
+selected the existing `bioactivity_target_scope@2` rule for new direct
+answers. A copy cannot establish direct assignment when its retained
+original is indirect or cannot be uniquely resolved. Keep the reason,
+assignments and original support. Explicit `include_indirect=True` opens
+the complete population. Explicit @1 reproduces the old filter.
+
+Use this scope for native views, ligand crossings, live exploration and
+new `packet_aspects@17` answers. Keep older packet mappings and saved
+scientific predicates fixed. Resolve an omitted target policy during saved
+navigation from the verified activity root for that subject and adapter,
+then from a sole retained scope. Otherwise preserve the historical default.
+Explicit options must match a retained request. This decision covers
+eligibility only. Keep `measurement_identity@1` and `bioactivity_class@4`
+and the [separate review of summaries](pending_proposals/measurement_correspondence_review_20261104.md#review-record).
+
 ## Compare like molecular subjects and expose direct flags (2026-12-11)
 
 After the [audit](GLOBAL_AUDIT_20261211.md), apply the same type check to

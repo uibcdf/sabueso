@@ -23,6 +23,7 @@ from ._bioactivity_history_v1.selection import (
     FORMAT as SELECTION_FORMAT,
 )
 from .card_access import _Entry, _handle, _type
+from .card_bioactivity_dispatch import retained_options
 from .card_bioactivity_history_v1 import (
     ADAPTER,
     TOPIC,
@@ -1028,6 +1029,7 @@ def display_sort(view, column, descending=False, unit=None):
 def saved_selection(access, fields, options, where, item_refs, order_by):
     from .card_exploration_storage import missing_selection
 
+    options = retained_options(access, options, adapter=ADAPTER)
     options, fields = options_for_bioactivities(options), projection(fields)
     query = normalize(where, item_refs, order_by)
     for selection in access._selections.values():
@@ -1073,6 +1075,7 @@ def _saved_topic_view(explorer, options):
 def saved_topic(explorer, origin, options=None):
     from .card_exploration_storage import not_saved
 
+    options = retained_options(explorer.access, options, adapter=ADAPTER)
     options = options_for_bioactivities(options)
     view = _saved_topic_view(explorer, options)
     if view is not None:

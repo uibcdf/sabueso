@@ -10,6 +10,7 @@ from copy import deepcopy
 from . import ligand_investigation
 from .bioactivities import CLASS_ORDER
 from .bioactivity_explanation import _Support
+from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .ligand_sites import ANNOTATED_SITES, ligand_sites_view
 from .ligands import COUNTING_RULE, ligands_view
 from .relationship_store import make_derivation
@@ -124,7 +125,7 @@ def explain_ligand(
     counting_rule=COUNTING_RULE,
     classification_rule="bioactivity_class@4",
     measurement_rule="measurement_identity@1",
-    target_scope_rule="bioactivity_target_scope@1",
+    target_scope_rule=DEFAULT_TARGET_SCOPE_RULE,
     investigation_flag_rule=None,
 ):
     from .bioactivity_class_v4 import RULE, thresholds_in_force

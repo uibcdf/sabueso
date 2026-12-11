@@ -3,6 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass
 
+from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE, LEGACY_RULE
 from .card_access import _Entry, _handle
 from .card_bioactivity_selection_v1 import (
     COLUMNS,
@@ -23,13 +24,19 @@ DEFAULT_OPTIONS = {
     "thresholds": None,
     "classification_rule": "bioactivity_class@4",
     "measurement_rule": "measurement_identity@1",
-    "target_scope_rule": "bioactivity_target_scope@1",
+    "target_scope_rule": DEFAULT_TARGET_SCOPE_RULE,
     "molecule_ref": None,
     "measurement_ref": None,
 }
 
 
-def descriptor():
+def descriptor(*, wire=False):
+    # The @1 wire schema is frozen. Its context.options records the exact
+    # request, including an explicit @2 selection. The live catalog follows
+    # the current default for newly issued requests.
+    options = deepcopy(DEFAULT_OPTIONS)
+    if wire:
+        options["target_scope_rule"] = LEGACY_RULE
     return {
         "key": TOPIC,
         "label": "Measured molecules, assays and original records",
@@ -48,7 +55,7 @@ def descriptor():
             for key in COLUMNS
         },
         "default_fields": list(DEFAULT_FIELDS),
-        "options": deepcopy(DEFAULT_OPTIONS),
+        "options": options,
         "projection": True,
         "machine_filter": True,
         "machine_order": True,
@@ -654,7 +661,7 @@ def materialize(access, options=None):
         "scope": SCOPE,
         "schema": {
             key: value
-            for key, value in descriptor().items()
+            for key, value in descriptor(wire=True).items()
             if key not in ("save", "save_reason")
         },
         "outcome": unavailable or _outcome(rows, coverage, native),

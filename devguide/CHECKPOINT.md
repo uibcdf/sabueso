@@ -8,6 +8,34 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Direct activity selection
+
+[Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) adopted
+[target scope @2](pending_bugs/bioactivity_target_scope.md) for new
+queries and packet mapping @17. The six reviewed copies remain individually
+inspectable. The [review record](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+keeps measurement grouping and summary decisions open.
+
+Four public fixture Cards built with `9996533a` were read under both grouping
+rules. Across all eight comparisons, explicit @1 reproduced the previous
+default and the new default reproduced the previous explicit @2. Full @16
+and @17 packets round-tripped through KnowledgeStore. These were fresh
+controls on the same inputs, separate from the November producer files.
+Independently, the original `ca9e0f3` implementation produced eight
+pre-policy views on the four fixture combinations. With each original
+whole-Card pin supplied to `Card.from_dict`, explicit @1 matched all eight
+canonical result digests. The three-source P60174 Card needs its original
+pin for the earlier quantity seal.
+
+Linux offline checks passed for the native rules and ligand views (515),
+packet and mapping selection (130), two live exploration modules (112),
+historical bioactivity readers (9), isolated receiving and saved defaults
+(97), and the integration selection including the prepared Deck workspace
+(138). The selections overlap. The full offline suite was collected only
+(11,008 tests). The [standalone regression](../tests/core/test_bioactivity_target_scope_offline.py)
+also covers saving both policies in one session and reopening each root
+without current activity calls.
+
 ## Annotation dependencies
 
 [Forgejo #172](https://git.uibcdf.org/MolI/sabueso/issues/172) adds the
@@ -4247,7 +4275,7 @@ applicable API/test guidance in the same change.
 | Published package | **0.14.0**, source/tag `78623d0`; installed OS/Python gates, public install and Zenodo archive are recorded in the [release receipt](../devtools/conda-build/receipts/sabueso_0.14.0_public_2026-10-09.json) |
 | Public Conda package schema | **0.3.13** in Sabueso 0.14.0 |
 | Forgejo source candidate schema | **0.3.14**, frozen for 0.16.0, with 1,985 recorded paths; see [SCHEMA](SCHEMA.md) |
-| Packet mapping | Current development default **`packet_aspects@16`**, as declared in `sabueso/core/packets.py`; original mappings retain their own meanings. Packet mapping, Card schema and exploration file format are separate versions |
+| Packet mapping | Current development default **`packet_aspects@17`** as declared in `sabueso/core/packets.py`. Original mappings retain their own meanings. Packet mapping, Card schema and exploration file format are separate versions |
 | Clean pre-reader LIVE source | `1145ea3` / SDK202: LIVE shared literature; [1,202 selected cases](evidence/literature_live_checkpoint_20261107.json), plus separately scoped post-commit controls. Its genuine capture precedes independent saved reading |
 | Earlier complete local baseline | `7ec81ce`: 9,276 distinct passed with [exact hashes](evidence/destination_checkpoint_20261106.json) against transferred parent `0e4d7d4a80e3a32437acea25204bef80b185f981`. This historical result does not qualify the current reader |
 | Producer labels during full receiving | Imported/distribution/generated label `0.14.0+202.g1145ea3`; changed source is bound separately by hashes, not claimed as a clean producer. Generated metadata is separate from versioned public source. Original controls retain their actual producer labels |
@@ -4416,7 +4444,7 @@ installed-artifact or independent human/scientific qualification.
 | Block | Current position / next obligation |
 | --- | --- |
 | B0/B1 | Preview and conservative activity corrections are in technically qualified earlier checkpoints, including accumulated `c5b8af1`; independent scientific/consumer acceptance remains separate |
-| B2 | Opt-in measurement correspondence @2 and copy-aware target scope @2 exist; original @1 defaults remain. The maintainer's [six-case scientific review](pending_proposals/measurement_correspondence_review_20261104.md) is explicitly deferred; no default adoption follows from more tests |
+| B2 | Target scope @2 is the default since 2026-12-11. Measurement correspondence @2 remains opt-in pending [summary review](pending_proposals/measurement_correspondence_review_20261104.md#review-record). |
 | B3 | The accepted [bounded positive/uncertain MolSysMT gate](pending_proposals/structural_journey_acceptance_20261104.md#accepted-assembly-scope--2026-11-06) passes all 28 destination cases. Remaining structural transitions and independent scientific/researcher/workload acceptance stay open |
 | B4 | The [activity journey](pending_proposals/card_bioactivity_exploration.md) connects molecules, native groups, original records, assay/citation/support and full publication context. Shared literature and independent saved reading pass the full local 9,466-case composition and copied receiving. Continue molecule-target/context and broader profiles, then independent human/scientific acceptance |
 | B5 | Continue from the local chemical checkpoint to independent acceptance and the remaining molecule, clinical and disease profiles, positive/uncertain public tasks and human/agent/saved parity. Review the reproduced [zero/null phase ordering handoff](pending_bugs/clinical_phase_zero_ordering.md) in that clinical increment |

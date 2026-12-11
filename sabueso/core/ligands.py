@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Set
 
 from . import ligand_investigation
 from .bioactivities import CLASS_ORDER
+from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .labels import molecule_label
 from .relationship_store import make_derivation
 
@@ -70,7 +71,7 @@ def ligands_view(
     counting_rule: str = COUNTING_RULE,
     classification_rule: str = "bioactivity_class@4",
     measurement_rule: str = "measurement_identity@1",
-    target_scope_rule: str = "bioactivity_target_scope@1",
+    target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     investigation_flag_rule: str | None = None,
     _support=None,
 ) -> Dict[str, Any]:
@@ -319,7 +320,7 @@ def compare_ligands(
     counting_rule: str = COUNTING_RULE,
     classification_rule: str = "bioactivity_class@4",
     measurement_rule: str = "measurement_identity@1",
-    target_scope_rule: str = "bioactivity_target_scope@1",
+    target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     investigation_flag_rule: str | None = None,
 ) -> Dict[str, Any]:
     """Molecules related to both proteins, side by side, and those related to only one.

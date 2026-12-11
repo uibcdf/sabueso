@@ -34,7 +34,11 @@ A `KnowledgeQuery` is structured, not free text:
   and PubChem BioAssay.
 
 Anything else is refused, never ignored. What each aspect asks of the sources is fixed
-by a named, versioned mapping. Development uses `packet_aspects@16`: predicted
+by a named, versioned mapping. Development uses `packet_aspects@17`.
+Full bioactivity answers use [direct target selection](bioactivities.md#does-a-copied-result-belong-in-the-direct-target-answer)
+under `bioactivity_target_scope@2`. The index counts every retained
+relationship, including excluded records, and names the rule used by the full
+answer. Mappings through @16 keep their original target filter. Predicted
 model context accepts the source's old and new sequence-range names, retaining
 agreement, conflicts and invalid/incomplete declarations. Earlier mappings retain
 their original model-context policy. Measured

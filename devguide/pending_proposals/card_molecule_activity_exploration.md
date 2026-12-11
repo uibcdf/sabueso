@@ -236,8 +236,8 @@ keys and copy grouping supply no chemical identity join. Contradictions and
 missing assertion support remain visible; original source statements survive
 selection. Existing Bio readers evaluate the protein capture, never the molecule.
 
-Defaults remain `include_indirect=False`, `thresholds=None`, class @4,
-measurement @1 and target scope @1. Explicit policies retain their original
+New queries use `include_indirect=False`, `thresholds=None`, class @4,
+measurement @1 and target scope @2. Explicit policies retain their original
 meaning. Focus options are `target_card_ref`, `molecule_ref` and `measurement_ref`;
 record focus requires an exact supplied target pin. Three row grains expose
 targets, native groups and original source relationships, with exact membership

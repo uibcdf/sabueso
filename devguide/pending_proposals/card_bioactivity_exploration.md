@@ -30,10 +30,11 @@ and a missing-value control. Its two selected activity records link to publicati
 links. The publication context is never reduced to the selected molecule.
 
 The complete fixture has 493 activity records. Counts distinguish native groups
-from source records; neither establishes independent experiments. Defaults remain
-`bioactivity_class@4`, `measurement_identity@1`, `bioactivity_target_scope@1`,
-`include_indirect=False`, and the existing threshold policy. Opt-in @2 review
-remains deferred and no new classification, grouping or source mapping is added.
+from source records. Neither establishes independent experiments. New queries
+use `bioactivity_class@4`, `measurement_identity@1`, `bioactivity_target_scope@2`,
+`include_indirect=False` and the existing threshold policy.
+The original adapter schema is frozen. Use `context.options` for the effective
+saved target scope and the live catalog for current defaults.
 
 Machine projection, exact membership, typed equality and ordering only select
 displayed original members. Quantity values retain their PyUnitWizard field and
@@ -92,8 +93,9 @@ option digesters or source clients, generate acquisition/attribution, or replace
 original answer with a newly generated one. Expected findings are private
 consistency checks against retained knowledge, not a claim of source authenticity
 or independent scientific truth. Supported original policies include classes
-@3/@4 and measurement/target-scope @1/@2; the live defaults and deferred B2 review
-remain unchanged.
+@3/@4 and measurement/target-scope @1/@2. The
+[target decision](measurement_correspondence_review_20261104.md#review-record)
+leaves the grouping review open.
 
 Saving retains already executed human and agent requests and their required
 support/navigation closure. Reading can return only an exact retained request,

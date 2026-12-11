@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from sabueso._private.argdigest import arg_digest
 
 from .assembly_requests import DEFAULT_OPERATION_BUDGET
+from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .card_diff import DEFAULT_COMPARISON_RULE
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
@@ -369,7 +370,7 @@ class Card:
         *,
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
-        target_scope_rule: str = "bioactivity_target_scope@1",
+        target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     ) -> Dict[str, Any]:
         """Molecule-centric measured activities with an explicit interpretation.
 
@@ -379,9 +380,10 @@ class Card:
         Original measurement grouping @1 remains the default. Opt-in
         ``measurement_rule="measurement_identity@2"`` separates declared copies
         from possible correspondence and states unknown experimental independence.
-        Opt-in ``target_scope_rule="bioactivity_target_scope@2"`` requires a
-        declared copy's resolved original scope for direct-only inclusion, with
-        explicit uncertainty/disagreement. Default @1 retains the original filter.
+        Default target scope @2 requires a unique original mapped directly
+        to this protein for a declared copy. Inspect ``excluded`` for reasons
+        or use ``include_indirect=True`` for all retained rows. Explicit
+        ``target_scope_rule="bioactivity_target_scope@1"`` uses the old filter.
         """
         from .bioactivities import bioactivities_view
 
@@ -425,17 +427,14 @@ class Card:
         *,
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
-        target_scope_rule: str = "bioactivity_target_scope@1",
+        target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     ) -> Dict[str, Any]:
         """Explain an exact molecule item from ``bioactivities()`` at this card pin.
         Pass the same classification, measurement and target-scope policies as the view.
-        Opt-in target scope @2 reports a known excluded item as ``outside_scope``
-        with original support, rather than ``not_on_card``.
-
-        ``bioactivity_explanation@1`` retains units, thresholds, group voters and
-        stored source support. Use the same options as the view being explained.
-        Default classification ``@4`` uses explanation ``@2`` and records the
-        conservative policy and readable reasons; explicit @3 retains original @1.
+        Default target scope @2 uses ``bioactivity_explanation@4`` and reports
+        a known excluded item as ``outside_scope`` with its original support.
+        The explanation keeps units, thresholds, group voters and source links.
+        Explicit target scope @1 retains the earlier explanation formats.
         This does not resolve another identifier or explain a ligand deck/site.
         """
         from .bioactivity_explanation import explain_bioactivity
@@ -1303,7 +1302,7 @@ class Card:
         counting_rule: str = "ligand_measurement_count@2",
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
-        target_scope_rule: str = "bioactivity_target_scope@1",
+        target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
         investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """This protein crossed with a deck of SmallMoleculeCards (``ligand_deck``).
@@ -1313,8 +1312,8 @@ class Card:
         reproduces the legacy measurement counter; the stored cards stay unchanged.
         Pass the same ``measurement_rule`` as the activity view; group counts do
         not establish independent experiments under the opt-in @2 policy.
-        Pass the same ``target_scope_rule`` for coherent copied-record selection;
-        its opt-in @2 retains exclusions and original source/mapping diagnostics.
+        Default target scope @2 retains exclusions and original assignments.
+        Use the same ``target_scope_rule`` for the activity and ligand views.
         Group investigation flags with entity declarations by default.
         """
         from .ligands import ligands_view
@@ -1343,7 +1342,7 @@ class Card:
         counting_rule: str = "ligand_measurement_count@2",
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
-        target_scope_rule: str = "bioactivity_target_scope@1",
+        target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
         investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """Explain this protein's crossing with an exact molecule card id in a deck.
@@ -1382,13 +1381,13 @@ class Card:
         counting_rule: str = "ligand_measurement_count@2",
         classification_rule: str = "bioactivity_class@4",
         measurement_rule: str = "measurement_identity@1",
-        target_scope_rule: str = "bioactivity_target_scope@1",
+        target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
         investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
         """Molecules related to this protein and to ``other``, side by side.
 
         The selected classification, measurement and target-scope policies apply
-        to both sides; opt-in target scope @2 keeps each side's source diagnostics.
+        to both sides. Default target scope @2 keeps each side's source diagnostics.
         """
         from .ligands import compare_ligands
 

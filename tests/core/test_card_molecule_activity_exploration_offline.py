@@ -38,7 +38,7 @@ DEFAULTS = {
     "thresholds": None,
     "classification_rule": "bioactivity_class@4",
     "measurement_rule": "measurement_identity@1",
-    "target_scope_rule": "bioactivity_target_scope@1",
+    "target_scope_rule": "bioactivity_target_scope@2",
     "target_card_ref": None,
     "molecule_ref": None,
     "measurement_ref": None,
@@ -530,11 +530,17 @@ def test_wrong_focal_or_supplied_nature_never_runs_a_protein_reader(pair, monkey
 
 
 def test_same_name_without_identity_edges_cannot_join(pair, monkeypatch):
+    from sabueso.core.errors import StorageError
+
     molecule, target = pair
     raw = molecule.to_dict()
     raw["relationship_store"] = [
         rel for rel in raw["relationship_store"] if rel["predicate"] != "same_as"
     ]
+    with pytest.raises(StorageError, match="entity glossary"):
+        Card.from_dict(raw)
+    # This synthetic input needs its own glossary after removing identity edges.
+    del raw["entities"]
     named = Card.from_dict(raw)
     monkeypatch.setattr(Card, "bioactivities", forbidden)
     view = named.explore(related_cards=[target]).view(TOPIC)

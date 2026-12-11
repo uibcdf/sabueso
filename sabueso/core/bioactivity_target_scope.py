@@ -7,6 +7,7 @@ from .relationship_store import make_derivation
 
 LEGACY_RULE = "bioactivity_target_scope@1"
 RULE = "bioactivity_target_scope@2"
+DEFAULT_TARGET_SCOPE_RULE = RULE
 
 
 def validate_target_scope_rule(value):

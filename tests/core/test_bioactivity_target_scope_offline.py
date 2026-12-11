@@ -80,9 +80,15 @@ def test_a_copy_of_an_indirect_original_cannot_enter_direct_only_output(
         c, 2, source="PubChem BioAssay", copy_of={"source": "ChEMBL", "activity_id": 1}
     )
     before = c.to_dict()
-    legacy = c.bioactivities(measurement_rule=measurement_rule)
+    legacy = c.bioactivities(
+        measurement_rule=measurement_rule,
+        target_scope_rule="bioactivity_target_scope@1",
+    )
     assert len(legacy["items"]) == 1
-    current = c.bioactivities(measurement_rule=measurement_rule, target_scope_rule=RULE)
+    current = c.bioactivities(measurement_rule=measurement_rule)
+    assert current == c.bioactivities(
+        measurement_rule=measurement_rule, target_scope_rule=RULE
+    )
     assert not current["items"] and len(current["excluded"]) == 2
     decision = current["target_selection"]["records"][copied]
     assert decision["state"] == "assignment_disagreement"
@@ -92,22 +98,22 @@ def test_a_copy_of_an_indirect_original_cannot_enter_direct_only_output(
     )
     assert decision["originals"][0]["relationship_id"] == original
     assert not decision["direct_supported"]
-    wider = c.bioactivities(
-        include_indirect=True, measurement_rule=measurement_rule, target_scope_rule=RULE
-    )
+    wider = c.bioactivities(include_indirect=True, measurement_rule=measurement_rule)
     assert sum(i["record_count"] for i in wider["items"]) == 2
-    explanation = c.explain_bioactivity(
-        MOLECULE, measurement_rule=measurement_rule, target_scope_rule=RULE
-    )
+    explanation = c.explain_bioactivity(MOLECULE, measurement_rule=measurement_rule)
     assert explanation["status"] == "outside_scope" and explanation["item"] is None
     assert explanation["rule"]["rule"] == "bioactivity_explanation@4"
     assert {r["relationship"]["id"] for r in explanation["records"]} == {
         original,
         copied,
     }
+    assert c.to_dict() == before
     assert (
-        c.to_dict() == before
-        and c.bioactivities(measurement_rule=measurement_rule) == legacy
+        c.bioactivities(
+            measurement_rule=measurement_rule,
+            target_scope_rule="bioactivity_target_scope@1",
+        )
+        == legacy
     )
 
 
@@ -151,9 +157,8 @@ def test_numeric_correspondence_cannot_resolve_an_absent_declared_original():
         source="PubChem BioAssay",
         copy_of={"source": "ChEMBL", "activity_id": 999},
     )
-    view = c.bioactivities(
-        measurement_rule="measurement_identity@1", target_scope_rule=RULE
-    )
+    view = c.bioactivities()
+    assert view["measurement_identity"]["rule"]["rule"] == "measurement_identity@1"
     included = {m["relationship_id"] for i in view["items"] for m in i["measurements"]}
     assert included == {original}
     assert not view["target_selection"]["records"][copied]["direct_supported"]
@@ -222,27 +227,28 @@ def test_ligand_answers_explanations_comparison_and_tables_share_target_scope():
         c, 2, source="PubChem BioAssay", copy_of={"source": "ChEMBL", "activity_id": 1}
     )
     molecule, deck = molecule_deck()
-    view = c.ligands(deck, target_scope_rule=RULE)
+    view = c.ligands(deck)
+    assert view == c.ligands(deck, target_scope_rule=RULE)
     assert (
         view["items"][0]["bioactivity"] is None
         and view["items"][0]["excluded_measurements"] == 2
     )
-    explanation = c.explain_ligand(molecule.id, deck, target_scope_rule=RULE)
+    explanation = c.explain_ligand(molecule.id, deck)
     assert explanation["rule"]["rule"] == "ligand_deck_explanation@6"
     parameters = explanation["rule"]["parameters"]
     assert parameters["target_scope_rule"] == RULE
     assert parameters["investigation_flag_rule"] == "ligand_investigation_flag@1"
     assert explanation["items"][0]["item"] == view["items"][0]
     assert explanation["target_selection"] == view["target_selection"]
-    compared = c.compare_ligands(deck, c, deck, target_scope_rule=RULE)
+    compared = c.compare_ligands(deck, c, deck)
     assert compared["shared"][0]["self"] == compared["shared"][0]["other"]
     assert compared["target_selection"]["self"] == view["target_selection"]
     assert compared["target_selection"]["other"] == view["target_selection"]
-    row = c.table("ligands", deck=deck, target_scope_rule=RULE)[0]
+    row = c.table("ligands", deck=deck)[0]
     assert row["target_scope_rule"] == RULE
     direct = card()
     record(direct, 1)
-    row = direct.table("bioactivities", target_scope_rule=RULE)[0]
+    row = direct.table("bioactivities")[0]
     assert (
         row["target_scope_rule"] == RULE
         and row["target_scope_state"] == "mapped_direct"
@@ -308,17 +314,84 @@ def test_missing_focal_identity_and_ambiguous_original_do_not_establish_direct_s
     )
 
 
-def test_mapped_assignment_and_source_record_stay_unchanged_and_default_is_original():
+def test_source_records_stay_unchanged_and_original_scope_is_explicit():
     c = card()
     record(c, 1, assignment="H")
     record(
         c, 2, source="PubChem BioAssay", copy_of={"source": "ChEMBL", "activity_id": 1}
     )
     before = c.to_dict()
-    legacy = c.bioactivities()
-    assert legacy == c.bioactivities(target_scope_rule="bioactivity_target_scope@1")
+    legacy = c.bioactivities(target_scope_rule="bioactivity_target_scope@1")
+    assert legacy["items"][0]["record_count"] == 1
     assert "target_selection" not in legacy
-    c.bioactivities(target_scope_rule=RULE)
+    assert c.bioactivities() == c.bioactivities(target_scope_rule=RULE)
     assert c.to_dict() == before
     with pytest.raises(ArgumentError, match="target_scope_rule"):
         c.bioactivities(target_scope_rule="current")
+
+
+@pytest.mark.parametrize("scope", ["bioactivity_target_scope@1", RULE])
+@pytest.mark.parametrize(
+    "topic,question",
+    [
+        ("bioactivities", "measured_molecules"),
+        ("activity_context", "measured_targets"),
+    ],
+)
+def test_reopening_keeps_the_exact_activity_root_without_recomputing(
+    tmp_path, monkeypatch, topic, question, scope
+):
+    from sabueso import read_exploration
+
+    c = card()
+    c.set("identifiers.uniprot", "P60174", [])
+    record(c, 1, assignment="H")
+    record(
+        c, 2, source="PubChem BioAssay", copy_of={"source": "ChEMBL", "activity_id": 1}
+    )
+    molecule, _ = molecule_deck()
+    explorer = (
+        c.explore() if topic == "bioactivities" else molecule.explore(related_cards=[c])
+    )
+    live = explorer.answer(question)
+    assert live.context["options"]["target_scope_rule"] == RULE
+    assert len(live.exclusions) == 2
+    if topic == "bioactivities":
+        assert not live.items()
+    else:
+        # The supplied target stays visible even without eligible measurements.
+        (target,) = live.items()
+        assert target.cells["class"].value is None
+        assert target.cells["record_count"].value is None
+    legacy = explorer.answer(
+        question, options={"target_scope_rule": "bioactivity_target_scope@1"}
+    )
+    assert legacy.items()[0].cells["class"].value == "weak"
+    root = live if scope == RULE else legacy
+    selected = explorer.access.select(topic, options={"target_scope_rule": scope})
+    path = tmp_path / "activities.json"
+    root.save(path)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Reopening must not run current target selection")
+
+    monkeypatch.setattr(Card, "bioactivities", forbidden)
+    saved = read_exploration(path)
+    assert saved.native_payload == root.native_payload
+    reader = saved.explorer
+    assert reader.answer(question).request == root.request
+    assert reader.view(topic).native_payload == root.native_payload
+    assert reader.access.select(topic).selection_ref == selected.selection_ref
+    descriptor = next(
+        entry.value for entry in reader.access.catalog()._entries if entry.key == topic
+    )
+    assert descriptor["options"]["target_scope_rule"] == scope
+    for expected in (live, legacy):
+        assert (
+            reader.answer(question, options=expected.context["options"]).native_payload
+            == expected.native_payload
+        )
+    assert (
+        reader.answer(question, options={"include_indirect": True}).outcome["status"]
+        == "not_saved"
+    )

@@ -18,6 +18,7 @@ from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtCl
 from sabueso.tools.db.chembl import FixtureChEMBLClient
 from sabueso.tools.db.pdb_ccd import FixtureCCDClient
 from sabueso.tools.db.pdbe_kb import FixturePDBeKBClient
+from sabueso.tools.db.unichem import FixtureUniChemClient
 
 ANCHOR = "inchikey:ABCDEFGHIJKLMN-AAAAAAAAAA-N"
 MOLECULE = f"sabueso:small_molecule:{ANCHOR}"
@@ -178,7 +179,10 @@ def public(request):
         pdbe_kb_client=FixturePDBeKBClient("temp_data"),
     )[0]
     molecule = sabueso.resolve_molecule_card(
-        f"pdb.ligand:{ligand}", ccd_client=ccd, chembl_client=chembl
+        f"pdb.ligand:{ligand}",
+        ccd_client=ccd,
+        chembl_client=chembl,
+        unichem_client=FixtureUniChemClient("temp_data"),
     )[0]
     deck = Deck()
     deck.add(molecule, basis={"source": "public frozen fixture"})
@@ -418,7 +422,9 @@ def test_group_count_preserves_statement_ambiguity_independence_and_class_policy
         )
         if mode == "ambiguous":
             add_measurement(card, 3)
-    native = card.bioactivities()["items"][0]
+    if mode == "copy_only":
+        assert not card.bioactivities()["items"]
+    native = card.bioactivities(include_indirect=True)["items"][0]
     expected_groups = {
         "statement": 1,
         "same_source": 2,
@@ -426,7 +432,7 @@ def test_group_count_preserves_statement_ambiguity_independence_and_class_policy
         "discordant": 2,
         "copy_only": 1,
     }[mode]
-    answer = card.explain_ligand(MOLECULE, deck)
+    answer = card.explain_ligand(MOLECULE, deck, include_indirect=True)
     item = answer["items"][0]
     assert native["measurement_count"] == expected_groups
     assert item["item"]["bioactivity"] == {
@@ -434,6 +440,10 @@ def test_group_count_preserves_statement_ambiguity_independence_and_class_policy
         "best_pchembl": native["best_pchembl"],
         "measurements": expected_groups,
         "records": native["record_count"],
+        "independence_status": "not_established",
+        "measurement_count_scope": answer["measurement_counting"]["parameters"][
+            "measurement_count_scope"
+        ],
     }
     assert item["bioactivities"][0]["item"] == native
     if mode == "statement":

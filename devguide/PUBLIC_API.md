@@ -152,22 +152,20 @@ keep source opening, original field `explain()` and return navigation; agents ca
 read the complete basis directly through Card access. Sessions using this policy
 have independent format @11 reading; previous original formats stay supported.
 
-Development opt-in `target_scope_rule="bioactivity_target_scope@2"` is shared by
-activity/ligand views, explanations, comparisons and their tables. It prevents a
-declared copy from bypassing its retained original's target scope, preserving raw
-assignments and exact source support. A known excluded activity explains itself
-as `outside_scope`. Default/explicit @1 and packet mappings stay original;
-`include_indirect=True` deliberately includes all retained rows with diagnostics.
-Scientific/default adoption is pending. See [the contract](pending_bugs/bioactivity_target_scope.md).
+New activity and ligand views, explanations, comparisons and tables use
+`target_scope_rule="bioactivity_target_scope@2"`. A declared copy needs a
+unique direct original on the same protein. A known molecule with only
+excluded activity has status `outside_scope`. The explanation preserves
+both assignments and source references. Use `include_indirect=True` to
+inspect all retained rows or explicit @1 for the previous filter.
+See [the contract](pending_bugs/bioactivity_target_scope.md).
 
-Development: `Card.bioactivities()` and `Card.explain_bioactivity(molecule_ref)`
-default to conservative `bioactivity_class@4` and readable explanation @2.
-`Card.ligands`, `explain_ligand` and `compare_ligands` share this default and exact
-`classification_rule` selector; ligand explanations use @3. Explicit activity
-classification @3 retains original classes and explanation @1 / ligand explanation @2.
-New packets use `packet_aspects@16`, adding original AlphaFold range-alias
-context @2 with explicit agreement/refusal; existing mappings @6–@14 retain original @3
-activity interpretation. The development [live activity explorer](pending_proposals/card_bioactivity_exploration.md)
+`Card.bioactivities()` and `Card.explain_bioactivity(molecule_ref)` retain
+`bioactivity_class@4` and `measurement_identity@1`. The default activity
+explanation is @4. Ligand explanations use @6 with the default investigation
+flags. New packets use `packet_aspects@17` with target scope @2 and inherit
+the @16 AlphaFold range interpretation. Mappings through @16 retain their
+original activity scope. The development [live activity explorer](pending_proposals/card_bioactivity_exploration.md)
 now shares molecule, group and original source-record results with compact agent
 selection and complete publication context. Original saved reading is implemented
 with separate frozen predicates and exact retained requests; its original

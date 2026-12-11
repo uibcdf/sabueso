@@ -156,13 +156,21 @@ def test_thresholds_are_parameters_and_are_recorded(resolver):
 
 
 def test_homology_assigned_assays_are_excluded_and_reported(resolver):
-    view = _card(resolver, HSTIM).bioactivities()
+    card = _card(resolver, HSTIM)
+    view = card.bioactivities()
     # All HsTIM Ki values were measured on rabbit TIM or TIM of unknown organism and
     # assigned to the human target by homology (ChEMBL relationship type "H").
     assert len(view["excluded"]) == 8
-    assert {e["reason"] for e in view["excluded"]} == {"target_assignment:H"}
+    assert {e["reason"] for e in view["excluded"]} == {
+        "target_scope:mapped_assignment_not_direct"
+    }
+    assert {e["target_scope"]["mapped_assignment"] for e in view["excluded"]} == {"H"}
     assert "Oryctolagus cuniculus" in {e["assay_organism"] for e in view["excluded"]}
-    assert view["scope"] == {"target_assignment": "D"}
+    assert view["scope"]["target_assignment"] == "D"
+    assert view["scope"]["target_scope"]["rule"] == "bioactivity_target_scope@2"
+    legacy = card.bioactivities(target_scope_rule="bioactivity_target_scope@1")
+    assert {e["reason"] for e in legacy["excluded"]} == {"target_assignment:H"}
+    assert legacy["scope"] == {"target_assignment": "D"}
     assert len(view["items"]) == 26
 
     everything = _card(resolver, HSTIM).bioactivities(include_indirect=True)

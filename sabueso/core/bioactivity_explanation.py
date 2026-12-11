@@ -9,6 +9,7 @@ path or per-request membership is reconstructed or invented.
 from copy import deepcopy
 
 from .bioactivities import CLASS_ORDER, bioactivities_view
+from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .measurement_correspondence import RULE as MEASUREMENT_V2
 from .measurement_correspondence import measurement_groups, validate_measurement_rule
 from .measurements import half_unit
@@ -284,7 +285,7 @@ def explain_bioactivity(
     *,
     classification_rule="bioactivity_class@4",
     measurement_rule="measurement_identity@1",
-    target_scope_rule="bioactivity_target_scope@1",
+    target_scope_rule=DEFAULT_TARGET_SCOPE_RULE,
 ):
     from .bioactivity_class_v4 import RULE, thresholds_in_force
     from .bioactivity_class_v4 import classification_rule as validate_rule

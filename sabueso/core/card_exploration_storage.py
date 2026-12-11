@@ -1353,6 +1353,9 @@ def _restore_matching_graph(original, bundle, expected_digest, representation, n
     session["validation"]["independent_expected_digest"] = expected_digest is not None
     if nodes is not None:
         nodes.update(original_nodes)
+    from .card_bioactivity_dispatch import remember_root_scope
+
+    remember_root_scope(root)
     return root
 
 
@@ -2934,6 +2937,9 @@ def _restore_checked(
         session["validation"]["recorded_navigation_decisions"] = (
             "Original chemical classes/roles, source/field/identity routes and retained earlier navigation independently verified; source authenticity remains unknown."
         )
+    from .card_bioactivity_dispatch import remember_root_scope
+
+    remember_root_scope(root)
     return root
 
 
@@ -3339,9 +3345,11 @@ def saved_answer(explorer, question, options, origin):
 
         return literature_saved_answer(explorer, options, origin)
     if question == "measured_molecules" and explorer.profile == "protein":
-        from .card_bioactivity_dispatch import history
+        from .card_bioactivity_dispatch import history, retained_options
 
-        options = history(explorer.access).options_for_bioactivities(options)
+        reader = history(explorer.access)
+        options = retained_options(explorer.access, options, adapter=reader.ADAPTER)
+        options = reader.options_for_bioactivities(options)
         request = {
             "question": question,
             "topic": "bioactivities",

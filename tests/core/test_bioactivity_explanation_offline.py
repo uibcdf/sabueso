@@ -115,7 +115,7 @@ def test_public_measurement_groups_and_classes_retain_actual_view_and_source_ver
         if any(m["group"] == group["id"] for m in i["measurements"])
     )
     explained = public_card.explain_bioactivity(item["molecule_ref"])
-    assert explained["rule"]["rule"] == "bioactivity_explanation@2"
+    assert explained["rule"]["rule"] == "bioactivity_explanation@4"
     assert explained["item"]["classes"] == item["classes"]
     assert explained["item"]["class"] == item["class"]
     assert explained["item"]["measurement_count"] == len(explained["groups"])
@@ -167,7 +167,8 @@ def test_copy_only_group_is_explicitly_a_fallback_not_confirmation():
     copied = record(
         card, 2, source="PubChem", copy_of={"source": "ChEMBL", "assay": "missing"}
     )
-    answer = card.explain_bioactivity(MOLECULE)
+    assert card.explain_bioactivity(MOLECULE)["status"] == "outside_scope"
+    answer = card.explain_bioactivity(MOLECULE, include_indirect=True)
     (group,) = answer["groups"]
     assert group["basis"] == "copies_only" and group["voters"] == [copied["id"]]
     assert group["identity"]["sources"] == ["PubChem"]
@@ -211,7 +212,11 @@ def test_activity_only_copy_diagnostic_tracks_final_resolution_and_original_pin(
         credited = ackredit.get_attribution().to_dict()
         identity = measurement_groups(card)
         measurement = card.explain_measurement(copied_id)
-        answer = card.explain_bioactivity(MOLECULE)
+        # Inspect all grouped records even when target selection excludes a copy.
+        answer = card.explain_bioactivity(MOLECULE, include_indirect=True)
+        direct = card.explain_bioactivity(MOLECULE)
+        decision = direct["target_selection"]["records"][copied_id]
+        assert decision["direct_supported"] is (mode == "exact")
         assert ackredit.get_attribution().to_dict() == credited
     expected = (
         [{"record": copied_id, "copy_of": pointer, "reason": "original_not_on_card"}]
@@ -284,7 +289,17 @@ def test_indirect_filter_and_nondefault_quantity_policy_are_exact():
         "value": 1,
         "unit": "micromolar",
     }
-    assert answer["record_decisions"] == [
+    assert [
+        (row["relationship_id"], row["included"], row["target_scope"]["reason"])
+        for row in answer["record_decisions"]
+    ] == [
+        (direct["id"], True, "mapped_record_assignment"),
+        (indirect["id"], False, "mapped_assignment_not_direct"),
+    ]
+    legacy = card.explain_bioactivity(
+        MOLECULE, thresholds=policy, target_scope_rule="bioactivity_target_scope@1"
+    )
+    assert legacy["record_decisions"] == [
         {"relationship_id": direct["id"], "included": True, "molecule_ref": MOLECULE},
         {
             "relationship_id": indirect["id"],

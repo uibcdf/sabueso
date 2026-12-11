@@ -143,7 +143,15 @@ def test_a_declared_activity_copy_retains_discrepancies_but_adds_no_vote():
     assert group["basis"] == ["provenance"]
     assert view["measurement_identity"]["copy_diagnostics"]
     explained = c.explain_bioactivity(MOLECULE, measurement_rule=RULE)
-    assert explained["rule"]["rule"] == "bioactivity_explanation@3"
+    assert explained["rule"]["rule"] == "bioactivity_explanation@4"
+    assert (
+        c.explain_bioactivity(
+            MOLECULE,
+            measurement_rule=RULE,
+            target_scope_rule="bioactivity_target_scope@1",
+        )["rule"]["rule"]
+        == "bioactivity_explanation@3"
+    )
     assert explained["groups"][0]["voters"] == [original]
     assert {
         r["relationship"]["qualifiers"]["measurement"]["value"]
@@ -182,7 +190,12 @@ def test_missing_explicit_original_does_not_fall_back_to_a_similar_assay_row():
     assert not identity["groups"]
     assert identity["unresolved_copies"][0]["record"] == copied
     assert not identity["possible_correspondences"]
-    explained = c.explain_bioactivity(MOLECULE, measurement_rule=RULE)
+    assert (
+        view["target_selection"]["records"][copied]["reason"] == "original_not_resolved"
+    )
+    explained = c.explain_bioactivity(
+        MOLECULE, measurement_rule=RULE, include_indirect=True
+    )
     copy_group = next(g for g in explained["groups"] if copied in g["records"])
     assert copy_group["class"] == "inconclusive" and not copy_group["voters"]
     assert copy_group["basis"] == "copies_without_original_vote"
@@ -201,7 +214,9 @@ def test_copy_cycles_do_not_manufacture_resolved_originals_or_votes():
     assert {u["reason"] for u in view["measurement_identity"]["unresolved_copies"]} == {
         "copy_cycle"
     }
-    assert view["items"][0]["classes"] == {"inconclusive": 2}
+    assert not view["items"]
+    wide = c.bioactivities(measurement_rule=RULE, include_indirect=True)
+    assert wide["items"][0]["classes"] == {"inconclusive": 2}
 
 
 def test_a_copy_only_chain_retains_links_but_has_no_original_vote():
@@ -210,12 +225,11 @@ def test_a_copy_only_chain_retains_links_but_has_no_original_vote():
     b = record(c, 2, source="PubChem", copy_of={"source": "ChEMBL", "activity_id": 1})
     view = result(c)
     assert set(view["measurement_identity"]["groups"][0]["records"]) == {a, b}
-    assert view["items"][0]["class"] == "inconclusive"
+    assert not view["items"]
     assert view["measurement_identity"]["unresolved_copies"][0]["record"] == a
-    assert (
-        c.explain_bioactivity(MOLECULE, measurement_rule=RULE)["groups"][0]["voters"]
-        == []
-    )
+    wide = c.explain_bioactivity(MOLECULE, measurement_rule=RULE, include_indirect=True)
+    assert wide["item"]["class"] == "inconclusive"
+    assert wide["groups"][0]["voters"] == []
 
 
 def test_rounded_agreement_is_only_a_candidate_and_multiple_candidates_stay_visible():
@@ -542,14 +556,17 @@ def test_empty_and_excluded_original_scope_never_supply_independent_copy_votes()
     copied = record(
         c, 2, source="PubChem", copy_of={"source": "ChEMBL", "activity_id": 1}
     )
-    current = result(c)
+    assert not result(c)["items"] and not c.bioactivities()["items"]
+    # Isolate the two grouping policies under the original target filter.
+    legacy = {"target_scope_rule": "bioactivity_target_scope@1"}
+    current = c.bioactivities(measurement_rule=RULE, **legacy)
     assert current["items"][0]["class"] == "inconclusive"
     assert current["items"][0]["measurements"][0]["relationship_id"] == copied
     assert current["items"][0]["measurements"][0]["class"] == "active"
     assert (
-        c.bioactivities()["items"][0]["class"] == "active"
+        c.bioactivities(**legacy)["items"][0]["class"] == "active"
     )  # Original explicit copy-only fallback.
-    explanation = c.explain_bioactivity(MOLECULE, measurement_rule=RULE)
+    explanation = c.explain_bioactivity(MOLECULE, measurement_rule=RULE, **legacy)
     assert explanation["groups"][0]["voters"] == []
     included = c.explain_bioactivity(
         MOLECULE, include_indirect=True, measurement_rule=RULE

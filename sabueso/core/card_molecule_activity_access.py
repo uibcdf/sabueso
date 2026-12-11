@@ -4,6 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, field
 
+from .bioactivity_target_scope import LEGACY_RULE
 from .card_access import _Entry, _handle
 from .card_bioactivity_access import (
     DEFAULT_OPTIONS as BIO_OPTIONS,
@@ -49,7 +50,11 @@ DEFAULT_OPTIONS = {**BIO_OPTIONS, "target_card_ref": None}
 ROOT_RETURN_POLICY = "molecule_activity_root_selection_exact_origin@1"
 
 
-def descriptor():
+def descriptor(*, wire=False):
+    # Keep the original @1 schema separate from the effective request.
+    options = deepcopy(DEFAULT_OPTIONS)
+    if wire:
+        options["target_scope_rule"] = LEGACY_RULE
     return {
         "key": TOPIC,
         "label": "Targets, measurements and assay context",
@@ -68,7 +73,7 @@ def descriptor():
             for key in COLUMNS
         },
         "default_fields": list(DEFAULT_FIELDS),
-        "options": deepcopy(DEFAULT_OPTIONS),
+        "options": options,
         "projection": True,
         "machine_filter": True,
         "machine_order": True,
@@ -730,7 +735,7 @@ def materialize(access, options=None):
         "scope": SCOPE,
         "schema": {
             key: value
-            for key, value in descriptor().items()
+            for key, value in descriptor(wire=True).items()
             if key not in ("save", "save_reason", "root_return_policy")
         },
         "outcome": unavailable,
