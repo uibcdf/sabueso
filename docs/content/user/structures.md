@@ -493,6 +493,61 @@ refresh acquires a new context while the original pin remains unchanged.
 Models are kept apart from experimental structures: `card.structures()` never counts
 them.
 
+### List AlphaFold DB complex candidates
+
+```python
+from sabueso.tools.db import alphafold
+
+reading = alphafold.get_prediction_candidates("P48499", include_complexes=True)
+for model in reading["models"]:
+    print(model["model_id"], model["version"], model["chain_occurrences"])
+```
+
+The default query reads monomers. An expanded query groups the provider
+rows by entry and version and keeps the original row assertions. Each
+candidate reports its chain occurrences, declared composition and artifact
+URLs. The chain rows can cover only part of a declared composition.
+`chain_occurrences_status` records whether the occurrence list is complete,
+partial or conflicting. Model and confidence downloads remain explicit.
+
+`complexes_status="absent"` means the completed expanded response reported
+no complexes. `unavailable` means the response leaves the complex scope
+unclear. Request failures raise the source exception.
+
+To read a complex, pass the declared model ID, version, query accession
+and local artifacts to `sab.get_prediction_confidence()`. The optional
+`plddt` artifact uses the same `path`, `sha256` and optional `url` keys
+as `coordinates` and `pae`.
+
+```python
+model_id = "AF-0000000066251434"
+pae_path = f"{model_id}-predicted_aligned_error_v1.json"
+complex_tile = sab.get_prediction_confidence(
+    {
+        "provider": "AlphaFold DB",
+        "model_id": model_id,
+        "accession": "P48499",
+        "version": 1,
+        "artifacts": {
+            "coordinates": artifact(f"{model_id}-model_v1.cif"),
+            "pae": artifact(pae_path),
+        },
+    }
+)
+ab = complex_tile.pae(pae_path, ("A", "B"))
+ba = complex_tile.pae(pae_path, ("B", "A"))
+global_scores = complex_tile.get(global_confidence=True)
+ab_metrics = complex_tile.interface_confidence(("A", "B"))
+```
+
+Sabueso verifies the native confidence chain declarations against the
+coordinate label-asym axis before returning data. In the tested AlphaFold
+DB export, ModelCIF reports global ipTM and the pair metrics ipSAE, pDockQ2
+and LIS. The Tile preserves their original declarations. Pair metrics
+without a usable chain label remain unavailable. An absent metric reports
+`not_stated`. A complete chain axis establishes the model indexing for a
+comparison. The caller decides whether the model meets its scientific criteria.
+
 ## Secondary structure and isoforms (UniProt)
 
 A protein card keeps what UniProt states about both:

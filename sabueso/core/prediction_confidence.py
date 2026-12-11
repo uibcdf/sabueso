@@ -132,40 +132,71 @@ def _matrix(value, size, limit=None):
     return value
 
 
-def _db_confidence(bundle, block, atoms, residues, pae):
+def _db_chain_axes(bundle, block, atoms, residues):
     model_id, accession = bundle["model_id"], bundle["accession"]
-    if (
-        [{"database_code": model_id, "database_id": "AlphaFoldDB"}]
-        != _table(block, "database_2")
-        or not residues
-        or len({row["chain_id"] for row in residues}) != 1
-    ):
-        raise _error("The coordinate file does not declare this AlphaFold DB monomer.")
-    if {atom.get("pdbx_sifts_xref_db_acc") for atom in atoms} - {
-        None,
-        False,
-        accession,
-    }:
-        raise _error("Coordinate accession differs from the bundle.")
+    if [{"database_code": model_id, "database_id": "AlphaFoldDB"}] != _table(
+        block, "database_2"
+    ) or not residues:
+        raise _error("The coordinate file does not declare this AlphaFold DB model.")
+    axes = defaultdict(list)
+    for row in sorted(residues, key=lambda r: r["position"]):
+        axes[row["chain_id"]].append(row)
+    multi = len(axes) > 1
     refs = _table(block, "ma_target_ref_db_details")
-    if {r.get("db_accession") for r in refs if r.get("db_name") == "UNP"} != {
-        accession
-    }:
-        raise _error("The model file does not declare this UniProt accession.")
-    chain = residues[0]["chain_id"]
-    axis = sorted(residues, key=lambda row: row["position"])
-    span = [
-        row
-        for row in _table(block, "struct_ref_seq")
-        if row.get("pdbx_db_accession") == accession
-        and row.get("pdbx_strand_id") == chain
-    ]
-    if len(span) == 1 and all(
-        span[0].get(f"pdbx_{key}_ins_code") in (None, False)
-        for key in ("seq_align_beg", "seq_align_end", "db_align_beg", "db_align_end")
+    accessions = {
+        row.get("db_accession") for row in refs if row.get("db_name") == "UNP"
+    }
+    if (
+        accession not in accessions
+        or (not multi and accessions != {accession})
+        or {atom.get("pdbx_sifts_xref_db_acc") for atom in atoms}
+        - {None, False, *accessions}
     ):
-        row = span[0]
-        begin, end, first, last = [
+        raise _error("The model file does not declare this UniProt accession.")
+    if multi:
+        instances = _table(block, "struct_asym")
+        chains = [row["id"] for row in instances]
+        if (
+            len(chains) != len(axes)
+            or set(chains) != axes.keys()
+            or {atom["label_asym_id"] for atom in atoms} != axes.keys()
+        ):
+            raise _error("The declared chain inventory disagrees with coordinates.")
+        axes = {chain: axes[chain] for chain in chains}
+    else:
+        instances = []
+    ref_by_id = {row["id"]: row for row in _table(block, "struct_ref")}
+    instance_entities = {row["id"]: row["entity_id"] for row in instances}
+    alignments = _table(block, "struct_ref_seq")
+    for chain, axis in axes.items():
+        spans = [row for row in alignments if row.get("pdbx_strand_id") == chain]
+        if len(spans) != 1:
+            continue
+        row = spans[0]
+        ref = ref_by_id.get(row.get("ref_id"), {})
+        declared = row.get("pdbx_db_accession")
+        reference = ref.get("pdbx_db_accession")
+        if multi:
+            if (
+                not reference
+                or ref.get("db_name") != "UNP"
+                or ref.get("entity_id") != instance_entities[chain]
+                or (declared and declared != reference)
+            ):
+                continue
+        elif declared != accession:
+            continue
+        if (declared or reference) not in accessions or any(
+            row.get(f"pdbx_{key}_ins_code") not in (None, False)
+            for key in (
+                "seq_align_beg",
+                "seq_align_end",
+                "db_align_beg",
+                "db_align_end",
+            )
+        ):
+            continue
+        begin, end, first, last = (
             int(row[key])
             for key in (
                 "seq_align_beg",
@@ -173,25 +204,120 @@ def _db_confidence(bundle, block, atoms, residues, pae):
                 "db_align_beg",
                 "db_align_end",
             )
-        ]
+        )
         if end - begin == last - first == len(axis) - 1 and all(
-            p["position"] == i for i, p in enumerate(axis, start=begin)
+            item["position"] == i for i, item in enumerate(axis, start=begin)
         ):
-            for p in axis:
-                p["reference_position"] = first + p["position"] - begin
+            for item in axis:
+                item["reference_position"] = first + item["position"] - begin
+                if multi:
+                    item["reference_accession"] = reference
+    return axes
+
+
+def _db_check_export_chains(record, axes):
+    if len(axes) == 1 and "chains" not in record:
+        return
+    native = record.get("chains")
+    if (
+        not isinstance(native, list)
+        or len(native) != len(axes)
+        or any(
+            not isinstance(row, dict)
+            or row.get("label_asym_id") != chain
+            or type(row.get("sequenceStart")) is not int
+            or type(row.get("sequenceEnd")) is not int
+            or row["sequenceEnd"] - row["sequenceStart"] + 1 != len(axis)
+            or any(
+                item["position"] != row["sequenceStart"] + offset
+                for offset, item in enumerate(axis)
+            )
+            for row, (chain, axis) in zip(native, axes.items(), strict=True)
+        )
+    ):
+        raise _error("AlphaFold DB confidence chain axes disagree with coordinates.")
+
+
+def _db_metrics(block, native_id, axes, mode_by_metric):
+    global_scores, metrics_by_pair = {}, defaultdict(dict)
+    ambiguous = False
+    for row in _table(block, "ma_qa_metric_global"):
+        mode, name = mode_by_metric.get(row["metric_id"], (None, ""))
+        if mode != "global":
+            continue
+        metric, _, suffix = name.partition("_")
+        metric = metric.lower()
+        if name.lower() in {"plddt", "iptm", "ptm"}:
+            key = "mean_plddt" if metric == "plddt" else metric
+            value = float(row["metric_value"])
+            if (
+                row["model_id"] != native_id
+                or key in global_scores
+                or not _number(value, 100 if key == "mean_plddt" else 1)
+            ):
+                raise _error(
+                    "Global confidence rows disagree with this coordinate model."
+                )
+            global_scores[key] = value
+        elif metric in {"ipsae", "pdockq2", "lis"} and suffix:
+            # The provider names primary pair metrics with the ordered chain suffix.
+            pairs = [
+                (suffix[:i], suffix[i:])
+                for i in range(1, len(suffix))
+                if suffix[:i] in axes
+                and suffix[i:] in axes
+                and suffix[:i] != suffix[i:]
+            ]
+            if len(pairs) > 1 or (not pairs and "_" not in suffix):
+                ambiguous = True
+            if len(pairs) != 1:
+                continue
+            (pair,) = pairs
+            values = metrics_by_pair[pair]
+            value = float(row["metric_value"])
+            if (
+                row["model_id"] != native_id
+                or metric in values
+                or not _number(value, 1)
+            ):
+                raise _error(
+                    "Interface confidence rows disagree with this coordinate model."
+                )
+            values[metric] = value
+    pairs = {}
+    if metrics_by_pair or ambiguous:
+        pairs = {
+            "axis_basis": "alphafold_db_modelcif_metric_chain_suffix@1",
+            "native_pairs": [
+                {"chain_pair": list(pair), "value": values}
+                for pair, values in metrics_by_pair.items()
+            ],
+        }
+        if ambiguous:
+            pairs["status"] = "unavailable"
+    return global_scores, pairs
+
+
+def _db_confidence(bundle, block, atoms, residues, pae, plddt):
+    axes = _db_chain_axes(bundle, block, atoms, residues)
+    axis = [item for chain in axes.values() for item in chain]
     models = _table(block, "ma_model_list")
     if len(models) != 1:
         raise _error("Confidence metric rows require one ModelCIF model ID.")
-    native_id = models[0]["model_id"]
-    mode_by_metric = {
-        row["id"]: row["mode"]
+    native_id = models[0].get("model_id")
+    if not native_id and len(axes) > 1:
+        # This AFDB export uses the single model list ordinal in the metric rows.
+        native_id = models[0].get("ordinal_id")
+    if not native_id:
+        raise _error("Confidence metric rows require one ModelCIF model ID.")
+    modes = {
+        row["id"]: (row["mode"], "pLDDT" if row["type"] == "pLDDT" else row["name"])
         for row in _table(block, "ma_qa_metric")
-        if row["type"] == "pLDDT"
     }
     key = {(r["chain_id"], str(r["position"])): r for r in axis}
-    scores, global_scores = {}, {}
+    scores = {}
     for row in _table(block, "ma_qa_metric_local"):
-        if mode_by_metric.get(row["metric_id"]) != "local":
+        if modes.get(row["metric_id"]) != ("local", "pLDDT"):
             continue
         locator = (row["label_asym_id"], row["label_seq_id"])
         value = float(row["metric_value"])
@@ -204,27 +330,42 @@ def _db_confidence(bundle, block, atoms, residues, pae):
         ):
             raise _error("Local pLDDT rows disagree with this coordinate model.")
         scores[locator] = value
-    for row in _table(block, "ma_qa_metric_global"):
-        if mode_by_metric.get(row["metric_id"]) != "global":
-            continue
-        value = float(row["metric_value"])
+    global_scores, pairs = _db_metrics(block, native_id, axes, modes)
+    if plddt is not None:
+        _db_check_export_chains(plddt, axes)
+        numbers = plddt.get("residueNumber")
+        values = plddt.get("confidenceScore")
+        expected = (
+            list(range(1, len(axis) + 1))
+            if len(axes) > 1
+            else [row["position"] for row in axis]
+        )
         if (
-            row["model_id"] != native_id
-            or "mean_plddt" in global_scores
-            or not _number(value, 100)
+            not isinstance(numbers, list)
+            or any(type(i) is not int for i in numbers)
+            or numbers != expected
+            or not isinstance(values, list)
+            or len(values) != len(axis)
+            or any(not _number(value, 100) for value in values)
         ):
-            raise _error("Global pLDDT rows disagree with this coordinate model.")
-        global_scores["mean_plddt"] = value
+            raise _error("AlphaFold DB pLDDT does not match the verified residue axis.")
+        for locator, score in zip(key, values, strict=True):
+            if locator in scores and abs(scores[locator] - score) > 0.005 + 1e-8:
+                raise _error("AlphaFold DB pLDDT disagrees with ModelCIF scores.")
+            scores.setdefault(locator, score)
     positions = [
-        {**row, "value": scores.get((chain, str(row["position"])))} for row in axis
+        {**row, "value": scores.get((row["chain_id"], str(row["position"])))}
+        for row in axis
     ]
     if pae is not None:
-        if not all("reference_position" in row for row in axis):
+        matrix = _pae_matrix("AlphaFold DB", pae)
+        _db_check_export_chains(pae[0], axes)
+        if len(axes) == 1 and not all("reference_position" in row for row in axis):
             raise _error(
                 "AlphaFold DB PAE requires a complete contiguous model residue axis."
             )
-        _matrix(_pae_matrix("AlphaFold DB", pae), len(axis))
-    return axis, positions, global_scores, {}
+        _matrix(matrix, len(axis))
+    return axis, positions, global_scores, pairs
 
 
 def _pae_matrix(provider, record):
@@ -446,7 +587,7 @@ def get_prediction_confidence(
         atoms, residues, atom_axis = _positions(block)
         if provider == "AlphaFold DB":
             axis, scores, global_scores, pairs = _db_confidence(
-                bundle, block, atoms, residues, records.get("pae")
+                bundle, block, atoms, residues, records.get("pae"), records.get("plddt")
             )
             pae_role, local_axis = "pae", "residue"
         else:
@@ -512,7 +653,17 @@ def get_prediction_confidence(
         native["pae"] = {
             k: v
             for k, v in records["pae"][0].items()
-            if k == "max_predicted_aligned_error"
+            if k in ("max_predicted_aligned_error", "chains")
+        }
+    if provider == "AlphaFold DB" and len({row["chain_id"] for row in axis}) > 1:
+        native["coordinates"].update(
+            {name: _table(block, name) for name in ("struct_asym", "struct_ref")}
+        )
+    if "plddt" in records:
+        native["plddt"] = {
+            k: v
+            for k, v in records["plddt"].items()
+            if k in ("residueNumber", "confidenceScore", "confidenceCategory", "chains")
         }
     assertions = {}
     for role, value in native.items():
@@ -548,7 +699,10 @@ def get_prediction_confidence(
                 if scores and any(row["value"] is not None for row in scores)
                 else "not_stated",
             },
-            ["coordinates", *(["confidence"] if "confidence" in declarations else [])],
+            [
+                "coordinates",
+                *[role for role in ("plddt", "confidence") if role in declarations],
+            ],
         ),
         (
             "global_confidence",
@@ -701,6 +855,21 @@ def interface_confidence(tile, pair):
         return {"status": "inapplicable", "value": None}
     _check_chains(tile, pair)
     metrics = _result(tile, "interface_confidence")
+    if "native_pairs" in metrics:
+        for row in metrics["native_pairs"]:
+            if tuple(row["chain_pair"]) == tuple(pair):
+                return {
+                    "status": "acquired",
+                    "value": row["value"],
+                    "chain_pair": pair,
+                    "axis_basis": metrics["axis_basis"],
+                }
+        if metrics.get("status") == "unavailable":
+            return {
+                "status": "unavailable",
+                "value": None,
+                "reason": "native_metric_chain_suffix_unbound",
+            }
     if metrics.get("status") == "unavailable":
         return {
             "status": "unavailable",

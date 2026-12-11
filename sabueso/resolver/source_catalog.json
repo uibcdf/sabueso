@@ -145,10 +145,10 @@
    "url": "https://alphafold.ebi.ac.uk/",
    "category": "structures_models",
    "status": "in_use",
-   "description": "Predicted structural models with per-residue confidence (pLDDT) and PAE.",
+   "description": "Predicted monomers and complexes with per-residue confidence (pLDDT), PAE and reported interface metrics.",
    "since": "2026-09-25",
    "reason": "Structural representation of proteins without experimental structures, kept apart from experimental ones.",
-   "access": "REST API; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.",
+   "access": "REST API with optional complex scope; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.",
    "licence": "CC BY 4.0",
    "terms": {
     "source_names": [
@@ -162,6 +162,7 @@
    "module": [
     "sabueso.tools.db.alphafold",
     "sabueso.mappings.alphafold",
+    "sabueso.mappings.alphafold_candidates",
     "sabueso.tools.db.alphafold_modelcif",
     "sabueso.mappings.alphafold_modelcif_v1",
     "sabueso.mappings.alphafold_modelcif_reference_v1",
@@ -170,7 +171,8 @@
    "links": [
     "#57",
     "#148",
-    "https://git.uibcdf.org/MolI/sabueso/issues/164"
+    "https://git.uibcdf.org/MolI/sabueso/issues/164",
+    "https://git.uibcdf.org/MolI/sabueso/issues/167"
    ]
   },
   {
@@ -3891,6 +3893,7 @@
     "get_functions": [
      "sabueso.core.prediction_confidence.get_prediction_confidence",
      "sabueso.tools.db.alphafold.get_prediction",
+     "sabueso.tools.db.alphafold.get_prediction_candidates",
      "sabueso.tools.db.alphafold_modelcif.get_modelcif_metadata"
     ],
     "mapping_functions": [
@@ -3915,6 +3918,11 @@
     ],
     "recovery_inputs": {
      "repository": [
+      "temp_data/alphafold_complex/AF-0000000066251434-v1.cif.gz",
+      "temp_data/alphafold_complex/AF-0000000066251434-v1.pae.json.gz",
+      "temp_data/alphafold_complex/AF-0000000066251434-v1.plddt.json",
+      "temp_data/alphafold_complex/alphafold/P48499-complexes.json",
+      "temp_data/alphafold_complex/alphafold/P48499.json",
       "temp_data/alphafold_archive/AF-Q8WZ42-F2-model_v6.cif.gz",
       "temp_data/alphafold_archive/AF-Q8WZ42-F2-model_v6.tar-header.bin",
       "temp_data/alphafold_archive/capture.json",

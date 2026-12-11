@@ -37,11 +37,16 @@ class OnlineAlphaFoldClient:
         self.timeout = timeout
 
     @observe()
-    def prediction(self, accession: str) -> Dict[str, Any]:
+    def prediction(
+        self, accession: str, *, include_complexes: bool = False
+    ) -> Dict[str, Any]:
         retrieval = stamp("AlphaFold DB")
+        scope = "?include_complexes=true" if include_complexes else ""
         try:
             with urlopen(  # nosec - trusted endpoint
-                f"{ALPHAFOLD_API}/{accession}", timeout=self.timeout, expect_json=True
+                f"{ALPHAFOLD_API}/{accession}{scope}",
+                timeout=self.timeout,
+                expect_json=True,
             ) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 note_response(data)
@@ -60,7 +65,11 @@ class OnlineAlphaFoldClient:
             raise ConnectorError(
                 f"AlphaFold DB request for {accession} failed: {exc}"
             ) from exc
-        if not data:
+        if include_complexes and not isinstance(data, list):
+            raise ConnectorError(
+                "AlphaFold DB returned an unexpected prediction envelope."
+            )
+        if not data and not include_complexes:
             raise RecordNotFoundError(
                 f"AlphaFold prediction API returned no usable model list for {accession}. "
                 "Proteome archives and other distribution routes were not checked."
@@ -80,12 +89,15 @@ class FixtureAlphaFoldClient:
         self.failing = set(failing or ())
 
     @observe(fixture=True)
-    def prediction(self, accession: str) -> Dict[str, Any]:
+    def prediction(
+        self, accession: str, *, include_complexes: bool = False
+    ) -> Dict[str, Any]:
         if accession in self.failing:
             raise ConnectorError(
                 f"AlphaFold DB request for {accession} failed (simulated)"
             )
-        path = self.directory / "alphafold" / f"{accession}.json"
+        suffix = "-complexes" if include_complexes else ""
+        path = self.directory / "alphafold" / f"{accession}{suffix}.json"
         if not path.is_file():
             raise RecordNotFoundError(
                 f"No AlphaFold fixture record for {accession}. "
@@ -105,8 +117,14 @@ class FixtureAlphaFoldClient:
 
 @arg_digest()
 @capture_acquisitions
-def get_prediction(identifier: str, client: Any = None, skip_digestion: bool = False):
-    """The predicted structural models of a UniProt protein (AlphaFold DB)."""
+def get_prediction(
+    identifier: str,
+    client: Any = None,
+    skip_digestion: bool = False,
+    *,
+    include_complexes: bool = False,
+):
+    """Return the original AlphaFold DB prediction rows for a UniProt accession."""
     if getattr(client, "native_format", None) is not None:
         from sabueso.core.errors import ArgumentError
 
@@ -114,16 +132,54 @@ def get_prediction(identifier: str, client: Any = None, skip_digestion: bool = F
             "Use alphafold_modelcif.get_modelcif_metadata for explicit native files; this getter accepts prediction-API records.",
             argument="client",
         )
-    response = online(client, OnlineAlphaFoldClient).prediction(identifier)
-    models = response.get("record") or []
+    prediction = online(client, OnlineAlphaFoldClient).prediction
+    response = (
+        prediction(identifier, include_complexes=True)
+        if include_complexes
+        else prediction(identifier)
+    )
+    models = response.get("record")
+    if include_complexes and (
+        not isinstance(models, list)
+        or any(
+            not isinstance(row, dict)
+            or (
+                row.get("latestVersion") is not None
+                and type(row["latestVersion"]) is not int
+            )
+            for row in models
+        )
+    ):
+        raise ConnectorError("AlphaFold DB prediction rows are missing or malformed.")
+    models = models or []
     versions = sorted(
         {m.get("latestVersion") for m in models if m.get("latestVersion")}
     )
     return source_record(
         "AlphaFold DB",
         "prediction",
-        {"accession": identifier},
+        {
+            "accession": identifier,
+            **({"include_complexes": True} if include_complexes else {}),
+        },
         response.get("retrieved_at"),
         "; ".join(f"v{v}" for v in versions) or None,
         models,
     )
+
+
+@arg_digest()
+def get_prediction_candidates(
+    identifier: str,
+    *,
+    include_complexes: bool = False,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Read versioned model candidates while retaining the original chain rows."""
+    from sabueso.mappings.alphafold_candidates import prediction_candidates
+
+    source = get_prediction(
+        identifier, client=client, include_complexes=include_complexes
+    )
+    return prediction_candidates(source)

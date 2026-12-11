@@ -1251,10 +1251,10 @@ resources:
     url: https://alphafold.ebi.ac.uk/
     category: structures_models
     status: in_use
-    description: Predicted structural models with per-residue confidence (pLDDT) and PAE.
+    description: Predicted monomers and complexes with per-residue confidence (pLDDT), PAE and reported interface metrics.
     since: 2026-09-25
     reason: Structural representation of proteins without experimental structures, kept apart from experimental ones.
-    access: REST API; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.
+    access: REST API with optional complex scope; supplied ModelCIF metadata and hash-bound local confidence and PAE artifacts.
     licence: CC BY 4.0
     terms:
       source_names: ["AlphaFold DB"]
@@ -1262,8 +1262,8 @@ resources:
       attribution: "AlphaFold Protein Structure Database, DeepMind and EMBL-EBI (https://alphafold.ebi.ac.uk/), CC BY 4.0"
       statement: https://alphafold.ebi.ac.uk/faq
       reviewed: 2026-09-29
-    module: [sabueso.tools.db.alphafold, sabueso.mappings.alphafold, sabueso.tools.db.alphafold_modelcif, sabueso.mappings.alphafold_modelcif_v1, sabueso.mappings.alphafold_modelcif_reference_v1, sabueso.core.prediction_confidence]
-    links: ["#57", "#148", "https://git.uibcdf.org/MolI/sabueso/issues/164"]
+    module: [sabueso.tools.db.alphafold, sabueso.mappings.alphafold, sabueso.mappings.alphafold_candidates, sabueso.tools.db.alphafold_modelcif, sabueso.mappings.alphafold_modelcif_v1, sabueso.mappings.alphafold_modelcif_reference_v1, sabueso.core.prediction_confidence]
+    links: ["#57", "#148", "https://git.uibcdf.org/MolI/sabueso/issues/164", "https://git.uibcdf.org/MolI/sabueso/issues/167"]
   - id: alphafold_3
     name: AlphaFold 3 (supplied output)
     url: https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md

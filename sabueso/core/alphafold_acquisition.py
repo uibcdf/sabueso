@@ -145,6 +145,11 @@ def summarize(result, query, fixture, requests, responses):
         # establishes a completed, evaluated-empty model list.
         outcome = "unobserved"
     metadata = {
+        "query": {
+            key: value
+            for key, value in query.items()
+            if key != "include_complexes" or value is True
+        },
         "outcome": outcome,
         "count": len(models) if isinstance(payload, list) else None,
         "count_basis": "source_returned_model_records_not_mapped_relationships",
@@ -166,6 +171,11 @@ def summarize(result, query, fixture, requests, responses):
             "kind": "predicted_models",
             "access_scope": {
                 "route": "fixture" if fixture else "prediction_api",
+                **(
+                    {"include_complexes": True}
+                    if query.get("include_complexes")
+                    else {}
+                ),
                 "other_distributions": "not_queried",
                 "database_wide_absence": "not_established",
             },

@@ -1,5 +1,19 @@
 # Sabueso — Decision Log
 
+## Keep AlphaFold DB complex rows and native confidence axes (2026-12-11)
+
+The provider groups explicit complex search results by declared entry and
+version. Each model retains every original chain statement and separates
+the coverage of those statements from the declared composition. The
+default lookup keeps its monomer scope and trace.
+
+The confidence Tile checks the native export's chain order and residue
+spans against ModelCIF label axes. It retains both PAE directions and
+maps known directional pair scores through unambiguous native ModelCIF
+metric suffixes. The original metric rows remain accessible. Praxis owns
+model admission.
+[Sabueso #167](https://git.uibcdf.org/MolI/sabueso/issues/167)
+
 ## Keep construct disclosures and publication scope tied to the deposit (2026-12-11)
 
 `pdb_deposited_construct_differences@1` retains the original archive rows

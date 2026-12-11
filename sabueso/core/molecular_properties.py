@@ -568,6 +568,25 @@ def resolution(tile, pin, *, cite):
     )
 
 
+def global_confidence(tile, pin, *, cite):
+    node = tile.fields.get("global_confidence")
+    if node is None or not node["value"]:
+        return PropertyAnswer()
+    refs = node["source_assertion_ids"]
+    store = {
+        row["id"]: row
+        for row in tile.source_assertions
+        if row["id"] in refs and row["subject_ref"] == tile.subject_ref
+    }
+    if set(store) != set(refs):
+        return PropertyAnswer(status="unavailable", reason="support_not_recorded")
+    return PropertyAnswer(
+        node["value"],
+        _citations(store, dict.fromkeys(refs), pin) if cite else [],
+        "known",
+    )
+
+
 def experimental_methods(tile, pin, *, cite):
     return _tile_field(tile, pin, cite=cite, field_name="methods")
 
@@ -1068,6 +1087,11 @@ PROPERTIES = {
         ),
         "The deposited assembly operator records in source order.",
         tile_types=("pdb_assembly",),
+    ),
+    "global_confidence": Property(
+        global_confidence,
+        "Global model confidence scores declared by the prediction artifacts.",
+        tile_types=("prediction_confidence",),
     ),
     "assay_organism": Property(
         partial(_tile_field, field_name="assay_organism", project=_reported_text),

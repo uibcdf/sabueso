@@ -36,6 +36,13 @@ two independent 1TPD dimers and 2JK2 with stoichiometry only.
 [Sabueso #165](https://git.uibcdf.org/MolI/sabueso/issues/165) ·
 [Sabueso #166](https://git.uibcdf.org/MolI/sabueso/issues/166)
 
+The AlphaFold DB provider now offers `get_prediction_candidates()` with
+explicit complex scope. The P48499 control retains the original monomer
+and both chain statements for `AF-0000000066251434` v1. The confidence
+Tile binds the original chain axes and retains both PAE directions, local
+pLDDT and reported interface metrics.
+[Sabueso #167](https://git.uibcdf.org/MolI/sabueso/issues/167)
+
 ## Verify the two 2V5B assemblies against the same deposited model
 
 `Card.find_in` locates the author-defined monomer at molecule index 0.

@@ -40,7 +40,7 @@ def digest_prediction_bundle(prediction_bundle, caller=None):
             or (version is not None and (type(version) is not int or version < 1))
         ):
             raise invalid()
-        allowed = {"coordinates", "pae"}
+        allowed = {"coordinates", "pae", "plddt"}
     else:
         if (
             not isinstance(sample, str)

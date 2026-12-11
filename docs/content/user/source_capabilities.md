@@ -23,7 +23,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [AAindex](https://www.genome.jp/aaindex/) | 1 / 1 | none declared | 0 / 0 |
 | [AlphaFill](https://alphafill.eu/) | 1 / 2 | none declared | 1 / 0 |
 | [AlphaFold 3 (supplied output)](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md) | 1 / 0 | none declared | 0 / 0 |
-| [AlphaFold DB](https://alphafold.ebi.ac.uk/) | 3 / 3 | `predicted_structures` | 4 / 0 |
+| [AlphaFold DB](https://alphafold.ebi.ac.uk/) | 4 / 3 | `predicted_structures` | 9 / 0 |
 | [AlphaMissense](https://github.com/google-deepmind/alphamissense) | 1 / 1 | none declared | 2 / 0 |
 | [AmyPro](https://amypro.net/) | 1 / 2 | none declared | 0 / 1 |
 | [APPRIS](https://appris.bioinfo.cnio.es/) | 1 / 1 | none declared | 1 / 0 |

@@ -1504,6 +1504,66 @@
       "decision_reviewed": "2026-11-05"
     },
     {
+      "path": "temp_data/alphafold_complex/AF-0000000066251434-v1.cif.gz",
+      "source_id": "alphafold_db",
+      "sha256": "d26591e4767561876e7b62c5bd39466e8feac3408497672bb315b6c3fd0da90b",
+      "bytes": 76774,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Public AlphaFold DB prediction response or versioned complex artifact received 2026-12-11. The fixture notice records CC BY 4.0 attribution and any repository gzip wrapping.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/AF-0000000066251434-v1.pae.json.gz",
+      "source_id": "alphafold_db",
+      "sha256": "041f7e81ef5899c1c18715bead1fe31770e3efa28a296de2fce08cda115922ea",
+      "bytes": 350366,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Public AlphaFold DB prediction response or versioned complex artifact received 2026-12-11. The fixture notice records CC BY 4.0 attribution and any repository gzip wrapping.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/AF-0000000066251434-v1.plddt.json",
+      "source_id": "alphafold_db",
+      "sha256": "db9b92010347932894dd7ef204bf712643abe759edeb4091cc0a0a04d2e1b9ac",
+      "bytes": 7147,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Public AlphaFold DB prediction response or versioned complex artifact received 2026-12-11. The fixture notice records CC BY 4.0 attribution and any repository gzip wrapping.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/alphafold/P48499-complexes.json",
+      "source_id": "alphafold_db",
+      "sha256": "7085d922f8bac6d40699dbefb4d48fdb0d8c51ffb9ff52f03e62b593aedbe1c8",
+      "bytes": 6103,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Public AlphaFold DB prediction response or versioned complex artifact received 2026-12-11. The fixture notice records CC BY 4.0 attribution and any repository gzip wrapping.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
+      "path": "temp_data/alphafold_complex/alphafold/P48499.json",
+      "source_id": "alphafold_db",
+      "sha256": "4969d2c58958fb451003a3dc6a10dc4a157c28161a7b54b73ba2366822daa1af",
+      "bytes": 1950,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://alphafold.ebi.ac.uk/faq",
+      "basis": "Public AlphaFold DB prediction response or versioned complex artifact received 2026-12-11. The fixture notice records CC BY 4.0 attribution and any repository gzip wrapping.",
+      "terms_sha256": "be4ffee6144705c92a5df46cef280f1e763f812a28e1c2ca0e9b53dbc09c4c38"
+    },
+    {
       "path": "temp_data/alphafold_archive/AF-Q8WZ42-F2-model_v6.cif.gz",
       "source_id": "alphafold_db",
       "sha256": "74da31b7a0153ef2c90dc8f60fe07edaa83ba50049bf06e6f4eb113ece1963ef",

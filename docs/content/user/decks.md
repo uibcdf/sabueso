@@ -315,6 +315,12 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 | `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. |  | `tile.get(interfaces=True)` |
 | `pisa_summary` | The captured PDBePISA assembly summary with computed surface area and interface count. |  | `tile.get(pisa_summary=True)` |
 
+#### `prediction_confidence` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `global_confidence` | Global model confidence scores declared by the prediction artifacts. |  | `tile.get(global_confidence=True)` |
+
 #### `publication` Tiles
 
 | Property | Default value per subject | Alias | Shortcut |
