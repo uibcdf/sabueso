@@ -36,3 +36,19 @@ The direct AlphaFold DB artifact links for AF-P52270-F1 v6 returned
 HTTP 403 on Ixtlilton. The published Praxis link and the AF-P69905-F1
 control cover the API and format. The exact TcTIM artifact check remains
 pending. [Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
+
+## Praxis receiving
+
+Praxis used the AF-P69905-F1 v6 Tile from Sabueso `ce542281` in the public
+`add_missing_residues` route with an explicitly supplied donor. With
+position 25 held out, the pLDDT values across positions 23–27 ranged from
+97.0 to 98.81. Both gap-to-anchor and anchor-to-gap blocks had a maximum
+PAE of 1 Å. An 8 Å test limit accepted the donor and a 0.1 Å limit rejected
+it with `local_pae_above_limit`. The accepted case preserved all 1,065
+original receiver coordinates. Recorda retained the input hashes, local
+positions and the quantities for each orientation.
+
+The receiving suite passed 264 Praxis tests. It qualifies the supplied
+AlphaFold DB donor path. The direct AlphaFold 3 donor route in Praxis
+and the original chain-pair summary check in Sabueso remain pending.
+[Praxis receiving report in Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164)
