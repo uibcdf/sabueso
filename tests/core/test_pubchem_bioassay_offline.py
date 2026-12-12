@@ -43,7 +43,10 @@ def _card(resolver, accession, chembl=None, bindingdb=True):
 
 def test_three_sources_count_as_measurements_not_records(resolver):
     card = _card(resolver, "P52270")
-    view = card.bioactivities(target_scope_rule="bioactivity_target_scope@1")
+    view = card.bioactivities(
+        target_scope_rule="bioactivity_target_scope@1",
+        measurement_rule="measurement_identity@1",
+    )
     measurements = sum(i["measurement_count"] for i in view["items"])
     records = sum(i["record_count"] for i in view["items"])
     assert (records, measurements) == (1002, 505)
@@ -127,13 +130,14 @@ def test_knowledge_state_and_source_access(resolver):
 
 
 @pytest.mark.parametrize("accession", ["P52270", "P60174"])
-def test_opt_in_copy_policy_retains_public_depositor_links_and_original_records(
+def test_default_copy_policy_retains_public_depositor_links_and_original_records(
     resolver, accession
 ):
     card = _card(resolver, accession)
     before = card.to_dict()
-    original = card.bioactivities()
-    current = card.bioactivities(measurement_rule="measurement_identity@2")
+    original = card.bioactivities(measurement_rule="measurement_identity@1")
+    current = card.bioactivities()
+    assert current == card.bioactivities(measurement_rule="measurement_identity@2")
     identity = current["measurement_identity"]
     assert identity["groups"] and all(
         group["basis"] == ["provenance"] for group in identity["groups"]
@@ -143,6 +147,21 @@ def test_opt_in_copy_policy_retains_public_depositor_links_and_original_records(
         for group in identity["groups"]
     )
     assert identity["counting"]["independence_status"] == "not_established"
+    assert {i["molecule_ref"]: i["class"] for i in current["items"]} == {
+        i["molecule_ref"]: i["class"] for i in original["items"]
+    }
+    # A copy family may occur under several molecule references.
+    counts = []
+    for view in (original, current):
+        groups = {m["group"] for i in view["items"] for m in i["measurements"]}
+        counts.append((len(groups), sum(i["measurement_count"] for i in view["items"])))
+    assert (
+        counts
+        == {
+            "P52270": [(494, 498), (510, 514)],
+            "P60174": [(44, 44), (51, 51)],
+        }[accession]
+    )
     originals = {
         m["relationship_id"]: m
         for item in original["items"]
@@ -164,7 +183,7 @@ def test_opt_in_copy_policy_retains_public_depositor_links_and_original_records(
         assert copied["copy_of"]["source"] == source.get("source", "ChEMBL")
         if diagnostic["selector"]["basis"].startswith("named_assay"):
             assert copied["copy_of"]["assay"] == source["assay"]["id"]
-    assert card.bioactivities() == original and card.to_dict() == before
+    assert card.bioactivities() == current and card.to_dict() == before
 
 
 @pytest.mark.parametrize("accession", ["P52270", "P60174"])
@@ -176,7 +195,7 @@ def test_copy_target_scope_requires_resolved_original_direct_assignment(
     old = card.bioactivities(target_scope_rule="bioactivity_target_scope@1")
     current = card.bioactivities()
     assert current == card.bioactivities(target_scope_rule="bioactivity_target_scope@2")
-    assert current["measurement_identity"]["rule"]["rule"] == "measurement_identity@1"
+    assert current["measurement_identity"]["rule"]["rule"] == "measurement_identity@2"
     ids = {m["activity_id"] for item in current["items"] for m in item["measurements"]}
     reasons = Counter(e["target_scope"]["reason"] for e in current["excluded"])
     if accession == "P52270":
@@ -250,6 +269,7 @@ def test_reviewed_copies_keep_original_support_and_uncertainty(
             for r in why["records"]
         }
         assert records[copy_id]["qualifiers"]["measurement"].get("relation") is None
+        _check_wider_summary(card, molecule, records, copy_id, original_id)
         if original_id is None:
             assert decision["reason"] == "original_not_resolved"
             assert not decision["originals"] and set(records) == {copy_id}
@@ -263,3 +283,36 @@ def test_reviewed_copies_keep_original_support_and_uncertainty(
                 == relation
             )
     assert card.pinned_ref() == pin
+
+
+def _check_wider_summary(card, molecule, records, copy_id, original_id):
+    previous = card.explain_bioactivity(
+        molecule, include_indirect=True, measurement_rule="measurement_identity@1"
+    )
+    current = card.explain_bioactivity(molecule, include_indirect=True)
+    assert current["measurement_identity"]["rule"]["rule"] == "measurement_identity@2"
+    assert previous["records"] == current["records"]
+    assert {r["relationship"]["id"] for r in current["records"]} == {
+        r["id"] for r in records.values()
+    }
+    assert all(r["source_assertions"] for r in current["records"])
+    (group,) = current["groups"]
+    (old_group,) = previous["groups"]
+    copy = next(
+        m for m in current["item"]["measurements"] if m["activity_id"] == copy_id
+    )
+    assert copy["copy"] and copy["relation"] is None
+    assert copy["class"] == ("inactive" if original_id == 1958603 else "weak")
+    assert records[copy_id]["id"] not in group["voters"]
+    if original_id is None:
+        assert old_group["voters"] == [records[copy_id]["id"]]
+        assert previous["item"]["class"] == "weak"
+        assert group["basis"] == "copies_without_original_vote"
+        assert group["voters"] == [] and group["voter_classes"] == []
+        assert current["item"]["class"] == group["class"] == "inconclusive"
+    else:
+        assert group["basis"] == "non_copy_records"
+        assert old_group["voters"] == group["voters"] == [records[original_id]["id"]]
+        expected = {906612: "weak", 1958603: "inactive"}[original_id]
+        assert previous["item"]["class"] == current["item"]["class"] == expected
+        assert group["class"] == expected

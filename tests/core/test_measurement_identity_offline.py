@@ -74,7 +74,7 @@ def test_bindingdb_restating_chembl_is_grouped_not_counted_twice(tctim):
     assert all(g["sources"] == ["BindingDB", "ChEMBL"] for g in identity["groups"])
     assert all(g["basis"] == ["statement"] for g in identity["groups"])
     # The view counts measurements: 16 groups of two records count 16, not 32.
-    view = tctim.bioactivities()
+    view = tctim.bioactivities(measurement_rule="measurement_identity@1")
     measurements = sum(i["measurement_count"] for i in view["items"])
     records_seen = sum(i["record_count"] for i in view["items"])
     assert records_seen - measurements == 16

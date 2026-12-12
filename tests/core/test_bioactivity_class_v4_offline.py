@@ -182,7 +182,9 @@ def test_public_default_explains_the_change_and_preserves_original_policy_and_ca
     assert explanation["rule"]["rule"] == "bioactivity_explanation@4"
     assert (
         card.explain_bioactivity(
-            new_item["molecule_ref"], target_scope_rule="bioactivity_target_scope@1"
+            new_item["molecule_ref"],
+            measurement_rule="measurement_identity@1",
+            target_scope_rule="bioactivity_target_scope@1",
         )["rule"]["rule"]
         == "bioactivity_explanation@2"
     )
@@ -192,6 +194,7 @@ def test_public_default_explains_the_change_and_preserves_original_policy_and_ca
         card.explain_bioactivity(
             old_item["molecule_ref"],
             classification_rule="bioactivity_class@3",
+            measurement_rule="measurement_identity@1",
             target_scope_rule="bioactivity_target_scope@1",
         )["rule"]["rule"]
         == "bioactivity_explanation@1"
@@ -304,6 +307,7 @@ def test_ligand_views_explanations_and_comparisons_share_the_selected_policy(
             deck,
             classification_rule=rule,
             investigation_flag_rule=None,
+            measurement_rule="measurement_identity@1",
             target_scope_rule="bioactivity_target_scope@1",
         )["rule"]["rule"]
         == explanation_rule
@@ -399,20 +403,32 @@ def test_genuine_old_packet_reading_is_inert_and_new_packets_declare_new_science
         ),
         card,
     )
-    assert current.to_dict()["aspect_mapping"] == "packet_aspects@17"
+    assert current.to_dict()["aspect_mapping"] == "packet_aspects@18"
     assert current.same_knowledge(old) is None
     activity = current.facts["bioactivities"]["subject"]
     if detail == "full":
         assert activity["classification"]["rule"] == RULE
         assert activity["scope"]["target_scope"]["rule"] == "bioactivity_target_scope@2"
+        assert (
+            activity["measurement_identity"]["rule"]["rule"] == "measurement_identity@2"
+        )
+        prior = packets._facts("bioactivities", card, mapping="packet_aspects@17")
+        assert prior["measurement_identity"]["rule"]["rule"] == "measurement_identity@1"
+        assert prior["target_selection"] == activity["target_selection"]
         assert "target_selection" not in packets._facts(
             "bioactivities", card, mapping="packet_aspects@16"
         )
     else:
         assert activity["full_rules"][0] == RULE
-        assert activity["full_rules"] == [
+        prior = packets.full_rules("packet_aspects@17")["bioactivities"]
+        assert prior == [
             *packets.full_rules("packet_aspects@16")["bioactivities"],
             "bioactivity_target_scope@2",
+        ]
+        assert "measurement_identity@1" in prior
+        assert activity["full_rules"] == [
+            "measurement_identity@2" if rule == "measurement_identity@1" else rule
+            for rule in prior
         ]
     current_ref = store.save_packet(current, "current_activity")
     assert store.load_packet(current_ref).to_dict() == current.to_dict()

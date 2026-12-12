@@ -25,7 +25,7 @@ the Sabueso version that built the cards, so two assemblies of unchanged knowled
 the same ``content_id`` even when the sources were read again (``same_knowledge``).
 
 What each aspect asks the sources for, and which knowledge areas it covers, is fixed by
-the mapping (``packet_aspects@17`` now). It never changes once published: a change is a new
+the mapping (``packet_aspects@18`` now). It never changes once published: a change is a new
 version, and a test pins what each version asks. ``@1`` was published in 0.6.0; ``@2``
 (0.7.0) adds SKEMPI's interface mutations to the ``oligomer`` aspect (#83), and MONDO's
 disease identity and the grouped diseases to ``disease_association`` (#90). ``@3``
@@ -86,7 +86,9 @@ FULL_VIEWS = {
     "biological_context": (),
     "orthology": (),
 }
-ASPECT_MAPPING = "packet_aspects@17"
+ASPECT_MAPPING = "packet_aspects@18"
+# @18 uses declared-copy grouping @2, preserving @17 target scope @2.
+# @17 keeps measurement @1 and changes only target eligibility.
 # @16 admits original AlphaFold range-alias context @2; earlier mappings retain @1.
 # @15 inherits @14 outside bioactivities and selects conservative activity @4.
 # Original mappings through @14 remain explicitly bound to original activity @3.
@@ -397,7 +399,7 @@ def card_content_id(card: Any) -> str:
 
 
 def _areas(aspect, mapping=ASPECT_MAPPING):
-    if mapping in ("packet_aspects@16", "packet_aspects@17"):
+    if mapping in ("packet_aspects@16", "packet_aspects@17", "packet_aspects@18"):
         return _areas(aspect, "packet_aspects@15")
     if mapping == "packet_aspects@15":
         return _areas(aspect, "packet_aspects@14")
@@ -428,7 +430,7 @@ def _areas(aspect, mapping=ASPECT_MAPPING):
 
 
 def _in_areas(area: str, aspects: Iterable[str], *, mapping=ASPECT_MAPPING) -> bool:
-    if mapping in ("packet_aspects@16", "packet_aspects@17"):
+    if mapping in ("packet_aspects@16", "packet_aspects@17", "packet_aspects@18"):
         return _in_areas(area, aspects, mapping="packet_aspects@15")
     if mapping == "packet_aspects@15":
         return _in_areas(area, aspects, mapping="packet_aspects@14")
@@ -481,6 +483,14 @@ def _relationships(card: Any, predicate: str) -> List[Dict[str, Any]]:
 
 
 def _facts(aspect: str, card: Any, *, mapping: str = ASPECT_MAPPING) -> Dict[str, Any]:
+    if mapping == "packet_aspects@18":
+        if aspect == "bioactivities":
+            return card.bioactivities(
+                classification_rule="bioactivity_class@4",
+                measurement_rule="measurement_identity@2",
+                target_scope_rule="bioactivity_target_scope@2",
+            )
+        return _facts(aspect, card, mapping="packet_aspects@17")
     if mapping == "packet_aspects@17":
         if aspect == "bioactivities":
             return card.bioactivities(
@@ -676,6 +686,7 @@ def _index(aspect: str, card: Any, *, mapping=ASPECT_MAPPING) -> Dict[str, Any]:
                 "packet_aspects@15",
                 "packet_aspects@16",
                 "packet_aspects@17",
+                "packet_aspects@18",
             )
             else path.startswith(tuple(field_areas))
         )
@@ -724,6 +735,11 @@ def full_rules(mapping: str = ASPECT_MAPPING) -> Dict[str, List[str]]:
     """Per aspect, the named rules a full packet's views apply (``FULL_VIEWS``), read
     from the modules that define them, so an index names the rules a reader would get
     by computing the views from the pinned cards."""
+    if mapping == "packet_aspects@18":
+        rules = full_rules("packet_aspects@17")
+        activity = rules["bioactivities"]
+        activity[activity.index("measurement_identity@1")] = "measurement_identity@2"
+        return rules
     if mapping == "packet_aspects@17":
         rules = full_rules("packet_aspects@16")
         rules["bioactivities"].append("bioactivity_target_scope@2")

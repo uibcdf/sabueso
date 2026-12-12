@@ -27,7 +27,7 @@ DEFAULTS = {
     "include_indirect": False,
     "thresholds": None,
     "classification_rule": "bioactivity_class@4",
-    "measurement_rule": "measurement_identity@1",
+    "measurement_rule": "measurement_identity@2",
     "target_scope_rule": "bioactivity_target_scope@2",
 }
 
@@ -514,7 +514,7 @@ def test_declared_copy_adds_a_record_without_an_independent_measurement_vote(car
             "uniprot:P52270", "has_bioactivity", BTS, qualifiers, [assertion["id"]]
         )
     )
-    options = {"molecule_ref": BTS, "measurement_rule": "measurement_identity@2"}
+    options = {"molecule_ref": BTS}
     native = card.explain_bioactivity(BTS, measurement_rule="measurement_identity@2")
     groups = card.explore().view(TOPIC, options=options)
     assert groups.native_payload == serialized_native(native)

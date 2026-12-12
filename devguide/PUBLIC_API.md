@@ -160,12 +160,12 @@ both assignments and source references. Use `include_indirect=True` to
 inspect all retained rows or explicit @1 for the previous filter.
 See [the contract](pending_bugs/bioactivity_target_scope.md).
 
-`Card.bioactivities()` and `Card.explain_bioactivity(molecule_ref)` retain
-`bioactivity_class@4` and `measurement_identity@1`. The default activity
+`Card.bioactivities()` and `Card.explain_bioactivity(molecule_ref)` use
+`bioactivity_class@4` and `measurement_identity@2`. The default activity
 explanation is @4. Ligand explanations use @6 with the default investigation
-flags. New packets use `packet_aspects@17` with target scope @2 and inherit
-the @16 AlphaFold range interpretation. Mappings through @16 retain their
-original activity scope. The development [live activity explorer](pending_proposals/card_bioactivity_exploration.md)
+flags. New packets use `packet_aspects@18`, inheriting target scope @2
+from @17 and the AlphaFold range interpretation from @16. Mappings through
+@17 retain their original grouping. The development [live activity explorer](pending_proposals/card_bioactivity_exploration.md)
 now shares molecule, group and original source-record results with compact agent
 selection and complete publication context. Original saved reading is implemented
 with separate frozen predicates and exact retained requests; its original
@@ -280,17 +280,16 @@ units are preserved. Filtering keeps source, publication, native crossing and
 back routes in the original scientific scope. See the
 [quantity display correction](pending_bugs/molecule_activity_quantity_display.md).
 
-Development opt-in `measurement_rule="measurement_identity@2"` is shared by
+The default `measurement_rule="measurement_identity@2"` is shared by
 `bioactivities`, `explain_measurement`, `explain_bioactivity`, `ligands`,
-`explain_ligand`, `compare_ligands` and applicable tables. Default/original @1
-remains unchanged. Declared copies require unique original selectors; numeric
-matches stay possible correspondence with explicit missing/literal context and
-unknown experimental independence. Copy-only groups have no original voter.
-New measurement/activity/ligand explanations use @2/@3/@4 for this selection;
-original selections retain their earlier shapes. Packet mappings @6–@15 explicitly
-retain measurement @1. No new saved explorer/packet policy or default scientific
-acceptance is implied. See [the candidate](pending_proposals/assay_aware_measurement_correspondence.md)
-and [user explanation](../docs/content/user/bioactivities.md#are-these-independent-results-opt-in-development-policy).
+`explain_ligand`, `compare_ligands` and applicable tables. Explicit @1 retains
+the earlier grouping and copy-only fallback. Declared copies require unique
+original selectors. Numeric matches stay possible correspondence with
+explicit missing or differing context. Copy-only groups have no original
+voter and stay inconclusive. Saved activity questions on either subject
+inherit their root's grouping and target scope. Explicit requests still
+require an exact saved match. See [the decision](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+and [user explanation](../docs/content/user/bioactivities.md#are-these-independent-results).
 
 Development quaternary interpretation and original saved reading (#148):
 `card.explore().answer("quaternary_interpretation")` and `view(...)` expose
@@ -761,14 +760,15 @@ not promise card enrichment, live availability or public-package delivery.
   no longer be identified. A missing row is `not_on_card`, never evidence of absence.
   No source is asked, mappings rerun, card changed or execution credit added.
   Since 0.13.0, `explain_measurement(measurement_ref)` selects an exact native `REL_`
-  record or `MG_` group at this card pin (`measurement_group_explanation@1`). It
+  record or `MG_` group at this card pin. The current default uses
+  `measurement_group_explanation@2`, with explicit measurement @1 for @1 replay. It
   retains actual grouping joins, publication/molecule keys, precision quantities,
   provenance selectors, ambiguity, unresolved-copy and review diagnostics.
   Since 0.13.0, `explain_bioactivity(molecule_ref, include_indirect=False, thresholds=None)`
   selects the exact namespaced item key returned by `bioactivities()`
-  (`bioactivity_explanation@1`). Pass the same options as the explained view. Each
-  group retains included records, voters, voter classes and copy-only fallback;
-  strongest-class selection and discordance remain explicit. Original measurement
+  (original @1, current default @4). Pass the same options as the explained view. Each
+  group retains included records, voters, voter classes and abstention reasons.
+  Strongest-class selection and discordance remain explicit. Original measurement
   units, ranges, single-point concentrations, thresholds and consistency checks survive.
   Both readers retain exact relationship/assertion pins and original source versions.
   Whole-card grouping/glossary inputs are separate context because candidate
@@ -819,11 +819,11 @@ not promise card enrichment, live availability or public-package delivery.
   field and counting metadata. Neither historical views nor saved cards are rewritten.
   The explanation records its selected count policy alongside nested support;
   measurement identity, class/voter, assay-scope and site policies are unchanged.
-  Missing activity-only originals retain the exact `copy_of` pointer with
-  `original_not_on_card` in unresolved-copy diagnostics (#117, released in 0.13.0).
-  A later provenance or statement join removes that singleton diagnostic. This
-  describes final local grouping, not external absence or proof that a named
-  original was acquired; original pointers remain in pinned relationship support.
+  Under explicit measurement @1, a later provenance or statement join
+  removes the `original_not_on_card` singleton diagnostic (#117). Under @2
+  a numeric match cannot resolve a missing pointer. Both readings retain
+  the original `copy_of` in pinned support. Missing local context leaves
+  external coverage unknown.
 - **Other.** `to_deck()`, `expand(predicate, ...)` (see `sabueso.expand`).
 
 ## Deck

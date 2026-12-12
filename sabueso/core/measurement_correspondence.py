@@ -1,4 +1,4 @@
-"""Opt-in declared-copy families and uncertain measurement correspondence (#186).
+"""Declared-copy families and uncertain measurement correspondence (#186).
 
 Original measurement_identity@1 remains in measurements.py. Numeric/publication
 coincidence is a candidate, never an identity edge or an independence claim here.
@@ -16,6 +16,7 @@ from .relationship_store import make_derivation
 
 RULE = "measurement_identity@2"
 LEGACY_RULE = "measurement_identity@1"
+DEFAULT_MEASUREMENT_RULE = RULE
 COUNT_SCOPE = (
     "Retained groups under the selected policy; not a count of independent experiments. "
     "Possible correspondence and unresolved copies remain explicit."
@@ -110,7 +111,9 @@ def _context(left, right):
     return rows
 
 
-def measurement_groups(card, *, measurement_rule=LEGACY_RULE, _support=None):
+def measurement_groups(
+    card, *, measurement_rule=DEFAULT_MEASUREMENT_RULE, _support=None
+):
     selected = validate_measurement_rule(measurement_rule)
     if selected == LEGACY_RULE:
         from .measurements import measurement_groups as original

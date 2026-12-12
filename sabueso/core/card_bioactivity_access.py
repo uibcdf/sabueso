@@ -13,6 +13,8 @@ from .card_bioactivity_selection_v1 import (
     item_ref,
 )
 from .errors import ArgumentError, StorageError
+from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
+from .measurement_correspondence import LEGACY_RULE as LEGACY_MEASUREMENT_RULE
 from .snapshot import canonical_json
 
 TOPIC = "bioactivities"
@@ -23,7 +25,7 @@ DEFAULT_OPTIONS = {
     "include_indirect": False,
     "thresholds": None,
     "classification_rule": "bioactivity_class@4",
-    "measurement_rule": "measurement_identity@1",
+    "measurement_rule": DEFAULT_MEASUREMENT_RULE,
     "target_scope_rule": DEFAULT_TARGET_SCOPE_RULE,
     "molecule_ref": None,
     "measurement_ref": None,
@@ -37,6 +39,7 @@ def descriptor(*, wire=False):
     options = deepcopy(DEFAULT_OPTIONS)
     if wire:
         options["target_scope_rule"] = LEGACY_RULE
+        options["measurement_rule"] = LEGACY_MEASUREMENT_RULE
     return {
         "key": TOPIC,
         "label": "Measured molecules, assays and original records",

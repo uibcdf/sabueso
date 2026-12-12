@@ -11,6 +11,7 @@ from .assembly_requests import DEFAULT_OPERATION_BUDGET
 from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .card_diff import DEFAULT_COMPARISON_RULE
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
+from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
 from .recorda_provenance import recorded_operation
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
@@ -369,7 +370,7 @@ class Card:
         skip_digestion: bool = False,
         *,
         classification_rule: str = "bioactivity_class@4",
-        measurement_rule: str = "measurement_identity@1",
+        measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
         target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     ) -> Dict[str, Any]:
         """Molecule-centric measured activities with an explicit interpretation.
@@ -377,9 +378,10 @@ class Card:
         Default ``bioactivity_class@4`` requires an interval to fit one band and
         does not infer potency or compound dose from single-point assay text.
         Select explicit ``@3`` to replay the original interpretation.
-        Original measurement grouping @1 remains the default. Opt-in
-        ``measurement_rule="measurement_identity@2"`` separates declared copies
-        from possible correspondence and states unknown experimental independence.
+        Default grouping @2 joins declared copies with unambiguous originals.
+        A group of copies alone has an inconclusive summary. Individual values
+        remain visible. Use ``measurement_rule="measurement_identity@1"`` to
+        reproduce the earlier grouping and copy-only fallback.
         Default target scope @2 requires a unique original mapped directly
         to this protein for a declared copy. Inspect ``excluded`` for reasons
         or use ``include_indirect=True`` for all retained rows. Explicit
@@ -402,13 +404,13 @@ class Card:
         measurement_ref: str,
         skip_digestion: bool = False,
         *,
-        measurement_rule: str = "measurement_identity@1",
+        measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
     ) -> Dict[str, Any]:
         """Explain a stored ``REL_`` record's group or an ``MG_`` group at this card pin.
 
         ``measurement_group_explanation@1`` retains the grouping rule, actual joins,
         ambiguity and exact source support. It reads without acquisition or mutation.
-        Opt-in measurement @2 uses explanation @2, with possible correspondence,
+        Default measurement @2 uses explanation @2, with possible correspondence,
         unresolved-copy context and explicit comparison/counting limits.
         """
         from .bioactivity_explanation import explain_measurement
@@ -426,7 +428,7 @@ class Card:
         skip_digestion: bool = False,
         *,
         classification_rule: str = "bioactivity_class@4",
-        measurement_rule: str = "measurement_identity@1",
+        measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
         target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     ) -> Dict[str, Any]:
         """Explain an exact molecule item from ``bioactivities()`` at this card pin.
@@ -1301,7 +1303,7 @@ class Card:
         *,
         counting_rule: str = "ligand_measurement_count@2",
         classification_rule: str = "bioactivity_class@4",
-        measurement_rule: str = "measurement_identity@1",
+        measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
         target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
         investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
@@ -1311,7 +1313,7 @@ class Card:
         counts source records. Explicit ``counting_rule="ligand_measurement_count@1"``
         reproduces the legacy measurement counter; the stored cards stay unchanged.
         Pass the same ``measurement_rule`` as the activity view; group counts do
-        not establish independent experiments under the opt-in @2 policy.
+        not establish independent experiments under either policy.
         Default target scope @2 retains exclusions and original assignments.
         Use the same ``target_scope_rule`` for the activity and ligand views.
         Group investigation flags with entity declarations by default.
@@ -1341,7 +1343,7 @@ class Card:
         *,
         counting_rule: str = "ligand_measurement_count@2",
         classification_rule: str = "bioactivity_class@4",
-        measurement_rule: str = "measurement_identity@1",
+        measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
         target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
         investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:
@@ -1380,7 +1382,7 @@ class Card:
         *,
         counting_rule: str = "ligand_measurement_count@2",
         classification_rule: str = "bioactivity_class@4",
-        measurement_rule: str = "measurement_identity@1",
+        measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
         target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
         investigation_flag_rule: str | None = DEFAULT_INVESTIGATION_FLAG_RULE,
     ) -> Dict[str, Any]:

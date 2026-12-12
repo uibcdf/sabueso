@@ -34,7 +34,10 @@ A `KnowledgeQuery` is structured, not free text:
   and PubChem BioAssay.
 
 Anything else is refused, never ignored. What each aspect asks of the sources is fixed
-by a named, versioned mapping. Development uses `packet_aspects@17`.
+by a named, versioned mapping. Development uses `packet_aspects@18`.
+Full answers and indexes name [measurement grouping @2](bioactivities.md#are-these-independent-results).
+A group of copies alone has an inconclusive summary. Mappings through @17
+retain their original grouping.
 Full bioactivity answers use [direct target selection](bioactivities.md#does-a-copied-result-belong-in-the-direct-target-answer)
 under `bioactivity_target_scope@2`. The index counts every retained
 relationship, including excluded records, and names the rule used by the full

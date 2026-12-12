@@ -1,8 +1,10 @@
 """Choose historical activity semantics by the verified logical file format."""
 
+_POLICIES = ("target_scope_rule", "measurement_rule")
+
 
 def remember_root_scope(root):
-    """Remember the verified root's policy for navigation within its own subject."""
+    """Remember the verified root's policies for navigation within its subject."""
     session = root._explorer._session
     session.pop("activity_root_scope", None)
     if root._record_panel not in ("bioactivities", "activity_context"):
@@ -12,34 +14,37 @@ def remember_root_scope(root):
         session["activity_root_scope"] = (
             root._explorer.access._focal_key,
             result.wire["context"]["adapter"],
-            result.options["target_scope_rule"],
+            {key: result.options[key] for key in _POLICIES},
         )
 
 
 def retained_options(access, options, *, adapter):
-    """Fill an omitted scope from the verified root or a sole retained scope.
+    """Fill omitted policies from the verified root or unambiguous saved values.
 
-    Keep explicit requests exact. For mixed requests without an activity
-    root, the historical reader retains its own default.
+    Explicit options always win. Without a matching activity root, keep the
+    historical reader's default for each policy that varies across selections.
+    The reader still requires an exact saved request before returning a result.
     """
-    if options is not None and (
-        not isinstance(options, dict) or "target_scope_rule" in options
-    ):
+    if options is not None and not isinstance(options, dict):
+        return options
+    if options and all(key in options for key in _POLICIES):
         return options
     root = (access._exploration_session or {}).get("activity_root_scope")
     if root and root[:2] == (access._focal_key, adapter):
-        scope = root[2]
-    else:
-        scopes = {
-            result.options["target_scope_rule"]
-            for selection in access._selections.values()
-            if (result := selection._scientific) is not None
+        return {**root[2], **(options or {})}
+    retained = {key: set() for key in _POLICIES}
+    for selection in access._selections.values():
+        result = selection._scientific
+        if (
+            result is not None
             and result.wire.get("context", {}).get("adapter") == adapter
-        }
-        if len(scopes) != 1:
-            return options
-        (scope,) = scopes
-    return {**(options or {}), "target_scope_rule": scope}
+        ):
+            for key in _POLICIES:
+                retained[key].add(result.options[key])
+    defaults = {
+        key: next(iter(values)) for key, values in retained.items() if len(values) == 1
+    }
+    return {**defaults, **(options or {})} if defaults else options
 
 
 def _sdk202(access):

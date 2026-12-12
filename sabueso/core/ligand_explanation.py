@@ -13,6 +13,7 @@ from .bioactivity_explanation import _Support
 from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .ligand_sites import ANNOTATED_SITES, ligand_sites_view
 from .ligands import COUNTING_RULE, ligands_view
+from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
 from .relationship_store import make_derivation
 
 
@@ -124,7 +125,7 @@ def explain_ligand(
     *,
     counting_rule=COUNTING_RULE,
     classification_rule="bioactivity_class@4",
-    measurement_rule="measurement_identity@1",
+    measurement_rule=DEFAULT_MEASUREMENT_RULE,
     target_scope_rule=DEFAULT_TARGET_SCOPE_RULE,
     investigation_flag_rule=None,
 ):

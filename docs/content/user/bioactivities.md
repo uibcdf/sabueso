@@ -77,55 +77,62 @@ replays the original interpretation, including the known censoring and dose-role
 [issue #184](https://github.com/uibcdf/sabueso/issues/184) and
 [issue #185](https://github.com/uibcdf/sabueso/issues/185). Selecting @4 does not
 change the original stored Card. Current ligand views/explanations share @4, and
-new packets use mapping @17. Stored packets keep their original mapping and
+new packets use mapping @18. Stored packets keep their original mapping and
 interpretation; loading them does not recompute classes. `single_point_min` is
 explicitly unused by @4. Independent scientific/researcher review and remaining
 rich exploration integration are still in progress.
 
-## Are these independent results? (opt-in development policy)
+## Are these independent results?
 
-Two databases can report the same result, or different experiments with similar
-numbers. The opt-in `measurement_identity@2` policy keeps declared copies together
-when their original can be selected unambiguously. Equal values from one paper
-remain **possible correspondence**; they do not establish one measurement or
-independent experimental confirmation. The original @1 grouping stays the default.
+A number repeated in two databases may describe one measurement or two
+different experiments. The default `measurement_identity@2` joins a declared
+copy to its original only when the retained link resolves unambiguously.
+A shared publication and matching values can suggest a correspondence.
+They do not establish a common origin or independent confirmation.
 
-For an already populated protein Card:
+For a populated protein Card, inspect the possible matches and their support.
 
 ```python
-measurement_policy = "measurement_identity@2"
-candidate = card.bioactivities(measurement_rule=measurement_policy)
-correspondence = candidate["measurement_identity"]
-print(correspondence["counting"]["interpretation"])
-print(correspondence["comparison_scope"]["interpretation"])
-for pair in correspondence["possible_correspondences"][:3]:
-    print(pair["interpretation"])
-    print(pair["context"])  # retained fields, missing values and literal differences
-    support = card.explain_measurement(
-        pair["records"][0], measurement_rule=measurement_policy
-    )
+view = card.bioactivities()
+identity = view["measurement_identity"]
+print(identity["counting"]["interpretation"])
+print(identity["comparison_scope"]["interpretation"])
+for pair in identity["possible_correspondences"][:3]:
+    print(pair["interpretation"], pair["context"])
+    support = card.explain_measurement(pair["records"][0])
     print(support["diagnostics"]["possible_correspondences"])
 ```
 
-Use the same `measurement_rule` in `explain_bioactivity`, `ligands`,
-`explain_ligand`, `compare_ligands` and activity/ligand `table` calls. This selector
-is separate from `classification_rule`, which still controls concentration bands.
-The candidate retains all original values, units, qualifiers and source support.
-`measurement_count` counts retained groups under the selected policy; it does not
-count independent experiments. `independence_status="not_established"` and the
-counting explanation make that limit explicit, including in flat tables.
+Each item's `measurement_count` counts groups included for that molecule.
+A group can span multiple items. Adding their counts can count the same
+group twice. The number of independent experiments remains unknown.
 
-Missing assay context, equal prose or literal differences do not establish an
-experimental equivalence or contradiction. The candidate does not interpret prose
-or compare complete protocols. Named-assay links with several eligible originals
-remain ambiguous; rounded numeric agreement does not select one. Unresolved copies
-remain visible in `unresolved_copies`. Copy-only groups have no original class vote
-and remain inconclusive, while their individual source measurements/classes stay
-available. This differs explicitly from @1's original copy-only fallback.
+A group containing only copies has no original to supply a summary class.
+Its class is `inconclusive` even when the individual record has a value
+and a concentration band. A molecule with other groups can still have a
+supported class. To inspect the distinction, include all retained records.
 
-Independent review of measurement grouping is pending. Current packets
-retain measurement @1. The direct-target filter below applies independently
-of the chosen grouping policy.
+```python
+wide = card.bioactivities(include_indirect=True)
+for item in wide["items"]:
+    if all(row["copy"] for row in item["measurements"]):
+        why = card.explain_bioactivity(item["molecule_ref"], include_indirect=True)
+        print(item["molecule_ref"], item["class"])
+        for group in why["groups"]:
+            print(group["basis"], group["voters"])
+        for row in item["measurements"]:
+            print(row["value"], row["units"], row["relation"], row["class"])
+```
+
+An ambiguous assay link stays unresolved even if a rounded number matches
+one candidate. Inspect `identity["unresolved_copies"]` and `identity["ambiguous"]`
+before interpreting missing context. Sabueso does not compare full protocols.
+
+For the earlier grouping and copy-only fallback, use
+`measurement_rule="measurement_identity@1"`. Pass the same rule to
+`explain_measurement`, `explain_bioactivity`, `ligands`, `explain_ligand`,
+`compare_ligands` and applicable tables. The concentration bands
+(`classification_rule`) and direct-target filter are separate choices.
 
 ## Does a copied result belong in the direct-target answer?
 
@@ -151,8 +158,11 @@ for excluded in direct["excluded"][:5]:
 # A deliberate broader answer includes all retained rows, with the same diagnostics.
 all_retained = card.bioactivities(include_indirect=True)
 
-# Reproduce the earlier filter that used each record's own assignment.
-legacy = card.bioactivities(target_scope_rule="bioactivity_target_scope@1")
+# Reproduce both the original per-record filter and the original grouping.
+legacy = card.bioactivities(
+    target_scope_rule="bioactivity_target_scope@1",
+    measurement_rule="measurement_identity@1",
+)
 ```
 
 A known item with no admitted records has explanation status `outside_scope`;
@@ -168,10 +178,11 @@ Pass the same `target_scope_rule` to `ligands`, `explain_ligand`, `compare_ligan
 and activity/ligand tables. It can be combined with either `measurement_rule`.
 `explain_measurement` inspects retained identity independently of this filter.
 Activity exploration records the effective options in `view.context["options"]`.
-On reopening, the saved activity root supplies its own target scope. An
+On reopening, the saved activity root supplies its target scope and grouping. An
 explicit request for a policy that was never saved returns `not_saved`.
 For a session with several policies, pass the original options to select
 the exact result. Packet mappings through @16 keep the original filter.
+Mappings through @17 keep the earlier grouping.
 
 ## Explain a stored measurement or class (since 0.13.0)
 
@@ -190,9 +201,9 @@ print(class_support["groups"])  # actual voters and each group's class
 These read-only explanations carry named rules and exact pinned relationship and
 SourceAssertion references, retaining original source versions. Group joins expose
 publication/molecule keys, coarser precision as quantities and declared-copy selectors.
-Each class group says which included records vote: copies do not vote alongside an
-original, and copy-only fallback is explicit. Disagreement within a group remains
-inconclusive; discordance across groups remains visible beside the strongest class.
+Each group lists its original voters. Missing voters or disagreement within
+a group makes that group inconclusive. Discordance across groups remains
+visible beside the strongest class.
 
 Whole-card candidate/glossary inputs are separate context. Stored identity metadata
 has locators into the pinned card, without invented assertion membership. Missing
@@ -280,21 +291,14 @@ change no cards/decks and add no execution credit.
 ## A second source: BindingDB
 
 `sabueso.resolve(..., chembl={}, bindingdb={})` adds BindingDB's affinities for the
-protein. Many of them restate ChEMBL measurements, so Sabueso groups the records that
-state one measurement (rule `measurement_identity@1`). Records from different sources
-are grouped when they share the publication, the molecule (anchored at its InChIKey
-through UniChem), the type, the relation, and a value that agrees at the coarser
-stated precision (62 and 62.46 nM agree).
+protein. Compare their reported values and publications with ChEMBL using
+`view["measurement_identity"]["possible_correspondences"]`. A numeric match
+alone leaves the groups separate. Each item lists `measurement_count`,
+`record_count` and `sources`. Every record keeps its source context and `group`.
 
-- `card.bioactivities()` counts measurements, not records: each item has
-  `measurement_count`, `record_count` and `sources`, and each record its `group`.
-- `view["measurement_identity"]["review"]` lists pairs with the same paper, type and
-  value but different molecules according to the sources. These are worth reading,
-  because one of the sources may have attributed the value to the wrong compound.
-  Each pair of molecules is listed once. A pair is left out when both compounds are
-  already matched to their own records: two compounds of one paper that happen to share
-  a value.
-- Records are never merged or dropped: every source keeps its own record and context.
+- The earlier `measurement_identity@1` can join statements that share
+  a publication, anchored molecule, type, relation and value at the coarser
+  stated precision. This can change group counts on the same Card.
 - Up to 5000 records are asked by default, ordered by monomer id, type and value
   (`bindingdb_record_order@1`), and a cut is reported. `bindingdb={"limit": n}` asks
   for another number. Each kept monomer needs one UniChem lookup for its identity.
@@ -307,18 +311,13 @@ default: confirmatory rows with a value first, then other rows with a value, the
 without one (`pubchem_row_order@1`), and a cut is reported. Most are copies of ChEMBL or BindingDB data, and PubChem says so: each
 assay names its depositor and the depositor's assay id.
 
-- A copy joins its original through `copy_of` and does not vote alongside non-copy
-  records. When only copies are included, the group uses an explicit copy-only
-  fallback; these records remain copies, never independent confirmation. PubChem's
-  table can drop the original relation (`>`).
+- A resolved `copy_of` links a copy to the original. The original supplies the
+  summary vote. A missing comparison sign on a copy cannot turn a strict
+  lower bound on the original into an equality.
 - A copy whose original the card lacks leads to it: the ChEMBL assay it names is
   fetched from ChEMBL. This recovers measurements a truncated or target-based query
   missed.
 - `card.explain_bioactivity(item_key)["measurement_identity"]["unresolved_copies"]`
-  (since 0.13.0) retains the grouping engine's unresolved-copy diagnostics. The
-  ordinary bioactivity view retains its existing groups, ambiguity and review output.
-  The #117 fix released in 0.13.0 also reports missing activity-only originals, retaining
-  the exact pointer and `original_not_on_card`. A later provenance or statement
-  join removes that singleton diagnostic. This describes grouping on the stored
-  card; it does not establish absence from an external source or prove that the
-  named original was acquired. Raw `copy_of` remains in pinned relationship support.
+  retains the pointers that could not be resolved on the stored Card. A
+  missing local match leaves the external source's coverage unknown.
+  Raw `copy_of` remains in pinned relationship support.

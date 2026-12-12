@@ -18,8 +18,12 @@ from sabueso.tools.db.pdb_ccd import FixtureCCDClient
 from sabueso.tools.db.rcsb import FixtureRCSBClient
 from sabueso.tools.db.unichem import FixtureUniChemClient
 
-FORMAT = "sabueso.molecule_target_example@2"
-READABLE_FORMATS = {"sabueso.molecule_target_example@1", FORMAT}
+FORMAT = "sabueso.molecule_target_example@3"
+READABLE_FORMATS = {
+    "sabueso.molecule_target_example@1",
+    "sabueso.molecule_target_example@2",
+    FORMAT,
+}
 TARGET = "P52270"
 MOLECULES = {"bts": "chembl:CHEMBL1161789", "benznidazole": "chembl:CHEMBL110"}
 ANCHORS = {
@@ -377,6 +381,16 @@ def read_stage(output, stage):
             == [m["group"] for m in activity["item"]["measurements"]],
             "Measurement groups differ from the reported activity",
         )
+        if manifest["format"] == FORMAT:
+            require(
+                activity["rule"]["parameters"]["measurement_rule"]
+                == "measurement_identity@2"
+                and all(
+                    m["grouping_rule"]["rule"] == "measurement_identity@2"
+                    for m in original["measurements"]
+                ),
+                "Unexpected measurement grouping",
+            )
         for measurement in original["measurements"]:
             require(
                 measurement["card_ref"] == manifest["cards"]["target"],
@@ -386,6 +400,11 @@ def read_stage(output, stage):
             original, {card.pinned_ref(): card for card in cards.values()}
         )
     packet = store.load_packet(manifest["packet"])
+    if manifest["format"] == FORMAT:
+        require(
+            packet.to_dict()["aspect_mapping"] == "packet_aspects@18",
+            "Unexpected packet mapping",
+        )
     record = read_json(output / f"{stage}.packet-attribution.json")
     require(
         packet.attribution is None and packet.detail == "index",

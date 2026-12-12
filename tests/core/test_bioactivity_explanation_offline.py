@@ -99,7 +99,9 @@ def test_public_measurement_groups_and_classes_retain_actual_view_and_source_ver
     before = public_card.to_dict()
     identity = measurement_groups(public_card)
     group = identity["groups"][0]
-    answer = public_card.explain_measurement(group["id"])
+    answer = public_card.explain_measurement(
+        group["id"], measurement_rule="measurement_identity@1"
+    )
     assert answer["group"] == group
     assert answer["grouping_rule"] == identity["rule"]
     assert answer["rule"]["rule"] == "measurement_group_explanation@1"
@@ -111,10 +113,14 @@ def test_public_measurement_groups_and_classes_retain_actual_view_and_source_ver
     }
     item = next(
         i
-        for i in public_card.bioactivities()["items"]
+        for i in public_card.bioactivities(measurement_rule="measurement_identity@1")[
+            "items"
+        ]
         if any(m["group"] == group["id"] for m in i["measurements"])
     )
-    explained = public_card.explain_bioactivity(item["molecule_ref"])
+    explained = public_card.explain_bioactivity(
+        item["molecule_ref"], measurement_rule="measurement_identity@1"
+    )
     assert explained["rule"]["rule"] == "bioactivity_explanation@4"
     assert explained["item"]["classes"] == item["classes"]
     assert explained["item"]["class"] == item["class"]
@@ -132,7 +138,9 @@ def test_coarser_precision_is_a_quantity_and_does_not_merge_molecules():
     card = synthetic()
     a = record(card, 1, 62, measurement={"stated_value": "62"})
     b = record(card, 2, 62.46, source="BindingDB")
-    answer = card.explain_measurement(a["id"])
+    answer = card.explain_measurement(
+        a["id"], measurement_rule="measurement_identity@1"
+    )
     assert set(answer["group"]["records"]) == {a["id"], b["id"]}
     (join,) = answer["joins"]
     assert join["precision"]["tolerance"] == {"value": 0.5, "unit": "nanomolar"}
@@ -162,13 +170,15 @@ def test_declared_copy_never_votes_with_original_and_retains_dropped_relation():
     assert answer["item"]["record_count"] == 2
 
 
-def test_copy_only_group_is_explicitly_a_fallback_not_confirmation():
+def test_legacy_copy_only_group_is_explicitly_a_fallback_not_confirmation():
     card = synthetic()
     copied = record(
         card, 2, source="PubChem", copy_of={"source": "ChEMBL", "assay": "missing"}
     )
     assert card.explain_bioactivity(MOLECULE)["status"] == "outside_scope"
-    answer = card.explain_bioactivity(MOLECULE, include_indirect=True)
+    answer = card.explain_bioactivity(
+        MOLECULE, include_indirect=True, measurement_rule="measurement_identity@1"
+    )
     (group,) = answer["groups"]
     assert group["basis"] == "copies_only" and group["voters"] == [copied["id"]]
     assert group["identity"]["sources"] == ["PubChem"]
@@ -211,9 +221,13 @@ def test_activity_only_copy_diagnostic_tracks_final_resolution_and_original_pin(
     with ackredit.session("stored copy diagnostics"):
         credited = ackredit.get_attribution().to_dict()
         identity = measurement_groups(card)
-        measurement = card.explain_measurement(copied_id)
+        measurement = card.explain_measurement(
+            copied_id, measurement_rule="measurement_identity@1"
+        )
         # Inspect all grouped records even when target selection excludes a copy.
-        answer = card.explain_bioactivity(MOLECULE, include_indirect=True)
+        answer = card.explain_bioactivity(
+            MOLECULE, include_indirect=True, measurement_rule="measurement_identity@1"
+        )
         direct = card.explain_bioactivity(MOLECULE)
         decision = direct["target_selection"]["records"][copied_id]
         assert decision["direct_supported"] is (mode == "exact")
@@ -262,7 +276,12 @@ def test_disagreement_within_one_measurement_is_inconclusive():
     card = synthetic()
     record(card, 1, 10000, measurement={"stated_value": "10000"})
     record(card, 2, 10000.4, source="BindingDB")
-    answer = card.explain_bioactivity(MOLECULE)
+    current = card.explain_bioactivity(MOLECULE)
+    assert current["item"]["classes"] == {"active": 1, "weak": 1}
+    assert current["measurement_identity"]["possible_correspondences"]
+    answer = card.explain_bioactivity(
+        MOLECULE, measurement_rule="measurement_identity@1"
+    )
     assert answer["item"]["class"] == "inconclusive"
     assert answer["groups"][0]["voter_classes"] == ["active", "weak"]
     assert answer["item"]["classes"] == {"inconclusive": 1}
@@ -379,7 +398,9 @@ def test_ambiguity_never_selects_a_candidate_and_keeps_candidate_support():
     a = record(card, 1)
     b = record(card, 2)
     reader = record(card, 3, source="BindingDB")
-    answer = card.explain_measurement(reader["id"])
+    answer = card.explain_measurement(
+        reader["id"], measurement_rule="measurement_identity@1"
+    )
     assert answer["group"]["records"] == [reader["id"]]
     assert answer["diagnostics"]["ambiguous"][0]["candidates"] == sorted(
         [a["id"], b["id"]]
@@ -391,7 +412,7 @@ def test_ambiguity_never_selects_a_candidate_and_keeps_candidate_support():
     assert answer["joins"] == []
 
 
-def test_named_assay_copy_uses_precision_only_to_select_between_candidates():
+def test_legacy_named_assay_copy_uses_precision_only_to_select_between_candidates():
     card = synthetic()
     original = record(card, 1, 1000)
     other = record(card, 2, 2000)
@@ -403,7 +424,9 @@ def test_named_assay_copy_uses_precision_only_to_select_between_candidates():
         source="PubChem",
         copy_of={"source": "ChEMBL", "assay": "assay:1"},
     )
-    answer = card.explain_measurement(copied["id"])
+    answer = card.explain_measurement(
+        copied["id"], measurement_rule="measurement_identity@1"
+    )
     assert set(answer["group"]["records"]) == {copied["id"], original["id"]}
     (join,) = answer["joins"]
     assert join["selector"] == {"basis": "named_assay_molecule", "precision_used": True}

@@ -31,10 +31,11 @@ links. The publication context is never reduced to the selected molecule.
 
 The complete fixture has 493 activity records. Counts distinguish native groups
 from source records. Neither establishes independent experiments. New queries
-use `bioactivity_class@4`, `measurement_identity@1`, `bioactivity_target_scope@2`,
+use `bioactivity_class@4`, `measurement_identity@2`, `bioactivity_target_scope@2`,
 `include_indirect=False` and the existing threshold policy.
 The original adapter schema is frozen. Use `context.options` for the effective
-saved target scope and the live catalog for current defaults.
+saved target scope and grouping. Omitted policies follow the verified activity
+root on reopening. The live catalog supplies current defaults.
 
 Machine projection, exact membership, typed equality and ordering only select
 displayed original members. Quantity values retain their PyUnitWizard field and

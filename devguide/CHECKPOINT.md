@@ -8,13 +8,53 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Measurement grouping and saved activity questions
+
+[Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) now uses
+`measurement_identity@2` with target scope @2 for new queries.
+The [six-case record](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+separates both decisions and reports distinct groups and per-item counts.
+Direct classes stayed fixed on all four public controls. With indirect
+records included, four copy-only summaries changed from `weak` to
+`inconclusive`. In the other two cases only the original votes.
+
+At `f971a552`, reopening a file containing both grouping rules could
+display the correct root and then answer the same question under @1.
+The reader now inherits both policies from the verified root for that
+subject and adapter. The regression saves all four combinations, checks
+the catalog, human and machine requests, and forbids current science on
+reopening. A separate run used eight files produced by `f971a552`, four per
+subject type. With network and native activity calls blocked, all eight
+restored the same request and payload digest on the repeated question.
+The on-disk schemas and original verifiers are unchanged.
+
+A separate process using `f971a552` built the four public fixture Cards,
+16 direct and wider answers across both grouping rules, and full @17
+packets. With networking blocked, the new code restored each exact Card
+pin and matched all 16 canonical answer digests. Explicit @1 reproduced
+the former default and the new default reproduced explicit @2. Every
+@17 and @18 packet was verified by pin in the same KnowledgeStore per
+input. Different mappings remained incomparable. Original protein
+comparison @3 and molecule target @2 reports from that revision reopened
+unchanged. New reports use @4 and @3 respectively.
+
+Targeted Linux checks passed for activity and ligand rules (541), packet
+and mapping behavior (130), both live activity exploration modules (112),
+the prepared workspace and integration selection (138), earlier saved
+readers (9), isolated copied test modules (2) and public example journeys
+(30). The three user guide examples ran offline on all four public Cards.
+These selections overlap. Offline collection found 11,021 tests. The
+complete suite was not run for this change.
+No hosted, installed-package or independent experimental validation is
+claimed.
+
 ## Direct activity selection
 
 [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) adopted
 [target scope @2](pending_bugs/bioactivity_target_scope.md) for new
 queries and packet mapping @17. The six reviewed copies remain individually
-inspectable. The [review record](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
-keeps measurement grouping and summary decisions open.
+inspectable. This first step retained grouping @1. The separate adoption
+above supersedes that grouping default.
 
 Four public fixture Cards built with `9996533a` were read under both grouping
 rules. Across all eight comparisons, explicit @1 reproduced the previous
@@ -4275,7 +4315,7 @@ applicable API/test guidance in the same change.
 | Published package | **0.14.0**, source/tag `78623d0`; installed OS/Python gates, public install and Zenodo archive are recorded in the [release receipt](../devtools/conda-build/receipts/sabueso_0.14.0_public_2026-10-09.json) |
 | Public Conda package schema | **0.3.13** in Sabueso 0.14.0 |
 | Forgejo source candidate schema | **0.3.14**, frozen for 0.16.0, with 1,985 recorded paths; see [SCHEMA](SCHEMA.md) |
-| Packet mapping | Current development default **`packet_aspects@17`** as declared in `sabueso/core/packets.py`. Original mappings retain their own meanings. Packet mapping, Card schema and exploration file format are separate versions |
+| Packet mapping | Current development default **`packet_aspects@18`** as declared in `sabueso/core/packets.py`. Original mappings retain their own meanings. Packet mapping, Card schema and exploration file format are separate versions |
 | Clean pre-reader LIVE source | `1145ea3` / SDK202: LIVE shared literature; [1,202 selected cases](evidence/literature_live_checkpoint_20261107.json), plus separately scoped post-commit controls. Its genuine capture precedes independent saved reading |
 | Earlier complete local baseline | `7ec81ce`: 9,276 distinct passed with [exact hashes](evidence/destination_checkpoint_20261106.json) against transferred parent `0e4d7d4a80e3a32437acea25204bef80b185f981`. This historical result does not qualify the current reader |
 | Producer labels during full receiving | Imported/distribution/generated label `0.14.0+202.g1145ea3`; changed source is bound separately by hashes, not claimed as a clean producer. Generated metadata is separate from versioned public source. Original controls retain their actual producer labels |

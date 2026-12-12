@@ -23,6 +23,7 @@ SUPPORTED_MAPPINGS = {
     "packet_aspects@15",
     "packet_aspects@16",
     "packet_aspects@17",
+    "packet_aspects@18",
 }
 
 

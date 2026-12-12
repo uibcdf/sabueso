@@ -407,7 +407,10 @@ def add_measurement(
 @pytest.mark.parametrize(
     "mode", ["statement", "same_source", "ambiguous", "discordant", "copy_only"]
 )
-def test_group_count_preserves_statement_ambiguity_independence_and_class_policy(mode):
+@pytest.mark.parametrize("legacy", [False, True])
+def test_group_count_preserves_statement_ambiguity_independence_and_class_policy(
+    mode, legacy
+):
     card, _, deck = synthetic(bioactivity=mode != "copy_only")
     if mode == "copy_only":
         add_measurement(
@@ -424,15 +427,16 @@ def test_group_count_preserves_statement_ambiguity_independence_and_class_policy
             add_measurement(card, 3)
     if mode == "copy_only":
         assert not card.bioactivities()["items"]
-    native = card.bioactivities(include_indirect=True)["items"][0]
+    options = {"measurement_rule": "measurement_identity@1"} if legacy else {}
+    native = card.bioactivities(include_indirect=True, **options)["items"][0]
     expected_groups = {
-        "statement": 1,
+        "statement": 1 if legacy else 2,
         "same_source": 2,
         "ambiguous": 3,
         "discordant": 2,
         "copy_only": 1,
     }[mode]
-    answer = card.explain_ligand(MOLECULE, deck, include_indirect=True)
+    answer = card.explain_ligand(MOLECULE, deck, include_indirect=True, **options)
     item = answer["items"][0]
     assert native["measurement_count"] == expected_groups
     assert item["item"]["bioactivity"] == {
@@ -446,14 +450,23 @@ def test_group_count_preserves_statement_ambiguity_independence_and_class_policy
         ],
     }
     assert item["bioactivities"][0]["item"] == native
-    if mode == "statement":
+    if mode in ("statement", "ambiguous") and not legacy:
+        identity = item["bioactivities"][0]["measurement_identity"]
+        assert identity["possible_correspondences"] and not identity["groups"]
+    elif mode == "statement":
         assert item["bioactivities"][0]["groups"][0]["joins"][0]["basis"] == "statement"
     elif mode == "ambiguous":
         assert item["bioactivities"][0]["measurement_identity"]["ambiguous"]
     elif mode == "discordant":
         assert native["discordant"]
     elif mode == "copy_only":
-        assert item["bioactivities"][0]["groups"][0]["basis"] == "copies_only"
+        group = item["bioactivities"][0]["groups"][0]
+        assert group["basis"] == (
+            "copies_only" if legacy else "copies_without_original_vote"
+        )
+        assert bool(group["voters"]) is legacy
+        if not legacy:
+            assert native["class"] == "inconclusive"
 
 
 @pytest.mark.parametrize("legacy", [False, True])

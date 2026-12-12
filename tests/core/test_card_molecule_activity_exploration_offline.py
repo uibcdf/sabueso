@@ -37,7 +37,7 @@ DEFAULTS = {
     "include_indirect": False,
     "thresholds": None,
     "classification_rule": "bioactivity_class@4",
-    "measurement_rule": "measurement_identity@1",
+    "measurement_rule": "measurement_identity@2",
     "target_scope_rule": "bioactivity_target_scope@2",
     "target_card_ref": None,
     "molecule_ref": None,
@@ -123,10 +123,10 @@ def public_originals():
         native["indirect_overview"] = serialized_native(
             target.bioactivities(include_indirect=True)
         )
-        native["optin_overview"] = serialized_native(
+        native["legacy_overview"] = serialized_native(
             target.bioactivities(
-                measurement_rule="measurement_identity@2",
-                target_scope_rule="bioactivity_target_scope@2",
+                measurement_rule="measurement_identity@1",
+                target_scope_rule="bioactivity_target_scope@1",
             )
         )
         native["molecules"] = {
@@ -828,14 +828,14 @@ def test_successful_scoped_empty_is_distinct_from_unqueried_or_failed(public_ori
         ({"include_indirect": True}, "indirect_overview"),
         (
             {
-                "measurement_rule": "measurement_identity@2",
-                "target_scope_rule": "bioactivity_target_scope@2",
+                "measurement_rule": "measurement_identity@1",
+                "target_scope_rule": "bioactivity_target_scope@1",
             },
-            "optin_overview",
+            "legacy_overview",
         ),
     ],
 )
-def test_optin_policies_forward_exact_native_semantics_without_default_adoption(
+def test_explicit_policies_forward_exact_native_semantics_without_changing_defaults(
     public_originals, pair, options, oracle
 ):
     molecule, target = pair

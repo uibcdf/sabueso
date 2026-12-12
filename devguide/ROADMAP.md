@@ -340,7 +340,7 @@ scientific review.
 | Route | Present obligation |
 | --- | --- |
 | B0/B1 | Preserve qualified earlier preview/conservative activity corrections and their source receipts; scientific/consumer acceptance remains separate |
-| B2 | Obtain the explicitly deferred scientist review of opt-in measurement/copy-aware scope before any default adoption; original defaults/history stay fixed |
+| B2 | Preserve [the two @2 decisions](pending_proposals/measurement_correspondence_review_20261104.md#review-record), explicit @1 replay and original readings. Independent user acceptance is separate |
 | B3 | The accepted bounded positive/uncertain MolSysMT integration passes all 28 destination cases; complete remaining structural journeys and independent scientific/researcher/workload acceptance |
 | B4–B6 | Finish the entire required activity/literature, molecule/clinical/disease, variant/isoform/comparative/association profile inventory |
 | B7 | Demonstrate complete researcher orientation, useful questions, understandable depth, continuous navigation, scoped decision assistance and reproducible work; accept scientist/agent/workload/private-consumer routes independently |

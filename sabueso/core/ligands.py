@@ -18,6 +18,7 @@ from . import ligand_investigation
 from .bioactivities import CLASS_ORDER
 from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .labels import molecule_label
+from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
 from .relationship_store import make_derivation
 
 COUNTING_RULE = "ligand_measurement_count@2"
@@ -70,7 +71,7 @@ def ligands_view(
     *,
     counting_rule: str = COUNTING_RULE,
     classification_rule: str = "bioactivity_class@4",
-    measurement_rule: str = "measurement_identity@1",
+    measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
     target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     investigation_flag_rule: str | None = None,
     _support=None,
@@ -319,7 +320,7 @@ def compare_ligands(
     *,
     counting_rule: str = COUNTING_RULE,
     classification_rule: str = "bioactivity_class@4",
-    measurement_rule: str = "measurement_identity@1",
+    measurement_rule: str = DEFAULT_MEASUREMENT_RULE,
     target_scope_rule: str = DEFAULT_TARGET_SCOPE_RULE,
     investigation_flag_rule: str | None = None,
 ) -> Dict[str, Any]:

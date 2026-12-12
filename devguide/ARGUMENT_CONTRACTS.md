@@ -36,14 +36,14 @@ validator before interpretation/pinning, including `skip_digestion=True`.
 `explain_measurement` inspects original identity without a target filter and has
 no such selector. See [#188's contract](pending_bugs/bioactivity_target_scope.md).
 
-The opt-in measurement candidate adds `measurement_rule` to `Card.bioactivities`,
+The keyword-only `measurement_rule` is shared by `Card.bioactivities`,
 `explain_measurement`, `explain_bioactivity`, `ligands`, `explain_ligand` and
 `compare_ligands` and their applicable table options. It accepts exactly
-`"measurement_identity@1"` (unchanged default) and `"measurement_identity@2"`.
+`"measurement_identity@2"` (default) and `"measurement_identity@1"` (earlier grouping).
 One digester and native preflight reject unsupported selectors before explanation
 pin capture, including with digestion skipped. It is separate from activity
 `classification_rule` and ligand `counting_rule`. See
-[the scientific candidate and limits](pending_proposals/assay_aware_measurement_correspondence.md).
+[the grouping decision and limits](pending_proposals/assay_aware_measurement_correspondence.md).
 
 `Card.bioactivities`, `Card.explain_bioactivity`, `Card.ligands`,
 `Card.explain_ligand` and `Card.compare_ligands` accept exact

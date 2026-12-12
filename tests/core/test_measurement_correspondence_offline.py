@@ -1,4 +1,4 @@
-"""Independent copy/correspondence expectations for opt-in measurement @2 (#186)."""
+"""Independent copy/correspondence expectations for measurement @2 (#186)."""
 
 import socket
 from copy import deepcopy
@@ -320,7 +320,7 @@ def test_units_stay_equivalent_under_a_nondefault_quantity_policy():
 @pytest.mark.parametrize(
     "counting_rule", ["ligand_measurement_count@1", "ligand_measurement_count@2"]
 )
-def test_opt_in_crossing_comparison_and_tables_explain_the_same_count_scope(
+def test_default_crossing_comparison_and_tables_explain_the_same_count_scope(
     counting_rule,
 ):
     c = card()
@@ -349,7 +349,7 @@ def test_opt_in_crossing_comparison_and_tables_explain_the_same_count_scope(
         )
     )
     deck = Deck([molecule])
-    view = c.ligands(deck, measurement_rule=RULE, counting_rule=counting_rule)
+    view = c.ligands(deck, counting_rule=counting_rule)
     assert view["items"][0]["bioactivity"]["measurements"] == 2
     assert (
         view["measurement_counting"]["parameters"]["independence_status"]
@@ -358,23 +358,18 @@ def test_opt_in_crossing_comparison_and_tables_explain_the_same_count_scope(
     assert ("source records" if counting_rule.endswith("@1") else "group") in view[
         "measurement_counting"
     ]["parameters"]["measurement_count_scope"]
-    explanation = c.explain_ligand(
-        molecule.id, deck, measurement_rule=RULE, counting_rule=counting_rule
-    )
+    explanation = c.explain_ligand(molecule.id, deck, counting_rule=counting_rule)
     assert explanation["rule"]["rule"] == "ligand_deck_explanation@6"
     parameters = explanation["rule"]["parameters"]
     assert parameters["measurement_rule"] == RULE
     assert parameters["counting_rule"] == counting_rule
     assert parameters["investigation_flag_rule"] == "ligand_investigation_flag@1"
     assert explanation["items"][0]["item"] == view["items"][0]
-    compared = c.compare_ligands(
-        deck, c, deck, measurement_rule=RULE, counting_rule=counting_rule
-    )
+    compared = c.compare_ligands(deck, c, deck, counting_rule=counting_rule)
     assert compared["shared"][0]["self"] == compared["shared"][0]["other"]
     for name, kwargs in (("bioactivities", {}), ("ligands", {"deck": deck})):
         rows = c.table(
             name,
-            measurement_rule=RULE,
             **kwargs,
             **({"counting_rule": counting_rule} if name == "ligands" else {}),
         )
@@ -419,18 +414,25 @@ def test_native_selector_refusal_precedes_pin_capture_even_without_digestion(
         getattr(c, method)(*args, measurement_rule=bad, skip_digestion=True)
 
 
-def test_default_and_explicit_original_answers_remain_equal():
+def test_default_separates_possible_correspondence_and_keeps_explicit_original():
     c = card()
-    record(c, 1)
+    first = record(c, 1)
     record(c, 2, source="BindingDB")
-    assert c.bioactivities() == c.bioactivities(
-        measurement_rule="measurement_identity@1"
+    current = c.bioactivities()
+    assert current == c.bioactivities(measurement_rule=RULE)
+    assert current["items"][0]["measurement_count"] == 2
+    assert current["measurement_identity"]["possible_correspondences"]
+    assert (
+        c.explain_measurement(first)["rule"]["rule"]
+        == "measurement_group_explanation@2"
     )
-    assert c.bioactivities()["measurement_identity"] == {
+    legacy = c.bioactivities(measurement_rule="measurement_identity@1")
+    assert legacy["items"][0]["measurement_count"] == 1
+    assert legacy["measurement_identity"] == {
         k: original_groups(c)[k] for k in ("rule", "groups", "ambiguous", "review")
     }
     assert (
-        c.explain_measurement(c.relationships("has_bioactivity")[0]["id"])["rule"][
+        c.explain_measurement(first, measurement_rule="measurement_identity@1")["rule"][
             "rule"
         ]
         == "measurement_group_explanation@1"
@@ -454,7 +456,7 @@ def test_malformed_context_has_a_controlled_diagnostic_and_retains_original_insp
 
 
 @pytest.mark.parametrize(
-    "mapping", [f"packet_aspects@{version}" for version in range(6, 16)]
+    "mapping", [f"packet_aspects@{version}" for version in range(6, 18)]
 )
 def test_existing_packet_mappings_pin_original_measurement_interpretation(
     mapping, monkeypatch
@@ -564,7 +566,10 @@ def test_empty_and_excluded_original_scope_never_supply_independent_copy_votes()
     assert current["items"][0]["measurements"][0]["relationship_id"] == copied
     assert current["items"][0]["measurements"][0]["class"] == "active"
     assert (
-        c.bioactivities(**legacy)["items"][0]["class"] == "active"
+        c.bioactivities(measurement_rule="measurement_identity@1", **legacy)["items"][
+            0
+        ]["class"]
+        == "active"
     )  # Original explicit copy-only fallback.
     explanation = c.explain_bioactivity(MOLECULE, measurement_rule=RULE, **legacy)
     assert explanation["groups"][0]["voters"] == []

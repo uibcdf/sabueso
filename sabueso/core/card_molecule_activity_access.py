@@ -26,6 +26,7 @@ from .card_molecule_activity_selection_v1 import (
     item_ref,
 )
 from .errors import ArgumentError
+from .measurement_correspondence import LEGACY_RULE as LEGACY_MEASUREMENT_RULE
 from .relationship_store import make_derivation
 from .snapshot import canonical_json
 
@@ -55,6 +56,7 @@ def descriptor(*, wire=False):
     options = deepcopy(DEFAULT_OPTIONS)
     if wire:
         options["target_scope_rule"] = LEGACY_RULE
+        options["measurement_rule"] = LEGACY_MEASUREMENT_RULE
     return {
         "key": TOPIC,
         "label": "Targets, measurements and assay context",

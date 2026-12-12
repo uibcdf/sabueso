@@ -59,6 +59,7 @@ def bundle(tmp_path_factory):
 def test_original_target_molecule_assays_clinical_scope_and_citations_survive(bundle):
     original = load(bundle / "original.manifest.json")
     later = load(bundle / "later.manifest.json")
+    assert original["format"] == "sabueso.molecule_target_example@3"
     assert all(original["cards"][r] != later["cards"][r] for r in original["cards"])
     assert original["deck"] != later["deck"]
     assert original["packet"] != later["packet"]
@@ -105,7 +106,7 @@ def test_original_target_molecule_assays_clinical_scope_and_citations_survive(bu
     }
     for molecule in report["molecules"].values():
         assert all(
-            m["rule"]["rule"] == "measurement_group_explanation@1"
+            m["rule"]["rule"] == "measurement_group_explanation@2"
             for m in molecule["measurements"]
         )
     assert len(report["crossing"]["items"]) == 2 and report["crossing"]["unmatched"]
@@ -127,7 +128,8 @@ def test_original_target_molecule_assays_clinical_scope_and_citations_survive(bu
 
 
 @pytest.mark.parametrize(
-    "defect", ["missing", "trace", "molecule", "statement", "packet", "item"]
+    "defect",
+    ["missing", "trace", "molecule", "statement", "packet", "item", "grouping"],
 )
 def test_reader_refuses_misbound_originals_before_export(bundle, tmp_path, defect):
     output = tmp_path / "copy"
@@ -149,6 +151,11 @@ def test_reader_refuses_misbound_originals_before_export(bundle, tmp_path, defec
             value["bts"]["card_ref"] = manifest["cards"]["benznidazole"]
         elif defect == "packet":
             value["scope"]["subject"]["card_ref"] = manifest["cards"]["bts"]
+        elif defect == "grouping":
+            (output / "later.manifest.json").unlink()
+            value["molecules"]["bts"]["measurements"][0]["grouping_rule"]["rule"] = (
+                "measurement_identity@1"
+            )
         elif defect == "molecule":
             value["molecules"]["bts"]["crossing"]["items"][0]["molecule_card_ref"] = (
                 manifest["cards"]["benznidazole"]

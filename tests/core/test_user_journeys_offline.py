@@ -109,7 +109,7 @@ def test_independent_reader_preserves_original_comparison_support_units_and_cita
     ]
     assert measurements[0]["normalized"]["unit"] == "nanomolar"
     explanation = report["proteins"]["subject"]["example_measurement_explanation"]
-    assert explanation["rule"]["rule"] == "measurement_group_explanation@1"
+    assert explanation["rule"]["rule"] == "measurement_group_explanation@2"
     assert explanation["group"]["id"] == measurements[0]["group"]
     assert (
         report["proteins"]["subject"]["example_shared_ligand_explanation"]["rule"][
@@ -140,6 +140,7 @@ def test_independent_reader_preserves_original_comparison_support_units_and_cita
         "changed",
         "role",
         "report",
+        "grouping",
         "item",
         "residue_role",
         "residue_item",
@@ -228,7 +229,12 @@ def test_reader_refuses_missing_changed_or_misbound_support(bundle, tmp_path, de
         )
         target = output / filename
         record = load(target)
-        if defect == "role":
+        if defect == "grouping":
+            (output / "later.manifest.json").unlink()
+            record["proteins"]["subject"]["example_measurement_explanation"][
+                "grouping_rule"
+            ]["rule"] = "measurement_identity@1"
+        elif defect == "role":
             record["scope"]["comparator"]["card_ref"] = manifest["cards"]["subject"]
         else:
             record["cards"]["comparator"] = manifest["cards"]["subject"]
@@ -257,7 +263,7 @@ def test_source_residue_context_retains_independent_axes_original_support_and_ru
     bundle,
 ):
     manifest = load(bundle / "original.manifest.json")
-    assert manifest["format"] == "sabueso.protein_comparison_example@3"
+    assert manifest["format"] == "sabueso.protein_comparison_example@4"
     report = load(bundle / "original.report.json")
     for role, positions in (("subject", [96, 168]), ("comparator", [96, 166])):
         context = report["proteins"][role]["residue_context"]

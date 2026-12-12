@@ -517,20 +517,21 @@ pre-change controls across four public inputs and both measurement policies.
 Check both target policies, wider inclusion and exact
 Card/source pins. Test excluded-known `outside_scope` and source support, foreign
 subjects, missing/ambiguous/cyclic originals and assignment disagreements.
-Check @16 and @17 packets, saved activity roots under both policies, and
-explicit requests for a different scope. Retain the original grouping and
-historical packet meanings. Review of summary policy remains separate.
+Check @16, @17 and @18 packets. Save all four target and grouping policy
+pairs, reopen each root from both subjects and verify omitted, partial
+and explicit requests. The current scientific engines must stay idle.
 
-For opt-in measurement correspondence @2 (#186), run
+For default measurement correspondence @2 (Forgejo #129, historical #186), run
 `tests/core/test_measurement_correspondence_offline.py`, public PubChem copy and
 original measurement tests, affected activity/ligand/explanation/table/argument/
 quantity/packet cases, public journeys and the isolated copied receiving test.
 Both CI installed and staged installed scopes must copy/select the new standalone
-module. Verify default @1 and genuine original packet reading separately from
-opt-in answers. Check no inferred independence, unresolved/cyclic/ambiguous copies,
+module. Compare explicit @1 and default @2 with the pre-adoption answers
+on identical Cards for direct and wider scope. Preserve earlier packet and
+example reading. Verify that new reports reject a substituted grouping rule. Check no inferred independence, unresolved/cyclic/ambiguous copies,
 no numeric tie-break of named-assay originals, exact source support and no vote
-from a copy-only group. The policy candidate is not a saved-explorer implementation
-or independent scientific acceptance.
+from a copy-only group. Keep [case-level decisions](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+separate from independent experimental validation.
 
 Select verification by changed behavior and state its scope. Detailed provider
 cases are in [the native test reference](sources/NATIVE_TEST_REFERENCE.md); dated

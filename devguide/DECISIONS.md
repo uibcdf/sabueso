@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Group only declared copies and withhold unsupported summaries (2026-12-11)
+
+For [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129), Diego
+adopted `measurement_identity@2` for new activity and ligand answers.
+The [six retained cases](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+record the basis and limits. Matching values and publication can suggest
+correspondence. They cannot identify one measurement. Only an unambiguous
+declared copy link joins records. Each included original can contribute to
+the summary. A group of copies alone stays inconclusive and retains its
+individual values, bands, missing qualifiers and source support. Keep
+`bioactivity_class@4` and the separate target-scope decision below.
+
+Use packet mapping @18 and keep @17 fixed to measurement @1. Explicit
+measurement @1 replays the old grouping and fallback. On reopening a saved
+activity question, use the verified root's grouping and target scope for
+the same subject and adapter. If that root is unavailable, inherit each
+policy only when all relevant selections agree on it. Otherwise keep the
+historical reader's default for that policy. Require exact saved requests.
+Preserve the frozen wire descriptors and original scientific predicates.
+
 ## Require a confirmed original for copied direct activity (2026-12-11)
 
 For [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129), Diego

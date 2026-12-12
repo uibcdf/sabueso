@@ -1,9 +1,10 @@
 ---
-summary: Six exact public cases for independent review of copy scope and activity summary abstention.
+summary: Maintainer decisions on copy scope and summary abstention for six public cases.
 issue: uibcdf/sabueso#186
-status: open
+status: closed
+closed: 2026-12-11
 opened: 2026-11-04
-verification: review_prepared_scientist_response_pending
+verification: maintainer_decisions_and_six_case_replay
 area: [scientific-review, bioactivities, source-scope]
 ---
 
@@ -12,19 +13,14 @@ area: [scientific-review, bioactivities, source-scope]
 [Sabueso Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) carries
 the scientific review and its target-scope dependency from historical #186/#188.
 
-On 2026-12-11 Diego selected target scope @2 for all new direct queries,
-including unresolved copies. See the [review record](#review-record).
-Scientific review of grouping, concentration summaries and abstention
-remains pending. The November comparisons below use the earlier target
-scope and remain reproducible with explicit `bioactivity_target_scope@1`.
+Diego adopted both rules for new queries on 2026-12-11. The
+[review record](#review-record) gives the separate decisions and scope.
+The November comparison below reproduces the earlier direct filter with
+explicit `bioactivity_target_scope@1` and names each grouping rule.
 
-Engineering status, received on 2026-11-05: opt-in measurement correspondence @2
-and copy-aware target scope @2 are implemented and technically qualified in
-`c5b8af1`; see the
-[exact-source checkpoint](../evidence/bioactivity_target_scope_checkpoint_20261105.json).
-The six cases below retain their original inputs and policy comparison. Passing
-software gates does not supply the deliberately deferred scientist response or
-authorize adopting either policy as the default.
+On 2026-11-05 the two opt-in rules passed the
+[technical checkpoint](../evidence/bioactivity_target_scope_checkpoint_20261105.json)
+in `c5b8af1`. Both defaults remained unchanged at that time.
 
 ## Question and retained inputs
 
@@ -79,7 +75,7 @@ through the PubChem mapping's D value. Grouping policy changes alone do not
 correct which records enter the answer. The new default
 target scope @2 requires the resolved original's scope and exposes unresolved
 or disagreeing context. Explicit @1 reproduces the earlier filter.
-Acceptance of molecule summaries remains pending.
+The new wider reading is recorded below.
 
 Case 2's original states Ki = 15000 nM, while its copy states 15 µM without the
 relation. Case 6's original states Ki > 1000000 nM and records rabbit assay context;
@@ -120,43 +116,73 @@ do not treat a matching output/test as experimental validation.
 
 For each case record: reviewer/name/date, supported conclusions, unsupported
 conclusions, missing context, proposed presentation, acceptance/changes requested,
-and source/protocol references actually reviewed. "Pending" remains the state
-until a reviewer supplies a response. Maintainer policy choice, independent
-scientific review and uncoached researcher usability acceptance are separate.
+and source/protocol references actually reviewed. Maintainer policy choice,
+independent scientific review and uncoached researcher usability acceptance
+are separate.
 
 ## Review record
 
-Diego selected the copy-aware rule on 2026-12-11. The target decision
-and its retained basis are recorded below. The remaining questions apply
-to the wider answer obtained with `include_indirect=True`. For each case
-record the reviewer's name, date, rationale, inspected sources or protocols,
-and which summary should be shown or withheld. No new laboratory protocol
-review is implied.
+On 2026-12-11 Diego Prada Gracia made two maintainer decisions. First,
+exclude copies with conflicting or unconfirmed original target assignments
+from direct answers and explain why. Second, join declared copies only
+through resolved links and abstain when no included original can vote.
+The table applies those criteria to each retained case. The source basis
+is the [original casebook](../evidence/measurement_correspondence_review_cases_20261104.json)
+and the public ChEMBL, BindingDB and PubChem BioAssay fixture records.
+There was no new protocol review or separate independent validation.
 
-| Case | Decision for direct answers and retained basis | Wider summary review |
+| Case | Direct answer under target scope @2 | Wider answer with `include_indirect=True` and measurement @2 |
 | --- | --- | --- |
-| 2 | Exclude. The D copy conflicts with H original 906612. Keep the original equality and the copy's unstated relation separate. | Pending. Can the original's value be summarized within its own target scope? |
-| 6 | Exclude. The D copy conflicts with H original 1958603. Keep the original strict lower bound and organism context. | Pending. How should the unqualified copy be shown next to the bound? |
-| 1 | Exclude as unconfirmed. The ChEMBL assay is known but the original row for SID482049346 remains unresolved. | Pending. Is there support beyond the individual record? |
-| 3 | Exclude as unconfirmed. The original BindingDB assay for SID341104385 is unresolved. | Pending. Keep depositor outcome distinct from a numeric relation. |
-| 4 | Exclude as unconfirmed. The original BindingDB assay for SID341104384 is unresolved. | Pending. Review the qualifiers on this molecule separately. |
-| 5 | Exclude as unconfirmed. The original BindingDB assay for SID341104383 is unresolved. | Pending. Review the qualifiers on this molecule separately. |
+| 1 | Exclude SID482049346. Assay CHEMBL5138433 is known but the original row for this molecule is unresolved. | Show IC50 11 µM with no stated relation and individual band `weak`. No confirmed original supplies a vote. Summarize as `inconclusive`. |
+| 2 | Exclude SID242581948. The D copy disagrees with H original ChEMBL 906612. | Only the H original votes. Its Ki = 15000 nM gives `weak` within that scope. Keep the copy's 15 µM without adding an equality. |
+| 3 | Exclude SID341104385. The declared BindingDB_8411_1 assay is unresolved. | Keep the 100 µM IC50 and individual band `weak` for CID129627013. Depositor Inactive supplies no numeric relation. With no original vote the summary is `inconclusive`. |
+| 4 | Exclude SID341104384. No resolved original for CID137241593 in the declared BindingDB assay. | Keep IC50 100 µM, individual band `weak` and the separate Inactive label. A shared assay identifier cannot supply this molecule's missing original. Summarize as `inconclusive`. |
+| 5 | Exclude SID341104383. No resolved original for CID73187903 in the declared BindingDB assay. | Keep IC50 100 µM without adding a bound from Inactive. Its individual band is `weak`. Equal numbers on other molecules cannot supply a vote. Summarize as `inconclusive`. |
+| 6 | Exclude SID103762083. The D copy disagrees with H original ChEMBL 1958603. | Only the H original votes. Its rabbit assay reports Ki > 1000000 nM, giving `inactive` in that scope. Keep the copy's unqualified 1000 µM separately. No direct claim about HsTIM follows. |
+
+These are concentration bands under `bioactivity_class@4`. Keep source
+outcomes, relations and assignment codes distinct. For unresolved copies,
+inspect the original activity row, assay assignment, organism, construct
+and method before claiming target identity or protocol equivalence.
+The abstention also applies to a copy with complete qualifiers if its group
+lacks an included original. A copy can still be read as a source statement.
+Other groups with original votes can support a molecule summary.
+
+### Same-input comparison under the adopted target filter
+
+The two-source controls use ChEMBL and BindingDB. The three-source controls
+add PubChem BioAssay. Each row compares the same included relationships and
+molecule keys under the previous and new grouping policies. Distinct groups
+count each included group once. A group shared by multiple molecule items
+contributes once per item to the sum. Neither count establishes experimental
+independence.
+
+| Input | Scope | Records | Distinct groups @1 → @2 | Sum across items @1 → @2 | Changed molecule classes |
+| --- | --- | ---: | ---: | ---: | --- |
+| TcTIM, two sources | Direct or wider | 510 | 494 → 510 | 494 → 510 | None |
+| HsTIM, two sources | Direct | 51 | 44 → 51 | 44 → 51 | None |
+| HsTIM, two sources | Wider | 59 | 46 → 59 | 46 → 59 | None |
+| TcTIM, three sources | Direct | 995 | 494 → 510 | 498 → 514 | None |
+| TcTIM, three sources | Wider | 1002 | 501 → 517 | 505 → 521 | Case 1 |
+| HsTIM, three sources | Direct | 77 | 44 → 51 | 44 → 51 | None |
+| HsTIM, three sources | Wider | 96 | 47 → 62 | 49 → 62 | Cases 3, 4 and 5 |
 
 The [six-case regression](../../tests/core/test_pubchem_bioassay_offline.py)
-checks the exact records, missing qualifiers and available originals. The
-corresponding explanation keeps source support and reports `outside_scope`.
-An unresolved pointer leaves the experimental assignment unknown.
+checks both readings, exact record support, exclusions, voters and summary
+classes. The four changes are all `weak` to `inconclusive`. The original
+November comparison excluded the two H originals while admitting their D
+copies, accounting for the different result in cases 2 and 6.
+
+### Defaults and compatibility
 
 | Decision | Outcome |
 | --- | --- |
-| Eligibility | `bioactivity_target_scope@2` by default. Explicit @1 reproduces the earlier record-only filter. |
-| Grouping and abstention | Keep `measurement_identity@1` by default and @2 opt-in pending scientific review. |
-| Compatibility | Preserve saved readings, explicit requests and original packet meanings. Use packet mapping @17 for new queries. |
+| Eligibility | `bioactivity_target_scope@2` by default. Explicit @1 reproduces the earlier record-only filter. All six direct explanations retain `outside_scope` with their source support. |
+| Grouping and abstention | `measurement_identity@2` by default. A shared value and publication alone leave records separate as possible correspondence. Copy-only groups have no voters. Explicit @1 retains the earlier grouping and fallback. |
+| Compatibility | Preserve original saved requests and packet meanings. Mapping @17 uses target scope @2 with measurement @1. New mapping @18 uses both @2 rules. Pass both @1 selectors to reproduce the earlier pair. |
 
-## Delivery boundary
-
-[Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) remains open
-for the wider summary review. The [target decision](../pending_bugs/bioactivity_target_scope.md)
-records which statements can enter the direct answer based on retained
-assignments. The result makes no claim about independent validation of
-binding or experimental inactivity.
+The [saved exploration regression](../../tests/core/test_bioactivity_target_scope_offline.py)
+checks all four policy pairs from both sides of the protein–molecule link.
+The verified activity root controls omitted selectors. A changed request
+requires a retained answer. This completes the maintainer review under
+[Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129).

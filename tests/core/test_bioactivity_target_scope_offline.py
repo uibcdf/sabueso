@@ -158,7 +158,7 @@ def test_numeric_correspondence_cannot_resolve_an_absent_declared_original():
         copy_of={"source": "ChEMBL", "activity_id": 999},
     )
     view = c.bioactivities()
-    assert view["measurement_identity"]["rule"]["rule"] == "measurement_identity@1"
+    assert view["measurement_identity"]["rule"]["rule"] == "measurement_identity@2"
     included = {m["relationship_id"] for i in view["items"] for m in i["measurements"]}
     assert included == {original}
     assert not view["target_selection"]["records"][copied]["direct_supported"]
@@ -332,6 +332,9 @@ def test_source_records_stay_unchanged_and_original_scope_is_explicit():
 
 @pytest.mark.parametrize("scope", ["bioactivity_target_scope@1", RULE])
 @pytest.mark.parametrize(
+    "grouping", ["measurement_identity@1", "measurement_identity@2"]
+)
+@pytest.mark.parametrize(
     "topic,question",
     [
         ("bioactivities", "measured_molecules"),
@@ -339,7 +342,7 @@ def test_source_records_stay_unchanged_and_original_scope_is_explicit():
     ],
 )
 def test_reopening_keeps_the_exact_activity_root_without_recomputing(
-    tmp_path, monkeypatch, topic, question, scope
+    tmp_path, monkeypatch, topic, question, scope, grouping
 ):
     from sabueso import read_exploration
 
@@ -355,6 +358,7 @@ def test_reopening_keeps_the_exact_activity_root_without_recomputing(
     )
     live = explorer.answer(question)
     assert live.context["options"]["target_scope_rule"] == RULE
+    assert live.context["options"]["measurement_rule"] == "measurement_identity@2"
     assert len(live.exclusions) == 2
     if topic == "bioactivities":
         assert not live.items()
@@ -363,12 +367,22 @@ def test_reopening_keeps_the_exact_activity_root_without_recomputing(
         (target,) = live.items()
         assert target.cells["class"].value is None
         assert target.cells["record_count"].value is None
-    legacy = explorer.answer(
-        question, options={"target_scope_rule": "bioactivity_target_scope@1"}
-    )
-    assert legacy.items()[0].cells["class"].value == "weak"
-    root = live if scope == RULE else legacy
-    selected = explorer.access.select(topic, options={"target_scope_rule": scope})
+    answers = {
+        (target, measurement): explorer.answer(
+            question,
+            options={"target_scope_rule": target, "measurement_rule": measurement},
+        )
+        for target in ("bioactivity_target_scope@1", RULE)
+        for measurement in ("measurement_identity@1", "measurement_identity@2")
+    }
+    for rule, expected_class in (
+        ("measurement_identity@1", "weak"),
+        ("measurement_identity@2", "inconclusive"),
+    ):
+        answer = answers["bioactivity_target_scope@1", rule]
+        assert answer.items()[0].cells["class"].value == expected_class
+    root = answers[scope, grouping]
+    selected = explorer.access.select(topic, options=root.context["options"])
     path = tmp_path / "activities.json"
     root.save(path)
 
@@ -380,13 +394,26 @@ def test_reopening_keeps_the_exact_activity_root_without_recomputing(
     assert saved.native_payload == root.native_payload
     reader = saved.explorer
     assert reader.answer(question).request == root.request
+    for target in ("bioactivity_target_scope@1", RULE):
+        partial = {"target_scope_rule": target}
+        assert (
+            reader.answer(question, options=partial).request
+            == answers[target, grouping].request
+        )
+    for rule in ("measurement_identity@1", "measurement_identity@2"):
+        partial = {"measurement_rule": rule}
+        assert (
+            reader.answer(question, options=partial).request
+            == answers[scope, rule].request
+        )
     assert reader.view(topic).native_payload == root.native_payload
     assert reader.access.select(topic).selection_ref == selected.selection_ref
     descriptor = next(
         entry.value for entry in reader.access.catalog()._entries if entry.key == topic
     )
     assert descriptor["options"]["target_scope_rule"] == scope
-    for expected in (live, legacy):
+    assert descriptor["options"]["measurement_rule"] == grouping
+    for expected in answers.values():
         assert (
             reader.answer(question, options=expected.context["options"]).native_payload
             == expected.native_payload

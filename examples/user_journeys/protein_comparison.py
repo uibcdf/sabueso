@@ -20,10 +20,11 @@ from sabueso.tools.db.pdb_ccd import FixtureCCDClient
 from sabueso.tools.db.rcsb import FixtureRCSBClient
 from sabueso.tools.db.unichem import FixtureUniChemClient
 
-FORMAT = "sabueso.protein_comparison_example@3"
+FORMAT = "sabueso.protein_comparison_example@4"
 READABLE_FORMATS = {
     "sabueso.protein_comparison_example@1",
     "sabueso.protein_comparison_example@2",
+    "sabueso.protein_comparison_example@3",
     FORMAT,
 }
 ROLES = {"subject": ("P52270", 5693), "comparator": ("P60174", 9606)}
@@ -326,7 +327,20 @@ def read_stage(output, stage):
                 item == card.source_assertion_store.get(item_ref.rsplit("#", 1)[1]),
                 "Historical item differs from its card",
             )
-        if manifest["format"] in {"sabueso.protein_comparison_example@2", FORMAT}:
+        if manifest["format"] == FORMAT:
+            protein = report["proteins"][role]
+            require(
+                protein["bioactivities"]["measurement_identity"]["rule"]["rule"]
+                == "measurement_identity@2"
+                and protein["example_measurement_explanation"]["grouping_rule"]["rule"]
+                == "measurement_identity@2"
+                and protein["example_activity_explanation"]["rule"]["parameters"][
+                    "measurement_rule"
+                ]
+                == "measurement_identity@2",
+                "Unexpected measurement grouping",
+            )
+        if manifest["format"] != "sabueso.protein_comparison_example@1":
             context = report["proteins"][role]["residue_context"]
             require(
                 context["card_ref"] == ref, "Residue context belongs to another card"
@@ -432,6 +446,11 @@ def read_stage(output, stage):
                 )
     for detail, binding in manifest["packets"].items():
         packet = store.load_packet(binding["ref"])
+        if manifest["format"] == FORMAT:
+            require(
+                packet.to_dict()["aspect_mapping"] == "packet_aspects@18",
+                "Unexpected packet mapping",
+            )
         record = read_json(output / binding["attribution_file"])
         require(packet.attribution is None, "Saved packet must have no new credit")
         require(packet.detail == detail, "Packet detail differs from manifest")

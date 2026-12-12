@@ -10,8 +10,12 @@ from copy import deepcopy
 
 from .bioactivities import CLASS_ORDER, bioactivities_view
 from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
+from .measurement_correspondence import (
+    DEFAULT_MEASUREMENT_RULE,
+    measurement_groups,
+    validate_measurement_rule,
+)
 from .measurement_correspondence import RULE as MEASUREMENT_V2
-from .measurement_correspondence import measurement_groups, validate_measurement_rule
 from .measurements import half_unit
 from .relationship_store import make_derivation
 
@@ -202,7 +206,7 @@ def _joins(identity, trace, selected):
 
 
 def explain_measurement(
-    card, measurement_ref, *, measurement_rule="measurement_identity@1"
+    card, measurement_ref, *, measurement_rule=DEFAULT_MEASUREMENT_RULE
 ):
     measurement_rule = validate_measurement_rule(measurement_rule)
     support = _Support(card)
@@ -284,7 +288,7 @@ def explain_bioactivity(
     thresholds=None,
     *,
     classification_rule="bioactivity_class@4",
-    measurement_rule="measurement_identity@1",
+    measurement_rule=DEFAULT_MEASUREMENT_RULE,
     target_scope_rule=DEFAULT_TARGET_SCOPE_RULE,
 ):
     from .bioactivity_class_v4 import RULE, thresholds_in_force

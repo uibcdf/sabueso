@@ -1,40 +1,29 @@
 ---
 summary: Separate declared copies, possible measurement correspondence and experimental independence before rich activity summaries.
 issue: uibcdf/sabueso#186
-status: open
+status: closed
+closed: 2026-12-11
 opened: 2026-11-04
-verification: source_qualified_independent_acceptance_pending
+verification: default_adopted_and_original_readings_checked
 area: [bioactivities, scientific-correctness, public-api]
 ---
 
 # Assay-aware measurement correspondence
 
-The [six-case review dossier](measurement_correspondence_review_20261104.md)
-is prepared. The maintainer will perform the scientific review and explicitly
-deferred it on 2026-11-04. The review reproduced an additional selection defect,
-[#188](../pending_bugs/bioactivity_target_scope.md): copies can bypass their
-retained original's indirect-target exclusion. On 2026-12-11 Diego adopted
-target scope @2 for new queries, including exclusion of unresolved copies.
-[The review record](measurement_correspondence_review_20261104.md#review-record)
-keeps grouping at @1 pending review of the wider population.
+On 2026-12-11 Diego adopted `measurement_identity@2` and the separate
+[target scope @2](../pending_bugs/bioactivity_target_scope.md) for new
+queries in [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129).
+See the [six-case review and same-input comparison](measurement_correspondence_review_20261104.md#review-record)
+and [checkpoint](../CHECKPOINT.md#measurement-grouping-and-saved-activity-questions).
+The [original @1 design](../archive/measurement_identity.md) remains
+authoritative for explicit @1 requests and earlier packets. Grouping is
+derived at read time and leaves original assertions and Card pins intact.
 
-Owner [#186](https://github.com/uibcdf/sabueso/issues/186); coordination #112/#148.
-This is B2 of the [continuation plan](../CONTINUATION_PLAN_20261104.md).
-The [original @1 design](../archive/measurement_identity.md) remains historical
-authority for its own interpretation. The first opt-in candidate is implemented
-in development; it changes no original @1 function, current default, source
-assertion, stored Card or original answer. Independent scientific/default and
-consumer acceptance remain pending.
-
-Current technical receiving: accumulated source `c5b8af1` is
-[qualified](../evidence/bioactivity_target_scope_checkpoint_20261105.json), with
-CI 18/18, governance 1/1 and complete source/installed and codec receiving. This
-includes the opt-in correspondence and target-scope work alongside B1's activity
-changes. Earlier local receipts retain their own dates and scopes; they do not
-leave that accumulated source's hosted qualification pending. Independent
-scientific/default, consumer and researcher acceptance remain open. The
-maintainer-owned scientific review is still explicitly deferred; this technical
-checkpoint does not adopt a new default or close B2.
+The November design, proposal language and receipts below describe the
+pre-adoption source, historical GitHub #186 and the original direct filter.
+Accumulated source `c5b8af1` received [technical qualification](../evidence/bioactivity_target_scope_checkpoint_20261105.json)
+for the opt-in implementation. The December decision and local checks have
+their own scope.
 
 ## First opt-in implementation and original local receipt — 2026-11-04
 
@@ -275,26 +264,13 @@ default silently. New saved
 readers require original data predating their verification, with scientific/source
 calls forbidden while reading. Do not weaken frozen predicates.
 
-## Remaining review and adoption steps
+## Compatibility after adoption
 
-1. Preserve the qualified B1/B2 `c5b8af1` checkpoint and original local receipts.
-   Later changed runtime requires its own receiving; do not reimplement the opt-in
-   candidate or repeat completed qualification as the next B2 task.
-2. Keep the six-case dossier, independent expected outcomes and same-input public
-   comparisons available for review of selector/count/vote semantics. Record new
-   findings and actual downstream effects separately from experimental validation.
-3. Obtain and record the maintainer-owned scientific review when it resumes; it
-   remains explicitly deferred. Preserve @1/defaults and original answers while
-   independent work in the continuation plan proceeds.
-4. After that review, explicitly adopt or revise the policy. Unknown
-   primary methods block only their positive equivalence claim, not conservative
-   uncertainty reporting or unrelated plan work.
-5. Qualify any subsequent consumer/versioned-packet and B4 human/agent/saved
-   adoption with original-data compatibility, actual consumer receiving and
-   applicable warning/resource/installed gates. Keep observed researcher acceptance
-   separate from technical conformance; B4 summaries are not accepted science
-   while their dependent scientific/default decisions remain open.
-
-Independent scientific acceptance, new external source access and 0.15.0
-consolidation remain unclaimed; the original inventory and later candidate
-qualification retain separate scopes.
+Retain the original inputs and November receipts to verify compatibility
+when changing selectors, counting or class interpretation. Mapping @17 adds
+the target filter with grouping @1. Mapping @18 keeps that filter and applies
+grouping @2. Earlier reports remain readable without scientific recomputation.
+New protein comparison @4 and molecule target @3 reports bind the new grouping
+and packet mapping. The [review record](measurement_correspondence_review_20261104.md#review-record)
+distinguishes the maintainer decisions from independent researcher acceptance
+and experimental validation.

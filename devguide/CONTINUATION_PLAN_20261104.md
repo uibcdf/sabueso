@@ -21,17 +21,17 @@ discovery, retrieval integrity, annotation support, comparison scope and
 property discovery. The [walkthrough](../examples/user_journeys/direct_to_deck.py)
 is the starting point for checking those getter and storage routes.
 
-1. **Scientific review.** [#129](https://git.uibcdf.org/MolI/sabueso/issues/129)
-   adopted target scope @2 for new queries. Review the six cases in
-   [the wider reading](pending_proposals/measurement_correspondence_review_20261104.md#review-record)
-   before deciding how to group measurements or summarize a copy without
-   an original voter. [#127](https://git.uibcdf.org/MolI/sabueso/issues/127)
-   adopted typed native comparisons independently.
-2. **Independent sessions.** Schedule the structural tasks in
+[Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) adopted
+target scope and grouping @2 for new queries. Preserve the
+[six case decisions and compatibility checks](pending_proposals/measurement_correspondence_review_20261104.md#review-record).
+[#127](https://git.uibcdf.org/MolI/sabueso/issues/127) adopted typed native
+comparisons independently.
+
+1. **Independent sessions.** Schedule the structural tasks in
    [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks
    in [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) when independent
    reviewers are available.
-3. **Stored knowledge over time.** Start with a saved subject, two
+2. **Stored knowledge over time.** Start with a saved subject, two
    revisions and a question about one property. Show which assertion
    changed and which coverage gaps remain. Keep the local save date,
    retrieval time and provider version distinct. See the

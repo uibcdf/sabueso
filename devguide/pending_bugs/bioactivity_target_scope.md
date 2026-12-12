@@ -1,10 +1,10 @@
 ---
 summary: Declared copies can bypass retained original indirect-target exclusions.
 issue: uibcdf/sabueso#188
-status: open
+status: closed
 opened: 2026-11-04
-closed:
-verification: default_adopted_summary_review_pending
+closed: 2026-12-11
+verification: default_adopted_and_original_readings_checked
 area: [scientific-interpretation, bioactivity, public-api]
 blocked_by: []
 supersedes: []
@@ -21,9 +21,9 @@ Diego adopted `bioactivity_target_scope@2` for new queries. The
 [decision record](../pending_proposals/measurement_correspondence_review_20261104.md#review-record)
 covers both assignment disagreements and unresolved copies. The prior
 record-only selection stays available through explicit @1. Measurement
-grouping stays at @1 pending its separate scientific review. New packet
-mapping @17 names target scope @2. Mappings through @16 keep their
-original selection. See the [checkpoint](../CHECKPOINT.md#direct-activity-selection).
+grouping @2 was adopted separately. Packet mapping @17 names target
+scope @2 with grouping @1. Mapping @18 keeps that scope with grouping @2.
+Mappings through @16 keep their original selection. See the [checkpoint](../CHECKPOINT.md#direct-activity-selection).
 
 ## Reproduction under @1
 
@@ -91,11 +91,6 @@ Accumulated source `c5b8af1` /SDK `0.14.0+167.gc5b8af1` is
 governance 1/1, nine source lanes each 7,254 cases and four installed lanes each
 1,792, with full hashes/CRC/steps and codec receiving. This is technical source
 receiving, not independent scientific/default/consumer or researcher acceptance.
-The maintainer's scientific review remains deferred; #188 stays open and the
-original target-scope default remains unchanged. Later docs add no runtime change.
-
-## Remaining review
-
-Study how the wider answer presents copied measurements, missing qualifiers
-and summary abstention. Independent researcher review is separate from
-the decision to use a stricter direct-target filter.
+At this checkpoint the original target-scope default was still in effect.
+The [December review](../pending_proposals/measurement_correspondence_review_20261104.md#review-record)
+records the two decisions and compatibility with original readings.
