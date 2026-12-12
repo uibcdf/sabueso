@@ -36,12 +36,14 @@ from urllib.request import Request
 from depdigest import dep_digest
 
 from sabueso._private.argdigest import arg_digest
+from sabueso._private.argdigest.argument.expected_sha256 import digest_expected_sha256
+from sabueso._private.argdigest.argument.pdb_revision import digest_pdb_revision
 from sabueso.core.assembly_requests import DEFAULT_OPERATION_BUDGET
 from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.rcsb_acquisition import summarize
 from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import acquisition, capture_acquisitions
-from sabueso.tools.db import _archive, _rcsb_search
+from sabueso.tools.db import _archive, _rcsb_history, _rcsb_search
 from sabueso.tools.db._http import json_response_budget, stamp, urlopen
 from sabueso.tools.db._rcsb_entry import (
     HEADER_BYTES,
@@ -208,6 +210,16 @@ def _download_coordinate_reference(accession, timeout):
 class OnlineRCSBClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition("RCSB PDB", "entry_versions", summarize=_rcsb_history.summarize)
+    def fetch_entry_versions(self, pdb_id):
+        return _rcsb_history.download(pdb_id, None, self.timeout)
+
+    @acquisition("RCSB PDB", "entry_version", summarize=_rcsb_history.summarize)
+    def fetch_entry_version(self, pdb_id, pdb_revision):
+        return _rcsb_history.download(
+            pdb_id, digest_pdb_revision(pdb_revision), self.timeout
+        )
 
     @acquisition("RCSB PDB", "model", summarize=_summarize_coordinate_reference)
     def fetch_model(self, pdb_id: str) -> bytes:
@@ -391,6 +403,20 @@ class FixtureRCSBClient:
         self.failing = set(failing or ())
 
     @acquisition(
+        "RCSB PDB", "entry_versions", fixture=True, summarize=_rcsb_history.summarize
+    )
+    def fetch_entry_versions(self, pdb_id):
+        return _rcsb_history.fixture(self.directory, pdb_id, None, self.retrieved_at)
+
+    @acquisition(
+        "RCSB PDB", "entry_version", fixture=True, summarize=_rcsb_history.summarize
+    )
+    def fetch_entry_version(self, pdb_id, pdb_revision):
+        return _rcsb_history.fixture(
+            self.directory, pdb_id, digest_pdb_revision(pdb_revision), self.retrieved_at
+        )
+
+    @acquisition(
         "RCSB PDB",
         "sequence_search",
         fixture=True,
@@ -513,6 +539,45 @@ def pdb_accession(identifier):
             "Expected a classic PDB entry accession.", argument="identifier"
         )
     return accession.upper()
+
+
+@capture_acquisitions
+@arg_digest()
+def get_entry_versions(
+    identifier: str, client: Any = None, skip_digestion: bool = False
+):
+    """List exact PDBML header versions advertised by the wwPDB archive.
+
+    The returned ``versions`` are filename declarations. Only
+    ``get_entry_version`` retrieves and verifies a particular header.
+    """
+    return _rcsb_history.read(
+        online(client, OnlineRCSBClient), pdb_accession(identifier)
+    )
+
+
+@capture_acquisitions
+@arg_digest()
+def get_entry_version(
+    identifier: str,
+    pdb_revision: str,
+    client: Any = None,
+    *,
+    expected_sha256: str | None = None,
+    skip_digestion: bool = False,
+):
+    """Read one exact coordinate-free PDBML header, e.g. ``("1TCD", "1.4")``.
+
+    ``record`` retains the native categories and ``history`` lists the model
+    revisions in audit order. The optional digest pins the original gzip bytes.
+    This call never consults the directory or current entry services.
+    """
+    return _rcsb_history.read(
+        online(client, OnlineRCSBClient),
+        pdb_accession(identifier),
+        digest_pdb_revision(pdb_revision),
+        digest_expected_sha256(expected_sha256),
+    )
 
 
 def _entry_resources(client, accession, expected_revision):

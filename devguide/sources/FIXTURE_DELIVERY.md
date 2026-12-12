@@ -2,7 +2,7 @@
 
 The [file inventory](fixture_delivery.json) records reviewed recovery inputs,
 release compatibility Cards, located-source article controls and public RCSB
-assembly/nonpolymer/coordinate, RefSeq structural reference, UniSave entry
+assembly/nonpolymer/coordinate and versioned PDBML headers, RefSeq structural reference, UniSave entry
 versions and AlphaFold archive-native controls. Every entry
 records its source, digest, size, terms and delivery decision (#112/#95).
 Existing committed fixtures retain their source-specific notice. This inventory
@@ -10,7 +10,7 @@ records file decisions; the [source registry](registry.yaml) remains authoritati
 for source adoption and terms. No access route or software/article licence grants
 unrecorded data rights.
 
-There are **146 repository-delivery inputs** under the recorded declarations and
+There are **148 repository-delivery inputs** under the recorded declarations and
 file-specific obligations in [the fixture notice](../../temp_data/NOTICE.md), and
 **37 local-only originals** in protected directories. Unknown, conditional or
 explicitly unshared scopes remain local. The original DisProt response also

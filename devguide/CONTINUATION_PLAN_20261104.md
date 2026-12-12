@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-Updated 2026-12-11. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-12. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
@@ -35,10 +35,13 @@ comparisons independently.
    now preserve support and coverage for one captured property under
    [#14](https://git.uibcdf.org/MolI/sabueso/issues/14). The
    [UniSave reader](CHECKPOINT.md#exact-historical-uniprot-entries)
-   verifies explicit UniProtKB entry versions. For structural history,
-   check major and minor availability in the [wwPDB repository](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)
-   before promising exact retrieval. Distinguish a revised UniProt
-   cross-reference from a revision of the deposit itself.
+   verifies explicit UniProtKB entry versions. [Versioned PDBML](CHECKPOINT.md#exact-pdb-revisions)
+   separates advertised headers from audit rows and checks exact
+   major and minor revisions. Next, test a date question against a
+   captured revision history. Preserve the applicable revision even
+   when its file is unavailable. Use 1TCD 1.3 as the missing-file
+   control and 4HHB 1.2 as the retained-file control. Keep source
+   revision dates independent of local save times.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

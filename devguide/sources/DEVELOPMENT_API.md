@@ -18,6 +18,11 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
   The frozen `1TCD` result covers the advertised core resources and verifies
   the matched entry revision. The partial fixture retains the observed entities.
   [Frozen acceptance](../../tests/core/test_pdb_entity_deck_offline.py)
+- `rcsb.get_entry_versions("4HHB")["versions"]` lists the revisions
+  advertised for coordinate-free PDBML. `rcsb.get_entry_version("4HHB", "1.2")`
+  returns the native header categories under `record`, model revisions
+  under `history`, the requested URL and separate gzip and XML hashes.
+  [Scope and verification](../SOURCE_ACCESS.md#exact-pdb-revisions)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)`
   returns the original UniSave flat file and its SHA-256. Both
   `uniprot.explore_entry` and `uniprot.get_canonical_sequence` accept

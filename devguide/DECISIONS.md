@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Verify one named PDB header independently of its directory (2026-12-12)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+read coordinate-free PDBML through the RCSB mirror. A directory advertises
+files, a header records revisions, and only a verified response supplies
+the requested metadata. Require the requested major and minor to match
+the last model audit row. Never fill gaps with another file or current
+GraphQL, REST, UniProt or coordinate data. Keep original gzip and expanded
+XML identities separate. The existing PDB Tile and molecular Deck remain
+unchanged. See [original controls](CHECKPOINT.md#exact-pdb-revisions).
+
 ## Scope a supplied protein reference to its record (2026-12-11)
 
 [Forgejo #173](https://git.uibcdf.org/MolI/sabueso/issues/173) uses

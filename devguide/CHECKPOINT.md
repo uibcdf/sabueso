@@ -1,12 +1,32 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-11**. Start from `main` in
+Current working-state checkpoint is **2026-12-12**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
+
+## Exact PDB revisions
+
+Under [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`rcsb.get_entry_versions` reads the advertised PDBML header versions
+and `rcsb.get_entry_version` verifies the requested file independently.
+On 2026-12-12 UTC the RCSB mirror returned the following results.
+
+| PDB entry | Verified versioned headers | Additional check |
+| --- | --- | --- |
+| [1TCD](https://files-versioned.rcsb.org/pdb_versioned/data/entries/tc/pdb_00001tcd/) | 1.4 | Five audit rows. Direct retrieval of 1.3 returned HTTP 404. |
+| [3Q37](https://files-versioned.rcsb.org/pdb_versioned/data/entries/q3/pdb_00003q37/) | 1.3 | The final model revision is dated 2023-09-13. The [offline comparison](../examples/user_journeys/pdb_history.py) keeps the two 2026 UniProt annotations separate. |
+| [4HHB](https://files-versioned.rcsb.org/pdb_versioned/data/entries/hh/pdb_00004hhb/) | 1.2, 2.0, 3.0, 4.3 | The 1.2 header ends on 2011-07-13. The 4.3 gzip differs from the stored current-service fixture, with identical expanded XML. |
+
+The public client recorded all ten requests. Replay with transport
+blocked gave the same three listings, six headers, retrieval times,
+hashes and 404 outcome with zero network attempts.
+[Scope and limits](SOURCE_ACCESS.md#exact-pdb-revisions) cover header
+metadata only. Use the [original files](../temp_data/NOTICE.md) for
+the 3Q37 and earlier 4HHB checks. Historical selection by date remains open.
 
 ## Supplied protein records
 

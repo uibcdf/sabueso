@@ -2028,6 +2028,32 @@
       "decision_reviewed": "2026-12-11"
     },
     {
+      "path": "temp_data/rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "d549515401f2605176f01c0600da500099da925eacedcca4fdda93f3a17ae9df",
+      "bytes": 46586,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original coordinate-free PDBML header from the RCSB mirror of the wwPDB versioned archive. See temp_data/NOTICE.md for the exact revision and URL.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-12"
+    },
+    {
+      "path": "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "6fcae18a2c1dc2b185f260204b840be842b0f243f38358c911734b88578bace6",
+      "bytes": 101959,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original coordinate-free PDBML header from the RCSB mirror of the wwPDB versioned archive. See temp_data/NOTICE.md for the exact revision and URL.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-12"
+    },
+    {
       "path": "temp_data/rcsb_1klg/uniprot/P01903.json",
       "source_id": "uniprot",
       "sha256": "e56f0007e432cdf5d6d116410db5c735eb3cce9a03afd390d2c627de5f917946",

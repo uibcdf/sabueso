@@ -18,6 +18,42 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Exact PDB revisions
+
+The [RCSB mirror of the wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)
+offers coordinate-free PDBML files under `pdb_versioned/data/entries/`.
+The public calls use the common transport, including `RetrievalArchive`.
+Built-in and injected clients implement `fetch_entry_versions(pdb_id)`
+for the directory and `fetch_entry_version(pdb_id, pdb_revision)` for
+one file. Each returns `(original_bytes, retrieved_at)`. An unknown
+retrieval time can be `None`. Built-in acquisition records describe
+receipt of those bytes. The public reader independently checks the
+content from every client before returning a verified version.
+
+The directory limit is 256 KiB. Verify the heading and read only
+canonical `xyz-no-atom` filenames for the requested accession. Preserve
+the HTML under `record` and expose numerically ordered `versions`.
+An unsupported directory format raises `ConnectorError`. Exact reads
+construct the URL from the validated accession and revision, without
+reading the directory or following links from it.
+
+Bound each header to 8 MiB compressed and 64 MiB expanded. Check the
+datablock, entry ID and final model revision. Require unique positive
+model ordinals, increasing revision pairs and nondecreasing dates.
+Retain all categories under `record`. The `history` projection uses
+the [native content type](https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_pdbx_audit_revision_history.data_content_type.html)
+and ordinal to select and order model rows. Preserve the distinction
+between the original gzip `sha256` and `xml_sha256`. Optional
+`expected_sha256` checks the original before expansion.
+
+Fixtures use `rcsb_versions/pdb_00004hhb.html` for a directory and
+`rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz` for a header,
+for example. Tests supply synthetic directories and two
+[original archived headers](../temp_data/NOTICE.md). Missing local
+files are unavailable, missing replay keys are unqueried and HTTP 404
+reports absence of that specific resource. Other failures and invalid
+content remain errors. See the [offline comparison](../examples/user_journeys/pdb_history.py).
+
 ## Exact UniProtKB entry versions
 
 Use [UniSave](https://www.uniprot.org/help/entry_history) for an explicit

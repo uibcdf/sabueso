@@ -3123,7 +3123,7 @@
    "description": "Experimental structures (X-ray, cryo-EM, NMR), polymer entities, assemblies, ligand instances and contacts.",
    "since": "2026-02-07",
    "reason": "Experimental PDB records and separate polymer entity search occurrences with assembly references.",
-   "access": "GraphQL, REST and archive headers. Sequence search requires explicit remote consent or supplied or archived pages.",
+   "access": "GraphQL, REST, current headers and exact PDBML revisions from the wwPDB versioned archive. Sequence search requires explicit remote consent or supplied or archived pages.",
    "licence": "CC0 1.0",
    "terms": {
     "source_names": [
@@ -3142,7 +3142,8 @@
    "links": [
     "#21",
     "#40",
-    "https://search.rcsb.org/index.html"
+    "https://search.rcsb.org/index.html",
+    "https://www.wwpdb.org/ftp/pdb-versioned-ftp-site"
    ]
   },
   {
@@ -6444,6 +6445,8 @@
     "get_functions": [
      "sabueso.tools.db.rcsb.get_deposited_entities",
      "sabueso.tools.db.rcsb.get_entry",
+     "sabueso.tools.db.rcsb.get_entry_version",
+     "sabueso.tools.db.rcsb.get_entry_versions",
      "sabueso.tools.db.rcsb.get_homologs",
      "sabueso.tools.db.rcsb.get_template_assemblies"
     ],
@@ -6505,7 +6508,9 @@
       "temp_data/rcsb_structural_context/rcsb/1TPD.json",
       "temp_data/rcsb_structural_context/rcsb_headers/1TPD.xml.gz",
       "temp_data/rcsb_structural_context/rcsb/2JK2.json",
-      "temp_data/rcsb_structural_context/rcsb_headers/2JK2.xml.gz"
+      "temp_data/rcsb_structural_context/rcsb_headers/2JK2.xml.gz",
+      "temp_data/rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz",
+      "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz"
      ],
      "local_only": []
     },

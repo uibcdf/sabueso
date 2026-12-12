@@ -213,6 +213,44 @@ Unsupported older formats raise a connector error. Each historical
 response is independent of the saved Card. Use `RetrievalArchive` to
 record the request for disconnected replay.
 
+### Reading an exact PDB revision
+
+Ask the [wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)
+which coordinate-free PDBML headers it lists. Then request the revision
+you need, using a string to keep `"1.10"` distinct from `"1.1"`.
+
+```python
+from sabueso.tools.db import rcsb
+
+index = rcsb.get_entry_versions("pdb_id:1TCD")
+print(index["versions"])
+
+entry = rcsb.get_entry_version("1TCD", "1.4")
+print(entry["history"][-1])
+print(entry["record"]["pdbx_audit_revision_group"])
+print(entry["sha256"])
+```
+
+The two calls are independent. The index lists filenames. The second
+call checks the entry and its last `Structure model` revision inside
+the requested file. The header preserves all native categories,
+including the original audit rows. It contains no atom coordinates.
+
+An audit row can outlive its file. For example, the 1TCD 1.4 header
+mentions 1.3, but the [archive retains the last minor revision of each
+major version](https://mmcif.wwpdb.org/docs/user-guide/resources/entry_revision_history.html).
+A missing file (HTTP 404) raises `RecordNotFoundError`. Sabueso never
+substitutes another revision. Record the original request with
+`RetrievalArchive` for reproducible access. Passing `expected_sha256=`
+checks the original gzip bytes. The separate `xml_sha256` fingerprints
+the expanded XML.
+
+The {download}`offline example <../../../examples/user_journeys/pdb_history.py>`
+reads UniProtKB P52270 versions 119 and 120 alongside the 3Q37 1.3
+header. Compare the UniProt lines with the deposited `struct_ref_seq`
+rows on their own terms. The records alone cannot establish a change
+in atomic coordinates.
+
 ### Refreshing a saved card
 
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card

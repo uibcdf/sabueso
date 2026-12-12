@@ -931,6 +931,10 @@ not promise card enrichment, live availability or public-package delivery.
 Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`):
 
 - `uniprot.get_entry`, `rcsb.get_entry`, `pdb_ccd.get_components`;
+- `rcsb.get_entry_versions(identifier, client=None)` lists archived PDBML
+  header filenames by version. `rcsb.get_entry_version(identifier, pdb_revision,
+  client=None, *, expected_sha256=None)` verifies one exact header.
+  [Usage and limits](../docs/content/user/storage.md#reading-an-exact-pdb-revision)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)` reads
   an exact UniSave flat file. `uniprot.explore_entry` and
   `uniprot.get_canonical_sequence` accept the same explicit version by

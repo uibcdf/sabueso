@@ -1,6 +1,7 @@
 """Native RCSB entry hierarchy and revision-checked deposited inventory."""
 
 import xml.etree.ElementTree as ET
+import zlib
 from copy import deepcopy
 from datetime import date
 from gzip import GzipFile
@@ -42,7 +43,7 @@ def _row(element):
     return cells
 
 
-def read_header(raw):
+def read_header(raw, *, expected_entry=None):
     """Decode the coordinate-free XML archive, keeping all returned categories."""
     try:
         if len(raw) > HEADER_BYTES:
@@ -54,6 +55,10 @@ def read_header(raw):
         root = ET.fromstring(xml, parser=ET.XMLParser(target=_HeaderBuilder()))
         if _local(root.tag) != "datablock":
             raise ValueError("Expected one PDBML datablock.")
+        if expected_entry is not None and (
+            root.get("datablockName", "").upper() != f"{expected_entry}-NOATOM"
+        ):
+            raise ValueError("Wrong PDBML header datablock.")
         categories = {}
         for group in root:
             category = _local(group.tag)
@@ -62,9 +67,16 @@ def read_header(raw):
             name = category.removesuffix("Category")
             if name in categories:
                 raise ValueError(f"Repeated PDBML category {name}.")
+            if expected_entry is not None and any(
+                _local(element.tag) != name for element in group
+            ):
+                raise ValueError(f"Unexpected row in PDBML category {name}.")
             categories[name] = [_row(element) for element in group]
-        return {"sha256": sha256(raw).hexdigest(), "categories": categories}
-    except (OSError, EOFError, ValueError, ET.ParseError) as exc:
+        result = {"sha256": sha256(raw).hexdigest(), "categories": categories}
+        if expected_entry is not None:
+            result["xml_sha256"] = sha256(xml).hexdigest()
+        return result
+    except (OSError, EOFError, ValueError, zlib.error, ET.ParseError) as exc:
         raise ConnectorError(f"Invalid RCSB archive header: {exc}") from exc
 
 

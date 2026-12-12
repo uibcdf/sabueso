@@ -1062,7 +1062,7 @@ resources:
     description: Experimental structures (X-ray, cryo-EM, NMR), polymer entities, assemblies, ligand instances and contacts.
     since: 2026-02-07
     reason: Experimental PDB records and separate polymer entity search occurrences with assembly references.
-    access: GraphQL, REST and archive headers. Sequence search requires explicit remote consent or supplied or archived pages.
+    access: GraphQL, REST, current headers and exact PDBML revisions from the wwPDB versioned archive. Sequence search requires explicit remote consent or supplied or archived pages.
     licence: CC0 1.0
     terms:
       source_names: ["RCSB PDB"]
@@ -1071,7 +1071,7 @@ resources:
       statement: https://www.rcsb.org/pages/usage-policy
       reviewed: 2026-09-29
     module: [sabueso.tools.db.rcsb, sabueso.tools.db.pdb, sabueso.mappings.rcsb_search]
-    links: ["#21", "#40", "https://search.rcsb.org/index.html"]
+    links: ["#21", "#40", "https://search.rcsb.org/index.html", "https://www.wwpdb.org/ftp/pdb-versioned-ftp-site"]
   - id: pdb_ccd
     name: wwPDB Chemical Component Dictionary
     url: https://www.wwpdb.org/data/ccd

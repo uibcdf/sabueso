@@ -497,6 +497,15 @@ Booleans, leading zeros, lists and ranges before client access.
 when the version keyword is omitted. A supplied capture already selects
 its entry. Reject a second selector even if it names the same version.
 
+For `rcsb.get_entry_version`, `pdb_revision` is an explicit ASCII
+`major.minor` string. Require a positive major and a nonnegative minor,
+each without leading zeros. Preserve trailing zeros. Reject floats,
+partial selectors and unknowns before client access. The optional
+`expected_sha256` accepts 64 hexadecimal digits for the original gzip.
+Both version operations use the classic PDB accession grammar of
+`rcsb.explore_entry`, including `pdb_id:` and its aliases. Repeat the
+address and digest checks when digestion is skipped.
+
 Development UniProt `get_isoform_sequence` reuses `identifier` and `client` digesters,
 then requires a base accession plus a positive isoform suffix before client access,
 even with digestion skipped. Base-only identifiers, names, leading-zero suffixes
