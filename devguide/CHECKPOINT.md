@@ -8,6 +8,28 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Stored property history
+
+Under [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`store.compare_property(card.id, "canonical_sequence")` compares the
+last two local saves. The [offline example](../examples/user_journeys/property_history.py)
+reopens the original UniProt statements from frozen P52270 Cards
+0.3.0 and 0.3.9. Both give the same 251 residues and sequence version 1.
+Only the second captures entry version 120. For `biological_assemblies`,
+coverage progresses from `not_queried` to `partial`. Six PDB entries
+including 1TCD have support and 1CI1 remains unqueried. The value
+comparison therefore stays unknown.
+
+The [regressions](../tests/core/test_property_history_offline.py) cover
+local cutoffs, exact pins, repeated snapshots, a concurrent save, integrity,
+unknowns, quantities, alternatives and retrieval-only differences.
+With networking blocked, 205 additional comparisons covered every
+registered getter across consecutive frozen Cards for each protein
+(15 snapshots in schema order) and a PubChem 3717450 self-comparison.
+The [rule](DECISIONS.md#compare-a-captured-property-across-local-revisions-2026-12-11)
+uses the current getters on captured data. Historical provider access
+remains outside this operation.
+
 ## Measurement grouping and saved activity questions
 
 [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129) now uses

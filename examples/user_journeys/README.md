@@ -18,6 +18,22 @@ for the molecule indices, UniProt record and canonical sequence length.
 The reopened entry Tile reports `['X-RAY DIFFRACTION']`. The example checks
 both the protein answer with its sources and the exact entry reference.
 
+## Changes to one saved Card property
+
+Run the [property history walkthrough](property_history.py) from the checkout root.
+
+```bash
+python examples/user_journeys/property_history.py
+```
+
+The example saves two frozen public TcTIM Cards in a temporary store.
+Both report the same 251 residues and sequence version 1. Only the second
+records UniProt entry version 120. Open each original assertion from its
+pinned reference. Assembly coverage moves from `not_queried` to `partial`.
+The second Card covers six entries including 1TCD, with 1CI1 still
+unqueried. This exercise uses the order of the two local saves and
+requires no provider access.
+
 ## Molecular properties by native molecule
 
 ```bash

@@ -30,6 +30,31 @@ def boolean(argument: str, value: Any, caller: str | None) -> bool:
     raise refuse(argument, value, caller, "expected True or False")
 
 
+def revision_selector(argument, value, caller):
+    """One saved revision, an exact Card pin or a local save cutoff."""
+    from .argument.when import digest_when
+
+    if value is None or (type(value) is int and value > 0):
+        return value
+    if isinstance(value, str) and value.startswith("sabueso:"):
+        from sabueso.core.snapshot import parse_ref
+
+        ref = parse_ref(value)
+        if ref.snapshot_id and not ref.item_id and str(ref) == value:
+            return value
+    else:
+        try:
+            return digest_when(value, caller)
+        except ArgumentError:
+            pass
+    raise refuse(
+        argument,
+        value,
+        caller,
+        "expected a positive revision number, a pinned Card reference, a date or a datetime",
+    )
+
+
 def client(argument: str, value: Any, caller: str | None) -> Any:
     """A source client is duck-typed: any object, or None for the online default.
 

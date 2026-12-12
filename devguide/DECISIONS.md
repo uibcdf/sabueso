@@ -1,5 +1,26 @@
 # Sabueso — Decision Log
 
+## Compare a captured property across local revisions (2026-12-11)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`stored_property_comparison@1` selects two local revisions from one
+Card history, then reads both verified pins with the same current
+`Card.get` implementation and captured source policy. Record the
+resolved revision numbers and pins. Local save time, assertion retrieval
+time, source version and native sequence or entry revisions have distinct
+meanings. A date can only select a local save.
+
+Compare the getter's stated values only when both statuses are `known`.
+Preserve units and list order. Retain partial readings, coverage gaps and
+conflicting alternatives. Compare coverage by status, reason and the
+multiset of coverage rows excluding the top-level release label. Compare
+the cited SourceAssertions, including alternative support, by ID and
+full stored content. Report changes to retrieval time alone separately.
+An assertion present on one side alone describes the support for that
+reading. No correspondence between different IDs or provider-side
+withdrawal follows. Keep the comparison derived and leave storage,
+Card schemas, packet mappings and whole-Card comparison rules unchanged.
+
 ## Group only declared copies and withhold unsupported summaries (2026-12-11)
 
 For [Forgejo #129](https://git.uibcdf.org/MolI/sabueso/issues/129), Diego

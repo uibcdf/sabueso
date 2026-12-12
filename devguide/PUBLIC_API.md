@@ -885,6 +885,14 @@ not promise card enrichment, live availability or public-package delivery.
   - `import_card_table(path, table="cards")`;
   - `as_of(ref, when)` and `revision_as_of(ref, when)`: the card, deck or packet as
     stored by a date, or None; `changed_since(ref, when)` for a card or a packet (#91).
+  - `compare_property(card_id, property_name, *, before=None, after=None)`
+    compares one registered Card property across the last two saves or
+    selected revisions. Each side preserves its local revision, pin, status,
+    value, coverage, selection rule, alternatives and exact source references.
+    Read `value_changed`, `coverage_changed`, `assertions_changed` and
+    `assertion_changes` separately. See the
+    [example and semantics](../docs/content/user/storage.md#comparing-one-property-across-saves)
+    for missing sides, unknowns and retrieval times (Forgejo #14).
 - `sabueso.RetrievalArchive(path)` (#100), three contexts: `recording()` (every answer
   a source client receives is archived), `reusing(max_age)` (answers archived within a
   `datetime.timedelta` are used instead of asking again), `replaying(of=None)` (the

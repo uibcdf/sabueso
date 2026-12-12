@@ -421,7 +421,7 @@ Status: **done**, **partial** (part delivered, the rest named), **pending**, or
 | Cards that relate (relationships as knowledge) | done | `RelationshipStore`, typed predicates |
 | More powerful decks | done | membership, derivation, pinned revisions, lineage, audits, inventory |
 | Entity resolution as a central piece | done | EntityResolver, identity audit, curated names; a reference entry related to its genome-strain entry, never merged (#103) |
-| Temporal knowledge | partial | snapshots, revisions, source releases; the store's `as_of` and `changed_since` (#91); no source asked as of a past release |
+| Temporal knowledge | partial | Snapshots, revisions, source releases, `as_of` and `changed_since` (#91). [Stored property comparisons](CHECKPOINT.md#stored-property-history) separate values, coverage and cited assertions (Forgejo #14). Historical provider queries remain open. |
 | Knowledge from Nextia not imported automatically | done (as a boundary) | promotion of derived knowledge open in uibcdf/moli#17 |
 | Literature as a knowledge source | partial | human curation and literature views; literal rule extraction/intake and explicit article metadata since 0.13.0 (#92); broader extraction/validation pending |
 | KnowledgeQuery (semantic queries over sources) | partial | prototype released in 0.6.0 (#71): a protein subject, versioned aspect mappings (published @6 includes literature mentions/index/unknowns; current development default @16 retains separately versioned later context); contract in uibcdf/moli#22 |

@@ -702,6 +702,12 @@ of `sabueso.tools.db` and every decorated public method of `Card`, `Deck`,
   `relationships`, `save_deck`, `load_deck`, `deck_history`, `save_packet`,
   `load_packet`, `packet_history`, `import_card_table`, `as_of`, `revision_as_of`,
   `changed_since` (`when`: a date, a datetime or an ISO string, #91).
+  `compare_property` takes a bare `card_id` and one `property_name`
+  from that Card type's getter census, including its declared aliases.
+  Each optional `before` and `after` selector accepts a positive integer
+  revision number from that Card's history, an unambiguous pinned Card
+  reference or a cutoff as for `when`. Both selectors refer to local saves.
+  Reject reversed order, foreign pins and item references (Forgejo #14).
 - **KnowledgeQuery** (#71): its constructor digests `subject`, `comparator`, `aspects`
   and `constraints`. `knowledge_packet` takes `**clients` and admits the
   `source_clients` domain, the resolver and the `*_client` options of

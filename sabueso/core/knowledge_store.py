@@ -611,6 +611,30 @@ class KnowledgeStore:
             ]
         return {**out, "changed": ids[0] != ids[1], "content_ids": ids}
 
+    @arg_digest()
+    def compare_property(
+        self,
+        card_id: str,
+        property_name: str,
+        *,
+        before: Any = None,
+        after: Any = None,
+        skip_digestion: bool = False,
+    ) -> Dict[str, Any]:
+        """Compare one Card getter across two saved revisions, with pinned support.
+
+        Omit both selectors for the last two saves. Each selector accepts a
+        revision number from history(), an unambiguous pinned Card reference,
+        or a UTC cutoff as in as_of(). Omitted before means the predecessor
+        of after. Dates refer to local saves. No source is contacted.
+
+        value_changed is defined only for two known values. Inspect the
+        coverage and assertion changes separately, including alternatives.
+        """
+        from .property_history import compare_property
+
+        return compare_property(self, card_id, property_name, before, after)
+
     def card_ids(self) -> List[str]:
         """Every card in the store."""
         with self._session() as conn:

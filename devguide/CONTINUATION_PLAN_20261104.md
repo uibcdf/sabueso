@@ -31,11 +31,12 @@ comparisons independently.
    [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) and Explorer tasks
    in [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) when independent
    reviewers are available.
-2. **Stored knowledge over time.** Start with a saved subject, two
-   revisions and a question about one property. Show which assertion
-   changed and which coverage gaps remain. Keep the local save date,
-   retrieval time and provider version distinct. See the
-   [existing store checks](../tests/core/test_navigate_offline.py).
+2. **Knowledge over time.** [Local Card comparisons](CHECKPOINT.md#stored-property-history)
+   now preserve support and coverage for one captured property under
+   [#14](https://git.uibcdf.org/MolI/sabueso/issues/14). For historical
+   source questions, verify which provider can return an exact record
+   revision and how it identifies that revision. Preserve unknowns when
+   the provider cannot answer. Keep local save time separate.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

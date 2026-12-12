@@ -120,6 +120,57 @@ store.changed_since(card.id, date(2026, 9, 1))
 
 The reference forms are provisional until they are agreed across MOLI (uibcdf/moli#3).
 
+### Comparing one property across saves
+
+Did a refresh change the canonical sequence, or did it add information
+about the source? For a protein Card in the store, compare the last two
+revisions and open the exact statements behind the latest answer.
+
+```python
+change = store.compare_property(card.id, "canonical_sequence")
+print(change["value_changed"], change["assertions_changed"], change["coverage_changed"])
+for source in change["after"]["sources"]:
+    original = store.source_assertion(source["source_assertion_ref"])
+    print(source["source"], source["record"], source["version"], source["retrieved_at"])
+```
+
+Choose any name in `card.list_properties()`. Both readings use the
+current getter on saved data alone. Each side includes its `ref`, local
+`revision` and `stored_at`, the value, status, coverage, sources and any
+alternatives. A source can record its own `version`, `entry_revision` and
+`sequence_version` independently.
+
+- `value_changed` compares two `known` answers exactly, including list
+  order and units. Otherwise it is `None`. Check `reason` and both
+  statuses before interpreting a missing or partial answer.
+- `assertion_changes` lists supporting statements cited `only_before`
+  or `only_after` and the changed fields of `updated` statements with
+  the same ID. These lists describe support for this answer. A provider
+  may still hold a record that the later answer no longer cites.
+  A change to `retrieved_at` alone appears under `retrieval_only` and
+  leaves `assertions_changed` false.
+- `coverage_changed` compares status, reason and coverage rows. A release
+  number or the order of those rows alone has no effect.
+
+To pick a baseline, use a revision number from `history()`, a pinned
+Card reference or a cutoff as in `as_of()`. A cutoff selects by local
+save time. If the same snapshot occurs more than once, select its
+revision number.
+
+```python
+first = store.history(card.id)[0]
+assemblies = store.compare_property(
+    card.id, "biological_assemblies", before=first["revision"]
+)
+print(assemblies["after"]["status"], assemblies["after"]["coverage"])
+```
+
+`after` defaults to the latest revision. Omitting `before` selects the
+previous revision of that Card. When a cutoff predates the first save
+or there is no previous revision, the missing side and the three change
+flags are `None`. An unknown Card, a foreign revision or a damaged
+snapshot raises an error.
+
 ### Refreshing a saved card
 
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card
