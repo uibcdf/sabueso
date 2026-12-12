@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -548,8 +549,8 @@ def get_entry_versions(
 ):
     """List exact PDBML header versions advertised by the wwPDB archive.
 
-    The returned ``versions`` are filename declarations. Only
-    ``get_entry_version`` retrieves and verifies a particular header.
+    The returned ``versions`` are filename declarations. Use
+    ``get_entry_version`` to retrieve and verify a particular header.
     """
     return _rcsb_history.read(
         online(client, OnlineRCSBClient), pdb_accession(identifier)
@@ -577,6 +578,41 @@ def get_entry_version(
         pdb_accession(identifier),
         digest_pdb_revision(pdb_revision),
         digest_expected_sha256(expected_sha256),
+    )
+
+
+@capture_acquisitions
+@arg_digest()
+def get_entry_as_of(
+    identifier: str,
+    as_of: date | str,
+    *,
+    history_revision: str | None = None,
+    include_entry: bool = True,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Select the last model revision recorded on or before a calendar day.
+
+    Use the highest listed PDBML header as the audit source, or name the
+    exact header with ``history_revision``. Pass ``include_entry=False`` to
+    skip retrieval of the selected file. The result keeps ``revision``,
+    ``coverage`` and ``file_status`` separate. Only a verified file supplies
+    ``entry``. After the final audit date, the result describes the
+    last recorded revision in the chosen history.
+    """
+    from sabueso._private.argdigest.argument.as_of import digest_as_of
+    from sabueso._private.argdigest.argument.history_revision import (
+        digest_history_revision,
+    )
+    from sabueso._private.argdigest.argument.include_entry import digest_include_entry
+
+    return _rcsb_history.read_as_of(
+        online(client, OnlineRCSBClient),
+        pdb_accession(identifier),
+        digest_as_of(as_of),
+        digest_history_revision(history_revision),
+        digest_include_entry(include_entry),
     )
 
 

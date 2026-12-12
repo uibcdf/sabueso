@@ -37,11 +37,12 @@ comparisons independently.
    [UniSave reader](CHECKPOINT.md#exact-historical-uniprot-entries)
    verifies explicit UniProtKB entry versions. [Versioned PDBML](CHECKPOINT.md#exact-pdb-revisions)
    separates advertised headers from audit rows and checks exact
-   major and minor revisions. Next, test a date question against a
-   captured revision history. Preserve the applicable revision even
-   when its file is unavailable. Use 1TCD 1.3 as the missing-file
-   control and 4HHB 1.2 as the retained-file control. Keep source
-   revision dates independent of local save times.
+   major and minor revisions. [PDB selection by release day](CHECKPOINT.md#pdb-revisions-by-release-date)
+   preserves the selected revision for both the missing 1TCD 1.3 file
+   and the retained 4HHB 1.2 header. Next, check whether the UniSave
+   history for P52270 supports a date query across entry versions
+   119 and 120. Verify release dates, completeness and entry identity
+   before selecting. Keep sequence versions and local save times separate.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

@@ -251,6 +251,41 @@ header. Compare the UniProt lines with the deposited `struct_ref_seq`
 rows on their own terms. The records alone cannot establish a change
 in atomic coordinates.
 
+### Which PDB revision was recorded by a given date?
+
+Use `rcsb.get_entry_as_of` with a calendar day. Sabueso selects the
+last model revision that the PDB records on or before that day. It
+then tries to retrieve the corresponding coordinate-free PDBML header.
+
+```python
+from sabueso.tools.db import rcsb
+
+result = rcsb.get_entry_as_of("1TCD", "2024-01-01")
+print(result["revision"])  # 1.3, released 2023-08-09
+print(result["next_revision"])  # 1.4, released 2024-05-22
+print(result["file_status"])
+if result["entry"] is not None:
+    print(result["entry"]["record"]["entry"])
+```
+
+For 1TCD, the archive returned HTTP 404 for 1.3. The result still
+identifies 1.3, with `file_status="not_found"` and `entry=None`.
+For `rcsb.get_entry_as_of("4HHB", "2015-01-01")` we retrieved 1.2
+and verified its revision history. Pass `include_entry=False` if
+you only need the dates and version. This reads the audit history
+and skips the separate request for an earlier file.
+
+By default the audit comes from the highest version in the directory.
+To use a specific history, pass `history_revision="1.4"` for 1TCD.
+The result names that header and its hashes in `basis["header"]`.
+For dates before the first row, `revision` is `None`. For dates after
+the final row, `coverage="last_recorded"` means the answer stops at
+the last revision this header can document. An older header cannot
+rule out subsequent changes.
+
+Use `RetrievalArchive` to repeat a source query offline. For the
+separate question of what you had saved locally, use `store.as_of`.
+
 ### Refreshing a saved card
 
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card

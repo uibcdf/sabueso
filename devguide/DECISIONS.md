@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Select PDB revisions by release day (2026-12-12)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`pdb_revision_as_of@1` selects the final model row released by the end
+of a calendar day in one verified PDBML history. Choose the highest
+model ordinal among same-day revisions. Preserve the following row to
+show the time boundary. After the final row, state the last recorded
+scope. Preserve the selected revision when its file is missing. Only a
+matching audit prefix can supply an earlier entry. The result is derived
+and leaves Cards, Tiles and local save history unchanged.
+[Checks and examples](CHECKPOINT.md#pdb-revisions-by-release-date)
+
 ## Verify one named PDB header independently of its directory (2026-12-12)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from datetime import date
 from hashlib import sha256
 from html.parser import HTMLParser
@@ -11,7 +12,12 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from sabueso._private.argdigest.argument.pdb_revision import digest_pdb_revision
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso.core.errors import (
+    ConnectorError,
+    NotArchivedError,
+    OfflineError,
+    RecordNotFoundError,
+)
 from sabueso.core.source_acquisition import missing_fixture
 from sabueso.tools.db import _http, _rcsb_entry
 from sabueso.tools.db._record import source_record
@@ -246,3 +252,88 @@ def read(client, accession, revision=None, expected_sha256=None):
         metadata = {"history": history, "xml_sha256": header["xml_sha256"]}
     envelope = source_record(SOURCE, kind, query, retrieved, revision, record)
     return {**envelope, "url": url, "sha256": fingerprint, **metadata}
+
+
+def _audit_reference(response):
+    """Cite the inputs without exposing a later header as historical content."""
+    return deepcopy({key: value for key, value in response.items() if key != "record"})
+
+
+def read_as_of(client, accession, day, history_revision, include_entry):
+    """Select within one verified audit trail before checking file availability."""
+    directory = None
+    if history_revision is None:
+        directory = read(client, accession)
+        version = directory["versions"][-1]
+    else:
+        version = history_revision
+    header = read(client, accession, version)
+    history = header["history"]
+    if directory and set(directory["versions"]).difference(
+        row["version"] for row in history
+    ):
+        raise ConnectorError(
+            "The wwPDB directory lists revisions missing from the model audit."
+        )
+    # Rows have increasing model ordinals and nondecreasing revision dates.
+    # Include every revision on the requested day, including same-day updates.
+    count = sum(row["revision_date"] <= day for row in history)
+    selected = history[count - 1] if count else None
+    following = history[count] if count < len(history) else None
+    if selected is None:
+        coverage = "before_history"
+    elif selected["revision_date"] == day:
+        coverage = "on_revision_date"
+    elif following is not None:
+        coverage = "between_revisions"
+    else:
+        coverage = "last_recorded"
+
+    report = {
+        "rule": "pdb_revision_as_of@1",
+        "query": {
+            "pdb_id": accession,
+            "as_of": day,
+            "history_revision": history_revision,
+            "include_entry": include_entry,
+        },
+        "basis": {
+            "directory": _audit_reference(directory) if directory else None,
+            "header": _audit_reference(header),
+            "category": "pdbx_audit_revision_history",
+            "data_content_type": "Structure model",
+        },
+        "coverage": coverage,
+        "revision": deepcopy(selected),
+        "next_revision": deepcopy(following),
+        "file_status": "not_applicable" if selected is None else "not_requested",
+        "entry": None,
+    }
+    if selected is None or not include_entry:
+        return report
+
+    if selected["version"] == version:
+        entry = header
+    else:
+        try:
+            entry = read(client, accession, selected["version"])
+            if entry["history"] != history[:count]:
+                raise ConnectorError(
+                    "The selected PDBML header disagrees with the model revision history."
+                )
+        except RecordNotFoundError:
+            report["file_status"] = "not_found"
+            return report
+        except ConnectorError as exc:
+            if getattr(exc, "acquisition_outcome", None) == "unavailable":
+                report["file_status"] = "unavailable"
+                return report
+            report["file_status"] = (
+                "not_queried"
+                if isinstance(exc, (NotArchivedError, OfflineError))
+                else "failed"
+            )
+            exc.revision_selection = report
+            raise
+    report.update(file_status="verified", entry=entry)
+    return report

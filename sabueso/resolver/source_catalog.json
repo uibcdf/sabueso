@@ -6445,6 +6445,7 @@
     "get_functions": [
      "sabueso.tools.db.rcsb.get_deposited_entities",
      "sabueso.tools.db.rcsb.get_entry",
+     "sabueso.tools.db.rcsb.get_entry_as_of",
      "sabueso.tools.db.rcsb.get_entry_version",
      "sabueso.tools.db.rcsb.get_entry_versions",
      "sabueso.tools.db.rcsb.get_homologs",

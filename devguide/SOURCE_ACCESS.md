@@ -54,6 +54,38 @@ files are unavailable, missing replay keys are unqueried and HTTP 404
 reports absence of that specific resource. Other failures and invalid
 content remain errors. See the [offline comparison](../examples/user_journeys/pdb_history.py).
 
+### PDB revision by date
+
+`rcsb.get_entry_as_of` returns a derived report under
+`pdb_revision_as_of@1`. It reads the highest numerically listed header
+or an explicit `history_revision` without directory discovery. Reject a
+listing that names a revision missing from the header. Select by the
+[release day of the revision](https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_pdbx_audit_revision_history.revision_date.html)
+in the verified model history. Use the greatest eligible model ordinal,
+including updates on the requested day. Keep both the selected row and
+its successor, if present. The `basis` preserves the directory and header
+references, retrieval times, hashes and model history separately from
+the requested entry.
+
+| Coverage | Meaning within the chosen audit |
+| --- | --- |
+| `before_history` | No model row qualifies. The first row is `next_revision`. |
+| `on_revision_date` | The selected release falls on the requested day. |
+| `between_revisions` | The selected day precedes the cutoff and the following release bounds it. |
+| `last_recorded` | The cutoff is later than the final row. Later changes are unknown. |
+
+The file status is `not_applicable` before the first release and
+`not_requested` for selection alone. With `include_entry=True`, reuse
+the audit header if it is the selected version. Otherwise request only
+the exact revision and verify its full model history against the matching
+prefix of the audit. Only `verified` supplies an `entry`. A missing
+selected file gives `not_found` for a source 404 or `unavailable` for a
+missing fixture. Other connector errors still raise. After a selection
+the exception carries `revision_selection` with `not_queried` for a
+replay miss or offline refusal and `failed` for a bad response or
+conflicting history. Failures during discovery or audit reading
+propagate before selection. [User example](../docs/content/user/storage.md#which-pdb-revision-was-recorded-by-a-given-date)
+
 ## Exact UniProtKB entry versions
 
 Use [UniSave](https://www.uniprot.org/help/entry_history) for an explicit

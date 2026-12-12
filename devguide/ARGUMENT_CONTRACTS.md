@@ -506,6 +506,13 @@ Both version operations use the classic PDB accession grammar of
 `rcsb.explore_entry`, including `pdb_id:` and its aliases. Repeat the
 address and digest checks when digestion is skipped.
 
+`rcsb.get_entry_as_of` takes a calendar `date` or canonical
+`YYYY-MM-DD` text in `as_of`. Reject datetimes, invalid days and
+other ISO representations. `history_revision` uses the PDB revision
+grammar above or `None` for directory discovery. `include_entry`
+requires a Boolean. Check all selectors before acquisition even with
+digestion skipped. The local store retains its separate `when` contract.
+
 Development UniProt `get_isoform_sequence` reuses `identifier` and `client` digesters,
 then requires a base accession plus a positive isoform suffix before client access,
 even with digestion skipped. Base-only identifiers, names, leading-zero suffixes

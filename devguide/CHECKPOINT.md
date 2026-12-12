@@ -8,6 +8,22 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## PDB revisions by release date
+
+[Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14) now has
+[a calendar-day query](SOURCE_ACCESS.md#pdb-revision-by-date).
+On 2026-12-12 UTC, `rcsb.get_entry_as_of("1TCD", "2024-01-01")`
+selected 1.3 (2023-08-09), followed by 1.4 (2024-05-22). The file
+returned 404. The report retained the selection with `entry=None`.
+For 4HHB on 2015-01-01, 1.2 (2011-07-13) preceded 2.0 (2020-06-17).
+Its verified header matched the [original 1.2 fixture](../temp_data/NOTICE.md).
+
+Replay of all six requests with network access blocked reproduced the
+two reports, including the missing file. Additional selection checks
+covered 1TCD on both release days and 4HHB immediately before and on
+the 2.0 release day. The [offline checks](../tests/tools/test_rcsb_history_offline.py)
+also cover conflicting histories and the limits of older captures.
+
 ## Exact PDB revisions
 
 Under [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
@@ -26,7 +42,7 @@ blocked gave the same three listings, six headers, retrieval times,
 hashes and 404 outcome with zero network attempts.
 [Scope and limits](SOURCE_ACCESS.md#exact-pdb-revisions) cover header
 metadata only. Use the [original files](../temp_data/NOTICE.md) for
-the 3Q37 and earlier 4HHB checks. Historical selection by date remains open.
+the 3Q37 and earlier 4HHB checks.
 
 ## Supplied protein records
 

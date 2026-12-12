@@ -935,6 +935,10 @@ Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`)
   header filenames by version. `rcsb.get_entry_version(identifier, pdb_revision,
   client=None, *, expected_sha256=None)` verifies one exact header.
   [Usage and limits](../docs/content/user/storage.md#reading-an-exact-pdb-revision)
+- `rcsb.get_entry_as_of(identifier, as_of, *, history_revision=None,
+  include_entry=True, client=None)` selects a model revision by release
+  day and reports the availability of that header separately.
+  [Example](../docs/content/user/storage.md#which-pdb-revision-was-recorded-by-a-given-date)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)` reads
   an exact UniSave flat file. `uniprot.explore_entry` and
   `uniprot.get_canonical_sequence` accept the same explicit version by

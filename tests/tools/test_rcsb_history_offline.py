@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import io
 import runpy
+from datetime import date, datetime
 from email.message import Message
 from pathlib import Path
 from urllib.error import HTTPError
@@ -338,3 +339,210 @@ def test_example_keeps_independent_source_dates_and_all_native_references():
         "P52270",
         "P04789",
     }
+
+
+@pytest.mark.parametrize(
+    "day,version,following,coverage",
+    [
+        ("1984-07-16", None, "1.0", "before_history"),
+        ("1984-07-17", "1.0", "1.1", "on_revision_date"),
+        ("2011-07-12", "1.1", "1.2", "between_revisions"),
+        (date(2011, 7, 13), "1.2", "2.0", "on_revision_date"),
+        ("2020-06-16", "1.2", "2.0", "between_revisions"),
+        ("2020-06-17", "2.0", "3.0", "on_revision_date"),
+        ("2026-08-12", "4.3", None, "on_revision_date"),
+        ("2026-08-13", "4.3", None, "last_recorded"),
+    ],
+)
+def test_as_of_uses_native_days_and_one_named_header(day, version, following, coverage):
+    class Audit:
+        def fetch_entry_version(self, pdb_id, pdb_revision):
+            assert (pdb_id, pdb_revision) == ("4HHB", "4.3")
+            return RECENT, "2026-12-12"
+
+    result = rcsb.get_entry_as_of(
+        "pdb:4hhb", day, history_revision="4.3", include_entry=False, client=Audit()
+    )
+    assert result["rule"] == "pdb_revision_as_of@1"
+    assert result["query"]["as_of"] == str(day)
+    assert result["basis"]["directory"] is None
+    audit = result["basis"]["header"]
+    assert audit["retrieved_at"] == "2026-12-12"
+    assert audit["sha256"] == hashlib.sha256(RECENT).hexdigest()
+    assert "record" not in audit
+    assert result["coverage"] == coverage
+    assert (result["revision"] or {}).get("version") == version
+    assert (result["next_revision"] or {}).get("version") == following
+    assert result["file_status"] == ("not_requested" if version else "not_applicable")
+    assert result["entry"] is None
+
+
+def test_as_of_selects_last_same_day_model_row_and_reuses_the_header():
+    raw = header(
+        LAST
+        + model(3, 2, 0, "2010-01-01")
+        + FIRST
+        + model(4, 3, 0, "2011-01-01", "Structure factors")
+    )
+    calls = []
+
+    class Audit:
+        def fetch_entry_version(self, pdb_id, pdb_revision):
+            calls.append((pdb_id, pdb_revision))
+            return raw, None
+
+    result = rcsb.get_entry_as_of(
+        "4HHB", "2010-01-01", history_revision="2.0", client=Audit()
+    )
+    assert calls == [("4HHB", "2.0")]
+    assert result["revision"]["ordinal"] == 3
+    assert result["next_revision"] is None
+    assert result["file_status"] == "verified"
+    result["entry"]["history"][-1].clear()
+    result["revision"].clear()
+    assert result["basis"]["header"]["history"][-1]["version"] == "2.0"
+
+
+@pytest.mark.parametrize("skip", [True, False])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"as_of": None},
+        {"as_of": True},
+        {"as_of": "2023-02-29"},
+        {"as_of": "20240101"},
+        {"as_of": "2024-01-01T00:00:00Z"},
+        {"as_of": datetime(2024, 1, 1)},
+        {"include_entry": 1},
+        {"history_revision": 1.4},
+        {"history_revision": "1.4/"},
+        {"identifier": "uniprot:P52270"},
+    ],
+)
+def test_date_selection_validates_before_any_request(skip, bad):
+    query = {"identifier": "1TCD", "as_of": "2024-01-01", **bad}
+    with pytest.raises(ArgumentError):
+        rcsb.get_entry_as_of(**query, skip_digestion=skip)
+
+
+def test_as_of_preserves_an_unavailable_fixture_and_distinguishes_a_replay_gap(
+    tmp_path,
+):
+    report = rcsb.get_entry_as_of(
+        "4HHB", "2009-01-01", history_revision="1.2", client=rcsb.FixtureRCSBClient()
+    )
+    assert report["revision"]["version"] == "1.1"
+    assert report["entry"] is None and report["file_status"] == "unavailable"
+    assert [op["outcome"] for op in report["acquisition_trace"]["records"]] == [
+        "received",
+        "unavailable",
+    ]
+    with (
+        RetrievalArchive(tmp_path / "empty.sqlite").replaying(),
+        pytest.raises(NotArchivedError),
+    ):
+        rcsb.get_entry_as_of("4HHB", "2009-01-01")
+
+
+def test_as_of_binds_the_whole_selected_audit_prefix():
+    class Conflicting:
+        def fetch_entry_version(self, pdb_id, pdb_revision):
+            if pdb_revision == "2.0":
+                return header(FIRST + LAST + model(3, 2, 0, "2020-01-01")), None
+            assert pdb_revision == "1.10"
+            return header(model(1, 1, 0, "2002-01-01") + LAST), None
+
+    with pytest.raises(ConnectorError, match="disagrees") as error:
+        rcsb.get_entry_as_of(
+            "4HHB", "2019-01-01", history_revision="2.0", client=Conflicting()
+        )
+    assert error.value.revision_selection["entry"] is None
+    assert error.value.revision_selection["file_status"] == "failed"
+
+
+def test_as_of_refuses_directory_versions_absent_from_the_history():
+    index = INDEX.replace(b"1-10", b"4-3").replace(b"1-2", b"3-9")
+    with pytest.raises(ConnectorError, match="directory lists revisions"):
+        rcsb.get_entry_as_of("4HHB", "2024-01-01", client=Supplied(RECENT, index))
+
+
+def test_as_of_records_and_replays_missing_and_retained_headers(tmp_path, monkeypatch):
+    tcd = BASE + "tc/pdb_00001tcd/"
+    tcd_name = "pdb_00001tcd_xyz-no-atom_v1-4.xml.gz"
+    tcd_raw = (ROOT / "rcsb_structural_context/rcsb_headers/1TCD.xml.gz").read_bytes()
+    bodies = {
+        tcd: INDEX.replace(b"hh/pdb_00004hhb/", b"tc/pdb_00001tcd/")
+        .replace(b"4hhb_", b"1tcd_")
+        .replace(b"1-10", b"1-4"),
+        tcd + tcd_name: tcd_raw,
+        DIRECTORY: INDEX.replace(b"1-10", b"4-3"),
+        DIRECTORY + NAME.replace("1-2", "4-3"): RECENT,
+        DIRECTORY + NAME: RAW,
+    }
+    missing = tcd + tcd_name.replace("1-4", "1-3")
+    calls = []
+
+    def wire(request, timeout):
+        url = request.full_url
+        calls.append(url)
+        if url == missing:
+            raise HTTPError(url, 404, "missing", {}, None)
+        return Response(bodies[url])
+
+    def ask(route):
+        first = rcsb.get_entry_as_of("pdb_id:1TCD", "2024-01-01")
+        second = rcsb.get_entry_as_of("4HHB", "2015-01-01")
+        assert first["revision"] == {
+            "ordinal": 4,
+            "version": "1.3",
+            "revision_date": "2023-08-09",
+        }
+        assert first["next_revision"]["version"] == "1.4"
+        assert first["file_status"] == "not_found" and first["entry"] is None
+        assert second["revision"]["version"] == "1.2"
+        assert second["file_status"] == "verified"
+        assert second["basis"]["header"]["version"] == "4.3"
+        assert second["entry"]["sha256"] == SHA
+        assert second["entry"]["history"][-1] == second["revision"]
+        for result in (first, second):
+            ops = result.pop("acquisition_trace")["records"]
+            assert len(ops) == 3 and all(op["access"] == route for op in ops)
+            assert ops[-1]["outcome"] == (
+                "not_found" if result is first else "received"
+            )
+            if route == "replay":
+                assert not any(op["network_attempts"] for op in ops)
+        return first, second
+
+    monkeypatch.setattr(_http, "_urlopen", wire)
+    archive = RetrievalArchive(tmp_path / "dates.sqlite")
+    with archive.recording():
+        recorded = ask("network")
+    assert calls == [
+        tcd,
+        tcd + tcd_name,
+        missing,
+        DIRECTORY,
+        DIRECTORY + NAME.replace("1-2", "4-3"),
+        DIRECTORY + NAME,
+    ]
+    monkeypatch.setattr(_http, "_urlopen", refuse)
+    with archive.replaying():
+        assert ask("replay") == recorded
+        with pytest.raises(NotArchivedError) as error:
+            rcsb.get_entry_as_of("1TCD", "2012-01-01")
+        assert error.value.revision_selection["revision"]["version"] == "1.2"
+        assert error.value.revision_selection["file_status"] == "not_queried"
+
+
+def test_as_of_never_hides_a_failed_selected_request(monkeypatch):
+    def wire(request, timeout):
+        if request.full_url == DIRECTORY + NAME:
+            return Response(RAW)
+        raise HTTPError(request.full_url, 503, "service unavailable", {}, None)
+
+    monkeypatch.setattr(_http, "_urlopen", wire)
+    with pytest.raises(ConnectorError, match="503") as error:
+        rcsb.get_entry_as_of("4HHB", "2009-01-01", history_revision="1.2")
+    assert error.value.revision_selection["file_status"] == "failed"
+    assert error.value.revision_selection["revision"]["version"] == "1.1"
