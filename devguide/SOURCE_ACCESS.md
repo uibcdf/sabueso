@@ -18,6 +18,34 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Exact UniProtKB entry versions
+
+Use [UniSave](https://www.uniprot.org/help/entry_history) for an explicit
+base accession and entry version. The two UniProt clients implement
+`fetch_entry_version(identifier, entry_version)`. Online reads use the
+common transport and `RetrievalArchive` with an 8 MiB response limit.
+The URL includes the requested number. The fixture client reads
+`unisave/<accession>.v<number>.txt` under its directory. Injected clients
+return `record` (the exact text) and `retrieved_at` (unknown if absent).
+Provided source, kind, query, URL, hash and version declarations must
+agree. A missing fixture is unavailable. A provider 404 is a missing
+record. Unsupported text or a mismatched reply fails verification.
+
+Require one terminated modern flat file. Check the primary AC, the
+sequence and entry DT declarations, both length fields and the SQ
+CRC64. Keep the original UTF-8 bytes through the text and SHA-256.
+`response_release` is the serving endpoint's header. The record states
+its own revisions and dates. Only the explicit entry is queried.
+Preserve the raw PDB lines and literal chain ranges with their line
+numbers. Other annotations remain available as native lines. The
+sequence mapping verifies the envelope before emitting a standalone
+statement. It never builds a partial Card or triggers enrichment.
+
+The [offline example](../examples/user_journeys/uniprot_history.py)
+checks one version against the corresponding saved assertion. An
+unknown recorded version cannot select a historical entry. Never use
+the sequence version, a retrieval time or a nearby local save in its place.
+
 ## Existing models and sequence search
 
 [Forgejo #170](https://git.uibcdf.org/MolI/sabueso/issues/170) uses

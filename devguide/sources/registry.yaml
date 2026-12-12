@@ -1016,7 +1016,7 @@ resources:
     description: Canonical protein sequences, isoforms, features, annotations and cross-references; the identity anchor of protein cards.
     since: 2026-02-06
     reason: Protein identity anchor and primary annotation source.
-    access: REST API (entries, search and explicit parent-declared isoform FASTA access)
+    access: REST API (entries, search, explicit parent-declared isoform FASTA and exact UniSave entry versions)
     limit:
       constant: sabueso.tools.db.uniprot.SEARCH_SIZE
       of: candidates of a name or gene search (kept low on purpose; more than this is ambiguous, and the resolution records search_truncated)
@@ -1027,7 +1027,7 @@ resources:
       attribution: "UniProt Consortium (https://www.uniprot.org/), CC BY 4.0"
       statement: https://rest.uniprot.org/help/license
       reviewed: 2026-09-29
-    module: [sabueso.tools.db.uniprot, sabueso.mappings.uniprot, sabueso.mappings.uniprot_isoforms]
+    module: [sabueso.tools.db.uniprot, sabueso.mappings.uniprot, sabueso.mappings.uniprot_isoforms, sabueso.mappings.uniprot_history]
     note: Development get_isoform_sequence reads the full parent declaration then only one exact Displayed/Described FASTA. Names do not define IDs. Independent component times/hashes, unknown isoform revision and separate parent/canonical/release context survive. Missing/not-listed/unsupported declaration scope does not trigger speculative queries. No variant reconstruction, canonical/structural projection, implicit isoform resolution or automatic card intake.
     links: ["#6", "#13"]
   - id: uniref

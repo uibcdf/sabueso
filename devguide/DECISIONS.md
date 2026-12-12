@@ -1,5 +1,18 @@
 # Sabueso — Decision Log
 
+## Follow an explicit UniProtKB entry version (2026-12-11)
+
+[Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14) starts
+historical provider access with one verifiable UniSave record. Accept
+the native entry version cited on a UniProt assertion. Reject an
+explicit unknown, mismatched primary accession or unverifiable record.
+The service release, entry version, sequence version, retrieval time
+and local save are independent. Preserve the original response, hash,
+native dates and source statement. Leave existing Cards unchanged.
+Historical flat files and current JSON have different section shapes.
+Only the explicitly parsed sections carry structured projections.
+See [source access](SOURCE_ACCESS.md#exact-uniprotkb-entry-versions).
+
 ## Compare a captured property across local revisions (2026-12-11)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

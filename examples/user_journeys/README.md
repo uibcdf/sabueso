@@ -34,6 +34,15 @@ The second Card covers six entries including 1TCD, with 1CI1 still
 unqueried. This exercise uses the order of the two local saves and
 requires no provider access.
 
+## Follow a stored version to UniSave
+
+Run `python examples/user_journeys/uniprot_history.py` from the checkout
+root. The [example](uniprot_history.py) reopens UniProtKB P52270 entry
+version 120 from the cited source on the second Card. It separately
+selects entry version 119. Both original flat files are local fixtures.
+The sequence statement agrees with the saved one while the 3Q37
+cross-reference changes. The first Card's entry version remains unknown.
+
 ## Molecular properties by native molecule
 
 ```bash

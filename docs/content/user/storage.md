@@ -171,6 +171,48 @@ or there is no previous revision, the missing side and the three change
 flags are `None`. An unknown Card, a foreign revision or a damaged
 snapshot raises an error.
 
+### Following a saved sequence to a UniProtKB entry version
+
+If a stored sequence cites UniProt and records the entry version, you
+can explicitly ask [UniSave](https://www.uniprot.org/help/entry_history)
+for that record. This is a separate source request. The local comparison
+above always stays offline.
+
+```python
+from sabueso.tools.db import uniprot
+
+for source in change["after"]["sources"]:
+    if source["source"] != "UniProt" or source["version"] is None:
+        continue
+    entry = uniprot.explore_entry(source["record"], entry_version=source["version"])
+    sequence = uniprot.get_canonical_sequence(entry)  # reads the capture
+    print(entry.section("entry_date"), entry.section("sequence_version"))
+    print(sequence["record"]["value"] == change["after"]["value"])
+    print(entry.original["sha256"])
+```
+
+If you know the entry version already, use
+`uniprot.get_entry_version("P52270", 120)` for the original text in
+`["record"]`, or `uniprot.get_canonical_sequence("P52270", entry_version=120)`
+for the sequence and its `source_assertion`. The version selects the
+**entry**. UniProt maintains a separate sequence version.
+Omit the keyword on the sequence or exploration call to request the
+current entry. Passing an unknown version as `None` raises an error.
+
+For TcTIM, [version 119](https://rest.uniprot.org/unisave/P52270?format=txt&versions=119)
+and [version 120](https://rest.uniprot.org/unisave/P52270?format=txt&versions=120)
+both report sequence version 1. Compare `entry.section("pdb_references")`
+for 3Q37 to see how the reported chain ranges changed. Each row holds
+the original line and its one-based line number. Those ranges describe
+UniProt's annotation. Establishing a coordinate change would require
+the corresponding PDB records.
+
+The historical reader requires explicit entry and sequence versions,
+a matching primary accession and a verifiable sequence checksum.
+Unsupported older formats raise a connector error. Each historical
+response is independent of the saved Card. Use `RetrievalArchive` to
+record the request for disconnected replay.
+
 ### Refreshing a saved card
 
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card

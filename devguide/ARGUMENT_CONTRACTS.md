@@ -481,6 +481,14 @@ Complete domain identity, classification hierarchy, finite JSON, native sequence
 lengths and residue/segment correspondence are validated before mapping. Snapshot
 metadata is query-bound; optional SHA-256 verification uses original file bytes.
 
+For UniSave, `entry_version` accepts a positive integer or its decimal
+text as stored on a UniProt SourceAssertion. Refuse a supplied `None`,
+Booleans, leading zeros, lists and ranges before client access.
+`get_entry_version` requires a base accession and a version.
+`explore_entry` and `get_canonical_sequence` retain current-entry access
+when the version keyword is omitted. A supplied capture already selects
+its entry. Reject a second selector even if it names the same version.
+
 Development UniProt `get_isoform_sequence` reuses `identifier` and `client` digesters,
 then requires a base accession plus a positive isoform suffix before client access,
 even with digestion skipped. Base-only identifiers, names, leading-zero suffixes

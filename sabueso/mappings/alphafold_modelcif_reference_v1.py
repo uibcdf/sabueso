@@ -17,6 +17,7 @@ from sabueso.core.relationship_store import (
 )
 from sabueso.core.snapshot import canonical_json, digest
 
+from ._checksums import crc64 as crc64
 from .alphafold_modelcif_v1 import (
     FORMAT,
     _integer,
@@ -37,16 +38,6 @@ AMINO_ACIDS = dict(
         "ARNDCQEGHILKMFPSTWYV",
     )
 )
-
-
-def crc64(sequence):
-    """CRC-64/ISO: reflected 0xD800000000000000, initial/final zero."""
-    value = 0
-    for byte in sequence.encode("ascii"):
-        value ^= byte
-        for _ in range(8):
-            value = (value >> 1) ^ (0xD800000000000000 if value & 1 else 0)
-    return f"{value:016X}"
 
 
 def original_inputs(assertions, accession):

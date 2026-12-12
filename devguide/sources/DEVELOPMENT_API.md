@@ -18,6 +18,13 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
   The frozen `1TCD` result covers the advertised core resources and verifies
   the matched entry revision. The partial fixture retains the observed entities.
   [Frozen acceptance](../../tests/core/test_pdb_entity_deck_offline.py)
+- `uniprot.get_entry_version(identifier, entry_version, client=None)`
+  returns the original UniSave flat file and its SHA-256. Both
+  `uniprot.explore_entry` and `uniprot.get_canonical_sequence` accept
+  `entry_version=` for an accession. A historical result exposes
+  `sequence`, `entry_version`, `sequence_version`, both native dates,
+  `accession`, `pdb_references`, tagged `lines` and `sha256` as sections.
+  [Scope and verification](../SOURCE_ACCESS.md#exact-uniprotkb-entry-versions)
 - `uniprot.explore_entry(identifier, client=None)` exposes the original
   entry sections, including features and cross-references.
   `uniprot.get_canonical_sequence(uniprot_input, client=None)` reads the

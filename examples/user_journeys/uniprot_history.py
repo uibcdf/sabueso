@@ -1,0 +1,49 @@
+"""Follow a saved UniProt assertion to its exact entry version using public fixtures."""
+
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import sabueso as sab
+from sabueso.core.card import Card
+from sabueso.tools.db import uniprot
+
+
+def walkthrough(fixtures, directory):
+    store = sab.KnowledgeStore(directory / "history.sqlite")
+    for schema in ("0.3.0", "0.3.9"):
+        path = fixtures / "frozen_cards" / f"schema_{schema}__P52270.json"
+        card = Card.from_dict(json.loads(path.read_bytes()))
+        store.save(card)
+    change = store.compare_property(card.id, "canonical_sequence")
+    assert change["before"]["sources"][0]["version"] is None
+    source = change["after"]["sources"][0]
+    saved = store.source_assertion(source["source_assertion_ref"])
+    assert source["source"] == "UniProt" and source["version"] is not None
+
+    client = uniprot.FixtureUniProtClient(fixtures)
+    entry = uniprot.explore_entry(
+        source["record"], entry_version=source["version"], client=client
+    )
+    sequence = uniprot.get_canonical_sequence(entry)
+    assert sequence["source_assertion"]["id"] == saved["id"]
+    assert sequence["record"]["value"] == saved["asserted_value"]
+    print("Saved entry version", entry.section("entry_version"))
+    print("Sequence version", entry.section("sequence_version"))
+
+    # Version 119 is an independent choice. The first Card has no version to follow.
+    other = uniprot.explore_entry("P52270", entry_version=119, client=client)
+    assert other.section("sequence") == entry.section("sequence")
+    rows = []
+    for capture in (other, entry):
+        (row,) = [r for r in capture.section("pdb_references") if r["id"] == "3Q37"]
+        print(
+            capture.section("entry_date"), capture.original["version"], row["original"]
+        )
+        rows.append(row)
+    return rows
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as folder:
+        walkthrough(Path("temp_data"), Path(folder))

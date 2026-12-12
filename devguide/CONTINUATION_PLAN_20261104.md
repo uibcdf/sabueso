@@ -33,10 +33,12 @@ comparisons independently.
    reviewers are available.
 2. **Knowledge over time.** [Local Card comparisons](CHECKPOINT.md#stored-property-history)
    now preserve support and coverage for one captured property under
-   [#14](https://git.uibcdf.org/MolI/sabueso/issues/14). For historical
-   source questions, verify which provider can return an exact record
-   revision and how it identifies that revision. Preserve unknowns when
-   the provider cannot answer. Keep local save time separate.
+   [#14](https://git.uibcdf.org/MolI/sabueso/issues/14). The
+   [UniSave reader](CHECKPOINT.md#exact-historical-uniprot-entries)
+   verifies explicit UniProtKB entry versions. For structural history,
+   check major and minor availability in the [wwPDB repository](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)
+   before promising exact retrieval. Distinguish a revised UniProt
+   cross-reference from a revision of the deposit itself.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

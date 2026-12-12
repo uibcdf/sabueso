@@ -1013,6 +1013,30 @@
       "terms_sha256": "c296f1b2388154c6d7f425b18b71df900cb4c6c7e827eafe26dd3b3c2021d9c6"
     },
     {
+      "path": "temp_data/unisave/P52270.v119.txt",
+      "source_id": "uniprot",
+      "sha256": "a033bf3b9d69520550b28c4efbc9d2c12e90d55b05e4cbe0c2d4fe1f6383558e",
+      "bytes": 8646,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
+      "basis": "Original UniSave entry version under UniProt Consortium CC BY 4.0. File and attribution checked 2026-12-12 UTC in temp_data/NOTICE.md."
+    },
+    {
+      "path": "temp_data/unisave/P52270.v120.txt",
+      "source_id": "uniprot",
+      "sha256": "7f42fd52c47a27945a1f2b8c71767884e8638bbb188f852b5b176346b1d11400",
+      "bytes": 8661,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
+      "basis": "Original UniSave entry version under UniProt Consortium CC BY 4.0. File and attribution checked 2026-12-12 UTC in temp_data/NOTICE.md."
+    },
+    {
       "path": "temp_data/uniprot_isoforms/P60174-1.fasta",
       "source_id": "uniprot",
       "sha256": "4f2e6a59a3fd7c780ca6686dfbbeb67cb2d2812b0f1ccffe7043d27b98c65375",

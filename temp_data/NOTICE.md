@@ -1,5 +1,15 @@
 # Test fixtures: sources, versions and licences
 
+The two `unisave/` files are unmodified public UniProtKB flat files for
+P52270. Credit the UniProt Consortium under
+[CC BY 4.0](https://rest.uniprot.org/help/license). Both responses reported
+service release `2026_04` and the records state sequence version 1.
+
+| Original | Retrieved UTC | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| [`unisave/P52270.v119.txt`](https://rest.uniprot.org/unisave/P52270?format=txt&versions=119) | 2026-12-12 03:55:19 | 8646 | `a033bf3b9d69520550b28c4efbc9d2c12e90d55b05e4cbe0c2d4fe1f6383558e` |
+| [`unisave/P52270.v120.txt`](https://rest.uniprot.org/unisave/P52270?format=txt&versions=120) | 2026-12-12 03:55:05 | 8661 | `7f42fd52c47a27945a1f2b8c71767884e8638bbb188f852b5b176346b1d11400` |
+
 `pubchem/2519.json` and the caffeine entry in `pubchem/structures.json`
 preserve [PubChem PUG REST](https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest)
 answers for CID 2519 and the SMILES

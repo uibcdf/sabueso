@@ -8,6 +8,22 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Exact historical UniProt entries
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14), the
+[UniSave example](../examples/user_journeys/uniprot_history.py) uses
+the UniProt assertion on the second frozen TcTIM Card to retrieve entry
+version 120. Version 119 is a separate explicit control. Both state
+sequence version 1. The UniProt chain ranges for 3Q37 differ at line 62.
+This observation concerns UniProt annotation alone.
+
+On 2026-12-12 UTC the public client recorded both responses and matched
+the [two original files](../temp_data/NOTICE.md) byte for byte. Offline
+replay restored both SHA-256 values, timestamps and statements with
+zero network attempts. The endpoint served both with release `2026_04`.
+The records carry entry dates 2026-06-10 and 2026-09-02 respectively.
+See [verification and limits](SOURCE_ACCESS.md#exact-uniprotkb-entry-versions).
+
 ## Stored property history
 
 Under [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
@@ -28,7 +44,7 @@ registered getter across consecutive frozen Cards for each protein
 (15 snapshots in schema order) and a PubChem 3717450 self-comparison.
 The [rule](DECISIONS.md#compare-a-captured-property-across-local-revisions-2026-12-11)
 uses the current getters on captured data. Historical provider access
-remains outside this operation.
+is a separate explicit operation as described above.
 
 ## Measurement grouping and saved activity questions
 

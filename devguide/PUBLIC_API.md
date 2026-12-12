@@ -926,6 +926,10 @@ not promise card enrichment, live availability or public-package delivery.
 Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`):
 
 - `uniprot.get_entry`, `rcsb.get_entry`, `pdb_ccd.get_components`;
+- `uniprot.get_entry_version(identifier, entry_version, client=None)` reads
+  an exact UniSave flat file. `uniprot.explore_entry` and
+  `uniprot.get_canonical_sequence` accept the same explicit version by
+  keyword. [Example with a saved assertion](../docs/content/user/storage.md#following-a-saved-sequence-to-a-uniprotkb-entry-version)
 - `pdbe_kb.get_ligand_sites`, `pdbe_kb.get_interface_residues`;
 - `interpro.get_site_residues`, `alphafold.get_prediction`;
 - `chembl.get_bioactivities`, `chembl.get_molecules`;

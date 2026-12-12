@@ -22,7 +22,11 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request
 
 from sabueso._private.argdigest import arg_digest
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso._private.argdigest.argument.entry_version import (
+    CURRENT_ENTRY,
+    digest_entry_version,
+)
+from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import (
     _terminal,
@@ -30,6 +34,7 @@ from sabueso.core.source_acquisition import (
     capture_acquisitions,
     missing_fixture,
 )
+from sabueso.mappings import uniprot_history as history
 from sabueso.mappings.uniprot_isoforms import (
     isoform_id,
     parse_fasta,
@@ -143,9 +148,76 @@ def search_key(name: str, organism: int | str, include_subtaxa: bool = False) ->
     return f"{name.replace(' ', '_')}__{str(organism).replace(' ', '_')}{suffix}"
 
 
+def _version_request(identifier, entry_version):
+    accession = history.accession(identifier)
+    version = digest_entry_version(entry_version)
+    if version is CURRENT_ENTRY:
+        raise ArgumentError("UniSave requires an explicit entry version.")
+    return accession, version
+
+
+def _version_summary(result, query, fixture, requests):
+    if isinstance(result, Exception):
+        return {"outcome": _terminal(result, fixture, requests)}
+    return {
+        "outcome": "received",
+        "count": 1,
+        "retrieved_at": result["retrieved_at"],
+        "source_version": {
+            "value": result["version"],
+            "basis": "native_DT_entry_version",
+        },
+        "sequence_version": result["sequence_version"],
+        "response_release": result["response_release"],
+        "response_identity": {
+            "basis": "UniSave_flat_file",
+            "hash": "sha256:" + result["sha256"],
+        },
+    }
+
+
+def _version_response(document, accession, version, retrieved_at, release=None):
+    data = history.parse_entry_version(document, accession, version)
+    return {
+        "record": document,
+        "retrieved_at": retrieved_at,
+        "version": str(data["entry_version"]),
+        "sequence_version": data["sequence_version"],
+        "sha256": data["sha256"],
+        "response_release": release,
+    }
+
+
 class OnlineUniProtClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition("UniProt", "entry_version", summarize=_version_summary)
+    def fetch_entry_version(self, identifier, entry_version):
+        accession, version = _version_request(identifier, entry_version)
+        retrieval = stamp("UniProt")
+        try:
+            with urlopen(
+                history.version_url(accession, version),
+                timeout=self.timeout,
+                max_response_bytes=history.MAX_BYTES,
+            ) as response:
+                if response.status != 200:
+                    raise ConnectorError("Expected a complete UniSave response.")
+                document = response.read().decode("utf-8")
+                release = response.headers.get("X-UniProt-Release")
+        except HTTPError as exc:
+            exc.close()
+            if exc.code == 404:
+                raise RecordNotFoundError(
+                    f"UniSave did not find {accession} version {version}."
+                ) from exc
+            raise ConnectorError(
+                f"UniSave request failed with HTTP {exc.code}."
+            ) from exc
+        except (OSError, UnicodeError) as exc:
+            raise ConnectorError("Cannot read the UniSave response.") from exc
+        return _version_response(document, accession, version, retrieval.value, release)
 
     @acquisition("UniProt", "search")
     def refseq_links(self, identifier):
@@ -340,6 +412,22 @@ class FixtureUniProtClient:
         self.directory = Path(directory)
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
+
+    @acquisition("UniProt", "entry_version", fixture=True, summarize=_version_summary)
+    def fetch_entry_version(self, identifier, entry_version):
+        accession, version = _version_request(identifier, entry_version)
+        if accession in self.failing:
+            raise ConnectorError("UniSave request failed (simulated).")
+        path = self.directory / "unisave" / f"{accession}.v{version}.txt"
+        try:
+            with path.open("rb") as stream:
+                raw = stream.read(history.MAX_BYTES + 1)
+            document = raw.decode("utf-8")
+        except FileNotFoundError as exc:
+            raise missing_fixture(f"Missing UniSave fixture {path.name}.") from exc
+        except (OSError, UnicodeError) as exc:
+            raise ConnectorError("Cannot read the UniSave fixture.") from exc
+        return _version_response(document, accession, version, self.retrieved_at)
 
     @acquisition("UniProt", "search", fixture=True)
     def refseq_links(self, identifier):
@@ -658,6 +746,56 @@ def get_isoform_sequence(identifier, client=None, skip_digestion=False):
 
 @arg_digest()
 @capture_acquisitions
+def get_entry_version(identifier, entry_version, client=None, skip_digestion=False):
+    """Read one exact UniSave flat file. The version is the UniProtKB entry number."""
+    accession, version = _version_request(identifier, entry_version)
+    fetch = getattr(online(client, OnlineUniProtClient), "fetch_entry_version", None)
+    if not callable(fetch):
+        raise ConnectorError("The client cannot fetch a UniSave entry version.")
+    received = fetch(accession, version)
+    query = {"accession": accession, "entry_version": version}
+    if not isinstance(received, dict) or received.get("truncated", False) is not False:
+        raise ConnectorError("Expected one complete UniSave client response.")
+    document = received.get("record")
+    data = history.parse_entry_version(document, accession, version)
+    url = history.version_url(accession, version)
+    for key, expected in (
+        ("source", "UniProt"),
+        ("kind", "entry_version"),
+        ("version", str(version)),
+        ("sha256", data["sha256"]),
+        ("sequence_version", data["sequence_version"]),
+        ("url", url),
+        ("query", query),
+    ):
+        observed = received.get(key)
+        if key == "version" and type(observed) is int:
+            observed = str(observed)
+        if observed is not None and canonical_json(observed) != canonical_json(
+            expected
+        ):
+            raise ConnectorError(
+                f"UniSave client {key} differs from the requested record."
+            )
+    envelope = source_record(
+        "UniProt",
+        "entry_version",
+        query,
+        received.get("retrieved_at"),
+        version,
+        document,
+        truncated=False,
+    )
+    return {
+        **envelope,
+        "sha256": data["sha256"],
+        "url": url,
+        "response_release": received.get("response_release"),
+    }
+
+
+@arg_digest()
+@capture_acquisitions
 def get_entry(identifier: str, client: Any = None, skip_digestion: bool = False):
     """The UniProtKB entry of an accession, in a provenance envelope.
 
@@ -708,6 +846,11 @@ class UniProtResult:
                 if key != "acquisition_trace"
             }
         )
+        self._sections = (
+            history.version_sections(self._envelope)
+            if self._envelope["kind"] == "entry_version"
+            else self._envelope["record"]
+        )
 
     @property
     def original(self):
@@ -716,6 +859,13 @@ class UniProtResult:
     @property
     def coverage(self):
         record = self._envelope["record"]
+        if self._envelope["kind"] == "entry_version":
+            return {
+                "scope": "unisave_entry_version",
+                "status": "received",
+                "version": self._envelope["version"],
+                "sequence_version": self._sections["sequence_version"],
+            }
         if self._envelope["kind"] == "entry":
             return {
                 "scope": "uniprotkb_entry",
@@ -742,16 +892,26 @@ class UniProtResult:
         return deepcopy(getattr(self, "_acquisition_trace", None))
 
     def sections(self):
-        return tuple(self._envelope["record"])
+        return tuple(self._sections)
 
     def section(self, key):
-        return deepcopy(self._envelope["record"][key])
+        return deepcopy(self._sections[key])
 
 
 @capture_acquisitions
 @arg_digest()
-def explore_entry(identifier: str, client: Any = None, skip_digestion: bool = False):
-    """Explore the native sections of a captured UniProtKB entry."""
+def explore_entry(
+    identifier: str,
+    client: Any = None,
+    skip_digestion: bool = False,
+    *,
+    entry_version=CURRENT_ENTRY,
+):
+    """Explore a current UniProtKB entry or an explicit historical UniSave flat file."""
+    if entry_version is not CURRENT_ENTRY:
+        return UniProtResult(
+            get_entry_version(identifier, entry_version, client=client)
+        )
     return UniProtResult(get_entry(identifier, client=client))
 
 
@@ -786,12 +946,41 @@ def explore_search(
 
 @capture_acquisitions
 @arg_digest()
-def get_canonical_sequence(uniprot_input, client=None, skip_digestion=False):
-    """Read the native sequence, checksum and entry version."""
+def get_canonical_sequence(
+    uniprot_input, client=None, skip_digestion=False, *, entry_version=CURRENT_ENTRY
+):
+    """Read the native sequence for a current entry, exact version or existing capture."""
     if isinstance(uniprot_input, UniProtResult):
+        if entry_version is not CURRENT_ENTRY:
+            raise ArgumentError(
+                "An existing UniProt capture already selects its revision."
+            )
         envelope = uniprot_input.original
+    elif entry_version is not CURRENT_ENTRY:
+        envelope = get_entry_version(uniprot_input, entry_version, client=client)
     else:
         envelope = get_entry(uniprot_input, client=client)
+    if envelope["kind"] == "entry_version":
+        statement = history.map_version_sequence(envelope)
+        sequence = statement["asserted_value"]
+        result = source_record(
+            "UniProt",
+            "canonical_sequence",
+            envelope["query"],
+            envelope["retrieved_at"],
+            envelope["version"],
+            {
+                "value": sequence,
+                "length": len(sequence),
+                "crc64": statement["source_metadata"]["crc64"],
+            },
+        )
+        return {
+            **result,
+            "source_assertion": statement,
+            "sha256": envelope["sha256"],
+            "url": envelope["url"],
+        }
     if envelope["kind"] != "entry":
         raise ConnectorError("A canonical sequence must come from a UniProtKB entry.")
     record = envelope["record"].get("sequence")
