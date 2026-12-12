@@ -128,6 +128,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
         "cards": {
             "protein": (
                 "canonical_sequence",
+                "supplied_sequence",
                 "annotated_binding_sites",
                 "sequence_changes",
                 "name",
@@ -204,14 +205,14 @@ def test_property_census_matches_types_and_generated_reference(deck):
         deck.list_properties()
         == Deck([]).list_properties()
         == (
-            *protein[:3],
+            *protein[:4],
             "solubility",
             "entity_declaration",
             "observed_sequences",
             "component_id",
-            *protein[3:7],
+            *protein[4:8],
             *census["cards"]["small_molecule"][2:6],
-            *protein[7:-3],
+            *protein[8:-3],
             *census["cards"]["small_molecule"][6:],
             *protein[-3:],
         )

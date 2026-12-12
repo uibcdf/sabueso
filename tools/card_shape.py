@@ -395,6 +395,14 @@ def fixture_cards() -> List[dict]:
     cards = (
         located,
         refseq_card,
+        sabueso.get_protein_card_from_fasta(
+            ">example\nMASK*\n",
+            record_id="example",
+            source_ref="synthetic:shape",
+            source_release="1",
+            artifact_sha256="a" * 64,
+            taxon_id=1,
+        ),
         tctim,
         hstim,
         molecule,

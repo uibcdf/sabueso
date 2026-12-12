@@ -30,6 +30,16 @@ def boolean(argument: str, value: Any, caller: str | None) -> bool:
     raise refuse(argument, value, caller, "expected True or False")
 
 
+def optional_sha256(argument, value, caller):
+    import re
+
+    if value is None:
+        return None
+    if isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{64}", value):
+        return value.lower()
+    raise refuse(argument, value, caller, "expected 64 hexadecimal digits or None")
+
+
 def revision_selector(argument, value, caller):
     """One saved revision, an exact Card pin or a local save cutoff."""
     from .argument.when import digest_when

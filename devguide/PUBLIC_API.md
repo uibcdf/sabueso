@@ -11,6 +11,11 @@
   The default `sabueso.list_properties()` groups the full captured census
   by Card and Tile type. [Property census](../docs/content/user/decks.md)
 
+- `sabueso.get_protein_card_from_fasta(fasta, *, record_id, source_ref, taxon_id,
+  source_release=None, artifact_sha256=None, expected_record_sha256=None,
+  expected_sequence_sha256=None)` builds one source-scoped protein Card offline.
+  Use `card.get(supplied_sequence=True)` and `card.get(taxon_id=True)`.
+  [Source and digest contract](../docs/content/user/resolving.md#a-protein-card-from-a-supplied-fasta-record)
 - `sabueso.get_card(query, **options)` builds one molecular Card using `resolve`.
   Pass an identifier such as `P52270`, an `EntityQuery`, or `name=` and `organism=`.
   The last form searches UniProt's protein names, including indexed short names,

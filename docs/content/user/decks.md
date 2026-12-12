@@ -335,6 +335,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
 | `canonical_sequence` | Complete canonical amino acid sequence as a string. | `canonical_sequences` | `deck.proteins.canonical_sequences()` |
+| `supplied_sequence` | Normalized amino acid sequence of the explicitly supplied FASTA record. |  |  |
 | `annotated_binding_sites` | List of source-reported binding sites with native placements when verified. |  | `deck.proteins.annotated_binding_sites()` |
 | `sequence_changes` | List of reported natural variants and experimental mutagenesis, with native placements when verified. |  | `deck.proteins.sequence_changes()` |
 | `name` | The preferred name of the molecular entity or disease in the capture. |  |  |

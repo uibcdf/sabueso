@@ -1,5 +1,18 @@
 # Sabueso — Decision Log
 
+## Scope a supplied protein reference to its record (2026-12-11)
+
+[Forgejo #173](https://git.uibcdf.org/MolI/sabueso/issues/173) uses
+`supplied_fasta_record@1`. The subject is `supplied_fasta:<sha256>`.
+Hash the canonical JSON of the source reference, release, declared
+artifact hash, record identifier, original record hash and declared
+taxon, including nulls. The sequence hash verifies normalized letters.
+Equal letters cannot merge records. The same label on changed bytes
+also yields a distinct reference. Unselected records stay outside the
+Card. Keep supplied sequence and caller-declared taxon support separate.
+Applications choose whether a supplied reference is appropriate. Leave
+authority identity, canonical sequence and assembly scope unresolved.
+
 ## Follow an explicit UniProtKB entry version (2026-12-11)
 
 [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14) starts

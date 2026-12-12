@@ -46,6 +46,19 @@ MIGRATION_RULE = "card_migration@1"
 SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     "0.3.15": [
         {
+            "path": path,
+            "filled_by": "supplied_fasta",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        }
+        for path in (
+            "identifiers.supplied_fasta",
+            "sequence.supplied",
+            "quality.supplied_reference",
+        )
+    ]
+    + [
+        {
             "path": "relationships.<predicate>.qualifier_conflicts",
             "filled_by": "relationship_conflict_columns@2",
             "explicit_only": True,
@@ -927,6 +940,10 @@ def refresh_card(
     if not card.id:
         raise StorageError("A card without meta.card_id cannot be refreshed.")
     anchor = card.id.split(":", 2)[2]
+    if anchor.startswith("supplied_fasta:"):
+        raise StorageError(
+            "Supply the original FASTA record to build another reference Card."
+        )
     from .refresh_scope import RESTORATION_RULE, apply_overrides, restoration_plan
 
     restored, scope = restoration_plan(card)

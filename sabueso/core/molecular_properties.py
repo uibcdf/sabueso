@@ -176,7 +176,29 @@ def _card_text(value):
 
 
 def canonical_sequence(card, pin, *, cite):
+    if (card.id or "").startswith("sabueso:protein:supplied_fasta:"):
+        return PropertyAnswer(status="unavailable", reason="supplied_record_only")
     return _card_field(card, pin, cite=cite, path=CANONICAL_PATH, project=_card_text)
+
+
+def supplied_sequence(card, pin, *, cite):
+    from sabueso.tools.card.supplied_fasta import supports_sequence
+
+    def support(store, path, value, refs):
+        return {
+            key: None
+            for key in _field_support(store, path, value, refs)
+            if supports_sequence(card, store.get(key))
+        }
+
+    return _card_field(
+        card,
+        pin,
+        cite=cite,
+        path="sequence.supplied",
+        project=_card_text,
+        support_reader=support,
+    )
 
 
 def _taxon_id(value):
@@ -974,6 +996,11 @@ PROPERTIES = {
         aliases=("canonical_sequences",),
         shortcut="deck.proteins.canonical_sequences()",
         direct_route="protein",
+    ),
+    "supplied_sequence": Property(
+        supplied_sequence,
+        "Normalized amino acid sequence of the explicitly supplied FASTA record.",
+        card_types=("protein",),
     ),
     "annotated_binding_sites": Property(
         annotated_binding_sites,

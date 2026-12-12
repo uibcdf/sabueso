@@ -37,6 +37,18 @@ and [raw and pinned controls](../tests/core/test_legacy_card_integrity_offline.p
 
 ## Additions and historical scope
 
+Schema 0.3.15 optionally scopes a protein Card to a supplied FASTA
+record under [Forgejo #173](https://git.uibcdf.org/MolI/sabueso/issues/173).
+`identifiers.supplied_fasta` holds the exact header token.
+`sequence.supplied` holds the normalized letters. The corresponding
+SourceAssertion preserves the original symbols, UTF-8 record and
+`single_protein_sequence_normalization@1` details. Its `normalized_value`
+feeds the getter. A separate caller statement supplies
+`annotations.taxon_id`. `quality.supplied_reference` records the
+identity scope, declared parent digest or release, record and sequence
+digests. Neither migration nor refresh can supply this record. The
+builder leaves `sequence.primary` absent.
+
 Schema 0.3.15 optionally anchors a protein Card to `identifiers.refseq`
 using an exact accession.version. `annotations.refseq_record_comment`
 retains the original NCBI comment, including provisional annotation.

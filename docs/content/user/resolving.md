@@ -53,6 +53,54 @@ is translated to its scientific name for the BRENDA lookup. The resolved
 UniProt accession supplies the Card, whose resolution retains the original
 BRENDA record and citations. `TIM` without a taxon returns multiple candidates.
 
+## A protein Card from a supplied FASTA record
+
+Use this offline route when your reference is a particular published
+record and you have no confirmed UniProtKB or RefSeq accession.
+The example uses a synthetic record.
+
+```python
+import sabueso as sab
+
+card = sab.get_protein_card_from_fasta(
+    b">example.1 description\nMasK*\n",
+    record_id="example.1",
+    source_ref="synthetic:example#proteins.fa",
+    source_release="1",
+    taxon_id=1,
+)
+answer = card.get(supplied_sequence=True, output="both")
+assert answer.value == "MASK"
+assert card.get(taxon_id=True) == 1
+assert card.get(canonical_sequence=True) is None
+print(card.pinned_ref(), answer.sources)
+```
+
+Pass FASTA bytes or UTF-8 text. When reading a file, prefer
+`Path(...).read_bytes()` to preserve its line endings. Supply the
+exact first token after `>`. It must occur exactly once, even in a
+multi-record input. Sabueso retains only that record. Whitespace and
+one terminal stop are removed from the sequence and letters become
+uppercase. Internal stops, gaps and empty sequences raise an error.
+
+- `source_ref` identifies the supplied source. Include the member path
+  when citing a record from an archive. Supply a release or the parent
+  `artifact_sha256`. Sabueso stores this parent digest as declared by
+  the caller. It has no access to that external file.
+- `expected_record_sha256` checks the selected bytes from the header
+  through the last byte before the next header or the end of the input.
+  This includes the final newline when present.
+- `expected_sequence_sha256` checks the normalized ASCII letters alone.
+  Both checks are optional and reject a mismatch.
+
+Inspect `card.quality["supplied_reference"]` for the source, record,
+taxon and digests. The taxon is your declaration. The header supplies
+no authority identifier, oligomeric state or structural annotation.
+The sequence lives in `sequence.supplied`. Programs that require a
+canonical sequence should continue to request `canonical_sequence`.
+To use this record in another workflow, explicitly accept the supplied
+reference and cite its pin. Rebuild it from the original inputs if needed.
+
 ## Record a Card lookup
 
 With a development version of Recorda that provides `recorda.call`, request the

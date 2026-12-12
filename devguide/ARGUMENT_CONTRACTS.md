@@ -481,6 +481,14 @@ Complete domain identity, classification hierarchy, finite JSON, native sequence
 lengths and residue/segment correspondence are validated before mapping. Snapshot
 metadata is query-bound; optional SHA-256 verification uses original file bytes.
 
+For a supplied FASTA Card, require `fasta` bytes or text, a literal
+`record_id` header token, single-line `source_ref`, positive integer
+`taxon_id` and at least one of `source_release` and `artifact_sha256`.
+Validate SHA-256 inputs as 64 hex characters. The parent digest is
+declared. The two optional expected digests bind the selected original
+record and normalized letters. Require the same checks with digestion
+skipped. [Example](../docs/content/user/resolving.md#a-protein-card-from-a-supplied-fasta-record)
+
 For UniSave, `entry_version` accepts a positive integer or its decimal
 text as stored on a UniProt SourceAssertion. Refuse a supplied `None`,
 Booleans, leading zeros, lists and ranges before client access.

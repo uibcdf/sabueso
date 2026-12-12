@@ -8,6 +8,17 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Supplied protein records
+
+The [offline FASTA builder](../docs/content/user/resolving.md#a-protein-card-from-a-supplied-fasta-record)
+for [Forgejo #173](https://git.uibcdf.org/MolI/sabueso/issues/173) adds
+`supplied_sequence` to the protein property census. Preserve the separate
+subject namespace and unknown canonical sequence. The
+[synthetic checks](../tests/core/test_supplied_fasta_offline.py) exercise
+selection, raw and normalized digests, altered support, independent labels,
+JSON and SQLite reopening and absence of source calls. Consumer acceptance
+of a particular reference remains with the receiving workflow.
+
 ## Exact historical UniProt entries
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14), the

@@ -298,6 +298,7 @@ Records of how the card was resolved and enriched, not source-stated fields:
 - `annotations.gpcr_structures` (GPCRdb: `{structure, chain, state, method?, resolution?, publication?, publication_date?, ligands?: [{name, pdb_ccd?, type?, function?}], apo?, signalling_protein?: {type, partners}}`; `resolution` in angstrom; since 0.3.8)
 - `identifiers.uniref` (UniProt's UniRef clusters: `{uniref100, uniref90, uniref50}`; since 0.3.9, #103)
 - `identifiers.refseq` gives the exact RefSeq protein accession.version on RefSeq Cards.
+- `identifiers.supplied_fasta` gives the literal record identifier in a supplied FASTA.
 - `annotations.refseq_record_comment` holds the original NCBI Protein comment.
 - `quality.refseq_pdb_context` holds explicit deposited construct comparisons and historical UniProt lifecycle assertions by PDB entry pin.
 - `identifiers.ensembl_transcripts` (UniProt's Ensembl cross-references: `{transcript, protein?, gene?, isoform?}`, `transcript` versioned as UniProt states it, `isoform` when UniProt names the isoform it encodes; read by `Card.isoform_tissue_usage()`; since 0.3.10, #102)
@@ -309,6 +310,7 @@ Records of how the card was resolved and enriched, not source-stated fields:
 - `annotations.pathogen_phenotypes` (PHI-base: `{annotation_type, phenotype, extensions?, high_level_terms?, genotype, pathogen, host?, diseases?, conditions?, method?, phi_ids?, publication?, curator_comment?}`; the genotype lists every allele, so a double mutant is never read as a single one)
 - `disease.associations`
 - `sequence.primary`
+- `sequence.supplied` (record-scoped normalized amino acid letters)
 - `sequence.length`
 - `sequence.molecular_weight` (quantity node, `dalton`)
 - `sequence.checksums` (`crc64`, `md5`)
