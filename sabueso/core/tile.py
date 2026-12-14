@@ -13,12 +13,14 @@ PDB_TILE = re.compile(r"sabueso:tile/pdb_entry/pdb:[0-9][A-Z0-9]{3}\Z")
 DISEASE_FORMAT = "sabueso.disease_tile@1"
 DISEASE_TILE = re.compile(r"sabueso:tile/disease/mondo:MONDO:[0-9]+\Z")
 ASSEMBLY_FORMAT = "sabueso.pdb_assembly_tile@1"
+PISA_INTERFACE_FORMAT = "sabueso.pdbe_pisa_interface_tile@1"
 PREDICTION_CONFIDENCE_FORMAT = "sabueso.prediction_confidence_tile@1"
 ASSEMBLY_ID = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 KINDS = {
     FORMAT: "pdb_entry",
     DISEASE_FORMAT: "disease",
     ASSEMBLY_FORMAT: "pdb_assembly",
+    PISA_INTERFACE_FORMAT: "interface",
     PREDICTION_CONFIDENCE_FORMAT: "prediction_confidence",
     "sabueso.publication_tile@1": "publication",
     "sabueso.assay_tile@1": "assay",
@@ -29,6 +31,9 @@ PATTERNS = {
     DISEASE_FORMAT: DISEASE_TILE,
     ASSEMBLY_FORMAT: re.compile(
         rf"sabueso:tile/pdb_assembly/pdb_assembly:[0-9][A-Z0-9]{{3}}:{ASSEMBLY_ID}\Z"
+    ),
+    PISA_INTERFACE_FORMAT: re.compile(
+        rf"sabueso:tile/interface/pdbe_pisa:[0-9][A-Z0-9]{{3}}:{ASSEMBLY_ID}:[1-9][0-9]*\Z"
     ),
     PREDICTION_CONFIDENCE_FORMAT: re.compile(
         r"sabueso:tile/prediction_confidence/(alphafold|alphafold3):[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z"
@@ -59,6 +64,10 @@ class Tile:
             from .pisa_tile import validate_pisa_tile
 
             validate_pisa_tile(self._document)
+        elif self.kind == "interface":
+            from .pisa_interface import validate_interface
+
+            validate_interface(self._document)
         assertions = self._document["source_assertions"]
         additional = self._document.get("additional_source_assertions", [])
         ids = {row["id"] for row in assertions}
@@ -216,6 +225,18 @@ class Tile:
 
             return with_pisa(tile, pisa_client)
         return tile
+
+    @arg_digest()
+    def interface(self, interface_id, *, skip_digestion=False):
+        """Select a numbered PDBePISA interface from this captured assembly offline."""
+        from sabueso._private.argdigest.argument.interface_id import digest_interface_id
+
+        from .pisa_interface import select_interface
+
+        return select_interface(
+            self,
+            digest_interface_id(interface_id, caller="sabueso.core.tile.interface"),
+        )
 
     @arg_digest()
     def plddt(self, chain_id, *, region=None, skip_digestion=False):

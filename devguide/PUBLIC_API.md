@@ -48,6 +48,12 @@
 - `entry.assembly(assembly_id)` opens one assembly from a captured PDB
   entry Tile. Its own pin retains the parent entry pin, declared revision,
   generator rows and operator records.
+- `entry.assembly(assembly_id, pisa=True).interface(interface_id)` selects
+  one PDBePISA record as a Tile of kind `interface`. The
+  [interface example](../docs/content/user/sites_and_interfaces.md#keep-one-interface-as-a-tile)
+  covers the seven getter properties, source scope and independent reopening.
+  The interface keeps the original assembly pin and an outgoing
+  `interface_of` relationship. Selection performs no further acquisition.
 - `Tile.save_reading(path, related_tiles=())` writes an Explorer workspace
   rooted at the Tile. Supply captured destinations for its outgoing links.
   The workspace pins the original Tile, the supplied captures and the exact

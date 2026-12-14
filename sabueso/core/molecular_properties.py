@@ -1482,6 +1482,43 @@ PROPERTIES = {
         "The captured PDBePISA assembly summary with computed surface area and interface count.",
         tile_types=("pdb_assembly",),
     ),
+    **{
+        name: Property(
+            partial(quaternary_properties.interface_property, name=name),
+            description,
+            tile_types=("interface",),
+        )
+        for name, description in (
+            (
+                "interface_context",
+                "Source, PISA version, native interface ID and exact assembly capture.",
+            ),
+            (
+                "interface_participants",
+                "Both reported participants in source order, with molecule and chain identifiers.",
+            ),
+            (
+                "interface_area",
+                "PDBePISA area for the selected interface as a physical quantity.",
+            ),
+            (
+                "contact_counts",
+                "Reported contact counts by PDBePISA category, including zeros.",
+            ),
+            (
+                "contacts",
+                "Atom pairs and distance quantities by PDBePISA contact category.",
+            ),
+            (
+                "residue_surfaces",
+                "All reported participant residues with accessible and buried surface areas, including zero burial.",
+            ),
+            (
+                "buried_residues",
+                "Participant residues with strictly positive reported PDBePISA burial, in source order.",
+            ),
+        )
+    },
 }
 
 

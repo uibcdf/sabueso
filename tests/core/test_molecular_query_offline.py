@@ -185,6 +185,15 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "interfaces",
                 "pisa_summary",
             ),
+            "interface": (
+                "interface_context",
+                "interface_participants",
+                "interface_area",
+                "contact_counts",
+                "contacts",
+                "residue_surfaces",
+                "buried_residues",
+            ),
             "prediction_confidence": ("global_confidence",),
             "disease": ("name", "definition", "synonyms", "equivalent_ids"),
             "publication": ("title", "journal", "publication_year"),
@@ -243,6 +252,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
         "biological_assemblies",
         "interfaces",
         "pisa_summary",
+        *census["tiles"]["interface"],
     )
     assert Card(meta={"entity_type": "disease"}).list_properties() == ()
     assert Card().query().list_properties() == ()

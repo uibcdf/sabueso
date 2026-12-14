@@ -7,6 +7,39 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Interface work and the return to recognition
+
+The first [source-scoped interface Tile](CHECKPOINT.md#interfaces-from-captured-assemblies)
+is available. Keep the next two recognition objectives together in the
+[getter review](https://git.uibcdf.org/MolI/sabueso/issues/23). They can
+proceed independently of the provider proposals.
+
+1. **Small-molecule recognition.** Reproduce the difference between
+   `sab.get` and the captured Deck on a MolSysMT molecule of type
+   `unknown`. Exercise a supplied chemical assignment, a verified CCD
+   component, an incomplete representation, a conflicting identifier and
+   a repeated copy. Preserve native indices, unresolved slots and the basis
+   for every accepted match. An unknown type alone cannot identify a ligand.
+2. **One recognition strategy.** Compare direct, Card and Deck queries on
+   the same molecular inputs, including resolved and ambiguous protein and
+   small-molecule cases. Share candidate generation, verification and
+   conflict handling. Test parity at equal source coverage and preserve
+   acquisition policy and explicit input provenance on each route.
+
+For a later interface extension, check the coverage and terms of
+[ProtCID](https://dunbrack2.fccc.edu/protcid/default.aspx) on a public
+control and establish when an EPPIC result can be related to a PISA
+report. Count entries and distinct crystal forms separately. Evaluate
+[PPI3D's downloadable records](https://bioinformatics.lt/ppi3d/clusters/help)
+only for additional knowledge. Track local contact areas in
+[TopoMT #195](https://git.uibcdf.org/MolI/topomt/issues/195) and mapped
+comparisons in [BindingMT #117](https://git.uibcdf.org/MolI/bindingmt/issues/117).
+Consider a binding-site Tile when a source gives a stable site identity,
+participant scope, residue numbering and an independently useful record.
+Keep existing protein site annotations usable on their own.
+
+### Other ongoing work
+
 The [RefSeq references](CHECKPOINT.md#structural-references-for-exact-refseq-cards)
 follow-up to [#168](https://git.uibcdf.org/MolI/sabueso/issues/168) is
 implemented. [Construct comparisons](CHECKPOINT.md#constructs-by-chain-and-assembly-occurrence)

@@ -26,10 +26,8 @@ def base_document(document):
     return base
 
 
-def _extend(document, records):
-    _, entry, assembly_id = document["subject_ref"].split(":")
-    claims = assertions(records, entry, assembly_id)
-    declaration = document["fields"]["declaration"]["value"]
+def check_declaration(declaration, entry, records):
+    """Check the polymer count and original chain labels for the supplied reports."""
     stated_count = (declaration.get("pdbx_struct_assembly") or {}).get(
         "oligomeric_count"
     )
@@ -60,6 +58,12 @@ def _extend(document, records):
                 raise ConnectorError(
                     "PISA reports a contact outside the deposited assembly labels."
                 )
+
+
+def _extend(document, records):
+    _, entry, assembly_id = document["subject_ref"].split(":")
+    claims = assertions(records, entry, assembly_id)
+    check_declaration(document["fields"]["declaration"]["value"], entry, records)
     summary, *interfaces = claims
     return {
         **document,
@@ -161,6 +165,14 @@ def _contacts(columns):
     ]
 
 
+def contact_counts(report):
+    return {kind: report["number_" + kind] for kind in CONTACTS}
+
+
+def contact_pairs(report):
+    return {kind: _contacts(report[kind]) for kind in CONTACTS}
+
+
 def pisa_summary(tile, pin, *, cite):
     from .molecular_properties import PropertyAnswer, _tile_field
 
@@ -207,8 +219,8 @@ def pisa_interfaces(tile, pin, *, cite):
                 "interface_id": row["interface_id"],
                 "chains": [molecule["chain_id"] for molecule in row["molecules"]],
                 "interface_area": _area(row["interface_area"]),
-                "contact_counts": {kind: row["number_" + kind] for kind in CONTACTS},
-                "contacts": {kind: _contacts(row[kind]) for kind in CONTACTS},
+                "contact_counts": contact_counts(row),
+                "contacts": contact_pairs(row),
                 "reported": deepcopy(row),
             }
             for row in records

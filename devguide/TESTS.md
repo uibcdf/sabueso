@@ -984,6 +984,16 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 
 ## Behavior-based gate selection
 
+For the [interface Tile](PUBLIC_API.md#molecular-inventories-and-source-tiles)
+run `test_pisa_interface_offline.py`, `test_quaternary_properties_offline.py`
+and `test_pdb_assembly_tiles_offline.py`. Include the property census,
+argument contracts, query, assembly, store and Tile navigation tests.
+Check exact report selection, original citation IDs, insertion codes,
+physical quantities, zero burial, incomplete columns, altered and
+resealed input, and the optional link to the exact parent. The shared
+`interface_id` selector has offline source-client controls independent
+of the separately qualified original EPPIC fixtures.
+
 For construct correspondence include `test_construct_comparison_offline.py`,
 RefSeq Cards and structural references, assembly candidates and source
 support, operator and occurrence checks, Card location, molecular query,

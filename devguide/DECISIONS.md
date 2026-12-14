@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Keep the source identity of each reported interface (2026-12-14)
+
+Use the existing Tile abstraction for a separately addressable interface.
+The first format, `sabueso.pdbe_pisa_interface_tile@1`, names the PDBePISA
+report by PDB entry, assembly and interface number. The pin fixes the
+assembly capture. A second source may describe a different arrangement
+under the same number. Keep distinct source subjects until their copies,
+operators, residue axes and measurement definitions can be compared.
+This leaves existing PDB entry, assembly, Card and Deck captures unchanged.
+
+The [surface selection](../docs/content/user/sites_and_interfaces.md#keep-one-interface-as-a-tile)
+uses `positive_pisa_residue_burial@1` for a strict filter on the reported
+buried area. Preserve the complete participant rows and original source
+assertions. Local geometry and comparison belong to the providers in
+[TopoMT #195](https://git.uibcdf.org/MolI/topomt/issues/195) and
+[BindingMT #117](https://git.uibcdf.org/MolI/bindingmt/issues/117).
+Compare observables only when their methods and axes permit it.
+
 ## Verify deposited chains before interpreting differences (2026-12-14)
 
 For [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and

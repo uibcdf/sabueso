@@ -38,6 +38,16 @@ class _TileSession:
                 raise ArgumentError(
                     "Supply one retained capture per linked Tile subject."
                 )
+            if root.kind == "interface":
+                context = root.fields["interface_context"]["value"]
+                if (
+                    tile.pinned_ref() != context["assembly_tile_ref"]
+                    or tile.interface(int(context["interface_id"])).pinned_ref()
+                    != root.pinned_ref()
+                ):
+                    raise ArgumentError(
+                        "The interface requires its exact assembly capture."
+                    )
             if root.kind == "pdb_entry" and tile.kind == "pdb_assembly":
                 from sabueso.core.assembly_corroboration import declaration_document
                 from sabueso.core.pisa_tile import base_document
@@ -132,13 +142,16 @@ class _TileSession:
             "origin_tile_ref": self.root.pinned_ref(),
         }
         body = {name: field["value"] for name, field in active.fields.items()}
-        if not link and active.kind == "pdb_assembly":
+        if not link and active.kind in ("pdb_assembly", "interface"):
             body["source_assertions"] = active.source_assertions
         rows, title, summary = [], _title(active), _summary(active.kind, body)
         result = context["tile_ref"]
         if link:
             is_assembly = link["predicate"] == "has_assembly"
-            citation_label = "assembly declaration" if is_assembly else "citation"
+            citation_label = {
+                "has_assembly": "assembly declaration",
+                "interface_of": "interface report",
+            }.get(link["predicate"], "citation")
             claim_tile = (
                 destination if is_assembly and destination is not None else self.root
             )
@@ -166,7 +179,9 @@ class _TileSession:
                         "ref": "source",
                         "kind": "source",
                         "label": (
-                            f"Declared in {self.root.subject_ref}"
+                            "PDBePISA and RCSB PDB"
+                            if link["predicate"] == "interface_of"
+                            else f"Declared in {self.root.subject_ref}"
                             if is_assembly
                             else f"Cited by {self.root.subject_ref}"
                         ),
@@ -178,7 +193,7 @@ class _TileSession:
                 row = self.links[key]
                 role = row["qualifiers"].get("role")
                 target = self.destination(key)
-                is_assembly = row["predicate"] == "has_assembly"
+                is_assembly = row["predicate"] in ("has_assembly", "interface_of")
                 assembly_id = row["qualifiers"].get("assembly_id")
                 rows.append(
                     {
@@ -193,9 +208,9 @@ class _TileSession:
                             if role
                             else row["object_ref"]
                         ),
-                        "open_label": _link_action(
-                            target, assembly_id if is_assembly else None
-                        ),
+                        "open_label": "View original interface report"
+                        if row["predicate"] == "interface_of" and target is None
+                        else _link_action(target, assembly_id if is_assembly else None),
                     }
                 )
         view_ref = "TV_" + digest(
@@ -308,6 +323,18 @@ def _summary(kind, fields):
             ("Title", fields.get("title")),
             ("PubMed ID", fields.get("pmid")),
             ("DOI", fields.get("doi")),
+        ]
+    elif kind == "interface":
+        context = fields["interface_context"]
+        report = fields["report"]
+        values = [
+            ("PDB entry", context["pdb_id"]),
+            ("Assembly", context["assembly_id"]),
+            ("PDBePISA interface", context["interface_id"]),
+            ("Chains", " / ".join(row["chain_id"] for row in report["molecules"])),
+            ("Interface area", f"{report['interface_area']} Å²"),
+            ("Hydrogen bonds", report["number_hydrogen_bonds"]),
+            ("Salt bridges", report["number_salt_bridges"]),
         ]
     elif kind == "pdb_assembly":
         rows = fields.get("generators")

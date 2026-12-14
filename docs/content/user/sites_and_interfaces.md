@@ -372,6 +372,62 @@ or its identifiers conflict, the acquisition raises a source error. For
 source-only reads use `pdbe_pisa.get_assembly` and `pdbe_pisa.get_interface`
 in `sabueso.tools.db`.
 
+### Keep one interface as a Tile
+
+Start with a PDB entry and explicitly request the PISA report for the
+assembly of interest. Select an interface by its **PDBePISA number**.
+Selection and subsequent queries use the captured records offline.
+
+```python
+import sabueso as sab
+
+entry = sab.get_tile("pdb_id:1TCD")
+assembly = entry.assembly("1", pisa=True)
+interface = assembly.interface(1)
+print(interface.get(interface_participants=True))
+print(interface.get(interface_area=True))
+print(interface.get(contact_counts=True))
+
+buried = interface.get(buried_residues=True, output="both")
+print(buried.selection_rule, buried.sources)
+for row in buried.value:
+    print(
+        row["chain_id"],
+        row["author_residue_id"],
+        row["insertion_code"],
+        row["residue_name"],
+        row["buried_surface_area"],
+    )
+```
+
+For 1TCD revision 1.4, assembly 1, the captured PISA 2.0 report gives
+1482.22 Å² for interface 1 between A and B. The original 19 hydrogen bonds
+and 4 salt bridges are available through `interface.get(contacts=True)`.
+Each pair has two atom records and a distance. An area belongs to the
+interface as a whole. A distance belongs to one particular pair.
+
+`residue_surfaces=True` returns all 248 and 249 surface rows for A and B.
+The rule `positive_pisa_residue_burial@1` selects rows with strictly positive
+reported burial, 40 on A and 37 on B. This is one geometric definition.
+Membership in a particular contact category is a separate question.
+Residue rows keep author numbers, insertion codes and label positions.
+Incomplete parallel columns yield `unavailable` with `output="both"`.
+
+```python
+store = sab.KnowledgeStore("interfaces.sqlite")
+ref = store.save_tile(interface)
+saved = sab.get_tile(ref, store=store)
+print(saved.get(interface_context=True))
+saved.save_reading("interface.sabueso", related_tiles=[assembly])
+```
+
+The Tile retains the RCSB assembly declaration, the PDBePISA summary and
+the selected report. Supply the original assembly when saving a reading
+to open it from the interface in Explorer. Without that destination the
+link opens the retained statements. A new capture of the same assembly
+has to match the original pin. An interface number in EPPIC has its own
+scope. Equal numbers alone establish no correspondence.
+
 ### Inspect the full captured view
 
 The examples below describe development behavior planned for 0.15.0: default

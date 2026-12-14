@@ -8,6 +8,23 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Interfaces from captured assemblies
+
+The [interface Tile](../docs/content/user/sites_and_interfaces.md#keep-one-interface-as-a-tile)
+opens one numbered report on a PDBePISA-enabled assembly. It retains the
+RCSB declaration, original PISA summary, selected assertion and exact parent
+reference. The [offline tests](../tests/core/test_pisa_interface_offline.py)
+exercise the public 1TCD capture, detached storage and Explorer navigation,
+plus synthetic checks of multiple reports, zero interfaces, incomplete
+columns and substituted sources. The positive-burial filter selects
+40 of 248 rows on A and 37 of 249 on B. This result describes PISA 2.0
+on the retained assembly. No overlap with a second provider or biological
+classification is inferred.
+
+The [work order](CONTINUATION_PLAN_20261104.md#interface-work-and-the-return-to-recognition)
+retains small-molecule recognition and a common identity strategy as
+the next two objectives.
+
 ## Direct properties and native annotation placement
 
 The [direct getter](../docs/content/user/direct_properties.md) accepts 33

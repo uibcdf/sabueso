@@ -480,6 +480,18 @@ Available through `sab.get` — none.
 | `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. |  | `tile.get(interfaces=True)` |
 | `pisa_summary` | The captured PDBePISA assembly summary with computed surface area and interface count. |  | `tile.get(pisa_summary=True)` |
 
+#### `interface` Tiles
+
+| Property | Default value per subject | Alias | Shortcut |
+| --- | --- | --- | --- |
+| `interface_context` | Source, PISA version, native interface ID and exact assembly capture. |  | `tile.get(interface_context=True)` |
+| `interface_participants` | Both reported participants in source order, with molecule and chain identifiers. |  | `tile.get(interface_participants=True)` |
+| `interface_area` | PDBePISA area for the selected interface as a physical quantity. |  | `tile.get(interface_area=True)` |
+| `contact_counts` | Reported contact counts by PDBePISA category, including zeros. |  | `tile.get(contact_counts=True)` |
+| `contacts` | Atom pairs and distance quantities by PDBePISA contact category. |  | `tile.get(contacts=True)` |
+| `residue_surfaces` | All reported participant residues with accessible and buried surface areas, including zero burial. |  | `tile.get(residue_surfaces=True)` |
+| `buried_residues` | Participant residues with strictly positive reported PDBePISA burial, in source order. |  | `tile.get(buried_residues=True)` |
+
 #### `prediction_confidence` Tiles
 
 | Property | Default value per subject | Alias | Shortcut |

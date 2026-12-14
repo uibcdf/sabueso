@@ -25,6 +25,7 @@ PREDICATES = frozenset(
         "superseded_by",
         "has_structure",
         "has_assembly",  # PDB entry Tile -> deposited assembly declaration
+        "interface_of",  # source-numbered interface -> its captured assembly
         "observed_in",  # molecular entity -> deposit, scoped to one deposited entity
         "has_predicted_structure",  # protein -> predicted model (AlphaFold DB), #57
         "engages",  # protein -> molecule: residues and mechanism a paper states, #61

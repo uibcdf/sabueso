@@ -15,6 +15,12 @@ The scientific `resolution` flag uses the common Boolean check. The
 Literal Card field paths keep their original dispatch.
 [Property census contract](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census)
 
+`Tile.interface(interface_id)` accepts a positive integer or the canonical
+decimal string returned by the assembly report. Booleans, signs, leading
+zeros and fractional values are refused. The shared `interface_id`
+digester keeps the integer contract on source client calls. Omitting
+automatic digestion leaves the selector checks in place.
+
 `investigation_flag_rule` accepts exactly `None` (explicit legacy projection),
 `"ligand_investigation_flag@1"` (default, retained entity summaries) and
 `"ligand_investigation_flag@2"` (original validation scores) on the direct

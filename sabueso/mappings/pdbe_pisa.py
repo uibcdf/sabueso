@@ -80,39 +80,43 @@ def validate(payload, pdb_id, assembly_id, interface_id=None):
     return payload
 
 
+def report_assertion(record, pdb_id, assembly_id, index):
+    """Bind the summary (zero) or a native numbered interface to its assembly."""
+    subject = f"pdb_assembly:{pdb_id}:{assembly_id}"
+    query = {"pdb_id": pdb_id, "assembly_id": assembly_id}
+    kind = "assembly" if index == 0 else "interface"
+    if index:
+        query["interface_id"] = str(index)
+    if (
+        record.get("source") != SOURCE
+        or record.get("kind") != kind
+        or record.get("query") != query
+    ):
+        raise ConnectorError("PDBePISA records do not match the assembly capture.")
+    raw = validate(record["record"], pdb_id, assembly_id, query.get("interface_id"))
+    version = raw[pdb_id.lower()]["pisa_version"] if index == 0 else None
+    if version != record.get("version"):
+        raise ConnectorError("PDBePISA method version differs from its native record.")
+    record_id = f"{pdb_id}:{assembly_id}" + (f":{index}" if index else "")
+    claim = make_source_assertion(
+        f"pdb_assembly.pisa_{kind}",
+        deepcopy(raw),
+        SOURCE,
+        record_id,
+        record["retrieved_at"],
+        subject_ref=subject,
+    )
+    claim["source"]["version"] = version
+    claim["source_metadata"] = {"record_path": [kind, record_id]}
+    return claim
+
+
 def assertions(records, pdb_id, assembly_id):
     """Attach only matching original report records to the assembly subject."""
-    subject = f"pdb_assembly:{pdb_id}:{assembly_id}"
-    out = []
-    for index, record in enumerate(records):
-        query = {"pdb_id": pdb_id, "assembly_id": assembly_id}
-        kind = "assembly" if index == 0 else "interface"
-        if index:
-            query["interface_id"] = str(index)
-        if (
-            record.get("source") != SOURCE
-            or record.get("kind") != kind
-            or record.get("query") != query
-        ):
-            raise ConnectorError("PDBePISA records do not match the assembly capture.")
-        raw = validate(record["record"], pdb_id, assembly_id, query.get("interface_id"))
-        version = raw[pdb_id.lower()]["pisa_version"] if index == 0 else None
-        if version != record.get("version"):
-            raise ConnectorError(
-                "PDBePISA method version differs from its native record."
-            )
-        record_id = f"{pdb_id}:{assembly_id}" + (f":{index}" if index else "")
-        claim = make_source_assertion(
-            f"pdb_assembly.pisa_{kind}",
-            deepcopy(raw),
-            SOURCE,
-            record_id,
-            record["retrieved_at"],
-            subject_ref=subject,
-        )
-        claim["source"]["version"] = version
-        claim["source_metadata"] = {"record_path": [kind, record_id]}
-        out.append(claim)
+    out = [
+        report_assertion(record, pdb_id, assembly_id, index)
+        for index, record in enumerate(records)
+    ]
     if (
         not out
         or records[0]["record"][pdb_id.lower()]["assembly"]["interface_count"]

@@ -253,6 +253,12 @@ def deposited_assemblies(tile, label):
     )
 
 
+def interface_property(tile, pin, *, cite, name):
+    from .pisa_interface import read
+
+    return read(tile, pin, cite=cite, name=name)
+
+
 def pisa_summary(tile, pin, *, cite):
     from .pisa_tile import pisa_summary as read
 
