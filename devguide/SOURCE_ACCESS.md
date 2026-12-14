@@ -169,6 +169,22 @@ entry remains inspectable even when a later cutoff cannot establish its
 continued validity. The same integrity errors and replay failures as in
 the day query propagate. [Example](../docs/content/user/storage.md#comparing-a-uniprot-annotation-between-two-days)
 
+### Comparing both ends of a reference
+
+`sabueso.tools.history.compare_reference` runs the UniSave `pdb_chains`
+and PDB `reference_segments` comparisons with the same two cutoffs.
+`uniprot_pdb_reference_history@1` retains each native report under
+`uniprot` or `pdb` and collects requests once under `acquisition_trace`.
+Each source compares its own values. The pair carries no joint verdict
+on ranges, identity or coordinate changes.
+
+If the history itself is missing, that source's `before`, `after` and
+`value_changed` are `None`. The reason is `history_not_found` for a
+missing provider resource or `history_unavailable` for a missing fixture.
+A missing selected file retains its revision in the native report.
+Transport failures, integrity errors and strict replay misses still raise.
+[Offline example](../examples/user_journeys/pdb_history.py)
+
 ## Exact UniProtKB entry versions
 
 Use [UniSave](https://www.uniprot.org/help/entry_history) for an explicit

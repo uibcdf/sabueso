@@ -926,6 +926,13 @@ not promise card enrichment, live availability or public-package delivery.
   source portfolio replay. `store=` saves the original and refreshed states.
 - Files: `save_card_json`, `save_card_sqlite`, `save_deck_jsonl`, `save_deck_sqlite`.
 
+## Cross-source history
+
+- `sabueso.tools.history.compare_reference(accession, pdb_id, *, before,
+  after, history_revision=None, uniprot_client=None, rcsb_client=None)`
+  compares the two ends of a UniProt–PDB reference independently.
+  [Example](../docs/content/user/storage.md#which-source-changed-a-protein-reference)
+
 ## Source access (`sabueso.tools.db`)
 
 Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`):

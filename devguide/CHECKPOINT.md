@@ -8,6 +8,23 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Independent reference histories
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+[`compare_reference`](SOURCE_ACCESS.md#comparing-both-ends-of-a-reference)
+now reads both sources on request. On 2026-12-14 UTC the default clients
+made five requests for P52270 and 3Q37 across September 1–2, 2026.
+UniProt entries 119 and 120 differ in their chain ranges. PDB revision
+1.3 ends the audit on September 13, 2023, so the PDB comparison remains
+unknown. The three versioned files matched the [fixtures](../temp_data/NOTICE.md)
+byte for byte. A disconnected replay reproduced both reports exactly.
+
+The directed Linux selection passed 742 cases with two expected UniRef
+warnings. A further same-day control retained the selection of UniProt
+version 115 despite its missing file. All 23 [paired checks](../tests/tools/test_reference_history_offline.py)
+passed, including a current 1TCD Deck and sequence with archives blocked.
+The strict HTML build passed.
+
 ## Comparing PDB reference segments
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

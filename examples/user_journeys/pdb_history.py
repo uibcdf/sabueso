@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from sabueso.tools import history
 from sabueso.tools.db import rcsb, uniprot
 
 
@@ -63,6 +64,24 @@ def compare(fixtures):
     return report
 
 
+def compare_both(fixtures):
+    """Which source can document a change between these dates?"""
+    report = history.compare_reference(
+        "P52270",
+        "3Q37",
+        before="2026-09-01",
+        after="2026-09-02",
+        history_revision="1.3",
+        uniprot_client=uniprot.FixtureUniProtClient(fixtures),
+        rcsb_client=rcsb.FixtureRCSBClient(fixtures),
+    )
+    for source in ("uniprot", "pdb"):
+        result = report[source]
+        print(source, result["value_changed"], result["reason"])
+    return report
+
+
 if __name__ == "__main__":
     walkthrough(Path("temp_data"))
     compare(Path("temp_data"))
+    compare_both(Path("temp_data"))

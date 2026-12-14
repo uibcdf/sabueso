@@ -11,6 +11,7 @@ from sabueso.core.errors import ArgumentError, _diagnostic_details_allowed
 STORE_QUERIES = frozenset({"sabueso.core.knowledge_store.relationships"})
 UNISAVE_COMPARISON = "sabueso.tools.db.uniprot.compare_annotation"
 PDB_COMPARISON = "sabueso.tools.db.rcsb.compare_annotation"
+REFERENCE_COMPARISON = "sabueso.tools.history.compare_reference"
 #: Callers that follow relationships (#91): one predicate or several.
 EXPANSIONS = frozenset(
     {
@@ -63,7 +64,7 @@ def revision_selector(argument, value, caller):
     """Source release day or local store selector, according to the caller."""
     from .argument.when import digest_when
 
-    if caller in (UNISAVE_COMPARISON, PDB_COMPARISON):
+    if caller in (UNISAVE_COMPARISON, PDB_COMPARISON, REFERENCE_COMPARISON):
         return calendar_day(argument, value, caller)
     if value is None or (type(value) is int and value > 0):
         return value

@@ -39,6 +39,9 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
   before="2026-09-01", after="2026-09-02")` compares literal ranges.
   Select `canonical_sequence` and omit `pdb_id` to compare the sequence.
   [Scope and original statements](../SOURCE_ACCESS.md#comparing-unisave-annotations)
+- `sabueso.tools.history.compare_reference("P52270", "3Q37",
+  before="2026-09-01", after="2026-09-02")` returns both source reports.
+  [Independent coverage](../SOURCE_ACCESS.md#comparing-both-ends-of-a-reference)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)`
   returns the original UniSave flat file and its SHA-256. Both
   `uniprot.explore_entry` and `uniprot.get_canonical_sequence` accept

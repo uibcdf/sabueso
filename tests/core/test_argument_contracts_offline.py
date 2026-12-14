@@ -63,10 +63,12 @@ from sabueso.tools.deck.storage import (
     read_deck_sqlite,
     save_deck_sqlite,
 )
+from sabueso.tools.history import compare_reference
 from sabueso.tools.sequence import find_protein_candidates
 from sabueso.tools.source_snapshot import load_source_snapshot
 
 SOURCE_FUNCTIONS = [
+    compare_reference,
     _uniprot.get_entry,
     _uniprot.get_entry_versions,
     _uniprot.get_entry_as_of,

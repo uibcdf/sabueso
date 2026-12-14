@@ -1,5 +1,13 @@
 # Sabueso — Decision Log
 
+## Keep reference histories optional and independent (2026-12-14)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+use [one explicit comparison](SOURCE_ACCESS.md#comparing-both-ends-of-a-reference)
+to investigate discrepancies. Keep both native histories and their
+limits independent. Current Card and Deck reads require no archive
+requests. Recording a current result remains the usual way to preserve it.
+
 ## Compare PDB reference segments within a model audit (2026-12-14)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

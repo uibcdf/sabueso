@@ -1,12 +1,16 @@
 import re
 
-from sabueso._private.argdigest._shared import UNISAVE_COMPARISON, refuse
+from sabueso._private.argdigest._shared import (
+    REFERENCE_COMPARISON,
+    UNISAVE_COMPARISON,
+    refuse,
+)
 
 
 def digest_pdb_id(pdb_id, caller=None):
     """An explicitly selected four-character PDB identifier."""
-    if caller == UNISAVE_COMPARISON:
-        if pdb_id is None:
+    if caller in (UNISAVE_COMPARISON, REFERENCE_COMPARISON):
+        if pdb_id is None and caller == UNISAVE_COMPARISON:
             return None
         from sabueso.core.errors import ArgumentError
         from sabueso.tools.db.rcsb import pdb_accession

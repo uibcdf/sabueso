@@ -531,6 +531,12 @@ header used for both days. Check every selector before client access,
 including when digestion is skipped. Other callers of the accession
 digester keep their own scope.
 
+`sabueso.tools.history.compare_reference` requires both a base UniProt
+`accession` and a classic `pdb_id`. Validate the two selectors, both
+ordered release days, optional PDB `history_revision` and both client
+arguments before contacting either source. Each client defaults to
+online access independently.
+
 Development UniProt `get_isoform_sequence` reuses `identifier` and `client` digesters,
 then requires a base accession plus a positive isoform suffix before client access,
 even with digestion skipped. Base-only identifiers, names, leading-zero suffixes

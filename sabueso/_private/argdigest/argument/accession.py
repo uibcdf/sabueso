@@ -1,10 +1,14 @@
 import re
 
-from sabueso._private.argdigest._shared import PDB_COMPARISON, refuse
+from sabueso._private.argdigest._shared import (
+    PDB_COMPARISON,
+    REFERENCE_COMPARISON,
+    refuse,
+)
 
 
 def digest_accession(accession, caller=None):
-    if caller == PDB_COMPARISON:
+    if caller in (PDB_COMPARISON, REFERENCE_COMPARISON):
         from sabueso.mappings.uniprot_isoforms import BASE
 
         if (

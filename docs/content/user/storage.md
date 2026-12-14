@@ -406,6 +406,32 @@ both revision numbers, the verified 1.4 segments and `value_changed=None`.
 An incomplete mapping, an unreported accession or either day outside the
 audit also leaves the comparison unknown.
 
+### Which source changed a protein reference?
+
+For everyday work, use the current Card or Deck and save it if you need
+to reproduce a result. If a later reading gives different chain ranges,
+you can explicitly check the histories of both sources.
+
+```python
+from sabueso.tools.history import compare_reference
+
+report = compare_reference("P52270", "3Q37", before="2026-09-01", after="2026-09-02")
+for source in ("uniprot", "pdb"):
+    result = report[source]
+    print(source, result["value_changed"], result["reason"])
+```
+
+UniProt changed its chain ranges between entries 119 and 120. The
+[3Q37 audit](https://files-versioned.rcsb.org/pdb_versioned/data/entries/q3/pdb_00003q37/)
+in revision 1.3 ends on September 13, 2023. With that audit, the PDB
+result is `None` with `date_outside_history`. The older header cannot
+tell us whether the deposited alignment changed in September 2026.
+
+Inspect each source's `before` and `after` for its own release dates and
+statements. Both readings are `None` if that history is missing. The
+{download}`offline example <../../../examples/user_journeys/pdb_history.py>`
+uses `history_revision="1.3"` to repeat the comparison with that PDB audit.
+
 ### Refreshing a saved card
 
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card

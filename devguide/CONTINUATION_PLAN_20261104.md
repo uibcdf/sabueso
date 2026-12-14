@@ -45,10 +45,11 @@ comparisons independently.
    distinguish the 3Q37 chain annotation change from the unchanged
    1TCD ranges and sequence. [PDB comparisons](CHECKPOINT.md#comparing-pdb-reference-segments)
    identify the 4HHB reference shift and preserve missing 1TCD 1.3
-   as an unknown. Next, bring the two reports together for one PDB
-   accession and one UniProt accession. Keep the release calendars
-   independent. Use 3Q37 and P52270 to show why a recorded UniProt
-   change can coexist with a PDB audit ending before the requested days.
+   as an unknown. The [combined query](CHECKPOINT.md#independent-reference-histories)
+   keeps the release calendars independent for P52270 and 3Q37.
+   Prioritize current records and reproducible saved results for daily
+   work. Revisit wider historical coverage when a concrete discrepancy
+   requires it.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other
