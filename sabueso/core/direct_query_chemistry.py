@@ -5,12 +5,14 @@ from functools import cache
 
 from depdigest import dep_digest
 
+from sabueso.mappings.base import get_in
 from sabueso.tools.db import pdb_ccd, pubchem
 from sabueso.tools.db._mirror import client_for
 from sabueso.tools.deck.entity_inventory import _ligand_chemistry
 
+from .direct_query_links import LinkedCompounds
 from .direct_query_protein import read_source
-from .errors import ConnectorError, StorageError
+from .errors import ConnectorError, SchemaError, StorageError
 from .molecular_properties import PROPERTIES, PropertyAnswer
 from .solubility import SOLUBILITY_FIELDS, shared_rows
 
@@ -106,9 +108,24 @@ def _compound_record(read, normalized, cid):
     capture = read(pubchem.get_compound, cid)
     if isinstance(capture, PropertyAnswer):
         return capture, binding
-    card = pubchem.create_compound_card_from_json(
-        capture["record"], capture["retrieved_at"]
+    raw = capture["record"]
+    tables = (
+        get_in(raw, ["PropertyTable", "Properties"]),
+        get_in(raw, ["PC_Compounds"]),
     )
+    if sum(len(rows) for rows in tables if isinstance(rows, list)) > 1:
+        return PropertyAnswer(
+            status="ambiguous", reason="multiple_pubchem_compounds"
+        ), {
+            **binding,
+            "compound": capture,
+        }
+    try:
+        card = pubchem.create_compound_card_from_json(raw, capture["retrieved_at"])
+    except SchemaError:
+        return PropertyAnswer(
+            status="unavailable", reason="pubchem_identity_unverified"
+        ), {**binding, "compound": capture}
     identifier = card.get("identifiers.pubchem") or {}
     structure = card.get("identifiers.smiles") or {}
     if identifier.get("value") != cid:
@@ -135,11 +152,22 @@ def _compound_record(read, normalized, cid):
 class CompoundLookup:
     """Verify a chemical form once and share the record across requested fields."""
 
-    def __init__(self, keys, pubchem_client, bigsoldb_client, filters):
+    def __init__(
+        self,
+        keys,
+        pubchem_client,
+        bigsoldb_client,
+        filters,
+        *,
+        unichem_client,
+        chembl_client,
+        chebi_client,
+    ):
         self.keys = tuple(
             key for key in keys if "small_molecule" in PROPERTIES[key].card_types
         )
         self.filters = filters
+        self.linked = LinkedCompounds(unichem_client, chembl_client, chebi_client)
         self.missing = {}
         measurements = SOLUBILITY_FIELDS.intersection(self.keys)
         if measurements and bigsoldb_client is None:
@@ -204,14 +232,17 @@ class CompoundLookup:
                 column[key] = replace(self.missing[key], binding=details)
                 continue
             if (pin, key) not in self._answers:
-                options = (
-                    {"client": self.client, "conditions": self.filters}
-                    if key in SOLUBILITY_FIELDS
-                    else {}
-                )
-                self._answers[pin, key] = PROPERTIES[key].reader(
-                    card, pin, cite=True, **options
-                )
+                definition = PROPERTIES[key]
+                if definition.linked_source:
+                    answer = self.linked.read(definition, card, pin)
+                else:
+                    options = (
+                        {"client": self.client, "conditions": self.filters}
+                        if key in SOLUBILITY_FIELDS
+                        else {}
+                    )
+                    answer = definition.reader(card, pin, cite=True, **options)
+                self._answers[pin, key] = answer
             answer = self._answers[pin, key]
             column[key] = replace(answer, binding={**binding, **(answer.binding or {})})
         return column

@@ -54,7 +54,7 @@ def accession(value: str) -> str:
 
 def _kept(data: Dict[str, Any]) -> Dict[str, Any]:
     kept = {k: data.get(k) for k in KEPT}
-    relations = (data.get("ontology_relations") or {}).get("outgoing_relations") or []
+    relations = (data.get("ontology_relations") or {}).get("outgoing_relations")
     kept["ontology_relations"] = {"outgoing_relations": relations}
     return kept
 

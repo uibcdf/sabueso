@@ -1047,7 +1047,16 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
     flags = {
         key: True
         for key in sab.list_properties(direct=True, card_type="small_molecule")
-        if key not in {"solubility", "molar_solubility"}
+        if key
+        not in {
+            "solubility",
+            "molar_solubility",
+            "chembl_id",
+            "aromatic_rings",
+            "chebi_id",
+            "chemical_classes",
+            "chemical_roles",
+        }
     }
     direct, acquired = check_output_modes(
         lambda output: sab.get(CAFFEINE, output=output, pubchem_client=client, **flags),

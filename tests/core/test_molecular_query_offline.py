@@ -1633,14 +1633,13 @@ def test_direct_property_census_tracks_the_getter_and_never_acquires():
     expected = tuple(k for k, p in PROPERTIES.items() if p.direct)
     assert sab.list_properties(direct=True) == expected
     compounds = sab.list_properties(direct=True, card_type="small_molecule")
-    assert set(sab.list_properties(card_type="small_molecule")) - set(compounds) == {
+    assert sab.list_properties(card_type="small_molecule") == compounds
+    assert {
         "chembl_id",
         "aromatic_rings",
         "chebi_id",
         "chemical_classes",
         "chemical_roles",
-    }
-    assert {
         "molar_solubility",
         "rotatable_bonds",
         "inchi",

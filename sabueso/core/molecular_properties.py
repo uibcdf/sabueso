@@ -504,12 +504,18 @@ def _chemical_terms(card, pin, *, cite, path):
             )
     items, support = [], {}
     omitted = field["state"] in ("retained_empty", "unrecognized_shape")
+    incomplete = False
     for row in classification["rows"]:
         if row["field_path"] != path:
             continue
         if row["state"] != "source_supported":
             omitted = True
             continue
+        if (
+            row["assignment"] in ("not_stated", "unrecognized")
+            or None in row["categories"].values()
+        ):
+            incomplete = True
         value = row["value"]
         items.append(
             {
@@ -533,6 +539,10 @@ def _chemical_terms(card, pin, *, cite, path):
     if omitted:
         answer = replace(
             answer, status="partial", reason="chemical_membership_unverified"
+        )
+    elif incomplete:
+        answer = replace(
+            answer, status="partial", reason="chemical_role_scope_incomplete"
         )
     return replace(answer, selection_rule=rule)
 
@@ -1045,6 +1055,7 @@ class Property:
     acquire_pdb_entry: bool = False
     local_capture: bool = False
     direct: bool = False
+    linked_source: str | None = None
 
     def types_for(self, category):
         return self.card_types if category == "cards" else self.tile_types
@@ -1375,6 +1386,8 @@ PROPERTIES = {
         partial(_card_field, path="identifiers.chembl", project=_card_text),
         "The retained ChEMBL molecule identifier.",
         card_types=("small_molecule",),
+        direct=True,
+        linked_source="ChEMBL",
     ),
     "aromatic_rings": Property(
         partial(
@@ -1384,21 +1397,29 @@ PROPERTIES = {
         ),
         "The reported aromatic ring count.",
         card_types=("small_molecule",),
+        direct=True,
+        linked_source="ChEMBL",
     ),
     "chebi_id": Property(
         partial(_card_field, path="identifiers.chebi", project=_card_text),
         "The retained ChEBI accession.",
         card_types=("small_molecule",),
+        direct=True,
+        linked_source="ChEBI",
     ),
     "chemical_classes": Property(
         partial(_chemical_terms, path="annotations.chemical_classes"),
         "ChEBI classes with verified membership for this chemical identity.",
         card_types=("small_molecule",),
+        direct=True,
+        linked_source="ChEBI",
     ),
     "chemical_roles": Property(
         partial(_chemical_terms, path="annotations.chemical_roles"),
         "ChEBI roles with reported categories and direct or inherited assignment when supported.",
         card_types=("small_molecule",),
+        direct=True,
+        linked_source="ChEBI",
     ),
     "synonyms": Property(
         partial(

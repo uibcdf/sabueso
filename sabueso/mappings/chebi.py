@@ -73,10 +73,39 @@ def map_chebi_identity(
         mapping["fields"][path] = value
         mapping["field_source_assertions"][path] = [made["id"]]
 
-    relations = (data.get("ontology_relations") or {}).get("outgoing_relations") or []
-    direct_roles = {
-        r.get("final_id") for r in relations if r.get("relation_type") == "has role"
-    }
+    outgoing = (data.get("ontology_relations") or {}).get("outgoing_relations")
+    if outgoing is not None and not isinstance(outgoing, list):
+        raise ConnectorError("ChEBI outgoing_relations must be a native list or null.")
+    relations = outgoing or []
+    direct_roles = set()
+    for relation in relations:
+        if relation.get("relation_type") == "has role":
+            target = relation.get("final_id")
+            if type(target) is not int or target <= 0:
+                raise ConnectorError("Invalid ChEBI role relation target.")
+            direct_roles.add(target)
+
+    def role_value(role):
+        number = role.get("id")
+        accession = role.get("chebi_accession") or f"CHEBI:{number}"
+        if not isinstance(accession, str) or not re.fullmatch(
+            r"CHEBI:[1-9][0-9]*", accession
+        ):
+            raise ConnectorError("Invalid ChEBI role identifier.")
+        if number is not None and accession != f"CHEBI:{number}":
+            raise ConnectorError("ChEBI role identifiers disagree.")
+        value = {"chebi_id": accession, "name": role.get("name")}
+        if outgoing is not None:
+            value["direct"] = int(accession.split(":")[1]) in direct_roles
+        for flag in ("biological_role", "chemical_role", "application"):
+            if role.get(flag) is not None:
+                if type(role[flag]) is not bool:
+                    raise ConnectorError(
+                        f"ChEBI {flag} must be a native Boolean or null."
+                    )
+                value[flag] = role[flag]
+        return value
+
     field("identifiers.chebi", chebi_id)
     for path, value in descriptive.items():
         field(path, value)
@@ -91,14 +120,7 @@ def map_chebi_identity(
     field(
         "annotations.chemical_roles",
         [
-            {
-                "chebi_id": role.get("chebi_accession") or f"CHEBI:{role.get('id')}",
-                "name": role.get("name"),
-                "direct": role.get("id") in direct_roles,
-                "biological_role": bool(role.get("biological_role")),
-                "chemical_role": bool(role.get("chemical_role")),
-                "application": bool(role.get("application")),
-            }
+            role_value(role)
             for role in sorted(
                 data.get("roles_classification") or [], key=lambda r: r.get("id") or 0
             )

@@ -139,6 +139,51 @@ These fields work independently of the optional BigSolDB snapshot.
 When the snapshot is unconfigured, a combined request returns `not_queried`
 for both solubility properties and preserves verified PubChem answers.
 
+## Linked chemical records
+
+All 20 small-molecule properties in the [census](decks.md#queryable-properties)
+also work directly with a SMILES or a molecular system. Ask for the fields
+you need. To inspect the ChEBI roles and the ChEMBL record of the compound
+in the preceding example, use the same molecular input.
+
+```python
+linked = sab.get(
+    caffeine,
+    chembl_id=True,
+    aromatic_rings=True,
+    chebi_id=True,
+    chemical_classes=True,
+    chemical_roles=True,
+    output="both",
+)
+for field, (answer,) in linked.items():
+    print(field, answer.status, answer.value, answer.reason)
+    link = (answer.binding or {}).get("chemical_link")
+    if link:
+        print(link["source"], link.get("identifiers"), link["inchikey"])
+```
+
+Sabueso follows UniChem links for the standard InChIKey stated by PubChem.
+Only the requested databases are contacted. ChEMBL supplies its molecule
+identifier and aromatic ring count. ChEBI supplies its accession, classes
+and roles. Each target must confirm the identifier and the same standard
+InChIKey. An explicitly confirmed secondary ChEBI accession returns its
+primary accession.
+
+When UniChem lists several distinct identifiers for one database, that
+column is `ambiguous`. When it lists none, `unichem_link_not_stated`
+describes the link coverage. The molecule could still have a record
+elsewhere. One unavailable database leaves the other columns usable.
+PubChem properties such as `rotatable_bonds` keep their original method
+and value even if ChEMBL is also consulted.
+
+Use `answer.sources` for the statements behind the value and
+`answer.binding["chemical_link"]` for the identity checks and responses.
+When ChEBI omits the relations needed for role assignment,
+`assignment` is `not_stated`. Missing category flags return `None`.
+[Reading a captured compound](decks.md#inspect-a-small-molecule) uses
+only the records already on the Card.
+
 ## Solubility measurements
 
 Download the original `BigSolDBv2.0.csv` from the [BigSolDB 2.0 deposit](https://zenodo.org/records/15094979).

@@ -407,7 +407,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 
 #### `small_molecule` Cards
 
-Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp`, `pubchem_cid`, `inchi`, `connectivity_smiles`, `rotatable_bonds`, `molar_solubility`.
+Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp`, `pubchem_cid`, `inchi`, `connectivity_smiles`, `rotatable_bonds`, `molar_solubility`, `chembl_id`, `aromatic_rings`, `chebi_id`, `chemical_classes`, `chemical_roles`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -530,6 +530,8 @@ and a verified link to the chemical identity of the Card. Roles retain
 direct or inherited assignment when stated. Use
 `card.chemical_classification()` to inspect unsupported memberships and
 identity checks. Reading these Card fields does not fetch additional sources.
+For direct retrieval from a molecular system or SMILES, see
+[linked chemical records](direct_properties.md#linked-chemical-records).
 
 ## Read small-molecule solubility
 

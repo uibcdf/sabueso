@@ -67,6 +67,9 @@ def _options(
     uniprot_client,
     uniparc_client,
     pubchem_client,
+    unichem_client,
+    chembl_client,
+    chebi_client,
     ccd_client,
     bigsoldb_client,
     pdbe_kb_client,
@@ -374,6 +377,9 @@ def get(
     uniprot_client=None,
     uniparc_client=None,
     pubchem_client=None,
+    unichem_client=None,
+    chembl_client=None,
+    chebi_client=None,
     ccd_client=None,
     bigsoldb_client=None,
     solvent=None,
@@ -389,7 +395,8 @@ def get(
     clues alone return one answer per property. Use output="both" for supporting
     statements, unresolved candidates and source coverage. Filter solubility
     and molar_solubility by solvent name or by an exact temperature or
-    inclusive pair of temperatures with units.
+    inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
+    properties follow UniChem links after PubChem identity verification.
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
     filters = solubility_conditions(keys, solvent, temperature)
@@ -406,6 +413,9 @@ def get(
         uniprot_client,
         uniparc_client,
         pubchem_client,
+        unichem_client,
+        chembl_client,
+        chebi_client,
         ccd_client,
         bigsoldb_client,
         pdbe_kb_client,
@@ -467,6 +477,9 @@ def get(
         pubchem_client,
         bigsoldb_client,
         filters,
+        unichem_client=unichem_client,
+        chembl_client=chembl_client,
+        chebi_client=chebi_client,
     )
     if form not in (NATIVE, PDB):
         indices, row = _single_input(msm, system, form, select, keys, protein, compound)

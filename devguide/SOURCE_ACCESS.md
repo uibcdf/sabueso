@@ -18,6 +18,33 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Linked chemical records
+
+The [direct getter](../docs/content/user/direct_properties.md#linked-chemical-records)
+uses `unichem_record_identity@1` for properties declared with a linked source
+in the census. Start from the PubChem compound verified for the selected
+molecule. Read its supported standard InChIKey and ask UniChem once per
+key. Check the returned key and the recorded compound count before using
+any link. Preserve multiple identifiers as ambiguous and distinguish a
+missing link from a failed request.
+
+Fetch the single linked identifier from the requested source. Check the
+returned identifier and the target's own standard InChIKey. A secondary
+ChEBI identifier requires both an explicit primary redirect and membership
+in that primary entry's secondary IDs. A missing target, a disagreement or
+an archive gap affects only fields that depend on that lookup. Cache the
+target Card within the query and apply the same property reader used by
+captured Cards. A ChEMBL request leaves the existing PubChem descriptor
+columns unchanged.
+
+The answer's citations refer to the target Card pin. The binding retains
+the PubChem record and pin, with a separate `chemical_link` containing the
+rule, key, PubChem assertion IDs, requested source and available UniChem
+and target envelopes. ChEBI role assignments require outgoing relations.
+An omitted category stays unknown and a non-Boolean category is invalid.
+These checks affect new reads. Previously saved statements remain unchanged.
+[Source selection, identity and replay regressions](../tests/core/test_direct_chemical_links_offline.py)
+
 ## Exact PDB revisions
 
 The [RCSB mirror of the wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)

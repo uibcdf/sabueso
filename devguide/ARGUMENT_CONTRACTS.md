@@ -964,6 +964,13 @@ The older rule and the shared `residue_map` digester retain their existing scope
 `include_aliases`. A Tile selector is incompatible with direct discovery.
 The full captured census remains the default.
 
+The small-molecule flags `chembl_id`, `aromatic_rings`, `chebi_id`,
+`chemical_classes` and `chemical_roles` on `sabueso.get` reuse
+`unichem_client`, `chembl_client` and `chebi_client`. Each accepts an
+injected source client or the default `None`. Supplying a client alone
+never requests a property. Card and Deck getters use captured statements
+for these flags. [Identity checks](SOURCE_ACCESS.md#linked-chemical-records)
+
 ### Solubility conditions
 
 A request for `solubility` or `molar_solubility` accepts two optional
