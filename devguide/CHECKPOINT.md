@@ -8,6 +8,33 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Constructs by chain and assembly occurrence
+
+For [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and
+[#175](https://git.uibcdf.org/MolI/sabueso/issues/175),
+[`Card.compare_constructs`](SOURCE_ACCESS.md#deposited-construct-correspondence)
+checks a supplied PDB entry locally. The original PDB declarations remain
+on their native axes. No identity transfer or assembly selection occurs.
+The [offline regressions](../tests/core/test_construct_comparison_offline.py)
+cover the native 1TCD groups, altered coordinates, 3QST generation, 3KRS
+reopening and the unresolved 1MSS length difference. In 1MSS the stated
+six deletions leave one position unexplained in the 243-to-250 span.
+
+On 2026-12-14 UTC, Linux checks in `MolI_dev@3.14` also replayed public
+entry records without network access. MolSysMT `31874772` read the
+original 3KRS and 5ZG4 BinaryCIF files. The additional public entry
+checks are separate from the tracked fixtures. The directed Linux
+selection passed 587 cases, including the 27 construct regressions.
+Two warnings came from the unavailable UniRef control. The strict
+HTML build and Card shape check passed.
+
+| Entry | Result |
+| --- | --- |
+| 5ZG4 1.1 | Four chains and two assemblies. Construct 21–176 and 177–269 map to 1–156 and 160–252. Positions 157–159 are declared deletions. The single GraphQL span differs. The original model verified 245, 243, 241 and 242 groups on A through D. |
+| 5ZFX, 5ZG5, 5ZGA 1.1 | Each chain has four, six and five supported substitutions respectively. Only 5ZGA among these controls has the same deletion range. |
+| 3KRS 1.3 | Both chains map 22–271 onto the complete versioned RefSeq axis. Each has 249 observed reference positions and lacks coordinates for position 1. All 18 occurrences remain visible, including two sodium and twelve UNX instances. |
+| 4FF7 1.3, 1NEY 1.4 | An independent RefSeq control verified both 4FF7 chains with one declared substitution each. A different declared taxon prevents assignment of either 1NEY chain. |
+
 ## Independent reference histories
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

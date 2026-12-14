@@ -15,6 +15,7 @@ HEADER_BYTES = 8 * 1024**2
 HEADER_EXPANDED_BYTES = 64 * 1024**2
 ENTITY_CATEGORIES = ("entity", "struct_asym", "entity_poly", "pdbx_entity_nonpoly")
 SCHEMES = ("pdbx_poly_seq_scheme", "pdbx_nonpoly_scheme", "pdbx_branch_scheme")
+REVISION_MISMATCH = "The GraphQL and archive header revisions differ."
 
 
 class _HeaderBuilder(ET.TreeBuilder):
@@ -165,7 +166,7 @@ def _merge_inventory(accession, graph_revision, entities, header):
     if graph_revision is None or latest is None:
         raise ValueError("The source revision is unavailable.")
     if latest != graph_revision:
-        raise ValueError("The GraphQL and archive header revisions differ.")
+        raise ValueError(REVISION_MISMATCH)
     declared = _by_id(categories["entity"], "id")
     asyms = _by_id(categories["struct_asym"], "id")
     polymers = _by_id(categories.get("entity_poly", []), "entity_id")

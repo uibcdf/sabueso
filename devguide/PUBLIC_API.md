@@ -73,6 +73,10 @@
   from that captured resource. [Source contract](SOURCE_ACCESS.md#public-exploration-of-a-source-result-planned)
 - `Card.assembly_candidates()` reads biological assembly occurrences, target
   alignment and ligand membership for the entries linked to the exact Card.
+- `Card.compare_constructs(pdb_entry, *, structure_references=None,
+  molecular_system=None, coordinate_source=None, operation_budget=100000)`
+  checks local correspondence by chain and assembly occurrence for an exact
+  UniProt or RefSeq Card. [Examples and range semantics](../docs/content/user/structures.md#compare-a-deposited-construct-with-a-protein-card)
 - `Card.predicted_structures(include_confidence=True)` gives versioned links
   when the stored record names the confidence artifacts.
   `sabueso.get_prediction_confidence()` captures one supplied model in a Tile

@@ -1161,6 +1161,36 @@ class Card:
         return explain_oligomer(self, agreement_rule)
 
     @arg_digest()
+    def compare_constructs(
+        self,
+        pdb_entry,
+        *,
+        structure_references=None,
+        molecular_system=None,
+        coordinate_source=None,
+        operation_budget=DEFAULT_OPERATION_BUDGET,
+        skip_digestion=False,
+    ):
+        """Check each deposited construct against this exact protein Card.
+
+        Supply a captured PDB entry Tile. RefSeq Cards also require their
+        detached refseq_structure_references() report. To check coordinate
+        groups supply both a native MolSys and its local .bcif.gz file.
+        Occurrence chain_index values address the returned chains list.
+        This operation is local and leaves both inputs unchanged.
+        """
+        from .construct_comparison import compare_constructs
+
+        return compare_constructs(
+            self,
+            pdb_entry,
+            structure_references,
+            molecular_system,
+            coordinate_source,
+            operation_budget,
+        )
+
+    @arg_digest()
     def assembly_candidates(
         self,
         structure_ref=None,

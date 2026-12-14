@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Verify deposited chains before interpreting differences (2026-12-14)
+
+For [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and
+[#175](https://git.uibcdf.org/MolI/sabueso/issues/175), keep one
+[local operation](SOURCE_ACCESS.md#deposited-construct-correspondence)
+for UniProt and RefSeq. Original statements, verified segments, residue
+observations and a supplied MolSys each have distinct support. A shared
+chain may participate in several operator occurrences. Keep all members
+and let the consumer decide which assembly to use. No new sequence
+alignment algorithm or identity merge is required.
+
 ## Keep reference histories optional and independent (2026-12-14)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

@@ -34,6 +34,7 @@ and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
 | [#124](https://git.uibcdf.org/MolI/sabueso/issues/124) and [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | Both source tags are available. Preserve source and package qualification separately. The Explorer still needs an independent task-only researcher session under #153. |
 | [#149](https://git.uibcdf.org/MolI/sabueso/issues/149) and [#152](https://git.uibcdf.org/MolI/sabueso/issues/152) | [Sketcher decisions D53–D55](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/e481cdfafa736b1ac73338589f8d84173c175b3c/devguide/DECISIONS.md) cover editable preparation and the accepted 1BRS Qt budgets. The provider retired speech from its scope. Keep the earlier Orca observations as historical results. |
 | [#155](https://git.uibcdf.org/MolI/sabueso/issues/155) | All 12 [documented bundles](README.md#shared-development-data) passed manifest digest, payload hash and size checks on Ixtlilton (620 files). Revisit a bundle when its owner supersedes an input. |
+| [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and [#175](https://git.uibcdf.org/MolI/sabueso/issues/175) | [Local construct comparisons](CHECKPOINT.md#constructs-by-chain-and-assembly-occurrence) preserve the native reference axis and distinguish construct gaps from missing observations. Consumer review remains separate. |
 
 The recovered reports for [typed qualifiers #137](https://git.uibcdf.org/MolI/sabueso/issues/137),
 [retained filters #143](https://git.uibcdf.org/MolI/sabueso/issues/143),

@@ -9,8 +9,10 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 
 The [RefSeq references](CHECKPOINT.md#structural-references-for-exact-refseq-cards)
 follow-up to [#168](https://git.uibcdf.org/MolI/sabueso/issues/168) is
-implemented. Keep structural links, molecular identity, coordinate mapping
-and template selection separate. Praxis owns selection.
+implemented. [Construct comparisons](CHECKPOINT.md#constructs-by-chain-and-assembly-occurrence)
+now check the selected entry for both UniProt and RefSeq. Keep structural
+links, molecular identity, coordinate mapping and template selection
+separate. Praxis owns selection.
 
 Both [legacy Card integrity cases](CHECKPOINT.md#legacy-card-integrity)
 from [#131](https://git.uibcdf.org/MolI/sabueso/issues/131) now have

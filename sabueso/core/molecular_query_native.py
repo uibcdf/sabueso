@@ -261,7 +261,14 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
 
 
 def captured_coordinate_bindings(
-    scope, system, source, tiles, *, capture_groups, include_deposited=False
+    scope,
+    system,
+    source,
+    tiles,
+    *,
+    capture_groups,
+    include_deposited=False,
+    construct_axis=False,
 ):
     """Check the native system against an archive model held by the Deck."""
     from sabueso.tools.db.rcsb import COORDINATE_REFERENCE_EXPANDED_BYTES
@@ -288,6 +295,7 @@ def captured_coordinate_bindings(
         capture_groups=capture_groups,
         check_positions=True,
         include_deposited=include_deposited,
+        construct_axis=construct_axis,
     )
 
 
@@ -376,6 +384,7 @@ def _archive_bindings(
     original=None,
     include_deposited=False,
     allow_fragment=False,
+    construct_axis=False,
 ):
     msm = scope.msm
     entries = _rows(container, "entry")
@@ -458,6 +467,12 @@ def _archive_bindings(
         ):
             return {}, "coordinate_positions_mismatch"
 
+    if construct_axis:
+        # Read label_seq_id only after verifying every original atom and position.
+        # UniProt alignments may contain gaps or refer to another accession.
+        from .construct_coordinates import deposited_groups
+
+        return deposited_groups(native, by_id, tile), None
     axes, accession_coverage = _axes(
         container, tile, allow_accession_only=include_deposited and not capture_groups
     )

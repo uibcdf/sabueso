@@ -305,6 +305,46 @@ Rebuilding a Card under a different archive mode can change its
 recorded quality and therefore its snapshot. Runtime acquisition IDs
 are specific to the invocation.
 
+## Deposited construct correspondence
+
+Use [`Card.compare_constructs`](../docs/content/user/structures.md#compare-a-deposited-construct-with-a-protein-card)
+with a captured PDB Tile. The local rule
+`deposited_construct_correspondence@1` preserves the Card and Tile pins,
+the source revision, the GraphQL record digest, the PDBML file hash and
+the original difference statements. It reads no network source. A report
+can be reproduced from the two saved objects, the detached RefSeq report
+when applicable, and the same optional coordinate inputs.
+
+- For UniProt, require the Card's supported PDB link and the exact
+  accession on the deposited entity. For RefSeq, bind both MMDB assertions
+  to the original accession.version and that Card pin. Require the native
+  taxon and an exact ordered locus among the source gene names. Keep the
+  historical UniProt identifier on the declaration only.
+- Require one unambiguous author and label correspondence, the same
+  construct letters in both entry representations, and the full reference
+  letters in `struct_ref` starting at position one. A matching sequence
+  establishes the letter axis after source binding. It cannot identify a
+  protein on its own or establish the version number of a historical file.
+- Check the scope and order of each `struct_ref_seq` span. Remove only
+  explicitly declared gaps from the corresponding axes. Check each
+  paired difference against both original letters and the per-chain
+  `struct_ref_seq_dif` record. Leave unexplained lengths, ambiguous spans,
+  unsupported residues and competing assignments without a map. The
+  original `canonical_position` fields stay empty. GraphQL spans remain
+  visible even when they disagree with these segments.
+- The overall `status` describes chain correspondence. Check each
+  `chains` row for its own outcome and support. `assembly_status` describes
+  the declarations. Each occurrence indexes its chain if applicable.
+  An incomplete target count reports only the number verified so far.
+  A transformed instance requires generation. No admission or ranking
+  decisions occur here.
+- `scheme` reads declared residue observations. Optional `coordinates`
+  checks the complete single-model native system against the local
+  BinaryCIF, including version, atom sites and positions. After that
+  check, bind each native group by label, entity, author, residue and
+  construct position. Require the observed positions to agree with the
+  scheme. A coordinate conflict leaves the original declaration available.
+
 ## HTTP response lifetime (#151)
 
 The shared transport closes transient `HTTPError` responses that it discards

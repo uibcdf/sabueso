@@ -661,6 +661,14 @@ taxonomy, native totals/pages/releases and scope are validated independently.
   domain reads the options from the signatures of the protein, small-molecule and
   legacy disease card tools. The selected tool validates its own options.
 
+`Card.compare_constructs` requires a captured PDB entry Tile. The
+`structure_references` argument accepts a dictionary or `None`. Require
+the exact detached report for RefSeq and omit it for UniProt. Accept
+`molecular_system` and `coordinate_source` together for native coordinate
+checks with a local `.bcif.gz` file. Apply the assembly operation budget
+before expanding occurrences. Verify pins, source assertions and revision
+scope even when argument digestion is skipped.
+
 ## Decorated functions
 
 `tests/core/test_argument_contracts_offline.py` discovers them. It finds every `get_*`

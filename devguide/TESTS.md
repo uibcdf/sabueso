@@ -984,6 +984,14 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 
 ## Behavior-based gate selection
 
+For construct correspondence include `test_construct_comparison_offline.py`,
+RefSeq Cards and structural references, assembly candidates and source
+support, operator and occurrence checks, Card location, molecular query,
+PDB Decks, source acquisition, archive and argument contracts. Exercise
+the real 1TCD model, inconsistent coordinates, the distinct 3KRS axes,
+unexplained 1MSS differences and a generated 3QST occurrence. Keep
+receipt checks for other public entries separate from committed fixtures.
+
 For repository files and template discovery run the SWISS-MODEL metadata
 and bundle tests, RCSB homologs, acquisition and archive tests, assembly
 candidates and source support, RefSeq Cards, argument contracts and source

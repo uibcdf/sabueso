@@ -396,6 +396,76 @@ until a separate correspondence establishes it. `not_stated` indicates a
 complete header without this category. `unavailable` indicates that the
 required header could not be verified.
 
+### Compare a deposited construct with a protein Card
+
+Use `compare_constructs` when the construct may contain a tag, substitution
+or gap. The comparison runs locally on the Card and an entry Tile. Start
+with a UniProt Card and a PDB entry it cites.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("uniprot:P52270")
+entry = sab.get_tile("1TCD")
+report = card.compare_constructs(entry)
+for assembly in report["assemblies"]:
+    print(assembly["assembly_id"], assembly["representation"])
+    for copy in assembly["occurrences"]:
+        index = copy["chain_index"]
+        if index is None:
+            continue
+        chain = report["chains"][index]
+        print(copy["label_asym_id"], copy["operator_ids"], chain["status"])
+        if chain["status"] == "verified":
+            print(chain["segments"], chain["deleted_reference_ranges"])
+            print(chain["scheme"].get("unobserved_reference_ranges"))
+```
+
+All ranges are one-based and inclusive. In 1TCD, construct positions
+1–249 correspond to Card positions 3–251. The first two Card positions
+lie outside the declaration. Chain A includes position 3 in its construct
+but lacks an observation there. Neither finding establishes a deletion.
+
+| Field on a verified chain | Meaning |
+| --- | --- |
+| `segments` | Contiguous pairs of construct and Card ranges. A declared gap breaks the segment. |
+| `substitutions` | Paired positions with different letters and supporting declarations. |
+| `deleted_reference_ranges` | Positions explicitly absent from the construct. |
+| `inserted_construct_ranges`, `expression_tag_ranges` | Construct-only positions and the subset declared as expression tags. |
+| `unmapped_reference_ranges`, `unmapped_construct_ranges` | Positions outside the verified correspondence with no assigned difference. |
+| `scheme` | Observations according to the deposited residue scheme. Check its own status. |
+| `coordinates` | Results of checking a specific molecular system. Defaults to `not_queried`. |
+
+To check the actual groups, supply a native MolSys and the original
+local BinaryCIF file together. The following example assumes that you
+already have the file for the same PDB revision.
+
+```python
+import molsysmt as msm
+
+path = "1tcd.bcif.gz"
+system = msm.convert(path)
+checked = card.compare_constructs(
+    entry, molecular_system=system, coordinate_source=path
+)
+for chain in checked["chains"]:
+    coordinates = chain["coordinates"]
+    if coordinates["status"] == "verified":
+        print(coordinates["groups"][0])
+```
+
+The group, molecule and chain indices in `groups` are zero-based MolSys
+indices. An occurrence's `chain_index` instead addresses the report's
+`chains` list. A transformed copy shares its source chain. An assembly
+marked `requires_generation` needs its declared operators applied before
+the corresponding physical copies exist. The comparison generates none.
+
+Keep `graph_alignments` and `deposited_alignments` separate. When their
+spans differ, inspect `graph_alignment_status` and the original
+`construct_differences`. The comparison uses the checked sequence and
+explicit gaps. It leaves uncertain chains without a position map.
+See also [the exact RefSeq workflow](decks.md#find-structural-references-without-loading-structures).
+
 ### Compare a reviewed publication with a specific assembly
 
 Pass reviewed claims with `assembly_claims` on `Card.assembly_candidates()`

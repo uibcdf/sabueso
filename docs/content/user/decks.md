@@ -105,6 +105,7 @@ as `refseq_client`, alongside fixture RCSB and UniProt clients.
 Ask the exact RefSeq Card for a separate report when you need links.
 
 ```python
+card = sab.get_card("refseq:XP_628120.1")
 references = card.refseq_structure_references()
 experimental = references["experimental"]
 predicted = references["predicted"]
@@ -123,6 +124,25 @@ Chain identity, sequence correspondence and template suitability need
 separate checks. To fetch a PDB Tile, choose a row and call
 `sab.get_tile(row["entry_ref"])`. The lookup leaves `card.pdb_entries()`
 and the Card snapshot unchanged.
+
+To check individual chains, use that same Card and its detached report.
+If the Card already has a PDB context, reuse the exact Tile that supplied it.
+
+```python
+entry = sab.get_tile("3KRS")
+comparison = card.compare_constructs(entry, structure_references=references)
+for chain in comparison["chains"]:
+    print(chain["label_asym_id"], chain["status"], chain.get("segments"))
+for assembly in comparison["assemblies"]:
+    print(assembly["target_copies"], assembly["ligands"]["status"])
+```
+
+In the 3KRS capture, both chains map construct positions 22–271 to
+RefSeq positions 1–250. The MMDB link, source taxon, ordered locus and
+complete deposited reference support the correspondence. The historical
+UniProt identifier remains a deposit annotation. The assembly retains
+all occurrences including sodium and UNX. See the [construct comparison](structures.md#compare-a-deposited-construct-with-a-protein-card)
+for coordinate checks and the meaning of missing positions.
 
 Inspect `predicted["pointers"]` for the matching UniProtKB records.
 Sabueso asks AlphaFold DB for metadata, including complexes, only for
