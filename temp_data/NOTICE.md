@@ -11,13 +11,14 @@ PDBML data are [CC0 1.0](https://www.wwpdb.org/about/usage-policies).
 | [`rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz`](https://files-versioned.rcsb.org/pdb_versioned/data/entries/q3/pdb_00003q37/pdb_00003q37_xyz-no-atom_v1-3.xml.gz) | 2026-12-12 16:32:41 | 46586 | `d549515401f2605176f01c0600da500099da925eacedcca4fdda93f3a17ae9df` |
 | [`rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz`](https://files-versioned.rcsb.org/pdb_versioned/data/entries/hh/pdb_00004hhb/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz) | 2026-12-12 16:32:41 | 101959 | `6fcae18a2c1dc2b185f260204b840be842b0f243f38358c911734b88578bace6` |
 
-The two `unisave/` files are unmodified public UniProtKB flat files for
-P52270. Credit the UniProt Consortium under
-[CC BY 4.0](https://rest.uniprot.org/help/license). Both responses reported
-service release `2026_04` and the records state sequence version 1.
+The `unisave/` files contain the unmodified public index and two UniProtKB
+flat files for P52270. Credit the UniProt Consortium under
+[CC BY 4.0](https://rest.uniprot.org/help/license). All three responses reported
+service release `2026_04`. Both flat files state sequence version 1.
 
 | Original | Retrieved UTC | Bytes | SHA-256 |
 | --- | --- | --- | --- |
+| [`unisave/P52270.json`](https://rest.uniprot.org/unisave/P52270?format=json) | 2026-12-14 14:47:26 | 27554 | `bd493e2703f034f34d002322d87a127fac88a9b703dfa5c458a4decec4e5f940` |
 | [`unisave/P52270.v119.txt`](https://rest.uniprot.org/unisave/P52270?format=txt&versions=119) | 2026-12-12 03:55:19 | 8646 | `a033bf3b9d69520550b28c4efbc9d2c12e90d55b05e4cbe0c2d4fe1f6383558e` |
 | [`unisave/P52270.v120.txt`](https://rest.uniprot.org/unisave/P52270?format=txt&versions=120) | 2026-12-12 03:55:05 | 8661 | `7f42fd52c47a27945a1f2b8c71767884e8638bbb188f852b5b176346b1d11400` |
 
@@ -169,6 +170,7 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `unisave/P52270.json` | Original [UniSave index](https://rest.uniprot.org/unisave/P52270?format=json) with 121 entry versions. | 2026_04 | 2026-12-14 UTC | [CC BY 4.0](https://rest.uniprot.org/help/license). Credit UniProt Consortium. |
 | `refseq_context/refseq/NP_010335.1.xml` | NCBI Protein EFetch XML for [NP_010335.1](https://www.ncbi.nlm.nih.gov/protein/NP_010335.1). | NP_010335.1 | 2026-12-11 UTC | NCBI-authored RefSeq record under the [NCBI data policy](https://www.ncbi.nlm.nih.gov/home/about/policies/). Credit NCBI and NLM. |
 | `refseq_context/mmdb/NP_010335.1.json`, `refseq_context/mmdb/102190_21871_21870_16586_3383_3124_2976_2490.json` | Original [NCBI MMDB](https://www.ncbi.nlm.nih.gov/structure/) ELink and ESummary records for eight PDB links. | E-utilities JSON 0.3 | 2026-12-11 UTC | [NCBI data policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) and [CC0 PDB metadata](https://www.rcsb.org/pages/usage-policy). Credit NCBI, NLM and wwPDB. |
 | `refseq_context/uniprot/refseq/NP_010335.1.json` | [UniProtKB](https://rest.uniprot.org/uniprotkb/search?query=xref%3Arefseq-NP_010335.1&format=json&size=100&fields=accession%2Cxref_refseq%2Cxref_alphafolddb) results re-encoded with the query, total and release headers. | 2026_04 | 2026-12-11 UTC | [CC BY 4.0](https://www.uniprot.org/help/license). Credit UniProt Consortium. |

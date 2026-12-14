@@ -1,12 +1,32 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-12**. Start from `main` in
+Current working-state checkpoint is **2026-12-14**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
 Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
+
+## UniProtKB entries by release date
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+the [TcTIM example](../examples/user_journeys/uniprot_history.py)
+now selects the exact UniSave record by day. On 2026-12-14 UTC, the
+public service returned 121 consecutive versions for P52270. The index
+and the two selected files matched the [frozen originals](../temp_data/NOTICE.md).
+The four requests replayed with transport blocked, preserving both
+retrieval times for the index and the full selection results.
+
+| Requested day | Entry version | First release day | Sequence version | Coverage |
+| --- | --- | --- | --- | --- |
+| 2026-09-01 | 119 | 2026-06-10 | 1 | `between_revisions` |
+| 2026-09-02 | 120 | 2026-09-02 | 1 | `on_revision_date` |
+
+The public P60174 and P00938 indexes were also checked separately.
+They ended at versions 213 and 52 respectively. A query for 2026-12-14
+gave `last_recorded` for each. The last reported release for P00938 was
+2003-12-15. See [scope and limits](SOURCE_ACCESS.md#uniprotkb-entry-by-release-date).
 
 ## PDB revisions by release date
 

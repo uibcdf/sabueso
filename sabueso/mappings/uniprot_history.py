@@ -1,4 +1,4 @@
-"""Native UniSave flat files with explicit UniProtKB entry and sequence versions."""
+"""Native UniSave version histories and exact UniProtKB flat files."""
 
 import hashlib
 import re
@@ -20,6 +20,10 @@ def version_url(identifier, version):
     )
 
 
+def versions_url(identifier):
+    return f"https://rest.uniprot.org/unisave/{identifier}?format=json"
+
+
 def accession(identifier):
     if (
         not isinstance(identifier, str)
@@ -28,6 +32,94 @@ def accession(identifier):
     ):
         raise ConnectorError("UniSave requires one base UniProtKB accession.")
     return identifier.upper()
+
+
+def _release_date(value):
+    """Read UniSave's English month abbreviations independently of the locale."""
+    match = re.fullmatch(r"([0-9]{2})-([A-Za-z]{3})-([0-9]{4})", value)
+    if not match:
+        raise ValueError("Invalid UniSave release date.")
+    day, month, year = match.groups()
+    return date(int(year), MONTHS.index(month.upper()) + 1, int(day)).isoformat()
+
+
+def entry_history(record, identifier):
+    """Check a single-accession index and preserve each original row location."""
+    if not isinstance(record, dict) or set(record) != {"results"}:
+        raise ConnectorError("Expected one complete UniSave history response.")
+    rows = record["results"]
+    if not isinstance(rows, list) or not rows:
+        raise ConnectorError("UniSave supplied no verifiable entry history.")
+    revisions = []
+    try:
+        for index, row in enumerate(rows):
+            if not isinstance(row, dict) or row["accession"] != identifier:
+                raise ValueError("Unexpected UniSave accession.")
+            version = row["entryVersion"]
+            sequence = row["sequenceVersion"]
+            if type(version) is not int or type(sequence) is not int or sequence < 1:
+                raise ValueError("Invalid UniSave version numbers.")
+            if row["database"] not in ("Swiss-Prot", "TrEMBL") or any(
+                not isinstance(row[key], str) or not row[key].strip()
+                for key in ("name", "firstRelease", "lastRelease")
+            ):
+                raise ValueError("Missing UniSave name, database or release.")
+            first = _release_date(row["firstReleaseDate"])
+            last = _release_date(row["lastReleaseDate"])
+            if first > last or (first == last) != (
+                row["firstRelease"] == row["lastRelease"]
+            ):
+                raise ValueError("Inconsistent UniSave release span.")
+            revisions.append(
+                {
+                    "version": version,
+                    "revision_date": first,
+                    "last_release_date": last,
+                    "first_release": row["firstRelease"],
+                    "last_release": row["lastRelease"],
+                    "sequence_version": sequence,
+                    "name": row["name"],
+                    "database": row["database"],
+                    "record_index": index,
+                }
+            )
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ConnectorError(
+            f"Invalid UniSave history for {identifier}: {exc}"
+        ) from exc
+    revisions.sort(key=lambda row: row["version"])
+    for number, revision in enumerate(revisions, start=1):
+        if number != revision["version"]:
+            raise ConnectorError(
+                "UniSave entry versions must run from 1 without gaps or repeats."
+            )
+        if number > 1:
+            previous = revisions[number - 2]
+            if (
+                previous["last_release_date"] >= revision["revision_date"]
+                or previous["sequence_version"] > revision["sequence_version"]
+            ):
+                raise ConnectorError("Overlapping or inconsistent UniSave history.")
+    return revisions
+
+
+def check_selected_entry(data, revision):
+    """Bind an independently verified flat file to the selected index row."""
+    _, name, status, *_ = data["lines"]["ID"][0].split()
+    expected_status = (
+        "Reviewed;" if revision["database"] == "Swiss-Prot" else "Unreviewed;"
+    )
+    if (
+        data["entry_version"] != revision["version"]
+        or data["entry_date"] != revision["revision_date"]
+        or data["sequence_version"] != revision["sequence_version"]
+        or data["sequence_date"] > data["entry_date"]
+        or name != revision["name"]
+        or status != expected_status
+    ):
+        raise ConnectorError(
+            "The selected UniSave flat file disagrees with the version history."
+        )
 
 
 def _revision(line, kind):

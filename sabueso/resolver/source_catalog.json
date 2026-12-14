@@ -3686,7 +3686,7 @@
    "description": "Canonical protein sequences, isoforms, features, annotations and cross-references; the identity anchor of protein cards.",
    "since": "2026-02-06",
    "reason": "Protein identity anchor and primary annotation source.",
-   "access": "REST API (entries, search, explicit parent-declared isoform FASTA and exact UniSave entry versions)",
+   "access": "REST API (entries, search, explicit parent-declared isoform FASTA, UniSave history and entry versions by number or release day)",
    "limit": {
     "constant": "sabueso.tools.db.uniprot.SEARCH_SIZE",
     "of": "candidates of a name or gene search (kept low on purpose; more than this is ambiguous, and the resolution records search_truncated)",
@@ -6985,7 +6985,9 @@
     "get_functions": [
      "sabueso.tools.db.uniprot.get_canonical_sequence",
      "sabueso.tools.db.uniprot.get_entry",
+     "sabueso.tools.db.uniprot.get_entry_as_of",
      "sabueso.tools.db.uniprot.get_entry_version",
+     "sabueso.tools.db.uniprot.get_entry_versions",
      "sabueso.tools.db.uniprot.get_isoform_sequence",
      "sabueso.tools.db.uniprot.get_refseq_links"
     ],
@@ -7005,6 +7007,7 @@
      "repository": [
       "temp_data/frozen_cards/schema_0.3.13__P60174.json",
       "temp_data/frozen_cards/schema_0.3.14__P60174.json",
+      "temp_data/unisave/P52270.json",
       "temp_data/unisave/P52270.v119.txt",
       "temp_data/unisave/P52270.v120.txt",
       "temp_data/uniprot_isoforms/P60174-1.fasta",

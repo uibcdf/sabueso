@@ -213,6 +213,38 @@ Unsupported older formats raise a connector error. Each historical
 response is independent of the saved Card. Use `RetrievalArchive` to
 record the request for disconnected replay.
 
+### Which UniProtKB entry was recorded by a given date?
+
+Ask for a day when you know the accession but lack the entry version.
+Sabueso checks the [UniSave history](https://rest.uniprot.org/unisave/P52270?format=json)
+and selects the last version first released on or before that day.
+
+```python
+from sabueso.tools.db import uniprot
+
+result = uniprot.get_entry_as_of("P52270", "2026-09-02")
+print(result["coverage"], result["file_status"])
+if result["entry"] is not None:
+    entry = uniprot.UniProtResult(result["entry"])
+    print(entry.section("entry_version"), entry.section("sequence_version"))
+    sequence = uniprot.get_canonical_sequence(entry)
+    print(sequence["record"]["value"])
+```
+
+For TcTIM the selection changes from 119 on September 1 to 120 on
+September 2, 2026. Both entries give the same sequence. You can compare
+the 3Q37 lines above by reading the two verified entries offline.
+The report preserves the selected row in `revision`, the following row
+in `next_revision` and the index URL and SHA-256 in `basis["index"]`.
+
+Use `include_entry=False` to select from the index alone.
+`uniprot.get_entry_versions("P52270")["history"]` lists all returned
+versions in chronological order. Before the first release, `revision`
+is `None`. Beyond the final documented release, `last_recorded` leaves
+later changes and the accession's continued activity unknown. A missing
+file leaves the selected revision visible and `entry` empty. No current
+entry or replacement accession is substituted.
+
 ### Reading an exact PDB revision
 
 Ask the [wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)

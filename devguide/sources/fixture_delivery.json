@@ -1013,6 +1013,19 @@
       "terms_sha256": "c296f1b2388154c6d7f425b18b71df900cb4c6c7e827eafe26dd3b3c2021d9c6"
     },
     {
+      "path": "temp_data/unisave/P52270.json",
+      "source_id": "uniprot",
+      "sha256": "bd493e2703f034f34d002322d87a127fac88a9b703dfa5c458a4decec4e5f940",
+      "bytes": 27554,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
+      "basis": "Original UniSave version index under UniProt Consortium CC BY 4.0. File and attribution checked 2026-12-14 UTC in temp_data/NOTICE.md.",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
       "path": "temp_data/unisave/P52270.v119.txt",
       "source_id": "uniprot",
       "sha256": "a033bf3b9d69520550b28c4efbc9d2c12e90d55b05e4cbe0c2d4fe1f6383558e",

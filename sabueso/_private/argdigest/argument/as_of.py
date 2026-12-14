@@ -4,7 +4,7 @@ from sabueso._private.argdigest._shared import refuse
 
 
 def digest_as_of(as_of, caller=None):
-    """A calendar day with the precision of a PDB revision date."""
+    """A calendar day with the precision of the native release dates."""
     if type(as_of) is date:
         return as_of.isoformat()
     if isinstance(as_of, str):

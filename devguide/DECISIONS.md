@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Select a UniProtKB entry by first release day (2026-12-14)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`unisave_entry_as_of@1` selects within the returned history of one
+primary accession. Use entry release dates independently of sequence
+versions, retrievals and local save times. Preserve the date span, the
+next row and the index digest. Only a verified matching flat file can
+supply historical content. Missing files leave the selection intact.
+The final row covers its stated releases and leaves later activity
+unknown. Keep replacement accessions separate.
+[Controls](CHECKPOINT.md#uniprotkb-entries-by-release-date)
+
 ## Select PDB revisions by release day (2026-12-12)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

@@ -14,7 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Tuple
 from urllib.error import HTTPError, URLError
@@ -41,6 +41,7 @@ from sabueso.mappings.uniprot_isoforms import (
     select_isoform,
     validate_components,
 )
+from sabueso.tools.db import _unisave
 from sabueso.tools.db._http import json_response_budget, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 from sabueso.tools.source_snapshot import _json, load_source_snapshot
@@ -191,6 +192,10 @@ def _version_response(document, accession, version, retrieved_at, release=None):
 class OnlineUniProtClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @acquisition("UniProt", "entry_versions", summarize=_unisave.summarize)
+    def fetch_entry_versions(self, identifier):
+        return _unisave.download(identifier, self.timeout)
 
     @acquisition("UniProt", "entry_version", summarize=_version_summary)
     def fetch_entry_version(self, identifier, entry_version):
@@ -412,6 +417,14 @@ class FixtureUniProtClient:
         self.directory = Path(directory)
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
+
+    @acquisition(
+        "UniProt", "entry_versions", fixture=True, summarize=_unisave.summarize
+    )
+    def fetch_entry_versions(self, identifier):
+        return _unisave.fixture(
+            identifier, self.directory, self.retrieved_at, self.failing
+        )
 
     @acquisition("UniProt", "entry_version", fixture=True, summarize=_version_summary)
     def fetch_entry_version(self, identifier, entry_version):
@@ -746,10 +759,55 @@ def get_isoform_sequence(identifier, client=None, skip_digestion=False):
 
 @arg_digest()
 @capture_acquisitions
+def get_entry_versions(identifier: str, client=None, skip_digestion=False):
+    """Read the UniSave index for a primary accession, retaining the native rows.
+
+    The history is ordered by entry version. Each row points back to the
+    original response through its zero-based record_index.
+    """
+    return _unisave.read_versions(
+        online(client, OnlineUniProtClient), history.accession(identifier)
+    )
+
+
+@arg_digest()
+@capture_acquisitions
+def get_entry_as_of(
+    identifier: str,
+    as_of: date | str,
+    *,
+    include_entry: bool = True,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Select the last UniSave entry version released on or before a day.
+
+    Pass a calendar date or YYYY-MM-DD. Use include_entry=False to skip the
+    flat file. Only a verified file supplies entry. After the last documented
+    release the result identifies the last recorded version in this index.
+    """
+    from sabueso._private.argdigest.argument.as_of import digest_as_of
+    from sabueso._private.argdigest.argument.include_entry import digest_include_entry
+
+    return _unisave.read_as_of(
+        online(client, OnlineUniProtClient),
+        history.accession(identifier),
+        digest_as_of(as_of),
+        digest_include_entry(include_entry),
+        _read_entry_version,
+    )
+
+
+@arg_digest()
+@capture_acquisitions
 def get_entry_version(identifier, entry_version, client=None, skip_digestion=False):
     """Read one exact UniSave flat file. The version is the UniProtKB entry number."""
     accession, version = _version_request(identifier, entry_version)
-    fetch = getattr(online(client, OnlineUniProtClient), "fetch_entry_version", None)
+    return _read_entry_version(online(client, OnlineUniProtClient), accession, version)
+
+
+def _read_entry_version(client, accession, version, *, revision=None):
+    fetch = getattr(client, "fetch_entry_version", None)
     if not callable(fetch):
         raise ConnectorError("The client cannot fetch a UniSave entry version.")
     received = fetch(accession, version)
@@ -758,6 +816,8 @@ def get_entry_version(identifier, entry_version, client=None, skip_digestion=Fal
         raise ConnectorError("Expected one complete UniSave client response.")
     document = received.get("record")
     data = history.parse_entry_version(document, accession, version)
+    if revision is not None:
+        history.check_selected_entry(data, revision)
     url = history.version_url(accession, version)
     for key, expected in (
         ("source", "UniProt"),

@@ -44,6 +44,21 @@ def walkthrough(fixtures, directory):
     return rows
 
 
+def by_date(fixtures):
+    """Check the day on which the UniProt annotation of 3Q37 changed."""
+    client = uniprot.FixtureUniProtClient(fixtures)
+    reports = []
+    for day in ("2026-09-01", "2026-09-02"):
+        result = uniprot.get_entry_as_of("P52270", day, client=client)
+        assert result["file_status"] == "verified"
+        entry = uniprot.UniProtResult(result["entry"])
+        (ref,) = [row for row in entry.section("pdb_references") if row["id"] == "3Q37"]
+        print(day, result["revision"]["version"], ref["original"])
+        reports.append(result)
+    return reports
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as folder:
         walkthrough(Path("temp_data"), Path(folder))
+        by_date(Path("temp_data"))

@@ -1016,7 +1016,7 @@ resources:
     description: Canonical protein sequences, isoforms, features, annotations and cross-references; the identity anchor of protein cards.
     since: 2026-02-06
     reason: Protein identity anchor and primary annotation source.
-    access: REST API (entries, search, explicit parent-declared isoform FASTA and exact UniSave entry versions)
+    access: REST API (entries, search, explicit parent-declared isoform FASTA, UniSave history and entry versions by number or release day)
     limit:
       constant: sabueso.tools.db.uniprot.SEARCH_SIZE
       of: candidates of a name or gene search (kept low on purpose; more than this is ambiguous, and the resolution records search_truncated)

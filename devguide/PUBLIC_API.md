@@ -939,6 +939,11 @@ Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`)
   include_entry=True, client=None)` selects a model revision by release
   day and reports the availability of that header separately.
   [Example](../docs/content/user/storage.md#which-pdb-revision-was-recorded-by-a-given-date)
+- `uniprot.get_entry_versions(identifier, client=None)` returns the native
+  UniSave index and ordered history. `uniprot.get_entry_as_of(identifier,
+  as_of, *, include_entry=True, client=None)` selects by first release day
+  and verifies the corresponding flat file when requested.
+  [Example](../docs/content/user/storage.md#which-uniprotkb-entry-was-recorded-by-a-given-date)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)` reads
   an exact UniSave flat file. `uniprot.explore_entry` and
   `uniprot.get_canonical_sequence` accept the same explicit version by

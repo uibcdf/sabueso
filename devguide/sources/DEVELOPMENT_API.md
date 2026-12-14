@@ -26,6 +26,10 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
 - `rcsb.get_entry_as_of("1TCD", "2024-01-01")` selects a model revision
   from an audit trail and checks the exact header. `include_entry=False`
   requests selection alone. [Selection and coverage](../SOURCE_ACCESS.md#pdb-revision-by-date)
+- `uniprot.get_entry_versions("P52270")` keeps the native index and
+  normalized revision history. `uniprot.get_entry_as_of("P52270", "2026-09-02")`
+  selects version 120. Pass `include_entry=False` for the selection alone.
+  [Verification and coverage](../SOURCE_ACCESS.md#uniprotkb-entry-by-release-date)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)`
   returns the original UniSave flat file and its SHA-256. Both
   `uniprot.explore_entry` and `uniprot.get_canonical_sequence` accept

@@ -506,10 +506,11 @@ Both version operations use the classic PDB accession grammar of
 `rcsb.explore_entry`, including `pdb_id:` and its aliases. Repeat the
 address and digest checks when digestion is skipped.
 
-`rcsb.get_entry_as_of` takes a calendar `date` or canonical
+`rcsb.get_entry_as_of` and `uniprot.get_entry_as_of` take a calendar `date` or canonical
 `YYYY-MM-DD` text in `as_of`. Reject datetimes, invalid days and
-other ISO representations. `history_revision` uses the PDB revision
-grammar above or `None` for directory discovery. `include_entry`
+other ISO representations. UniSave date and index queries require a
+base UniProtKB accession. Only PDB takes `history_revision`, using the
+revision grammar above or `None` for directory discovery. `include_entry`
 requires a Boolean. Check all selectors before acquisition even with
 digestion skipped. The local store retains its separate `when` contract.
 

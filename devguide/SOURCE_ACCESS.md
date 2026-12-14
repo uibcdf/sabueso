@@ -86,6 +86,41 @@ replay miss or offline refusal and `failed` for a bad response or
 conflicting history. Failures during discovery or audit reading
 propagate before selection. [User example](../docs/content/user/storage.md#which-pdb-revision-was-recorded-by-a-given-date)
 
+## UniProtKB entry by release date
+
+`uniprot.get_entry_versions` reads one [UniSave index](https://rest.uniprot.org/unisave/P52270?format=json)
+through the bounded transport and archive. The fixture client reads
+`unisave/<accession>.json`. An injected `fetch_entry_versions(identifier)`
+returns the original JSON bytes in `record` and may supply `retrieved_at`,
+`response_release` and an integer `total`. Preserve the JSON rows in native
+order, their zero-based `record_index` in each normalized row, and the
+SHA-256 of the original bytes. Index `version` is the serving release
+if reported. Entry and sequence versions are independent.
+
+Require one primary accession, a single response of at most 8 MiB,
+consecutive entry versions from 1, nondecreasing sequence versions and
+ordered, disjoint first and last release spans. Reject pagination,
+duplicate keys, missing rows within the range and conflicting counts.
+When the service omits `X-Total-Results`, `reported_total` remains unknown.
+Continuity is verifiable only through the highest returned version.
+Keep replacement information on the original row without traversing it.
+
+`uniprot.get_entry_as_of` derives a report under `unisave_entry_as_of@1`
+from the last eligible `firstReleaseDate`, inclusive. Use the
+[PDB date report](#pdb-revision-by-date) coverage and file statuses, plus
+`within_release_span` for days after the first release through the same
+version's `lastReleaseDate`. Between releases the result identifies the
+preceding version. Beyond the final span it only identifies the last
+recorded version. The index URL, retrieval, hash and count stay in
+`basis.index`. Preserve the next row where present.
+
+With `include_entry=True`, check the selected
+[exact file](#exact-uniprotkb-entry-versions) against the row's accession,
+entry version and date, sequence version, entry name and review status.
+Reject a sequence date later than the entry date. The index alone
+supplies no sequence. Unsupported older text can still be investigated
+with `include_entry=False`. [User example](../docs/content/user/storage.md#which-uniprotkb-entry-was-recorded-by-a-given-date)
+
 ## Exact UniProtKB entry versions
 
 Use [UniSave](https://www.uniprot.org/help/entry_history) for an explicit

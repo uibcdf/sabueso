@@ -12,14 +12,10 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from sabueso._private.argdigest.argument.pdb_revision import digest_pdb_revision
-from sabueso.core.errors import (
-    ConnectorError,
-    NotArchivedError,
-    OfflineError,
-    RecordNotFoundError,
-)
+from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.source_acquisition import missing_fixture
 from sabueso.tools.db import _http, _rcsb_entry
+from sabueso.tools.db._entry_history import select_as_of
 from sabueso.tools.db._record import source_record
 
 BASE = "https://files-versioned.rcsb.org/pdb_versioned/data/entries"
@@ -275,65 +271,32 @@ def read_as_of(client, accession, day, history_revision, include_entry):
         raise ConnectorError(
             "The wwPDB directory lists revisions missing from the model audit."
         )
-    # Rows have increasing model ordinals and nondecreasing revision dates.
-    # Include every revision on the requested day, including same-day updates.
-    count = sum(row["revision_date"] <= day for row in history)
-    selected = history[count - 1] if count else None
-    following = history[count] if count < len(history) else None
-    if selected is None:
-        coverage = "before_history"
-    elif selected["revision_date"] == day:
-        coverage = "on_revision_date"
-    elif following is not None:
-        coverage = "between_revisions"
-    else:
-        coverage = "last_recorded"
 
-    report = {
-        "rule": "pdb_revision_as_of@1",
-        "query": {
+    def read_entry(index):
+        selected = history[index]["version"]
+        if selected == version:
+            return header
+        entry = read(client, accession, selected)
+        if entry["history"] != history[: index + 1]:
+            raise ConnectorError(
+                "The selected PDBML header disagrees with the model revision history."
+            )
+        return entry
+
+    return select_as_of(
+        history,
+        rule="pdb_revision_as_of@1",
+        query={
             "pdb_id": accession,
             "as_of": day,
             "history_revision": history_revision,
             "include_entry": include_entry,
         },
-        "basis": {
+        basis={
             "directory": _audit_reference(directory) if directory else None,
             "header": _audit_reference(header),
             "category": "pdbx_audit_revision_history",
             "data_content_type": "Structure model",
         },
-        "coverage": coverage,
-        "revision": deepcopy(selected),
-        "next_revision": deepcopy(following),
-        "file_status": "not_applicable" if selected is None else "not_requested",
-        "entry": None,
-    }
-    if selected is None or not include_entry:
-        return report
-
-    if selected["version"] == version:
-        entry = header
-    else:
-        try:
-            entry = read(client, accession, selected["version"])
-            if entry["history"] != history[:count]:
-                raise ConnectorError(
-                    "The selected PDBML header disagrees with the model revision history."
-                )
-        except RecordNotFoundError:
-            report["file_status"] = "not_found"
-            return report
-        except ConnectorError as exc:
-            if getattr(exc, "acquisition_outcome", None) == "unavailable":
-                report["file_status"] = "unavailable"
-                return report
-            report["file_status"] = (
-                "not_queried"
-                if isinstance(exc, (NotArchivedError, OfflineError))
-                else "failed"
-            )
-            exc.revision_selection = report
-            raise
-    report.update(file_status="verified", entry=entry)
-    return report
+        read_entry=read_entry,
+    )

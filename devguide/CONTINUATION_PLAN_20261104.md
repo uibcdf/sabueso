@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-Updated 2026-12-12. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-14. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
@@ -39,10 +39,11 @@ comparisons independently.
    separates advertised headers from audit rows and checks exact
    major and minor revisions. [PDB selection by release day](CHECKPOINT.md#pdb-revisions-by-release-date)
    preserves the selected revision for both the missing 1TCD 1.3 file
-   and the retained 4HHB 1.2 header. Next, check whether the UniSave
-   history for P52270 supports a date query across entry versions
-   119 and 120. Verify release dates, completeness and entry identity
-   before selecting. Keep sequence versions and local save times separate.
+   and the retained 4HHB 1.2 header. [UniSave by release day](CHECKPOINT.md#uniprotkb-entries-by-release-date)
+   selects and verifies P52270 versions 119 and 120 across the September 2
+   boundary. Next, compare a specific source annotation across two days
+   with both original statements and an explicit unknown for unavailable
+   content. Use the 3Q37 chain ranges and unchanged sequence as controls.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other
