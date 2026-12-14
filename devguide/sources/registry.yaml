@@ -1177,7 +1177,7 @@ resources:
     access: Caller-supplied original CSV pinned by SHA-256, or frozen public fixture. Match the deposited PubChem CID exactly.
     licence: CC BY 4.0 for the dataset. Linked publications retain their own terms.
     module: [sabueso.tools.db.bigsoldb, sabueso.mappings.bigsoldb]
-    note: The source reports mole fractions and provides derived concentrations separately. Sabueso returns the measured mole fractions and preserves the full source rows. Unknown pH, solid form and method remain unknown.
+    note: Sabueso reads measured mole fractions and source-derived molar concentrations separately, retaining the original rows and reporting missing concentrations. Solvent and temperature select rows in the pinned release. Unknown pH, solid form and method remain unknown.
     terms:
       source_names: [BigSolDB]
       licence: CC-BY-4.0

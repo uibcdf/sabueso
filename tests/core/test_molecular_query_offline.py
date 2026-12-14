@@ -155,6 +155,16 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "hydrogen_bond_donors",
                 "hydrogen_bond_acceptors",
                 "logp",
+                "pubchem_cid",
+                "inchi",
+                "connectivity_smiles",
+                "rotatable_bonds",
+                "molar_solubility",
+                "chembl_id",
+                "aromatic_rings",
+                "chebi_id",
+                "chemical_classes",
+                "chemical_roles",
             ),
             "peptide": ("entity_declaration", "observed_sequences"),
             "molecular_entity": ("entity_declaration", "component_id"),
@@ -1055,6 +1065,34 @@ def test_descriptors_preserve_pywizard_quantities_and_logp_methods(deck):
     mixed = Deck([deck.cards[0], reopened, reopened])
     assert mixed.get(logp=True) == [None, direct["logp"], direct["logp"]]
 
+    descriptors = reopened.get(
+        chembl_id=True,
+        pubchem_cid=True,
+        inchi=True,
+        connectivity_smiles=True,
+        aromatic_rings=True,
+        rotatable_bonds=True,
+        output="both",
+    )
+    assert descriptors["chembl_id"].value == "CHEMBL90555"
+    assert descriptors["pubchem_cid"].value == "5978"
+    assert descriptors["inchi"].value.startswith("InChI=1S/")
+    assert {s.name for s in descriptors["inchi"].sources} == {"PubChem", "ChEMBL"}
+    assert descriptors["connectivity_smiles"].value != reopened.get(
+        isomeric_smiles=True
+    )
+    assert descriptors["aromatic_rings"].value == 3
+    counts = descriptors["rotatable_bonds"]
+    assert counts.status == "known"
+    assert counts.value == [
+        {"method": "chembl:rtb", "value": 8},
+        {"method": "pubchem:RotatableBondCount", "value": 10},
+    ]
+    assert [(s.name, s.item_indices) for s in counts.sources] == [
+        ("ChEMBL", (0,)),
+        ("PubChem", (1,)),
+    ]
+    assert mixed.get(rotatable_bonds=True) == [None, counts.value, counts.value]
     path = "properties.physchem.logp"
     store = reopened.source_assertion_store
     first = store.get(result["logp"].sources[0].assertion_id)
@@ -1594,9 +1632,21 @@ def test_direct_property_census_tracks_the_getter_and_never_acquires():
 
     expected = tuple(k for k, p in PROPERTIES.items() if p.direct)
     assert sab.list_properties(direct=True) == expected
-    assert sab.list_properties(
-        direct=True, card_type="small_molecule"
-    ) == sab.list_properties(card_type="small_molecule")
+    compounds = sab.list_properties(direct=True, card_type="small_molecule")
+    assert set(sab.list_properties(card_type="small_molecule")) - set(compounds) == {
+        "chembl_id",
+        "aromatic_rings",
+        "chebi_id",
+        "chemical_classes",
+        "chemical_roles",
+    }
+    assert {
+        "molar_solubility",
+        "rotatable_bonds",
+        "inchi",
+        "pubchem_cid",
+        "connectivity_smiles",
+    }.issubset(compounds)
     assert sab.list_properties(direct=True, card_type="peptide") == ()
     proteins = sab.list_properties(
         direct=True, card_type="protein", include_aliases=True

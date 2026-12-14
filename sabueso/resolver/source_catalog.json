@@ -317,7 +317,7 @@
     "sabueso.tools.db.bigsoldb",
     "sabueso.mappings.bigsoldb"
    ],
-   "note": "The source reports mole fractions and provides derived concentrations separately. Sabueso returns the measured mole fractions and preserves the full source rows. Unknown pH, solid form and method remain unknown.",
+   "note": "Sabueso reads measured mole fractions and source-derived molar concentrations separately, retaining the original rows and reporting missing concentrations. Solvent and temperature select rows in the pinned release. Unknown pH, solid form and method remain unknown.",
    "terms": {
     "source_names": [
      "BigSolDB"
@@ -4109,6 +4109,7 @@
      "sabueso.tools.db.bigsoldb.get_solubility"
     ],
     "mapping_functions": [
+     "sabueso.mappings.bigsoldb.map_molar_solubility",
      "sabueso.mappings.bigsoldb.map_solubility"
     ],
     "client_classes": [

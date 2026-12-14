@@ -12,6 +12,7 @@ from sabueso.tools.deck.entity_inventory import _ligand_chemistry
 from .direct_query_protein import read_source
 from .errors import ConnectorError, StorageError
 from .molecular_properties import PROPERTIES, PropertyAnswer
+from .solubility import SOLUBILITY_FIELDS, shared_rows
 
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
 
@@ -134,24 +135,25 @@ def _compound_record(read, normalized, cid):
 class CompoundLookup:
     """Verify a chemical form once and share the record across requested fields."""
 
-    def __init__(self, keys, pubchem_client, bigsoldb_client):
+    def __init__(self, keys, pubchem_client, bigsoldb_client, filters):
         self.keys = tuple(
             key for key in keys if "small_molecule" in PROPERTIES[key].card_types
         )
-        self.client = bigsoldb_client
+        self.filters = filters
         self.missing = {}
-        if "solubility" in self.keys and self.client is None:
+        measurements = SOLUBILITY_FIELDS.intersection(self.keys)
+        if measurements and bigsoldb_client is None:
             try:
-                self.client = client_for("bigsoldb")
+                bigsoldb_client = client_for("bigsoldb")
             except (StorageError, OSError, ValueError) as exc:
-                self.missing["solubility"] = PropertyAnswer(
-                    status="unavailable", reason=str(exc)
-                )
+                failure = PropertyAnswer(status="unavailable", reason=str(exc))
             else:
-                if self.client is None:
-                    self.missing["solubility"] = PropertyAnswer(
-                        status="not_queried", reason="BigSolDB_not_configured"
-                    )
+                failure = PropertyAnswer(
+                    status="not_queried", reason="BigSolDB_not_configured"
+                )
+            if bigsoldb_client is None:
+                self.missing = dict.fromkeys(measurements, failure)
+        self.client = shared_rows(bigsoldb_client)
 
         @cache
         def read(method, identifier):
@@ -202,7 +204,11 @@ class CompoundLookup:
                 column[key] = replace(self.missing[key], binding=details)
                 continue
             if (pin, key) not in self._answers:
-                options = {"client": self.client} if key == "solubility" else {}
+                options = (
+                    {"client": self.client, "conditions": self.filters}
+                    if key in SOLUBILITY_FIELDS
+                    else {}
+                )
                 self._answers[pin, key] = PROPERTIES[key].reader(
                     card, pin, cite=True, **options
                 )

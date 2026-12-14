@@ -407,7 +407,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 
 #### `small_molecule` Cards
 
-Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp`.
+Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp`, `pubchem_cid`, `inchi`, `connectivity_smiles`, `rotatable_bonds`, `molar_solubility`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -421,6 +421,16 @@ Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inch
 | `hydrogen_bond_donors` | The reported number of hydrogen-bond donors as an integer. |  |  |
 | `hydrogen_bond_acceptors` | The reported number of hydrogen-bond acceptors as an integer. |  |  |
 | `logp` | List of reported dimensionless logP values and their methods, with separate source support. |  |  |
+| `pubchem_cid` | The retained PubChem compound identifier as text. |  |  |
+| `inchi` | The source-reported InChI representation. |  |  |
+| `connectivity_smiles` | The source's connectivity SMILES, without stereochemical assignment. |  |  |
+| `rotatable_bonds` | List of rotatable bond counts with the method for each count. |  |  |
+| `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. |  | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
+| `chembl_id` | The retained ChEMBL molecule identifier. |  |  |
+| `aromatic_rings` | The reported aromatic ring count. |  |  |
+| `chebi_id` | The retained ChEBI accession. |  |  |
+| `chemical_classes` | ChEBI classes with verified membership for this chemical identity. |  |  |
+| `chemical_roles` | ChEBI roles with reported categories and direct or inherited assignment when supported. |  |  |
 
 #### `peptide` Cards
 
@@ -503,6 +513,24 @@ Available through `sab.get` — none.
 
 <!-- END GENERATED PROPERTY CENSUS -->
 
+## Inspect a small molecule
+
+A compound Card can retain identifiers from several sources. Ask for the
+ones present in your capture and inspect the citations for each answer.
+
+```python
+identifiers = card.get(pubchem_cid=True, chembl_id=True, chebi_id=True, output="both")
+counts = card.get(aromatic_rings=True, rotatable_bonds=True)
+terms = card.get(chemical_classes=True, chemical_roles=True, output="both")
+```
+
+The rotatable bond count can differ by method. Each reading retains the
+reported method when available. ChEBI terms require the original membership
+and a verified link to the chemical identity of the Card. Roles retain
+direct or inherited assignment when stated. Use
+`card.chemical_classification()` to inspect unsupported memberships and
+identity checks. Reading these Card fields does not fetch additional sources.
+
 ## Read small-molecule solubility
 
 Use a Card with a supported PubChem CID and the original
@@ -512,13 +540,21 @@ Use a Card with a supported PubChem CID and the original
 from sabueso.tools.db.bigsoldb import SnapshotBigSolDBClient
 
 client = SnapshotBigSolDBClient("BigSolDBv2.0.csv")
-answers = deck.small_molecules.solubility(bigsoldb_client=client, output="both")
+query = deck.query(bigsoldb_client=client)
+answers = query.small_molecules.solubility(solvent="water", output="both")
+concentrations = query.small_molecules.molar_solubility(
+    solvent="water", temperature="298 K", output="both"
+)
 ```
 
-Each compound cell holds its separate reported solute mole fractions with
-temperature, solvent and publication. The citations point to the original CSV
-rows. The reader preserves unavailable pH, form and method as unknown. The
-same source module exposes `get_solubility(cid, client)` for the original rows.
+The query reads each PubChem CID once across both requests. The first
+returns all experimental mole fractions in water. The second selects
+only concentrations that BigSolDB derived for rows in water at 298 K.
+Both preserve temperature, solvent, publication and the original CSV row
+in each citation. Unavailable pH, form and method remain unknown. Use
+`card.get(solubility=True, bigsoldb_client=client, solvent="water")` on one
+compound. See [condition filters and missing concentrations](direct_properties.md#solubility-measurements).
+The source module exposes `get_solubility(cid, client)` for the original rows.
 
 ## Keep Deck readings and membership
 

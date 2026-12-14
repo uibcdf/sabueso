@@ -126,13 +126,18 @@ print(chemistry["name"][0], chemistry["molecular_weight"][0])
 ```
 
 The same call accepts a native molecular system. Sabueso checks the chemical
-representation, including charge, isotope and stereochemistry. Each logP
-reading retains its method when stated. Molecular weight and topological
-polar surface area (`tpsa`) are PyUnitWizard quantities. The record can also
-supply `inchikey`, `isomeric_smiles`, `hydrogen_bond_donors` and
-`hydrogen_bond_acceptors`. These fields work independently of the optional
-BigSolDB snapshot. When the snapshot is unconfigured, a combined request
-returns `not_queried` for solubility and preserves verified PubChem answers.
+representation, including charge, isotope and stereochemistry. Ask for
+`pubchem_cid` to retrieve the verified identifier as text. The same record
+can supply `inchi`, `inchikey`, `isomeric_smiles` and `connectivity_smiles`.
+Use the isomeric representation when you need stereochemistry.
+
+Molecular weight and topological polar surface area (`tpsa`) are PyUnitWizard
+quantities. The hydrogen bond counts (`hydrogen_bond_donors` and
+`hydrogen_bond_acceptors`) are integers. Both `logp` and `rotatable_bonds`
+return lists of readings with a `value` and the `method` when stated.
+These fields work independently of the optional BigSolDB snapshot.
+When the snapshot is unconfigured, a combined request returns `not_queried`
+for both solubility properties and preserves verified PubChem answers.
 
 ## Solubility measurements
 
@@ -151,10 +156,45 @@ with mirrors.using("source-mirrors", releases={"bigsoldb": "2.0"}):
 ```
 
 The getter verifies the compound in PubChem before joining its CID to
-BigSolDB. The rows carry the reported solvent, publication, temperature
-and solute mole fraction. The two quantities use PyUnitWizard. A fully
-consulted dataset with zero rows for a verified compound gives an empty
-list in that molecule's cell.
+BigSolDB. Use `solubility` for experimental solute mole fractions and
+`molar_solubility` for the concentrations derived by BigSolDB. Each row
+carries its solvent, publication, basis and measurement kind. Temperature
+and value are PyUnitWizard quantities. Sabueso reads the concentration
+from the original row and leaves missing concentrations unknown.
+
+```python
+with mirrors.using("source-mirrors", releases={"bigsoldb": "2.0"}):
+    water = sab.get(
+        caffeine,
+        selection=[0],
+        solubility=True,
+        molar_solubility=True,
+        solvent="water",
+        temperature=("298 K", "298.15 K"),
+        output="both",
+    )
+    for key in ("solubility", "molar_solubility"):
+        answer = water[key][0]
+        print(answer.status, answer.coverage)
+        for citation in answer.sources:
+            row = answer.value[citation.item_indices[0]]
+            print(citation.locator, row["temperature"], row["value"])
+```
+
+Either filter is optional. Solvent names match the recorded label, ignoring
+case and surrounding whitespace. Give one temperature with units for an
+exact match, or two bounds for an inclusive range. Sabueso compares
+temperatures in kelvin. It keeps every matching row in source order.
+For caffeine in water, the interval above includes rows 26581 and 30310.
+A request for exactly 298.15 K finds neither row.
+
+With complete coverage an empty match returns `[]` and `not_stated`.
+The reason distinguishes `no_matching_conditions` from
+`molar_concentration_not_stated` when every matching concentration is
+missing. With some concentrations available, the answer is `partial` and
+`coverage[0]["missing_molar_values"]` lists the omitted row locators.
+Join the two readings by citation locator within a release. The two lists
+can have different lengths.
 
 For a PDB input, Sabueso can read the Chemical Component Dictionary entry
 for an explicitly deposited nonpolymer component. Its stereochemical

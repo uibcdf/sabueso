@@ -964,6 +964,18 @@ The older rule and the shared `residue_map` digester retain their existing scope
 `include_aliases`. A Tile selector is incompatible with direct discovery.
 The full captured census remains the default.
 
+### Solubility conditions
+
+A request for `solubility` or `molar_solubility` accepts two optional
+filters on the read, including on a bound query. Other property columns
+keep their original scope. Refuse filters without either flag before
+acquiring any source. `solvent` takes a nonempty name, stripped and
+case-folded. `temperature` takes a scalar quantity or a pair (list or tuple)
+of inclusive bounds. Require finite positive absolute temperatures in
+ascending order after PyUnitWizard conversion to kelvin. Bare numbers are
+invalid. The `solubility_conditions@1` selection compares both sides at the
+usual converted precision and keeps the original row order and locators.
+
 ## Captured Deck exploration (#153)
 
 `Deck.explore()` and `Deck.access()` capture supplied members without source

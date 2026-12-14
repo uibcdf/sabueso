@@ -773,6 +773,200 @@ def test_solubility_uses_the_installed_snapshot_and_distinguishes_empty_reads(
             assert (empty.status, empty.value, empty.sources) == (status, value, [])
 
 
+def test_solubility_conditions_share_rows_and_preserve_source_indices():
+    import pyunitwizard as puw
+
+    requests = []
+
+    class Client(bigsoldb.FixtureBigSolDBClient):
+        def fetch_solubility(self, cid):
+            requests.append(cid)
+            return super().fetch_solubility(cid)
+
+    client = Client(DATA / "bigsoldb/caffeine_2_0.json")
+    compound = pubchem.FixturePubChemClient(DATA, retrieved_at="2026-12-08")
+    options = dict(
+        solvent=" WaTeR ", temperature=("298 K", puw.quantity(298.15, "kelvin"))
+    )
+    flags = dict(solubility=True, molar_solubility=True)
+    direct, acquired = check_output_modes(
+        lambda mode: sab.get(
+            CAFFEINE,
+            pubchem_client=compound,
+            bigsoldb_client=client,
+            selection=[0, 0],
+            output=mode,
+            **flags,
+            **options,
+        ),
+        requests,
+    )
+    assert acquired == ["2519"]
+    requests.clear()
+    card = sab.create_compound_card_from_file(
+        DATA / "pubchem/2519.json", compound.retrieved_at
+    )
+    query = Deck([card, card]).query(bigsoldb_client=client)
+    captured = query.get(**flags, **options, output="both")
+    for key in flags:
+        answer = captured[key][0]
+        for other in (*direct[key], captured[key][1]):
+            assert_same_knowledge(other, answer)
+        assert answer.status == "known"
+        assert [source.locator[1] for source in answer.sources] == [26581, 30310]
+        assert [source.item_indices for source in answer.sources] == [(0,), (1,)]
+        assert answer.coverage[0]["selection"] == {
+            "rule": "solubility_conditions@1",
+            "solvent": "water",
+            "temperature_bounds": [
+                {"value": x, "unit": "kelvin"} for x in (298, 298.15)
+            ],
+            "total_rows": 103,
+            "matching_rows": 2,
+        }
+    measured = captured["solubility"][0]
+    derived = captured["molar_solubility"][0]
+    for left, right in zip(measured.sources, derived.sources, strict=True):
+        assert left.capture_ref == right.capture_ref
+        assert (
+            left.record_id == right.record_id
+            and left.assertion_id != right.assertion_id
+        )
+    original, concentration = measured.value[0], derived.value[0]
+    assert original["publication_ref"] == concentration["publication_ref"]
+    assert original["measurement_kind"] == "experimental"
+    assert concentration["measurement_kind"] == "source_derived"
+    assert concentration["basis"] == "solute_molar_concentration"
+    assert puw.get_value(original["value"], to_unit="dimensionless") == pytest.approx(
+        0.00193
+    )
+    assert puw.get_value(
+        concentration["value"], to_unit="mole / liter"
+    ) == pytest.approx(0.10691940550541532)
+    family = query.small_molecules
+    assert len(family.solubility(solvent="water")[0]) == 15
+    assert family.molar_solubility(solvent="water", temperature="298 K")[0] == [
+        concentration
+    ]
+    empty = family.solubility(solvent="water", temperature="25 celsius", output="both")[
+        0
+    ]
+    assert empty.value == [] and empty.status == "not_stated"
+    assert empty.reason == "no_matching_conditions" and not empty.sources
+    all_rows = family.molar_solubility(output="both")[0]
+    assert (
+        all_rows.status == "partial"
+        and len(all_rows.value) == len(all_rows.sources) == 96
+    )
+    absent = family.molar_solubility(solvent="cyclopentyl methyl ether", output="both")[
+        0
+    ]
+    assert absent.status == "not_stated" and absent.value == []
+    assert absent.reason == "molar_concentration_not_stated"
+    assert absent.coverage[0]["selection"]["matching_rows"] == 7
+    missing = absent.coverage[0]["missing_molar_values"]
+    assert len(missing) == 7 and missing == all_rows.coverage[0]["missing_molar_values"]
+    assert len(family.solubility()[0]) == 103
+    assert requests == ["2519"]
+    assert Deck([card]).small_molecules.molar_solubility(
+        bigsoldb_client=client, output="source", **options
+    ) == [derived.sources]
+    assert (
+        card.get(bigsoldb_client=client, **options, **flags)["solubility"]
+        == measured.value
+    )
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"temperature": 298},
+        {"temperature": "0 K"},
+        {"temperature": "2 nm"},
+        {"temperature": ["300 K", "290 K"]},
+        {"temperature": ["298 K"]},
+        {"solvent": "   "},
+        {"solvent": 1},
+    ],
+)
+def test_solubility_rejects_invalid_conditions_before_lookup(options):
+    class NoReads(pubchem.FixturePubChemClient):
+        def structure(self, *args):
+            pytest.fail("Invalid filters must precede compound acquisition.")
+
+    with pytest.raises(ArgumentError):
+        sab.get(
+            CAFFEINE, molar_solubility=True, pubchem_client=NoReads(DATA), **options
+        )
+    with pytest.raises(ArgumentError):
+        Deck([]).query().small_molecules.solubility(**options)
+
+
+def test_solubility_filters_have_explicit_scope_and_isolate_bad_concentrations():
+    with pytest.raises(ArgumentError, match="solubility"):
+        sab.get(CAFFEINE, pubchem_cid=True, solvent="water")
+    with pytest.raises(ArgumentError, match="solubility"):
+        Deck([]).get(molecular_weight=True, temperature="298 K")
+
+    class Invalid(bigsoldb.FixtureBigSolDBClient):
+        def fetch_solubility(self, cid):
+            rows, complete = super().fetch_solubility(cid)
+            rows[0]["record"]["Solubility(mol/L)"] = "NaN"
+            return rows, complete
+
+    compound = pubchem.FixturePubChemClient(DATA)
+    options = dict(
+        pubchem_client=compound, pubchem_cid=True, molar_solubility=True, output="both"
+    )
+    missing = sab.get(CAFFEINE, **options)
+    assert missing["molar_solubility"][0].status == "not_queried"
+    assert missing["pubchem_cid"][0].value == "2519"
+    result = sab.get(
+        CAFFEINE,
+        bigsoldb_client=Invalid(DATA / "bigsoldb/caffeine_2_0.json"),
+        solubility=True,
+        **options,
+    )
+    assert result["molar_solubility"][0].status == "unavailable"
+    assert len(result["solubility"][0].value) == 103
+    assert result["pubchem_cid"][0].value == "2519"
+
+
+@pytest.mark.parametrize(
+    "fault", ["duplicate", "bad_solvent", "invalid_row", "wrong_cid"]
+)
+def test_unreliable_solubility_rows_cannot_support_either_property(fault):
+    class Invalid(bigsoldb.FixtureBigSolDBClient):
+        calls = 0
+
+        def fetch_solubility(self, cid):
+            self.calls += 1
+            rows, complete = super().fetch_solubility(cid)
+            if fault == "duplicate":
+                rows[0]["row"] = rows[1]["row"]
+            elif fault == "bad_solvent":
+                rows[0]["record"]["Solvent"] = True
+            elif fault == "invalid_row":
+                rows[0]["row"] = False
+            else:
+                rows[0]["record"]["PubChem_CID"] = "5978"
+            return rows, complete
+
+    client = Invalid(DATA / "bigsoldb/caffeine_2_0.json")
+    card = sab.create_compound_card_from_file(DATA / "pubchem/2519.json", "2026-12-08")
+    answers = card.get(
+        solubility=True,
+        molar_solubility=True,
+        bigsoldb_client=client,
+        solvent="water",
+        output="both",
+    )
+    assert client.calls == 1
+    for answer in answers.values():
+        assert answer.status == "unavailable" and answer.value is None
+        assert answer.sources == []
+
+
 def test_direct_protein_fields_share_one_entry_without_opening_linked_tiles():
     requests = []
 
@@ -852,8 +1046,8 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
     client = Compounds(DATA, retrieved_at="2026-12-08")
     flags = {
         key: True
-        for key in sab.list_properties(card_type="small_molecule")
-        if key != "solubility"
+        for key in sab.list_properties(direct=True, card_type="small_molecule")
+        if key not in {"solubility", "molar_solubility"}
     }
     direct, acquired = check_output_modes(
         lambda output: sab.get(CAFFEINE, output=output, pubchem_client=client, **flags),
@@ -875,6 +1069,10 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
     )
     assert puw.get_value(direct["tpsa"][0].value, to_unit="angstrom**2") == 58.4
     assert direct["molecular_formula"][0].value == "C8H10N4O2"
+    assert direct["pubchem_cid"][0].value == "2519"
+    assert direct["rotatable_bonds"][0].value == [
+        {"method": "pubchem:RotatableBondCount", "value": 0}
+    ]
 
     monkeypatch.setattr(direct_query_chemistry, "client_for", lambda *args: None)
     msm = pytest.importorskip("molsysmt")

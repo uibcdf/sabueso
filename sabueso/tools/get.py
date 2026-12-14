@@ -45,6 +45,7 @@ from sabueso.core.molecular_query import (
     _selection,
 )
 from sabueso.core.quaternary_properties import deposited_assemblies
+from sabueso.core.solubility import solubility_conditions
 from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.tools.db import rcsb
 
@@ -375,6 +376,8 @@ def get(
     pubchem_client=None,
     ccd_client=None,
     bigsoldb_client=None,
+    solvent=None,
+    temperature=None,
     pdbe_kb_client=None,
     skip_digestion=False,
     **flags,
@@ -384,9 +387,12 @@ def get(
     One Boolean property flag returns one column. A molecular input preserves
     the MolSysMT selection's order and repeated molecule indices. Name and taxon
     clues alone return one answer per property. Use output="both" for supporting
-    statements, unresolved candidates and source coverage.
+    statements, unresolved candidates and source coverage. Filter solubility
+    and molar_solubility by solvent name or by an exact temperature or
+    inclusive pair of temperatures with units.
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
+    filters = solubility_conditions(keys, solvent, temperature)
     output, return_indices = _query_options(
         output, return_indices, skip_digestion=skip_digestion
     )
@@ -457,7 +463,10 @@ def get(
         msm, hints, uniprot_client, uniparc_client, sequence_references, pdbe_kb_client
     )
     compound = CompoundLookup(
-        keys if form in (NATIVE, PDB, SMILES) else (), pubchem_client, bigsoldb_client
+        keys if form in (NATIVE, PDB, SMILES) else (),
+        pubchem_client,
+        bigsoldb_client,
+        filters,
     )
     if form not in (NATIVE, PDB):
         indices, row = _single_input(msm, system, form, select, keys, protein, compound)

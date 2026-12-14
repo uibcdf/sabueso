@@ -418,8 +418,8 @@ def _card_annotation_list(card, pin, *, cite, path):
     return answer
 
 
-def logp(card, pin, *, cite):
-    path = "properties.physchem.logp"
+def _method_readings(card, pin, *, cite, path, count=False):
+    """Keep each method's values and support separate, including zero counts."""
     node = card.get(path) or {}
     refs = list(node.get("source_assertion_ids") or ())
     for record in card.quality.get("alternatives", []):
@@ -438,6 +438,8 @@ def logp(card, pin, *, cite):
     incomplete = False
     for assertion in _assertions(store, refs):
         value = assertion_value(assertion)
+        if count:
+            value = _nonnegative_integer(value)
         if (
             assertion["field_path"] != path
             or type(value) not in (int, float)
@@ -470,6 +472,69 @@ def logp(card, pin, *, cite):
     if incomplete:
         return replace(answer, status="partial", reason="support_not_recorded")
     return answer
+
+
+def _chemical_terms(card, pin, *, cite, path):
+    """Use the verified focal identity and original ChEBI member assignments."""
+    classification = card.chemical_classification()
+    field = classification["fields"][path]
+    rule = classification["rule"]
+    conflicts = classification["stored_conflicts"] or ()
+    if any(record["field"] == path for record in conflicts):
+        return PropertyAnswer(
+            status="conflicting",
+            reason="chemical_membership_conflict",
+            selection_rule=rule,
+            coverage=_coverage(card, (path,)),
+        )
+    if field["state"] == "retained_empty":
+        refs = {
+            ref: None
+            for ref, check in field["support_checks"].items()
+            if check == "eligible_original_list"
+            and classification["input_source_assertions"][ref]["asserted_value"] == []
+        }
+        if refs:
+            return PropertyAnswer(
+                [],
+                _citations(card.source_assertion_store, refs, pin) if cite else [],
+                "not_stated",
+                selection_rule=rule,
+                coverage=_coverage(card, (path,)),
+            )
+    items, support = [], {}
+    omitted = field["state"] in ("retained_empty", "unrecognized_shape")
+    for row in classification["rows"]:
+        if row["field_path"] != path:
+            continue
+        if row["state"] != "source_supported":
+            omitted = True
+            continue
+        value = row["value"]
+        items.append(
+            {
+                "chebi_id": value["chebi_id"],
+                "name": value.get("name"),
+                "assignment": row["assignment"],
+                **row["categories"],
+            }
+        )
+        refs = [m["source_assertion_id"] for m in row["source_memberships"]]
+        _add_support(support, dict.fromkeys(refs), len(items) - 1)
+    if not items:
+        if omitted:
+            return PropertyAnswer(
+                status="unavailable",
+                reason="chemical_membership_unverified",
+                selection_rule=rule,
+            )
+        return _missing(_coverage(card, (path,)), (path,), collection=True)
+    answer = _annotation_answer(card, pin, items, support, (path,), cite=cite)
+    if omitted:
+        answer = replace(
+            answer, status="partial", reason="chemical_membership_unverified"
+        )
+    return replace(answer, selection_rule=rule)
 
 
 def annotated_binding_sites(card, pin, *, cite):
@@ -902,9 +967,8 @@ def publication_year(tile, pin, *, cite):
     )
 
 
-def solubility(card, pin, *, cite, client=None):
-    from sabueso.mappings.bigsoldb import map_solubility
-    from sabueso.tools.db.bigsoldb import DOI, SHA256, get_solubility
+def solubility(card, pin, *, cite, client=None, conditions=None, molar=False):
+    from sabueso.tools.db.bigsoldb import DOI, SHA256
 
     from .errors import ConnectorError
     from .quantities import to_quantity
@@ -923,28 +987,24 @@ def solubility(card, pin, *, cite, client=None):
             status="unavailable", reason="pubchem_cid_support_not_recorded"
         )
     try:
-        result = get_solubility(cid, client)
-        assertions = map_solubility(result)
+        assertions, scope = client.select(cid, conditions, molar=molar)
     except ConnectorError as exc:
         return PropertyAnswer(
             status="unavailable",
             coverage=[{"source": "BigSolDB", "reason": str(exc)}],
         )
-    coverage = [
-        {
-            "source": result["source"],
-            "release": result["version"],
-            "status": result["coverage"],
-            "cid": cid,
-            "dataset_doi": DOI,
-            "release_sha256": SHA256,
-        }
-    ]
+    coverage = [scope]
     if not assertions:
-        complete = result["coverage"] == "complete"
+        complete = scope["status"] == "complete"
+        reason = None
+        if complete and "missing_molar_values" in scope:
+            reason = "molar_concentration_not_stated"
+        elif complete and conditions and scope["selection"]["total_rows"]:
+            reason = "no_matching_conditions"
         return PropertyAnswer(
             [] if complete else None,
             status="not_stated" if complete else "partial",
+            reason=reason,
             coverage=coverage,
         )
     values, store, ids = [], {}, {}
@@ -962,7 +1022,9 @@ def solubility(card, pin, *, cite, client=None):
     return PropertyAnswer(
         values,
         _citations(store, ids, f"doi:{DOI}@sha256:{SHA256}") if cite else [],
-        "known" if result["coverage"] == "complete" else "partial",
+        "known"
+        if scope["status"] == "complete" and not scope.get("missing_molar_values")
+        else "partial",
         coverage=coverage,
     )
 
@@ -1268,10 +1330,75 @@ PROPERTIES = {
         direct=True,
     ),
     "logp": Property(
-        logp,
+        partial(_method_readings, path="properties.physchem.logp"),
         "List of reported dimensionless logP values and their methods, with separate source support.",
         card_types=("small_molecule",),
         direct=True,
+    ),
+    "pubchem_cid": Property(
+        partial(_card_field, path="identifiers.pubchem", project=_card_text),
+        "The retained PubChem compound identifier as text.",
+        card_types=("small_molecule",),
+        direct=True,
+    ),
+    "inchi": Property(
+        partial(_card_field, path="identifiers.inchi", project=_card_text),
+        "The source-reported InChI representation.",
+        card_types=("small_molecule",),
+        direct=True,
+    ),
+    "connectivity_smiles": Property(
+        partial(
+            _card_field, path="identifiers.smiles_connectivity", project=_card_text
+        ),
+        "The source's connectivity SMILES, without stereochemical assignment.",
+        card_types=("small_molecule",),
+        direct=True,
+    ),
+    "rotatable_bonds": Property(
+        partial(
+            _method_readings, path="properties.physchem.rotatable_bonds", count=True
+        ),
+        "List of rotatable bond counts with the method for each count.",
+        card_types=("small_molecule",),
+        direct=True,
+    ),
+    "molar_solubility": Property(
+        partial(solubility, molar=True),
+        "Source-derived solute concentrations in mole per liter with original conditions and citations.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.molar_solubility(bigsoldb_client=client)",
+        client_option="bigsoldb_client",
+        direct=True,
+    ),
+    "chembl_id": Property(
+        partial(_card_field, path="identifiers.chembl", project=_card_text),
+        "The retained ChEMBL molecule identifier.",
+        card_types=("small_molecule",),
+    ),
+    "aromatic_rings": Property(
+        partial(
+            _card_field,
+            path="properties.physchem.aromatic_rings",
+            project=_nonnegative_integer,
+        ),
+        "The reported aromatic ring count.",
+        card_types=("small_molecule",),
+    ),
+    "chebi_id": Property(
+        partial(_card_field, path="identifiers.chebi", project=_card_text),
+        "The retained ChEBI accession.",
+        card_types=("small_molecule",),
+    ),
+    "chemical_classes": Property(
+        partial(_chemical_terms, path="annotations.chemical_classes"),
+        "ChEBI classes with verified membership for this chemical identity.",
+        card_types=("small_molecule",),
+    ),
+    "chemical_roles": Property(
+        partial(_chemical_terms, path="annotations.chemical_roles"),
+        "ChEBI roles with reported categories and direct or inherited assignment when supported.",
+        card_types=("small_molecule",),
     ),
     "synonyms": Property(
         partial(

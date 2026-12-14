@@ -92,6 +92,18 @@ def test_public_direct_inherited_roles_and_complete_support_stay_distinct(card):
             assert source["asserted_value"][membership["index"]] == item["value"]
             assert result["identity_bindings"][source["id"]]["state"] == "bound"
             assert source["source_metadata"]["stars"] == 3
+    answers = card.get(
+        chebi_id=True, chemical_classes=True, chemical_roles=True, output="both"
+    )
+    assert answers["chebi_id"].value == "CHEBI:28445"
+    classes, roles = answers["chemical_classes"], answers["chemical_roles"]
+    assert any(term["name"] == "vinca alkaloid" for term in classes.value)
+    assert roles.selection_rule == result["rule"] and roles.status == "known"
+    readings = {term["name"]: term for term in roles.value}
+    assert readings["antineoplastic agent"]["assignment"] == "direct"
+    assert readings["Bronsted base"]["assignment"] == "inherited"
+    assert roles.sources[0].item_indices == tuple(range(len(roles.value)))
+    assert roles.sources[0].record_id == "CHEBI:28445"
     assert card.to_dict() == before
     result["rows"][0]["value"].clear()
     assert card.to_dict() == before
@@ -143,6 +155,13 @@ def test_unknown_support_and_identity_never_become_focal_role_claims(card, chang
     elif change == "observation":
         assert "identity_unknown" in checks.values()
     assert result["fields"][ROLE_PATH]["original_node"] == card.get(ROLE_PATH)
+    answer = card.get(chemical_roles=True, output="both")
+    if change == "wrong_value":
+        assert answer.status == "partial"
+        assert len(answer.value) == len(roles) - 1
+    else:
+        assert answer.status == "unavailable"
+        assert answer.value is None and not answer.sources
 
 
 def test_duplicate_selected_members_remain_distinct_positions(card):
@@ -203,6 +222,8 @@ def test_unselected_source_values_and_stored_conflicts_are_inspectable(card):
     assert result["input_source_assertions"][new["id"]] == new
     assert result["input_source_assertions"][original["id"]] == original
     assert result["stored_conflicts"] == card.quality["conflicts"]
+    answer = card.get(chemical_roles=True, output="both")
+    assert answer.status == "conflicting" and answer.value is None
     assert all(
         m["source_assertion_id"] != new["id"]
         for r in result["rows"]
@@ -279,6 +300,18 @@ def test_empty_null_and_malformed_fields_keep_original_meaning(card, state, valu
     assert result["fields"][ROLE_PATH]["state"] == state
     assert result["fields"][ROLE_PATH]["original_node"]["value"] == value
     assert "source/global absence" in result["scope"]
+    if state != "retained_null":
+        answer = card.get(chemical_roles=True, output="both")
+        assert answer.status == "unavailable" and answer.value is None
+
+
+def test_only_an_explicit_verified_empty_role_list_supports_an_empty_result(card):
+    replace_roles(card, [])
+    answer = card.get(chemical_roles=True, output="both")
+    assert answer.status == "not_stated" and answer.value == []
+    assert answer.sources[0].assertion_id == original_role(card)["id"]
+    card.relationship_store.store.clear()
+    assert card.get(chemical_roles=True, output="both").status == "unavailable"
 
 
 def test_unknown_and_inapplicable_natures_do_not_claim_empty_chemistry():

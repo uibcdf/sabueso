@@ -10,12 +10,17 @@ to distinguish completed work from pending decisions.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 23
-distinct properties, including 14 protein and ten small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 28
+distinct properties, including 14 protein and 15 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and
-consults BigSolDB only for solubility.
+consults BigSolDB only for solubility. Solvent and temperature filter the
+original measurements and the source-derived concentrations separately.
+The [small-molecule Card census](../docs/content/user/decks.md#inspect-a-small-molecule)
+covers 20 properties, including captured ChEMBL and ChEBI identifiers,
+aromatic rings, classes and roles. Counts from different rotatable bond
+methods retain their original support.
 
 For the [getter review](https://git.uibcdf.org/MolI/sabueso/issues/23),
 the direct and captured routes reuse the chain verification from

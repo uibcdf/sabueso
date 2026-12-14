@@ -19,6 +19,7 @@ from .card import Card
 from .deck import Deck, validate_inventory_binding
 from .errors import ArgumentError, ConnectorError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer, property_names
+from .solubility import SOLUBILITY_FIELDS, shared_rows, solubility_conditions
 from .tile import Tile
 
 UNSET = object()
@@ -279,7 +280,7 @@ class MolecularQuery:
             digest_bigsoldb_client,
         )
 
-        self._bigsoldb_client = digest_bigsoldb_client(bigsoldb_client)
+        self._bigsoldb_client = shared_rows(digest_bigsoldb_client(bigsoldb_client))
         self._source_cache = {}
         self._properties = {}
         self._capture_support = _detach
@@ -487,16 +488,32 @@ class MolecularQuery:
                 },
             )
 
-    def get(self, *, output="value", return_indices=False, **flags):
+    def get(
+        self,
+        *,
+        output="value",
+        return_indices=False,
+        solvent=None,
+        temperature=None,
+        **flags,
+    ):
         """Get named properties, optionally with their supporting citations.
 
         Each property is requested with a Boolean flag. One flag returns one
         property, and several return a dictionary of aligned columns. Choose
         the source output for citations or both for detailed answers. With a
         native system, return_indices provides the indices beside the payload.
+        For either solubility property, supply an optional solvent name or
+        a temperature with units (one value or an inclusive pair of bounds).
         """
         keys = _properties(self._category, self.list_properties(), flags)
-        return self._evaluate(None, output, return_indices, keys)
+        return self._evaluate(
+            None,
+            output,
+            return_indices,
+            keys,
+            solubility_conditions(keys, solvent, temperature),
+        )
 
     def list_properties(self, *, include_aliases=False):
         """Return the property names admitted by this bound query."""
@@ -516,7 +533,7 @@ class MolecularQuery:
         """Queries scoped to small molecules."""
         return SmallMoleculeQueries(self)
 
-    def _evaluate(self, family, output, return_indices, keys):
+    def _evaluate(self, family, output, return_indices, keys, filters):
         output, return_indices = _query_options(
             output, return_indices, skip_digestion=self._skip
         )
@@ -547,7 +564,8 @@ class MolecularQuery:
             ]
         result = {}
         for key in keys:
-            column = [self._cell(key, row, output) for row in rows]
+            criteria = filters if key in SOLUBILITY_FIELDS else None
+            column = [self._cell(key, row, output, criteria) for row in rows]
             result[key] = column[0] if self._scalar else column
         payload = result[keys[0]] if len(keys) == 1 else result
         return (indices, payload) if return_indices else payload
@@ -606,11 +624,11 @@ class MolecularQuery:
             self._sequence_candidates[index] = list(hits.values())
         return self._sequence_candidates[index]
 
-    def _read(self, key, subject, cite):
+    def _read(self, key, subject, cite, filters=None):
         definition = PROPERTIES[key]
         reader = definition.reader
         cite = cite or self._capture_support
-        cache_key = (key, subject.ref, cite)
+        cache_key = (key, subject.ref, cite, filters)
         if cache_key not in self._properties:
             if subject.kind not in definition.types_for(self._category):
                 answer = PropertyAnswer(status="not_applicable")
@@ -618,6 +636,8 @@ class MolecularQuery:
                 options = {}
                 if definition.client_option is not None:
                     options["client"] = getattr(self, f"_{definition.client_option}")
+                if filters is not None:
+                    options["conditions"] = filters
                 answer = reader(subject.value, subject.ref, cite=cite, **options)
             if (
                 definition.acquire_pdb_entry
@@ -658,7 +678,7 @@ class MolecularQuery:
             coverage=[{"source": "RCSB PDB", "tile_ref": pin, "coverage": extent}],
         )
 
-    def _cell(self, key, row, output):
+    def _cell(self, key, row, output, filters):
         subject, binding, status, members = row
         definition = PROPERTIES[key]
         if (
@@ -684,7 +704,7 @@ class MolecularQuery:
         elif subject is None:
             answer = PropertyAnswer(status=status)
         else:
-            answer = self._read(key, subject, output != "value")
+            answer = self._read(key, subject, output != "value", filters)
         if output == "source":
             return deepcopy(answer.sources)
         value = deepcopy(answer.value)
@@ -745,12 +765,20 @@ class _FamilyQueries:
         if isinstance(self._parent, MolecularQuery):
             output = options.pop("output", "value")
             return_indices = options.pop("return_indices", False)
+            filters = solubility_conditions(
+                (key,), options.pop("solvent", None), options.pop("temperature", None)
+            )
             if options:
+                allowed = "output and return_indices"
+                if key in SOLUBILITY_FIELDS:
+                    allowed = "output, return_indices, solvent and temperature"
                 raise ArgumentError(
                     argument=next(iter(options)),
-                    reason="a bound property shortcut accepts output and return_indices",
+                    reason=f"a bound property shortcut accepts {allowed}",
                 )
-            return self._parent._evaluate(self.family, output, return_indices, (key,))
+            return self._parent._evaluate(
+                self.family, output, return_indices, (key,), filters
+            )
         unknown = next((name for name in options if name not in _GET_OPTIONS), None)
         if unknown is not None:
             raise ArgumentError(
@@ -801,6 +829,10 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read the separate measurements and conditions for each compound."""
         return self._get("solubility", options)
 
+    def molar_solubility(self, **options):
+        """Read the concentrations derived by BigSolDB, preserving the row conditions."""
+        return self._get("molar_solubility", options)
+
 
 def get(
     query_input,
@@ -816,6 +848,8 @@ def get(
     source_policy="captured",
     rcsb_client=None,
     bigsoldb_client=None,
+    solvent=None,
+    temperature=None,
     skip_digestion=False,
     **flags,
 ):
@@ -823,6 +857,7 @@ def get(
     kind = _query_kind(query_input, digest_card_type(card_type), _family, category)
     keys = _properties(category, property_names(category, kind), flags)
     _query_options(output, return_indices, skip_digestion=skip_digestion)
+    filters = solubility_conditions(keys, solvent, temperature)
     query = MolecularQuery(
         query_input,
         molecular_system=molecular_system,
@@ -837,7 +872,7 @@ def get(
         _detach=False,
         _capture_groups=any(PROPERTIES[key].positional for key in keys),
     )
-    return query._evaluate(_family, output, return_indices, keys)
+    return query._evaluate(_family, output, return_indices, keys, filters)
 
 
 _GET_OPTIONS = set(signature(get).parameters) - {"query_input", "_family", "flags"}
