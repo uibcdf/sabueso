@@ -26,6 +26,11 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
 - `rcsb.get_entry_as_of("1TCD", "2024-01-01")` selects a model revision
   from an audit trail and checks the exact header. `include_entry=False`
   requests selection alone. [Selection and coverage](../SOURCE_ACCESS.md#pdb-revision-by-date)
+- `rcsb.compare_annotation("4HHB", "reference_segments", accession="P69905",
+  before="2020-06-16", after="2020-06-17")` compares the deposited
+  segments on chains A and C. Use `history_revision="2.0"` with
+  `FixtureRCSBClient` to repeat the example from retained headers.
+  [Comparison scope](../SOURCE_ACCESS.md#comparing-pdb-reference-segments)
 - `uniprot.get_entry_versions("P52270")` keeps the native index and
   normalized revision history. `uniprot.get_entry_as_of("P52270", "2026-09-02")`
   selects version 120. Pass `include_entry=False` for the selection alone.

@@ -10,6 +10,7 @@ from sabueso.core.errors import ArgumentError, _diagnostic_details_allowed
 #: predicate Sabueso states is accepted, not only the curatable ones.
 STORE_QUERIES = frozenset({"sabueso.core.knowledge_store.relationships"})
 UNISAVE_COMPARISON = "sabueso.tools.db.uniprot.compare_annotation"
+PDB_COMPARISON = "sabueso.tools.db.rcsb.compare_annotation"
 #: Callers that follow relationships (#91): one predicate or several.
 EXPANSIONS = frozenset(
     {
@@ -59,10 +60,10 @@ def calendar_day(argument, value, caller):
 
 
 def revision_selector(argument, value, caller):
-    """UniSave release day or local store selector, according to the caller."""
+    """Source release day or local store selector, according to the caller."""
     from .argument.when import digest_when
 
-    if caller == UNISAVE_COMPARISON:
+    if caller in (UNISAVE_COMPARISON, PDB_COMPARISON):
         return calendar_day(argument, value, caller)
     if value is None or (type(value) is int and value > 0):
         return value

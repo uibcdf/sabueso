@@ -15,7 +15,7 @@ from sabueso._private.argdigest.argument.pdb_revision import digest_pdb_revision
 from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.source_acquisition import missing_fixture
 from sabueso.tools.db import _http, _rcsb_entry
-from sabueso.tools.db._entry_history import select_as_of
+from sabueso.tools.db._entry_history import compare_readings, select_as_of
 from sabueso.tools.db._record import source_record
 
 BASE = "https://files-versioned.rcsb.org/pdb_versioned/data/entries"
@@ -257,6 +257,11 @@ def _audit_reference(response):
 
 def read_as_of(client, accession, day, history_revision, include_entry):
     """Select within one verified audit trail before checking file availability."""
+    audit = _audit(client, accession, history_revision)
+    return _select(client, audit, day, include_entry)
+
+
+def _audit(client, accession, history_revision):
     directory = None
     if history_revision is None:
         directory = read(client, accession)
@@ -271,6 +276,14 @@ def read_as_of(client, accession, day, history_revision, include_entry):
         raise ConnectorError(
             "The wwPDB directory lists revisions missing from the model audit."
         )
+    return directory, header
+
+
+def _select(client, audit, day, include_entry, previous=None):
+    directory, header = audit
+    accession = header["query"]["pdb_id"]
+    version = header["version"]
+    history = header["history"]
 
     def read_entry(index):
         selected = history[index]["version"]
@@ -289,7 +302,7 @@ def read_as_of(client, accession, day, history_revision, include_entry):
         query={
             "pdb_id": accession,
             "as_of": day,
-            "history_revision": history_revision,
+            "history_revision": None if directory else version,
             "include_entry": include_entry,
         },
         basis={
@@ -299,4 +312,30 @@ def read_as_of(client, accession, day, history_revision, include_entry):
             "data_content_type": "Structure model",
         },
         read_entry=read_entry,
+        previous=previous,
+    )
+
+
+def compare_segments(client, pdb_id, accession, before, after, history_revision):
+    """Keep both observations within the same verified model audit."""
+    from sabueso.mappings.pdb_history import reference_segments
+
+    audit = _audit(client, pdb_id, history_revision)
+    first = _select(client, audit, before, True)
+    last = _select(client, audit, after, True, previous=first)
+    for side in (first, last):
+        side.update(reference_segments(side["entry"], accession))
+    return compare_readings(
+        first,
+        last,
+        rule="pdb_reference_segments_comparison@1",
+        query={
+            "pdb_id": pdb_id,
+            "annotation": "reference_segments",
+            "database": "UNP",
+            "accession": accession,
+            "before": before,
+            "after": after,
+            "history_revision": history_revision,
+        },
     )

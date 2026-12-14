@@ -10,7 +10,7 @@ records file decisions; the [source registry](registry.yaml) remains authoritati
 for source adoption and terms. No access route or software/article licence grants
 unrecorded data rights.
 
-There are **149 repository-delivery inputs** under the recorded declarations and
+There are **150 repository-delivery inputs** under the recorded declarations and
 file-specific obligations in [the fixture notice](../../temp_data/NOTICE.md), and
 **37 local-only originals** in protected directories. Unknown, conditional or
 explicitly unshared scopes remain local. The original DisProt response also

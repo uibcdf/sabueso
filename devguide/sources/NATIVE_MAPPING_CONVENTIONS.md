@@ -6,6 +6,29 @@ These field scopes do not change frozen cards or authorize automatic card intake
 
 # Source-specific mapping notes
 
+## PDB reference segments
+
+The PDB day comparison follows
+[`struct_ref_seq.ref_id`](https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/struct_ref_seq.html)
+to [`struct_ref.id`](https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/struct_ref.html)
+in the same verified header. Match `UNP` and the exact accession.
+Exclude explicit isoforms. Keep each matching reference and alignment
+row as a separate RCSB PDB statement with a zero-based category index,
+entry revision, URL and gzip and XML digests. Refuse duplicate or
+dangling keys, conflicting accession or PDB declarations, malformed
+integer endpoints and reversed entity or database intervals.
+
+Compare a sorted list including entity ID, case-sensitive author chain,
+integer entity and database intervals, literal author endpoints and
+insertion codes. Repeated segments retain their multiplicity. Row order,
+reference IDs and alignment IDs are local to a file. A missing segment
+for a selected reference, missing chain or endpoint, unknown isoform
+marker or unknown insertion code prevents a Boolean comparison. Preserve
+disjoint regions without merging them or inferring residue equivalence,
+constant offsets, coordinate coverage or molecular identity.
+
+## Other standalone mappings
+
 Historical UniProtKB sequence statements use `sequence.primary`.
 Each matching UniSave DR PDB row retains its own
 `relationships.has_structure` statement, including the native PDB

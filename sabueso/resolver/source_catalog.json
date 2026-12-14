@@ -3137,7 +3137,8 @@
    "module": [
     "sabueso.tools.db.rcsb",
     "sabueso.tools.db.pdb",
-    "sabueso.mappings.rcsb_search"
+    "sabueso.mappings.rcsb_search",
+    "sabueso.mappings.pdb_history"
    ],
    "links": [
     "#21",
@@ -6511,7 +6512,8 @@
       "temp_data/rcsb_structural_context/rcsb/2JK2.json",
       "temp_data/rcsb_structural_context/rcsb_headers/2JK2.xml.gz",
       "temp_data/rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz",
-      "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz"
+      "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz",
+      "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz"
      ],
      "local_only": []
     },

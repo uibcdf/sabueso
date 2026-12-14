@@ -10,7 +10,7 @@ from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.source_acquisition import missing_fixture
 from sabueso.mappings import uniprot_history as history
 from sabueso.tools.db import _http
-from sabueso.tools.db._entry_history import select_as_of
+from sabueso.tools.db._entry_history import compare_readings, select_as_of
 from sabueso.tools.db._record import source_record
 from sabueso.tools.source_snapshot import _json
 
@@ -189,25 +189,15 @@ def compare_annotation(
     for side in (first, last):
         side.update(history.annotation_reading(side["entry"], annotation, pdb_id))
 
-    reason = None
-    if any(
-        side["coverage"] in ("before_history", "last_recorded")
-        for side in (first, last)
-    ):
-        reason = "date_outside_history"
-    elif first["status"] != "known" or last["status"] != "known":
-        reason = "two_known_values_required"
-    return {
-        "rule": "unisave_annotation_comparison@1",
-        "query": {
+    return compare_readings(
+        first,
+        last,
+        rule="unisave_annotation_comparison@1",
+        query={
             "accession": accession,
             "annotation": annotation,
             "pdb_id": pdb_id,
             "before": before,
             "after": after,
         },
-        "before": first,
-        "after": last,
-        "value_changed": first["value"] != last["value"] if reason is None else None,
-        "reason": reason,
-    }
+    )

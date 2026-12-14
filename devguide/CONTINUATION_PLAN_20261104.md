@@ -43,10 +43,12 @@ comparisons independently.
    selects and verifies P52270 versions 119 and 120 across the September 2
    boundary. [UniSave comparisons](CHECKPOINT.md#comparing-uniprotkb-annotations)
    distinguish the 3Q37 chain annotation change from the unchanged
-   1TCD ranges and sequence. Next, check the PDB side independently.
-   Compare deposited reference segments across two verified PDBML
-   revisions. Use missing 1TCD 1.3 as an unknown and retain both sets
-   of source rows when the exact headers are available.
+   1TCD ranges and sequence. [PDB comparisons](CHECKPOINT.md#comparing-pdb-reference-segments)
+   identify the 4HHB reference shift and preserve missing 1TCD 1.3
+   as an unknown. Next, bring the two reports together for one PDB
+   accession and one UniProt accession. Keep the release calendars
+   independent. Use 3Q37 and P52270 to show why a recorded UniProt
+   change can coexist with a PDB audit ending before the requested days.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

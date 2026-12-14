@@ -546,3 +546,354 @@ def test_as_of_never_hides_a_failed_selected_request(monkeypatch):
         rcsb.get_entry_as_of("4HHB", "2009-01-01", history_revision="1.2")
     assert error.value.revision_selection["file_status"] == "failed"
     assert error.value.revision_selection["revision"]["version"] == "1.1"
+
+
+SEGMENT_DAYS = {"before": "2020-06-16", "after": "2020-06-17"}
+SECOND_SHA = "6d049b35cba4c4ab2db441dc4baeb801056d44873b2f558636373f07bfbd40fa"
+
+
+def test_original_reference_shift_is_distinct_from_entity_and_author_numbering():
+    example = runpy.run_path("examples/user_journeys/pdb_history.py")
+    result = example["compare"](ROOT)
+    assert result["rule"] == "pdb_reference_segments_comparison@1"
+    assert result["query"] == {
+        "pdb_id": "4HHB",
+        "annotation": "reference_segments",
+        "database": "UNP",
+        "accession": "P69905",
+        "history_revision": "2.0",
+        **SEGMENT_DAYS,
+    }
+    assert result["value_changed"] is True and result["reason"] is None
+    ops = result["acquisition_trace"]["records"]
+    assert [op["query"]["pdb_revision"] for op in ops] == ["2.0", "1.2"]
+    assert all(op["access"] == "fixture" for op in ops)
+    for key, version, sha, start in (
+        ("before", "1.2", SHA, 1),
+        ("after", "2.0", SECOND_SHA, 2),
+    ):
+        reading = result[key]
+        assert reading["revision"]["version"] == version
+        assert reading["basis"]["header"]["sha256"] == SECOND_SHA
+        assert reading["entry"]["sha256"] == sha
+        assert reading["status"] == "known"
+        assert [s["pdbx_strand_id"] for s in reading["value"]] == ["A", "C"]
+        for span in reading["value"]:
+            assert (span["seq_align_beg"], span["seq_align_end"]) == (1, 141)
+            assert (
+                span["pdbx_auth_seq_align_beg"],
+                span["pdbx_auth_seq_align_end"],
+            ) == ("1", "141")
+            assert (span["db_align_beg"], span["db_align_end"]) == (start, 140 + start)
+        facts = reading["source_assertions"]
+        assert [f["source_metadata"]["record_path"] for f in facts] == [
+            ["struct_ref", 0],
+            ["struct_ref_seq", 0],
+            ["struct_ref_seq", 2],
+        ]
+        for fact in facts:
+            meta = fact["source_metadata"]
+            category, index = meta["record_path"]
+            assert fact["subject_ref"] == "pdb:4HHB"
+            assert fact["source"]["name"] == "RCSB PDB"
+            assert fact["source"]["version"] == meta["entry_revision"] == version
+            assert meta["url"] == reading["entry"]["url"]
+            assert meta["document_sha256"] == sha
+            assert meta["xml_sha256"] == reading["entry"]["xml_sha256"]
+            assert fact["asserted_value"] == reading["entry"]["record"][category][index]
+            assert fact["asserted_value"]["pdbx_db_accession"] == "P69905"
+
+
+def test_segment_comparison_keeps_each_accession_and_disjoint_range_separate():
+    report = rcsb.compare_annotation(
+        "pdb_id:3q37",
+        "reference_segments",
+        accession="p52270",
+        before="2023-09-13",
+        after=date(2023, 9, 13),
+        history_revision="1.3",
+        client=rcsb.FixtureRCSBClient(),
+    )
+    assert report["value_changed"] is False
+    assert len(report["acquisition_trace"]["records"]) == 1
+    a, b = report["before"], report["after"]
+    assert a["value"] == b["value"]
+    assert [
+        (s["pdbx_strand_id"], s["db_align_beg"], s["db_align_end"]) for s in a["value"]
+    ] == [
+        (chain, start, end) for chain in "ABCD" for start, end in ((35, 90), (121, 251))
+    ]
+    assert [
+        fact["source_metadata"]["record_path"] for fact in a["source_assertions"]
+    ] == [
+        ["struct_ref", 1],
+        ["struct_ref", 3],
+        *[["struct_ref_seq", index] for index in range(1, 16, 2)],
+    ]
+    assert all(
+        f["asserted_value"]["pdbx_db_accession"] == "P52270"
+        for f in a["source_assertions"]
+    )
+    a["source_assertions"][0]["asserted_value"].clear()
+    assert a["entry"]["record"]["struct_ref"][1]["pdbx_db_accession"] == "P52270"
+    a["entry"]["record"].clear()
+    a["value"].clear()
+    assert len(b["value"]) == 8 and b["entry"]["record"]["struct_ref"]
+    assert b["source_assertions"][0]["asserted_value"]["pdbx_db_accession"] == "P52270"
+
+
+@pytest.mark.parametrize("skip", [False, True])
+def test_pdb_comparison_refuses_unknown_scope_and_noncalendar_limits_before_acquisition(
+    skip,
+):
+    client = rcsb.FixtureRCSBClient()
+    client.fetch_entry_versions = client.fetch_entry_version = refuse
+    query = {
+        "identifier": "4HHB",
+        "accession": "P69905",
+        "annotation": "reference_segments",
+        **SEGMENT_DAYS,
+    }
+    for bad in (
+        {"before": None},
+        {"before": True},
+        {"before": 12},
+        {"before": datetime(2020, 6, 16)},
+        {"before": "2020-06-18"},
+        {"after": "20200617"},
+        {"after": "2020-02-31"},
+        {"accession": "P69905-1"},
+        {"accession": "P69905/"},
+        {"accession": None},
+        {"accession": "HBA_HUMAN"},
+        {"identifier": "P69905"},
+        {"annotation": "pdb_chains"},
+        {"annotation": "canonical_sequence"},
+        {"annotation": []},
+        {"history_revision": "1.02"},
+    ):
+        with pytest.raises(ArgumentError):
+            rcsb.compare_annotation(
+                **{**query, **bad}, client=client, skip_digestion=skip
+            )
+
+
+def test_reference_boundaries_and_missing_header_keep_their_own_status():
+    client = rcsb.FixtureRCSBClient()
+    for day, coverage, status in (
+        ("1980-01-01", "before_history", "not_applicable"),
+        ("2009-01-01", "between_revisions", "unavailable"),
+        ("2020-06-18", "last_recorded", "verified"),
+    ):
+        days = sorted((day, "2020-06-17"))
+        report = rcsb.compare_annotation(
+            "4HHB",
+            "reference_segments",
+            accession="P69905",
+            before=days[0],
+            after=days[1],
+            history_revision="2.0",
+            client=client,
+        )
+        side = report["before" if day == days[0] else "after"]
+        assert side["coverage"] == coverage and side["file_status"] == status
+        assert report["value_changed"] is None
+        if status == "verified":
+            assert (
+                side["status"] == "known" and side["value"] == report["before"]["value"]
+            )
+        else:
+            assert side["status"] == "unknown" and side["value"] is None
+            assert side["source_assertions"] == []
+    missing = rcsb.compare_annotation(
+        "4HHB",
+        "reference_segments",
+        accession="P52270",
+        **SEGMENT_DAYS,
+        history_revision="2.0",
+        client=client,
+    )
+    assert missing["value_changed"] is None
+    assert missing["reason"] == "two_known_values_required"
+    assert missing["before"]["status"] == missing["after"]["status"] == "not_stated"
+
+
+def test_replay_of_unavailable_1tcd_never_uses_the_14_mapping_for_13(
+    tmp_path, monkeypatch
+):
+    tcd = BASE + "tc/pdb_00001tcd/"
+    missing = tcd + "pdb_00001tcd_xyz-no-atom_v1-3.xml.gz"
+    exact = missing.replace("1-3", "1-4")
+    raw = (ROOT / "rcsb_structural_context/rcsb_headers/1TCD.xml.gz").read_bytes()
+    calls = []
+
+    def wire(req, timeout):
+        calls.append(req.full_url)
+        if req.full_url == missing:
+            raise HTTPError(missing, 404, "missing", {}, None)
+        assert req.full_url == exact
+        return Response(raw)
+
+    def compare():
+        return rcsb.compare_annotation(
+            "1TCD",
+            "reference_segments",
+            accession="P52270",
+            before="2024-01-01",
+            after="2024-05-22",
+            history_revision="1.4",
+        )
+
+    archive = RetrievalArchive(tmp_path / "segments.sqlite")
+    monkeypatch.setattr(_http, "_urlopen", wire)
+    with archive.recording():
+        original = compare()
+    assert calls == [exact, missing]
+    assert original["value_changed"] is None
+    assert original["before"]["revision"]["version"] == "1.3"
+    assert original["before"]["file_status"] == "not_found"
+    assert (
+        original["before"]["entry"] is None
+        and original["before"]["source_assertions"] == []
+    )
+    assert original["after"]["status"] == "known"
+    assert [
+        (s["seq_align_beg"], s["db_align_beg"]) for s in original["after"]["value"]
+    ] == [(1, 3), (1, 3)]
+    monkeypatch.setattr(_http, "_urlopen", refuse)
+    with archive.replaying():
+        replay = compare()
+        original.pop("acquisition_trace")
+        ops = replay.pop("acquisition_trace")["records"]
+        assert original == replay
+        assert len(ops) == 2 and all(
+            op["access"] == "replay" and op["network_attempts"] == 0 for op in ops
+        )
+        with pytest.raises(NotArchivedError) as err:
+            rcsb.compare_annotation(
+                "1TCD",
+                "reference_segments",
+                accession="P52270",
+                before="2015-01-01",
+                after="2024-05-22",
+                history_revision="1.4",
+            )
+        assert err.value.revision_selection["file_status"] == "not_queried"
+
+
+def _reference_xml(ref="1", extra=""):
+    return (
+        f'<struct_ref id="{ref}"><db_name>UNP</db_name><entity_id>1</entity_id>'
+        f"<pdbx_db_accession>P69905</pdbx_db_accession>{extra}</struct_ref>"
+    )
+
+
+def _span_xml(chain="A", align="1", ref="1", extra=""):
+    return (
+        f'<struct_ref_seq align_id="{align}"><ref_id>{ref}</ref_id>'
+        "<pdbx_PDB_id_code>4HHB</pdbx_PDB_id_code><pdbx_db_accession>P69905</pdbx_db_accession>"
+        f"<pdbx_strand_id>{chain}</pdbx_strand_id>"
+        "<seq_align_beg>1</seq_align_beg><seq_align_end>4</seq_align_end>"
+        "<pdbx_auth_seq_align_beg>-1</pdbx_auth_seq_align_beg><pdbx_auth_seq_align_end>2</pdbx_auth_seq_align_end>"
+        f"<db_align_beg>2</db_align_beg><db_align_end>5</db_align_end>{extra}</struct_ref_seq>"
+    )
+
+
+def _segment_pair(reference, spans):
+    def tables(parent, rows):
+        return (
+            f"<struct_refCategory>{parent}</struct_refCategory>"
+            f"<struct_ref_seqCategory>{rows}</struct_ref_seqCategory>"
+        )
+
+    class Pair:
+        def fetch_entry_version(self, pdb_id, pdb_revision):
+            assert pdb_id == "4HHB"
+            if pdb_revision == "1.10":
+                return header(FIRST + LAST, extra=tables(reference, spans)), None
+            assert pdb_revision == "1.0"
+            return header(
+                FIRST, extra=tables(_reference_xml(), _span_xml() + _span_xml("B", "2"))
+            ), None
+
+    return rcsb.compare_annotation(
+        "pdb:4hhb",
+        "reference_segments",
+        accession="P69905",
+        before="2001-01-01",
+        after="2010-01-01",
+        history_revision="1.10",
+        client=Pair(),
+    )
+
+
+def test_reference_ids_and_row_order_are_locators_not_changes():
+    rows = _span_xml("B", "9", "5") + _span_xml("A", "8", "5")
+    result = _segment_pair(_reference_xml("5"), rows)
+    assert result["value_changed"] is False
+    assert result["before"]["source_assertions"] != result["after"]["source_assertions"]
+    assert result["after"]["value"][0]["pdbx_auth_seq_align_beg"] == "-1"
+    assert result["after"]["source_assertions"][1]["asserted_value"]["align_id"] == "9"
+
+
+@pytest.mark.parametrize(
+    "field", ["pdbx_seq_align_beg_ins_code", "pdbx_db_align_end_ins_code"]
+)
+def test_insertion_codes_on_distinct_axes_survive(field):
+    report = _segment_pair(
+        _reference_xml(), _span_xml(extra=f"<{field}>a</{field}>") + _span_xml("B", "2")
+    )
+    assert report["value_changed"] is True
+    assert report["after"]["value"][0][field] == "a"
+
+
+@pytest.mark.parametrize(
+    "ref,rows,status",
+    [
+        (_reference_xml(), "", "incomplete"),
+        (_reference_xml() + _reference_xml("2"), _span_xml(), "incomplete"),
+        (
+            _reference_xml(),
+            _span_xml()
+            + _span_xml("B", "2").replace("<db_align_end>5</db_align_end>", ""),
+            "incomplete",
+        ),
+        (_reference_xml(), _span_xml("?"), "incomplete"),
+        (
+            _reference_xml(),
+            _span_xml(
+                extra="<pdbx_db_align_end_ins_code>?</pdbx_db_align_end_ins_code>"
+            ),
+            "incomplete",
+        ),
+        (
+            _reference_xml(extra="<pdbx_db_isoform>P69905-2</pdbx_db_isoform>"),
+            _span_xml(),
+            "not_stated",
+        ),
+        (_reference_xml().replace("UNP", "PDB"), _span_xml(), "not_stated"),
+    ],
+)
+def test_incomplete_and_foreign_scope_never_equal_an_empty_mapping(ref, rows, status):
+    report = _segment_pair(ref, rows)
+    assert report["after"]["status"] == status
+    assert report["after"]["value"] is report["value_changed"] is None
+    assert bool(report["after"]["source_assertions"]) == (status == "incomplete")
+
+
+@pytest.mark.parametrize(
+    "ref,rows",
+    [
+        (_reference_xml() * 2, _span_xml()),
+        (_reference_xml(), _span_xml() * 2),
+        (_reference_xml(), _span_xml(ref="2")),
+        (_reference_xml(), _span_xml().replace("P69905", "P68871")),
+        (_reference_xml(), _span_xml().replace("4HHB", "1TCD")),
+        (_reference_xml(), _span_xml().replace("2</db_align_beg>", "6</db_align_beg>")),
+        (_reference_xml(), _span_xml().replace("2</db_align_beg>", "x</db_align_beg>")),
+        (_reference_xml(), _span_xml(extra="<seq_align_end>4</seq_align_end>")),
+    ],
+)
+def test_inconsistent_or_malformed_alignment_is_a_connector_failure(ref, rows):
+    with pytest.raises(ConnectorError):
+        _segment_pair(ref, rows)

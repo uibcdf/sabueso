@@ -1070,7 +1070,7 @@ resources:
       attribution: "RCSB Protein Data Bank (https://www.rcsb.org/)"
       statement: https://www.rcsb.org/pages/usage-policy
       reviewed: 2026-09-29
-    module: [sabueso.tools.db.rcsb, sabueso.tools.db.pdb, sabueso.mappings.rcsb_search]
+    module: [sabueso.tools.db.rcsb, sabueso.tools.db.pdb, sabueso.mappings.rcsb_search, sabueso.mappings.pdb_history]
     links: ["#21", "#40", "https://search.rcsb.org/index.html", "https://www.wwpdb.org/ftp/pdb-versioned-ftp-site"]
   - id: pdb_ccd
     name: wwPDB Chemical Component Dictionary

@@ -616,6 +616,54 @@ def get_entry_as_of(
     )
 
 
+@capture_acquisitions
+@arg_digest()
+def compare_annotation(
+    identifier: str,
+    annotation: str,
+    *,
+    accession: str,
+    before: date | str,
+    after: date | str,
+    history_revision: str | None = None,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Compare deposited reference segments across two PDB release days.
+
+    Use "reference_segments" and the base UniProt accession stated in
+    the deposit. Both sides use a single PDBML audit. Only verified
+    headers supply annotations. Inspect value_changed for True, False
+    or None and each side's coverage, file_status and source_assertions.
+    """
+    from sabueso._private.argdigest._shared import PDB_COMPARISON
+    from sabueso._private.argdigest.argument.accession import digest_accession
+    from sabueso._private.argdigest.argument.after import digest_after
+    from sabueso._private.argdigest.argument.annotation import digest_annotation
+    from sabueso._private.argdigest.argument.before import digest_before
+    from sabueso._private.argdigest.argument.history_revision import (
+        digest_history_revision,
+    )
+
+    pdb_id = pdb_accession(identifier)
+    digest_annotation(annotation, PDB_COMPARISON)
+    accession = digest_accession(accession, PDB_COMPARISON)
+    before = digest_before(before, PDB_COMPARISON)
+    after = digest_after(after, PDB_COMPARISON)
+    if before > after:
+        raise ArgumentError(
+            "The first day cannot follow the second.", argument="before"
+        )
+    return _rcsb_history.compare_segments(
+        online(client, OnlineRCSBClient),
+        pdb_id,
+        accession,
+        before,
+        after,
+        digest_history_revision(history_revision),
+    )
+
+
 def _entry_resources(client, accession, expected_revision):
     fetch = getattr(client, "fetch_entry_resource", None)
     if fetch is None:

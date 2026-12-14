@@ -35,5 +35,34 @@ def walkthrough(fixtures):
     return annotations, pdb
 
 
+def compare(fixtures):
+    """Check the 4HHB reference ranges across the release of revision 2.0."""
+    report = rcsb.compare_annotation(
+        "4HHB",
+        "reference_segments",
+        accession="P69905",
+        before="2020-06-16",
+        after="2020-06-17",
+        history_revision="2.0",
+        client=rcsb.FixtureRCSBClient(fixtures),
+    )
+    assert report["value_changed"] is True
+    for side in ("before", "after"):
+        reading = report[side]
+        for row in reading["value"]:
+            print(
+                reading["revision"]["version"],
+                row["pdbx_strand_id"],
+                "entity",
+                row["seq_align_beg"],
+                row["seq_align_end"],
+                "reference",
+                row["db_align_beg"],
+                row["db_align_end"],
+            )
+    return report
+
+
 if __name__ == "__main__":
     walkthrough(Path("temp_data"))
+    compare(Path("temp_data"))

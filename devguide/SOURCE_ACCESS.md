@@ -48,7 +48,7 @@ between the original gzip `sha256` and `xml_sha256`. Optional
 
 Fixtures use `rcsb_versions/pdb_00004hhb.html` for a directory and
 `rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz` for a header,
-for example. Tests supply synthetic directories and two
+for example. Tests supply synthetic directories and three
 [original archived headers](../temp_data/NOTICE.md). Missing local
 files are unavailable, missing replay keys are unqueried and HTTP 404
 reports absence of that specific resource. Other failures and invalid
@@ -85,6 +85,28 @@ the exception carries `revision_selection` with `not_queried` for a
 replay miss or offline refusal and `failed` for a bad response or
 conflicting history. Failures during discovery or audit reading
 propagate before selection. [User example](../docs/content/user/storage.md#which-pdb-revision-was-recorded-by-a-given-date)
+
+### Comparing PDB reference segments
+
+`rcsb.compare_annotation` uses `pdb_reference_segments_comparison@1`
+for one PDB entry and an exact base UniProt accession. Use one verified
+model audit for both days, with the same directory, prefix and file
+checks as the [day query](#pdb-revision-by-date). A shared selected
+revision reuses its acquisition outcome, including a 404. Each side
+retains its own date, coverage, file status, entry, value and statements.
+The call never requests UniProt, coordinates or a current entry.
+
+Within each header, follow the native
+[reference and alignment keys](sources/NATIVE_MAPPING_CONVENTIONS.md#pdb-reference-segments).
+Only two `known` readings within the audit yield a Boolean
+`value_changed`. For `before_history` or `last_recorded`, return
+`None` with `reason="date_outside_history"`. For other unsupported
+comparisons use `"two_known_values_required"`. A missing file yields
+`unknown`, an absent matching reference yields `not_stated`, and
+incomplete alignment support yields `incomplete`. The original statements
+remain accessible even when a partial value cannot be compared.
+Replay gaps and malformed joins raise connector errors.
+[Example](../docs/content/user/storage.md#comparing-pdb-reference-segments-between-two-days)
 
 ## UniProtKB entry by release date
 

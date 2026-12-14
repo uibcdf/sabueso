@@ -2067,6 +2067,19 @@
       "decision_reviewed": "2026-12-12"
     },
     {
+      "path": "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "6d049b35cba4c4ab2db441dc4baeb801056d44873b2f558636373f07bfbd40fa",
+      "bytes": 102706,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original coordinate-free PDBML header from the RCSB mirror of the wwPDB versioned archive. See temp_data/NOTICE.md for the exact revision and URL.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
       "path": "temp_data/rcsb_1klg/uniprot/P01903.json",
       "source_id": "uniprot",
       "sha256": "e56f0007e432cdf5d6d116410db5c735eb3cce9a03afd390d2c627de5f917946",

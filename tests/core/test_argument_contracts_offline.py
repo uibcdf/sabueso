@@ -73,6 +73,7 @@ SOURCE_FUNCTIONS = [
     _uniprot.compare_annotation,
     _uniprot.search,
     _rcsb.get_entry,
+    _rcsb.compare_annotation,
     _chembl.get_bioactivities,
     _chembl.get_molecules,
     _pubchem.get_compound,

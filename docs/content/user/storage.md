@@ -356,6 +356,56 @@ rule out subsequent changes.
 Use `RetrievalArchive` to repeat a source query offline. For the
 separate question of what you had saved locally, use `store.as_of`.
 
+### Comparing PDB reference segments between two days
+
+Which part of a deposited entity did the PDB link to a UniProt accession?
+Use `rcsb.compare_annotation` to read the alignment ranges that the
+PDB recorded on two days. The accession filters the PDB records.
+The comparison makes no UniProt request.
+
+```python
+from sabueso.tools.db import rcsb
+
+change = rcsb.compare_annotation(
+    "4HHB",
+    "reference_segments",
+    accession="P69905",
+    before="2020-06-16",
+    after="2020-06-17",
+)
+print(change["value_changed"])  # True
+for side in ("before", "after"):
+    reading = change[side]
+    print(reading["revision"], reading["file_status"], reading["status"])
+    for segment in reading["value"] or []:
+        print(
+            segment["pdbx_strand_id"],
+            segment["seq_align_beg"],
+            segment["seq_align_end"],
+            segment["db_align_beg"],
+            segment["db_align_end"],
+        )
+```
+
+| 4HHB revision | Chains | Entity positions | Positions on the P69905 reference |
+| --- | --- | --- | --- |
+| 1.2 | A and C | 1–141 | 1–141 |
+| 2.0 | A and C | 1–141 | 2–142 |
+
+The [PDB alignment rows](https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/struct_ref_seq.html)
+also retain the author's numbering and any insertion codes. Inspect
+`reading["source_assertions"]` for the original reference and alignment
+rows, their locations, revision and hashes. A changed alignment alone
+cannot establish that atomic coordinates changed.
+
+Use `history_revision="2.0"` to repeat this example against that specific
+audit. The {download}`offline example <../../../examples/user_journeys/pdb_history.py>`
+uses both archived headers. For 1TCD and P52270 on 2024-01-01 and
+2024-05-22, the archive returned only the second header. The result keeps
+both revision numbers, the verified 1.4 segments and `value_changed=None`.
+An incomplete mapping, an unreported accession or either day outside the
+audit also leaves the comparison unknown.
+
 ### Refreshing a saved card
 
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card

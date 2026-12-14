@@ -522,6 +522,15 @@ a required classic `pdb_id`. Accept bare PDB codes, `pdb_id:` and its two
 compatibility aliases. Verify the complete scope before reading the index,
 including with `skip_digestion=True`.
 
+`rcsb.compare_annotation` takes the same ordered release days and
+classic PDB identifier as the other PDB history queries. Require
+`annotation="reference_segments"` and a base UniProt `accession`,
+normalized to upper case. Reject names, isoform suffixes, URLs and
+non-ASCII input. The optional `history_revision` selects the exact
+header used for both days. Check every selector before client access,
+including when digestion is skipped. Other callers of the accession
+digester keep their own scope.
+
 Development UniProt `get_isoform_sequence` reuses `identifier` and `client` digesters,
 then requires a base accession plus a positive isoform suffix before client access,
 even with digestion skipped. Base-only identifiers, names, leading-zero suffixes

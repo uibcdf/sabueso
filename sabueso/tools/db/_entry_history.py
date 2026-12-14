@@ -72,3 +72,23 @@ def select_as_of(history, *, rule, query, basis, read_entry, previous=None):
         raise
     report.update(file_status="verified", entry=entry)
     return report
+
+
+def compare_readings(first, last, *, rule, query):
+    """Compare two readings within the days covered by one source history."""
+    reason = None
+    if any(
+        side["coverage"] in ("before_history", "last_recorded")
+        for side in (first, last)
+    ):
+        reason = "date_outside_history"
+    elif first["status"] != "known" or last["status"] != "known":
+        reason = "two_known_values_required"
+    return {
+        "rule": rule,
+        "query": query,
+        "before": first,
+        "after": last,
+        "value_changed": first["value"] != last["value"] if reason is None else None,
+        "reason": reason,
+    }

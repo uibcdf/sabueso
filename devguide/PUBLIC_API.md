@@ -939,6 +939,10 @@ Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`)
   include_entry=True, client=None)` selects a model revision by release
   day and reports the availability of that header separately.
   [Example](../docs/content/user/storage.md#which-pdb-revision-was-recorded-by-a-given-date)
+- `rcsb.compare_annotation(identifier, "reference_segments", *, accession,
+  before, after, history_revision=None, client=None)` compares the
+  declared PDB alignments for one base UniProt accession.
+  [Example and coverage](../docs/content/user/storage.md#comparing-pdb-reference-segments-between-two-days)
 - `uniprot.get_entry_versions(identifier, client=None)` returns the native
   UniSave index and ordered history. `uniprot.get_entry_as_of(identifier,
   as_of, *, include_entry=True, client=None)` selects by first release day

@@ -1,6 +1,6 @@
 # Test fixtures: sources, versions and licences
 
-The two `rcsb_versions/` files preserve the original gzip responses
+The three `rcsb_versions/` files preserve the original gzip responses
 from the RCSB PDB mirror of the [wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site).
 Credit RCSB PDB, wwPDB and the depositors of [3Q37](https://doi.org/10.2210/pdb3Q37/pdb)
 and [4HHB](https://doi.org/10.2210/pdb4HHB/pdb). The coordinate-free
@@ -10,6 +10,7 @@ PDBML data are [CC0 1.0](https://www.wwpdb.org/about/usage-policies).
 | --- | --- | --- | --- |
 | [`rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz`](https://files-versioned.rcsb.org/pdb_versioned/data/entries/q3/pdb_00003q37/pdb_00003q37_xyz-no-atom_v1-3.xml.gz) | 2026-12-12 16:32:41 | 46586 | `d549515401f2605176f01c0600da500099da925eacedcca4fdda93f3a17ae9df` |
 | [`rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz`](https://files-versioned.rcsb.org/pdb_versioned/data/entries/hh/pdb_00004hhb/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz) | 2026-12-12 16:32:41 | 101959 | `6fcae18a2c1dc2b185f260204b840be842b0f243f38358c911734b88578bace6` |
+| [`rcsb_versions/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz`](https://files-versioned.rcsb.org/pdb_versioned/data/entries/hh/pdb_00004hhb/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz) | 2026-12-14 17:30:40 | 102706 | `6d049b35cba4c4ab2db441dc4baeb801056d44873b2f558636373f07bfbd40fa` |
 
 The `unisave/` files contain the unmodified public index and two UniProtKB
 flat files for P52270. Credit the UniProt Consortium under

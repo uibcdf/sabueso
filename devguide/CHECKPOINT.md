@@ -8,6 +8,31 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Comparing PDB reference segments
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`rcsb.compare_annotation` now compares
+[deposited reference segments](SOURCE_ACCESS.md#comparing-pdb-reference-segments)
+across two calendar days. On 2026-12-14 UTC, the public client recorded
+seven requests for the first and last cases below. Both reports replayed
+exactly with transport blocked. The 4HHB 1.2 and 2.0 files matched the
+[original gzip fixtures](../temp_data/NOTICE.md). A separate capture of
+all advertised 4HHB versions supplied the other checks.
+
+| Entry and reference | Revisions | Result |
+| --- | --- | --- |
+| 4HHB P69905 | 1.2 to 2.0 | Across June 16–17, 2020, chains A and C retain entity positions 1–141. Database positions change from 1–141 to 2–142. |
+| 4HHB P68871 | 1.2 to 2.0 | Chains B and D retain entity positions 1–146. Database positions change from 1–146 to 2–147. |
+| 4HHB P69905 | 2.0 to 3.0 and 2.0 to 4.3 | Equal reference segments despite different revisions. |
+| 1TCD P52270 | 1.3 to 1.4 | Unknown. The request for 1.3 returned 404. The 1.4 header still supplies both chains. |
+
+The [offline example](../examples/user_journeys/pdb_history.py) uses
+the 2.0 audit directly. [Regression tests](../tests/tools/test_rcsb_history_offline.py)
+also preserve both P52270 reference rows and all eight linked segments
+of 3Q37 independently of P04789. The directed Linux selection passed
+720 tests in `MolI_dev@3.14` with the two expected UniRef warnings.
+The strict HTML build and Card shape checks passed.
+
 ## Comparing UniProtKB annotations
 
 On 2026-12-14 UTC, [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14)

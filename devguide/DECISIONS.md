@@ -1,5 +1,18 @@
 # Sabueso — Decision Log
 
+## Compare PDB reference segments within a model audit (2026-12-14)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`pdb_reference_segments_comparison@1` uses one PDBML model audit and
+the exact headers selected by release day. A base UniProt accession
+selects only the deposit's matching UNP references. Preserve the
+reference and alignment statements, including repeated and disjoint
+segments. Compare entity, author and database numbering separately.
+Local join keys and row order carry no cross-revision identity. Missing
+support keeps the comparison unknown. Leave coordinate interpretation
+and independent UniProt release history outside this rule.
+[Controls](CHECKPOINT.md#comparing-pdb-reference-segments)
+
 ## Compare supported UniProt annotations across two days (2026-12-14)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
