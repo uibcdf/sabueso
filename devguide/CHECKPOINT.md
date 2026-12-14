@@ -35,6 +35,14 @@ HTML build and Card shape check passed.
 | 3KRS 1.3 | Both chains map 22–271 onto the complete versioned RefSeq axis. Each has 249 observed reference positions and lacks coordinates for position 1. All 18 occurrences remain visible, including two sodium and twelve UNX instances. |
 | 4FF7 1.3, 1NEY 1.4 | An independent RefSeq control verified both 4FF7 chains with one declared substitution each. A different declared taxon prevents assignment of either 1NEY chain. |
 
+Praxis confirmed receipt of [713c129a](https://git.uibcdf.org/MolI/sabueso/commit/713c129a8e21ff7e6c0847df6ab089238b9004c7)
+in both issues on December 14. The consumer reported 208 passing
+tests, seven disconnected comparisons and 41 unchanged decisions.
+Sabueso verified the receipt digest and all 136 file checksums.
+The consumer used local changes on top of `34f6c23`. That commit alone
+does not identify the tested consumer. [Praxis #23](https://git.uibcdf.org/MolI/praxis/issues/23)
+tracks downstream work. Both Sabueso issues are closed.
+
 ## Independent reference histories
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
