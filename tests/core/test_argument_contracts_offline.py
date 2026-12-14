@@ -68,6 +68,9 @@ from sabueso.tools.source_snapshot import load_source_snapshot
 
 SOURCE_FUNCTIONS = [
     _uniprot.get_entry,
+    _uniprot.get_entry_versions,
+    _uniprot.get_entry_as_of,
+    _uniprot.compare_annotation,
     _uniprot.search,
     _rcsb.get_entry,
     _chembl.get_bioactivities,

@@ -41,9 +41,12 @@ comparisons independently.
    preserves the selected revision for both the missing 1TCD 1.3 file
    and the retained 4HHB 1.2 header. [UniSave by release day](CHECKPOINT.md#uniprotkb-entries-by-release-date)
    selects and verifies P52270 versions 119 and 120 across the September 2
-   boundary. Next, compare a specific source annotation across two days
-   with both original statements and an explicit unknown for unavailable
-   content. Use the 3Q37 chain ranges and unchanged sequence as controls.
+   boundary. [UniSave comparisons](CHECKPOINT.md#comparing-uniprotkb-annotations)
+   distinguish the 3Q37 chain annotation change from the unchanged
+   1TCD ranges and sequence. Next, check the PDB side independently.
+   Compare deposited reference segments across two verified PDBML
+   revisions. Use missing 1TCD 1.3 as an unknown and retain both sets
+   of source rows when the exact headers are available.
 
 Use targeted Linux checks in the editable development environment. The
 source milestones and consumer checks leave package delivery, other

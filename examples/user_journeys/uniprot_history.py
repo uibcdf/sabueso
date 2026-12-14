@@ -58,7 +58,25 @@ def by_date(fixtures):
     return reports
 
 
+def compare(fixtures):
+    """Compare the literal PDB chain annotation and the sequence independently."""
+    dates = {
+        "before": "2026-09-01",
+        "after": "2026-09-02",
+        "client": uniprot.FixtureUniProtClient(fixtures),
+    }
+    chains = uniprot.compare_annotation("P52270", "pdb_chains", pdb_id="3Q37", **dates)
+    sequence = uniprot.compare_annotation("P52270", "canonical_sequence", **dates)
+    assert chains["value_changed"] is True
+    assert sequence["value_changed"] is False
+    for side in ("before", "after"):
+        (statement,) = chains[side]["source_assertions"]
+        print(statement["source"]["version"], statement["source_metadata"]["original"])
+    return chains, sequence
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as folder:
         walkthrough(Path("temp_data"), Path(folder))
         by_date(Path("temp_data"))
+        compare(Path("temp_data"))

@@ -30,6 +30,10 @@ File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTUR
   normalized revision history. `uniprot.get_entry_as_of("P52270", "2026-09-02")`
   selects version 120. Pass `include_entry=False` for the selection alone.
   [Verification and coverage](../SOURCE_ACCESS.md#uniprotkb-entry-by-release-date)
+- `uniprot.compare_annotation("P52270", "pdb_chains", pdb_id="3Q37",
+  before="2026-09-01", after="2026-09-02")` compares literal ranges.
+  Select `canonical_sequence` and omit `pdb_id` to compare the sequence.
+  [Scope and original statements](../SOURCE_ACCESS.md#comparing-unisave-annotations)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)`
   returns the original UniSave flat file and its SHA-256. Both
   `uniprot.explore_entry` and `uniprot.get_canonical_sequence` accept

@@ -121,6 +121,32 @@ Reject a sequence date later than the entry date. The index alone
 supplies no sequence. Unsupported older text can still be investigated
 with `include_entry=False`. [User example](../docs/content/user/storage.md#which-uniprotkb-entry-was-recorded-by-a-given-date)
 
+### Comparing UniSave annotations
+
+`uniprot.compare_annotation` uses one index for both days and reads
+each distinct selected version once. Two days selecting one revision
+share the acquisition outcome, including a missing file. Their returned
+data are independent copies. Each side contains the full day report
+and adds `status`, `value` and `source_assertions`.
+
+Under `unisave_annotation_comparison@1`, `canonical_sequence` compares
+the verified letters and `pdb_chains` compares the literal chain field
+on DR PDB lines matching one classic accession. Preserve every matching
+statement, its original line, one-based line number and exact entry
+identity. Repeated equal values agree. Distinct alternatives, including
+a known value alongside a placeholder, are `ambiguous`. No matching
+lines or only blank, `-` or `?` fields give `not_stated`. An unavailable
+entry leaves the annotation `unknown`. A change in another field or in
+the supporting version alone cannot change the selected value.
+
+Return a Boolean `value_changed` only for two known values within index
+coverage. Otherwise return `None`, with `reason="date_outside_history"`
+for `before_history` or `last_recorded`, and `"two_known_values_required"`
+for missing or ambiguous support within the history. The final recorded
+entry remains inspectable even when a later cutoff cannot establish its
+continued validity. The same integrity errors and replay failures as in
+the day query propagate. [Example](../docs/content/user/storage.md#comparing-a-uniprot-annotation-between-two-days)
+
 ## Exact UniProtKB entry versions
 
 Use [UniSave](https://www.uniprot.org/help/entry_history) for an explicit

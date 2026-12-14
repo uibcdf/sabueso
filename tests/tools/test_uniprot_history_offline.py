@@ -616,3 +616,294 @@ def test_missing_file_is_distinct_from_missing_history(monkeypatch):
     with pytest.raises(RecordNotFoundError) as err:
         uniprot.get_entry_as_of("P52270", "2026-11-04")
     assert not hasattr(err.value, "revision_selection")
+
+
+DAYS = {"before": "2026-09-01", "after": "2026-09-02"}
+
+
+def test_example_compares_values_and_keeps_original_statements_and_locations():
+    example = runpy.run_path("examples/user_journeys/uniprot_history.py")
+    chains, sequence = example["compare"](ROOT)
+    assert chains["rule"] == "unisave_annotation_comparison@1"
+    assert chains["query"] == {
+        "accession": "P52270",
+        "annotation": "pdb_chains",
+        "pdb_id": "3Q37",
+        **DAYS,
+    }
+    assert chains["value_changed"] is True and chains["reason"] is None
+    assert sequence["value_changed"] is False and sequence["reason"] is None
+    assert chains["before"]["value"] == "A/B/C/D=37-92, A/B/C/D=121-251"
+    assert chains["after"]["value"] == "A/B/C/D=3-18, A/B/C/D=44-100, A/B/C/D=123-251"
+    for report in (chains, sequence):
+        assert [op["operation"] for op in report["acquisition_trace"]["records"]] == [
+            "entry_versions",
+            "entry_version",
+            "entry_version",
+        ]
+        for side, version in (("before", 119), ("after", 120)):
+            reading = report[side]
+            assert reading["query"]["as_of"] == DAYS[side]
+            assert reading["basis"]["index"]["sha256"] == INDEX_SHA
+            assert reading["revision"]["version"] == version
+            assert reading["status"] == "known" and reading["file_status"] == "verified"
+            (statement,) = reading["source_assertions"]
+            assert statement["source"]["version"] == str(version)
+            assert statement["subject_ref"] == "uniprot:P52270"
+            locator = statement["source_metadata"]
+            assert locator["document_sha256"] == SHA[version]
+            assert locator["url"] == URL + str(version)
+            if report is chains:
+                assert statement["field_path"] == "relationships.has_structure"
+                assert statement["asserted_value"]["object_ref"] == "pdb:3Q37"
+                assert statement["asserted_value"]["chains"] == reading["value"]
+                assert locator["line"] == 62
+                assert locator["original"] == raw(version).decode().splitlines()[61]
+            else:
+                assert statement == history.map_version_sequence(reading["entry"])
+                assert statement["asserted_value"] == reading["value"]
+                assert locator["sequence_version"] == 1
+    assert (
+        sequence["before"]["source_assertions"][0]["id"]
+        == sequence["after"]["source_assertions"][0]["id"]
+    )
+
+
+@pytest.mark.parametrize("skip", [True, False])
+def test_comparison_requires_two_calendar_days_and_exact_scope_before_access(skip):
+    client = uniprot.FixtureUniProtClient()
+    client.fetch_entry_versions = client.fetch_entry_version = client.fetch_entry = (
+        refuse
+    )
+    defaults = {"identifier": "P52270", "annotation": "canonical_sequence", **DAYS}
+    for change in (
+        {"annotation": "pdb_chains"},
+        {"annotation": "pdb_chains", "pdb_id": "3Q37:A"},
+        {"annotation": "pdb_chains", "pdb_id": "other:3Q37"},
+        {"annotation": "sequence"},
+        {"annotation": None},
+        {"annotation": []},
+        {"pdb_id": "3Q37"},
+        {"before": "2026-09-03"},
+        {"after": "20260902"},
+        {"before": date(2026, 9, 3)},
+        {"after": datetime(2026, 9, 2)},
+        {"after": None},
+        {"before": "2026-W36-2"},
+        {"before": 119},
+        {"before": True},
+        {"identifier": "P52270-1"},
+    ):
+        with pytest.raises((ArgumentError, ConnectorError)):
+            uniprot.compare_annotation(
+                **{**defaults, **change}, client=client, skip_digestion=skip
+            )
+
+
+@pytest.mark.parametrize("pdb_id", ["1TCD", "pdb_id:1tcd", "pdbid:1TCD", "pdb:1tcd"])
+def test_comparison_is_scoped_to_one_pdb_id(pdb_id):
+    report = uniprot.compare_annotation(
+        "p52270",
+        "pdb_chains",
+        pdb_id=pdb_id,
+        before=date(2026, 9, 1),
+        after=date(2026, 9, 2),
+        client=uniprot.FixtureUniProtClient(),
+    )
+    assert report["query"]["pdb_id"] == "1TCD"
+    assert report["before"]["value"] == report["after"]["value"] == "A/B=3-251"
+    assert report["value_changed"] is False
+
+
+@pytest.mark.parametrize("after", ["2026-06-10", "2026-09-01"])
+def test_same_version_is_read_once_without_sharing_mutable_results(after):
+    report = uniprot.compare_annotation(
+        "P52270",
+        "canonical_sequence",
+        before="2026-06-10",
+        after=after,
+        client=uniprot.FixtureUniProtClient(),
+    )
+    a, b = report["before"], report["after"]
+    assert report["value_changed"] is False
+    assert len(report["acquisition_trace"]["records"]) == 2
+    assert a["coverage"] == "on_revision_date"
+    assert b["coverage"] == (
+        "on_revision_date" if after == "2026-06-10" else "between_revisions"
+    )
+    assert a["entry"] == b["entry"]
+    a["entry"]["query"].clear()
+    a["basis"]["index"]["query"].clear()
+    a["source_assertions"][0]["source"].clear()
+    assert b["entry"]["query"]["entry_version"] == 119
+    assert b["basis"]["index"]["query"] == {"accession": "P52270"}
+    assert b["source_assertions"][0]["source"]["version"] == "119"
+
+
+class Compared(SuppliedIndex):
+    def __init__(self, change):
+        super().__init__()
+        self.change = change
+
+    def fetch_entry_version(self, identifier, entry_version):
+        assert identifier == "P52270"
+        document = raw(entry_version).decode()
+        return {"record": self.change(document) if entry_version == 120 else document}
+
+
+@pytest.mark.parametrize(
+    "replacement,status,count",
+    [
+        ("", "not_stated", 0),
+        ("DR   PDB; 3Q37; X-ray; 1.65 A; -.", "not_stated", 1),
+        ("DR   PDB; 3Q37; X-ray; 1.65 A; ?.", "not_stated", 1),
+        ("{row}\nDR   PDB; 3Q37; X-ray; 1.65 A; -.", "ambiguous", 2),
+        ("{row}\nDR   PDB; 3Q37; X-ray; 1.65 A; A=1-40.", "ambiguous", 2),
+        ("{row}\n{row}", "known", 2),
+    ],
+)
+def test_missing_competing_and_repeated_chain_rows(replacement, status, count):
+    def change(document):
+        row = next(
+            line for line in document.splitlines() if line.startswith("DR   PDB; 3Q37;")
+        )
+        return document.replace(
+            row + "\n", replacement.format(row=row) + "\n" if replacement else ""
+        )
+
+    report = uniprot.compare_annotation(
+        "P52270", "pdb_chains", pdb_id="3Q37", **DAYS, client=Compared(change)
+    )
+    assert report["after"]["status"] == status
+    assert report["before"]["status"] == "known"
+    assert report["after"]["file_status"] == "verified"
+    statements = report["after"]["source_assertions"]
+    assert [s["source_metadata"]["line"] for s in statements] == list(
+        range(62, 62 + count)
+    )
+    if status == "known":
+        assert report["value_changed"] is True
+    else:
+        assert report["after"]["value"] is report["value_changed"] is None
+        assert report["reason"] == "two_known_values_required"
+
+
+def test_dates_outside_index_never_establish_a_change_even_with_a_last_record():
+    client = uniprot.FixtureUniProtClient()
+    early = uniprot.compare_annotation(
+        "P52270",
+        "canonical_sequence",
+        before="1990-01-01",
+        after=DAYS["after"],
+        client=client,
+    )
+    assert early["before"]["coverage"] == "before_history"
+    assert early["before"]["file_status"] == "not_applicable"
+    assert early["before"]["source_assertions"] == []
+    assert early["after"]["status"] == "known"
+    assert early["value_changed"] is None and early["reason"] == "date_outside_history"
+
+    # An older capture ends at version 119. The current service must never
+    # complete it or turn the last entry into a claim about a later day.
+    data = json.loads(index_bytes())
+    data["results"] = data["results"][2:]
+    client.fetch_entry_versions = SuppliedIndex(
+        record=json.dumps(data).encode()
+    ).fetch_entry_versions
+    late = uniprot.compare_annotation(
+        "P52270",
+        "canonical_sequence",
+        before="2026-06-10",
+        after="2026-09-02",
+        client=client,
+    )
+    assert late["after"]["coverage"] == "last_recorded"
+    assert late["before"]["value"] == late["after"]["value"] and late["after"]["value"]
+    assert late["value_changed"] is None and late["reason"] == "date_outside_history"
+
+
+def test_unavailable_and_source_404_are_separate_and_a_missing_file_is_read_once(
+    monkeypatch,
+):
+    missing = uniprot.compare_annotation(
+        "P52270",
+        "canonical_sequence",
+        before=DAYS["after"],
+        after="2026-11-04",
+        client=uniprot.FixtureUniProtClient(),
+    )
+    assert missing["before"]["status"] == "known"
+    assert missing["after"]["status"] == "unknown"
+    assert missing["after"]["file_status"] == "unavailable"
+    assert missing["after"]["revision"]["version"] == 121
+    assert missing["after"]["source_assertions"] == []
+    assert missing["value_changed"] is None
+
+    calls = []
+
+    def wire(req, timeout):
+        calls.append(req.full_url)
+        if req.full_url == INDEX_URL:
+            return json_response()
+        raise HTTPError(req.full_url, 404, "missing", {}, None)
+
+    monkeypatch.setattr(_http, "_urlopen", wire)
+    unavailable = uniprot.compare_annotation(
+        "P52270", "pdb_chains", pdb_id="3Q37", before="2026-06-10", after="2026-09-01"
+    )
+    assert calls == [INDEX_URL, URL + "119"]
+    assert (
+        unavailable["before"]["file_status"]
+        == unavailable["after"]["file_status"]
+        == "not_found"
+    )
+    assert unavailable["value_changed"] is None
+    assert unavailable["reason"] == "two_known_values_required"
+
+
+def test_bad_second_file_raises_with_its_selection_instead_of_reporting_change():
+    client = Compared(lambda text: text.replace("02-SEP-2026", "01-SEP-2026"))
+    with pytest.raises(ConnectorError, match="disagrees") as err:
+        uniprot.compare_annotation(
+            "P52270", "canonical_sequence", client=client, **DAYS
+        )
+    report = err.value.revision_selection
+    assert report["file_status"] == "failed"
+    assert report["query"]["as_of"] == DAYS["after"]
+    assert report["revision"]["version"] == 120
+
+
+def test_one_index_and_two_files_replay_with_both_observations(tmp_path, monkeypatch):
+    calls = []
+
+    def wire(req, timeout):
+        calls.append(req.full_url)
+        if req.full_url == INDEX_URL:
+            return json_response()
+        return Response(raw(int(req.full_url.split("=")[-1])))
+
+    monkeypatch.setattr(_http, "_urlopen", wire)
+    archive = RetrievalArchive(tmp_path / "comparison.db")
+    with archive.recording():
+        original = uniprot.compare_annotation(
+            "P52270", "pdb_chains", pdb_id="3Q37", **DAYS
+        )
+    assert calls == [INDEX_URL, URL + "119", URL + "120"]
+    monkeypatch.setattr(_http, "_urlopen", refuse)
+    with archive.replaying():
+        replay = uniprot.compare_annotation(
+            "P52270", "pdb_chains", pdb_id="3Q37", **DAYS
+        )
+        original.pop("acquisition_trace")
+        ops = replay.pop("acquisition_trace")["records"]
+        assert replay == original
+        assert len(ops) == 3 and all(
+            op["access"] == "replay" and op["network_attempts"] == 0 for op in ops
+        )
+        seq = uniprot.compare_annotation("P52270", "canonical_sequence", **DAYS)
+        assert seq["value_changed"] is False
+        with pytest.raises(NotArchivedError) as err:
+            uniprot.compare_annotation(
+                "P52270", "canonical_sequence", before=DAYS["after"], after="2026-11-04"
+            )
+        assert err.value.revision_selection["file_status"] == "not_queried"

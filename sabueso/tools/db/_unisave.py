@@ -1,6 +1,7 @@
 """Bounded UniSave version indexes and day selection for UniProtKB."""
 
 import re
+from copy import deepcopy
 from hashlib import sha256
 from http.client import HTTPException
 from urllib.error import HTTPError
@@ -151,9 +152,16 @@ def read_versions(client, accession):
 
 def read_as_of(client, accession, day, include_entry, read_version):
     index = read_versions(client, accession)
+    return _select(index, client, day, include_entry, read_version)
+
+
+def _select(index, client, day, include_entry, read_version, previous=None):
+    accession = index["query"]["accession"]
     revisions = index["history"]
     reference = {
-        k: v for k, v in index.items() if k not in ("history", "versions", "record")
+        k: deepcopy(v)
+        for k, v in index.items()
+        if k not in ("history", "versions", "record")
     }
     reference["count"] = len(revisions)
 
@@ -167,4 +175,39 @@ def read_as_of(client, accession, day, include_entry, read_version):
         query={"accession": accession, "as_of": day, "include_entry": include_entry},
         basis={"index": reference, "date_field": "firstReleaseDate"},
         read_entry=read_entry,
+        previous=previous,
     )
+
+
+def compare_annotation(
+    client, accession, annotation, before, after, pdb_id, read_version
+):
+    """Use one history and at most one acquisition per distinct selected file."""
+    index = read_versions(client, accession)
+    first = _select(index, client, before, True, read_version)
+    last = _select(index, client, after, True, read_version, previous=first)
+    for side in (first, last):
+        side.update(history.annotation_reading(side["entry"], annotation, pdb_id))
+
+    reason = None
+    if any(
+        side["coverage"] in ("before_history", "last_recorded")
+        for side in (first, last)
+    ):
+        reason = "date_outside_history"
+    elif first["status"] != "known" or last["status"] != "known":
+        reason = "two_known_values_required"
+    return {
+        "rule": "unisave_annotation_comparison@1",
+        "query": {
+            "accession": accession,
+            "annotation": annotation,
+            "pdb_id": pdb_id,
+            "before": before,
+            "after": after,
+        },
+        "before": first,
+        "after": last,
+        "value_changed": first["value"] != last["value"] if reason is None else None,
+        "reason": reason,
+    }

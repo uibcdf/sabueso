@@ -800,6 +800,57 @@ def get_entry_as_of(
 
 @arg_digest()
 @capture_acquisitions
+def compare_annotation(
+    identifier: str,
+    annotation: str,
+    *,
+    before: date | str,
+    after: date | str,
+    pdb_id: str | None = None,
+    client: Any = None,
+    skip_digestion: bool = False,
+):
+    """Compare two release days in one UniSave history.
+
+    Choose "canonical_sequence" or "pdb_chains" with a specific pdb_id.
+    The latter compares literal UniProt chain ranges. Each side retains
+    its selected entry and original statements. value_changed is None
+    when either day lacks one supported value within the history.
+    """
+    from sabueso._private.argdigest._shared import UNISAVE_COMPARISON
+    from sabueso._private.argdigest.argument.after import digest_after
+    from sabueso._private.argdigest.argument.annotation import digest_annotation
+    from sabueso._private.argdigest.argument.before import digest_before
+    from sabueso._private.argdigest.argument.pdb_id import digest_pdb_id
+
+    accession = history.accession(identifier)
+    annotation = digest_annotation(annotation, UNISAVE_COMPARISON)
+    before = digest_before(before, UNISAVE_COMPARISON)
+    after = digest_after(after, UNISAVE_COMPARISON)
+    pdb_id = digest_pdb_id(pdb_id, UNISAVE_COMPARISON)
+    if before > after:
+        raise ArgumentError(
+            "The first day cannot follow the second.", argument="before"
+        )
+    if annotation == "pdb_chains" and pdb_id is None:
+        raise ArgumentError(
+            "Supply the PDB accession for pdb_chains.", argument="pdb_id"
+        )
+    if annotation == "canonical_sequence" and pdb_id is not None:
+        raise ArgumentError("Omit pdb_id for canonical_sequence.", argument="pdb_id")
+    return _unisave.compare_annotation(
+        online(client, OnlineUniProtClient),
+        accession,
+        annotation,
+        before,
+        after,
+        pdb_id,
+        _read_entry_version,
+    )
+
+
+@arg_digest()
+@capture_acquisitions
 def get_entry_version(identifier, entry_version, client=None, skip_digestion=False):
     """Read one exact UniSave flat file. The version is the UniProtKB entry number."""
     accession, version = _version_request(identifier, entry_version)

@@ -6,6 +6,15 @@ These field scopes do not change frozen cards or authorize automatic card intake
 
 # Source-specific mapping notes
 
+Historical UniProtKB sequence statements use `sequence.primary`.
+Each matching UniSave DR PDB row retains its own
+`relationships.has_structure` statement, including the native PDB
+reference, method, resolution text and chain ranges. The locator retains
+the original row and line number alongside the entry version, date, URL
+and digest. The [day comparison](../SOURCE_ACCESS.md#comparing-unisave-annotations)
+compares the literal chain field independently of the other qualifiers.
+It performs no residue projection and makes no statement on PDB revisions.
+
 Native AlphaFold ModelCIF metadata enters a Card only through an explicitly
 supplied single-file client, never through an implicit prediction-API/archive
 fallback. `alphafold_modelcif_declaration@1` names the derived projection of

@@ -9,6 +9,7 @@ from sabueso.core.errors import ArgumentError, _diagnostic_details_allowed
 #: Knowledge store queries, where a relationship filter may be left out (None) and any
 #: predicate Sabueso states is accepted, not only the curatable ones.
 STORE_QUERIES = frozenset({"sabueso.core.knowledge_store.relationships"})
+UNISAVE_COMPARISON = "sabueso.tools.db.uniprot.compare_annotation"
 #: Callers that follow relationships (#91): one predicate or several.
 EXPANSIONS = frozenset(
     {
@@ -40,10 +41,29 @@ def optional_sha256(argument, value, caller):
     raise refuse(argument, value, caller, "expected 64 hexadecimal digits or None")
 
 
+def calendar_day(argument, value, caller):
+    """A calendar day with the precision of native release dates."""
+    from datetime import date
+
+    if type(value) is date:
+        return value.isoformat()
+    if isinstance(value, str):
+        try:
+            day = date.fromisoformat(value)
+        except ValueError:
+            pass
+        else:
+            if day.isoformat() == value:
+                return value
+    raise refuse(argument, value, caller, "expected a calendar date or YYYY-MM-DD")
+
+
 def revision_selector(argument, value, caller):
-    """One saved revision, an exact Card pin or a local save cutoff."""
+    """UniSave release day or local store selector, according to the caller."""
     from .argument.when import digest_when
 
+    if caller == UNISAVE_COMPARISON:
+        return calendar_day(argument, value, caller)
     if value is None or (type(value) is int and value > 0):
         return value
     if isinstance(value, str) and value.startswith("sabueso:"):

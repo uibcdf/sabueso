@@ -8,6 +8,32 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Comparing UniProtKB annotations
+
+On 2026-12-14 UTC, [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14)
+added [comparison by release day](SOURCE_ACCESS.md#comparing-unisave-annotations).
+For P52270 on September 1 and 2, 2026, the online client acquired one
+UniSave index and versions 119 and 120. All three responses matched
+the [frozen originals](../temp_data/NOTICE.md) byte for byte. The 3Q37
+comparison replayed exactly with transport blocked. Reusing that capture
+also verified 1TCD and the sequence without additional requests.
+
+| Compared annotation | Result |
+| --- | --- |
+| 3Q37 chains | Changed on line 62. Both original DR lines survive. |
+| 1TCD chains | Unchanged on line 59, `A/B=3-251`. |
+| Canonical sequence | Same 251 residues, sequence version 1 in both entries. |
+
+The [offline example](../examples/user_journeys/uniprot_history.py)
+and [tests](../tests/tools/test_uniprot_history_offline.py) include
+missing and conflicting statements, unavailable files, replay gaps,
+shared revisions and cutoffs outside the recorded history. The directed
+Linux selection passed 619 tests in `MolI_dev@3.14`, including PDB date
+selection, stored properties, argument contracts, acquisition and archive
+checks. Two expected warnings came from the unavailable UniRef control.
+The strict HTML documentation build passed. PDB coordinate changes
+remain outside the comparison.
+
 ## UniProtKB entries by release date
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

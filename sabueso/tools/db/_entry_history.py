@@ -10,7 +10,7 @@ from sabueso.core.errors import (
 )
 
 
-def select_as_of(history, *, rule, query, basis, read_entry):
+def select_as_of(history, *, rule, query, basis, read_entry, previous=None):
     """Select by inclusive release day. Availability cannot change that choice."""
     day = query["as_of"]
     count = sum(row["revision_date"] <= day for row in history)
@@ -38,6 +38,20 @@ def select_as_of(history, *, rule, query, basis, read_entry):
         "entry": None,
     }
     if selected is None or not query["include_entry"]:
+        return report
+
+    # Two cutoffs in one comparison can select the very same file, including
+    # a previously observed 404. Keep their dates and coverage independent.
+    if (
+        previous is not None
+        and previous["rule"] == rule
+        and previous["basis"] == basis
+        and previous["revision"] == selected
+        and previous["file_status"] in ("verified", "not_found", "unavailable")
+    ):
+        report.update(
+            file_status=previous["file_status"], entry=deepcopy(previous["entry"])
+        )
         return report
 
     try:

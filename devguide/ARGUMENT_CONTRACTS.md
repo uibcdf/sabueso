@@ -514,6 +514,14 @@ revision grammar above or `None` for directory discovery. `include_entry`
 requires a Boolean. Check all selectors before acquisition even with
 digestion skipped. The local store retains its separate `when` contract.
 
+`uniprot.compare_annotation` requires `before` and `after` in the same
+calendar-day grammar, in nondecreasing order. The saved Card comparison
+keeps its own revision and local cutoff grammar. For UniSave, `annotation`
+accepts `canonical_sequence` without a PDB selector or `pdb_chains` with
+a required classic `pdb_id`. Accept bare PDB codes, `pdb_id:` and its two
+compatibility aliases. Verify the complete scope before reading the index,
+including with `skip_digestion=True`.
+
 Development UniProt `get_isoform_sequence` reuses `identifier` and `client` digesters,
 then requires a base accession plus a positive isoform suffix before client access,
 even with digestion skipped. Base-only identifiers, names, leading-zero suffixes

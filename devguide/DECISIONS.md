@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Compare supported UniProt annotations across two days (2026-12-14)
+
+For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),
+`unisave_annotation_comparison@1` uses one release history for both
+cutoffs. Compare canonical letters or the literal chain ranges that
+UniProt reports for a named PDB accession. Preserve both observations
+even when they share a statement ID. A Boolean requires two unambiguous
+values inside the recorded release history. A missing annotation cannot
+establish a deletion. A changed annotation cannot establish a coordinate
+change. The comparison is derived and leaves Cards and Tiles unchanged.
+[Scope](SOURCE_ACCESS.md#comparing-unisave-annotations)
+
 ## Select a UniProtKB entry by first release day (2026-12-14)
 
 For [Forgejo #14](https://git.uibcdf.org/MolI/sabueso/issues/14),

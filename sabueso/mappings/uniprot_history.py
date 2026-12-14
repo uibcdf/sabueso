@@ -275,3 +275,59 @@ def map_version_sequence(envelope):
         "record_path": "UniSave/SQ",
     }
     return assertion
+
+
+def _pdb_statement(envelope, data, row):
+    """Keep the same has_structure statement shape as the UniProtKB JSON mapping."""
+    assertion = make_source_assertion(
+        "relationships.has_structure",
+        {
+            "object_ref": "pdb:" + row["id"],
+            "method": row["method"],
+            "resolution": row["resolution"],
+            "chains": row["chains"],
+        },
+        "UniProt",
+        data["accession"],
+        envelope.get("retrieved_at"),
+    )
+    assertion["source"]["version"] = envelope["version"]
+    assertion["source_metadata"] = {
+        "entry_date": data["entry_date"],
+        "document_sha256": data["sha256"],
+        "url": envelope["url"],
+        "record_path": "UniSave/DR/PDB",
+        "line": row["line"],
+        "original": row["original"],
+    }
+    return assertion
+
+
+def annotation_reading(envelope, annotation, pdb_id):
+    """Read one annotation in a verified revision, retaining every matching line."""
+    if envelope is None:
+        return {"status": "unknown", "value": None, "source_assertions": []}
+    if annotation == "canonical_sequence":
+        statement = map_version_sequence(envelope)
+        return {
+            "status": "known",
+            "value": statement["asserted_value"],
+            "source_assertions": [statement],
+        }
+
+    data = version_sections(envelope)
+    statements = [
+        _pdb_statement(envelope, data, row)
+        for row in data["pdb_references"]
+        if row["id"].upper() == pdb_id
+    ]
+    values = {item["asserted_value"]["chains"] for item in statements}
+    value = None
+    if all(text.strip() in ("", "-", "?") for text in values):
+        status = "not_stated"
+    elif len(values) > 1:
+        status = "ambiguous"
+    else:
+        status = "known"
+        (value,) = values
+    return {"status": status, "value": value, "source_assertions": statements}

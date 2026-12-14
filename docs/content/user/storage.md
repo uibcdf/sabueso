@@ -245,6 +245,44 @@ later changes and the accession's continued activity unknown. A missing
 file leaves the selected revision visible and `entry` empty. No current
 entry or replacement accession is substituted.
 
+### Comparing a UniProt annotation between two days
+
+Use `compare_annotation` to check whether UniProt changed the chain
+ranges it reports for one PDB entry. Both days use the same UniSave
+index. The comparison reads each selected file at most once.
+
+```python
+from sabueso.tools.db import uniprot
+
+days = {"before": "2026-09-01", "after": "2026-09-02"}
+change = uniprot.compare_annotation("P52270", "pdb_chains", pdb_id="3Q37", **days)
+print(change["value_changed"])  # True
+for side in ("before", "after"):
+    reading = change[side]
+    print(reading["status"], reading["value"])
+    for statement in reading["source_assertions"]:
+        print(statement["source"]["version"], statement["source_metadata"]["original"])
+
+sequence = uniprot.compare_annotation("P52270", "canonical_sequence", **days)
+print(sequence["value_changed"])  # False
+```
+
+| UniProt entry | Chain ranges reported for 3Q37 |
+| --- | --- |
+| 119 | `A/B/C/D=37-92, A/B/C/D=121-251` |
+| 120 | `A/B/C/D=3-18, A/B/C/D=44-100, A/B/C/D=123-251` |
+
+The comparison concerns the literal UniProt annotation. A difference
+alone says nothing about changes to the PDB coordinates. With
+`pdb_id="1TCD"`, both entries give `A/B=3-251`.
+
+Check for `value_changed is None` before interpreting `False` as agreement.
+Inspect `reason`, then each side's `coverage`, `file_status` and `status`.
+For example, an entry can be verified while its chain ranges are
+`not_stated` or `ambiguous`. A date beyond the final recorded release
+also leaves the comparison unknown, even if the last entry is readable.
+Corrupt files and gaps in archive replay raise errors.
+
 ### Reading an exact PDB revision
 
 Ask the [wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site)

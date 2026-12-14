@@ -944,6 +944,10 @@ Raw records in a provenance envelope, one client per source (`SOURCE_ACCESS.md`)
   as_of, *, include_entry=True, client=None)` selects by first release day
   and verifies the corresponding flat file when requested.
   [Example](../docs/content/user/storage.md#which-uniprotkb-entry-was-recorded-by-a-given-date)
+- `uniprot.compare_annotation(identifier, annotation, *, before, after,
+  pdb_id=None, client=None)` compares one UniSave value across two release
+  days. Select `canonical_sequence` or `pdb_chains` for a single PDB code.
+  [Example and unknown results](../docs/content/user/storage.md#comparing-a-uniprot-annotation-between-two-days)
 - `uniprot.get_entry_version(identifier, entry_version, client=None)` reads
   an exact UniSave flat file. `uniprot.explore_entry` and
   `uniprot.get_canonical_sequence` accept the same explicit version by
