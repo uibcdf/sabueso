@@ -319,6 +319,27 @@ def test_explicit_deletion_insertion_tag_and_substitution_on_distinct_axes():
             "reference_residue": "E",
         }
     ]
+    from sabueso.core.molecular_query_native import place
+
+    item = {"positions": [2, 3, 4], "reference": "uniprot:example"}
+    coord = {
+        "identifier": item["reference"],
+        "groups": {4: (9, 0)},
+        "rule": "test@1",
+        "construct": {
+            **result,
+            "rule": "deposited_construct_correspondence@1",
+            "unobserved_reference_ranges": [[3, 3]],
+        },
+    }
+    place(item, {"coordinate": coord}, 0, None)
+    deleted, missing, placed = item["placements"]
+    assert deleted["reason"] == "deleted_from_construct"
+    assert "construct_position" not in deleted and deleted["group_index"] is None
+    assert (
+        missing["reason"] == "unobserved_in_copy" and missing["construct_position"] == 3
+    )
+    assert placed["construct_position"] == 5 and placed["group_index"] == 9
     for bad in (
         events[:-1],
         events + [events[1]],
@@ -356,6 +377,17 @@ def test_real_native_group_mapping_and_wrong_coordinates_leave_declarations_inta
     assert second["coordinates"]["groups"][0]["reference_position"] == 3
     assert len(first["coordinates"]["groups"]) == 248
     assert len(second["coordinates"]["groups"]) == 249
+
+    def change_header(categories):
+        categories["struct_ref_seq"][0]["db_align_beg"] = "4"
+
+    changed_tile = _variant(tile, change_header)
+    query = sab.query(cards=[card], tiles=[changed_tile], **options)
+    first_answer = query.proteins.annotated_binding_sites(output="both")[0]
+    placement = first_answer.value[0]["placements"][0]
+    assert placement["status"] == "unmapped"
+    assert placement["reason"] == "coordinate_declaration_mismatch"
+    assert placement["group_index"] is None
     xyz = msm.get(system, element="atom", selection=[0], coordinates=True)
     msm.set(
         system,
@@ -364,6 +396,10 @@ def test_real_native_group_mapping_and_wrong_coordinates_leave_declarations_inta
         coordinates=xyz + 0.01 * msm.pyunitwizard.unit("angstrom"),
     )
     changed = card.compare_constructs(tile, **options)
+    stale = sab.query(cards=[card], tiles=[tile], **options)
+    first_answer = stale.proteins.annotated_binding_sites(output="both")[0]
+    assert first_answer.binding["coordinate_status"] == "coordinate_positions_mismatch"
+    assert first_answer.value is None
     assert changed["coordinates"]["status"] == "conflicting"
     assert changed["coordinates"]["reason"] == "coordinate_positions_mismatch"
     assert all("groups" not in row["coordinates"] for row in changed["chains"])

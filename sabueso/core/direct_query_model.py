@@ -106,7 +106,9 @@ def deposited_components(scope, system, container, checksum):
     return resolved
 
 
-def model_context(scope, system, client, *, deposit, coordinate_source, positional):
+def model_context(
+    scope, system, client, *, deposit, coordinate_source, positional, card_for
+):
     """Verify source-to-copy correspondence and retain declared reference spans."""
     if deposit is not None:
         container, checksum = deposit
@@ -134,6 +136,7 @@ def model_context(scope, system, client, *, deposit, coordinate_source, position
         checksum,
         [tile],
         capture_groups=positional,
+        card_for=card_for,
         check_positions=True,
         original=system if deposit is not None else None,
         allow_fragment=coordinate_source is not None,

@@ -231,6 +231,34 @@ alias. Each site keeps its reference position and a verified placement also
 carries its copy's zero-based `group_index`. Each citation's `item_indices`
 identifies the sites it supports.
 
+### Reading native positions
+
+`annotated_binding_sites` and `sequence_changes` retain the reference
+annotation for each copy. For a verified construct, read
+`sites[0]["placements"][0]` for the first position in the first site.
+`reference_position` and `construct_position` count from one.
+`molecule_index`, `chain_index` and `group_index` count from zero.
+For example, reference position 12 in 1TCD maps to construct position
+10 on both chains and to native groups 8 and 257 respectively.
+
+A position with `status="unrepresented"` can carry a more specific `reason`.
+
+| Reason | Meaning |
+| --- | --- |
+| `unobserved_in_copy` | The construct includes the position and this copy lacks observed coordinates there. |
+| `deleted_from_construct` | An explicit deposited deletion removes this reference position. |
+| `outside_declared_mapping` | The verified segments leave this position unmapped. The sources establish no deletion there. |
+
+For example, 1TCD includes reference position 3 in both constructs.
+Chain A lacks coordinates for it. Chain B represents it at group 248.
+A residue excluded by a selection keeps `outside_selection`. An observed
+residue outside an extracted fragment keeps `outside_fragment`.
+An ambiguous or unverified placement has no assigned group.
+With `output="both"`, inspect
+`readings["annotated_binding_sites"][0].binding["coordinate"]["construct"]`
+when available for the per-copy ranges, the Card pin and the supporting
+assertion IDs. The same placement fields are available through `sab.get`.
+
 The automatic check covers matching single-model deposits with retained
 coordinates and unambiguous source correspondence. The Deck keeps the model
 for the current session. For a reopened Deck, pass the original file as
@@ -238,6 +266,12 @@ for the current session. For a reopened Deck, pass the original file as
 molecular identity. If sequence is the available corroboration, the getter
 keeps the slot `unassigned` and detailed output lists compatible Card pins
 under `answer.binding["sequence_candidates"]`.
+
+A PDB Deck can still be built from captured records when its optional
+coordinate file is unavailable. Check `answer.binding["coordinate_status"]`
+after binding a native system. For example, `coordinate_reference_not_archived`
+means the model was missing during replay. Pass the original local file
+through `coordinate_source` to verify the copies without downloading it.
 
 The {download}`offline molecular-system example <../../../examples/user_journeys/molecular_system_query.py>`
 also reads the formula, InChIKey and molecular weight of the BTS ligand in
@@ -350,7 +384,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `sequence_changes`, `taxon_id`, `uniprot_accession`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -373,7 +407,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 
 #### `small_molecule` Cards
 
-Available through `sab.get` — `solubility`.
+Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |

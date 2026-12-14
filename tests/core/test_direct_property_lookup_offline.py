@@ -476,8 +476,10 @@ def test_sequences_keep_open_identity_and_annotations_per_record():
         contradiction.value is None and contradiction.reason == "source_taxon_differs"
     )
     requests.clear()
+    (answer,) = sab.get(seq, molecular_weight=True, output="both", **controls)
+    assert answer.status == "not_applicable" and answer.value is None
     with pytest.raises(ArgumentError):
-        sab.get(seq, molecular_weight=True, **controls)
+        sab.get(seq, molecular_weigth=True, **controls)
     assert requests == []
 
 
@@ -769,3 +771,132 @@ def test_solubility_uses_the_installed_snapshot_and_distinguishes_empty_reads(
                 **options,
             )
             assert (empty.status, empty.value, empty.sources) == (status, value, [])
+
+
+def test_direct_protein_fields_share_one_entry_without_opening_linked_tiles():
+    requests = []
+
+    class Entries(uniprot.FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            requests.append(accession)
+            return super().fetch_entry(accession)
+
+    flags = dict(
+        name=True,
+        organism=True,
+        pdb_entries=True,
+        catalytic_activity=True,
+        subcellular_locations=True,
+        isoforms=True,
+    )
+    entries = Entries(DATA, retrieved_at="2026-12-08")
+    direct, acquired = check_output_modes(
+        lambda output: sab.get(
+            "uniprot_id:P52270", output=output, uniprot_client=entries, **flags
+        ),
+        requests,
+    )
+    assert acquired == ["P52270"]
+    card = sab.create_protein_card_from_json(
+        json.loads((DATA / "P52270.json").read_text()),
+        retrieved_at=entries.retrieved_at,
+    )
+    captured = card.get(output="both", **flags)
+    for key in flags:
+        assert_same_knowledge(direct[key][0], captured[key])
+    assert direct["organism"][0].value == "Trypanosoma cruzi"
+    assert "pdb:1TCD" in direct["pdb_entries"][0].value
+    assert direct["isoforms"][0].status == "not_stated"
+
+    requests.clear()
+    indices, result = sab.get(
+        "1TCD",
+        selection=[1, 2, 0, 1],
+        return_indices=True,
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+        uniprot_client=entries,
+        molecular_formula=True,
+        output="both",
+        **flags,
+    )
+    assert indices == [1, 2, 0, 1] and requests == ["P52270"]
+    assert all(row.status == "not_applicable" for row in result["molecular_formula"])
+    for key in flags:
+        assert result[key][1].status == "not_applicable"
+        for i in (0, 2, 3):
+            assert_same_knowledge(result[key][i], captured[key])
+
+
+def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
+    monkeypatch,
+):
+    import pyunitwizard as puw
+
+    from sabueso.core import direct_query_chemistry
+
+    requests = []
+
+    class Compounds(pubchem.FixturePubChemClient):
+        def structure(self, notation, structure):
+            requests.append(("structure", structure))
+            return super().structure(notation, structure)
+
+        def compound(self, cid):
+            requests.append(("compound", cid))
+            return super().compound(cid)
+
+    def unused(*args):
+        pytest.fail("A PubChem property requested an unrelated mirror.")
+
+    monkeypatch.setattr(direct_query_chemistry, "client_for", unused)
+    client = Compounds(DATA, retrieved_at="2026-12-08")
+    flags = {
+        key: True
+        for key in sab.list_properties(card_type="small_molecule")
+        if key != "solubility"
+    }
+    direct, acquired = check_output_modes(
+        lambda output: sab.get(CAFFEINE, output=output, pubchem_client=client, **flags),
+        requests,
+    )
+    assert acquired == [
+        ("structure", CAFFEINE.removeprefix("smiles:")),
+        ("compound", "2519"),
+    ]
+    card = sab.create_compound_card_from_file(
+        DATA / "pubchem/2519.json", client.retrieved_at
+    )
+    captured = card.get(output="both", **flags)
+    for key in flags:
+        assert_same_knowledge(direct[key][0], captured[key])
+    assert direct["hydrogen_bond_donors"][0].value == 0
+    assert (
+        puw.get_value(direct["molecular_weight"][0].value, to_unit="dalton") == 194.19
+    )
+    assert puw.get_value(direct["tpsa"][0].value, to_unit="angstrom**2") == 58.4
+    assert direct["molecular_formula"][0].value == "C8H10N4O2"
+
+    monkeypatch.setattr(direct_query_chemistry, "client_for", lambda *args: None)
+    msm = pytest.importorskip("molsysmt")
+    native = msm.convert(msm.systems["caffeine"]["caffeine.sdf"])
+    requests.clear()
+    result = sab.get(
+        native,
+        selection=[0, 0],
+        pubchem_client=client,
+        solubility=True,
+        organism=True,
+        output="both",
+        **flags,
+    )
+    assert len(requests) == 2
+    for i in (0, 1):
+        assert result["solubility"][i].reason == "BigSolDB_not_configured"
+        # The SDF has no native molecule type. A verified compound record
+        # supplies no independent protein identity for the organism column.
+        assert result["organism"][i].status == "unassigned"
+        assert result["organism"][i].reason == "protein_identity_unverified"
+        for key in flags:
+            assert_same_knowledge(result[key][i], captured[key])
+    result["logp"][0].value.clear()
+    assert result["logp"][1].value

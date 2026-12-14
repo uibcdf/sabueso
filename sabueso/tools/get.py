@@ -10,10 +10,9 @@ from sabueso._private.argdigest import arg_digest
 from sabueso._private.argdigest.argument.hints import digest_hints
 from sabueso.core import molecular_query_native as native
 from sabueso.core.direct_query_chemistry import (
+    CompoundLookup,
     ccd_structure,
-    compound_reading,
     native_smiles,
-    normalized_smiles,
 )
 from sabueso.core.direct_query_model import (
     deposited_components,
@@ -31,7 +30,6 @@ from sabueso.core.errors import (
     ArgumentError,
     ConnectorError,
     RecordNotFoundError,
-    StorageError,
 )
 from sabueso.core.molecular_properties import (
     PROPERTIES,
@@ -49,7 +47,6 @@ from sabueso.core.molecular_query import (
 from sabueso.core.quaternary_properties import deposited_assemblies
 from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.tools.db import rcsb
-from sabueso.tools.db._mirror import client_for
 
 PDB = "string:pdb_id"
 UNIPROT = "string:uniprot_id"
@@ -120,22 +117,6 @@ def _incompatible():
     return PropertyAnswer(status="not_applicable")
 
 
-def _smiles_read(lookup, text, cid=None):
-    if isinstance(lookup, PropertyAnswer):
-        return lookup, {}
-    normalized = normalized_smiles(text) if text is not None else None
-    if normalized is None and text is not None:
-        return PropertyAnswer(status="unassigned", reason="invalid_smiles"), {}
-    if cid is None and normalized is None:
-        return PropertyAnswer(
-            status="unassigned", reason="chemical_representation_unavailable"
-        ), {}
-    result = lookup(normalized, cid)
-    if isinstance(result, PropertyAnswer):
-        return result, {}
-    return result
-
-
 def _pubchem_cid(assignment):
     prefix = "pubchem:"
     identifier = (assignment or {}).get("identifier", "")
@@ -148,35 +129,6 @@ def _pubchem_cid(assignment):
     ):
         return cid
     return None
-
-
-def _compound_lookup(pubchem_client, bigsoldb_client):
-    if bigsoldb_client is None:
-        try:
-            bigsoldb_client = client_for("bigsoldb")
-        except (StorageError, OSError, ValueError) as exc:
-            return PropertyAnswer(status="unavailable", reason=str(exc))
-    if bigsoldb_client is None:
-        return PropertyAnswer(status="not_queried", reason="BigSolDB_not_configured")
-
-    @cache
-    def read(method, identifier):
-        return read_source(method, identifier, client=pubchem_client)
-
-    by_cid = {}
-
-    def measurements(cid, card):
-        if cid not in by_cid:
-            by_cid[cid] = PROPERTIES["solubility"].reader(
-                card, card.pinned_ref(), cite=True, client=bigsoldb_client
-            )
-        return by_cid[cid]
-
-    @cache
-    def lookup(normalized, cid):
-        return read_source(compound_reading, read, normalized, measurements, cid=cid)
-
-    return lookup
 
 
 def _deposited_accession(accession, coordinate, tile, row):
@@ -237,15 +189,13 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
     return replace(answer, binding={**details, **(answer.binding or {})})
 
 
-def _compound_cell(compound, scope, system, binding, declaration, read_ccd):
-    if binding["molecule_type"] not in ("small molecule", "unknown", None):
-        return _incompatible()
+def _compound_cells(compound, scope, system, binding, declaration, read_ccd):
     index = binding["molecule_index"]
     details = {
         key: binding[key] for key in ("molecule_index", "entity_index", "assignment")
     }
-    if isinstance(compound, PropertyAnswer):
-        return replace(compound, binding=details)
+    if not compound.needed:
+        return compound.properties(None, details)
     cid = _pubchem_cid(binding["assignment"])
     smiles, chemistry, gap = native_smiles(scope, system, index)
     details.update(chemistry=chemistry, input_smiles=smiles)
@@ -258,14 +208,15 @@ def _compound_cell(compound, scope, system, binding, declaration, read_ccd):
         smiles, capture = ccd_structure(read_ccd, declaration)
         details.update(deposited_component=declaration, **capture)
         if isinstance(smiles, PropertyAnswer):
-            return replace(smiles, binding=details)
+            return compound.unresolved(smiles, details)
         details["input_smiles"] = smiles
     elif gap and (
         cid is None or chemistry.get("crossing_bonds") or chemistry.get("invalid_bonds")
     ):
-        return PropertyAnswer(status="unassigned", reason=gap, binding=details)
-    answer, verified = _smiles_read(compound, smiles, cid)
-    return replace(answer, binding={**details, **verified})
+        return compound.unresolved(
+            PropertyAnswer(status="unassigned", reason=gap), details
+        )
+    return compound.properties(smiles, details, cid)
 
 
 def _protein_cells(protein, keys, scope, system, binding, tile, row, context_error):
@@ -275,7 +226,7 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
     accession = primary_accession((assignment or {}).get("identifier"))
     declared = primary_accession(coordinate["identifier"]) if coordinate else None
     details = {k: v for k, v in binding.items() if k != "selected_groups"}
-    if coordinate and "outside_fragment" in coordinate:
+    if coordinate is not None:
         details["coordinate"] = native.coordinate_summary(coordinate)
     if kind != "protein":
         answer = (
@@ -305,6 +256,10 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
         }
     elif context_error is not None:
         answer = context_error
+    elif row and row.get("uniprot_ids"):
+        answer = PropertyAnswer(
+            status="unassigned", reason="deposited_reference_unverified"
+        )
     else:
         (groups,) = scope.msm.get(
             system,
@@ -345,7 +300,7 @@ def _native_rows(
     proteins = [
         key
         for key in keys
-        if PROPERTIES[key].direct_route == "protein" and key != "biological_assemblies"
+        if "protein" in PROPERTIES[key].card_types and key != "biological_assemblies"
     ]
     rows = {}
     for index in scope.indices:
@@ -376,15 +331,18 @@ def _native_rows(
                     reason=reason or "explicit_pdb_assembly_context_required",
                 )
             column["biological_assemblies"] = assembly
-        if compound is not None:
-            column["solubility"] = _compound_cell(
-                compound, scope, system, binding, components.get(index), read_ccd
+        if compound.keys and scope.types[index] in ("small molecule", "unknown", None):
+            column.update(
+                _compound_cells(
+                    compound, scope, system, binding, components.get(index), read_ccd
+                )
             )
-        if proteins:
+        remaining = [key for key in proteins if key not in column]
+        if remaining:
             column.update(
                 _protein_cells(
                     protein,
-                    proteins,
+                    remaining,
                     scope,
                     system,
                     binding,
@@ -393,6 +351,9 @@ def _native_rows(
                     context_error,
                 )
             )
+        for key in keys:
+            if key not in column:
+                column[key] = _incompatible()
         rows[index] = column
         yield column
 
@@ -477,7 +438,7 @@ def get(
                 )
                 if key == "biological_assemblies"
                 else protein.candidates(key, protein.clues(), {"hints": hints})
-                if PROPERTIES[key].direct_route == "protein"
+                if "protein" in PROPERTIES[key].card_types
                 else _incompatible()
             )
             for key in keys
@@ -495,10 +456,8 @@ def get(
     protein = ProteinLookup(
         msm, hints, uniprot_client, uniparc_client, sequence_references, pdbe_kb_client
     )
-    compound = (
-        _compound_lookup(pubchem_client, bigsoldb_client)
-        if "solubility" in keys
-        else None
+    compound = CompoundLookup(
+        keys if form in (NATIVE, PDB, SMILES) else (), pubchem_client, bigsoldb_client
     )
     if form not in (NATIVE, PDB):
         indices, row = _single_input(msm, system, form, select, keys, protein, compound)
@@ -519,10 +478,11 @@ def get(
         raise ArgumentError("Entity index out of range.", argument="entity_assignments")
     coords = {}, {}, None, None
     failure = None
-    protein_requested = any(PROPERTIES[key].direct_route == "protein" for key in keys)
+    protein_keys = [key for key in keys if "protein" in PROPERTIES[key].card_types]
     if (
         scope.indices
-        and protein_requested
+        and protein_keys
+        and any(scope.types[i] == "protein" for i in scope.indices)
         and (deposit is not None or coordinate_source is not None)
     ):
         try:
@@ -533,12 +493,15 @@ def get(
                 deposit=deposit,
                 coordinate_source=coordinate_source,
                 positional=positional,
+                card_for=protein.card_for
+                if protein_keys != ["biological_assemblies"]
+                else None,
             )
         except (ConnectorError, RecordNotFoundError, OSError) as exc:
             failure = source_failure(exc)
     components = (
         deposited_components(scope, system, *deposit)
-        if deposit is not None and callable(compound) and scope.indices
+        if deposit is not None and compound.needed and scope.indices
         else {}
     )
 
@@ -594,14 +557,14 @@ def _single_input(msm, system, form, selection, keys, protein, compound):
     row = {}
     if not indices:
         return indices, row
+    if form == SMILES:
+        text = system.removeprefix("smiles:")
+        row = compound.properties(text, {"input_smiles": text, "molecule_index": 0})
+        return indices, {
+            key: row[key] if key in row else _incompatible() for key in keys
+        }
     for key in keys:
-        if form == SMILES and PROPERTIES[key].direct_route == "compound":
-            text = system.removeprefix("smiles:")
-            answer, binding = _smiles_read(compound, text)
-            row[key] = replace(
-                answer, binding={**binding, "input_smiles": text, "molecule_index": 0}
-            )
-        elif form == SMILES or PROPERTIES[key].direct_route == "compound":
+        if "protein" not in PROPERTIES[key].card_types:
             row[key] = _incompatible()
         elif key == "biological_assemblies":
             row[key] = PropertyAnswer(

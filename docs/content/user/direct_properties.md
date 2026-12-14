@@ -89,6 +89,51 @@ original annotation types and reference positions.
 MolSysMT detects the input form. Use `smiles:CCC` for propane or
 `amino_acids_1:CCC` for Cys–Cys–Cys when the short text is ambiguous.
 
+## Protein names and annotations
+
+Ask for multiple fields in one call. The two native copies in 1TCD share
+the UniProt entry. The returned columns follow the requested copy order.
+
+```python
+info = sab.get(
+    "1TCD",
+    selection=[1, 0],
+    name=True,
+    organism=True,
+    catalytic_activity=True,
+    pdb_entries=True,
+)
+print(info["organism"][0])
+print(info["pdb_entries"][0])
+```
+
+The PDB column contains entry references. Reading it leaves the linked
+entries unopened. `subcellular_locations` and `isoforms` also use the
+verified UniProt entry. For copy-specific site and variant placement,
+see [reading native positions](decks.md#reading-native-positions).
+
+## Chemical properties
+
+A single PubChem compound record can supply several properties. For example,
+read caffeine's formula, molecular weight and reported logP values together.
+
+```python
+caffeine = "smiles:Cn1c(=O)c2c(ncn2C)n(C)c1=O"
+chemistry = sab.get(
+    caffeine, name=True, molecular_formula=True, molecular_weight=True, logp=True
+)
+print(chemistry["name"][0], chemistry["molecular_weight"][0])
+```
+
+The same call accepts a native molecular system. Sabueso checks the chemical
+representation, including charge, isotope and stereochemistry. Each logP
+reading retains its method when stated. Molecular weight and topological
+polar surface area (`tpsa`) are PyUnitWizard quantities. The record can also
+supply `inchikey`, `isomeric_smiles`, `hydrogen_bond_donors` and
+`hydrogen_bond_acceptors`. These fields work independently of the optional
+BigSolDB snapshot. When the snapshot is unconfigured, a combined request
+returns `not_queried` for solubility and preserves verified PubChem answers.
+
 ## Solubility measurements
 
 Download the original `BigSolDBv2.0.csv` from the [BigSolDB 2.0 deposit](https://zenodo.org/records/15094979).
@@ -125,9 +170,9 @@ flags, the return value is a dictionary keyed by canonical property name.
 `return_indices=True` includes the molecular indices as the first item in
 an `(indices, payload)` pair.
 
-The direct property flags are `uniprot_accession`, `taxon_id`,
-`canonical_sequence`, `annotated_binding_sites`, `sequence_changes`, `solubility`, `oligomeric_state`,
-`biological_assemblies` and `interfaces`. The [oligomer and interfaces guide](sites_and_interfaces.md#oligomer-and-interfaces)
+The [generated census](decks.md#queryable-properties) lists the direct flags
+for each type. `name` applies to both proteins and small molecules.
+The [oligomer and interfaces guide](sites_and_interfaces.md#oligomer-and-interfaces)
 shows the distinct protein and deposited assembly scopes. The source
 policies for offline mode and archive replay also govern direct lookups.
 For a verified fragment, the positional properties distinguish sites inside

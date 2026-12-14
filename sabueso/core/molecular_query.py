@@ -383,6 +383,17 @@ class MolecularQuery:
             raise ArgumentError(
                 "Expected the local coordinate file path.", argument="coordinate_source"
             )
+
+        def card_for(accession):
+            subject, _ = _choose(
+                [
+                    s
+                    for s in self._subjects
+                    if s.kind == "protein" and s.identifier == f"uniprot:{accession}"
+                ]
+            )
+            return subject.value if subject else None
+
         coords, reason = ({}, None)
         if coordinate_source is not None:
             check, source = native.coordinate_bindings, coordinate_source
@@ -391,6 +402,8 @@ class MolecularQuery:
             source = getattr(query_input, "_coordinate_reference", None)
             if assignments:
                 source = None
+            elif source is None:
+                reason = getattr(query_input, "_coordinate_reference_status", None)
         if (
             source is not None
             and scope.indices
@@ -401,7 +414,12 @@ class MolecularQuery:
         ):
             try:
                 coords, reason = check(
-                    scope, system, source, tiles, capture_groups=capture_groups
+                    scope,
+                    system,
+                    source,
+                    tiles,
+                    capture_groups=capture_groups,
+                    card_for=card_for,
                 )
             except (OSError, EOFError, KeyError, TypeError, ValueError) as exc:
                 coords, reason = (

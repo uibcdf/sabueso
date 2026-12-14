@@ -29,12 +29,9 @@ import re
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any, Dict, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
-
-from depdigest import dep_digest
 
 from sabueso._private.argdigest import arg_digest
 from sabueso._private.argdigest.argument.expected_sha256 import digest_expected_sha256
@@ -193,21 +190,6 @@ def _read_coordinate_reference(path):
     return data
 
 
-@dep_digest("molsysmt")
-def _download_coordinate_reference(accession, timeout):
-    from molsysmt.form.file_bcif_gz import download
-
-    with TemporaryDirectory(prefix="sabueso-rcsb-coordinate-") as scratch:
-        path = Path(scratch) / "reference.bcif.gz"
-        download(
-            accession.lower(),
-            output_filename=str(path),
-            retries=1,
-            timeout=min(timeout, 10.0),
-        )
-        return _read_coordinate_reference(path)
-
-
 class OnlineRCSBClient:
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
@@ -225,14 +207,18 @@ class OnlineRCSBClient:
     @acquisition("RCSB PDB", "model", summarize=_summarize_coordinate_reference)
     def fetch_model(self, pdb_id: str) -> bytes:
         """Read the deposited BinaryCIF model through the archive-aware transport."""
+        return self._model_bytes(pdb_id, self.timeout, MODEL_BYTES)
+
+    def _model_bytes(self, pdb_id, timeout, limit):
         accession = pdb_accession(pdb_id)
         stamp("RCSB PDB")
         url = f"https://models.rcsb.org/{accession.lower()}.bcif.gz"
         try:
-            with urlopen(
-                url, timeout=self.timeout, max_response_bytes=MODEL_BYTES
-            ) as response:
-                return response.read()
+            with urlopen(url, timeout=timeout, max_response_bytes=limit) as response:
+                data = response.read()
+            if not data:
+                raise ConnectorError(f"RCSB model {accession} is empty.")
+            return data
         except HTTPError as exc:
             exc.close()
             if exc.code == 404:
@@ -245,13 +231,10 @@ class OnlineRCSBClient:
         "RCSB PDB", "coordinate_reference", summarize=_summarize_coordinate_reference
     )
     def fetch_coordinate_reference(self, pdb_id: str) -> bytes:
-        accession = pdb_accession(pdb_id)
-        try:
-            return _download_coordinate_reference(accession, self.timeout)
-        except (ImportError, OSError, RuntimeError) as exc:
-            raise ConnectorError(
-                f"RCSB coordinate reference unavailable for {accession}."
-            ) from exc
+        """Use the same archive key as a direct model read with the Deck byte limit."""
+        return self._model_bytes(
+            pdb_id, min(self.timeout, 10.0), COORDINATE_REFERENCE_BYTES
+        )
 
     @acquisition("RCSB PDB", "entry_header", summarize=_summarize_entry_resource)
     def fetch_entry_header(self, pdb_id: str):

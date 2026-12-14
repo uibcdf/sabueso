@@ -170,6 +170,11 @@ class ProteinLookup:
             status="unassigned", reason="primary_accession_unverified"
         )
 
+    def card_for(self, accession):
+        """Use the same verified entry as the requested positional properties."""
+        answer = self.assigned("canonical_sequence", accession)
+        return self._cards.get(accession) if answer.status == "known" else None
+
     def property(self, key, envelope, *, acquire_interfaces=False, structure_ref=None):
         if isinstance(envelope, PropertyAnswer):
             return envelope

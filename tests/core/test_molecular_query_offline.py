@@ -1322,7 +1322,20 @@ def test_sequence_changes_keep_original_kind_and_unrepresented_position(deck, mo
         for answer in copies
     ]
     assert a["natural_variant"]["status"] == "unrepresented"
+    assert a["natural_variant"]["reason"] == "unobserved_in_copy"
+    assert a["natural_variant"]["construct_position"] == 1
+    assert a["natural_variant"]["group_index"] is None
+    assert b["natural_variant"]["construct_position"] == 1
     assert b["natural_variant"]["group_index"] == 248
+    proof = copies[0].binding["coordinate"]["construct"]
+    assert proof["rule"] == "deposited_construct_correspondence@1"
+    assert proof["card_ref"] == person.pinned_ref()
+    assert proof["source_assertion_ids"] and proof["card_assertion_ids"]
+    assert proof["unobserved_reference_ranges"] == [[3, 3]]
+    assert (
+        copies[1].binding["coordinate"]["construct"]["unobserved_reference_ranges"]
+        == []
+    )
     assert (a["mutagenesis"]["group_index"], b["mutagenesis"]["group_index"]) == (
         8,
         257,
@@ -1344,6 +1357,51 @@ def test_sequence_changes_keep_original_kind_and_unrepresented_position(deck, mo
         placements = {item["kind"]: item["placements"][0] for item in answer.value}
         assert placements["natural_variant"]["status"] == first_status
         assert placements["mutagenesis"]["group_index"] == 3
+
+
+def test_direct_and_captured_placement_distinguish_unmapped_reference_and_copies(model):
+    record = json.loads((DATA / "P52270.json").read_text())
+    for position in (1, 3):
+        point = {"value": position, "modifier": "EXACT"}
+        record["features"].append(
+            {
+                "type": "Natural variant",
+                "description": "Synthetic positional control",
+                "location": {"start": point, "end": point},
+                "alternativeSequence": {
+                    "originalSequence": record["sequence"]["value"][position - 1],
+                    "alternativeSequences": ["Y"],
+                },
+            }
+        )
+
+    class Variants(uniprot.FixtureUniProtClient):
+        def fetch_entry(self, accession):
+            assert accession == "P52270"
+            return record, "2026-12-07"
+
+    clients = dict(
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE), uniprot_client=Variants(DATA)
+    )
+    deck = sab.get_deck("1TCD", **clients)
+    flags = dict(sequence_changes=True, selection=[1, 0, 1], output="both")
+    copies = deck.get(molecular_system=model, **flags)
+    direct = sab.get("1TCD", **flags, **clients)
+    assert [answer.value for answer in copies] == [answer.value for answer in direct]
+    for answer, index in zip(copies, [1, 0, 1], strict=True):
+        placements = {
+            row["reference_position"]: row
+            for item in answer.value
+            for row in item["placements"]
+        }
+        assert placements[1]["status"] == "unrepresented"
+        assert placements[1]["reason"] == "outside_declared_mapping"
+        assert "construct_position" not in placements[1]
+        assert placements[3]["molecule_index"] == index
+        assert placements[3]["group_index"] == (248 if index else None)
+        assert placements[3].get("reason") == (None if index else "unobserved_in_copy")
+    copies[0].binding["coordinate"]["construct"]["segments"].clear()
+    assert copies[2].binding["coordinate"]["construct"]["segments"]
 
 
 def test_native_runtime_association_and_bound_capture(model):
@@ -1534,17 +1592,27 @@ def test_six_native_protein_copies_keep_molecule_order(deck, model, monkeypatch)
 def test_direct_property_census_tracks_the_getter_and_never_acquires():
     from sabueso.core.molecular_properties import PROPERTIES
 
-    expected = tuple(k for k, p in PROPERTIES.items() if p.direct_route)
+    expected = tuple(k for k, p in PROPERTIES.items() if p.direct)
     assert sab.list_properties(direct=True) == expected
-    assert sab.list_properties(direct=True, card_type="small_molecule") == (
-        "solubility",
-    )
+    assert sab.list_properties(
+        direct=True, card_type="small_molecule"
+    ) == sab.list_properties(card_type="small_molecule")
     assert sab.list_properties(direct=True, card_type="peptide") == ()
     proteins = sab.list_properties(
         direct=True, card_type="protein", include_aliases=True
     )
     assert "canonical_sequences" in proteins and "canonical_sequence" in proteins
-    assert not {"name", "refseq_accession", "solubility"}.intersection(proteins)
+    assert {
+        "name",
+        "organism",
+        "pdb_entries",
+        "isoforms",
+        "subcellular_locations",
+        "catalytic_activity",
+    }.issubset(proteins)
+    assert not {"supplied_sequence", "refseq_accession", "solubility"}.intersection(
+        proteins
+    )
     for key in sab.list_properties(direct=True, include_aliases=True):
         assert sab.get("1TCD", selection=[], **{key: True}) == []
     with pytest.raises(ArgumentError):

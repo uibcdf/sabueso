@@ -115,6 +115,11 @@ def check_coordinates(report, tile, system, source, mappings):
             chain["coordinates"] = dict(result)
         return
     result["status"] = "verified"
+    project_groups(report, tile, groups, mappings)
+
+
+def project_groups(report, tile, groups, mappings):
+    """Join a verified native atom scope to the per-chain declarations."""
     schemes = defaultdict(list)
     for row in (
         tile.source_entry()

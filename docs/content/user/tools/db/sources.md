@@ -60,7 +60,8 @@ clients, so there is one way to query each source.
   and ClinVar): it raises NCBI's rate limit and changes nothing in the answers. A source that needs a key it was not given is not
   asked; the card records it as not queried, with the reason.
 - **Boundaries.**
-  - Sabueso retrieves knowledge records: entries, annotations and metadata. It does not
-    download coordinate files; loading structures belongs to MolSysMT.
+  - Sabueso retrieves source records and can obtain coordinate files to check
+    molecular correspondence. MolSysMT loads the structures. The RCSB client
+    respects the same offline and archive policy for models and annotations.
   - Returning a record to you is fine. Storing or redistributing it depends on each
     source's terms (see *Licensing*).

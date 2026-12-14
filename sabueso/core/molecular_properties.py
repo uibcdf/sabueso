@@ -982,7 +982,7 @@ class Property:
     client_option: str | None = None
     acquire_pdb_entry: bool = False
     local_capture: bool = False
-    direct_route: str | None = None
+    direct: bool = False
 
     def types_for(self, category):
         return self.card_types if category == "cards" else self.tile_types
@@ -995,7 +995,7 @@ PROPERTIES = {
         card_types=("protein",),
         aliases=("canonical_sequences",),
         shortcut="deck.proteins.canonical_sequences()",
-        direct_route="protein",
+        direct=True,
     ),
     "supplied_sequence": Property(
         supplied_sequence,
@@ -1008,7 +1008,7 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.annotated_binding_sites()",
         positional=True,
-        direct_route="protein",
+        direct=True,
     ),
     "sequence_changes": Property(
         sequence_changes,
@@ -1016,7 +1016,7 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.sequence_changes()",
         positional=True,
-        direct_route="protein",
+        direct=True,
     ),
     "resolution": Property(
         resolution,
@@ -1030,7 +1030,7 @@ PROPERTIES = {
         card_types=("small_molecule",),
         shortcut="deck.small_molecules.solubility(bigsoldb_client=client)",
         client_option="bigsoldb_client",
-        direct_route="compound",
+        direct=True,
     ),
     "experimental_methods": Property(
         experimental_methods,
@@ -1078,6 +1078,7 @@ PROPERTIES = {
         "The preferred name of the molecular entity or disease in the capture.",
         card_types=("protein", "small_molecule"),
         tile_types=("disease",),
+        direct=True,
     ),
     "definition": Property(
         partial(
@@ -1154,32 +1155,37 @@ PROPERTIES = {
         partial(_card_field, path="annotations.organism", project=_card_text),
         "The source-reported scientific name of the protein's organism.",
         card_types=("protein",),
+        direct=True,
     ),
     "taxon_id": Property(
         partial(_card_field, path="annotations.taxon_id", project=_taxon_id),
         "The reported NCBI taxonomy identifier as an integer.",
         card_types=("protein",),
-        direct_route="protein",
+        direct=True,
     ),
     "pdb_entries": Property(
         pdb_entries,
         "List of retained PDB entry references with the sources for each association.",
         card_types=("protein",),
+        direct=True,
     ),
     "molecular_formula": Property(
         partial(_card_field, path="properties.physchem.formula", project=_card_text),
         "The reported molecular formula as text.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "inchikey": Property(
         partial(_card_field, path="identifiers.inchikey", project=_card_text),
         "The reported InChIKey.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "isomeric_smiles": Property(
         partial(_card_field, path="identifiers.smiles", project=_card_text),
         "The SMILES from the stored isomeric representation field.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "molecular_weight": Property(
         partial(
@@ -1189,6 +1195,7 @@ PROPERTIES = {
         ),
         "The reported molecular weight as a quantity in daltons.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "deposition_date": Property(
         partial(
@@ -1213,7 +1220,7 @@ PROPERTIES = {
         partial(_card_field, path="identifiers.uniprot", project=_card_text),
         "The UniProt accession attached to the protein Card.",
         card_types=("protein",),
-        direct_route="protein",
+        direct=True,
     ),
     "refseq_accession": Property(
         partial(_card_field, path="identifiers.refseq", project=_card_text),
@@ -1224,21 +1231,25 @@ PROPERTIES = {
         partial(_card_annotation_list, path="annotations.catalytic_activity"),
         "List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied.",
         card_types=("protein",),
+        direct=True,
     ),
     "subcellular_locations": Property(
         partial(_card_annotation_list, path="annotations.subcellular_location"),
         "List of reported subcellular locations with any retained scope or topology.",
         card_types=("protein",),
+        direct=True,
     ),
     "isoforms": Property(
         partial(_card_annotation_list, path="annotations.isoforms"),
         "List of reported isoform identifiers, sequence statuses and alternative sequence references.",
         card_types=("protein",),
+        direct=True,
     ),
     "tpsa": Property(
         partial(_card_quantity, path="properties.physchem.tpsa", allow_zero=True),
         "The reported topological polar surface area as a quantity in square angstroms.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "hydrogen_bond_donors": Property(
         partial(
@@ -1246,6 +1257,7 @@ PROPERTIES = {
         ),
         "The reported number of hydrogen-bond donors as an integer.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "hydrogen_bond_acceptors": Property(
         partial(
@@ -1253,11 +1265,13 @@ PROPERTIES = {
         ),
         "The reported number of hydrogen-bond acceptors as an integer.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "logp": Property(
         logp,
         "List of reported dimensionless logP values and their methods, with separate source support.",
         card_types=("small_molecule",),
+        direct=True,
     ),
     "synonyms": Property(
         partial(
@@ -1297,7 +1311,7 @@ PROPERTIES = {
         "Reported protein subunit statements with exact recognized states and counts.",
         card_types=("protein",),
         shortcut="deck.proteins.oligomeric_state()",
-        direct_route="protein",
+        direct=True,
     ),
     "biological_assemblies": Property(
         quaternary_properties.biological_assemblies,
@@ -1305,7 +1319,7 @@ PROPERTIES = {
         card_types=("protein",),
         tile_types=("pdb_entry",),
         shortcut="deck.proteins.biological_assemblies()",
-        direct_route="protein",
+        direct=True,
     ),
     "interfaces": Property(
         quaternary_properties.interfaces,
@@ -1313,7 +1327,7 @@ PROPERTIES = {
         card_types=("protein",),
         tile_types=("pdb_assembly",),
         shortcut="deck.proteins.interfaces()",
-        direct_route="protein",
+        direct=True,
     ),
     "pisa_summary": Property(
         quaternary_properties.pisa_summary,
@@ -1326,7 +1340,7 @@ PROPERTIES = {
 def property_names(category, kind=None, *, include_aliases=False, direct=False):
     names = []
     for name, definition in PROPERTIES.items():
-        if direct and not definition.direct_route:
+        if direct and not definition.direct:
             continue
         types = definition.types_for(category)
         if types and (kind is None or kind in types):

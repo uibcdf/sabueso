@@ -78,7 +78,7 @@ def test_exact_1tcd_calls_match_without_extra_getter_acquisitions(
     import molsysmt as msm
 
     from sabueso.resolver import entity_resolver
-    from sabueso.tools.db import rcsb, uniprot
+    from sabueso.tools.db import _http, rcsb, uniprot
 
     archive = DATA / "rcsb_structural_context"
     fixture = rcsb.FixtureRCSBClient(archive)
@@ -107,15 +107,34 @@ def test_exact_1tcd_calls_match_without_extra_getter_acquisitions(
         lambda: uniprot.FixtureUniProtClient(DATA),
     )
 
+    def serve(request, **options):
+        assert request.full_url == "https://models.rcsb.org/1tcd.bcif.gz"
+        downloads.append("Sabueso")
+        return _http.Answer(original.read_bytes(), 200, {}, "")
+
+    monkeypatch.setattr(_http, "_urlopen", serve)
     molsys = msm.convert("pdb_id:1TCD")
-    deck = sab.get_deck("pdb_id:1TCD")
+    capture = sab.RetrievalArchive(tmp_path / "capture.sqlite")
+    with capture.recording():
+        deck = sab.get_deck("pdb_id:1TCD")
+    with capture.replaying():
+        assert rcsb.OnlineRCSBClient().fetch_model("1TCD") == original.read_bytes()
+        replay = sab.get_deck("pdb_id:1TCD")
+    assert (
+        replay._coordinate_reference
+        == deck._coordinate_reference
+        == original.read_bytes()
+    )
+    assert replay.proteins.annotated_binding_sites(
+        molecular_system=molsys
+    ) == deck.proteins.annotated_binding_sites(molecular_system=molsys)
     sequence = deck.proteins.canonical_sequence()[0]
     assert len(sequence) == 251
     assert deck.get(canonical_sequence=True) == [sequence, None]
     full = deck.get(molecular_system=molsys, canonical_sequence=True)
     assert full == [sequence, sequence] + [None] * 165
     assert deck.proteins.canonical_sequence(molecular_system=molsys) == [sequence] * 2
-    assert downloads == ["1TCD", "1TCD"]
+    assert downloads == ["1TCD", "Sabueso"]
 
     saved = str(tmp_path / "deck.jsonl")
     deck.to_jsonl(saved)
@@ -142,7 +161,7 @@ def test_exact_1tcd_calls_match_without_extra_getter_acquisitions(
         and reply.binding["sequence_candidates"][0]["identifier"] == "uniprot:P52270"
         for reply in replies
     )
-    assert downloads == ["1TCD", "1TCD"]
+    assert downloads == ["1TCD", "Sabueso"]
 
 
 def test_1sux_projects_bts_properties_from_the_explicit_assignment():
@@ -208,3 +227,70 @@ def test_ccd_assignment_requires_source_support_and_keeps_distinct_pins_ambiguou
         cards=[unsupported], **scope, entity_assignments=assignments
     ).get(inchikey=True, output="both")
     assert refused.status == "no_eligible_card" and refused.value is None
+
+
+def test_optional_coordinate_reference_obeys_replay_offline_and_size_limits(
+    tmp_path, monkeypatch
+):
+    import molsysmt as msm
+
+    from sabueso import mirrors
+    from sabueso.tools.db import _http, rcsb, uniprot
+
+    def blocked(*args, **kwargs):
+        pytest.fail("Optional coordinate lookup attempted a download.")
+
+    monkeypatch.setattr(_http, "_urlopen", blocked)
+    monkeypatch.setattr(msm.form.file_bcif_gz, "download", blocked)
+
+    class References(rcsb.FixtureRCSBClient):
+        def fetch_coordinate_reference(self, pdb_id):
+            return rcsb.OnlineRCSBClient().fetch_coordinate_reference(pdb_id)
+
+    directory = DATA / "rcsb_structural_context"
+    system = msm.convert(
+        str(directory / "coordinates/1tcd.bcif.gz"), get_missing_bonds=False
+    )
+    options = dict(
+        rcsb_client=References(directory),
+        uniprot_client=uniprot.FixtureUniProtClient(DATA),
+    )
+    archive = sab.RetrievalArchive(tmp_path / "models.sqlite")
+    with archive.replaying():
+        missing = sab.get_deck("1TCD", **options)
+    with mirrors.using(tmp_path, mode="offline"):
+        offline = sab.get_deck("1TCD", **options)
+    oversized = b"x" * (rcsb.COORDINATE_REFERENCE_BYTES + 1)
+    archive.record(
+        "GET",
+        "https://models.rcsb.org/1tcd.bcif.gz",
+        None,
+        200,
+        {},
+        oversized,
+        source="RCSB PDB",
+    )
+    with archive.replaying():
+        limited = sab.get_deck("1TCD", **options)
+        assert rcsb.OnlineRCSBClient().fetch_model("1TCD") == oversized
+    for deck, reason in [
+        (missing, "coordinate_reference_not_archived"),
+        (offline, "coordinate_reference_offline"),
+        (limited, "coordinate_reference_too_large"),
+    ]:
+        assert deck._coordinate_reference is None
+        file = tmp_path / f"{reason}.jsonl"
+        deck.to_jsonl(file)
+        reopened = type(deck).from_jsonl(file)
+        assert reopened.snapshot_id() == deck.snapshot_id()
+        assert reopened._coordinate_reference_status is None
+        a, b = deck.proteins.canonical_sequence(molecular_system=system, output="both")
+        assert all(
+            row.status == "unassigned" and row.binding["coordinate_status"] == reason
+            for row in (a, b)
+        )
+    explicit = missing.proteins.canonical_sequence(
+        molecular_system=system,
+        coordinate_source=directory / "coordinates/1tcd.bcif.gz",
+    )
+    assert all(len(seq) == 251 for seq in explicit)

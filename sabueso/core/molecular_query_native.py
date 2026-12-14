@@ -237,7 +237,7 @@ def _axes(container, tile, *, allow_accession_only=False):
     return axes, accession_coverage
 
 
-def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
+def coordinate_bindings(scope, system, source, tiles, *, capture_groups, card_for=None):
     """Bind the original single-model input to a matching captured PDB entry."""
     if not any(t.kind == "pdb_entry" for t in tiles):
         return {}, "missing_entry_tile"
@@ -257,6 +257,8 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups):
         tiles,
         capture_groups=capture_groups,
         allow_fragment=True,
+        check_positions=True,
+        card_for=card_for,
     )
 
 
@@ -269,6 +271,7 @@ def captured_coordinate_bindings(
     capture_groups,
     include_deposited=False,
     construct_axis=False,
+    card_for=None,
 ):
     """Check the native system against an archive model held by the Deck."""
     from sabueso.tools.db.rcsb import COORDINATE_REFERENCE_EXPANDED_BYTES
@@ -296,6 +299,7 @@ def captured_coordinate_bindings(
         check_positions=True,
         include_deposited=include_deposited,
         construct_axis=construct_axis,
+        card_for=card_for,
     )
 
 
@@ -385,6 +389,7 @@ def _archive_bindings(
     include_deposited=False,
     allow_fragment=False,
     construct_axis=False,
+    card_for=None,
 ):
     msm = scope.msm
     entries = _rows(container, "entry")
@@ -496,11 +501,46 @@ def _archive_bindings(
         if capture_groups and label in axes:
             atom_groups[molecule].append((row, group, chain))
 
+    projections_by_label = {}
+    if card_for is not None:
+        from .construct_query import projections
+
+        indices = {fragment[0]} if fragment is not None else set(scope.indices)
+        selected = {
+            next(iter(names)): index
+            for index, names in labels.items()
+            if index in indices
+            and len(names) == 1
+            and (fragment is not None or scope.types[index] == "protein")
+        }
+        # Simple accession matches need no additional record. A gapped
+        # construct may need the exact Card even for a molecule-only read.
+        if not capture_groups:
+            selected = {
+                label: index for label, index in selected.items() if label not in axes
+            }
+        if selected:
+            projections_by_label = projections(
+                tile, container, native, by_id, selected, card_for
+            )
+
     bindings = {}
     for molecule, local_labels in labels.items():
         if len(local_labels) != 1:
             continue
         label = next(iter(local_labels))
+        projection = projections_by_label.get(label)
+        if projection and projection["status"] == "verified":
+            bindings[molecule] = {
+                **projection,
+                "rule": rule,
+                "tile_ref": tile.pinned_ref(),
+                "file_sha256": digest,
+                "entry": entry,
+                "entry_revision": latest,
+                "label_asym_id": label,
+            }
+            continue
         if label not in axes or (
             label in copy_owners
             and (
@@ -557,6 +597,10 @@ def _archive_bindings(
                 for position, values in groups.items()
             },
         }
+        if projection:
+            # An accession may still be known when the residue axis is unsafe.
+            bindings[molecule]["projection_failure"] = projection
+            bindings[molecule]["groups"] = {}
     if fragment is not None:
         parent_molecule, groups = fragment
         if parent_molecule not in bindings:
@@ -609,7 +653,11 @@ def place(item, binding, molecule, selected_groups):
         }
         if coord is not None and item["reference"] == coord["identifier"]:
             groups = coord["groups"]
-            if position in coord.get("outside_fragment", ()):
+            if failure := coord.get("projection_failure"):
+                row["reason"] = failure["reason"]
+                if failure["status"] == "ambiguous":
+                    row["status"] = "ambiguous"
+            elif position in coord.get("outside_fragment", ()):
                 row["status"] = "outside_fragment"
             elif position not in groups:
                 row["status"] = "unrepresented"
@@ -623,5 +671,9 @@ def place(item, binding, molecule, selected_groups):
                 else:
                     row["status"] = "outside_selection"
             row["rule"] = coord["rule"]
+            if "construct" in coord:
+                from .construct_query import explain
+
+                explain(row, coord["construct"])
         placements.append(row)
     item["placements"] = placements

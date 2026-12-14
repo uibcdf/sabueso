@@ -225,6 +225,37 @@ class _Declarations:
                 self.rows[category][group] = [(row, fact["id"]) for row in values]
 
 
+def _chain_mappings(entry, report, data, target, sequence, *, labels=None):
+    mappings = {}
+    for entity in entry.inventory["entities"]:
+        if entity["kind"] != "polymer":
+            continue
+        for instance in entity["instances"]:
+            label = instance["asym_id"]
+            if labels is not None and label not in labels:
+                continue
+            chain = {
+                "entity_id": entity["entity_id"],
+                "label_asym_id": label,
+                "auth_asym_ids": instance["auth_asym_ids"],
+                "graph_alignments": entity["alignments"],
+                "source_assertion_ids": [],
+                "coordinates": dict(report["coordinates"]),
+            }
+            report["chains"].append(chain)
+            if data is None:
+                chain.update(status="unresolved", reason="incomplete_inventory")
+                continue
+            try:
+                mappings[label] = _verify(chain, entity, data, target, sequence)
+            except Unsupported as exc:
+                chain.update(status=exc.status, reason=exc.reason)
+            chain["source_assertion_ids"] = list(
+                dict.fromkeys(chain["source_assertion_ids"])
+            )
+    return mappings
+
+
 def _occurrences(report):
     chains = report["chains"]
     indices = {c["label_asym_id"]: i for i, c in enumerate(chains)}
@@ -289,31 +320,7 @@ def compare_constructs(card, tile, references, system, source, operation_budget)
     )
     complete = report["inventory_status"] == "complete"
     data = _Declarations(entry, report) if complete else None
-    mappings = {}
-    for entity in entry.inventory["entities"]:
-        if entity["kind"] != "polymer":
-            continue
-        for instance in entity["instances"]:
-            label = instance["asym_id"]
-            chain = {
-                "entity_id": entity["entity_id"],
-                "label_asym_id": label,
-                "auth_asym_ids": instance["auth_asym_ids"],
-                "graph_alignments": entity["alignments"],
-                "source_assertion_ids": [],
-                "coordinates": dict(report["coordinates"]),
-            }
-            report["chains"].append(chain)
-            if not complete:
-                chain.update(status="unresolved", reason="incomplete_inventory")
-                continue
-            try:
-                mappings[label] = _verify(chain, entity, data, target, sequence)
-            except Unsupported as exc:
-                chain.update(status=exc.status, reason=exc.reason)
-            chain["source_assertion_ids"] = list(
-                dict.fromkeys(chain["source_assertion_ids"])
-            )
+    mappings = _chain_mappings(entry, report, data, target, sequence)
     report["assembly_status"] = report.pop("status")
     states = {chain["status"] for chain in report["chains"]} - {"not_target"}
     if not complete or not states:

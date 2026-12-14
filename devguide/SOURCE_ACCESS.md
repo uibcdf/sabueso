@@ -305,6 +305,23 @@ Rebuilding a Card under a different archive mode can change its
 recorded quality and therefore its snapshot. Runtime acquisition IDs
 are specific to the invocation.
 
+## PDB model transport for native queries
+
+The online RCSB client uses the Sabueso HTTP transport and the same BinaryCIF
+URL for `fetch_model` and `fetch_coordinate_reference`. The latter keeps
+its smaller 2 MiB compressed limit, including on replay. A direct molecular
+lookup needs the model to establish its molecule order. A PDB Deck can
+still provide the captured Cards and Tile when its optional model is
+unavailable. The current session retains either the reference bytes or a
+failure status. These belong outside stored snapshots. MolSysMT interprets
+the coordinates locally.
+
+When a query requests positional annotations, the direct and captured routes
+share the construct checks below. Compare the reference, alignment and
+difference declarations in the header with the original model. Preserve
+the native selection and fragment axes. Return a specific absence reason
+only inside verified bounds. [Regression tests](../tests/core/test_molecular_system_query_journey_offline.py)
+
 ## Deposited construct correspondence
 
 Use [`Card.compare_constructs`](../docs/content/user/structures.md#compare-a-deposited-construct-with-a-protein-card)

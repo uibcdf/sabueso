@@ -1,12 +1,17 @@
-"""Check chemical representations before joining reported measurements."""
+"""Check chemical representations before reading reported compound properties."""
+
+from dataclasses import replace
+from functools import cache
 
 from depdigest import dep_digest
 
 from sabueso.tools.db import pdb_ccd, pubchem
+from sabueso.tools.db._mirror import client_for
 from sabueso.tools.deck.entity_inventory import _ligand_chemistry
 
-from .errors import ConnectorError
-from .molecular_properties import PropertyAnswer
+from .direct_query_protein import read_source
+from .errors import ConnectorError, StorageError
+from .molecular_properties import PROPERTIES, PropertyAnswer
 
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
 
@@ -83,7 +88,7 @@ def ccd_structure(read, declaration):
     return text, {"ccd": record}
 
 
-def compound_reading(read, normalized, measurements, *, cid=None):
+def _compound_record(read, normalized, cid):
     binding = {"rule": CHEMICAL_RULE, "normalized_smiles": normalized}
     if cid is None:
         match = read(pubchem.get_structure_match, normalized)
@@ -123,4 +128,84 @@ def compound_reading(read, normalized, measurements, *, cid=None):
         return PropertyAnswer(
             status="unassigned", reason="source_chemical_representation_not_verified"
         ), binding
-    return measurements(cid, card), binding
+    return card, binding
+
+
+class CompoundLookup:
+    """Verify a chemical form once and share the record across requested fields."""
+
+    def __init__(self, keys, pubchem_client, bigsoldb_client):
+        self.keys = tuple(
+            key for key in keys if "small_molecule" in PROPERTIES[key].card_types
+        )
+        self.client = bigsoldb_client
+        self.missing = {}
+        if "solubility" in self.keys and self.client is None:
+            try:
+                self.client = client_for("bigsoldb")
+            except (StorageError, OSError, ValueError) as exc:
+                self.missing["solubility"] = PropertyAnswer(
+                    status="unavailable", reason=str(exc)
+                )
+            else:
+                if self.client is None:
+                    self.missing["solubility"] = PropertyAnswer(
+                        status="not_queried", reason="BigSolDB_not_configured"
+                    )
+
+        @cache
+        def read(method, identifier):
+            return read_source(method, identifier, client=pubchem_client)
+
+        @cache
+        def record(normalized, cid):
+            result = read_source(_compound_record, read, normalized, cid)
+            return (result, {}) if isinstance(result, PropertyAnswer) else result
+
+        self._record = record
+        self._answers = {}
+
+    @property
+    def needed(self):
+        return len(self.missing) < len(self.keys)
+
+    def unresolved(self, answer, details):
+        return {
+            key: replace(self.missing.get(key, answer), binding=details)
+            for key in self.keys
+        }
+
+    def properties(self, text, details, cid=None):
+        if not self.needed:
+            return {
+                key: replace(answer, binding=details)
+                for key, answer in self.missing.items()
+            }
+        normalized = normalized_smiles(text) if text is not None else None
+        if normalized is None and (text is not None or cid is None):
+            reason = (
+                "invalid_smiles"
+                if text is not None
+                else "chemical_representation_unavailable"
+            )
+            return self.unresolved(
+                PropertyAnswer(status="unassigned", reason=reason), details
+            )
+        card, verified = self._record(normalized, cid)
+        binding = {**details, **verified}
+        if isinstance(card, PropertyAnswer):
+            return self.unresolved(card, binding)
+        pin = verified["source_ref"]
+        column = {}
+        for key in self.keys:
+            if key in self.missing:
+                column[key] = replace(self.missing[key], binding=details)
+                continue
+            if (pin, key) not in self._answers:
+                options = {"client": self.client} if key == "solubility" else {}
+                self._answers[pin, key] = PROPERTIES[key].reader(
+                    card, pin, cite=True, **options
+                )
+            answer = self._answers[pin, key]
+            column[key] = replace(answer, binding={**binding, **(answer.binding or {})})
+        return column

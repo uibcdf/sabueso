@@ -8,7 +8,13 @@ from sabueso._private.argdigest import arg_digest
 from sabueso.core.aggregator import build_card_from_mapping
 from sabueso.core.card import make_card_id
 from sabueso.core.deck import ENTITY_INVENTORY_KIND, Deck
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso.core.errors import (
+    ConnectorError,
+    NotArchivedError,
+    OfflineError,
+    RecordNotFoundError,
+    ResponseTooLargeError,
+)
 from sabueso.core.relationship_store import make_relationship
 from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import capture_acquisitions
@@ -269,14 +275,24 @@ def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
     ):
         try:
             reference = fetch_reference(entry.accession)
+        except NotArchivedError:
+            deck._coordinate_reference_status = "coordinate_reference_not_archived"
+        except OfflineError:
+            deck._coordinate_reference_status = "coordinate_reference_offline"
+        except ResponseTooLargeError:
+            deck._coordinate_reference_status = "coordinate_reference_too_large"
         except (ConnectorError, RecordNotFoundError):
-            pass
+            deck._coordinate_reference_status = "coordinate_reference_unavailable"
         else:
             if (
                 isinstance(reference, bytes)
                 and 0 < len(reference) <= rcsb.COORDINATE_REFERENCE_BYTES
             ):
                 deck._coordinate_reference = reference
+            elif isinstance(reference, bytes) and reference:
+                deck._coordinate_reference_status = "coordinate_reference_too_large"
+            else:
+                deck._coordinate_reference_status = "coordinate_reference_unreadable"
     return deck
 
 

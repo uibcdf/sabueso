@@ -9,7 +9,7 @@ and literature DOI accompany each measurement. [User guide](../docs/content/user
 
 The initial getter work started at Sabueso `d15c3b641519`. The development checkout also implements the **queryable property census**, scoped type checks, declared aliases, PDB experimental methods and publication metadata. Its four design decisions were agreed on 2026-12-07. [Census decisions and acceptance criteria](#queryable-property-census) · [User reference](../docs/content/user/decks.md#queryable-properties)
 
-The next design adds `sab.get(molecular_system, ...)` for a researcher who has a molecular system or a few identifying clues. The five decisions and four acceptance cases below specify the planned public entry point. [Direct molecular property lookup](#direct-molecular-property-lookup)
+The direct getter implements `sab.get(molecular_system, ...)` for a researcher who has a molecular system or a few identifying clues. The five decisions and four acceptance cases below record the original public contract. [Direct molecular property lookup](#direct-molecular-property-lookup)
 
 ## The everyday calls
 
@@ -373,11 +373,13 @@ Return one item per original row, with its experimental solute mole fraction and
 
 ### 5. Share property definitions and acquire only what the question needs
 
-Declare direct acquisition on the existing property census and reuse its aliases, source parsers and property readers. The first delivery has these routes.
+Declare direct acquisition on the existing property census and reuse its aliases, source parsers and property readers. The current routes follow the [generated property census](../docs/content/user/decks.md#queryable-properties).
 
 | Requested properties | Inputs with a direct acquisition route | Source of the answer |
 | --- | --- | --- |
-| `uniprot_accession`, `taxon_id`, `canonical_sequence`, `sequence_changes` | Protein molecules selected from a PDB entry or native system, a MolSysMT-recognized UniProt accession, a protein sequence, or protein name and taxon | The source-declared assignment can supply the accession. Use the verified UniProt record for taxonomy, the canonical sequence and typed annotations. A sequence-only candidate carries its own answers. |
+| `uniprot_accession`, `taxon_id`, `canonical_sequence`, `annotated_binding_sites`, `sequence_changes`, `name`, `organism`, `pdb_entries`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state` | Protein molecules selected from a PDB entry or native system, a MolSysMT-recognized UniProt accession, a protein sequence, or protein name and taxon | The source-declared assignment can supply the accession. Use the verified UniProt record for taxonomy, the canonical sequence and typed annotations. A sequence-only candidate carries its own answers. |
+| `biological_assemblies`, `interfaces` | Deposited assembly context or a supported protein identity for interface lookup | The deposited entry supplies assemblies. PDBe-KB supplies the protein interface records. |
+| `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp` | A verified compound from a native system, PDB component or SMILES | All requested fields use the same verified PubChem record. |
 | `solubility` | Compounds selected from a PDB entry or native system, or a single-compound SMILES | A verified compound identity supplies the PubChem CID. BigSolDB supplies the measurements and conditions. |
 
 Reject a property outside this direct census with `ArgumentError` before source access. For a supported property, a known incompatible molecule (such as water queried for a protein accession) gives `not_applicable` in its slot. Insufficient identity or chemical state leaves the value unresolved with its reason. Use the same `PropertyAnswer` and `SourceCitation` for direct and captured reads. With the same subject, source records, revisions and scope, both paths must agree on values, original citations, coverage and conflicts. Preserve acquisition and assignment history for the route actually used. [Property census](#queryable-property-census) · [Source access](SOURCE_ACCESS.md)

@@ -8,6 +8,34 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Direct properties and native annotation placement
+
+The [direct getter](../docs/content/user/direct_properties.md) accepts 23
+distinct properties, including 14 protein and ten small-molecule flags.
+Both families support `name`. The protein route uses UniProt records.
+Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
+own Cards. The chemical route checks the PubChem representation once and
+consults BigSolDB only for solubility.
+
+For the [getter review](https://git.uibcdf.org/MolI/sabueso/issues/23),
+the direct and captured routes reuse the chain verification from
+[#174](https://git.uibcdf.org/MolI/sabueso/issues/174) for exact UniProt
+references. [Native placements](../docs/content/user/decks.md#reading-native-positions)
+distinguish explicit deletion, absent observations and unmapped ranges.
+The original file supplied to a reopened Deck must match the native
+coordinates. The check runs locally and independent sequence matches retain
+candidate status. No Card schema or stored Deck format changed.
+
+The [archive follow-up](https://git.uibcdf.org/MolI/sabueso/issues/20)
+covers the optional [Deck coordinate reference](SOURCE_ACCESS.md#pdb-model-transport-for-native-queries).
+The previous download via MolSysMT could attempt network access during
+replay. Sabueso now applies its archive, offline policy and response limit
+before MolSysMT reads the original. A disconnected replay of the public
+5ZG4 records returned `coordinate_reference_not_archived` for the missing
+model. Supplying the original BinaryCIF file verified all four copies,
+including the declared deletion at 157–159. The original 5ZG4 file is
+separate from the tracked 1TCD tests.
+
 ## Constructs by chain and assembly occurrence
 
 For [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and
@@ -308,7 +336,7 @@ transport and provider cases passed. Two existing consumer captures
 still reopened with exact original pins.
 
 The [direct property census](../docs/content/user/direct_properties.md)
-and `sab.get` now share the same nine flags. Both knowledge comparison
+and `sab.get` shared nine flags at that checkpoint. Both knowledge comparison
 rules require Cards of the same declared molecular type in either order.
 Only two protein Cards can take a residue map. The
 [offline walkthrough](../examples/user_journeys/direct_to_deck.py) follows
