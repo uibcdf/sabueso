@@ -2,6 +2,7 @@
 
 from math import isfinite
 from numbers import Real
+from re import fullmatch
 
 from sabueso._private.argdigest._shared import refuse
 
@@ -13,6 +14,15 @@ def _kelvin(value):
 
     if is_quantity_node(value):
         value = to_quantity(value)
+    elif isinstance(value, str):
+        # Parse the magnitude and the unit separately for absolute temperatures.
+        # Multiplying a scalar by an offset unit is ambiguous in Pint.
+        match = fullmatch(
+            r"([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)\s*([a-zA-Z°_]+)",
+            value.strip(),
+        )
+        if match:
+            value = puw.quantity(float(match[1]), match[2])
     if not puw.is_quantity(value):
         raise ValueError
     amount = puw.get_value(value, to_unit="kelvin")

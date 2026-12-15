@@ -884,9 +884,21 @@ def test_solubility_conditions_share_rows_and_preserve_source_indices():
 
 
 @pytest.mark.parametrize(
+    "text,expected", [("25 celsius", 298.15), ("-40 degC", 233.15), ("32 degF", 273.15)]
+)
+def test_solubility_absolute_temperature_strings(text, expected):
+    from sabueso.core.solubility import solubility_conditions
+
+    assert solubility_conditions(["solubility"], None, text) == solubility_conditions(
+        ["solubility"], None, f"{expected} K"
+    )
+
+
+@pytest.mark.parametrize(
     "options",
     [
         {"temperature": 298},
+        {"temperature": "-273.15 degC"},
         {"temperature": "0 K"},
         {"temperature": "2 nm"},
         {"temperature": ["300 K", "290 K"]},
