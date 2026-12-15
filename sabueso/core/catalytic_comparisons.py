@@ -7,11 +7,36 @@ from .curation import curated_id
 from .entities import _subject_ref
 from .errors import ArgumentError
 from .molecular_properties import _add_support, _citations
+from .quantities import _dimensionality
 from .snapshot import canonical_json
 
-RULE = "curated_catalytic_comparison@1"
+RULE = "curated_catalytic_comparison@2"
+# The reference grammar identifies the same original statements across rules.
 PREFIX = "sabio-rk:comparison@1:"
 SIDES = ("reference", "variant")
+
+
+# Compare dimensions independently of agreement on the reported unit. Two
+# concentrations with identical spellings cannot support a turnover number.
+_ENDPOINT_UNITS = {
+    "kcat": ("1/second",),
+    "kcat/Km": ("1/(molar*second)",),
+    "Vmax": ("molar/second", "enzyme_unit", "enzyme_unit/milligram"),
+    "specific enz. activity": ("enzyme_unit/milligram",),
+}
+
+
+def _supported_endpoint(parameter):
+    expected = _ENDPOINT_UNITS.get(parameter["type"], ())
+    if (
+        not expected
+        or parameter["role"] != "Constant"
+        or parameter["status"] != "reported"
+        or parameter["start"] is None
+    ):
+        return False
+    actual = _dimensionality(parameter["start"]["unit"])
+    return any(actual == _dimensionality(unit) for unit in expected)
 
 
 def _entries(card, pin):
@@ -57,15 +82,9 @@ def _select(records, parameters, publication):
             raise ArgumentError(
                 "Expected an explicit reference and a described variant of the same protein."
             )
-        if (
-            selected["type"] not in ("kcat", "Vmax", "kcat/Km")
-            or selected["role"] != "Constant"
-            or selected["status"] != "reported"
-            or selected["start"] is None
-            or (
-                selected["species_key"]
-                and reading["parameters"][index].get("participant_status") != "linked"
-            )
+        if not _supported_endpoint(selected) or (
+            selected["species_key"]
+            and reading["parameters"][index].get("participant_status") != "linked"
         ):
             raise ArgumentError(
                 "Expected a reported catalytic parameter with supported scope and units."
@@ -114,6 +133,8 @@ def _select(records, parameters, publication):
                         "role",
                         "type",
                         "sbo_term",
+                        "name",
+                        "comment",
                         "species_key",
                         "reported_unit",
                     )
@@ -203,7 +224,12 @@ def read(card, pin, *, cite):
             item = {"status": "unresolved", "reason": "comparison_support_unverified"}
         else:
             ids.extend(pair[side]["source_assertion_ids"][0] for side in SIDES)
-            item = {"status": "curated", "comparison_scope": "whole_construct", **pair}
+            item = {
+                "status": "curated",
+                "comparison_scope": "whole_construct",
+                "conditions_scope": "sabio_rk_entry",
+                **pair,
+            }
         _add_support(support, ids, len(rows))
         rows.append({**item, "claim": claim, "source_assertion_ids": ids})
     if rows:

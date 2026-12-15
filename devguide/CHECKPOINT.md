@@ -1,5 +1,21 @@
 # Sabueso — Checkpoint
 
+## Verified catalytic comparison in human TIM
+
+The [SABIO-RK qualification](../devtools/qualify_sabio_rk.py) checks
+two original P60174 assertions against the reviewed specific activity
+column of [Orosz et al., Table 1](https://doi.org/10.1182/blood.V98.10.3106).
+See the [user example](../docs/content/user/bioactivities.md#example-with-human-triosephosphate-isomerase)
+and the [capture commands](#tctim-ligands-and-activity). On 2026-12-15
+the live capture and disconnected replay gave the same five page digests.
+The 28 human experiments initially gave `no_explicit_pair`. A local copy
+with a located literature claim for parameter 0 of entries 26956 and 26957
+reopened with the two original quantities, the claim and three citations.
+The authors distinguish recombinant Phe240Leu TPI from hemolysates.
+Keep the microtubule incubation footnote separate from specific activity.
+This control validates a curated comparison at construct scope. It supplies
+no mapping between the paper's numbering and a canonical feature.
+
 ## Protein changes and reported sites
 
 [Site mutations](../docs/content/user/bioactivities.md#which-reported-changes-overlap-a-site)
@@ -25,8 +41,9 @@ Taxonomy and Reactome can also be requested independently.
 [Selected ligands](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
 use exact protein records before acquisition. [Kinetic pairs](../docs/content/user/bioactivities.md#compare-two-source-linked-catalytic-measurements)
 are available through the local property census. The
-[tests](../tests/core/test_catalytic_comparisons_offline.py) use synthetic
-experiments. See the [coverage check](pending_proposals/ligand_source_review.md#december-15-coverage-check)
+[synthetic tests](../tests/core/test_catalytic_comparisons_offline.py)
+complement the [original human TIM comparison](#verified-catalytic-comparison-in-human-tim).
+See the [coverage check](pending_proposals/ligand_source_review.md#december-15-coverage-check)
 for the separate OpenPLBind v2 reception.
 
 Current working-state checkpoint is **2026-12-15**. Start from `main` in

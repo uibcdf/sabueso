@@ -22,6 +22,18 @@ or a molecular type. Reuse one read per exact input pin, detach repeated
 members and rebind each retained occurrence to its new Card. Keep
 deposition and candidate captures independent.
 
+## Verify the dimension and context of each catalytic endpoint (2026-12-15)
+
+`curated_catalytic_comparison@2` admits specific enzyme activity per
+mass alongside turnover, catalytic efficiency and maximum rate. Compare
+each parameter's physical dimension with the endpoint through PyUnitWizard.
+Require identical reported units, names and parameter comments across
+the pair. Preserve the original `sabio-rk:comparison@1:` reference grammar.
+An incompatible older claim remains readable as unresolved. No stored
+schema or claim changes. `conditions_scope="sabio_rk_entry"` limits those
+fields to the provider record. A table footnote may concern a different
+column in the same paper.
+
 ## Bind a catalytic comparison to three original statements (2026-12-15)
 
 `curated_catalytic_comparison@1` checks a located literature claim plus

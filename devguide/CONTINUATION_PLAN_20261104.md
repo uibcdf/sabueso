@@ -15,8 +15,9 @@ now distinguishes deposited instances, provider records and annotations.
 connect each retained change to sites on the same canonical reference.
 `mutation_effects` indexes mentions and `interface_mutations` exposes
 paired SKEMPI binding data. The local catalytic comparison reader verifies
-a curated pair and its original parameter support. A real positive control
-still needs a source-declared variant and reference pair for the same readout.
+a curated pair and its original parameter support. The
+[human TIM control](CHECKPOINT.md#verified-catalytic-comparison-in-human-tim)
+covers recombinant specific activity in the original experiments.
 
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
 The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)
@@ -30,9 +31,9 @@ The BRENDA, ROAD and Q-BioLiP queries are implemented. The
 PDBe and Q-BioLiP by ligand instance. Ten original searches cover
 assembly scope and ligand copies. A synthetic control covers missing
 locators. The restricted [SABIO-RK reader](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
-distinguishes the three construct contexts. Next examine sources that explicitly
-compare a variant with a reference under the same reaction and conditions.
-Preserve comparisons the sources leave unresolved.
+distinguishes the three construct contexts. Next investigate explicit
+correspondence between the publication's variant numbering and a canonical
+feature. Keep a construct-level comparison intact when that link is absent.
 
 ### Interface work and the return to recognition
 

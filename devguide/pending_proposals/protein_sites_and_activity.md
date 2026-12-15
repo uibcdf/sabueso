@@ -16,8 +16,9 @@ index literal topics and preserve complete SKEMPI comparisons.
 [Site mutations](../CHECKPOINT.md#protein-changes-and-reported-sites)
 identify positions shared by changes and binding, active or family sites.
 Keep the effect description on its complete feature and each assay on its
-tested ligand. A quantitative catalytic comparison still needs an independently
-documented pair. The retained SABIO-RK constructs alone supply no explicit pairing.
+tested ligand. The [human TIM control](../CHECKPOINT.md#verified-catalytic-comparison-in-human-tim)
+reopens a published comparison of recombinant specific activities. An
+unlinked pair of SABIO-RK entries still supplies no explicit comparison.
 
 [The property census](../../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
 exposes individual effect readings and the complete report across Card,
@@ -107,6 +108,8 @@ per-copy projection. [Selective ligand Decks](../../docs/content/user/bioactivit
 retain the same BTS sites, measurements and actions with two record requests.
 [Curated pairs](../../docs/content/user/bioactivities.md#compare-two-source-linked-catalytic-measurements)
 use an explicit reference and variant parameter in the same cited publication.
-Synthetic positive and refusal cases cover the public contract. The original
-TcTIM entries lack the pair needed for a positive claim.
+The human TIM control tests one original pair. The TcTIM entries include
+two compatible turnover measurements, but the abstract of
+[PMID 12641463](https://pubmed.ncbi.nlm.nih.gov/12641463/) discusses
+reactivation. We have no verified locator for a comparison of their turnover.
 A comment alone cannot assign a quantitative effect to one substitution.

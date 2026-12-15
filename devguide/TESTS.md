@@ -1047,6 +1047,13 @@ the complete change, ligand-only assay scope and independent Card pins.
 For `interface_mutations` include `tests/core/test_skempi_offline.py`.
 Check the whole comparison, paired affinities, bounds and unmapped changes.
 
+For `catalytic_comparisons`, run `tests/core/test_catalytic_comparisons_offline.py`
+with the SABIO-RK, curation, quantity and getter tests. Check incompatible
+dimensions even when both units match, different parameter comments and
+an unresolved historical link. Repeat the [human TIM control](CHECKPOINT.md#verified-catalytic-comparison-in-human-tim)
+under the HITS terms. Review any change to the native assertions before
+revising the original-record pins.
+
 For [ClinVar coverage](CHECKPOINT.md#clinvar-coverage-and-saved-comparisons)
 run the ClinVar and gnomAD offline tests with knowledge state, scoped
 explanations, source observations, saved science and comparison controls.

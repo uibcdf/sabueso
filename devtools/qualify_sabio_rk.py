@@ -3,6 +3,8 @@
 Use an existing local archive for replay. --record creates a new one.
 Review https://sabiork.h-its.org/ui/terms before use. Cite SABIO-RK and
 the original publications. The repository contains no provider responses.
+Specific activity control: Orosz et al., Blood 98 (2001), Table 1, p. 3108.
+https://doi.org/10.1182/blood.V98.10.3106 and https://doi.org/10.1093/nar/gkag1118
 """
 
 import argparse
@@ -12,12 +14,79 @@ from pathlib import Path
 from unittest.mock import patch
 
 import sabueso as sab
+from sabueso.core.card import Card
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import rcsb, sabio_rk
 
 
 def collect():
     return {key: sabio_rk.get_kinetics(key) for key in ("P52270", "P60174", "P00001")}
+
+
+def verify_specific_activity(card):
+    """Verify the published comparison only on the two reviewed native records."""
+    source_ids = {
+        26956: "SA_SABIO-RK_26956_eab873f876079d43",
+        26957: "SA_SABIO-RK_26957_ebc1a810f287ae8c",
+    }
+    if card.get(catalytic_comparisons=True, output="both").reason != "no_explicit_pair":
+        raise ValueError("An uncurated Card must not infer the published comparison.")
+    experiments = card.proteins.kinetic_participants()
+    matched = [r for r in experiments if r["entry_id"] in source_ids]
+    if len(matched) != 2 or any(
+        r["record_status"] != "verified"
+        or r["source_assertion_ids"] != [source_ids[r["entry_id"]]]
+        for r in matched
+    ):
+        raise ValueError(
+            "Review the original P60174 entries before applying the Table 1 control."
+        )
+    local = Card.from_dict(card.to_dict())
+    claim = local.add_catalytic_comparison(
+        reference_parameter=(26956, 0),
+        variant_parameter=(26957, 0),
+        text="Recombinant Phe240Leu TPI retained 30% of wild-type specific activity.",
+        publication="pubmed:11698297",
+        curator="Sabueso qualification",
+        locator="Table 1, page 3108, wTPI and mTPI rows, specific activity column",
+    )
+    answer = local.proteins.catalytic_comparisons(output="both")
+    reopened = Card.from_dict(local.to_dict()).get(
+        catalytic_comparisons=True, output="both"
+    )
+    if (
+        reopened != answer
+        or answer.status != "known"
+        or answer.selection_rule != "curated_catalytic_comparison@2"
+        or len(answer.sources) != 3
+        or {c.assertion_id for c in answer.sources}
+        != {*source_ids.values(), claim["source_assertion_id"]}
+        or any(
+            c.item_indices != (0,) or c.capture_ref != local.pinned_ref()
+            for c in answer.sources
+        )
+    ):
+        raise ValueError("Review the support for the reopened comparison.")
+    (row,) = answer.value
+    # The published activity column concerns recombinant proteins. The adjacent
+    # microtubule experiment has its own incubation footnote.
+    for role, expected in (("reference", 8000), ("variant", 2400)):
+        side = row[role]
+        parameter = side["parameter"]
+        if (
+            side["construct"]["recombinant"] is not True
+            or parameter["type"] != "specific enz. activity"
+            or parameter["comment"] != "purified enzyme"
+            or parameter["start"].to("enzyme_unit/milligram").magnitude != expected
+            or parameter["end"] is not None
+        ):
+            raise ValueError("Review Table 1 for the recombinant specific activities.")
+    return {
+        "publication": row["claim"]["publication"],
+        "locator": row["claim"]["locator"],
+        "rule": answer.selection_rule,
+        "assertion_ids": row["source_assertion_ids"],
+    }
 
 
 def verify(archive):
@@ -102,7 +171,7 @@ def verify(archive):
         for data in results.values()
     ):
         raise ValueError("Incomplete or connected replay.")
-    return results
+    return results, verify_specific_activity(human)
 
 
 def qualify(path, record):
@@ -117,15 +186,17 @@ def qualify(path, record):
         "connect",
         side_effect=AssertionError("Unexpected network access"),
     ):
-        results = verify(archive)
+        results, comparison = verify(archive)
     if record and any(
         original[k]["response_hash"] != v["response_hash"] for k, v in results.items()
     ):
         raise ValueError("The live and replayed pages differ.")
-    return {
+    summary = {
         k: {"entries": len(v["entries"]), "page_sha256": v["page_sha256"]}
         for k, v in results.items()
     }
+    summary["P60174"]["specific_activity_comparison"] = comparison
+    return summary
 
 
 if __name__ == "__main__":

@@ -344,8 +344,62 @@ Like other literature curation methods, this changes the current Card.
 The getter verifies both original records again, checks the reported
 reaction, construct composition, endpoint, units and conditions, and keeps
 all three citations. The comparison applies to the whole construct.
-No change in activity is inferred from the values or the wording. A
-missing or altered source leaves the recorded claim unresolved.
+A missing or altered source leaves the recorded claim unresolved.
+
+The reader accepts turnover number (`kcat`), catalytic efficiency
+(`kcat/Km`), maximum rate (`Vmax`) and specific enzyme activity
+(`specific enz. activity`). It checks the physical dimension of each
+measurement. The two records must also agree on the reported unit,
+parameter name and parameter comment. Keep `conditions_scope` in view.
+`sabio_rk_entry` means the conditions come from the whole database entry.
+Check the article for the conditions that apply to an individual column.
+
+### Example with human triosephosphate isomerase
+
+[Orosz and colleagues, Table 1, page 3108](https://doi.org/10.1182/blood.V98.10.3106)
+report specific activities of 8,000 and 2,400 U/mg for the recombinant
+wild type and Phe240Leu variant. The [abstract](https://pubmed.ncbi.nlm.nih.gov/11698297/)
+distinguishes the 30% relative activity of the isolated variant from
+the activity in hemolysates. The comparison below concerns the isolated
+proteins only. Review the [HITS terms](https://sabiork.h-its.org/ui/terms)
+before requesting [SABIO-RK](https://doi.org/10.1093/nar/gkag1118).
+
+```python
+import sabueso as sab
+
+human = sab.get_card("P60174", sabio_rk=True, terms="non_commercial")
+experiments = human.proteins.kinetic_participants()
+for item in experiments or []:
+    if item["pubmed_id"] == "11698297":
+        print(item["entry_id"], item["construct"], item["parameters"])
+```
+
+The reviewed entries were 26956 and 26957. Check the two original records
+against the table and set `curator_name` to your own identifier before
+recording this observation. Parameter 0 in each entry describes specific
+activity. Parameter 1 describes catalytic efficiency.
+Use the publication's own numbering for Phe240Leu. A matching protein
+accession alone cannot project that name onto a sequence position.
+
+```python
+human.add_catalytic_comparison(
+    reference_parameter=(26956, 0),
+    variant_parameter=(26957, 0),
+    text="Recombinant Phe240Leu TPI retained 30% of wild-type specific activity.",
+    publication="pubmed:11698297",
+    curator=curator_name,
+    locator="Table 1, page 3108, wTPI and mTPI rows, specific activity column",
+)
+answer = human.get(catalytic_comparisons=True, output="both")
+for pair in answer.value or []:
+    if pair["status"] == "curated":
+        print(pair["claim"]["text"])
+        for side in ("reference", "variant"):
+            print(side, pair[side]["parameter"]["start"])
+```
+
+The statement comes from the curator's reading of the paper. Sabueso
+does not create a claim by dividing measurements or matching PubMed IDs.
 
 ## Which kinetic parameters were measured for each construct?
 
