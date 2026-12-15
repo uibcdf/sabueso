@@ -2514,6 +2514,45 @@
       "basis": "Public CCD component PGE from RCSB GraphQL. Decoded and re-encoded for the P52270 ligand report, 2026-12-15 UTC. Credit wwPDB and RCSB PDB.",
       "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8",
       "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/uniparc/search__BCE4A7FC8BCF0133FB4675828B77BA95.json",
+      "source_id": "uniparc",
+      "sha256": "a0cc0a2745b102a9b5a3e051d0925ae32680a1e0fc85b466d259cfc2d07f09a8",
+      "bytes": 10047,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-10-06",
+      "statement": "https://rest.uniprot.org/help/license",
+      "basis": "UniParc public checksum search BCE4A7FC8BCF0133FB4675828B77BA95. Full native page, selected headers and original wire digest, re-encoded. Release 2026_04, retrieved 2026-12-15 UTC, Sabueso #178. Credit the UniProt Consortium.",
+      "terms_sha256": "c296f1b2388154c6d7f425b18b71df900cb4c6c7e827eafe26dd3b3c2021d9c6",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/uniparc/search__1083FEF796B0D0E01493589D64C5A193.json",
+      "source_id": "uniparc",
+      "sha256": "6c571daf3f646770fedf32bab1a941769bb613a726e1e1fd9999f86cbfd68423",
+      "bytes": 10211,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-10-06",
+      "statement": "https://rest.uniprot.org/help/license",
+      "basis": "UniParc public checksum search 1083FEF796B0D0E01493589D64C5A193. Full native page, selected headers and original wire digest, re-encoded. Release 2026_04, retrieved 2026-12-15 UTC, Sabueso #178. Credit the UniProt Consortium.",
+      "terms_sha256": "c296f1b2388154c6d7f425b18b71df900cb4c6c7e827eafe26dd3b3c2021d9c6",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/uniparc/A0A8T0DDY8.json",
+      "source_id": "uniprot",
+      "sha256": "805bf812e202ea83ec9ed72bae7dfcb32644124b4b477ee99f6266ce6bff8928",
+      "bytes": 9257,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
+      "basis": "Original public UniProtKB A0A8T0DDY8 record for the UniParc positive control. Release 2026_04, retrieved 2026-12-15 UTC, Sabueso #178. Credit the UniProt Consortium.",
+      "decision_reviewed": "2026-12-14"
     }
   ],
   "local_qualification_tests": {

@@ -563,6 +563,9 @@ and unknown scientific revisions stay explicit.
   `sabueso.tools.db.uniparc.get_records(checksum, limit=100, client=None)` retains
   native pages/counts/releases and detached acquisition, through online/fixture
   clients. `map_sequence_records` produces independent archive declarations.
+  `archive_matches` retains full-letter matches even when a search row omits
+  its reference list. Each row cites the original archive statement, retains
+  `commonTaxons` and separates omitted, empty and listed references.
 
 - `Card.to_notebook(path=".", title=None, mode="full", language="en",
   include_code=True, include_card_snapshot=False)` and

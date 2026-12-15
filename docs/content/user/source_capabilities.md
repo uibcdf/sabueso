@@ -102,8 +102,8 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [TCDB](https://tcdb.org/) | 1 / 1 | none declared | 0 / 1 |
 | [TTD (Therapeutic Target Database)](https://ttd.idrblab.cn/) | 1 / 1 | none declared | 0 / 1 |
 | [UniChem](https://www.ebi.ac.uk/unichem/) | 1 / 0 | none declared | 0 / 0 |
-| [UniParc (UniProt Archive)](https://www.uniprot.org/help/uniparc) | 1 / 1 | none declared | 1 / 0 |
-| [UniProtKB](https://www.uniprot.org/) | 7 / 3 | none declared | 23 / 0 |
+| [UniParc (UniProt Archive)](https://www.uniprot.org/help/uniparc) | 1 / 1 | none declared | 3 / 0 |
+| [UniProtKB](https://www.uniprot.org/) | 7 / 3 | none declared | 24 / 0 |
 | [UniRef (UniProt)](https://www.uniprot.org/help/uniref) | 1 / 1 | `uniref` | 0 / 0 |
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [WikiPathways](https://www.wikipathways.org/) | 1 / 1 | none declared | 1 / 0 |

@@ -8,6 +8,18 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Exact archive sequences without a listed accession
+
+For [#178](https://git.uibcdf.org/MolI/sabueso/issues/178), the
+[UniParc controls](../tests/tools/test_sequence_candidates_offline.py)
+ran against 2026_04 on 2026-12-15 UTC and replayed with networking blocked.
+Both returned one exact archive sequence. UPI002E8FD3CF retained common
+taxon 100269, omitted the UniProtKB list and required zero entry checks.
+UPI001D5D8D4B had a listed reference and verified A0A8T0DDY8 under taxon
+34504. The [public API](../docs/content/user/sequence_candidates.md)
+leaves selection to the caller. See also the separate
+[WormBase ParaSite feasibility study](pending_proposals/wormbase_parasite.md).
+
 ## TcTIM ligands and activity
 
 The [report](../docs/content/user/bioactivities.md) and

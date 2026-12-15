@@ -86,12 +86,14 @@ def find_protein_candidates(
     uniprot_client=None,
     skip_digestion=False,
 ):
-    """Find current canonical UniProt candidates for one exact raw/FASTA sequence.
+    """Find exact UniParc matches and current canonical UniProt candidates.
 
     The checksum is a search key; full archive and current entry sequences are
     compared. Returned native references, caps, failures and isoform/historical
     scope remain explicit. This function makes no card, identity link or choice.
-    ``taxon_id`` is an exact NCBI taxonomy id, without descendant/name inference.
+    ``taxon_id`` filters canonical candidates by exact NCBI taxonomy id.
+    ``archive_matches`` keeps matching sequence records separately, even
+    where the provider omits UniProtKB references.
     """
     try:
         sequence, normalization = _normalize(sequence_input)
@@ -121,6 +123,7 @@ def find_protein_candidates(
             "references": "returned_UniParc_search_UniProtKB_reference_list",
             "entry_scope": "current_canonical_UniProtKB; isoform_sequences_not_queried",
         },
+        "archive_matches": [],
         "candidates": [],
         "candidate_status": "none_in_checked_scope",
         "verifications": [],
@@ -165,7 +168,28 @@ def find_protein_candidates(
                 }
             )
             continue
-        for ref in native["uniprotkb_accessions"]:
+        references = native.get("uniprotkb_accessions")
+        # A common taxon of an archive sequence is not evidence for the
+        # organism of any specific canonical entry. Check those separately.
+        out["archive_matches"].append(
+            {
+                "rule": "exact_archive_sequence_match@1",
+                "uniparc_ref": assertion["subject_ref"],
+                "source_assertion_id": assertion["id"],
+                "assertion_snapshot_id": digest(canonical_json(assertion)),
+                "sequence_sha256": out["input"]["sha256"],
+                "uniprotkb_accessions": deepcopy(references),
+                "uniprotkb_accessions_status": "omitted"
+                if references is None
+                else "listed"
+                if references
+                else "empty",
+                "common_taxons": deepcopy(
+                    assertion["source_metadata"]["native_record"].get("commonTaxons")
+                ),
+            }
+        )
+        for ref in references or ():
             match = REFERENCE.fullmatch(ref)
             basis = {
                 "native_reference": ref,

@@ -685,6 +685,9 @@ the capped result subset; missing or invalid later pages retain validated earlie
 rows in the failure receipt. Built-in clients record acquisition and support
 shared-transport archive replay. Supplied fixture metadata remains a declaration.
 `map_sequence_records` preserves the archive's own sequence/reference statements.
+The [archive reading](../../docs/content/user/sequence_candidates.md) keeps
+an omitted `uniProtKBAccessions` field distinct from an explicit empty array.
+Present null, malformed and repeated references still fail validation.
 `tools.sequence.find_protein_candidates` additionally validates the full current
 UniProt sequence and exact primary accession; it does not invoke entity resolution.
 Historical revisions and unqueried isoforms remain explicit. Linked databases and

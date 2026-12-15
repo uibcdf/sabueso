@@ -1,5 +1,14 @@
 # Sabueso — Decision Log
 
+## Separate archive matches from canonical entry checks (2026-12-14)
+
+For [#178](https://git.uibcdf.org/MolI/sabueso/issues/178),
+`exact_archive_sequence_match@1` retains each complete letter match and
+the returned reference-list scope. Preserve the native absence of a key
+on its source assertion. A shared taxon or archive accession never supplies
+canonical identity. The existing candidate rule continues to require the
+current record, matching accession and letters and the caller's taxon filter.
+
 ## Read activity on the tested form (2026-12-14)
 
 `protein_ligand_report@1` uses Card entity links and supported

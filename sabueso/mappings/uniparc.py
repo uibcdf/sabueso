@@ -67,14 +67,14 @@ def validate_results(results, checksum):
             raise ConnectorError(
                 "UniParc sequence length/checksum differs from the query."
             )
-        references = row.get("uniProtKBAccessions")
+        # The archive also contains sequences with no listed UniProtKB
+        # record. An omitted JSON field is distinct from a present null.
+        references = row.get("uniProtKBAccessions", [])
         if not isinstance(references, list) or any(
             not isinstance(ref, str) or not REFERENCE.fullmatch(ref)
             for ref in references
         ):
-            raise ConnectorError(
-                "UniParc native UniProtKB references are malformed or missing."
-            )
+            raise ConnectorError("UniParc native UniProtKB references are malformed.")
         if len(references) != len(set(references)):
             raise ConnectorError("UniParc native reference list repeats an accession.")
     return results
@@ -99,7 +99,11 @@ def map_sequence_records(envelope):
                 "sequence": {
                     key: row["sequence"][key] for key in ("value", "length", "md5")
                 },
-                "uniprotkb_accessions": deepcopy(row["uniProtKBAccessions"]),
+                **(
+                    {"uniprotkb_accessions": deepcopy(row["uniProtKBAccessions"])}
+                    if "uniProtKBAccessions" in row
+                    else {}
+                ),
             },
             "UniParc",
             native_id,

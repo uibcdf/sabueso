@@ -1,0 +1,348 @@
+{
+  "checksum": "BCE4A7FC8BCF0133FB4675828B77BA95",
+  "total": 1,
+  "version": "2026_04",
+  "retrieved_at": "2026-12-15T01:16:07+00:00",
+  "truncated": false,
+  "results": [
+    {
+      "uniParcId": "UPI002E8FD3CF",
+      "crossReferenceCount": 2,
+      "commonTaxons": [
+        {
+          "topLevel": "cellular organisms",
+          "commonTaxon": "Paragonimus kellicotti",
+          "commonTaxonId": 100269
+        }
+      ],
+      "sequence": {
+        "value": "MLNGRKFFVGGNWKMNGSKEMNASLIHTLSSAKIDPDTEVVIAPPSVFLLSVREKLDRRFHVAAQNCYKVPSGAFTGEISPAMIKNIGCEWVILGHSERRHIFMENDKVIGEKISHALSECLKVIACIGEKLNEREAGKTEEVCFRQMEAIKQGITDRECWCRMVIAYEPVWAIGTGQTATPEQAQEVHLAVRKWLESNVGPDVAGHIRIIYGGSVTSANCKELARQPDVDGFLVGGASLKPEFIEICNARAK",
+        "length": 253,
+        "molWeight": 27983,
+        "crc64": "B0324B8E8D70EDB3",
+        "md5": "BCE4A7FC8BCF0133FB4675828B77BA95"
+      },
+      "sequenceFeatures": [
+        {
+          "interproGroup": {
+            "id": "IPR000652",
+            "name": "Triosephosphate isomerase"
+          },
+          "database": "PANTHER",
+          "databaseId": "PTHR21139",
+          "locations": [
+            {
+              "start": 4,
+              "end": 249
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR000652",
+            "name": "Triosephosphate isomerase"
+          },
+          "database": "PROSITE",
+          "databaseId": "PS51440",
+          "locations": [
+            {
+              "start": 6,
+              "end": 250,
+              "alignment": "32M1D19M1I100M2I82M1D9M"
+            }
+          ]
+        },
+        {
+          "database": "FunFam",
+          "databaseId": "G3DSA:3.20.20.70:FF:000025",
+          "locations": [
+            {
+              "start": 1,
+              "end": 252
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR000652",
+            "name": "Triosephosphate isomerase"
+          },
+          "database": "NCBIfam",
+          "databaseId": "TIGR00419",
+          "locations": [
+            {
+              "start": 8,
+              "end": 243
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR020861",
+            "name": "Triosephosphate isomerase, active site"
+          },
+          "database": "PROSITE",
+          "databaseId": "PS00171",
+          "locations": [
+            {
+              "start": 167,
+              "end": 177,
+              "alignment": "11M"
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR035990",
+            "name": "Triosephosphate isomerase superfamily"
+          },
+          "database": "SUPFAM",
+          "databaseId": "SSF51351",
+          "locations": [
+            {
+              "start": 4,
+              "end": 250
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR013785",
+            "name": "Aldolase-type TIM barrel"
+          },
+          "database": "Gene3D",
+          "databaseId": "G3DSA:3.20.20.70",
+          "locations": [
+            {
+              "start": 1,
+              "end": 253
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR000652",
+            "name": "Triosephosphate isomerase"
+          },
+          "database": "Pfam",
+          "databaseId": "PF00121",
+          "locations": [
+            {
+              "start": 8,
+              "end": 250
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR000652",
+            "name": "Triosephosphate isomerase"
+          },
+          "database": "CDD",
+          "databaseId": "cd00311",
+          "locations": [
+            {
+              "start": 7,
+              "end": 249
+            }
+          ]
+        },
+        {
+          "interproGroup": {
+            "id": "IPR022896",
+            "name": "Triosephosphate isomerase, bacterial/eukaryotic"
+          },
+          "database": "HAMAP",
+          "databaseId": "MF_00147_B",
+          "locations": [
+            {
+              "start": 5,
+              "end": 250,
+              "alignment": "33M7D15M1D5M8D13M1D30M1D58M1I41M1D40M1D10M"
+            }
+          ]
+        }
+      ],
+      "oldestCrossRefCreated": "2024-02-20",
+      "mostRecentCrossRefUpdated": "2026-08-15"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://rest.uniprot.org/uniparc/search?query=checksum%3ABCE4A7FC8BCF0133FB4675828B77BA95&format=json&size=100",
+      "total": 1,
+      "release": "2026_04",
+      "record": {
+        "results": [
+          {
+            "uniParcId": "UPI002E8FD3CF",
+            "crossReferenceCount": 2,
+            "commonTaxons": [
+              {
+                "topLevel": "cellular organisms",
+                "commonTaxon": "Paragonimus kellicotti",
+                "commonTaxonId": 100269
+              }
+            ],
+            "sequence": {
+              "value": "MLNGRKFFVGGNWKMNGSKEMNASLIHTLSSAKIDPDTEVVIAPPSVFLLSVREKLDRRFHVAAQNCYKVPSGAFTGEISPAMIKNIGCEWVILGHSERRHIFMENDKVIGEKISHALSECLKVIACIGEKLNEREAGKTEEVCFRQMEAIKQGITDRECWCRMVIAYEPVWAIGTGQTATPEQAQEVHLAVRKWLESNVGPDVAGHIRIIYGGSVTSANCKELARQPDVDGFLVGGASLKPEFIEICNARAK",
+              "length": 253,
+              "molWeight": 27983,
+              "crc64": "B0324B8E8D70EDB3",
+              "md5": "BCE4A7FC8BCF0133FB4675828B77BA95"
+            },
+            "sequenceFeatures": [
+              {
+                "interproGroup": {
+                  "id": "IPR000652",
+                  "name": "Triosephosphate isomerase"
+                },
+                "database": "PANTHER",
+                "databaseId": "PTHR21139",
+                "locations": [
+                  {
+                    "start": 4,
+                    "end": 249
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR000652",
+                  "name": "Triosephosphate isomerase"
+                },
+                "database": "PROSITE",
+                "databaseId": "PS51440",
+                "locations": [
+                  {
+                    "start": 6,
+                    "end": 250,
+                    "alignment": "32M1D19M1I100M2I82M1D9M"
+                  }
+                ]
+              },
+              {
+                "database": "FunFam",
+                "databaseId": "G3DSA:3.20.20.70:FF:000025",
+                "locations": [
+                  {
+                    "start": 1,
+                    "end": 252
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR000652",
+                  "name": "Triosephosphate isomerase"
+                },
+                "database": "NCBIfam",
+                "databaseId": "TIGR00419",
+                "locations": [
+                  {
+                    "start": 8,
+                    "end": 243
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR020861",
+                  "name": "Triosephosphate isomerase, active site"
+                },
+                "database": "PROSITE",
+                "databaseId": "PS00171",
+                "locations": [
+                  {
+                    "start": 167,
+                    "end": 177,
+                    "alignment": "11M"
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR035990",
+                  "name": "Triosephosphate isomerase superfamily"
+                },
+                "database": "SUPFAM",
+                "databaseId": "SSF51351",
+                "locations": [
+                  {
+                    "start": 4,
+                    "end": 250
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR013785",
+                  "name": "Aldolase-type TIM barrel"
+                },
+                "database": "Gene3D",
+                "databaseId": "G3DSA:3.20.20.70",
+                "locations": [
+                  {
+                    "start": 1,
+                    "end": 253
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR000652",
+                  "name": "Triosephosphate isomerase"
+                },
+                "database": "Pfam",
+                "databaseId": "PF00121",
+                "locations": [
+                  {
+                    "start": 8,
+                    "end": 250
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR000652",
+                  "name": "Triosephosphate isomerase"
+                },
+                "database": "CDD",
+                "databaseId": "cd00311",
+                "locations": [
+                  {
+                    "start": 7,
+                    "end": 249
+                  }
+                ]
+              },
+              {
+                "interproGroup": {
+                  "id": "IPR022896",
+                  "name": "Triosephosphate isomerase, bacterial/eukaryotic"
+                },
+                "database": "HAMAP",
+                "databaseId": "MF_00147_B",
+                "locations": [
+                  {
+                    "start": 5,
+                    "end": 250,
+                    "alignment": "33M7D15M1D5M8D13M1D30M1D58M1I41M1D40M1D10M"
+                  }
+                ]
+              }
+            ],
+            "oldestCrossRefCreated": "2024-02-20",
+            "mostRecentCrossRefUpdated": "2026-08-15"
+          }
+        ]
+      }
+    }
+  ],
+  "native_headers": {
+    "X-Total-Results": "1",
+    "X-UniProt-Release": "2026_04",
+    "Date": "Tue, 15 Dec 2026 01:16:07 GMT"
+  },
+  "original_response_sha256": "292a6f6782e439a36dd00d2ff4f8cab47f96702fbd4b81e6b2cf23a90bb8ffd2"
+}

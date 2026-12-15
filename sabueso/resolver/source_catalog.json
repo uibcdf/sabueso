@@ -7022,7 +7022,9 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
-      "temp_data/uniparc/search__A8D44FC2C980A7677A3B54788D0FA323.json"
+      "temp_data/uniparc/search__A8D44FC2C980A7677A3B54788D0FA323.json",
+      "temp_data/uniparc/search__BCE4A7FC8BCF0133FB4675828B77BA95.json",
+      "temp_data/uniparc/search__1083FEF796B0D0E01493589D64C5A193.json"
      ],
      "local_only": []
     },
@@ -7077,7 +7079,8 @@
       "temp_data/refseq_context/uniprot/refseq/XP_628120.1.json",
       "temp_data/refseq_context/uniprot/refseq/NP_010335.1.json",
       "temp_data/rcsb_structural_context/uniprot/A0A074Z863.json",
-      "temp_data/rcsb_structural_context/uniprot/Q10657.json"
+      "temp_data/rcsb_structural_context/uniprot/Q10657.json",
+      "temp_data/uniparc/A0A8T0DDY8.json"
      ],
      "local_only": []
     },

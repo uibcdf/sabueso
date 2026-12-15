@@ -16,6 +16,9 @@ report = find_protein_candidates(
 )
 
 print(report["status"], report["candidate_status"])
+for match in report["archive_matches"]:
+    print(match["uniparc_ref"], match["uniprotkb_accessions_status"])
+    print(match["common_taxons"])
 for candidate in report["candidates"]:
     print(candidate["accession"], candidate["organism"])
 ```
@@ -26,6 +29,24 @@ Headers do not supply organism identity. Multiple FASTA records, gaps, internal
 stops and characters outside `ACDEFGHIKLMNPQRSTVWYBXZJUO` are refused before
 source access. `taxon_id` filters exact taxonomy ids; names and descendants are
 not inferred.
+
+An exact archive match can exist without any current canonical candidate.
+For example, the [UniParc record UPI002E8FD3CF](https://www.uniprot.org/uniparc/UPI002E8FD3CF)
+matched all 253 input letters in release 2026_04. The search result omitted
+the list of UniProtKB references. The report was `complete` with one
+`archive_matches` row and `candidate_status="none_in_checked_scope"`.
+Keep the archive identifier separate from UniProtKB and prediction identifiers.
+
+| `uniprotkb_accessions_status` | Meaning of `uniprotkb_accessions` |
+| --- | --- |
+| `omitted` | The search result omitted the key. The report returns `None`. |
+| `empty` | The source returned an explicit empty list. |
+| `listed` | The source returned one or more references for separate inspection. |
+
+A null or malformed reference list fails validation. Inspect the top-level
+status for incomplete or failed searches. `common_taxons` preserves the
+archive's native declaration. The exact taxon filter applies to the current
+UniProtKB candidate. It never selects an identity from the archive alone.
 
 `candidate_status` is `multiple`, `one` or `none_in_checked_scope`. Separately,
 `status` is `complete`, `partial` or `failed`. A single candidate in a partial

@@ -353,3 +353,161 @@ def test_native_online_not_found_excludes_reference_without_partial_failure(
     report = find_protein_candidates(SEQUENCE, uniparc_client=Search(["P60174"]))
     assert report["status"] == "complete" and report["candidates"] == []
     assert report["verifications"][0]["outcome"] == "not_found"
+
+
+OMITTED = "BCE4A7FC8BCF0133FB4675828B77BA95"
+LISTED = "1083FEF796B0D0E01493589D64C5A193"
+ARCHIVE = Path("temp_data/uniparc")
+
+
+def _capture(checksum):
+    return json.loads(
+        (ARCHIVE / f"search__{checksum}.json").read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize(
+    "checksum,taxon,upi,accessions",
+    [
+        (OMITTED, 100269, "UPI002E8FD3CF", None),
+        (LISTED, 34504, "UPI001D5D8D4B", ["A0A8T0DDY8"]),
+    ],
+)
+def test_exact_sequence_archive_scope_and_replay(
+    tmp_path, monkeypatch, checksum, taxon, upi, accessions
+):
+    import io
+    from email.message import Message
+
+    from sabueso import RetrievalArchive
+    from sabueso.tools.db import _http
+
+    snapshot = _capture(checksum)
+    native = snapshot["results"][0]
+    sequence = native["sequence"]["value"]
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Unexpected remote query")
+
+    monkeypatch.setattr("socket.socket.connect", forbidden)
+    local = find_protein_candidates(
+        sequence,
+        taxon_id=taxon,
+        uniparc_client=FixtureUniParcClient(),
+        uniprot_client=FixtureUniProtClient(ARCHIVE) if accessions else Entries(),
+    )
+    assert local["status"] == "complete"
+    assert local["candidate_status"] == (
+        "one" if accessions else "none_in_checked_scope"
+    )
+    assert [c["accession"] for c in local["candidates"]] == (accessions or [])
+    assert local["scope"]["canonical_reference_checks_attempted"] == len(
+        accessions or []
+    )
+    (match,) = local["archive_matches"]
+    assert match["uniparc_ref"] == "uniparc:" + upi
+    assert match["common_taxons"] == native["commonTaxons"]
+    assert match["common_taxons"][0]["commonTaxonId"] == taxon
+    assert match["uniprotkb_accessions"] == accessions
+    assert match["uniprotkb_accessions_status"] == (
+        "listed" if accessions else "omitted"
+    )
+    assertion = local["source_assertions"][0]
+    assert match["source_assertion_id"] == assertion["id"]
+    assert match["assertion_snapshot_id"] == digest(canonical_json(assertion))
+    assert assertion["source_metadata"]["native_record"] == native
+    if not accessions:
+        assert "uniprotkb_accessions" not in assertion["asserted_value"]
+        assert (
+            match["sequence_sha256"]
+            == "cc91c888b6b9f4866a981d6849787b4224451254e245aad1fd83533eb3df8b00"
+        )
+        assert not local["verifications"] and not local["candidates"]
+
+    calls = []
+
+    def serve(request, *args, **kwargs):
+        url = getattr(request, "full_url", request)
+        calls.append(url)
+        headers = Message()
+        if url == snapshot["pages"][0]["url"]:
+            payload = json.dumps(snapshot["pages"][0]["record"]).encode()
+            for name, value in snapshot["native_headers"].items():
+                headers[name] = value
+        elif accessions and url == "https://rest.uniprot.org/uniprotkb/A0A8T0DDY8.json":
+            payload = (ARCHIVE / "A0A8T0DDY8.json").read_bytes()
+        else:
+            pytest.fail(f"Unexpected URL {url}")
+        stream = io.BytesIO(payload)
+        stream.headers = headers
+        stream.status = 200
+        return stream
+
+    archive = RetrievalArchive(tmp_path / "search.sqlite")
+    monkeypatch.setattr(_http, "_urlopen", serve)
+    with archive.recording():
+        live = find_protein_candidates(sequence, taxon_id=taxon)
+    assert len(calls) == 1 + len(accessions or [])
+    monkeypatch.setattr(_http, "_urlopen", forbidden)
+    with archive.replaying():
+        replay = find_protein_candidates(sequence, taxon_id=taxon)
+    assert live["status"] == replay["status"] == "complete"
+    # Acquisition traces distinguish the two executions. Compare the
+    # complete original records and receipts apart from that runtime trace.
+    for result, expected_attempts in ((live, 1), (replay, 0)):
+        for verification in result["verifications"]:
+            trace = verification["record"].pop("acquisition_trace")
+            assert [r["network_attempts"] for r in trace["records"]] == [
+                expected_attempts
+            ]
+    for key in (
+        "archive_matches",
+        "source_assertions",
+        "verifications",
+        "candidates",
+        "candidate_status",
+    ):
+        assert live[key] == replay[key]
+    assert [c["accession"] for c in live["candidates"]] == (accessions or [])
+
+
+def test_archive_omission_empty_malformed_partial_and_no_match_are_distinct():
+    search = Search([])
+    entries = Entries()
+
+    def run():
+        return find_protein_candidates(
+            SEQUENCE, uniparc_client=search, uniprot_client=entries
+        )
+
+    present = run()
+    assert present["status"] == "complete"
+    assert present["archive_matches"][0]["uniprotkb_accessions_status"] == "empty"
+    assert present["archive_matches"][0]["uniprotkb_accessions"] == []
+    first = search.result["results"][0]
+    first["uniProtKBAccessions"] = None
+    malformed = run()
+    assert malformed["status"] == "failed"
+    assert not malformed["archive_matches"]
+    del first["uniProtKBAccessions"]
+    search.result.update(truncated=True, total=2)
+    partial = run()
+    assert partial["status"] == "partial"
+    assert partial["archive_matches"][0]["uniprotkb_accessions_status"] == "omitted"
+    search.result.update(truncated=False, total=0, results=[])
+    absent = run()
+    assert absent["status"] == "complete" and not absent["archive_matches"]
+    assert not entries.calls
+
+
+def test_archive_common_taxon_cannot_override_canonical_organism():
+    seq = _capture(LISTED)["results"][0]["sequence"]["value"]
+    report = find_protein_candidates(
+        seq,
+        taxon_id=100269,
+        uniparc_client=FixtureUniParcClient(),
+        uniprot_client=FixtureUniProtClient(ARCHIVE),
+    )
+    assert report["archive_matches"][0]["common_taxons"][0]["commonTaxonId"] == 34504
+    assert not report["candidates"]
+    assert report["verifications"][0]["reason"] == "exact_taxon_differs"
