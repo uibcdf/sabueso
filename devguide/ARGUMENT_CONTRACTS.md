@@ -1,5 +1,15 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+WormBase ParaSite accepts a `family_id` of `PF` and five digits or
+`IPR` and six digits. Supply a nonempty ordered list or tuple of
+distinct lowercase BioMart genome selectors as `projects` and a
+`release` such as `WBPS19`. Opening a protein accepts the complete
+`source_result`, a single `project` and the exact `peptide_id` header
+token. The optional `expected_sha256`, `expected_record_sha256` and
+`expected_sequence_sha256` check the gzip, FASTA and normalized letters.
+The reader checks membership and original response integrity even
+with automatic digestion skipped.
+
 `expected_ref` accepts `None` or a canonical whole-Card pin. The Card
 reader applies its digester directly on classmethod paths and checks
 the input and reconstructed content against the retained reference.

@@ -7,6 +7,23 @@ records cards/decks/stores and shared public entry points; source-specific
 validation and access are in [the native reference](NATIVE_ACCESS_REFERENCE.md).
 File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTURE_DELIVERY.md).
 
+## WormBase ParaSite
+
+Use `from sabueso.tools.db import wormbase_parasite as wb`.
+`wb.get_family_records(family_id, *, projects, release, client=None)`
+returns the native rows in `record`, project `coverage`, ordered
+`translations`, `missing_peptide_indices`, `source_assertions` and
+`receipts`. A `selectable` translation has consistent BioMart identity
+and a supported archive path. The protein file remains unqueried.
+Check `truncated` before selection. The `family_sha256`
+covers the whole family result except the runtime trace and digest itself.
+
+`wb.get_protein_record(source_result, *, project, peptide_id, client=None)`
+returns exact FASTA bytes under `record`, `archive` metadata, the selected
+`translation` with its supporting assertions, `gene_check` and `card_input`.
+See the [example and pin arguments](../../docs/content/user/sequence_candidates.md#find-translations-by-family-in-wormbase-parasite)
+and [acquisition limits](NATIVE_ACCESS_REFERENCE.md#wormbase-parasite).
+
 ## Explorable entry and search results
 
 - `rcsb.get_deposited_entities(entry_input, client=None)` reads a deposited

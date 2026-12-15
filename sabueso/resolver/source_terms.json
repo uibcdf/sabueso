@@ -733,6 +733,13 @@
     "WikiPathways content is CC0; retain source and pathway-author attribution and make the CC0 terms clear. Linked publications and external resources keep independent rights and are not acquired."
    ]
   },
+  "WormBase ParaSite": {
+   "registry_id": "wormbase_parasite",
+   "licence": "DEPOSITOR-TERMS",
+   "attribution": "Cite WormBase ParaSite, its release and the original genome publication. Consult the producers for unpublished genomes.",
+   "statement": "https://parasite.wormbase.org/info/about/datausage.html",
+   "reviewed": "2026-12-14"
+  },
   "gnomAD": {
    "registry_id": "gnomad",
    "licence": "CC0-1.0",

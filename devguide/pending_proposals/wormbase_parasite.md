@@ -1,8 +1,9 @@
 # Family discovery in WormBase ParaSite
 
-[Sabueso #179](https://git.uibcdf.org/MolI/sabueso/issues/179) is a provider
-proposal. The supplied-record reader already covers the selected FASTA step.
-Discovery and archive acquisition remain to be implemented.
+[Sabueso #179](https://git.uibcdf.org/MolI/sabueso/issues/179) is implemented
+in development. The [provider API](../sources/DEVELOPMENT_API.md#wormbase-parasite)
+retains the returned genome selector in addition to the five fields
+from the initial feasibility check.
 
 ## Public feasibility check
 
@@ -12,10 +13,10 @@ virtual schema `parasite_mart`, TSV, no header, `uniqueRows="0"` and
 `completionStamp="1"` succeeded. Metadata and query GET requests returned
 HTTP 500 in this check. Treat those failures separately from empty searches.
 
-Use filter `species_id_1010` with the four values below in order. Keep
+The first query used `species_id_1010` with the four values below in order and
 `production_name_1010`, `taxonomy_id_1010`, `wbps_gene_id`,
 `wbps_peptide_id` and `description` in that order, including empty final
-fields. Retain every native row and check the final `[success]` marker.
+fields. Both responses ended with the `[success]` marker.
 
 | Project selector | Taxon | Gene | Translation |
 | --- | --- | --- | --- |
@@ -43,23 +44,35 @@ taxon and archive hash. It verified 253 letters with SHA-256
 `cc91c888b6b9f4866a981d6849787b4224451254e245aad1fd83533eb3df8b00`
 and left the canonical sequence unset. The full proteome was read in memory.
 
-## Proposed public operations
+## Receiving the implemented reader
 
-1. `wormbase_parasite.get_family_records(family_id, *, projects, release, client=None)`
-   should check the release against the live dataset, require explicit
-   projects, bind the family namespace to the filter and preserve query,
-   headers, response checksum, native rows, order and coverage. Expose
-   distinct translations with all contributing row indices. No automatic
-   choice. A release mismatch requires a compatible archive or replay.
-2. `wormbase_parasite.get_protein_record(result, *, project, peptide_id, client=None)`
-   should check the exact selected row and obtain the matching [release
-   protein file](https://parasite.wormbase.org/Help/Faq?id=215). Verify
-   compressed and expanded size limits, exact token uniqueness, the original
-   FASTA record hash and the normalized sequence hash. Return the selected
-   bytes and support for `sab.get_protein_card_from_fasta`. Keep every
-   distinct translation, including multiple translations for a gene.
-3. Qualify provider terms and attribution before publishing fixtures.
-   Add acquisition, fixture and online clients, bounded replay, registry,
-   argument validation and tests for missing completion, stale releases,
-   repeated rows, ambiguity, empty fields, failed downloads and wrong hashes.
-   Keep biological selection and model evaluation with the consumer.
+The WBPS19 genome catalogue contains multiple selectors with the same
+BioProject suffix. The provider therefore requests `species_id_key` as
+the first column. BioMart refused `species_id_1010` as an attribute
+although it accepts that name as a filter. A 200 response can contain a
+query error. Transient HTTP 500 and a refused HTTPS connection to
+EMBL-EBI preceded successful reads on 2026-12-15 UTC.
+
+| Six-column query | Rows | Response SHA-256 |
+| --- | ---: | --- |
+| PF00121 | 4 | `e09df7a2cacff91668d96311e305e15d1cc3e2ae14acc77b4a9cb75d14de07e1` |
+| IPR000652 | 20 | `3bb88d3e80a5c6ba80ac47ba1c10f8a10e6ecb89451522f81cafa061d9fd0a46` |
+
+Both queries returned the four exact project and translation pairs
+above. Each InterPro pair had five occurrences. The selected FASTA
+records came from the [release files](https://parasite.wormbase.org/Help/Faq?id=215).
+Every header had the expected gene. Replaying the [internal archive](../README.md#shared-development-data)
+with the network blocked gave the same Card pins and all three hashes.
+
+| Translation | Length | Selected FASTA SHA-256 |
+| --- | ---: | --- |
+| AHF37_08169 | 253 | `508d2d8161fecc0a86d3d4bbfa10be0b78af9c674132a5f3da330bab7fe5b54e` |
+| P879_09406 | 253 | `0d7acfaebf2ec572cf3e2541d5d95f5abb2ddf1aa4d691d9ac1385f5bbcd5cc3` |
+| mrna-Wban_06368 | 247 | `4c95dcd93a9898bd4fb83087e1c7efa36cd467721df81702c40fbc670fcf36e5` |
+| WBA_0000883101-mRNA-1 | 481 | `41bc73d833bca88b56e2941ecdec65f5d3ff57dfdc8b2d41be26e359d734d589` |
+
+Review [data usage](https://parasite.wormbase.org/info/about/datausage.html)
+and [third-party constraints](https://parasite.wormbase.org/info/about/legal/disclaimer.html)
+per genome. The [repository tests](../../tests/tools/test_wormbase_parasite_offline.py)
+use synthetic responses only. Biological selection and model evaluation
+remain with the consumer.

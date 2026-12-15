@@ -3841,6 +3841,32 @@
    }
   },
   {
+   "id": "wormbase_parasite",
+   "name": "WormBase ParaSite",
+   "url": "https://parasite.wormbase.org/",
+   "category": "targets_sequence",
+   "status": "in_use",
+   "since": "2026-12-14",
+   "description": "Release-bound BioMart family rows and explicitly selected protein FASTA records.",
+   "reason": "Keep distinct project translations, original annotations and verified supplied records even without a UniProtKB reference.",
+   "access": "Public wbps_gene Pfam or InterPro filter, followed on request by one EMBL-EBI release protein archive over HTTPS.",
+   "licence": "Check genome-specific terms and credit original producers. Unpublished genomes have additional producer guidance.",
+   "module": [
+    "sabueso.tools.db.wormbase_parasite",
+    "sabueso.mappings.wormbase_parasite"
+   ],
+   "note": "Only explicit projects. Family membership and description text do not establish canonical identity or function. No automatic Card enrichment.",
+   "terms": {
+    "source_names": [
+     "WormBase ParaSite"
+    ],
+    "licence": "DEPOSITOR-TERMS",
+    "attribution": "Cite WormBase ParaSite, its release and the original genome publication. Consult the producers for unpublished genomes.",
+    "statement": "https://parasite.wormbase.org/info/about/datausage.html",
+    "reviewed": "2026-12-14"
+   }
+  },
+  {
    "id": "zinc",
    "name": "ZINC (ZINC20 / ZINC-22)",
    "url": "https://zinc.docking.org/",
@@ -7171,6 +7197,28 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "wormbase_parasite": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.wormbase_parasite.get_family_records",
+     "sabueso.tools.db.wormbase_parasite.get_protein_record"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.wormbase_parasite.map_family_records"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.wormbase_parasite.FixtureWormBaseParaSiteClient",
+     "sabueso.tools.db.wormbase_parasite.OnlineWormBaseParaSiteClient"
+    ],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "zinc": {
     "adoption_status": "deferred",
     "via": null,
@@ -7208,7 +7256,8 @@
     "rhea",
     "uniparc",
     "uniprot",
-    "uniref"
+    "uniref",
+    "wormbase_parasite"
    ],
    "other_statuses": {
     "evaluating": [],

@@ -959,6 +959,24 @@ resources:
       attribution: "AlphaMissense, DeepMind Technologies Limited; Cheng et al., Science (2023), doi:10.1126/science.adg7492."
       statement: https://github.com/google-deepmind/alphamissense#alphamissense-predictions-license
       reviewed: 2026-10-06
+  - id: wormbase_parasite
+    name: WormBase ParaSite
+    url: https://parasite.wormbase.org/
+    category: targets_sequence
+    status: in_use
+    since: 2026-12-14
+    description: Release-bound BioMart family rows and explicitly selected protein FASTA records.
+    reason: Keep distinct project translations, original annotations and verified supplied records even without a UniProtKB reference.
+    access: Public wbps_gene Pfam or InterPro filter, followed on request by one EMBL-EBI release protein archive over HTTPS.
+    licence: Check genome-specific terms and credit original producers. Unpublished genomes have additional producer guidance.
+    module: [sabueso.tools.db.wormbase_parasite, sabueso.mappings.wormbase_parasite]
+    note: Only explicit projects. Family membership and description text do not establish canonical identity or function. No automatic Card enrichment.
+    terms:
+      source_names: ["WormBase ParaSite"]
+      licence: DEPOSITOR-TERMS
+      attribution: Cite WormBase ParaSite, its release and the original genome publication. Consult the producers for unpublished genomes.
+      statement: https://parasite.wormbase.org/info/about/datausage.html
+      reviewed: 2026-12-14
   - id: uniparc
     name: UniParc (UniProt Archive)
     url: https://www.uniprot.org/help/uniparc

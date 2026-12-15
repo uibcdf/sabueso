@@ -8,6 +8,42 @@ Published and development scopes below keep their stated qualification boundarie
 
 # Provider qualification details
 
+## WormBase ParaSite
+
+The [WBPS19 control](../pending_proposals/wormbase_parasite.md) uses
+`OnlineWormBaseParaSiteClient` with the common archive transport.
+The fixture client accepts a mapping from `(url, encoded_form_or_None)`
+to response bytes. Injected clients implement `fetch(resource, url, form)`
+returning bytes, headers and retrieval time. Acquisition records count
+received bodies. The reader validates content from all clients.
+
+Require matching dataset release number and label, then consult
+`species_id_1010` and the requested family filter. Query only supported
+projects with a form POST. The release is a dataset declaration.
+Individual rows do not state their own version. Keep separate archives
+per release and retain request order for replay. Dataset and filter
+metadata have 256 KiB and 2 MiB budgets respectively. The TSV budget
+is 8 MiB. Missing completion retains complete lines with truncated scope.
+Malformed replies, scope mismatches and over-budget responses fail.
+
+`wormbase_parasite_translations@1` groups exact returned project and
+peptide pairs and keeps zero-based row indices. Each native row has a
+separate assertion scoped by release, request, reply and position.
+Before selection, rebuild the query and projections from the retained
+receipts. Reject changed results, incomplete scope, contradictory rows
+or missing identity. Only explicit BioProject release paths are supported.
+Other layouts retain their rows with `unsupported_archive`.
+
+Use the original gzip up to 32 MiB and expand at most 128 MiB.
+Scan all FASTA headers for one exact first token. Require agreement
+with any explicit `gene=` token. An absent gene token leaves
+`gene_check="not_stated"`. The archive hash covers the received gzip.
+Record and normalized sequence hashes follow the supplied FASTA reader.
+Those hashes identify received bytes and letters. Independent verification
+against a previous capture requires the optional expected pins.
+
+## Existing native controls
+
 Development DISEASES, ClinVar, SKEMPI, SAbDab, MedGen and MONDO disease identity
 use an unqueried prerequisite boundary before client construction when their
 required upstream identity is missing (#143). Actual native empty/missing/error

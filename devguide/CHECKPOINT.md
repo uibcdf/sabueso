@@ -8,6 +8,21 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## WormBase ParaSite translations
+
+[Forgejo #179](https://git.uibcdf.org/MolI/sabueso/issues/179) adds
+[explicit family queries and protein reads](../docs/content/user/sequence_candidates.md#find-translations-by-family-in-wormbase-parasite).
+On 2026-12-15 UTC the four WBPS19 projects returned four Pfam rows
+and twenty InterPro rows. Both searches gave the same four distinct
+supplied Card pins in online acquisition and disconnected replay.
+Both Wuchereria projects kept their own translations (247 and 481
+residues). All four original FASTA headers agreed with the BioMart
+gene identifiers. No canonical identity was assigned.
+
+The [shared internal capture](README.md#shared-development-data) contains
+eight responses and a replay example. Check its manifest before use.
+See [source checks and limits](pending_proposals/wormbase_parasite.md).
+
 ## Exact archive sequences without a listed accession
 
 For [#178](https://git.uibcdf.org/MolI/sabueso/issues/178), the
@@ -18,7 +33,7 @@ taxon 100269, omitted the UniProtKB list and required zero entry checks.
 UPI001D5D8D4B had a listed reference and verified A0A8T0DDY8 under taxon
 34504. The [public API](../docs/content/user/sequence_candidates.md)
 leaves selection to the caller. See also the separate
-[WormBase ParaSite feasibility study](pending_proposals/wormbase_parasite.md).
+[WormBase ParaSite control](pending_proposals/wormbase_parasite.md).
 
 ## TcTIM ligands and activity
 

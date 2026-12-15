@@ -95,3 +95,59 @@ entries have no local fixture, so the report is partial. Built-in online clients
 also support `RetrievalArchive` recording and replay through the shared transport.
 UniParc database terms are CC BY 4.0; referenced databases and publications retain
 their own rights and are not acquired by this search.
+
+## Find translations by family in WormBase ParaSite
+
+In development, start with a Pfam or InterPro identifier and explicit
+BioMart genome projects. You can ask for a family without submitting a
+sequence. A single gene may have several translations. Even within one
+species, different projects can report different proteins.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import wormbase_parasite as wb
+
+projects = ["wubancprjna275548", "wubancprjeb536"]
+archive = sab.RetrievalArchive("wbps19.sqlite")
+with archive.recording():
+    family = wb.get_family_records("PF00121", projects=projects, release="WBPS19")
+
+print(family["coverage"])
+for candidate in family["translations"]:
+    print(candidate["project"], candidate["peptide_id"], candidate["status"])
+    for i in candidate["row_indices"]:
+        print(family["record"][i])
+```
+
+Read the original descriptions before choosing. The two projects above
+returned a 247-residue and a 481-residue translation in WBPS19. A family
+hit alone does not establish function. Verify any accession mentioned
+in a description separately.
+
+```python
+with archive.recording():
+    protein = wb.get_protein_record(
+        family, project="wubancprjna275548", peptide_id="mrna-Wban_06368"
+    )
+card = sab.get_protein_card_from_fasta(**protein["card_input"])
+print(len(card.get(supplied_sequence=True)))  # 247
+print(card.get(canonical_sequence=True))  # None
+```
+
+The second request downloads that project's compressed protein file.
+Keep the family and protein results with the Card for the BioMart
+citations and archive verification. The [supplied Card](resolving.md)
+records the selected sequence, reference and declared parent digest.
+The provider computes the parent digest from the downloaded bytes.
+To verify a repeat, pass the saved `protein["archive"]["sha256"]`,
+`protein["record_sha256"]` and `protein["sequence_sha256"]` as
+`expected_sha256`, `expected_record_sha256` and `expected_sequence_sha256`
+to `get_protein_record`. Replace both recording contexts with
+`archive.replaying()` to repeat the same requests offline.
+
+An empty project result requires a complete BioMart response. Check
+`unsupported_project`, `truncated` and `missing_peptide_indices` before
+interpreting missing records. Source or download failures raise an error.
+Use a separate archive for each release. Check the
+[genome usage and citation guidance](https://parasite.wormbase.org/info/about/datausage.html)
+before sharing data.

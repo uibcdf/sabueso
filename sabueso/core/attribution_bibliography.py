@@ -313,6 +313,13 @@ _DESCRIPTIONS = {
         "doi": "10.1126/science.adg7492",
         "url": "https://www.science.org/doi/10.1126/science.adg7492",
     },
+    "WormBase ParaSite": {
+        "id": "https://parasite.wormbase.org/",
+        "type": "dataset",
+        "title": "WormBase ParaSite",
+        "authors": [{"literal": "WormBase ParaSite"}],
+        "url": "https://parasite.wormbase.org/info/about/datausage.html",
+    },
     "UniParc": {
         "id": "https://www.uniprot.org/help/uniparc",
         "type": "dataset",

@@ -53,6 +53,7 @@ COVERAGE = {
         "AAindex",
         "DisProt",
         "UniParc",
+        "WormBase ParaSite",
         "AlphaMissense",
         "MobiDB",
         "SIFTS",

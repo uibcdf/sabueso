@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Bind a translation to the reported genome project (2026-12-14)
+
+For [#179](https://git.uibcdf.org/MolI/sabueso/issues/179),
+`wormbase_parasite_translations@1` indexes native rows by the returned
+`species_id_key` and exact peptide token within a release. Keep every
+contributing occurrence. A taxon, gene, family or description alone cannot
+select a translation. The caller chooses a record. Only that record can
+supply a [FASTA Card](../docs/content/user/sequence_candidates.md#find-translations-by-family-in-wormbase-parasite).
+Keep the source receipts separate from the caller's declaration to the
+offline Card reader.
+
 ## Separate archive matches from canonical entry checks (2026-12-14)
 
 For [#178](https://git.uibcdf.org/MolI/sabueso/issues/178),

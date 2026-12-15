@@ -984,6 +984,15 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 
 ## Behavior-based gate selection
 
+For WormBase ParaSite run `tests/tools/test_wormbase_parasite_offline.py`,
+supplied FASTA, sequence candidates, argument contracts, acquisition,
+retrieval, source registry, terms and package data. Check repeated
+rows, alternate translations, unsupported and incomplete projects,
+conflicting identifiers, corrupt archives, the three hash checks,
+and replay without transport. Repeat the [four-project WBPS19
+control](CHECKPOINT.md#wormbase-parasite-translations) on the shared
+archive when changing the query, archive or selection contract.
+
 For the [interface Tile](PUBLIC_API.md#molecular-inventories-and-source-tiles)
 run `test_pisa_interface_offline.py`, `test_pisa_assembly_scope_offline.py`,
 `test_quaternary_properties_offline.py`

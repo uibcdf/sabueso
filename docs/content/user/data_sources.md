@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 89, evaluating 12, queued 2, deferred 37, retired 3, out of scope 13.
+Summary: in use 90, evaluating 12, queued 2, deferred 37, retired 3, out of scope 13.
 
 ## In use
 
@@ -52,6 +52,7 @@ Summary: in use 89, evaluating 12, queued 2, deferred 37, retired 3, out of scop
 | [SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) | Macromolecular structures, models and dynamics | PDBe UniProt mapping API for one four-character PDB ID; shared online transport and frozen public fixtures. Explicit source/kind/query-bound original JSON/gzip clients validate native content and optional original-byte SHA before output. | EMBL-EBI Terms of Use; no separate SIFTS-wide reuse licence established in this review. | 2026-10-06 |
 | [MobiDB](https://mobidb.org/) | Targets, sequence and basic pharmacology | Single canonical accession JSON export through shared HTTP transport; frozen public body/header fixtures. | CC BY 4.0, under MobiDB content terms. | 2026-10-06 |
 | [AlphaMissense](https://github.com/google-deepmind/alphamissense) | Targets, sequence and basic pharmacology | AlphaFold DB metadata discovery and native CSV artifact; shared online transport and frozen public fixtures. | CC BY 4.0 for predictions; the separately published model code is Apache 2.0. | 2026-10-06 |
+| [WormBase ParaSite](https://parasite.wormbase.org/) | Targets, sequence and basic pharmacology | Public wbps_gene Pfam or InterPro filter, followed on request by one EMBL-EBI release protein archive over HTTPS. | Check genome-specific terms and credit original producers. Unpublished genomes have additional producer guidance. | 2026-12-14 |
 | [UniParc (UniProt Archive)](https://www.uniprot.org/help/uniparc) | Targets, sequence and basic pharmacology | REST checksum search; validated pagination and frozen public fixtures. | CC BY 4.0, under UniProt database terms. | 2026-10-06 |
 | [DisProt](https://disprot.org/) | Targets, sequence and basic pharmacology | Public search API by canonical UniProt accession; fixture and supplied-file clients. | CC BY 4.0 (database); embedded publication fragments retain their own rights. | 2026-10-06 |
 | [AAindex](https://www.genome.jp/aaindex/) | Targets, sequence and basic pharmacology | AAindex1 public text artifact; online and supplied-file clients. | Not stated in the consulted AAindex-specific documentation. | 2026-10-06 |
