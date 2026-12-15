@@ -192,11 +192,31 @@ Record outcomes for each task in the worksheet.
 
 ### Resume Linux participant receiving
 
-On the development host, `build/visual-receiving-20261201/open-explorer.sh`
-opens the public mixed Deck (`bts`), saved BTS publication (`bts-reading`),
-PGA and SO4 Deck (`ligands`) or linked 1BRS and independent 1TCD (`1brs`).
-Launch it in a graphical Linux session or through X11 forwarding. It uses
-`MolI_dev@3.14` and creates a fresh output directory for each session.
+Use the [tracked launcher](../../devtools/explorer_review.py) in
+`MolI_dev@3.14` with the [shared inputs](../README.md#shared-development-data).
+The offline check verifies the manifests and opens the seven original
+inputs in the application service without launching Qt. It gives no
+participant, worker or rendering result.
+
+```bash
+python devtools/explorer_review.py --check
+```
+
+For [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) start with
+`sources` or `comparison` for the 0.17.0 workspaces. In a graphical Linux
+session run one case at a time. The parent below is an example for
+disposable local sessions. Keep any authorized reusable results according
+to the shared storage policy.
+
+```bash
+python devtools/explorer_review.py sources --output-parent build/reviews
+```
+
+Other cases open the public mixed Deck (`bts`), BTS publication
+(`bts-reading`), site comparison (`sites`), PGA and SO4 Deck (`ligands`)
+or linked 1BRS with independent 1TCD (`1brs`). Use `--data-root` for
+a shared data directory outside the checkout. Each launch uses the
+active Python and a separate output directory.
 
 The automated BTS journey follows the retained ligand from the second
 P52270 occurrence to the original activity with units, original assay and

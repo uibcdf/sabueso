@@ -26,6 +26,15 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Reopen the public Explorer controls
+
+[The shared review launcher](pending_proposals/interactive_researcher_review_0160.md#resume-linux-participant-receiving)
+verifies the seven service inputs. The [worker check](pending_proposals/interactive_2d_component_0160.md#development-acceptance-on-2026-12-15)
+includes the exact BTS and PGA revisions with CCD formula mass.
+[Independent structural review](https://git.uibcdf.org/MolI/sabueso/issues/128)
+and [researcher navigation](https://git.uibcdf.org/MolI/sabueso/issues/153)
+remain open.
+
 ## PPI3D contact numbering
 
 The [1TCD comparison](pending_proposals/protcid.md#ppi3d-numbering-control)

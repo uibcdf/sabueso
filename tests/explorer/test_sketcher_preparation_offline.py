@@ -21,13 +21,39 @@ from sabueso.tools.card.small_molecule import single_molecule_card
 from sabueso.tools.db.pdb_ccd import FixtureCCDClient
 
 
+def _before_formula_mass(card):
+    # Project the archived field set without changing the original CCD declaration.
+    earlier = Card.from_dict(card.to_dict())
+    mass = earlier.sections["properties"]["physchem"].pop("molecular_weight")
+    (support,) = mass["source_assertion_ids"]
+    fact = earlier.source_assertion_store.store.pop(support)
+    assert fact["field_path"] == "properties.physchem.molecular_weight"
+    assert fact["source_metadata"]["record_path"] == ["chem_comp", "formula_weight"]
+    return earlier
+
+
+def test_public_bts_mass_revision_keeps_original_drawing_input():
+    data = Path(__file__).resolve().parents[2] / "temp_data"
+    ccd = FixtureCCDClient(data)
+    card = single_molecule_card(ccd=ccd.components(["BTS"]))
+    assert card.pinned_ref() == _sketcher._CCD_MASS_CARD
+    earlier = _before_formula_mass(card)
+    earlier.meta["schema_version"] = "0.3.14"
+    assert (
+        earlier.pinned_ref().split("@sha256:")[1]
+        == "e15b3e19d1caa2b95021c712b0881f1574db12d46d4c296edc91962c05b7ae05"
+    )
+    assert earlier.relationships("same_as") == card.relationships("same_as")
+
+
 def test_public_pga_preparation_reuses_the_exact_retained_declaration(
     monkeypatch, tmp_path
 ):
     data = Path(__file__).resolve().parents[2] / "temp_data"
     ccd = FixtureCCDClient(data)
     card = single_molecule_card(ccd=ccd.components(["PGA"]))
-    historical_payload = card.to_dict()
+    previous = _before_formula_mass(card)
+    historical_payload = previous.to_dict()
     historical_payload["meta"]["schema_version"] = "0.3.14"
     historical = Card.from_dict(historical_payload)
     revised = Card.from_dict(card.to_dict())
@@ -35,7 +61,8 @@ def test_public_pga_preparation_reuses_the_exact_retained_declaration(
 
     profile = json.loads(_PGA_DRAWING.read_text(encoding="utf-8"))
     assert historical.pinned_ref() == profile["card_ref"]
-    assert card.pinned_ref() in profile["compatible_card_refs"]
+    assert profile["compatible_card_refs"] == [previous.pinned_ref(), card.pinned_ref()]
+    assert historical.relationships("same_as") == card.relationships("same_as")
     assert revised.pinned_ref() != card.pinned_ref()
     assert (
         profile["source_sha256"]
@@ -61,14 +88,14 @@ def test_public_pga_preparation_reuses_the_exact_retained_declaration(
         _sketcher, "_ARCHIVE_SHA256", hashlib.sha256(bundle.read_bytes()).hexdigest()
     )
     sketcher = _Sketcher(bundle)
-    cards = [card, revised, historical, card]
+    cards = [card, revised, historical, card, previous]
     reading = _DeckSession(Deck(cards), tmp_path)
     refs = [item["ref"] for item in reading.panel()["items"]]
 
     def act(name, **options):
         return reading.dispatch({"name": name, "revision": reading.revision, **options})
 
-    for index in (0, 2, 3):
+    for index in (0, 2, 3, 4):
         panel = act("open", item_ref=refs[index])
         drawing = sketcher.describe(reading, panel)
         assert drawing["deck_occurrence"] == refs[index]

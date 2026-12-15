@@ -24,6 +24,10 @@ _RENDERER_MANIFEST_SHA256 = (
 )
 # The public walkthrough Card contains the exact CCD projection from the fixture
 # used in the handoff. The provider's independent fixture Card has another pin.
+_CCD_MASS_CARD = (
+    "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N"
+    "@sha256:cbff0b66f56e44c21f651d67b6daf71eb9c8ce668b41195d0ee41d8f7f99cfd8"
+)
 _WALKTHROUGH_CARD = (
     "sabueso:small_molecule:inchikey:XBNHRNFODJOFRU-UHFFFAOYSA-N"
     "@sha256:73c5c059a128de3a40acd6835731cd4e62dcd0d5c1d90b0bf2427b4a4b29895e"
@@ -106,10 +110,10 @@ class _Sketcher:
             document,
         )
         self.drawings = dict.fromkeys(
-            (_WALKTHROUGH_CARD, provider_context["card"]), bts
+            (_WALKTHROUGH_CARD, provider_context["card"], _CCD_MASS_CARD), bts
         )
         pga = json.loads(_PGA_DRAWING.read_text(encoding="utf-8"))
-        # A schema-only rebuild has a distinct pin and cites the same CCD declaration.
+        # The schema and formula-mass revisions each retain the original CCD declaration.
         pins = [pga.pop("card_ref"), *pga.pop("compatible_card_refs")]
         self.drawings.update(dict.fromkeys(pins, _DrawingProfile(**pga)))
         if renderer is not None:

@@ -10,6 +10,42 @@ blocked_by: [uibcdf/molsyssuite#199]
 
 # Reusable molecular 2D component: MolSysSketcher consumer handoff
 
+## Development acceptance on 2026-12-15
+
+The [MolSysSketcher decisions D53–D55](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/e481cdfafa736b1ac73338589f8d84173c175b3c/devguide/DECISIONS.md)
+define the current scope for [Sabueso #149](https://git.uibcdf.org/MolI/sabueso/issues/149)
+and [#152](https://git.uibcdf.org/MolI/sabueso/issues/152). The dated
+packaging and announcement plans below describe earlier checkpoints.
+
+- D53 accepts the Linux editable profile for development. The
+  [worker receipt](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/8861c19a54340cb05da9e673834c66f37515835a/devguide/evidence/sabueso_editable_receiving_20261203.json)
+  covers both BTS occurrences and process retirement. The BTS ZIP and
+  1BRS site each verify their own resources. Distribution remains separate.
+- D54 retired spoken reading. Preserve the earlier [Qt, AT-SPI and Orca
+  observations](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/a01fd4a054eb996e710559b511c255bfbbf9b28c/devguide/evidence/sabueso_linked_inspector_orca_20261203.json)
+  as historical results. [Sketcher #22](https://git.uibcdf.org/MolI/molsyssketcher/issues/22)
+  covers the remaining keyboard and visible inspection scope.
+- D55 accepts [the connected Qt budgets](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/6f0c05a6d53984a84361718e994e8b6044394dfd/devguide/evidence/nauta_sabueso_0170_budget_repeat_20261205.json).
+  The [shared 1BRS reopen receipts](../README.md#shared-development-data)
+  passed digest verification again. The 29 complete and 30 prepared
+  checks preserve the source and occurrence while clearing visual
+  selection on restart. The independent 1TCD dock survives preview close.
+
+Adding the CCD formula mass in `8f8ae408` changed the current fixture
+Card pins. Removing only that field and its assertion and restoring the
+older schema reproduces the original PGA and BTS pins. The original
+`relationships.same_as` assertion, component and descriptors are unchanged.
+Admit the two exact additional fixture pins. Keep every previous admission
+and reject an otherwise identical Card carrying a new label.
+
+On Ixtlilton the pinned worker `3c57a3bb` reproduced the complete documents
+through the authenticated local service for current PGA (9 atoms, 8 bonds)
+and BTS (17 atoms, 18 bonds). It rejected stale requests and the service
+declined SO4 with the optional first-drawing renderer disabled. The
+repeated-member check also received the archived PGA and each current
+PGA occurrence. This was a headless service check. Independent participant
+tasks remain under [#153](https://git.uibcdf.org/MolI/sabueso/issues/153).
+
 ## Local BTS integration (2026-11-24)
 
 MolSysSketcher [delivered the development handoff](https://git.uibcdf.org/MolI/molsyssketcher/issues/4#issuecomment-11127)
