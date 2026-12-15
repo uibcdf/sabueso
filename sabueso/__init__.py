@@ -58,6 +58,7 @@ from sabueso.tools.db.uniprot import (
 )
 from sabueso.tools.deck.entity_inventory import get_deck
 from sabueso.tools.deck.storage import save_deck_jsonl, save_deck_sqlite
+from sabueso.tools.find_molecules import find_molecules
 from sabueso.tools.get import get
 from sabueso.tools.literature import extract_literature_mentions
 from sabueso.tools.navigate import expand, expand_associations
@@ -86,6 +87,7 @@ __all__ = [
     "create_molecule_card_online",
     "resolve",
     "get",
+    "find_molecules",
     "get_card",
     "get_protein_card_from_fasta",
     "get_deck",

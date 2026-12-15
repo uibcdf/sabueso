@@ -328,6 +328,17 @@ tracks explicit functional consequences beyond the available site getters.
 
 ## Recognition across native getters
 
+[Whole-molecule lookup](../docs/content/user/sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
+from [PR #181](https://git.uibcdf.org/MolI/sabueso/pulls/181) passed the
+[17 offline checks](../tests/core/test_find_molecules_offline.py).
+An additional disconnected reading of the 1SUX BinaryCIF with the
+P52270 Card and `pdb.ligand:BTS` returned indices 0, 1 and 9.
+The protein selector used Card verification. The BTS selector used
+a single-group code. In the separate functional report, the ligand
+Deck linked the deposited code to ChEMBL and BindingDB records.
+The supported site and assay are described [above](#tctim-ligands-and-activity).
+See [#182](https://git.uibcdf.org/MolI/sabueso/issues/182) for consumer adoption.
+
 The [offline controls](../tests/core/test_native_recognition_offline.py)
 exercise both recognition objectives in the [getter review](https://git.uibcdf.org/MolI/sabueso/issues/23).
 Native caffeine returns CID 2519 in order `[0, 1, 0]` from the direct getter,

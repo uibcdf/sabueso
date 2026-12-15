@@ -100,6 +100,10 @@
 - `Card.pdb_entries(related_tiles=())` lists captured associations and the
   sources each association cites. A supplied matching Tile adds its exact
   pin. Open an associated entry with `get_tile()`.
+- [`sabueso.find_molecules(molecular_system, selection, *, structure_ref=None, output="value", resolver=None, rcsb_client=None, skip_digestion=False, return_recorda=False)`](../docs/content/user/sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
+  returns unique whole-molecule indices in native order. Use `output="both"`
+  to inspect each selector, including missing members of a partial union.
+  Local names and single-group CCD matches do not verify protein identity.
 - `Card.find_in(molecular_system, oligomeric_state=None)` locates verified
   native molecule groups for a UniProt protein Card. `output="both"` retains the
   coordinate comparison, assembly operators, source citations and coverage.
