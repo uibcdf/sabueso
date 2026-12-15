@@ -222,6 +222,24 @@ separate from the tracked 1TCD tests.
 
 ## Constructs by chain and assembly occurrence
 
+For [#177](https://git.uibcdf.org/MolI/sabueso/issues/177), the tracked
+[1MO0](https://www.rcsb.org/structure/1MO0) revision 1.4 and
+[Q10657](https://www.uniprot.org/uniprotkb/Q10657/entry) sequence version 2
+give one declared reference interval, 2–247. Its 246 letters have SHA-256
+`18a1799f002f2f1fad34261786b293fb3a0363fd051793e9a5ac60e73f5290a0`.
+Both chains align construct positions 22–267. Tags 1–21 and terminal
+insertions 268–275 retain their reported types. The [BinaryCIF controls](../tests/core/test_construct_comparison_offline.py)
+give these zero-based MolSys group indices in the original system.
+
+| Copy | Observed reference | Binding sites 10, 12 | Active sites 94, 164 |
+| --- | --- | --- | --- |
+| A | 2–247 | 17, 19 | 101, 171 |
+| B | 3–247 | 264, 266 | 348, 418 |
+
+The complete-reference control 5ZFX retains 244, 248, 243 and 243
+mapped groups on A through D. [Fixture delivery](sources/fixture_delivery.json)
+records both original file hashes, headers, entries and UniProt inputs.
+
 For [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and
 [#175](https://git.uibcdf.org/MolI/sabueso/issues/175),
 [`Card.compare_constructs`](SOURCE_ACCESS.md#deposited-construct-correspondence)

@@ -477,7 +477,11 @@ def _archive_bindings(
         # Read label_seq_id only after verifying every original atom and position.
         # UniProt alignments may contain gaps or refer to another accession.
         from .construct_coordinates import deposited_groups
+        from .construct_query import _same_declarations
 
+        header = tile.source_entry().sources[1]["record"]["categories"]
+        if not _same_declarations(container, header):
+            return {}, "coordinate_declaration_mismatch"
         return deposited_groups(native, by_id, tile), None
     axes, accession_coverage = _axes(
         container, tile, allow_accession_only=include_deposited and not capture_groups

@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Verify declared reference intervals by copy (2026-12-14)
+
+For [#177](https://git.uibcdf.org/MolI/sabueso/issues/177),
+use [`deposited_reference_interval@1`](SOURCE_ACCESS.md#deposited-construct-correspondence)
+to bind a partial UniProt sequence to its explicit start, length, alignment
+endpoints and independently supplied RCSB spans. Retain native numbering.
+Never search for an offset. Preserve terminal insertions and expression
+tags on the construct axis, even where a native group is observed.
+The same declaration checks apply to a supplied BinaryCIF in both the
+comparison and positional getters. Keep the complete sequence requirement
+for RefSeq, where the deposited accession names another reference.
+
 ## Compare surface rows on a declared reference (2026-12-14)
 
 For [#10](https://git.uibcdf.org/MolI/sabueso/issues/10),

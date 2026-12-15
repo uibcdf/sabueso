@@ -6552,7 +6552,12 @@
       "temp_data/rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz",
       "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz",
       "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz",
-      "temp_data/rcsb_structural_context/rcsb/5ZFX.json"
+      "temp_data/rcsb_structural_context/rcsb/5ZFX.json",
+      "temp_data/rcsb_structural_context/coordinates/1mo0.bcif.gz",
+      "temp_data/rcsb_structural_context/coordinates/5zfx.bcif.gz",
+      "temp_data/rcsb_structural_context/rcsb/1MO0.json",
+      "temp_data/rcsb_structural_context/rcsb_headers/1MO0.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb_headers/5ZFX.xml.gz"
      ],
      "local_only": []
     },
@@ -7066,7 +7071,9 @@
       "temp_data/rcsb_structural_context/uniprot/P04789.json",
       "temp_data/refseq_context/uniprot/refseq/NP_000356.1.json",
       "temp_data/refseq_context/uniprot/refseq/XP_628120.1.json",
-      "temp_data/refseq_context/uniprot/refseq/NP_010335.1.json"
+      "temp_data/refseq_context/uniprot/refseq/NP_010335.1.json",
+      "temp_data/rcsb_structural_context/uniprot/A0A074Z863.json",
+      "temp_data/rcsb_structural_context/uniprot/Q10657.json"
      ],
      "local_only": []
     },

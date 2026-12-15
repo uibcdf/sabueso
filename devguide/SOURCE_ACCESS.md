@@ -375,18 +375,28 @@ when applicable, and the same optional coordinate inputs.
   to the original accession.version and that Card pin. Require the native
   taxon and an exact ordered locus among the source gene names. Keep the
   historical UniProt identifier on the declaration only.
-- Require one unambiguous author and label correspondence, the same
-  construct letters in both entry representations, and the full reference
-  letters in `struct_ref` starting at position one. A matching sequence
-  establishes the letter axis after source binding. It cannot identify a
-  protein on its own or establish the version number of a historical file.
+- Require one unambiguous author and label correspondence and the same
+  construct letters in both entry representations. Check any stated
+  UniProt sequence version. The rule `deposited_reference_interval@1`
+  reads the start from `struct_ref.pdbx_align_begin` and computes the
+  inclusive end from the deposited letters. Check bounds and exact
+  agreement with that slice of the Card. Retain the length and SHA-256
+  of the whitespace-free letters separately from the full Card sequence.
+  A matching slice alone establishes neither identity nor a historical version.
+- A partial reference requires a UniProt Card, one alignment for that
+  chain with both reference endpoints equal to the interval bounds, and
+  RCSB regions matching the checked segments exactly. Missing span support
+  leaves the mapping unresolved. Contradictory letters or bounds give a
+  conflict. RefSeq still requires all reference letters from position one.
 - Check the scope and order of each `struct_ref_seq` span. Remove only
   explicitly declared gaps from the corresponding axes. Check each
   paired difference against both original letters and the per-chain
   `struct_ref_seq_dif` record. Leave unexplained lengths, ambiguous spans,
   unsupported residues and competing assignments without a map. The
-  original `canonical_position` fields stay empty. GraphQL spans remain
-  visible even when they disagree with these segments.
+  original `canonical_position` fields stay empty. An explicit insertion
+  flanking the outermost span remains construct-only, separately from
+  expression tags. It cannot bridge a gap between spans. GraphQL spans
+  remain visible even when they disagree with these segments.
 - The overall `status` describes chain correspondence. Check each
   `chains` row for its own outcome and support. `assembly_status` describes
   the declarations. Each occurrence indexes its chain if applicable.

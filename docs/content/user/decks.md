@@ -259,6 +259,13 @@ With `output="both"`, inspect
 when available for the per-copy ranges, the Card pin and the supporting
 assertion IDs. The same placement fields are available through `sab.get`.
 
+For a [partial reference](structures.md#compare-a-deposited-construct-with-a-protein-card),
+inspect `construct["reference_interval"]` before interpreting missing
+positions. In 1MO0, Q10657 position 1 is outside the declared mapping
+on both chains. Position 2 maps to construct position 22 on both chains,
+with coordinates only on A. Binding positions 10 and 12 and active
+positions 94 and 164 have observed groups on both copies.
+
 The automatic check covers matching single-model deposits with retained
 coordinates and unambiguous source correspondence. The Deck keeps the model
 for the current session. For a reopened Deck, pass the original file as

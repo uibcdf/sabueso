@@ -121,16 +121,27 @@ def compare(query, reference, alignments, differences):
     for row in differences:
         events[row["align_id"]].append(row)
     positions, absent, added = {}, set(), {}
+    terminal_insertions = set()
     substitutions = []
     for left, right, start, end, identifier in spans:
         insertions, deletions, replacements = _events(
             events[identifier], query, reference
         )
+        # A declared extension belongs to its outermost span only. It
+        # contributes no aligned letter, even when coordinates are present.
+        extensions = {
+            q
+            for q, kind in insertions.items()
+            if kind == "insertion"
+            and ((q < left == spans[0][0]) or (q > right == spans[-1][1]))
+        }
         if (
             any(not start <= r <= end for r in deletions)
             or any(not left <= q <= right for q in replacements)
             or any(
-                not left <= q <= right and kind != "expression tag"
+                not left <= q <= right
+                and kind != "expression tag"
+                and q not in extensions
                 for q, kind in insertions.items()
             )
             or added.keys() & insertions.keys()
@@ -157,6 +168,7 @@ def compare(query, reference, alignments, differences):
             positions[q] = r
         absent.update(deletions)
         added.update(insertions)
+        terminal_insertions.update(extensions)
     if positions.keys() & added.keys():
         raise Unsupported("tag_overlaps_mapping", "conflicting")
     return {
@@ -164,6 +176,7 @@ def compare(query, reference, alignments, differences):
         "substitutions": substitutions,
         "deleted_reference_ranges": ranges(absent),
         "inserted_construct_ranges": ranges(added),
+        "terminal_insertion_ranges": ranges(terminal_insertions),
         "expression_tag_ranges": ranges(
             q for q, kind in added.items() if kind == "expression tag"
         ),

@@ -1014,7 +1014,10 @@ RefSeq Cards and structural references, assembly candidates and source
 support, operator and occurrence checks, Card location, molecular query,
 PDB Decks, source acquisition, archive and argument contracts. Exercise
 the real 1TCD model, inconsistent coordinates, the distinct 3KRS axes,
-unexplained 1MSS differences and a generated 3QST occurrence. Keep
+unexplained 1MSS differences and a generated 3QST occurrence. Check
+the partial 1MO0 reference against both chains, including terminal material,
+missing observations, conflicting endpoints and projected sites. Use the
+four 5ZFX chains as the full-reference control. Keep
 receipt checks for other public entries separate from committed fixtures.
 
 For repository files and template discovery run the SWISS-MODEL metadata

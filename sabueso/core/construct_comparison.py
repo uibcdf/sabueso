@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict
 from hashlib import sha256
+from re import fullmatch
 
 from sabueso._private.argdigest.argument.coordinate_source import (
     digest_coordinate_source,
@@ -34,6 +35,40 @@ def _sequence(row, key):
     if not isinstance(value, str) or not value.strip():
         raise Unsupported("missing_" + key)
     return "".join(value.split())
+
+
+def _reference_interval(ref, sequence, alignments, is_refseq):
+    """Check deposited letters on the stated axis without locating a substring."""
+    letters = _sequence(ref, "pdbx_seq_one_letter_code")
+    raw = ref.get("pdbx_align_begin")
+    if not isinstance(raw, str) or not fullmatch("[1-9][0-9]{0,8}", raw):
+        raise Unsupported("unsupported_reference_start")
+    start = int(raw)
+    end = start + len(letters) - 1
+    if end > len(sequence):
+        raise Unsupported("reference_interval_out_of_bounds", "conflicting")
+    partial = start != 1 or end != len(sequence)
+    if partial:
+        # A partial historical UniProt record cannot certify a RefSeq axis.
+        if is_refseq or len(alignments) != 1:
+            raise Unsupported("unsupported_partial_reference")
+        if not fullmatch("[ACDEFGHIKLMNPQRSTVWY]+", letters):
+            raise Unsupported("unsupported_reference_letters")
+        row = alignments[0]
+        if not row.get("db_align_beg") or not row.get("db_align_end"):
+            raise Unsupported("missing_reference_interval_bound")
+        if row["db_align_beg"] != raw or row["db_align_end"] != str(end):
+            raise Unsupported("reference_interval_disagrees", "conflicting")
+    if letters != sequence[start - 1 : end]:
+        raise Unsupported("reference_sequence_mismatch", "conflicting")
+    return {
+        "rule": "deposited_reference_interval@1",
+        "scope": "partial" if partial else "full",
+        "start": start,
+        "end": end,
+        "length": len(letters),
+        "sha256": sha256(letters.encode()).hexdigest(),
+    }
 
 
 def _organism(chain, target, sources):
@@ -114,11 +149,8 @@ def _verify(chain, entity, data, target, sequence):
         and str(target["sequence_version"]) != stated_version
     ):
         raise Unsupported("reference_version_mismatch", "conflicting")
-    if (
-        ref.get("pdbx_align_begin") != "1"
-        or _sequence(ref, "pdbx_seq_one_letter_code") != sequence
-    ):
-        raise Unsupported("reference_sequence_mismatch", "conflicting")
+    interval = _reference_interval(ref, sequence, alignments, is_refseq)
+    chain["reference_interval"] = interval
     changes = []
     if data.claims_by_author[author] - ids:
         raise Unsupported("unbound_chain_difference", "conflicting")
@@ -143,6 +175,11 @@ def _verify(chain, entity, data, target, sequence):
         )
         for row in result["segments"]
     ]
+    partial = interval["scope"] == "partial"
+    if partial and not graph_spans:
+        raise Unsupported("missing_partial_graph_alignment")
+    if partial and graph_spans != segments:
+        raise Unsupported("partial_graph_alignment_disagrees", "conflicting")
     chain.update(
         status="verified",
         reason=None,
@@ -154,6 +191,8 @@ def _verify(chain, entity, data, target, sequence):
         **result,
         basis="mmdb_taxon_locus_and_full_reference"
         if is_refseq
+        else "uniprot_accession_and_reference_interval"
+        if partial
         else "uniprot_accession_and_full_reference",
     )
     try:

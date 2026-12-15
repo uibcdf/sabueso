@@ -426,12 +426,22 @@ All ranges are one-based and inclusive. In 1TCD, construct positions
 lie outside the declaration. Chain A includes position 3 in its construct
 but lacks an observation there. Neither finding establishes a deletion.
 
+Some entries supply only part of the UniProt sequence. For example, 1MO0
+supplies positions 2–247 of Q10657. Sabueso checks the deposited letters
+at the declared start, the alignment endpoints for each chain and the
+corresponding RCSB regions. In both copies, construct positions 22–267
+map to that interval. The expression tag at 1–21 and the insertions at
+268–275 have no UniProt positions. A partial reference with multiple
+alignments on one chain remains unresolved.
+
 | Field on a verified chain | Meaning |
 | --- | --- |
+| `reference_interval` | Scope, start, end, length and SHA-256 of the verified reference letters. |
 | `segments` | Contiguous pairs of construct and Card ranges. A declared gap breaks the segment. |
 | `substitutions` | Paired positions with different letters and supporting declarations. |
 | `deleted_reference_ranges` | Positions explicitly absent from the construct. |
 | `inserted_construct_ranges`, `expression_tag_ranges` | Construct-only positions and the subset declared as expression tags. |
+| `terminal_insertion_ranges` | Subset explicitly declared as insertions beyond the outermost aligned span. |
 | `unmapped_reference_ranges`, `unmapped_construct_ranges` | Positions outside the verified correspondence with no assigned difference. |
 | `scheme` | Observations according to the deposited residue scheme. Check its own status. |
 | `coordinates` | Results of checking a specific molecular system. Defaults to `not_queried`. |

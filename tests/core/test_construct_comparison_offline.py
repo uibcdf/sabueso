@@ -470,3 +470,231 @@ def test_reference_context_cannot_be_rebound_to_another_capture(xp):
     assert tile.revision == later.revision and tile.pinned_ref() != later.pinned_ref()
     with pytest.raises(ArgumentError):
         card.compare_constructs(later, structure_references=refs)
+
+
+def test_partial_reference_requires_a_declared_axis_per_copy():
+    card, tile = _uniprot("1MO0", "Q10657")
+    report = card.compare_constructs(tile)
+    assert report["reference"]["length"] == 247
+    assert report["reference"]["sequence_version"] == 2
+    assert report["status"] == "verified"
+    assert [c["label_asym_id"] for c in report["chains"]] == ["A", "B"]
+    claims = {
+        a["id"]: a
+        for a in report["source_assertions"]
+        + report["construct_differences"]["sources"]
+    }
+    for chain in report["chains"]:
+        assert chain["reference_interval"] == {
+            "rule": "deposited_reference_interval@1",
+            "scope": "partial",
+            "start": 2,
+            "end": 247,
+            "length": 246,
+            "sha256": "18a1799f002f2f1fad34261786b293fb3a0363fd051793e9a5ac60e73f5290a0",
+        }
+        assert chain["basis"] == "uniprot_accession_and_reference_interval"
+        assert chain["segments"] == [{"construct": [22, 267], "reference": [2, 247]}]
+        assert chain["graph_alignment_status"] == "same_spans"
+        assert chain["expression_tag_ranges"] == [[1, 21]]
+        assert chain["terminal_insertion_ranges"] == [[268, 275]]
+        assert chain["inserted_construct_ranges"] == [[1, 21], [268, 275]]
+        assert chain["unmapped_reference_ranges"] == [[1, 1]]
+        assert chain["deleted_reference_ranges"] == []
+        assert chain["coordinates"] == {"status": "not_queried"}
+        assert {"pdb_entry.struct_ref", "pdb_entry.struct_ref_seq"} <= {
+            claims[key]["field_path"] for key in chain["source_assertion_ids"]
+        }
+    assert report["construct_differences"] == tile.construct_differences()
+
+
+@pytest.mark.parametrize(
+    "key,value,status,reason",
+    [
+        ("pdbx_align_begin", None, "unresolved", "unsupported_reference_start"),
+        ("pdbx_align_begin", "3", "conflicting", "reference_interval_out_of_bounds"),
+        ("pdbx_align_begin", "1", "conflicting", "reference_interval_disagrees"),
+        ("pdbx_db_sequence_version", "1", "conflicting", "reference_version_mismatch"),
+        ("pdbx_seq_one_letter_code", "A", "conflicting", "reference_sequence_mismatch"),
+        (
+            "pdbx_seq_one_letter_code",
+            "X",
+            "unresolved",
+            "unsupported_reference_letters",
+        ),
+    ],
+)
+def test_partial_reference_does_not_search_for_offsets(key, value, status, reason):
+    card, tile = _uniprot("1MO0", "Q10657")
+
+    def change(cat):
+        ref = cat["struct_ref"][0]
+        if key == "pdbx_seq_one_letter_code":
+            ref[key] = value + "".join(ref[key].split())[1:]
+        elif value is None:
+            del ref[key]
+        else:
+            ref[key] = value
+
+    for chain in card.compare_constructs(_variant(tile, change))["chains"]:
+        assert (chain["status"], chain["reason"]) == (status, reason)
+        assert "segments" not in chain
+
+
+def test_partial_reference_boundary_cannot_be_borrowed_from_the_other_copy():
+    card, tile = _uniprot("1MO0", "Q10657")
+
+    def change(cat):
+        cat["struct_ref_seq"][0]["db_align_end"] = "246"
+
+    report = card.compare_constructs(_variant(tile, change))
+    first, second = report["chains"]
+    assert report["status"] == "partial"
+    assert first["reason"] == "reference_interval_disagrees"
+    assert "segments" not in first
+    assert second["status"] == "verified"
+
+
+@pytest.mark.parametrize(
+    "regions,reason",
+    [
+        ([], "missing_partial_graph_alignment"),
+        (
+            [dict(entity_beg_seq_id=21, ref_beg_seq_id=2, length=246)],
+            "partial_graph_alignment_disagrees",
+        ),
+    ],
+)
+def test_partial_reference_needs_independent_span_support(regions, reason):
+    from sabueso.tools.db._rcsb_entry import EntryResult
+    from sabueso.tools.tile import pdb_tile
+
+    card, tile = _uniprot("1MO0", "Q10657")
+    graph, header = tile.source_entry().sources
+    entity = graph["record"]["polymer_entities"][0]
+    entity["rcsb_polymer_entity_align"][0]["aligned_regions"] = regions
+    changed = pdb_tile(EntryResult(graph, header, None, scope="deposited"))
+    for chain in card.compare_constructs(changed)["chains"]:
+        assert chain["reason"] == reason
+        assert "segments" not in chain
+
+
+def test_terminal_insertions_never_bridge_unreported_gaps():
+    spans = [_span("1", 1, 2, 1, 2), _span("2", 4, 5, 3, 4)]
+    event = {"align_id": "1", "details": "insertion", "seq_num": "3", "mon_id": "MET"}
+    with pytest.raises(Unsupported, match="difference_outside_span"):
+        compare("ACMAC", "ACAC", spans, [event])
+
+
+def test_real_partial_reference_projects_binding_and_active_sites_by_native_copy():
+    msm = pytest.importorskip("molsysmt")
+    path = PDB / "coordinates/1mo0.bcif.gz"
+    system = msm.convert(str(path), get_missing_bonds=False)
+    options = dict(molecular_system=system, coordinate_source=path)
+
+    class CapturedEntry(rcsb.FixtureRCSBClient):
+        def fetch_coordinate_reference(self, pdb_id):
+            assert pdb_id.upper() == "1MO0"
+            return path.read_bytes()
+
+    deck = sab.get_deck(
+        "pdb_id:1MO0",
+        rcsb_client=CapturedEntry(PDB),
+        uniprot_client=uniprot.FixtureUniProtClient(PDB / "uniprot"),
+    )
+    card = next(c for c in deck.cards if c.id == "sabueso:protein:uniprot:Q10657")
+    report = card.compare_constructs(deck.tile(), **options)
+    assert report["coordinates"]["status"] == "verified"
+    first, second = [c["coordinates"] for c in report["chains"]]
+    for start, row in [(2, first), (3, second)]:
+        assert row["status"] == "verified"
+        assert [
+            g["reference_position"]
+            for g in row["groups"]
+            if g["reference_position"] is not None
+        ] == list(range(start, 248))
+    assert first["unobserved_reference_ranges"] == []
+    assert second["unobserved_reference_ranges"] == [[2, 2]]
+    assert [
+        g["group_index"] for g in first["groups"] if g["reference_position"] is None
+    ] == [*range(9), 255, 256]
+    query = deck.query(selection='molecule_type == "protein"', **options)
+    readings = query.get(
+        annotated_binding_sites=True, annotated_active_sites=True, output="both"
+    )
+    for field, positions, groups in [
+        ("annotated_binding_sites", [10, 12], [[17, 19], [264, 266]]),
+        ("annotated_active_sites", [94, 164], [[101, 171], [348, 418]]),
+    ]:
+        for index, (answer, expected) in enumerate(
+            zip(readings[field], groups, strict=True)
+        ):
+            proof = answer.binding["coordinate"]["construct"]
+            assert (
+                proof["reference_interval"]
+                == report["chains"][index]["reference_interval"]
+            )
+            assert proof["expression_tag_ranges"] == [[1, 21]]
+            assert proof["terminal_insertion_ranges"] == [[268, 275]]
+            rows = [s["placements"][0] for s in answer.value]
+            assert all(
+                r["status"] == "placed" and r["chain_index"] == index for r in rows
+            )
+            assert [r["group_index"] for r in rows] == expected
+            assert [r["reference_position"] for r in rows] == positions
+            assert [r["construct_position"] for r in rows] == [
+                p + 20 for p in positions
+            ]
+
+    # Synthetic annotations exercise both kinds of missing placement on
+    # the original coordinate axes without changing the deposited sequence.
+    record = json.loads((PDB / "uniprot/Q10657.json").read_text())
+    for position in (1, 2):
+        point = {"value": position, "modifier": "EXACT"}
+        record["features"].append(
+            {
+                "type": "Active site",
+                "description": "Synthetic boundary probe",
+                "location": {"start": point, "end": point},
+            }
+        )
+    probe = sab.create_protein_card_from_json(record, retrieved_at="2026-12-15")
+    native = sab.query(cards=[probe], tiles=[deck.tile()], **options)
+    left, right = [
+        {site["positions"][0]: site["placements"][0] for site in sites}
+        for sites in native.proteins.annotated_active_sites()
+    ]
+    for copy in (left, right):
+        assert copy[1]["reason"] == "outside_declared_mapping"
+        assert copy[1]["group_index"] is None and "construct_position" not in copy[1]
+        assert copy[2]["construct_position"] == 22
+    assert left[2]["group_index"] == 9
+    assert right[2]["group_index"] is None
+    assert right[2]["reason"] == "unobserved_in_copy"
+
+    def change(cat):
+        cat["struct_ref_seq"][0]["db_align_end"] = "246"
+
+    mismatch = card.compare_constructs(_variant(deck.tile(), change), **options)
+    assert mismatch["coordinates"]["reason"] == "coordinate_declaration_mismatch"
+    assert all("groups" not in c["coordinates"] for c in mismatch["chains"])
+
+
+def test_full_reference_with_tags_and_unobserved_residues_on_5zfx():
+    msm = pytest.importorskip("molsysmt")
+    path = PDB / "coordinates/5zfx.bcif.gz"
+    card, tile = _uniprot("5ZFX", "A0A074Z863")
+    report = card.compare_constructs(
+        tile,
+        molecular_system=msm.convert(str(path), get_missing_bonds=False),
+        coordinate_source=path,
+    )
+    assert report["status"] == report["coordinates"]["status"] == "verified"
+    assert [c["label_asym_id"] for c in report["chains"]] == list("ABCD")
+    for chain, count in zip(report["chains"], [244, 248, 243, 243], strict=True):
+        assert chain["reference_interval"]["scope"] == "full"
+        assert chain["basis"] == "uniprot_accession_and_full_reference"
+        assert chain["segments"] == [{"construct": [21, 272], "reference": [1, 252]}]
+        assert chain["expression_tag_ranges"] == [[1, 20]]
+        assert chain["coordinates"]["status"] == "verified"
+        assert len(chain["coordinates"]["groups"]) == count
