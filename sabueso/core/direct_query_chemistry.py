@@ -3,68 +3,23 @@
 from dataclasses import replace
 from functools import cache
 
-from depdigest import dep_digest
-
 from sabueso.mappings.base import get_in
 from sabueso.tools.db import pdb_ccd, pubchem
 from sabueso.tools.db._mirror import client_for
-from sabueso.tools.deck.entity_inventory import _ligand_chemistry
 
+from .compound_recognition import (
+    CHEMICAL_RULE,
+    ccd_representation,
+    graph_matches,
+    identity_support,
+    normalized_smiles,
+    pubchem_representation,
+)
 from .direct_query_links import LinkedCompounds
 from .direct_query_protein import read_source
 from .errors import ConnectorError, SchemaError, StorageError
 from .molecular_properties import PROPERTIES, PropertyAnswer
 from .solubility import SOLUBILITY_FIELDS, shared_rows
-
-CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
-
-
-@dep_digest("rdkit")
-def normalized_smiles(text):
-    from rdkit import Chem
-
-    parser = Chem.SmilesParserParams()
-    parser.removeHs = False
-    molecule = Chem.MolFromSmiles(text, parser)
-    if molecule is None or not molecule.GetNumAtoms():
-        return None
-    removal = Chem.RemoveHsParameters()
-    removal.removeIsotopes = False
-    removal.removeAndTrackIsotopes = False
-    removal.removeHydrides = False
-    removal.removeDefiningBondStereo = False
-    removal.removeWithWedgedBond = False
-    removal.removeWithQuery = False
-    for atom in molecule.GetAtoms():
-        atom.SetAtomMapNum(0)
-    return Chem.MolToSmiles(Chem.RemoveHs(molecule, removal), isomericSmiles=True)
-
-
-def native_smiles(scope, system, index):
-    msm = scope.msm
-    (atoms,) = msm.get(system, element="molecule", selection=[index], atom_index=True)
-    if not atoms:
-        return None, {}, "missing_atom_membership"
-    structures = [0] if msm.get(system, n_structures=True) else "all"
-    chemistry, incomplete = _ligand_chemistry(
-        system, msm, atoms, structure_indices=structures
-    )
-    if (
-        incomplete
-        or set(chemistry["bond_order_origins"]) - {"explicit"}
-        or chemistry["field_status"]["formal_charge"] != "present"
-    ):
-        return None, chemistry, "insufficient_chemical_state"
-    try:
-        ligand = msm.convert(system, selection=atoms, to_form="rdkit.Mol")
-        smiles = msm.convert(ligand, to_form="string:smiles").removeprefix("smiles:")
-    except (ValueError, TypeError, RuntimeError, NotImplementedError) as exc:
-        return (
-            None,
-            chemistry,
-            f"chemical_representation_unavailable:{type(exc).__name__}",
-        )
-    return smiles, chemistry, None
 
 
 def ccd_structure(read, declaration):
@@ -92,7 +47,9 @@ def ccd_structure(read, declaration):
 
 
 def _compound_record(read, normalized, cid):
-    binding = {"rule": CHEMICAL_RULE, "normalized_smiles": normalized}
+    binding = (
+        {"rule": CHEMICAL_RULE, "normalized_smiles": normalized} if normalized else {}
+    )
     if cid is None:
         match = read(pubchem.get_structure_match, normalized)
         if isinstance(match, PropertyAnswer):
@@ -138,14 +95,18 @@ def _compound_record(read, normalized, cid):
         source_assertion_ids=structure.get("source_assertion_ids") or [],
         compound=capture,
     )
-    if normalized is not None and (
-        not reference
-        or not binding["source_assertion_ids"]
-        or normalized != normalized_smiles(reference)
-    ):
+    if not identity_support(f"pubchem:{cid}", card):
         return PropertyAnswer(
-            status="unassigned", reason="source_chemical_representation_not_verified"
+            status="unassigned", reason="pubchem_identity_unverified"
         ), binding
+    if normalized is not None:
+        evidence = pubchem_representation(card)
+        if not graph_matches(evidence, normalized):
+            return PropertyAnswer(
+                status="unassigned",
+                reason="source_chemical_representation_not_verified",
+            ), binding
+        binding.update(evidence)
     return card, binding
 
 
@@ -225,11 +186,61 @@ class CompoundLookup:
         binding = {**details, **verified}
         if isinstance(card, PropertyAnswer):
             return self.unresolved(card, binding)
-        pin = verified["source_ref"]
+        if cid is not None:
+            binding["assignment_source_assertion_ids"] = identity_support(
+                f"pubchem:{cid}", card
+            )
+        return self._read_card(card, binding)
+
+    def assigned_component(self, code, text, details, read):
+        """Read a declared CCD component without a second identity search."""
+        from sabueso.tools.card.small_molecule import build_molecule_cards
+
+        record = read(pdb_ccd.get_components, (code,))
+        if isinstance(record, PropertyAnswer):
+            return self.unresolved(record, details)
+        binding = {**details, "ccd": record}
+        component = (record["record"]["components"] or {}).get(code)
+        if component is None:
+            return self.unresolved(
+                PropertyAnswer(status="not_stated", reason="ccd_component_not_found"),
+                binding,
+            )
+        cards, _ = build_molecule_cards(
+            ccd={
+                "components": {code: component},
+                "retrieved_at": record["retrieved_at"],
+            }
+        )
+        card = next(iter(cards.values()), None)
+        support = identity_support(f"pdb.ligand:{code}", card) if card else ()
+        if not support:
+            return self.unresolved(
+                PropertyAnswer(status="unassigned", reason="ccd_identity_unverified"),
+                binding,
+            )
+        binding.update(
+            assignment_source_assertion_ids=support, source_ref=card.pinned_ref()
+        )
+        if text is not None:
+            evidence = ccd_representation(card, code)
+            if not graph_matches(evidence, normalized_smiles(text)):
+                return self.unresolved(
+                    PropertyAnswer(
+                        status="unassigned",
+                        reason="source_chemical_representation_not_verified",
+                    ),
+                    binding,
+                )
+            binding.update(evidence)
+        return self._read_card(card, binding)
+
+    def _read_card(self, card, binding):
+        pin = binding["source_ref"]
         column = {}
         for key in self.keys:
             if key in self.missing:
-                column[key] = replace(self.missing[key], binding=details)
+                column[key] = replace(self.missing[key], binding=binding)
                 continue
             if (pin, key) not in self._answers:
                 definition = PROPERTIES[key]

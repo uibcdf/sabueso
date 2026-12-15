@@ -3,7 +3,6 @@
 from dataclasses import replace
 from functools import cache
 
-from sabueso.mappings.uniparc import AMINO_ACIDS, REFERENCE
 from sabueso.tools.db import pdbe_kb, uniprot
 from sabueso.tools.db._record import source_record
 from sabueso.tools.deck.entity_inventory import _alignment_candidates
@@ -11,6 +10,7 @@ from sabueso.tools.sequence import find_protein_candidates
 
 from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer
+from .molecular_query_native import primary_accession
 
 
 def source_failure(error):
@@ -33,14 +33,6 @@ def read_source(function, *args, **kwargs):
         return function(*args, **kwargs)
     except (ConnectorError, RecordNotFoundError) as exc:
         return source_failure(exc)
-
-
-def primary_accession(identifier):
-    if not isinstance(identifier, str):
-        return None
-    accession = identifier.removeprefix("uniprot:").removeprefix("uniprot_id:")
-    match = REFERENCE.fullmatch(accession)
-    return accession if match and not (match["revision"] or match["isoform"]) else None
 
 
 def _entry_matches(envelope, accession):
@@ -78,30 +70,6 @@ def _check_hints(envelope, hints):
             return "source_name_unverified"
         if hints["name"].casefold() not in names:
             return "source_name_differs"
-    return None
-
-
-def protein_sequence(msm, system, groups=None):
-    from molsysmt._private.smonitor import ArgumentError as ProviderArgumentError
-
-    names = (
-        groups
-        if groups is not None
-        else msm.get(system, element="group", group_name=True)
-    )
-    if not names or any(not isinstance(name, str) or len(name) != 3 for name in names):
-        return None
-    codes = "".join(names)
-    try:
-        sequence = msm.convert("amino_acids_3:" + codes, to_form="string:amino_acids_1")
-    except (ProviderArgumentError, KeyError, ValueError):
-        return None
-    sequence = sequence.removeprefix("amino_acids_1:")
-    if not sequence or len(sequence) != len(names) or set(sequence) - AMINO_ACIDS:
-        return None
-    restored = msm.convert("amino_acids_1:" + sequence, to_form="string:amino_acids_3")
-    if restored.removeprefix("amino_acids_3:").upper() == codes.upper():
-        return sequence
     return None
 
 

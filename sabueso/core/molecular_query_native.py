@@ -11,6 +11,7 @@ from zlib import error as DeflateError
 
 from depdigest import dep_digest
 
+from sabueso.mappings.uniparc import AMINO_ACIDS, REFERENCE
 from sabueso.tools.db._rcsb_entry import revision
 
 from .errors import ArgumentError
@@ -611,6 +612,62 @@ def _archive_bindings(
             )
         }, None
     return bindings, None
+
+
+def primary_accession(identifier):
+    """Normalize an explicit UniProt primary accession without stripping a version."""
+    if not isinstance(identifier, str):
+        return None
+    prefix, sep, key = identifier.strip().partition(":")
+    if sep and prefix.lower() not in ("uniprot", "uniprot_id"):
+        return None
+    accession = (key if sep else prefix).upper()
+    match = REFERENCE.fullmatch(accession)
+    return accession if match and not (match["revision"] or match["isoform"]) else None
+
+
+def protein_assignment(assignment, coordinate):
+    """A verified coordinate and a primary accession must agree when both are given."""
+    assigned = primary_accession((assignment or {}).get("identifier"))
+    declared = primary_accession((coordinate or {}).get("identifier"))
+    if declared and assigned and declared != assigned:
+        return None, "conflicting_assignments"
+    if assignment and not assigned:
+        return None, "unsupported_protein_assignment"
+    return declared or assigned, None
+
+
+def protein_sequence(msm, system, groups=None):
+    from molsysmt._private.smonitor import ArgumentError as ProviderArgumentError
+
+    names = (
+        groups
+        if groups is not None
+        else msm.get(system, element="group", group_name=True)
+    )
+    if not names or any(not isinstance(name, str) or len(name) != 3 for name in names):
+        return None
+    codes = "".join(names)
+    try:
+        sequence = msm.convert("amino_acids_3:" + codes, to_form="string:amino_acids_1")
+    except (ProviderArgumentError, KeyError, ValueError):
+        return None
+    sequence = sequence.removeprefix("amino_acids_1:")
+    if not sequence or len(sequence) != len(names) or set(sequence) - AMINO_ACIDS:
+        return None
+    restored = msm.convert("amino_acids_1:" + sequence, to_form="string:amino_acids_3")
+    if restored.removeprefix("amino_acids_3:").upper() == codes.upper():
+        return sequence
+    return None
+
+
+def protein_observation(scope, system, index):
+    """Project this copy only when its ordered group names round-trip."""
+    (groups,) = scope.msm.get(
+        system, element="molecule", selection=[index], group_index=True
+    )
+    names = scope.msm.get(system, element="group", selection=groups, group_name=True)
+    return protein_sequence(scope.msm, system, names), names
 
 
 def observed_protein_sequence(scope, system, index):

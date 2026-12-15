@@ -10,21 +10,14 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 ### Interface work and the return to recognition
 
 The first [source-scoped interface Tile](CHECKPOINT.md#interfaces-from-captured-assemblies)
-is available. Keep the next two recognition objectives together in the
-[getter review](https://git.uibcdf.org/MolI/sabueso/issues/23). They can
-proceed independently of the provider proposals.
-
-1. **Small-molecule recognition.** Reproduce the difference between
-   `sab.get` and the captured Deck on a MolSysMT molecule of type
-   `unknown`. Exercise a supplied chemical assignment, a verified CCD
-   component, an incomplete representation, a conflicting identifier and
-   a repeated copy. Preserve native indices, unresolved slots and the basis
-   for every accepted match. An unknown type alone cannot identify a ligand.
-2. **One recognition strategy.** Compare direct, Card and Deck queries on
-   the same molecular inputs, including resolved and ambiguous protein and
-   small-molecule cases. Share candidate generation, verification and
-   conflict handling. Test parity at equal source coverage and preserve
-   acquisition policy and explicit input provenance on each route.
+and the two [native recognition objectives](CHECKPOINT.md#recognition-across-native-getters)
+are implemented. The [getter review](https://git.uibcdf.org/MolI/sabueso/issues/23)
+now has [offline controls](../tests/core/test_native_recognition_offline.py)
+for supported small molecules of type `unknown`, repeated copies, CCD
+assignments and shared identity checks across proteins and compounds.
+Keep automatic matching limited to source-supported representations.
+Use those controls for future providers, including their ambiguous,
+contradictory and incomplete cases.
 
 For a later interface extension, check the coverage and terms of
 [ProtCID](https://dunbrack2.fccc.edu/protcid/default.aspx) on a public

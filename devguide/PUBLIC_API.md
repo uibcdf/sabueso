@@ -10,6 +10,11 @@
 - `sabueso.query(subject)` and `subject.query()` bind supplied captures.
   The default `sabueso.list_properties()` groups the full captured census
   by Card and Tile type. [Property census](../docs/content/user/decks.md)
+- [Binding native copies](../docs/content/user/decks.md#recognize-copies-from-a-captured-compound)
+  preserves repeated indices. Use `output="both"` for the supplied
+  assignment, verified source references, comparison rule or missing
+  support. Use `return_indices=True` with a family shortcut to identify
+  the selected copies.
 
 - `sabueso.get_protein_card_from_fasta(fasta, *, record_id, source_ref, taxon_id,
   source_release=None, artifact_sha256=None, expected_record_sha256=None,

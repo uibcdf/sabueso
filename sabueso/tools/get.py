@@ -9,10 +9,15 @@ from smonitor import signal
 from sabueso._private.argdigest import arg_digest
 from sabueso._private.argdigest.argument.hints import digest_hints
 from sabueso.core import molecular_query_native as native
+from sabueso.core.compound_recognition import (
+    broken_connectivity,
+    ccd_code,
+    native_smiles,
+    pubchem_cid,
+)
 from sabueso.core.direct_query_chemistry import (
     CompoundLookup,
     ccd_structure,
-    native_smiles,
 )
 from sabueso.core.direct_query_model import (
     deposited_components,
@@ -21,8 +26,6 @@ from sabueso.core.direct_query_model import (
 )
 from sabueso.core.direct_query_protein import (
     ProteinLookup,
-    primary_accession,
-    protein_sequence,
     read_source,
     source_failure,
 )
@@ -121,20 +124,6 @@ def _incompatible():
     return PropertyAnswer(status="not_applicable")
 
 
-def _pubchem_cid(assignment):
-    prefix = "pubchem:"
-    identifier = (assignment or {}).get("identifier", "")
-    cid = identifier.removeprefix(prefix)
-    if (
-        identifier.startswith(prefix)
-        and cid.isascii()
-        and cid.isdecimal()
-        and int(cid) > 0
-    ):
-        return cid
-    return None
-
-
 def _deposited_accession(accession, coordinate, tile, row):
     entry = tile.subject_ref.split(":", 1)[1]
     record_id = f"{entry}:{row['entity_id']}"
@@ -196,27 +185,38 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
 def _compound_cells(compound, scope, system, binding, declaration, read_ccd):
     index = binding["molecule_index"]
     details = {
-        key: binding[key] for key in ("molecule_index", "entity_index", "assignment")
+        key: binding[key]
+        for key in ("molecule_index", "entity_index", "molecule_type", "assignment")
     }
     if not compound.needed:
         return compound.properties(None, details)
-    cid = _pubchem_cid(binding["assignment"])
+    identifier = (binding["assignment"] or {}).get("identifier")
+    cid = pubchem_cid(identifier)
+    code = ccd_code(identifier)
+    if identifier and not (cid or code):
+        return compound.unresolved(
+            PropertyAnswer(
+                status="unassigned", reason="unsupported_compound_assignment"
+            ),
+            details,
+        )
     smiles, chemistry, gap = native_smiles(scope, system, index)
     details.update(chemistry=chemistry, input_smiles=smiles)
-    if (
-        gap
-        and declaration
-        and not chemistry.get("crossing_bonds")
-        and not chemistry.get("invalid_bonds")
-    ):
+    if gap:
+        details["chemical_check"] = gap
+        if broken_connectivity(chemistry):
+            return compound.unresolved(
+                PropertyAnswer(status="unassigned", reason=gap), details
+            )
+    if code:
+        return compound.assigned_component(code, smiles, details, read_ccd)
+    if gap and declaration:
         smiles, capture = ccd_structure(read_ccd, declaration)
         details.update(deposited_component=declaration, **capture)
         if isinstance(smiles, PropertyAnswer):
             return compound.unresolved(smiles, details)
         details["input_smiles"] = smiles
-    elif gap and (
-        cid is None or chemistry.get("crossing_bonds") or chemistry.get("invalid_bonds")
-    ):
+    elif gap and cid is None:
         return compound.unresolved(
             PropertyAnswer(status="unassigned", reason=gap), details
         )
@@ -227,8 +227,7 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
     kind = binding["molecule_type"]
     coordinate = binding["coordinate"]
     assignment = binding["assignment"]
-    accession = primary_accession((assignment or {}).get("identifier"))
-    declared = primary_accession(coordinate["identifier"]) if coordinate else None
+    accession, problem = native.protein_assignment(assignment, coordinate)
     details = {k: v for k, v in binding.items() if k != "selected_groups"}
     if coordinate is not None:
         details["coordinate"] = native.coordinate_summary(coordinate)
@@ -240,8 +239,13 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
                 status="unassigned", reason="protein_identity_unverified"
             )
         )
-    elif declared and accession and declared != accession:
-        answer = PropertyAnswer(status="ambiguous", reason="conflicting_assignments")
+    elif problem:
+        answer = PropertyAnswer(
+            status="ambiguous"
+            if problem == "conflicting_assignments"
+            else "unassigned",
+            reason=problem,
+        )
     elif row and len(row.get("uniprot_ids", ())) > 1:
         answer = PropertyAnswer(
             status="ambiguous",
@@ -251,11 +255,9 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
                 "references": row["alignments"],
             },
         )
-    elif declared or accession:
+    elif accession:
         return {
-            key: _assigned_protein(
-                protein, key, declared or accession, binding, tile, row
-            )
+            key: _assigned_protein(protein, key, accession, binding, tile, row)
             for key in keys
         }
     elif context_error is not None:
@@ -265,16 +267,9 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
             status="unassigned", reason="deposited_reference_unverified"
         )
     else:
-        (groups,) = scope.msm.get(
-            system,
-            element="molecule",
-            selection=[binding["molecule_index"]],
-            group_index=True,
+        sequence, names = native.protein_observation(
+            scope, system, binding["molecule_index"]
         )
-        names = scope.msm.get(
-            system, element="group", selection=groups, group_name=True
-        )
-        sequence = protein_sequence(scope.msm, system, names)
         if sequence:
             result = protein.exact(sequence)
             return {key: protein.candidates(key, result, details) for key in keys}
@@ -550,7 +545,7 @@ def get(
 
 def _single_input(msm, system, form, selection, keys, protein, compound):
     topology = None
-    accession = primary_accession(system) if form == UNIPROT else None
+    accession = native.primary_accession(system) if form == UNIPROT else None
     if form in SEQUENCES:
         topology = msm.convert(system, to_form="molsysmt.Topology")
     if selection == "all":
@@ -595,7 +590,7 @@ def _single_input(msm, system, form, selection, keys, protein, compound):
         elif accession is not None:
             row[key] = protein.assigned(key, accession)
         else:
-            sequence = protein_sequence(msm, topology)
+            sequence = native.protein_sequence(msm, topology)
             row[key] = (
                 protein.candidates(
                     key,

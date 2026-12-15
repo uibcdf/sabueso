@@ -545,6 +545,43 @@ identity checks. Reading these Card fields does not fetch additional sources.
 For direct retrieval from a molecular system or SMILES, see
 [linked chemical records](direct_properties.md#linked-chemical-records).
 
+## Recognize copies from a captured compound
+
+A native system can label a molecule `unknown` even when its SDF supplies
+an explicit chemical graph. A captured PubChem Card can identify that
+copy by checking its isomeric representation. For example, read a Card
+once, then query both copies of caffeine locally.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+
+caffeine = msm.convert(msm.systems["caffeine"]["caffeine.sdf"])
+pair = msm.merge([caffeine, caffeine], keep_ids=False)
+card = sab.get_card("pubchem:2519", unichem=False)
+indices, answers = card.get(
+    molecular_system=pair,
+    selection=[0, 1, 0],
+    pubchem_cid=True,
+    return_indices=True,
+    output="both",
+)
+assert indices == [0, 1, 0]
+assert [answer.value for answer in answers] == ["2519"] * 3
+print(answers[0].binding["rule"], answers[0].binding["identity_assertion_ids"])
+```
+
+Use the same arguments with `deck.get` after saving and reopening a Deck.
+The getter searches only the available Cards. Repetitions of one Card
+pin share a result. Distinct matching pins leave the answer `ambiguous`.
+An incomplete graph without an independent assignment leaves the slot
+unassigned. Use `output="both"` to see the reason. The original molecular
+type remains in `answer.binding["molecule_type"]`.
+
+The `deck.small_molecules` shortcuts include native small molecules and
+copies of type `unknown` with a supported compound match. Use `deck.get`
+to retain every selected position, including unresolved copies.
+
 ## Read small-molecule solubility
 
 Use a Card with a supported PubChem CID and the original

@@ -1,4 +1,4 @@
-"""Read only the requested chemical records linked to a verified PubChem compound."""
+"""Read only the requested chemical records linked to a verified compound."""
 
 import re
 from dataclasses import replace
@@ -150,11 +150,14 @@ class LinkedCompounds:
 
         self._target = target
 
-    def read(self, definition, pubchem_card, pin):
-        anchor = PROPERTIES["inchikey"].reader(pubchem_card, pin, cite=True)
+    def read(self, definition, compound_card, pin):
+        anchor = PROPERTIES["inchikey"].reader(compound_card, pin, cite=True)
         if not is_standard_inchikey(anchor.value) or not anchor.sources:
             return PropertyAnswer(
-                status="unassigned", reason="pubchem_inchikey_unverified"
+                status="unassigned",
+                reason="pubchem_inchikey_unverified"
+                if compound_card.get("identifiers.pubchem")
+                else "ccd_inchikey_unverified",
             )
         result, link = self._target(anchor.value, definition.linked_source)
         if isinstance(result, PropertyAnswer):

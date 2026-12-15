@@ -1,5 +1,30 @@
 # Sabueso — Decision Log
 
+## Recognize native copies at the available source coverage (2026-12-14)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), share the
+recognition checks between direct and captured queries. Keep source
+acquisition separate. Direct reads may request records, while the captured
+getter searches the supplied pins. Never replace a failed assignment with
+an unrelated structure search. Preserve the original membership and
+the input assignment independently of the molecular property citations.
+
+For a native compound with explicit chemical state, compare the isomeric
+graph under `pubchem_isomeric_graph_ordinary_hydrogen@1`. Require the CID,
+its isomeric representation and its link to the Card anchor from that
+same source. For an explicit CCD code use the CCD's own link and check
+available complete graphs under `ccd_stereo_graph_ordinary_hydrogen@1`.
+An independent assignment can supply identity for incomplete input.
+Broken connectivity or a contradictory representation blocks that use.
+The native label `unknown` alone supplies no molecular identity.
+
+For proteins, normalize primary accessions without collapsing isoforms
+or revisions. Keep conflicting explicit and coordinate assignments
+ambiguous. Require a lossless projection of ordered group names for
+sequence candidates. Preserve the difference between searching a source
+and checking a segment against a captured reference. Neither operation
+merges two Cards by sequence.
+
 ## Keep the source identity of each reported interface (2026-12-14)
 
 Use the existing Tile abstraction for a separately addressable interface.

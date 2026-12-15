@@ -58,6 +58,8 @@ If the system has an independently documented identity, pass
 `identifier`, `source`, `record` and `locator`. If you have the original
 coordinate file, pass `coordinate_source=` to check the deposit and the
 correspondence of the native copies. Matching a sequence yields candidates.
+When a verified coordinate assignment and a supplied UniProt accession
+disagree, the property stays `ambiguous` with reason `conflicting_assignments`.
 
 ## Protein clues and sequences
 
@@ -130,6 +132,52 @@ representation, including charge, isotope and stereochemistry. Ask for
 `pubchem_cid` to retrieve the verified identifier as text. The same record
 can supply `inchi`, `inchikey`, `isomeric_smiles` and `connectivity_smiles`.
 Use the isomeric representation when you need stereochemistry.
+
+Native copies with type `unknown` need independent support. For automatic
+recognition, Sabueso checks the explicit bond orders and formal charges
+against a single PubChem record, allowing equivalent ordinary hydrogen
+notation. A [captured Card or Deck](decks.md#recognize-copies-from-a-captured-compound)
+can perform the same check offline.
+
+If a preparation record already identifies a molecule, supply its
+entity index and the exact source reference. For example, the deposited
+HET record in 1SUX identifies BTS in chain B at position 401.
+
+```python
+from importlib.resources import as_file, files
+import molsysmt as msm
+
+with as_file(files("molsysmt.data.pdb").joinpath("1sux.pdb")) as path:
+    molsys_1sux = msm.convert(str(path))
+selection = 'group_name == "BTS" and chain_id == "B" and group_id == "401"'
+(entity_index,) = msm.get(
+    molsys_1sux, element="group", selection=selection, entity_index=True
+)
+assignments = {
+    int(entity_index): dict(
+        identifier="pdb.ligand:BTS",
+        source="wwPDB",
+        record="1SUX",
+        locator="HET BTS B 401",
+    )
+}
+answers = sab.get(
+    molsys_1sux,
+    selection=selection,
+    entity_assignments=assignments,
+    inchikey=True,
+    molecular_formula=True,
+    output="both",
+)
+```
+
+The CCD record supplies the code-to-InChIKey link. An assignment of the
+form `pubchem:2519` uses PubChem's link instead. Missing bond orders can
+leave the graph check incomplete while the independent assignment still
+identifies the molecule. Inspect `binding["chemical_check"]` in that case.
+A contradictory graph, an invalid bond or a bond across the selected
+molecule boundary prevents the assignment. A CCD code alone supplies no
+PubChem CID for joining solubility measurements.
 
 Molecular weight and topological polar surface area (`tpsa`) are PyUnitWizard
 quantities. The hydrogen bond counts (`hydrogen_bond_donors` and

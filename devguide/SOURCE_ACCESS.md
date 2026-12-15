@@ -18,11 +18,22 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Native chemical recognition
+
+For [an existing capture](../docs/content/user/decks.md#recognize-copies-from-a-captured-compound),
+index only isomeric PubChem representations supported by their own
+statements and a verified CID-to-InChIKey link. Retain all matching pins.
+No additional record is acquired for that comparison. The direct getter
+can request a PubChem structure match or read the supplied CID. An
+explicit `pdb.ligand:` assignment asks the CCD for that component and
+uses its own identity statement, independently of a PubChem lookup.
+See the [recognition decision](DECISIONS.md#recognize-native-copies-at-the-available-source-coverage-2026-12-14).
+
 ## Linked chemical records
 
 The [direct getter](../docs/content/user/direct_properties.md#linked-chemical-records)
 uses `unichem_record_identity@1` for properties declared with a linked source
-in the census. Start from the PubChem compound verified for the selected
+in the census. Start from the PubChem or explicitly assigned CCD record for the selected
 molecule. Read its supported standard InChIKey and ask UniChem once per
 key. Check the returned key and the recorded compound count before using
 any link. Preserve multiple identifiers as ambiguous and distinguish a
@@ -38,8 +49,8 @@ captured Cards. A ChEMBL request leaves the existing PubChem descriptor
 columns unchanged.
 
 The answer's citations refer to the target Card pin. The binding retains
-the PubChem record and pin, with a separate `chemical_link` containing the
-rule, key, PubChem assertion IDs, requested source and available UniChem
+the original record and pin, with a separate `chemical_link` containing the
+rule, key, anchor assertion IDs, requested source and available UniChem
 and target envelopes. ChEBI role assignments require outgoing relations.
 An omitted category stays unknown and a non-Boolean category is invalid.
 These checks affect new reads. Previously saved statements remain unchanged.

@@ -7,6 +7,20 @@ from numbers import Integral
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.aggregator import build_card_from_mapping
 from sabueso.core.card import make_card_id
+from sabueso.core.compound_recognition import (
+    CHEMICAL_RULE,
+    broken_connectivity,
+    ccd_code,
+    ccd_representation,
+    chemical_input,
+    graph_matches,
+    identity_support,
+    ligand_chemistry,
+    ligand_smiles,
+    normalized_smiles,
+    pubchem_cid,
+    pubchem_representation,
+)
 from sabueso.core.deck import ENTITY_INVENTORY_KIND, Deck
 from sabueso.core.errors import (
     ConnectorError,
@@ -297,9 +311,13 @@ def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
 
 
 def _native_inventory(molsys, msm):
+    from sabueso.core.molecular_query_native import protein_sequence
+
+    # Keep one row per entity even if reassignment left an empty index.
     ids, names, kinds, chains, molecules = msm.get(
         molsys,
         element="entity",
+        selection=list(range(msm.get(molsys, n_entities=True))),
         entity_id=True,
         entity_name=True,
         entity_type=True,
@@ -347,19 +365,15 @@ def _native_inventory(molsys, msm):
                 for gid, gn in zip(group_ids, group_names, strict=True)
             ]
             if kind in ("protein", "peptide") and len(group_ids):
-                try:
-                    instance["observed_sequence"] = str(
-                        msm.convert(
-                            molsys, selection=selection, to_form="string:amino_acids_1"
-                        )
-                    )
-                except Exception as exc:
+                sequence = protein_sequence(msm, molsys, group_names)
+                if sequence:
+                    instance["observed_sequence"] = sequence
+                    instance["sequence_rule"] = "molsysmt_ordered_chain_groups@1"
+                else:
                     instance["sequence_projection"] = {
                         "status": "unavailable",
-                        "reason": type(exc).__name__,
+                        "reason": "no_lossless_sequence_projection",
                     }
-                else:
-                    instance["sequence_rule"] = "molsysmt_ordered_chain_groups@1"
             instances.append(instance)
         rows.append(
             {
@@ -396,6 +410,7 @@ def _build_molsys_deck(
     uniprot_client,
     uniparc_client,
     pubchem_client,
+    ccd_client,
     entity_assignments,
     sequence_references,
 ):
@@ -441,6 +456,7 @@ def _build_molsys_deck(
             uniprot_client,
             uniparc_client,
             pubchem_client,
+            ccd_client,
             entity_assignments,
             sequence_references,
             atom_groups.get(row["occurrence"], []),
@@ -483,11 +499,13 @@ def _native_resolution(
     uniprot_client,
     uniparc_client,
     pubchem_client,
+    ccd_client,
     entity_assignments,
     sequence_references,
     atom_indices,
     candidate_cards,
 ):
+    from sabueso.core.molecular_query_native import primary_accession
     from sabueso.resolver import EntityResolver
     from sabueso.tools.sequence import find_protein_candidates
 
@@ -495,13 +513,22 @@ def _native_resolution(
     if assignment is not None:
         query = assignment["identifier"]
         if row["kind"] in ("protein", "peptide"):
+            accession = primary_accession(query)
             card, result = _external_card(
-                query, resolver=EntityResolver(uniprot_client)
+                f"uniprot:{accession}" if accession else query,
+                resolver=EntityResolver(uniprot_client),
             )
         else:
             card, result = _external_card(
-                query, pubchem_client=pubchem_client, unichem=False
+                query,
+                pubchem_client=pubchem_client,
+                ccd_client=ccd_client,
+                unichem=False,
             )
+            if card and (ccd_code(query) or pubchem_cid(query)):
+                card, result = _checked_assignment(
+                    msm, molsys, row, query, card, result, candidate_cards
+                )
         return card, {**result, "assignment": deepcopy(assignment)}
 
     outcome = {"status": "local", "reason": "no_independent_molecular_assignment"}
@@ -521,9 +548,15 @@ def _native_resolution(
                 )
         if uniparc_client is not None:
             outcome["sequence_candidates"] = list(reports.values())
-    if row["kind"] in ("small_molecule", "unknown") and atom_indices:
+    if row["kind"] in ("small_molecule", "small molecule", "unknown") and atom_indices:
         return _native_ligand(
-            molsys, msm, atom_indices, pubchem_client, outcome, candidate_cards
+            molsys,
+            msm,
+            row["molecule_instances"],
+            atom_indices,
+            pubchem_client,
+            outcome,
+            candidate_cards,
         )
     return None, outcome
 
@@ -587,58 +620,96 @@ def _alignment_candidates(msm, row, references):
     return comparisons
 
 
-def _ligand_chemistry(molsys, msm, selection, *, structure_indices="all"):
-    report = msm.physchem.get_chemical_readiness(
-        molsys, selection=selection, structure_indices=structure_indices
-    )
-    orders = report["fields"]["bond_order"]
-    multiplicity = report["fields"]["covalent_multiplicity"]
-    chemistry = {
-        "state": report["chemical_state_status"],
-        "chemical_state_index": report["chemical_state_index"],
-        "atom_indices": report["atom_indices"].tolist(),
-        "bond_indices": report["bond_indices"].tolist(),
-        "bonded_atom_pairs": report["bonded_atom_pairs"].tolist(),
-        "bond_orders": orders["values"].tolist(),
-        "bond_order_origins": orders["origin"].tolist(),
-        "covalent_multiplicity": multiplicity["values"].tolist(),
-        "crossing_bonds": report["connectivity"]["crossing_bond_indices"].tolist(),
-        "invalid_bonds": report["connectivity"]["invalid_bond_indices"].tolist(),
-        "bond_order_status": orders["status"],
-        "field_status": {
-            name: field["status"] for name, field in report["fields"].items()
-        },
-    }
-    incomplete = (
-        chemistry["state"] != "resolved"
-        or chemistry["crossing_bonds"]
-        or chemistry["invalid_bonds"]
-        or (
-            orders["status"] not in {"present", "empty"}
-            and multiplicity["status"] != "present"
+def _copy_checks(msm, system, copies):
+    checks = []
+    for molecule in copies:
+        index = molecule["index"]
+        (atoms,) = msm.get(
+            system, element="molecule", selection=[index], atom_index=True
         )
-    )
-    return chemistry, incomplete
+        text, chemistry, gap = chemical_input(msm, system, atoms)
+        checks.append(
+            {
+                "molecule_index": index,
+                "chemistry": chemistry,
+                "chemical_check": gap,
+                "input_smiles": text,
+                "normalized_smiles": normalized_smiles(text) if text else None,
+            }
+        )
+    return checks
 
 
-def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_cards):
-    chemistry, incomplete = _ligand_chemistry(molsys, msm, selection)
-    outcome["chemistry"] = chemistry
-    if incomplete:
-        return None, {**outcome, "reason": "insufficient_chemical_state"}
-    if pubchem_client is None:
-        return None, {**outcome, "reason": "compound_lookup_not_requested"}
-    try:
-        ligand = msm.convert(molsys, selection=selection, to_form="rdkit.Mol")
-        descriptor = msm.convert(ligand, to_form="string:smiles")
-    except Exception as exc:
+def _checked_assignment(msm, system, row, identifier, card, result, candidate_cards):
+    """An explicit assignment can bridge missing orders, never a contradictory copy."""
+    support = identity_support(identifier, card)
+    code = ccd_code(identifier)
+    checks = _copy_checks(msm, system, row["molecule_instances"])
+    evidence = None
+    reason = None if support else "unsupported_compound_assignment"
+    for check in checks:
+        if broken_connectivity(check["chemistry"]):
+            reason = check["chemical_check"]
+        elif check["chemical_check"] is None:
+            if evidence is None:
+                evidence = (
+                    ccd_representation(card, code)
+                    if code
+                    else pubchem_representation(card)
+                )
+            if not graph_matches(
+                evidence, check["normalized_smiles"], cid=pubchem_cid(identifier)
+            ):
+                reason = "source_chemical_representation_not_verified"
+    result.update(assignment_source_assertion_ids=list(support), chemical_checks=checks)
+    if evidence:
+        result["chemical_reference"] = evidence
+    if reason:
+        pin = card.pinned_ref()
+        candidate_cards.setdefault(pin, card.to_dict())
         return None, {
-            **outcome,
-            "reason": "chemical_representation_unavailable",
-            "detail": type(exc).__name__,
+            **result,
+            "status": "local",
+            "reason": reason,
+            "candidate_card_ref": pin,
         }
+    return card, result
+
+
+def _native_ligand(
+    molsys, msm, copies, selection, pubchem_client, outcome, candidate_cards
+):
+    if len(copies) > 1 and pubchem_client is not None:
+        # A repeated molecule is not a disconnected multicomponent compound.
+        checks = _copy_checks(msm, molsys, copies)
+        outcome["chemical_checks"] = checks
+        graphs = {check["normalized_smiles"] for check in checks}
+        if None in graphs:
+            return None, {**outcome, "reason": "insufficient_chemical_state"}
+        if len(graphs) != 1:
+            return None, {**outcome, "reason": "conflicting_copy_representations"}
+        normalized = graphs.pop()
+        chemistry = checks[0]["chemistry"]
+    else:
+        chemistry, incomplete = ligand_chemistry(molsys, msm, selection)
+        outcome["chemistry"] = chemistry
+        if incomplete:
+            return None, {**outcome, "reason": "insufficient_chemical_state"}
+        if pubchem_client is None:
+            return None, {**outcome, "reason": "compound_lookup_not_requested"}
+        try:
+            descriptor = ligand_smiles(molsys, msm, selection)
+        except (ValueError, TypeError, RuntimeError, NotImplementedError) as exc:
+            return None, {
+                **outcome,
+                "reason": "chemical_representation_unavailable",
+                "detail": type(exc).__name__,
+            }
+        normalized = normalized_smiles(descriptor)
+    if not normalized:
+        return None, {**outcome, "reason": "chemical_representation_unavailable"}
     card, candidate = _external_card(
-        descriptor, pubchem_client=pubchem_client, unichem=False
+        "smiles:" + normalized, pubchem_client=pubchem_client, unichem=False
     )
     if card is None:
         return None, {
@@ -646,38 +717,29 @@ def _native_ligand(molsys, msm, selection, pubchem_client, outcome, candidate_ca
             "reason": "no_verified_compound_match",
             "candidate": candidate,
         }
-    stated = card.get("identifiers.smiles") or {}
-    reference = stated.get("value")
-    try:
-        canonical = (
-            msm.convert(
-                msm.convert("smiles:" + reference, to_form="rdkit.Mol"),
-                to_form="string:smiles",
-            )
-            if reference
-            else None
-        )
-    except (ValueError, TypeError):
-        canonical = None
+    evidence = pubchem_representation(card)
     pin = card.pinned_ref()
+    canonical = evidence["normalized_smiles"] if evidence else None
     comparison = {
-        "rule": "native_pubchem_isomeric_smiles@1",
-        "input": descriptor,
-        "reference": canonical,
+        "rule": CHEMICAL_RULE,
+        "input": "smiles:" + normalized,
+        "reference": "smiles:" + canonical if canonical else None,
         "source_assertions": [
             pin + "#" + identifier
-            for identifier in stated.get("source_assertion_ids", ())
+            for identifier in (evidence or {}).get("source_assertion_ids", ())
         ],
         "status": "unavailable"
         if canonical is None
         else "equal"
-        if descriptor == canonical
+        if normalized == canonical
         else "different",
     }
     outcome["chemical_comparison"] = comparison
     outcome["candidate"] = candidate
     if set(chemistry["bond_order_origins"]) - {"explicit"}:
         reason = "bond_order_origin_unassessed"
+    elif chemistry["field_status"]["formal_charge"] != "present":
+        reason = "insufficient_chemical_state"
     elif comparison["status"] != "equal" or not comparison["source_assertions"]:
         reason = "source_chemical_representation_not_verified"
     else:
@@ -711,6 +773,7 @@ def get_deck(
         uniprot_client,
         uniparc_client,
         pubchem_client,
+        ccd_client,
         entity_assignments,
         sequence_references,
     )

@@ -16,6 +16,7 @@ from sabueso._private.argdigest.argument.include_aliases import digest_include_a
 
 from . import molecular_query_native as native
 from .card import Card
+from .compound_recognition import CapturedCompounds, identity_support
 from .deck import Deck, validate_inventory_binding
 from .errors import ArgumentError, ConnectorError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer, property_names
@@ -183,37 +184,6 @@ def _collection(value, expected, argument):
     return value
 
 
-def _ccd_identity_support(identifier, subject):
-    namespace, _, code = identifier.strip().partition(":")
-    if namespace.lower() != "pdb.ligand" or subject.kind != "small_molecule":
-        return ()
-    anchor = subject.identifier
-    if anchor is None or not anchor.startswith("inchikey:"):
-        return ()
-
-    code = code.upper()
-    ccd_ref = f"pdb.ligand:{code}"
-    card = subject.value
-    support = {}
-    for link in card.relationships("same_as", object_ref=anchor):
-        if link["subject_ref"] != ccd_ref:
-            continue
-        for ref in link.get("source_assertion_ids", ()):
-            statement = card.source_assertion_store.get(ref) or {}
-            source = statement.get("source") or {}
-            claimed = statement.get("asserted_value")
-            if (
-                statement.get("field_path") == "relationships.same_as"
-                and statement.get("subject_ref") == ccd_ref
-                and source.get("name") == "PDB CCD"
-                and source.get("record_id") == code
-                and isinstance(claimed, dict)
-                and claimed.get("object_ref") == anchor
-            ):
-                support[ref] = None
-    return tuple(support)
-
-
 def _matches_identifier(identifier, subject):
     if not isinstance(identifier, str):
         return False
@@ -221,11 +191,13 @@ def _matches_identifier(identifier, subject):
     normalized = (
         f"{namespace.lower()}:{accession}" if accession else f"uniprot:{namespace}"
     )
-    if normalized.startswith("uniprot:"):
-        normalized = "uniprot:" + normalized.split(":")[1].upper()
-    return normalized in subject.identifiers or bool(
-        _ccd_identity_support(normalized, subject)
-    )
+    if primary := native.primary_accession(identifier):
+        normalized = f"uniprot:{primary}"
+    if normalized.startswith(("pubchem:", "pdb.ligand:")):
+        return subject.kind == "small_molecule" and bool(
+            identity_support(normalized, subject.value)
+        )
+    return normalized in subject.identifiers
 
 
 def _matching_subjects(identifier, subjects):
@@ -429,15 +401,22 @@ class MolecularQuery:
                 )
 
         protein_cards = any(subject.kind == "protein" for subject in self._subjects)
+        compounds = CapturedCompounds(self._subjects)
         for i in dict.fromkeys(scope.indices):
             assignment = assignments.get(scope.entities[i])
             coord = coords.get(i)
             observed = native_members.get(i, [])
-            criteria = [
-                _matching_subjects(basis["identifier"], self._subjects)
-                for basis in (assignment, coord)
-                if basis is not None
-            ]
+            accession, protein_problem = native.protein_assignment(assignment, coord)
+            if accession:
+                # Equivalent spellings identify one criterion, including when
+                # the requested source is outside the capture.
+                criteria = [_matching_subjects(f"uniprot:{accession}", self._subjects)]
+            else:
+                criteria = [
+                    _matching_subjects(basis["identifier"], self._subjects)
+                    for basis in (assignment, coord)
+                    if basis is not None
+                ]
             resolved_native = [
                 s
                 for s in observed
@@ -450,11 +429,41 @@ class MolecularQuery:
                 if criteria
                 else observed
             )
-            conflicting = len(criteria) > 1 and not candidates
+            conflicting = protein_problem == "conflicting_assignments" or (
+                len(criteria) > 1 and not candidates
+            )
             if conflicting:
                 candidates = list(
                     {s.position: s for group in criteria for s in group}.values()
                 )
+            chemistry = {}
+            if (
+                scope.types[i] in ("small molecule", "unknown", None)
+                and not conflicting
+                and not stale
+                and not coord
+                and (not observed or resolved_native or assignment)
+            ):
+                retained_assignment = (
+                    resolved_native[0].occurrence["resolution"].get("assignment")
+                    if resolved_native
+                    else None
+                )
+                candidates, chemistry = compounds.resolve(
+                    scope,
+                    system,
+                    i,
+                    candidates,
+                    assignment=assignment or retained_assignment,
+                    retained=bool(resolved_native),
+                )
+            kind = NATIVE_CARD_TYPES.get(scope.types[i], "molecular_entity")
+            if (
+                scope.types[i] in ("unknown", None)
+                and candidates
+                and all(s.kind == "small_molecule" for s in candidates)
+            ):
+                kind = "small_molecule"
             if (
                 protein_cards
                 and scope.types[i] == "protein"
@@ -462,7 +471,7 @@ class MolecularQuery:
                 and assignment is None
                 and coord is None
             ):
-                self._observed_sequences[i] = native.observed_protein_sequence(
+                self._observed_sequences[i], _ = native.protein_observation(
                     scope, system, i
                 )
             self._bindings[i] = (
@@ -470,10 +479,16 @@ class MolecularQuery:
                 {
                     "molecule_index": i,
                     "entity_index": scope.entities[i],
+                    "molecule_type": scope.types[i],
+                    "card_type": kind,
                     "assignment": assignment,
                     "coordinate": coord,
                     "coordinate_status": reason,
-                    "reason": "stale_topology" if stale else None,
+                    "reason": "conflicting_assignments"
+                    if conflicting
+                    else "stale_topology"
+                    if stale
+                    else None,
                     "same_native_input": bool(observed),
                     "native_occurrences": tuple(
                         {
@@ -485,6 +500,7 @@ class MolecularQuery:
                         for s in observed
                     ),
                     "conflicting_assignments": conflicting,
+                    **chemistry,
                 },
             )
 
@@ -552,7 +568,7 @@ class MolecularQuery:
             indices = [
                 i
                 for i in self._scope.indices
-                if family is None or self._scope.types[i] == FAMILIES[family]
+                if family is None or self._bindings[i][1]["card_type"] == family
             ]
             rows = [self._native_row(i, family, output) for i in indices]
         else:
@@ -577,16 +593,22 @@ class MolecularQuery:
         subject, status = _choose(eligible)
         if binding["conflicting_assignments"]:
             subject, status = None, "ambiguous"
-        if not candidates and not (binding["assignment"] or binding["coordinate"]):
+        elif not candidates and (
+            binding["reason"] or not (binding["assignment"] or binding["coordinate"])
+        ):
             status = "unassigned"
         binding = {
             **binding,
             "status": status,
             "candidate_refs": tuple(dict.fromkeys(s.ref for s in candidates)),
         }
-        if subject is not None and binding["assignment"] is not None:
-            support = _ccd_identity_support(
-                binding["assignment"]["identifier"], subject
+        if (
+            subject is not None
+            and subject.kind == "small_molecule"
+            and binding["assignment"] is not None
+        ):
+            support = identity_support(
+                binding["assignment"]["identifier"], subject.value
             )
             if support:
                 binding["assignment_source_assertion_ids"] = support
@@ -695,14 +717,18 @@ class MolecularQuery:
             binding = {**binding, "status": status}
         if (
             binding is not None
-            and NATIVE_CARD_TYPES.get(
-                self._scope.types[binding["molecule_index"]], "molecular_entity"
+            and binding["card_type"] not in definition.card_types
+            and not (
+                binding["molecule_type"] in ("unknown", None)
+                and subject is None
+                and "small_molecule" in definition.card_types
             )
-            not in definition.card_types
         ):
             answer = PropertyAnswer(status="not_applicable")
         elif subject is None:
-            answer = PropertyAnswer(status=status)
+            answer = PropertyAnswer(
+                status=status, reason=binding.get("reason") if binding else None
+            )
         else:
             answer = self._read(key, subject, output != "value", filters)
         if output == "source":

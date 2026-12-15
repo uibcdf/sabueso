@@ -22,8 +22,29 @@ on the retained assembly. No overlap with a second provider or biological
 classification is inferred.
 
 The [work order](CONTINUATION_PLAN_20261104.md#interface-work-and-the-return-to-recognition)
-retains small-molecule recognition and a common identity strategy as
-the next two objectives.
+tracks provider comparisons separately from the native recognition work.
+
+## Recognition across native getters
+
+The [offline controls](../tests/core/test_native_recognition_offline.py)
+exercise both recognition objectives in the [getter review](https://git.uibcdf.org/MolI/sabueso/issues/23).
+Native caffeine returns CID 2519 in order `[0, 1, 0]` from the direct getter,
+one Card and a reopened Deck. The same binding selects the 103 original
+BigSolDB rows for each copy. An explicit BTS assignment in 1SUX cites the
+same CCD link across all three paths. Distinct Card pins stay ambiguous.
+An explicit conflicting CID leaves the native inventory local and retains
+the rejected candidate for inspection. Reassigning two molecules to the
+same entity keeps empty entity slots and checks each copy separately.
+The [MolSysMT membership fix](https://git.uibcdf.org/MolI/molsysmt/commit/7525d6a1308d5139831ba9a82f4d3e7310a734fc)
+was received on `9412a2ec9`. For three caffeine molecules with membership
+`[0, 0, 2]`, the entity column is `["2519", None, "2519"]` and the native
+molecule column has three CIDs. The empty entity has no chain or molecule.
+
+The 1TCD controls cover a primary UniProt assignment and a contradictory
+coordinate reference. All routes preserve the original native indices.
+The [decision](DECISIONS.md#recognize-native-copies-at-the-available-source-coverage-2026-12-14)
+distinguishes the evidence available to each getter. No additional
+database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
