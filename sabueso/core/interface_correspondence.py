@@ -3,94 +3,19 @@
 from copy import deepcopy
 
 from sabueso.mappings import eppic
-from sabueso.mappings.pdbe_pisa import CONTACTS
 
 from .errors import ArgumentError
+from .pisa_scope import identity_pair_gap
 from .quantities import to_quantity
 from .tile import PISA_INTERFACE_FORMAT
 
 RULE = "pisa_eppic_asymmetric_unit_candidates@1"
 
 
-def _consistent_transform(operator):
-    """Some assembly captures also include a numerical rotation and translation."""
-    expected = {f"matrix_{i}_{j}": int(i == j) for i in (1, 2, 3) for j in (1, 2, 3)}
-    expected.update({f"vector_{i}": 0 for i in (1, 2, 3)})
-    if not expected.keys() & operator.keys():
-        return True
-    return all(
-        type(operator.get(key)) in (int, float) and operator[key] == value
-        for key, value in expected.items()
-    )
-
-
-def _identity_assembly(declaration, assembly_id, chains):
-    """Only a single explicit asymmetric-unit copy of both labels is supported."""
-    generators = declaration.get("pdbx_struct_assembly_gen")
-    operators = declaration.get("pdbx_struct_oper_list")
-    if not (
-        isinstance(generators, list)
-        and len(generators) == 1
-        and isinstance(generators[0], dict)
-        and isinstance(operators, list)
-        and len(operators) == 1
-        and isinstance(operators[0], dict)
-    ):
-        return False
-    generator, operator = generators[0], operators[0]
-    labels = generator.get("asym_id_list")
-    return (
-        generator.get("assembly_id") == assembly_id
-        and isinstance(labels, list)
-        and all(labels.count(chain) == 1 for chain in chains)
-        and isinstance(operator.get("id"), str)
-        and operator["id"].isdecimal()
-        and generator.get("oper_expression") == operator["id"]
-        and operator.get("type") == "identity operation"
-        and operator.get("symmetry_operation") == "x,y,z"
-        and _consistent_transform(operator)
-    )
-
-
-def _consistent_contacts(report, chains):
-    """Require actual contacts with matching author, label and original labels."""
-    observed = False
-    for kind in CONTACTS:
-        count = report["number_" + kind]
-        if not count:
-            continue
-        observed = True
-        contacts = report[kind]
-        sides = []
-        for side in (1, 2):
-            prefix = f"atom_site_{side}_"
-            names = contacts.get(prefix + "chains")
-            if (
-                not names
-                or names != contacts.get(prefix + "label_asym_ids")
-                or names != contacts.get(prefix + "orig_label_asym_ids")
-            ):
-                return False
-            sides.append(names)
-        if any(
-            (first, second) not in (chains, chains[::-1])
-            for first, second in zip(*sides, strict=True)
-        ):
-            return False
-    return observed
-
-
 def _scope_gap(report, declaration, assembly_id, chains, entry):
-    if (
-        chains[0] == chains[1]
-        or any(chain in (".", "?") or not chain.strip() for chain in chains)
-        or any(m.get("molecule_class") != "Protein" for m in report["molecules"])
-    ):
-        return "distinct_protein_chains_required"
-    if not _identity_assembly(declaration, assembly_id, chains):
-        return "assembly_identity_operation_unverified"
-    if not _consistent_contacts(report, chains):
-        return "pisa_chain_labels_unverified"
+    gap = identity_pair_gap(report, declaration, assembly_id, chains)
+    if gap:
+        return gap
     if entry.get("ncsOpsPresent") is not False:
         return "eppic_ncs_context_unverified"
     return None

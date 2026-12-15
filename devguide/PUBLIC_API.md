@@ -59,6 +59,10 @@
   covers the seven getter properties, source scope and independent reopening.
   The interface keeps the original assembly pin and an outgoing
   `interface_of` relationship. Selection performs no further acquisition.
+  [Differing PISA IDs](../docs/content/user/sites_and_interfaces.md#read-the-two-pdbepisa-assembly-identifiers)
+  remain available as `assembly_id` and `reported_assembly_id` in
+  `pisa_summary`. For a verified differing pair the interface context
+  also carries the latter and the binding rule.
 - [`interface.eppic_candidates(eppic_annotations)`](../docs/content/user/sites_and_interfaces.md#look-for-eppic-candidates-for-a-pisa-interface)
   checks a supplied EPPIC annotation bundle for the same PDB entry. The
   result keeps the PISA pin, EPPIC component hashes, native method calls

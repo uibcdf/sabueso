@@ -985,7 +985,8 @@ Stricter nested glossary interpretation and original-pin acceptance remain #182.
 ## Behavior-based gate selection
 
 For the [interface Tile](PUBLIC_API.md#molecular-inventories-and-source-tiles)
-run `test_pisa_interface_offline.py`, `test_quaternary_properties_offline.py`
+run `test_pisa_interface_offline.py`, `test_pisa_assembly_scope_offline.py`,
+`test_quaternary_properties_offline.py`
 and `test_pdb_assembly_tiles_offline.py`. Include the property census,
 argument contracts, query, assembly, store and Tile navigation tests.
 Check exact report selection, original citation IDs, insertion codes,
@@ -993,6 +994,8 @@ physical quantities, zero burial, incomplete columns, altered and
 resealed input, and the optional link to the exact parent. The shared
 `interface_id` selector has offline source-client controls independent
 of the separately qualified original EPPIC fixtures.
+Exercise the [5ZFX controls](CHECKPOINT.md#pdbepisa-assembly-identifiers-on-5zfx)
+in both directions and retain 1TPD/2 as an unresolved standalone report.
 
 For EPPIC correspondence add `test_interface_correspondence_offline.py`.
 Synthetic EPPIC bundles exercise reversed participants, multiple native

@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Bind PISA-lite reports to the requested assembly (2026-12-14)
+
+The [5ZFX control](CHECKPOINT.md#pdbepisa-assembly-identifiers-on-5zfx)
+establishes that PISA 2.0 can reuse the nested `assembly.id` across deposited
+assemblies. The [API schema](https://www.ebi.ac.uk/pdbe/api/openapi.json)
+gives both fields a numerical description and leaves the internal numbering
+convention unspecified. Match the outer ID exactly and preserve the inner
+number as reported. Keep independent reads available even if association
+with a deposited copy is unresolved.
+
+For differing IDs use [`pisa_identity_dimer_binding@1`](../sabueso/core/pisa_scope.py)
+only within the observed two-copy scope. Recheck the same declarations,
+composition, operator, participants and contact labels on detached reopening.
+Keep the rule on the derived interface relationship. Neither equal area nor
+equal interface number establishes identity. Revisit broader compositions
+and transformed copies with independent controls under
+[Forgejo #176](https://git.uibcdf.org/MolI/sabueso/issues/176).
+
 ## Compare reported copies before interpreting interface calls (2026-12-14)
 
 For the [source review](https://git.uibcdf.org/MolI/sabueso/issues/10)

@@ -70,7 +70,7 @@ def _document(parent, statement, records):
     overview = report_assertion(summary, pdb_id, assembly_id, 0)
     report = report_assertion(detail, pdb_id, assembly_id, number)
     header = overview["asserted_value"][pdb_id.lower()]
-    check_declaration(declaration["asserted_value"], pdb_id, records)
+    binding_rule = check_declaration(declaration["asserted_value"], pdb_id, records)
     if not 1 <= number <= header["assembly"]["interface_count"] <= MAX_INTERFACES:
         raise StorageError("Interface is outside the declared PISA report.")
     subject = f"pdbe_pisa:{pdb_id}:{assembly_id}:{number}"
@@ -84,6 +84,9 @@ def _document(parent, statement, records):
         "source": SOURCE,
         "pisa_version": header["pisa_version"],
     }
+    if binding_rule:
+        context["reported_assembly_id"] = header["assembly"]["id"]
+        context["binding_rule"] = binding_rule
     return {
         "format": PISA_INTERFACE_FORMAT,
         "id": f"sabueso:tile/interface/{subject}",

@@ -101,7 +101,11 @@ class FixturePDBePISAClient:
 @arg_digest()
 @capture_acquisitions
 def get_assembly(identifier, assembly_id, client=None, skip_digestion=False):
-    """Return the original PISA assembly response and declared method version."""
+    """Read the requested outer assembly ID, retaining PISA's own nested ID.
+
+    This standalone record does not establish copy correspondence. Use
+    ``entry.assembly(assembly_id, pisa=True)`` to check a deposited assembly.
+    """
     pdb_id = rcsb.pdb_accession(identifier)
     assembly_id = digest_assembly_id(assembly_id)
     payload, retrieved = online(client, OnlinePDBePISAClient).assembly(

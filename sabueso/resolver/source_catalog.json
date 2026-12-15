@@ -6129,7 +6129,12 @@
     "recovery_inputs": {
      "repository": [
       "temp_data/pdbe_pisa/assembly__1TCD__1.json",
-      "temp_data/pdbe_pisa/interface__1TCD__1__1.json"
+      "temp_data/pdbe_pisa/interface__1TCD__1__1.json",
+      "temp_data/pdbe_pisa/assembly__5ZFX__1.json",
+      "temp_data/pdbe_pisa/assembly__5ZFX__2.json",
+      "temp_data/pdbe_pisa/interface__5ZFX__1__1.json",
+      "temp_data/pdbe_pisa/interface__5ZFX__2__1.json",
+      "temp_data/pdbe_pisa/assembly__1TPD__2.json"
      ],
      "local_only": []
     },
@@ -6544,7 +6549,8 @@
       "temp_data/rcsb_structural_context/rcsb_headers/2JK2.xml.gz",
       "temp_data/rcsb_versions/pdb_00003q37_xyz-no-atom_v1-3.xml.gz",
       "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v1-2.xml.gz",
-      "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz"
+      "temp_data/rcsb_versions/pdb_00004hhb_xyz-no-atom_v2-0.xml.gz",
+      "temp_data/rcsb_structural_context/rcsb/5ZFX.json"
      ],
      "local_only": []
     },

@@ -82,7 +82,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [PDB-REDO](https://pdb-redo.eu/) | 2 / 2 | none declared | 2 / 0 |
 | [PDBe Validation](https://www.ebi.ac.uk/pdbe/api/) | 1 / 1 | none declared | 0 / 2 |
 | [PDBe-KB](https://www.ebi.ac.uk/pdbe/pdbe-kb) | 2 / 0 | `ligand_sites`, `interfaces` | 0 / 0 |
-| [PDBePISA](https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite) | 2 / 0 | none declared | 2 / 0 |
+| [PDBePISA](https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite) | 2 / 0 | none declared | 7 / 0 |
 | [PDBTM](https://pdbtm.unitmp.org/) | 1 / 1 | none declared | 0 / 1 |
 | [Pharos / TCRD (IDG)](https://pharos.nih.gov/) | 1 / 1 | none declared | 0 / 3 |
 | [PHI-base](https://phi-base.org/) | 1 / 1 | `phi_base` | 0 / 0 |
@@ -90,7 +90,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [ProBiS-Database](http://probis.cmm.ki.si/?what=database) | 1 / 1 | none declared | 0 / 1 |
 | [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 2 / 0 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | 1 / 1 | none declared | 0 / 0 |
-| [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 54 / 0 |
+| [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 55 / 0 |
 | [Reactome](https://reactome.org/) | 1 / 1 | `reactome` | 0 / 0 |
 | [Rhea](https://www.rhea-db.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |

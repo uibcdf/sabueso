@@ -24,6 +24,39 @@ classification is inferred.
 The [work order](CONTINUATION_PLAN_20261104.md#interface-work-and-the-return-to-recognition)
 tracks provider comparisons separately from the native recognition work.
 
+## PDBePISA assembly identifiers on 5ZFX
+
+For [Forgejo #176](https://git.uibcdf.org/MolI/sabueso/issues/176) the
+[PISA-lite API](https://www.ebi.ac.uk/pdbe/news/improved-macromolecular-interactions-data-pisa-lite)
+returned the following results on 2026-12-14 in Mexico City.
+
+| RCSB 5ZFX revision 1.1 | Outer ID | Inner ID | Composition | Interface 1 | Area |
+| --- | --- | --- | --- | --- | --- |
+| [Assembly 1](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/5zfx/1) | 1 | 1 | `AB[MG](2)` | A/B | 1612.98 Å² |
+| [Assembly 2](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/5zfx/2) | 2 | 1 | `CD` | C/D | 1646.17 Å² |
+
+The grouped [first](https://www.ebi.ac.uk/pdbe/api/pisa/interfaces/5zfx/1)
+and [second](https://www.ebi.ac.uk/pdbe/api/pisa/interfaces/5zfx/2) responses
+matched each individual interface in full after JSON decoding. All shared
+summary fields agreed, including `mmsize` against `macromolecular_size`.
+The grouped response bytes had SHA-256
+`fb4247ada0d2e02c06b304554dccf882eff61dbc6f72f42ad34661d0612a2bbb`
+and `4fbb436817ad1be81d015674b6ae09b8e671a8da402ca5b6116e6175474ceb49`.
+Only the standalone captures and RCSB entry are required for replay.
+The public `sab.get_tile("pdb_id:5ZFX")` call and both
+`entry.assembly(number, pisa=True).interface(1)` selections also ran
+against the live services. Replaying that recording through
+`RetrievalArchive` with socket connections blocked reproduced both
+interface pins exactly. Fresh independent retrievals have their own
+timestamps and pins.
+
+The three 1TPD summaries also repeated inner ID 1. The monomer in
+[1TPD/2](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/1tpd/2) remains
+readable on its own and falls outside the [dimer check](../docs/content/user/sites_and_interfaces.md#read-the-two-pdbepisa-assembly-identifiers).
+The [regression tests](../tests/core/test_pisa_assembly_scope_offline.py)
+cover both 5ZFX captures, exchanged reports, incorrect copies, altered
+operations and resealed assembly and detached interface Tiles.
+
 ## EPPIC and PDBePISA on 1TCD
 
 The [offline comparison](../docs/content/user/sites_and_interfaces.md#look-for-eppic-candidates-for-a-pisa-interface)

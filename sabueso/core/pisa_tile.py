@@ -6,6 +6,7 @@ from sabueso.mappings.pdbe_pisa import CONTACTS, SOURCE, assertions
 from sabueso.tools.db import pdbe_pisa
 
 from .errors import ConnectorError, StorageError
+from .pisa_scope import check_numbering
 from .snapshot import canonical_json
 
 FIELDS = ("pisa_summary", "pisa_interfaces")
@@ -31,9 +32,9 @@ def check_declaration(declaration, entry, records):
     stated_count = (declaration.get("pdbx_struct_assembly") or {}).get(
         "oligomeric_count"
     )
-    native_count = records[0]["record"][entry.lower()]["assembly"].get(
-        "macromolecular_size"
-    )
+    header = records[0]["record"][entry.lower()]
+    rule = check_numbering(header, declaration, records[1:])
+    native_count = header["assembly"].get("macromolecular_size")
     if (
         type(stated_count) is int
         and native_count is not None
@@ -58,6 +59,7 @@ def check_declaration(declaration, entry, records):
                 raise ConnectorError(
                     "PISA reports a contact outside the deposited assembly labels."
                 )
+    return rule
 
 
 def _extend(document, records):
@@ -184,6 +186,7 @@ def pisa_summary(tile, pin, *, cite):
         assembly = report["assembly"]
         return {
             "assembly_id": report["assembly_id"],
+            "reported_assembly_id": assembly["id"],
             "pisa_version": report["pisa_version"],
             "interface_count": assembly["interface_count"],
             "composition": assembly.get("composition"),

@@ -1,5 +1,6 @@
 """Exact PISA report admission and source support for one PDB assembly."""
 
+import re
 from copy import deepcopy
 from math import isfinite
 
@@ -35,9 +36,11 @@ def validate(payload, pdb_id, assembly_id, interface_id=None):
             report = payload[pdb_id.lower()]
             assembly = report["assembly"]
             buried_area = assembly.get("buried_surface_area")
+            # The endpoint is keyed by the outer ID. PISA-lite can repeat the
+            # inner number across assemblies. Tile binding checks the copies.
             if (
                 report["assembly_id"] != assembly_id
-                or assembly["id"] != assembly_id
+                or not re.fullmatch(r"[1-9][0-9]*", assembly["id"])
                 or not _count(assembly["interface_count"])
                 or not isinstance(report["pisa_version"], str)
                 or not report["pisa_version"]

@@ -372,6 +372,37 @@ or its identifiers conflict, the acquisition raises a source error. For
 source-only reads use `pdbe_pisa.get_assembly` and `pdbe_pisa.get_interface`
 in `sabueso.tools.db`.
 
+### Read the two PDBePISA assembly identifiers
+
+In 5ZFX both PISA-lite reports contain `assembly.id="1"`. The outer
+`assembly_id` selects the deposited assembly. Read the two numbers separately.
+
+```python
+import sabueso as sab
+
+entry = sab.get_tile("pdb_id:5ZFX")
+assembly = entry.assembly("2", pisa=True)
+summary = assembly.get(pisa_summary=True, output="both")
+print(summary.value["assembly_id"], summary.value["reported_assembly_id"])  # 2 1
+print(summary.value["composition"])  # CD
+interface = assembly.interface(1)
+print(interface.get(interface_context=True)["binding_rule"])
+print(interface.get(interface_area=True))
+```
+
+The [first report](https://www.ebi.ac.uk/pdbe/api/pisa/interfaces/5zfx/1)
+describes A/B. The [second report](https://www.ebi.ac.uk/pdbe/api/pisa/interfaces/5zfx/2)
+describes C/D. Each numbers its interface 1. For differing identifiers,
+`pisa_identity_dimer_binding@1` covers the observed PISA 2.0 case with inner
+ID 1, two protein chains, a plain two-letter composition and one interface.
+It checks a single identity operation, one occurrence of each chain and
+agreement across participants, author chains and both asym labels in the
+contacts. The original values and citations survive reopening.
+
+When this check cannot establish the association, the assembly request
+raises `ConnectorError`. Its `extra` includes the two IDs and the reason.
+The standalone source functions still let you read valid reports separately.
+
 ### Keep one interface as a Tile
 
 Start with a PDB entry and explicitly request the PISA report for the
