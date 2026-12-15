@@ -1,5 +1,6 @@
 """Source-scoped functional statements and measurements on one protein Card."""
 
+import re
 from collections import defaultdict
 from copy import deepcopy
 
@@ -22,6 +23,41 @@ def _supported_items(answer):
     ]
 
 
+# A topic index locates wording inside the original annotation. Never use
+# these terms to decide polarity, causation, severity or kinetic equivalence.
+_TOPIC_TERMS = {
+    "binding": r"binding|affinity",
+    "stability": r"stability|unstable|destabili[sz]ation|thermolabile|thermostability",
+    "oligomerization": r"(?:homo|hetero)?(?:dimer|trimer|tetramer|oligomer)(?:s|ic|i[sz]ation)?",
+    "expression": r"expression|expressed",
+    "activity": r"activity|activities|catalysis|catalytic",
+}
+_TOPIC_PATTERNS = {
+    topic: re.compile(r"\b(?:" + terms + r")\b", re.IGNORECASE)
+    for topic, terms in _TOPIC_TERMS.items()
+}
+
+
+def _topics(parts):
+    """Index explicit words only, including negations and joint statements."""
+    index = defaultdict(list)
+    unmatched = []
+    for i, text in enumerate(parts):
+        found = [
+            name for name, pattern in _TOPIC_PATTERNS.items() if pattern.search(text)
+        ]
+        if not found:
+            unmatched.append(i)
+        for topic in found:
+            index[topic].append(i)
+    return {
+        "rule": "mutation_description_topics@1",
+        "basis": "literal_terms_in_description_parts",
+        "part_indices": dict(index),
+        "unindexed": unmatched,
+    }
+
+
 def _change(card, item):
     """The entire feature carries the statement, including any combination."""
     description = item["annotation"].get("description")
@@ -40,14 +76,16 @@ def _change(card, item):
         )
     # Keep the literal context beside its parts. A semicolon is a reading
     # aid only. It never assigns an effect or a citation to one clause.
+    parts = (
+        [part.strip() for part in description.split(";") if part.strip()]
+        if support and isinstance(description, str)
+        else []
+    )
     return {
         **item,
         "support": support,
-        "description_parts": [
-            part.strip() for part in description.split(";") if part.strip()
-        ]
-        if support and isinstance(description, str)
-        else [],
+        "description_parts": parts,
+        "description_topics": _topics(parts),
     }
 
 

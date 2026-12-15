@@ -53,6 +53,14 @@ def test_conditional_variant_keeps_all_clauses_at_feature_scope(tmp_path):
         "changed protein homodimerization activity",
     ]
     assert "temperature-dependent" in change["description_parts"][3]
+    topics = change["description_topics"]
+    assert topics["rule"] == "mutation_description_topics@1"
+    assert topics["part_indices"] == {
+        "activity": [1, 2, 3],
+        "oligomerization": [2, 3],
+        "stability": [3],
+    }
+    assert topics["unindexed"] == [0, 4]
     (support,) = change["support"]
     assert support["sequence_version"] == 4
     assert support["eco"][0]["id"] == "18562316"
@@ -99,6 +107,28 @@ def test_disagreement_stays_visible_with_separate_support():
         "Synthetic alternative description"
     ]
     assert len(by_source["UniProt"]["description_parts"]) == 5
+    assert by_source["Literature"]["description_topics"]["part_indices"] == {}
+
+
+def test_topics_keep_null_conditional_and_unrecognized_wording():
+    from sabueso.core.functional_effects import _topics
+
+    assert _topics([])["part_indices"] == {}
+    result = _topics(
+        [
+            "no effect on binding",
+            "expression depends on conditions",
+            "interactivity",
+            "reduced affinity and stability",
+        ]
+    )
+    assert result["part_indices"] == {
+        "binding": [0, 3],
+        "expression": [1],
+        "stability": [3],
+    }
+    assert result["unindexed"] == [2]
+    assert "direction" not in result
 
 
 def test_regulation_on_card_deck_and_direct_query():

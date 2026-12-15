@@ -868,6 +868,10 @@ class ProteinQueries(_FamilyQueries):
         """Read explicit activator declarations and their source-specific references."""
         return self._get("activators", options)
 
+    def binding_sites(self, **options):
+        """Read each binding annotation, aggregate and individual instance separately."""
+        return self._get("binding_sites", options)
+
     def reported_ligands(self, **options):
         """Read ligand records with their sites and measurements by tested form."""
         return self._get("reported_ligands", options)
@@ -883,6 +887,10 @@ class ProteinQueries(_FamilyQueries):
     def mutation_effects(self, **options):
         """Read conditional, null and other reported effects on the original changes."""
         return self._get("mutation_effects", options)
+
+    def interface_mutations(self, **options):
+        """Read the reported mutant and reference values for each binding experiment."""
+        return self._get("interface_mutations", options)
 
     def kinetic_participants(self, **options):
         """Read parameters and their participant assignments per kinetic experiment."""

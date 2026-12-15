@@ -231,3 +231,58 @@ def test_the_public_function_returns_the_rows_in_the_envelope():
     assert result["source"] == "SKEMPI" and result["version"] == "2.0"
     assert len(result["record"]["rows"]["1BRS"]) == 94
     assert result["record"]["missing"] == ["9XYZ"]
+
+
+def test_interface_property_keeps_reference_units_and_full_mutation_sets(
+    resolver, monkeypatch
+):
+    def blocked(*args, **kwargs):
+        pytest.fail("Unexpected remote request")
+
+    monkeypatch.setattr("socket.socket.connect", blocked)
+    card = _card(resolver, ["1BRS"])
+    stored = card.get("annotations.interface_mutations")["value"]
+    answer = card.proteins.interface_mutations(output="both")
+    assert answer.status == "known" and len(answer.value) == len(stored) == 105
+    assert answer.value == card.get(interface_mutations=True)
+    assert any(len(r["mutations"]) > 1 for r in answer.value)
+    for index, (item, original) in enumerate(zip(answer.value, stored)):
+        assert item["publication_ref"] == original.get("reference")
+        assert item["comparison_scope"] == "whole_mutation_set"
+        assert item["effect_scope"] == "complex_binding"
+        assert item["mutations"] == original["mutations"]
+        assert item["source_assertion_ids"] == [
+            s.assertion_id for s in answer.sources if index in s.item_indices
+        ]
+        if item["positions"]:
+            assert item["reference"] == "uniprot:P00648"
+            assert set(item["positions"]) == {
+                m["location"]["start"]
+                for m in original["mutations"]
+                if m["on"] == "this_protein" and "location" in m
+            }
+        if "ddg" in item:
+            assert item["ddg_rule"] == "binding_ddg@1"
+            assert item["ddg"].to("kilocalorie/mole").magnitude == pytest.approx(
+                _ddg_for_test(original)
+            )
+            assert "ddg" not in original
+    (direct,) = sabueso.get(
+        "P00648",
+        interface_mutations=True,
+        uniprot_client=FixtureUniProtClient("temp_data"),
+        skempi_client=FixtureSKEMPIClient("temp_data"),
+    )
+    assert direct == _card(resolver).get(interface_mutations=True)
+    assert not any(item["positions"] for item in direct)
+
+
+def _ddg_for_test(item):
+    return round(
+        1.98720425864083e-3
+        * item["temperature"]["value"]
+        * math.log(
+            item["affinity"]["mutant"]["value"] / item["affinity"]["wild_type"]["value"]
+        ),
+        6,
+    )

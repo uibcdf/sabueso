@@ -394,3 +394,95 @@ def test_example_keeps_brenda_roles_separate_from_assay_and_site_indices(
     page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
     assert "protein_ligand_report@2" in page and "BRENDA enzyme modulators (4)" in page
     assert "https://pubmed.ncbi.nlm.nih.gov/15321726/" in page
+
+
+def test_binding_sites_keep_instance_contacts_and_assay_support_separate(tc, ligands):
+    answer = tc.proteins.binding_sites(ligand_deck=ligands, output="both")
+    assert answer.selection_rule == "protein_binding_sites@1"
+    assert Counter(s["source"] for s in answer.value) == {
+        "UniProt": 2,
+        "PDBe-KB": 6,
+        "RCSB PDB": 8,
+    }
+    annotated = [s for s in answer.value if s["kind"] == "annotation"]
+    assert [s["positions"] for s in annotated] == [[12], [14]]
+    assert all(
+        s["ligand_ref"] is None and not s["ligand_measurements"] for s in annotated
+    )
+    rows = [(i, s) for i, s in enumerate(answer.value) if BTS in s["ligand_records"]]
+    (_, aggregate), (index, instance) = rows
+    assert aggregate["kind"] == "aggregate" and aggregate["chains"] is None
+    assert instance["kind"] == "instance" and instance["ligand"]["asym_id"] == "J"
+    assert instance["structures"] == ["pdb:1SUX"]
+    assert instance["positions"] == aggregate["positions"] == [71, 75, 102]
+    assert instance["sequence_versions"] == [1]
+    assert instance["overlap_status"] == "computed" and not instance["overlaps"]
+    (sulfate,) = [
+        s
+        for s in answer.value
+        if s["kind"] == "aggregate" and "pdb.ligand:SO4" in s["ligand_records"]
+    ]
+    assert sulfate["ligand"]["record"] == "pdb.ligand:SO4"
+    assert sulfate["ligand_ref"].startswith("inchikey:")
+    assert any(
+        o["kind"] == "family_site"
+        and o["description"] == "catalytic triad"
+        and o["matched"] == [14]
+        for o in sulfate["overlaps"]
+    )
+    assert [(c["chain"], c["position"]) for c in instance["residues"]] == [
+        ("A", 71),
+        ("A", 75),
+        ("B", 102),
+    ]
+    assert instance["residues"][0]["min_distance"].to(
+        "angstrom"
+    ).magnitude == pytest.approx(3.351)
+    assert instance["measurement_scope"] == "ligand_only"
+    assert any(m["assay"] == "CHEMBL5138431" for m in instance["ligand_measurements"])
+    support = [s for s in answer.sources if index in s.item_indices]
+    assert {
+        s.name for s in support if s.assertion_id in instance["source_assertion_ids"]
+    } == {"RCSB PDB"}
+    assert len(instance["reference_assertion_ids"]) == 3
+    assert set(instance["reference_assertion_ids"]) <= {
+        s.assertion_id for s in support if s.name == "UniProt"
+    }
+    assert {"ChEMBL", "BindingDB"} <= {s.name for s in support}
+    assert any(s.capture_ref != tc.pinned_ref() for s in support)
+    assert all(MBC not in s["ligand_records"] for s in answer.value)
+    assert (
+        len(
+            {
+                s["ligand"]["asym_id"]
+                for s in answer.value
+                if s["kind"] == "instance" and s["ligand"]["comp_id"] == "SO4"
+            }
+        )
+        == 7
+    )
+
+
+def test_changed_instance_does_not_reuse_original_contact_support(tc):
+    altered = tc._detached_copy()
+    rel = next(
+        r
+        for r in altered.relationships("has_structure")
+        if r["object_ref"] == "pdb:1SUX"
+    )
+    stored = altered.relationship_store.get(rel["id"])
+    ligand = next(
+        item for item in stored["qualifiers"]["ligands"] if item["comp_id"] == "BTS"
+    )
+    ligand["instances"][0]["contacts"][0]["position"] = 96
+    answer = altered.get(binding_sites=True, output="both")
+    assert answer.status == "partial"
+    (record,) = [
+        s
+        for s in answer.value
+        if s["kind"] == "instance" and s["ligand"]["comp_id"] == "BTS"
+    ]
+    assert record["contact_status"] == "unverified"
+    assert record["positions"] is None and record["source_assertion_ids"] == []
+    assert record["overlap_status"] == "not_computed"
+    assert record["overlaps"] == []

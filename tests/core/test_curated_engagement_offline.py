@@ -64,6 +64,11 @@ def test_shared_residues_corroborate_the_observed_site(bts):
     assert (curated["mechanism"], curated["publication"]) == ("non_covalent", PAPER)
     # The observed site stays as PDBe-KB states it, next to the curated one.
     assert any(i["ligand_ref"] == "pdb.ligand:BTS" for i in view["items"])
+    (reading,) = [s for s in card.get(binding_sites=True) if s["kind"] == "engagement"]
+    assert reading["positions"] == [71, 75, 102]
+    assert reading["source_assertion_ids"] == [record["source_assertion_id"]]
+    assert reading["record"]["publication"] == PAPER
+    assert reading["structures"] == []
 
 
 def test_other_residues_are_not_a_contradiction(bts):

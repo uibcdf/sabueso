@@ -1,5 +1,11 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+`binding_sites` and `interface_mutations` use the protein property census
+and its Boolean flag validation. A `ligand_deck` can supply identity links
+to a site query. A standalone interface mutation query rejects it.
+The direct getter uses the existing `skempi_client` digester. Selecting
+`interface_mutations` explicitly requests that source.
+
 [Whole-molecule lookup](../docs/content/user/sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
 accepts a loaded native MolSys and a selector or flat union of selectors.
 The `selection` digester permits nonnegative integer indices, nonempty strings,

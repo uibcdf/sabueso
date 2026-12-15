@@ -129,8 +129,14 @@ within the query, including repeated copies of that protein.
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
 | `ligand_measurements`, `binding_affinities` | ChEMBL and BindingDB, including UniChem lookups for BindingDB identities |
 | `reported_ligands` | The assay sources above and PDBe-KB ligand sites |
-| `functional_effects` | All the preceding sources |
+| `functional_effects` | ChEMBL, BindingDB, UniChem, PDBe-KB and BRENDA |
+| `binding_sites` | PDBe-KB. Add `road_sites` or `q_biolip_sites` for the corresponding provider rows and `ligand_measurements` for assay context. |
+| `interface_mutations` | SKEMPI. Use an explicitly enriched Card for deposited residue mappings. |
 | `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
+
+Read [site observations](bioactivities.md#read-binding-sites-by-source) and
+[mutation comparisons](bioactivities.md#read-the-context-of-reported-mutations)
+separately when you need these additional views.
 
 To include SABIO-RK participant roles in a direct inhibitor query, explicitly
 request `kinetic_participants=True` or `enzyme_kinetics=True` in the same

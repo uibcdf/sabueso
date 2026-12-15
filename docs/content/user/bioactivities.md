@@ -33,6 +33,8 @@ for reading in columns["binding_affinities"] or []:
 | `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
 | `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
+| `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
+| `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `kinetic_participants` | One kinetic experiment with its complete construct, conditions and links between parameters and reaction participants. Look here for a Ki from SABIO-RK. |
 | `mutation_effects` | One natural variant or experimental change with its complete description, including null and conditional statements. A change can lack an effect description. |
 | `activity_regulation`, `catalytic_activity` | One regulatory statement or reaction annotation. |
@@ -43,7 +45,7 @@ A requested source may have failed or be missing from an archive.
 A partial list can still contain useful observations. A source outside
 the requested scope remains `not_queried`.
 
-For the complete inventory, `card.get(functional_effects=True)` returns
+For the combined functional report, `card.get(functional_effects=True)` returns
 the same dictionary as `card.functional_effects()`. This includes the
 source coverage, conflicts, exclusions, rules and indexes. To supply
 additional identity links use `ligand_deck=molecules` on the getter, or
@@ -51,6 +53,84 @@ bind the Deck once with `query = card.query(ligand_deck=molecules)`.
 Then `query.proteins.inhibitors()` and `query.proteins.reported_ligands()`
 share the captured inventory. Citations from a ligand Card retain its
 own capture reference.
+
+## Read binding sites by source
+
+Start with an accession for UniProt annotations and PDBe-KB aggregates.
+Select deposits explicitly when you also want individual ligand contacts.
+
+```python
+basic = sab.get("P52270", binding_sites=True)[0]
+card = sab.get_card("P52270", ligand_sites=True, structures=["1SUX"])
+sites = card.proteins.binding_sites()
+for site in sites or []:
+    print(
+        site["source"],
+        site["structures"],
+        site["ligand"],
+        site["positions"],
+        site["chains"],
+    )
+answer = card.get(binding_sites=True, output="both")
+```
+
+Each row represents one source observation. The same ligand can occur
+several times, including on different chains. A PDBe-KB aggregate may
+cover several deposits. Look at `kind`, `structures`, `residues` and
+`source_assertion_ids` before counting sites. A generic substrate annotation
+can have no specific compound. An RCSB `instance` identifies the ligand by
+`comp_id` and `asym_id`. Only verified deposited contacts supply canonical
+positions. Check `contact_status` on those rows. `sequence_versions` and
+`reference_assertion_ids` identify the canonical reference used for placement.
+On a PDBe-KB aggregate, `recorded_residues` preserves the original spans
+even when canonical placement fails.
+
+For additional sources, build the Card with `road=True` or `q_biolip=True`.
+Their rows keep `site_id`, the available `assembly_id` and the original
+`record`. Read `residues` in the source numbering. Their `positions` are
+`None` because a matching residue number alone gives no canonical mapping.
+Use `annotated_active_sites` for the catalytic annotations themselves.
+`overlaps` lists shared positions with comparable active or family sites.
+Read `overlap_status` to distinguish `computed`, `partial` and `not_computed`.
+
+With a loaded system, `deck.proteins.binding_sites(molecular_system=molsys)`
+returns one list per selected protein copy. A placement locates a reported
+position on the sequence of that copy. It leaves occupancy unresolved.
+
+To include assay context, request `ligand_measurements=True` alongside
+`binding_sites=True` in a direct query, or use a Card with those assays.
+A ligand Deck can supply additional identity links. Each linked measurement
+keeps its own support. The scope `ligand_only` means that the assay concerns
+that ligand. Assigning a measurement to this particular site would require
+a separate source statement.
+
+## Read the context of reported mutations
+
+```python
+changes = sab.get("P60174", mutation_effects=True)[0]
+for change in changes or []:
+    index = change["description_topics"]["part_indices"]
+    if index.get("stability"):
+        print(change["positions"], change["annotation"]["description"])
+
+complex_card = sab.get_card("P00648", skempi=True, structures=["1BRS"])
+comparisons = complex_card.get(interface_mutations=True, output="both")
+```
+
+`description_topics` indexes literal mentions of `activity`, `binding`,
+`expression`, `oligomerization` and `stability` in `description_parts`.
+Indices start at zero. One part can have several topics. `unindexed` keeps
+the remaining indices. Read the complete description for negations,
+conditions and combined changes. For example, the activity index for
+P60174 position 105 includes a statement of no effect.
+
+`interface_mutations` returns SKEMPI comparisons for the complete mutation
+set and complex partners. Each row keeps `publication_ref`, the affinities,
+temperature and any bounds. `ddg_rule` identifies a derived ΔΔG, and
+`ddg_basis` explains unavailable results. The scope is complex binding.
+A change in catalytic activity needs independent support.
+The direct query `sab.get("P00648", interface_mutations=True)` reads
+SKEMPI without loading deposits for residue mapping.
 
 ## Which ligands have a reported site, activity or affinity?
 

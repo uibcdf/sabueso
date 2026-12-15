@@ -81,6 +81,7 @@ def _options(
     q_biolip_client,
     sabio_rk_client,
     bindingdb_client,
+    skempi_client,
     ligand_deck,
     skip_digestion=False,
 ):
@@ -391,6 +392,7 @@ def get(
     q_biolip_client=None,
     sabio_rk_client=None,
     bindingdb_client=None,
+    skempi_client=None,
     ligand_deck=None,
     skip_digestion=False,
     **flags,
@@ -404,11 +406,14 @@ def get(
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
+    Request interface_mutations for paired SKEMPI interface measurements.
     Request enzyme_modulators to read BRENDA roles after protein identification.
     Inhibitors and activators request BRENDA and ChEMBL. Ligand measurements
     and affinities request ChEMBL and BindingDB with identity lookups.
-    Reported ligands additionally request PDBe-KB sites. The full effects
-    report combines these requests. Include kinetic_participants or enzyme_kinetics
+    Binding sites request PDBe-KB and the UniProt annotations. Reported
+    ligands combine PDBe-KB with the assay sources. The functional_effects
+    report combines ligand and role requests. Request SKEMPI separately.
+    Include kinetic_participants or enzyme_kinetics
     explicitly to include SABIO-RK in a direct lookup.
     Request q_biolip_sites for assembly sites attributed to a single accession.
     Request enzyme_kinetics for SABIO-RK entries under the HITS terms for
@@ -441,6 +446,7 @@ def get(
         q_biolip_client,
         sabio_rk_client,
         bindingdb_client,
+        skempi_client,
         ligand_deck,
         skip_digestion=skip_digestion,
     )
@@ -451,6 +457,7 @@ def get(
         ligand_deck=check_ligand_deck(ligand_deck, keys),
         chembl_client=chembl_client,
         bindingdb_client=bindingdb_client,
+        skempi_client=skempi_client,
         unichem_client=unichem_client,
     )
     hints = digest_hints(hints)

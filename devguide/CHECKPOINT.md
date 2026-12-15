@@ -8,6 +8,26 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## ClinVar coverage and saved comparisons
+
+For [Forgejo #180](https://git.uibcdf.org/MolI/sabueso/issues/180),
+[90b75397](https://git.uibcdf.org/MolI/sabueso/commit/90b753971e4a21c4a13da4ff31f62c6254097e7c)
+preserves limits on the selected variants. The
+[offline control](../tests/core/test_clinvar_offline.py) for P60174 reads
+21 of 249 variants. The new capture is partial and cites all 21 original
+assertions. A conflict still takes precedence. An earlier pin lacking a
+selected cut keeps its original interpretation. Saving the coverage and
+a comparison against the earlier representation also exposed a catalogue
+gap. The verifier now supports the original catalogue and the extended
+one with BRENDA, ROAD, Q-BioLiP and SABIO-RK. Both views reopened with
+the original decisions and without a live lookup.
+
+A separate [gnomAD control](../tests/core/test_gnomad_offline.py) for
+P60174 reproduced the same gap with `gnomad={"limit": 5}`. The selected
+list retains five of 15 protein changes, its GRCh38 scope and partial
+coverage. The complete control retains all 15. The other gnomAD fields
+remain unqueried.
+
 ## WormBase ParaSite translations
 
 [Forgejo #179](https://git.uibcdf.org/MolI/sabueso/issues/179) adds
@@ -36,6 +56,16 @@ leaves selection to the caller. See also the separate
 [WormBase ParaSite control](pending_proposals/wormbase_parasite.md).
 
 ## TcTIM ligands and activity
+
+On 2026-12-15 the [site getter](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
+returned 44 source observations for P52270 in a combined offline read.
+The UniProt and PDBe-KB fixtures gave two annotations and six aggregates.
+The 1SUX deposit added eight ligand instances. The [shared originals](README.md#shared-development-data)
+added one ROAD record and 27 Q-BioLiP rows. ROAD reported three residues
+for BTS and Q-BioLiP two. These are observations under different source
+definitions. Preserve both lists. With ChEMBL, BindingDB and UniChem
+fixtures the entire answer, including citations, reopened identically
+from SQLite with networking blocked.
 
 On 2026-12-15 the [direct protein getter](../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession)
 returned nine inhibitor declarations from ChEMBL and four from BRENDA for
@@ -169,8 +199,6 @@ The [shared bundle](README.md#shared-development-data) at
 HTML, `tctim_modulators.tsv` and an independent UniProt/BRENDA archive.
 The assay and site TSV still matches the earlier file byte for byte.
 Chrome opened the four roles and retained one Kd match in 262 entries.
-The separate [ClinVar coverage issue](https://git.uibcdf.org/MolI/sabueso/issues/180)
-tracks a cut reported only at request level in the existing ClinVar reader.
 
 The [report](../docs/content/user/bioactivities.md) and
 [offline export](../examples/user_journeys/tctim_ligands.py) use P52270.

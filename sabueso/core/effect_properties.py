@@ -6,6 +6,7 @@ from dataclasses import replace
 
 from sabueso._private.argdigest.argument.ligand_deck import digest_ligand_deck
 
+from . import binding_sites
 from .functional_effects import (
     PARTICIPANT_RULE,
     RULE,
@@ -20,6 +21,7 @@ from .ligand_report import ligand_report
 from .molecular_properties import (
     PropertyAnswer,
     _add_support,
+    _card_annotation_list,
     _citations,
     _enzyme_kinetics,
     sequence_changes,
@@ -28,7 +30,7 @@ from .molecular_properties import (
 ROLES = {"inhibitors": "inhibitor", "activators": "activator"}
 MEASUREMENTS = {"binding_affinities", "ligand_measurements"}
 LIGANDS = MEASUREMENTS | {"reported_ligands"}
-REPORTS = LIGANDS | ROLES.keys() | {"functional_effects"}
+REPORTS = LIGANDS | ROLES.keys() | {"functional_effects", "binding_sites"}
 
 
 def check_ligand_deck(deck, keys):
@@ -59,7 +61,7 @@ class EffectReadings:
     def report(self, card, pin, key):
         if pin not in self._ligands:
             self._ligands[pin] = ligand_report(card, self.deck)
-        if key in LIGANDS:
+        if key in LIGANDS or key == "binding_sites":
             return self._ligands[pin]
         if key == "functional_effects":
             return functional_effects(card, self.deck, base=self._ligands[pin])
@@ -83,6 +85,50 @@ def _mutations(card, pin, cite):
         sources=answer.sources if cite else [],
         status="conflicting" if disputed else answer.status,
         selection_rule=RULE,
+    )
+
+
+def _interface_mutations(card, pin, cite):
+    """Read a complete SKEMPI row, keeping its comparator and partner scope."""
+    from .interface_mutations import FIELD, _ddg
+    from .interface_mutations import RULE as DDG_RULE
+    from .ligand_site_scope import reference
+    from .quantities import is_quantity_node, to_quantity
+
+    answer = _card_annotation_list(card, pin, cite=True, path=FIELD)
+    canonical = reference(card)
+    items = _supported_items(answer)
+    for item in items:
+        positions = {
+            m["location"]["start"]
+            for m in item.get("mutations", [])
+            if m.get("on") == "this_protein" and "location" in m
+        }
+        item["positions"] = (
+            sorted(positions)
+            if positions and canonical["status"] == "comparable"
+            else None
+        )
+        item["publication_ref"] = item.pop("reference", None)
+        item["reference"] = canonical["sequence_ref"] if item["positions"] else None
+        item["effect_scope"] = "complex_binding"
+        item["comparison_scope"] = "whole_mutation_set"
+        item.update(_ddg(item))
+        if "ddg" in item:
+            item["ddg_rule"] = DDG_RULE
+        for field in ("ddg", "temperature"):
+            if field in item:
+                item[field] = to_quantity(item[field])
+        for field in ("affinity", "kinetics", "thermodynamics"):
+            block = item.get(field, {})
+            for key, value in block.items():
+                if is_quantity_node(value):
+                    block[key] = to_quantity(value)
+    return replace(
+        answer,
+        value=items if answer.value is not None else None,
+        sources=answer.sources if cite else [],
+        selection_rule="protein_interface_mutations@1",
     )
 
 
@@ -130,6 +176,15 @@ def _citations_for(card, pin, deck, key, rows, report):
     for index, row in enumerate(rows):
         if key in {"reported_ligands", "functional_effects"}:
             _add_support(protein, dict.fromkeys(_ligand_support(row)), index)
+        elif key == "binding_sites":
+            refs = dict.fromkeys(row["source_assertion_ids"])
+            refs.update(dict.fromkeys(row["reference_assertion_ids"]))
+            for overlap in row["overlaps"]:
+                if ref := overlap["source_assertion_id"]:
+                    refs[ref] = None
+            for measurement in row["ligand_measurements"]:
+                refs.update(dict.fromkeys(measurement["source_assertion_ids"]))
+            _add_support(protein, refs, index)
         else:
             _add_support(protein, row["source_assertion_ids"], index)
         identity = row.get("identity") or identities.get(row.get("ligand_ref"), {})
@@ -170,6 +225,17 @@ def _coverage(report, key):
     rows = report["coverage"]
     if key == "functional_effects":
         return rows
+    if key == "binding_sites":
+        return [
+            r
+            for r in rows
+            if r["area"]
+            not in {
+                "relationships.has_bioactivity",
+                "annotations.enzyme_kinetics",
+                "annotations.enzyme_modulators",
+            }
+        ]
     if key in ROLES:
         return [
             r
@@ -236,9 +302,13 @@ def read_effect(card, pin, key, *, cite, readings=None):
         return _mutations(card, pin, cite)
     if key == "kinetic_participants":
         return _participants(card, pin, cite)
+    if key == "interface_mutations":
+        return _interface_mutations(card, pin, cite)
     readings = readings or EffectReadings(None, detach=False)
     report = readings.report(card, pin, key)
-    if key in ROLES:
+    if key == "binding_sites":
+        rows = binding_sites.binding_sites(card, report)
+    elif key in ROLES:
         rows = report["by_role"][ROLES[key]]
     elif key in MEASUREMENTS:
         rows = [
@@ -256,14 +326,23 @@ def read_effect(card, pin, key, *, cite, readings=None):
     coverage = _coverage(report, key)
     value = report if key == "functional_effects" else rows
     status = _state(card, report, key, value, coverage)
+    if (
+        key == "binding_sites"
+        and status == "known"
+        and any(not row["source_assertion_ids"] for row in rows)
+    ):
+        status = "partial"
+    rule = report["rule"]
+    if key == "binding_sites":
+        rule = binding_sites.RULE
+    elif key in MEASUREMENTS:
+        rule = f"protein_{key}@1"
+    elif key in ROLES:
+        rule = RULE
     return PropertyAnswer(
         value if value or status == "not_stated" else None,
         _citations_for(card, pin, readings.deck, key, rows, report) if cite else [],
         status=status,
         coverage=coverage,
-        selection_rule=f"protein_{key}@1"
-        if key in MEASUREMENTS
-        else RULE
-        if key in ROLES
-        else report["rule"],
+        selection_rule=rule,
     )

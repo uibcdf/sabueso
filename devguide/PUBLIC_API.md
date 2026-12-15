@@ -2,6 +2,12 @@
 
 ## Molecular inventories and source Tiles
 
+- [Binding sites](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
+  expose one observation per source grouping through `binding_sites`.
+  Read `positions` on the verified reference and `residues` on the provider
+  axis. `interface_mutations` exposes SKEMPI rows and derived binding changes.
+  Read both through the same protein property API.
+
 - [Functional effects](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
   use the [property census](../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
   across `card.get`, `deck.get`, bound queries and `sabueso.get`.

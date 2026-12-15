@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Preserve the scope of each binding observation (2026-12-15)
+
+`protein_binding_sites@1` keeps source groupings, original axes and independent
+ligand measurements. A PDBe-KB aggregate, a bound instance and an annotation
+do not share an implied identity. Keep a site as a property row until a
+source supplies a durable record with a use case for independent reopening.
+`mutation_description_topics@1` indexes literal mentions, including negated
+ones. `protein_interface_mutations@1` retains the whole SKEMPI comparison,
+including partners and unmapped changes. Derive binding ΔΔG only under
+`binding_ddg@1`. Assigning a catalytic effect requires separate support.
+
+## Keep selected list limits on their original support (2026-12-15)
+
+For [Forgejo #180](https://git.uibcdf.org/MolI/sabueso/issues/180),
+retain an explicit ClinVar or gnomAD cut and its counts on the assertions supporting
+the selected list. Apply the existing `knowledge_state@5` rule. A separate
+request cannot change that list's state. Keep historical pins intact.
+Check saved coverage and comparisons against the full original catalogue
+or the extended frozen catalogue, independently of live enrichers.
+
 ## Read functional effects through the protein census (2026-12-15)
 
 Use a common property name on Card, Deck, bound and direct reads. Keep

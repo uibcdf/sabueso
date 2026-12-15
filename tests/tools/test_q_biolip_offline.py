@@ -119,6 +119,12 @@ def test_card_report_deck_direct_and_storage_preserve_both_relevance_flags(tmp_p
     assert fact["asserted_value"]["csv"]["Binding MOAD"] == "ic50=1uM"
     report = card.ligand_report()
     assert report["rule"] == "protein_ligand_report@4"
+    sites = [s for s in card.proteins.binding_sites() if s["source"] == "Q-BioLiP"]
+    assert len(sites) == 3
+    assert [s["assembly_id"] for s in sites] == [v["assembly_id"] for v in answer.value]
+    assert all(s["positions"] is None for s in sites)
+    assert sites[-1]["ligand_ref"] is None and sites[-1]["ligand"]["comp_id"] is None
+    assert sites[0]["residues"] == answer.value[0]["pdb_residues"]
     assert report["by_action"] == report["by_endpoint"] == {}
     (item,) = report["items"]
     assert item["site_status"] == "reported_unmapped"

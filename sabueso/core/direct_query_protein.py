@@ -112,6 +112,7 @@ class ProteinLookup:
         ligand_deck=None,
         chembl_client=None,
         bindingdb_client=None,
+        skempi_client=None,
         unichem_client=None,
     ):
         self.msm = msm
@@ -131,7 +132,10 @@ class ProteinLookup:
         self._values = {}
         self._interface_cards = {}
         self._effects = cache(self._effect_answers)
-        self._effect_keys = set(keys).intersection(REPORTS | {"kinetic_participants"})
+        self.skempi_client = skempi_client
+        self._effect_keys = set(keys).intersection(
+            REPORTS | {"kinetic_participants", "interface_mutations"}
+        )
         if self._effect_keys:
             self._effect_keys.update(
                 set(keys)
@@ -242,12 +246,14 @@ class ProteinLookup:
             )
         if measurements:
             options.update(bindingdb={}, **self._assay_clients)
-        if full or "reported_ligands" in keys:
+        if full or keys & {"reported_ligands", "binding_sites"}:
             options.update(ligand_sites=True, pdbe_kb_client=self.pdbe_kb_client)
         if roles or "enzyme_modulators" in keys:
             options.update(brenda=True, brenda_client=self.brenda_client)
         if keys & {"enzyme_kinetics", "kinetic_participants"}:
             options.update(sabio_rk=True, sabio_rk_client=self.sabio_rk_client)
+        if "interface_mutations" in keys:
+            options.update(skempi=True, skempi_client=self.skempi_client)
         if "road_sites" in keys:
             options.update(road=True, road_client=self.road_client)
         if "q_biolip_sites" in keys:

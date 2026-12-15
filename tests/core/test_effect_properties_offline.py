@@ -21,10 +21,12 @@ FLAGS = dict.fromkeys(
     (
         "inhibitors",
         "activators",
+        "binding_sites",
         "reported_ligands",
         "binding_affinities",
         "ligand_measurements",
         "mutation_effects",
+        "interface_mutations",
         "kinetic_participants",
         "catalytic_activity",
         "functional_effects",
@@ -259,3 +261,30 @@ def test_ligand_deck_contract_and_empty_selection():
         c.query().proteins.inhibitors(ligand_deck=Deck([]))
     assert sab.get("P52270", selection=[], inhibitors=True) == []
     assert c.get(inhibitors=True, output="both").status == "not_queried"
+
+
+def test_sites_acquire_only_pdbe_and_uniprot_and_preserve_copy_projection():
+    pdbe = pdbe_kb.FixturePDBeKBClient(DATA)
+    options = dict(uniprot_client=FixtureUniProtClient(), pdbe_kb_client=pdbe)
+    (single,) = sab.get("P52270", binding_sites=True, **options)
+    assert len(single) == 8
+    assert {s["source"] for s in single} == {"UniProt", "PDBe-KB"}
+    assert not any(s["ligand_measurements"] for s in single)
+    indices, copies = sab.get(
+        "1TCD",
+        selection=[1, 0, 1],
+        binding_sites=True,
+        return_indices=True,
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+        **options,
+    )
+    assert indices == [1, 0, 1]
+    for copy, index in zip(copies, indices):
+        (bts,) = [s for s in copy if s["ligand_ref"] == "pdb.ligand:BTS"]
+        assert bts["positions"] == [71, 75, 102]
+        assert all(
+            p["molecule_index"] == index and p["status"] == "placed"
+            for p in bts["placements"]
+        )
+        assert "pdb:1TCD" not in bts["structures"]
+    assert copies[0] == copies[2] and copies[0] != copies[1]

@@ -1,0 +1,260 @@
+"""One observation per declared site or contact instance, on its original axes."""
+
+from copy import deepcopy
+
+from .ligand_report import _annotation_ref, _original
+from .quantities import to_quantity
+
+RULE = "protein_binding_sites@1"
+
+
+def _record(
+    source,
+    kind,
+    ids,
+    *,
+    positions=None,
+    structures=(),
+    residues=None,
+    chains=None,
+    ligand=None,
+    **details,
+):
+    return {
+        "source": source,
+        "kind": kind,
+        "source_assertion_ids": list(ids),
+        "positions": positions,
+        "structures": list(structures),
+        "residues": residues,
+        "chains": chains,
+        "ligand": ligand,
+        **details,
+    }
+
+
+def _deposited_contacts(card, rel):
+    """Reproduce the published contact rule once per retained deposit."""
+    from sabueso.mappings.rcsb_ligand_contacts_v1 import map_contacts
+
+    for key in rel["source_assertion_ids"]:
+        assertion = _original(card, key, "relationships.has_structure")
+        if not assertion or assertion["source"]["name"] != "RCSB PDB":
+            continue
+        raw = assertion["asserted_value"]
+        if (
+            assertion.get("subject_ref") != rel["object_ref"]
+            or raw.get("object_ref") != rel["object_ref"]
+            or raw.get("subject_ref") != rel["subject_ref"]
+        ):
+            continue
+        inputs = raw.get("ligand_contact_inputs") or {}
+        if isinstance(inputs.get("polymer_entities"), list):
+            yield key, map_contacts(inputs["polymer_entities"])[1]
+
+
+def _instances(card, canonical, record, deposits):
+    """One exact deposit and ligand occurrence, never a union over chains."""
+    from .snapshot import canonical_json
+
+    rel = card.relationship_store.get(record["relationship_id"])
+    subject = rel["subject_ref"]
+    structure = record["structure_ref"]
+    if rel["id"] not in deposits:
+        deposits[rel["id"]] = list(_deposited_contacts(card, rel))
+    for ligand in rel["qualifiers"].get("ligands") or ():
+        code = ligand.get("comp_id")
+        if "pdb.ligand:" + str(code) != record["ligand_ref"]:
+            continue
+        instances = ligand.get("instances") or []
+        ids = [
+            key
+            for key, by_code in deposits[rel["id"]]
+            if canonical_json(by_code.get(code)) == canonical_json(instances)
+        ]
+        for instance in instances:
+            contacts = deepcopy(instance.get("contacts") or [])
+            if not contacts:
+                continue
+            positions = set()
+            for contact in contacts:
+                if contact.get("min_distance") is not None:
+                    contact["min_distance"] = to_quantity(contact["min_distance"])
+                position = contact.get("position")
+                if (
+                    ids
+                    and canonical["status"] == "comparable"
+                    and subject
+                    == canonical["sequence_ref"]
+                    == f"uniprot:{contact.get('uniprot')}"
+                    and type(position) is int
+                    and 0 < position <= canonical["length"]
+                ):
+                    positions.add(position)
+            yield _record(
+                "RCSB PDB",
+                "instance",
+                ids,
+                structures=[structure],
+                residues=contacts,
+                positions=sorted(positions) or None,
+                chains=instance.get("chains"),
+                contact_status="verified" if ids else "unverified",
+                contact_rule="rcsb_ligand_contacts@1",
+                ligand={
+                    "comp_id": ligand["comp_id"],
+                    "asym_id": instance.get("asym_id"),
+                    "name": ligand.get("description"),
+                },
+                relationship_id=rel["id"],
+            )
+
+
+def _external(source, site):
+    # Keep author numbering, insertion codes and generated chains in the
+    # native record. No numerical overlap with the canonical axis follows.
+    residues = site["binding_residues" if source == "ROAD" else "pdb_residues"]
+    return _record(
+        source,
+        "provider_site",
+        site["source_assertion_ids"],
+        structures=["pdb:" + site["pdb_id"]],
+        residues=residues,
+        chains=sorted({r["chain"] for r in residues or []}) or None,
+        ligand=site["ligand"],
+        assembly_id=site.get("assembly_id"),
+        site_id=site["site_id"],
+        record=site,
+    )
+
+
+def _curated_positions(card, canonical, site):
+    if canonical["status"] != "comparable":
+        return None
+    for key in site["source_assertion_ids"]:
+        claim = card.source_assertion_store.get(key) or {}
+        if (
+            claim.get("field_path") == "relationships.engages"
+            and claim.get("subject_ref") == canonical["sequence_ref"]
+            and claim.get("source", {}).get("name") == "Literature"
+            and claim.get("asserted_value", {}).get("residues") == site["positions"]
+            and all(
+                type(p) is int and 0 < p <= canonical["length"]
+                for p in site["positions"]
+            )
+        ):
+            return site["positions"]
+    return None
+
+
+def _observations(card, report):
+    deposits = {}
+    by_record = {ref: item for item in report["items"] for ref in item["records"]}
+    for site in report["annotated_sites"]:
+        if site["kind"] != "binding_site":
+            continue
+        key = site["source_assertion_id"]
+        yield (
+            by_record.get(_annotation_ref(site)),
+            _record(
+                site["source"],
+                "annotation",
+                [key] if key else [],
+                positions=site["positions"],
+                ligand=site["ligand"],
+                record=site,
+            ),
+        )
+    for item in report["items"]:
+        for site in item["sites"]:
+            yield (
+                item,
+                _record(
+                    "PDBe-KB",
+                    "aggregate",
+                    site["source_assertion_ids"],
+                    structures=site["structures"],
+                    positions=site["positions"],
+                    residues=site["residues"],
+                    recorded_residues=site["recorded_residues"],
+                    ligand={"record": site["ligand_ref"], "name": site["name"]},
+                    relationship_id=site["relationship_id"],
+                    comparison=site["comparison"],
+                    is_solvent=site["is_solvent"],
+                    significance=site["significance"],
+                ),
+            )
+        for record in item["structures"]:
+            for row in _instances(
+                card, report["canonical_reference"], record, deposits
+            ):
+                yield item, row
+        for site in item["engagements"]:
+            yield (
+                item,
+                _record(
+                    "Literature",
+                    "engagement",
+                    site["source_assertion_ids"],
+                    residues=site["residues"],
+                    positions=_curated_positions(
+                        card, report["canonical_reference"], site
+                    ),
+                    ligand={"record": site["ligand_ref"]},
+                    record=site,
+                ),
+            )
+        for field, source in (("road_sites", "ROAD"), ("q_biolip_sites", "Q-BioLiP")):
+            for site in item.get(field, []):
+                yield item, _external(source, site)
+    for site in report.get("q_biolip_polymer_sites", []):
+        yield None, _external("Q-BioLiP", site)
+
+
+def binding_sites(card, report):
+    """Keep ligand-level measurements separate from site-specific support."""
+    canonical = report["canonical_reference"]
+    annotations = [
+        site
+        for site in report["annotated_sites"]
+        if site["kind"] in ("active_site", "family_site")
+    ]
+    rows = []
+    for item, row in _observations(card, report):
+        row["reference"] = canonical["sequence_ref"] if row["positions"] else None
+        row["sequence_versions"] = (
+            list(canonical["sequence_versions"]) if row["reference"] else []
+        )
+        row["reference_assertion_ids"] = (
+            list(canonical["inputs"]) if row["reference"] else []
+        )
+        row["ligand_ref"] = item["ligand_ref"] if item else None
+        row["identity"] = item["identity"] if item else None
+        row["ligand_records"] = item["records"] if item else []
+        row["ligand_measurements"] = item["measurements"] if item else []
+        row["measurement_scope"] = "ligand_only" if row["ligand_measurements"] else None
+        row["overlaps"] = []
+        for site in annotations:
+            if site["scope"]["status"] != "comparable":
+                continue
+            matched = sorted(set(row["positions"] or ()) & set(site["positions"]))
+            if matched:
+                row["overlaps"].append(
+                    {
+                        "kind": site["kind"],
+                        "matched": matched,
+                        "source": site["source"],
+                        "description": site["description"],
+                        "source_assertion_id": site["source_assertion_id"],
+                    }
+                )
+        row["overlap_status"] = (
+            "not_computed"
+            if not row["positions"]
+            or not any(a["scope"]["status"] == "comparable" for a in annotations)
+            else "partial"
+            if any(a["scope"]["status"] != "comparable" for a in annotations)
+            else "computed"
+        )
+        rows.append(row)
+    return rows

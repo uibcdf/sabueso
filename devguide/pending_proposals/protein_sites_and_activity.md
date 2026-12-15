@@ -8,6 +8,14 @@ and source that support each statement. Keep all unlinked observations visible.
 
 ## Available now
 
+[Binding sites](../../docs/content/user/bioactivities.md#read-binding-sites-by-source)
+now combine captured observations while preserving each source's grouping.
+Defer a BindingSiteTile until an independently addressable record needs a
+separate lifecycle. [Mutation readings](../../docs/content/user/bioactivities.md#read-the-context-of-reported-mutations)
+index literal topics and preserve complete SKEMPI comparisons. The open
+step is a matched catalytic comparison. The retained SABIO-RK constructs
+alone supply no explicit pairing. Keep them separate.
+
 [The property census](../../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
 exposes individual effect readings and the complete report across Card,
 Deck, native selections and [direct queries](../../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession).

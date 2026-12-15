@@ -8,6 +8,15 @@ Numbers cited in the imported source text retain their GitHub meaning.
 
 ## Development review
 
+The 2026-12-15 review found downstream confirmations for
+[5ZFX assembly scope](https://git.uibcdf.org/MolI/sabueso/issues/176)
+(`de3a0986`), [1MO0 construct spans](https://git.uibcdf.org/MolI/sabueso/issues/177)
+(`0ca10086`), [omitted UniParc accessions](https://git.uibcdf.org/MolI/sabueso/issues/178)
+(`181a8bb2`) and [WormBase ParaSite](https://git.uibcdf.org/MolI/sabueso/issues/179)
+(`064389be`). Each has a separate consumer receipt. See the
+[ClinVar checkpoint](CHECKPOINT.md#clinvar-coverage-and-saved-comparisons)
+for the cut reported in [Forgejo #180](https://git.uibcdf.org/MolI/sabueso/issues/180).
+
 On 2026-12-11 the [development audit](GLOBAL_AUDIT_20261211.md) found
 51 open issues and no open pull requests after the closure of #127, #170
 and #171 and the arrival of [#172](https://git.uibcdf.org/MolI/sabueso/issues/172)

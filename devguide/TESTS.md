@@ -1030,6 +1030,17 @@ report controls below. Verify repeated native selections, single source
 acquisition, retained ligand pins, scalar Card output, role-only sources,
 an incomplete replay and the distinct Kd and IC50 for CHEMBL567076.
 
+For `binding_sites` include the ligand report, ROAD and Q-BioLiP controls.
+Verify the distinct residue axes, missing support after a modified contact,
+per-copy placement and the separation between site and assay citations.
+For `interface_mutations` include `tests/core/test_skempi_offline.py`.
+Check the whole comparison, paired affinities, bounds and unmapped changes.
+
+For [ClinVar coverage](CHECKPOINT.md#clinvar-coverage-and-saved-comparisons)
+run the ClinVar and gnomAD offline tests with knowledge state, scoped
+explanations, source observations, saved science and comparison controls.
+Include the old and extended catalogues, partial lists and conflict precedence.
+
 For `functional_effects` and `activity_regulation` run
 `tests/core/test_functional_effects_offline.py`, the ligand report,
 sequence change, molecular query, direct lookup, BRENDA and SABIO-RK

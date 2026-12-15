@@ -9,6 +9,12 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 
 ### Protein sites, ligands and functional consequences
 
+The [site property](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
+now distinguishes deposited instances, provider records and annotations.
+`mutation_effects` indexes mentions and `interface_mutations` exposes
+paired SKEMPI binding data. The next comparison needs a source-declared
+variant and reference pair for the same catalytic readout.
+
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
 The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)
 includes the first site inventory, retained action labels and assay data.

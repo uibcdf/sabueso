@@ -161,6 +161,13 @@ def test_card_deck_direct_report_and_both_storage_routes(release, tmp_path):
     ]
     report = card.ligand_report()
     assert report["rule"] == "protein_ligand_report@3"
+    sites = [s for s in card.proteins.binding_sites() if s["source"] == "ROAD"]
+    assert len(sites) == 2
+    assert (
+        sites[0]["positions"] is None and sites[0]["overlap_status"] == "not_computed"
+    )
+    assert sites[0]["residues"] == answer.value[0]["binding_residues"]
+    assert sites[1]["ligand"]["chain"] == "A-2"
     assert len(report["enzyme_modulators"]) == 4
     assert report["by_endpoint"] == report["by_action"] == {}
     (item,) = report["items"]
