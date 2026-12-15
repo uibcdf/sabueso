@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Keep ROAD geometry on the ligand instance (2026-12-14)
+
+The [1SUX control](CHECKPOINT.md#tctim-ligands-and-activity) found
+different residue sets for BTS B401. Keep the PDB axes, ligand locator,
+binding and functional residues and original class together.
+`protein_ligand_report@3` groups ROAD records via explicit CCD codes
+only on request. Preserve every instance in `road_sites`. Older scopes
+retain @1 or @2. Geometric class cannot supply the action index or a
+binding measurement. Existing packet aspects do not request this table.
+
 ## Scope BRENDA roles to the linked enzyme (2026-12-14)
 
 The [source review](pending_proposals/ligand_source_review.md) found

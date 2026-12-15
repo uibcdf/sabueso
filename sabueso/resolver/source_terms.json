@@ -623,6 +623,16 @@
    "statement": "https://www.rcsb.org/pages/usage-policy",
    "reviewed": "2026-09-29"
   },
+  "ROAD": {
+   "registry_id": "road",
+   "licence": "NOT-STATED",
+   "attribution": "Wei-Ven Tee and colleagues, Protein Science (2026), doi:10.1002/pro.70845.",
+   "statement": "https://github.com/WeiVen-Tee/ROAD-database/tree/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8",
+   "reviewed": "2026-12-14",
+   "caveats": [
+    "Repository software licence and underlying data rights are tracked separately. Verify terms before redistribution."
+   ]
+  },
   "Reactome": {
    "registry_id": "reactome",
    "licence": "CC0-1.0",

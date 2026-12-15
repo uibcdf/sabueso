@@ -18,6 +18,25 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## ROAD nonredundant sites
+
+The [source reader](../sabueso/tools/db/road.py) reads a 14,519,515-byte
+[versioned CSV](https://github.com/WeiVen-Tee/ROAD-database/tree/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8/ROAD_DATA).
+The acquisition budget is 16 MiB. Check the SHA-256 before using a
+cached index. Ordinary reads cache the verified release in process.
+Archive reads use their own transport. A supplied path is rechecked
+on every call. No accession is sent to the table host.
+
+The query selects literal `uniprot_ac` values. Do not strip isoforms
+or select by name. Row indices start at zero after the header. A future
+release needs review of the original bytes, schema, row count and site
+definitions. Do not mix the nonredundant table with the full inventory.
+The [mapping](../sabueso/mappings/road.py) preserves compound and
+residue tokens, including generated chain suffixes, negative author
+positions and insertion codes. `min_dist` compares binding and functional
+residues. `site_category` is the provider's label. The getter returns
+the published cutoffs as quantities separately from row data.
+
 ## Native chemical recognition
 
 For [an existing capture](../docs/content/user/decks.md#recognize-copies-from-a-captured-compound),

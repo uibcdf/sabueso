@@ -77,6 +77,7 @@ def _options(
     bigsoldb_client,
     pdbe_kb_client,
     brenda_client,
+    road_client,
     skip_digestion=False,
 ):
     return (
@@ -382,6 +383,7 @@ def get(
     temperature=None,
     pdbe_kb_client=None,
     brenda_client=None,
+    road_client=None,
     skip_digestion=False,
     **flags,
 ):
@@ -395,6 +397,7 @@ def get(
     inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     Request enzyme_modulators to read BRENDA roles after protein identification.
+    Request road_sites to read the ROAD nonredundant table (14.5 MB online).
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
     filters = solubility_conditions(keys, solvent, temperature)
@@ -418,6 +421,7 @@ def get(
         bigsoldb_client,
         pdbe_kb_client,
         brenda_client,
+        road_client,
         skip_digestion=skip_digestion,
     )
     hints = digest_hints(hints)
@@ -445,6 +449,7 @@ def get(
             sequence_references,
             pdbe_kb_client,
             brenda_client,
+            road_client,
         )
         row = {
             key: (
@@ -477,6 +482,7 @@ def get(
         sequence_references,
         pdbe_kb_client,
         brenda_client,
+        road_client,
     )
     compound = CompoundLookup(
         keys if form in (NATIVE, PDB, SMILES) else (),

@@ -417,6 +417,32 @@ def _card_annotation_list(card, pin, *, cite, path):
     return answer
 
 
+def _road_sites(card, pin, *, cite):
+    from sabueso.mappings.road import FIELD, LENGTHS
+
+    from .quantities import LENGTH_UNIT, quantity_node, to_quantity
+
+    answer = _card_annotation_list(card, pin, cite=cite, path=FIELD)
+    if not answer.value:
+        return answer
+    sites = deepcopy(answer.value)
+    for site in sites:
+        # Interpretation of the pinned table, separate from its native row.
+        site["assembly_id"] = None
+        site["sequence_mapping"] = "not_projected"
+        site["definition"] = {
+            "rule": "road_nonredundant_site@1",
+            "method_doi": "10.1002/pro.70845",
+            "ligand_contact_cutoff": to_quantity(quantity_node(4.5, LENGTH_UNIT)),
+            "allosteric_above": to_quantity(quantity_node(5.0, LENGTH_UNIT)),
+            "distance_between": "binding_and_functional_residues",
+        }
+        for key in LENGTHS:
+            if site.get(key) is not None:
+                site[key] = to_quantity(site[key])
+    return replace(answer, value=sites)
+
+
 def _method_readings(card, pin, *, cite, path, count=False):
     """Keep each method's values and support separate, including zero counts."""
     node = card.get(path) or {}
@@ -1308,6 +1334,13 @@ PROPERTIES = {
         partial(_card_field, path="identifiers.refseq", project=_card_text),
         "The exact RefSeq protein accession and version.",
         card_types=("protein",),
+    ),
+    "road_sites": Property(
+        _road_sites,
+        "ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class.",
+        card_types=("protein",),
+        shortcut="deck.proteins.road_sites()",
+        direct=True,
     ),
     "enzyme_modulators": Property(
         partial(_card_annotation_list, path="annotations.enzyme_modulators"),

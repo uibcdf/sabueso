@@ -1,5 +1,17 @@
 # Sabueso — Card Schema Notes
 
+## ROAD sites
+
+Unpublished 0.3.15 adds optional `annotations.road_sites` on protein
+Cards. `road=True` requests this field explicitly. No backfill is implied.
+Each selected site retains the PDB ID, original chain tokens, residue
+numbers, insertion codes, ligand CCD ID, two residue sets, nearby ions,
+geometric label and four length columns. The quantities seal covers
+minimum, median and mean distance and resolution in angstroms.
+The row index, table SHA-256 and `road_nonredundant_site@1` accompany
+the original row. The getter adds method context and states that sequence
+positions have not been projected. See [native scope](SOURCE_ACCESS.md#road-nonredundant-sites).
+
 ## Enzyme modulators
 
 Unpublished 0.3.15 adds the optional protein annotation

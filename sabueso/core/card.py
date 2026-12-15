@@ -1302,6 +1302,8 @@ class Card:
         need not bind. Missing site links describe only this reading.
         If BRENDA roles were requested, enzyme_modulators lists their
         original records separately from the chemical identity groups.
+        ROAD sites retain PDB-numbered ligand instances and geometric classes
+        on each matching CCD record, independently of assay action.
         """
         from .ligand_report import ligand_report
 

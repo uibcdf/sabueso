@@ -61,6 +61,56 @@ docking model. The retained structural records have no linked site for
 this compound. The discussion of the articles here is a separate reading.
 Sabueso does not mine the text automatically.
 
+## Which ligand instances and residues does ROAD report?
+
+Use `road_sites` to ask about a protein's sites in the
+[ROAD nonredundant table](https://github.com/WeiVen-Tee/ROAD-database/tree/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8/ROAD_DATA).
+The first online request downloads a 14.5 MB CSV. Sabueso checks its
+SHA-256 and selects an exact UniProt accession locally.
+
+```python
+import sabueso as sab
+
+sites = sab.get("uniprot_id:P52270", road_sites=True)[0]
+for site in sites or []:
+    print(site["site_id"], site["site_category"], site["minimum_distance"])
+    print(site["binding_residues"], site["functional_residues"])
+```
+
+To retain the rows and their sources, choose the enrichment when
+building the Card. The following report also reads BRENDA roles and
+PDBe-KB sites.
+
+```python
+card = sab.get_card("P52270", road=True, brenda=True, ligand_sites=True)
+answer = card.get(road_sites=True, output="both")
+print(answer.status, answer.sources)
+report = card.ligand_report()
+for item in report["items"]:
+    for site in item["road_sites"]:
+        print(item["records"], site["ligand"], site["source_assertion_ids"])
+```
+
+On a Deck of enriched Cards use `deck.proteins.road_sites()`. Asking
+`sab.get("1TCD", road_sites=True)` looks up the proteins in 1TCD.
+Their sites can come from other entries. Inspect `pdb_id` before
+comparing a site to the coordinates you have open.
+
+For TcTIM, `1SUX_B401BTS` identifies BTS on chain B at residue 401.
+ROAD includes A71, A75 and B102 in the binding site. Its functional
+residues are A96, A168, B96 and B168. The [ROAD method](https://doi.org/10.1002/pro.70845)
+uses a 4.5 Å neighborhood around the ligand for site membership.
+The shortest heavy-atom distance **between the two residue sets** is
+6.62 Å, above ROAD's 5 Å threshold for the label `allosteric`.
+This geometric label alone establishes neither inhibition nor affinity.
+The definition and distance quantities are available on the returned site.
+
+These residue numbers belong to the source PDB axes. Chain suffixes and
+insertion codes matter. The table supplies no explicit assembly ID.
+`sequence_mapping="not_projected"` leaves UniProt and molecular-system
+positions open. A ROAD-only site gives `reported_unmapped` in the report.
+An empty list means the pinned nonredundant table has no exact match.
+
 ## Which inhibitors or activators does BRENDA report?
 
 Ask for the roles directly or retain them on a protein Card. Both routes

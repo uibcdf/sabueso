@@ -16,9 +16,11 @@ Keep the automated report separate from independent reading of articles.
 The [ligand source review](ligand_source_review.md) compares live
 BindingDB, ChEMBL and PubChem records. [BRENDA roles](../../docs/content/user/bioactivities.md#which-inhibitors-or-activators-does-brenda-report)
 are now available as `enzyme_modulators` for an exact accession.
-ROAD site definitions and construct-specific SABIO-RK kinetics remain
-proposals. Use 1SUX to check multi-chain sites and conflicting residue
-sets. Keep predicted pockets outside the inventory of reported ligands.
+Use [ROAD sites](../../docs/content/user/bioactivities.md#which-ligand-instances-and-residues-does-road-report)
+for source-defined residue sets on each ligand instance. The 1SUX control
+checks differences against PDBe and Q-BioLiP. A general Q-BioLiP reader
+and construct-specific SABIO-RK kinetics remain proposals. Keep predicted
+pockets outside the inventory of reported ligands.
 
 The [public example](../../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
 reads `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`

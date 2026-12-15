@@ -15,6 +15,11 @@ finding. Data terms remain NOT-STATED with unknown sharing. Development iPTMnet
 reads all original HTML substrate-group rows and hidden references under database
 CC BY-NC-SA 4.0, without canonical residue projection or confidence recalculation.
 
+The [ROAD lookup](bioactivities.md#which-ligand-instances-and-residues-does-road-report)
+reads the versioned nonredundant table. A site belongs to one ligand
+instance. The source class describes geometry. ROAD membership cannot
+establish activity, biological relevance or a complete inventory.
+
 Development BRENDA reads source EC-class names and descriptions, preserving
 native RDF terms and every received solution on an independent EC subject.
 This does not establish an individual protein's catalytic activity or kinetics.

@@ -275,6 +275,12 @@ HTML representation/selected panel, exact accession and unknown revision. Native
 accession/link identity and tab/table correspondence are checked; malformed late
 groups, duplicate sections/attributes, foreign queries, cuts and revisions fail.
 
+ROAD `get_sites` validates a literal UniProt accession or explicit isoform
+before acquisition, even with digestion skipped. The protein flag `road`
+defaults to false. Inject `road_client=` on the public queries or `client=`
+on the source reader. The client's `fetch_release()` returns original CSV
+bytes and a retrieval time or None. The pinned digest applies to all clients.
+
 BRENDA `get_modulators` requires a base UniProt accession even when digestion
 is skipped. The protein Card flag `brenda` is boolean and defaults to false.
 An injected `brenda_client` can supply `modulators(accession)` independently

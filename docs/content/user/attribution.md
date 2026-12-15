@@ -169,6 +169,11 @@ Information Resource and Georgetown University, retaining original source/PMID
 links and the [database licence](https://research.bioinformatics.udel.edu/iptmnet/license).
 These source declarations do not constitute MOLI Evidence or clinical conclusions.
 
+ROAD site records credit Wei-Ven Tee and colleagues,
+[Protein Science (2026)](https://doi.org/10.1002/pro.70845). The
+[repository](https://github.com/WeiVen-Tee/ROAD-database) declares GPL-3.0.
+Check data reuse terms separately before redistributing the table or entries.
+
 BRENDA EC-class descriptions and enzyme modulator records credit the BRENDA Enzyme Database,
 DSMZ Digital Diversity and [Hauenstein et al. (2026)](https://doi.org/10.1093/nar/gkaf1113),
 *BRENDA in 2026: a Global Core Biodata Resource for functional enzyme and metabolic

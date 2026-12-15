@@ -1024,6 +1024,12 @@ measurement identity, source acquisition, argument and fixture controls.
 Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
 unknown sites and missing support. Check the HTML and TSV export.
 
+For ROAD run `tests/tools/test_road_offline.py`, source, enrichment,
+schema, quantities, direct lookup and report tests. The [1SUX replay](CHECKPOINT.md#tctim-ligands-and-activity)
+uses the original table and two independent site definitions. Synthetic
+tests cover alternate copies, insertion codes, isoforms, missing fields,
+changed bytes, selection edits, archive cache isolation and Card storage.
+
 For BRENDA roles run `tests/tools/test_brenda_modulators_offline.py`
 alongside EC and synonym tests. Check shared reference scope, both effects,
 unresolved labels, late invalid bindings, truncation, repeated protein

@@ -833,6 +833,10 @@ class ProteinQueries(_FamilyQueries):
         """Read source-annotated active residues with their stated roles."""
         return self._get("annotated_active_sites", options)
 
+    def road_sites(self, **options):
+        """Read ROAD binding and functional residues in the provider's PDB numbering."""
+        return self._get("road_sites", options)
+
     def enzyme_modulators(self, **options):
         """Read retained BRENDA inhibitor and activator records per protein."""
         return self._get("enzyme_modulators", options)

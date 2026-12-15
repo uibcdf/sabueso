@@ -113,6 +113,8 @@ def resolve_protein_card(
     *,
     brenda: bool = False,
     brenda_client: Any | None = None,
+    road: bool = False,
+    road_client: Any | None = None,
 ) -> Tuple[Card | None, EntityResolution]:
     """Resolve ``query`` and build the ProteinCard of the resolved entity.
 
@@ -123,6 +125,9 @@ def resolve_protein_card(
     bioactivities of the targets the entry cross-references (``Card.bioactivities()``).
     ``brenda=True`` adds inhibitor and activator records for the resolved
     UniProt accession. Read them locally with ``card.get(enzyme_modulators=True)``.
+    ``road=True`` requests ROAD nonredundant ligand sites for that exact
+    accession. The first online read downloads a 14.5 MB CSV. Read the
+    PDB-numbered sites locally using ``card.get(road_sites=True)``.
     ``ligand_sites`` adds the residues each ligand contacts in the protein's structures,
     from PDBe-KB (``Card.ligand_sites()``). ``interfaces`` adds the residues PDBe-KB
     reports at the protein's interfaces with other chains, per partner
@@ -408,6 +413,7 @@ def resolve_protein_card(
         "taxonomy": (taxonomy, taxonomy_client),
         "family_sites": (family_sites, interpro_client),
         "brenda": (brenda, brenda_client),
+        "road": (road, road_client),
         "phi_base": (phi_base, phi_base_client),
         "diseases": (diseases, diseases_client),
         "open_targets": (open_targets, open_targets_client),

@@ -29,6 +29,9 @@
   The last form searches UniProt's protein names, including indexed short names,
   within the supplied scientific name or NCBI taxonomy ID. Resolution errors
   retain the status, decision and candidates in `error.extra["resolution"]`.
+  `road=True` requests [ROAD sites](../docs/content/user/bioactivities.md#which-ligand-instances-and-residues-does-road-report).
+  Read `card.get(road_sites=True)`, `deck.proteins.road_sites()` or
+  `sabueso.get("uniprot_id:P52270", road_sites=True)`.
   `brenda=True` explicitly requests [enzyme modulators](../docs/content/user/bioactivities.md#which-inhibitors-or-activators-does-brenda-report)
   for the resolved accession. Read `card.get(enzyme_modulators=True)` locally
   or use `sabueso.get("uniprot_id:P52270", enzyme_modulators=True)` directly.

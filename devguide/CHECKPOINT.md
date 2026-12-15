@@ -37,6 +37,26 @@ leaves selection to the caller. See also the separate
 
 ## TcTIM ligands and activity
 
+The [ROAD reader](../docs/content/user/bioactivities.md#which-ligand-instances-and-residues-does-road-report)
+validated all 27,164 native site rows. Exact P52270 selected data index
+2390, `1SUX_B401BTS`, online and on archive replay. Both 1TCD protein
+copies returned the same declaration for 1SUX. A Card with BRENDA,
+PDBe-KB, 1SUX and ROAD reopened with the same report from SQLite.
+
+Run the [offline comparison](../devtools/compare_1sux_sites.py) from
+the checkout root with the [shared data](README.md#shared-development-data).
+
+```bash
+python devtools/compare_1sux_sites.py local_data/validation/road-1sux-2026-12-14
+```
+
+The output matches `comparison.json` byte for byte. PDBe bm8 and ROAD
+include A71, A75 and B102. Q-BioLiP BS06 includes A71 and B102.
+The PDB locator in the Q-BioLiP query response connects its export to
+BTS B401. The CSV alone lacks this locator. The control preserves
+separate waters and the seven sulfate observations. It verifies PDB
+labels only. Assembly equivalence remains unknown.
+
 The [ligand source review](pending_proposals/ligand_source_review.md)
 checked BindingDB online against the frozen 17 rows and compared the
 13 PubChem assay depositors with ChEMBL. It records the exact ROAD entry

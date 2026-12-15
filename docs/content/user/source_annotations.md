@@ -121,6 +121,26 @@ revisions are unknown; per-request form fields are not scientific releases.
 Online, fixture, bound HTML/gzip/hash/time and exact archive replay preserve
 original support. Database terms are CC BY-NC-SA 4.0 with independent input rights.
 
+## ROAD nonredundant sites
+
+Read the original selected rows and their zero-based indices after the
+header. To use a supplied copy of the versioned CSV, pass
+`client=road.FixtureROADClient(path)`. The same SHA-256 check applies
+on every read, including when the parsed table is cached.
+
+```python
+from sabueso.tools.db import road
+from sabueso.mappings.road import map_sites
+
+selection = road.get_sites("P52270")
+print(selection["version"], selection["checksum"], selection["row_indices"])
+print(selection["record"][0]["ID"])
+assertions = map_sites(selection)["source_assertions"]
+```
+
+This reader accepts exact isoform accessions too. The base accession
+excludes isoform-only entries. See [site interpretation](bioactivities.md#which-ligand-instances-and-residues-does-road-report).
+
 ## BRENDA EC-class descriptions
 
 ```python

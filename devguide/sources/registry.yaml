@@ -2130,10 +2130,21 @@ resources:
     name: Repository for Orthosteric and Allosteric Design (ROAD)
     url: https://github.com/WeiVen-Tee/ROAD-database
     category: sites_families
-    status: evaluating
+    status: in_use
     description: Structure-specific ligand sites classified by distance to mapped functional residues.
     since: 2026-12-14
-    note: "Verified P52270 and 1SUX_B401BTS in the published CSV. Preserve the geometric criterion separately from reported functional effects. Qualify residue mapping and data terms before intake."
+    reason: Retain ligand instances and separate binding residues from the source's functional residue set.
+    access: "Exact accession lookup in the pinned public 14.5 MB nonredundant CSV, online or from an identical supplied file. Optional protein enrichment with road=True."
+    licence: The repository declares GPL-3.0. A distinct data reuse grant has not been established.
+    module: [sabueso.tools.db.road, sabueso.mappings.road]
+    note: Geometric classifications in ROAD PDB numbering. The table does not assign a measured effect, affinity or explicit assembly ID.
+    terms:
+      source_names: [ROAD]
+      licence: NOT-STATED
+      attribution: "Wei-Ven Tee and colleagues, Protein Science (2026), doi:10.1002/pro.70845."
+      statement: https://github.com/WeiVen-Tee/ROAD-database/tree/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8
+      reviewed: 2026-12-14
+      caveats: ["Repository software licence and underlying data rights are tracked separately. Verify terms before redistribution."]
     links: ["#10", "#23", "https://doi.org/10.1002/pro.70845"]
   - id: asbench
     name: ASBench

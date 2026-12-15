@@ -139,8 +139,8 @@ schema, pagination and accession before interpreting a result.
 
 ## Where the allostery resources fit
 
-- **[ROAD](https://doi.org/10.1002/pro.70845)** is the first structural
-  candidate for Sabueso. Its [published CSV](https://github.com/WeiVen-Tee/ROAD-database/blob/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8/ROAD_DATA/nonredundant_sites_annotated_enriched.csv)
+- **[ROAD](https://doi.org/10.1002/pro.70845)** now has a
+  [versioned reader](../SOURCE_ACCESS.md#road-nonredundant-sites). Its [published CSV](https://github.com/WeiVen-Tee/ROAD-database/blob/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8/ROAD_DATA/nonredundant_sites_annotated_enriched.csv)
   contains 27,164 nonredundant site rows. Exact `uniprot_ac` P52270 yields
   `1SUX_B401BTS`. The [field definitions](https://github.com/WeiVen-Tee/ROAD-database/blob/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8/ROAD_DATA/nonredundant_sites_annotated_enriched_fields.txt)
   separate ligand contacts from mapped functional residues. Keep the
@@ -197,11 +197,10 @@ P52270 measurements were established from this group.
    references shared by enzyme and role. The species-only inventory
    stays outside this query. ChEMBL, BindingDB and PubChem retain
    independent chemical and measurement identities.
-2. Evaluate a versioned ROAD reader over supplied tabular data with
-   P52270 as the positive case. Test the same ligand on different copies,
-   missing functional residues, alternate numbering, a changed file and a
-   target absent from the nonredundant set. Compare with PDBe and Q-BioLiP
-   at the instance level. A possible site Tile should keep a source ID,
+2. Implemented a versioned [ROAD reader](../../tests/tools/test_road_offline.py)
+   for supplied and online tables. The [1SUX comparison](../CHECKPOINT.md#tctim-ligands-and-activity)
+   uses the HTML locator alongside the Q-BioLiP CSV. Check these keys
+   beyond 1SUX before generalizing. A possible site Tile should keep a source ID,
    structure and assembly scope, ligand instance, residue axes, mapping
    status, definition, assertion IDs and release. Keep measured effects
    independently addressable.

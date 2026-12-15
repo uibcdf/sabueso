@@ -40,6 +40,15 @@ LENGTH_UNIT = "angstrom"
 NEGOTIATED_UNITS: Dict[str, Tuple[str, ...]] = {
     **{path: (unit,) for path, unit in FIELD_UNITS.items()},
     "relationships.has_structure.resolution": (LENGTH_UNIT,),
+    **{
+        f"annotations.road_sites.value.{key}": (LENGTH_UNIT,)
+        for key in (
+            "resolution",
+            "minimum_distance",
+            "median_distance",
+            "mean_distance",
+        )
+    },
     # KLIFS's structures of a kinase (#83, schema 0.3.8).
     "annotations.kinase_structures.value.resolution": (LENGTH_UNIT,),
     # GPCRdb's structures of a receptor (#83, schema 0.3.8).

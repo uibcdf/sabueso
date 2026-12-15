@@ -4,6 +4,8 @@ schema:
   created_at: 2026-02-10
   updated_at: 2026-12-14
   note: |
+    Optional annotations.road_sites retains ROAD site IDs, PDB-numbered
+    residues, ligand instances, nearby ions, geometric labels and lengths.
     Optional annotations.enzyme_modulators records BRENDA roles for an exact
     UniProt accession. shared_references lists reference nodes common to
     the enzyme and role. Each item retains source support in the field node.
@@ -1294,6 +1296,44 @@ protein_card:
         tissue_site: string
         ontology_id: string
         ontology_iri: string
+      source_assertion_ids:
+      - string
+    road_sites:
+      value:
+      - site_id: string
+        pdb_id: string
+        numbering: string
+        ligand:
+          chain: string
+          number: number
+          insertion_code: string
+          comp_id: string
+        binding_residues:
+        - chain: string
+          number: number
+          insertion_code: string
+        functional_residues:
+        - chain: string
+          number: number
+          insertion_code: string
+        nearby_ions:
+        - chain: string
+          number: number
+          insertion_code: string
+          comp_id: string
+        site_category: string
+        minimum_distance:
+          value: number
+          unit: string
+        median_distance:
+          value: number
+          unit: string
+        mean_distance:
+          value: number
+          unit: string
+        resolution:
+          value: number
+          unit: string
       source_assertion_ids:
       - string
     enzyme_modulators:

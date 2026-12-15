@@ -67,6 +67,53 @@ def card_shape(data: dict) -> List[str]:
     return sorted(paths)
 
 
+def _synthetic_road_card(resolver):
+    """Exercise optional site columns without distributing the provider table."""
+    import csv
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+
+    import sabueso
+    from sabueso.mappings import road
+    from sabueso.tools.db.road import FixtureROADClient
+
+    row = dict.fromkeys(road.COLUMNS, "")
+    row.update(
+        ID="9ZZZ_X501XYZ",
+        source_pdb="9ZZZ",
+        ligand_code="X.501:XYZ",
+        binding_site="X.5A",
+        functional_site_res="X.7",
+        chains_in_site="X",
+        nearby_ions="X.502:ZN",
+        uniprot_ac="P52270",
+        site_category="orthosteric",
+        min_dist="2",
+        avg_dist="4",
+        median_dist="3",
+        pdb_resolution="1.5",
+    )
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "synthetic.csv"
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=road.COLUMNS)
+            writer.writeheader()
+            writer.writerow(row)
+        with patch.multiple(
+            road,
+            REVISION="synthetic",
+            N_SITES=1,
+            SHA256=sha256(path.read_bytes()).hexdigest(),
+        ):
+            return sabueso.get_card(
+                "P52270",
+                resolver=resolver,
+                road=True,
+                road_client=FixtureROADClient(path),
+            )
+
+
 def fixture_cards() -> List[dict]:
     """Cards built from the offline fixtures, covering every kind of stored content."""
     sys.path.insert(0, str(ROOT))
@@ -397,6 +444,7 @@ def fixture_cards() -> List[dict]:
     )
     cards = (
         located,
+        _synthetic_road_card(resolver),
         refseq_card,
         sabueso.get_protein_card_from_fasta(
             ">example\nMASK*\n",

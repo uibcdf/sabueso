@@ -59,6 +59,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     ]
     + [
         {
+            "path": "annotations.road_sites",
+            "filled_by": "road",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "annotations.enzyme_modulators",
             "filled_by": "brenda",
             "explicit_only": True,

@@ -103,6 +103,7 @@ class ProteinLookup:
         reference_sequences,
         pdbe_kb_client=None,
         brenda_client=None,
+        road_client=None,
     ):
         self.msm = msm
         self.hints = hints
@@ -110,6 +111,7 @@ class ProteinLookup:
         self.uniparc_client = uniparc_client
         self.pdbe_kb_client = pdbe_kb_client
         self.brenda_client = brenda_client
+        self.road_client = road_client
         self.references = reference_sequences or {}
         self._entry = cache(self._read_entry)
         self.exact = cache(self._exact)
@@ -149,13 +151,18 @@ class ProteinLookup:
         if isinstance(envelope, PropertyAnswer):
             return envelope
         accession = envelope["record"]["primaryAccession"]
-        if key == "enzyme_modulators":
+        if key in ("enzyme_modulators", "road_sites"):
             if not acquire_linked:
                 return PropertyAnswer(
-                    status="not_queried", reason="candidate_modulators_not_queried"
+                    status="not_queried",
+                    reason="candidate_modulators_not_queried"
+                    if key == "enzyme_modulators"
+                    else "candidate_road_sites_not_queried",
                 )
             if (accession, key) not in self._values:
-                self._values[accession, key] = self._modulators(accession, envelope)
+                self._values[accession, key] = self._linked_annotation(
+                    key, accession, envelope
+                )
             return self._values[accession, key]
         if accession not in self._cards:
             self._cards[accession] = uniprot.create_protein_card_from_json(
@@ -179,18 +186,26 @@ class ProteinLookup:
             )
         return self._values[accession, key]
 
-    def _modulators(self, accession, envelope):
-        from sabueso.enrichers.brenda import modulator_mapping
+    def _linked_annotation(self, key, accession, envelope):
         from sabueso.mappings.uniprot import map_protein
-        from sabueso.tools.db.brenda import get_modulators
 
         from .aggregator import build_card_from_mapping
         from .merge import merge_mapping_results
 
-        response = read_source(get_modulators, accession, client=self.brenda_client)
+        if key == "road_sites":
+            from sabueso.enrichers.road import site_mapping as project
+            from sabueso.tools.db.road import get_sites as fetch
+
+            client = self.road_client
+        else:
+            from sabueso.enrichers.brenda import modulator_mapping as project
+            from sabueso.tools.db.brenda import get_modulators as fetch
+
+            client = self.brenda_client
+        response = read_source(fetch, accession, client=client)
         if isinstance(response, PropertyAnswer):
             return response
-        mapping, outcome = modulator_mapping(response)
+        mapping, outcome = project(response)
         protein = map_protein(envelope["record"], envelope["retrieved_at"])
         card = build_card_from_mapping(
             merge_mapping_results([protein, mapping]),
@@ -198,11 +213,9 @@ class ProteinLookup:
             entity_subjects={f"uniprot:{accession}"},
         )
         card.quality["enrichments"] = [
-            {"source": "BRENDA", "identifier": accession, **outcome}
+            {"source": response["source"], "identifier": accession, **outcome}
         ]
-        return PROPERTIES["enzyme_modulators"].reader(
-            card, card.pinned_ref(), cite=True
-        )
+        return PROPERTIES[key].reader(card, card.pinned_ref(), cite=True)
 
     def _interfaces(self, accession, structure_ref):
         from sabueso.mappings.pdbe_kb import map_interfaces
