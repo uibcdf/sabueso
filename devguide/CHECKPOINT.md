@@ -24,6 +24,66 @@ classification is inferred.
 The [work order](CONTINUATION_PLAN_20261104.md#interface-work-and-the-return-to-recognition)
 tracks provider comparisons separately from the native recognition work.
 
+## EPPIC and PDBePISA on 1TCD
+
+The [offline comparison](../docs/content/user/sites_and_interfaces.md#look-for-eppic-candidates-for-a-pisa-interface)
+received four [precomputed EPPIC responses](https://eppic.rcsb.org/downloads)
+on 2026-12-14. The entry names EPPIC 3.5.7, build
+`f574c68352a763d07c98f39f7b08d2768a6c6397`, with UniProt 2026_04.
+It reports a release date of 2024-05-22. The calculation's input coordinate
+revision remains unverified. The [shared control](README.md#shared-development-data)
+keeps response bytes outside Git and distribution artifacts.
+
+| Retained result | PDBePISA | EPPIC |
+| --- | --- | --- |
+| Scope | PDB assembly 1, interface 1 | Interface 1 of 9, cluster 1 in EPPIC assembly 2, excluding the unit cell |
+| Native partner order | A, B | B, A |
+| Reported area | 1482.22 Å² | 1485.17 Å² rounded |
+| All rows in native partner order | 248, 249 | 249, 248 |
+| Rows with strictly positive reported burial | 40, 37 | 37, 40 |
+
+Of nine EPPIC rows, five have another pair of partners. Three more
+use A and B with a nonidentity operator. The remaining candidate has
+the EPPIC call `bio`. Its method calls, order and area remain independent
+of PISA. Equal counts establish no residue-level agreement. The PISA
+input is the public 1TCD Tile from the [interface tests](../tests/core/test_pisa_interface_offline.py).
+
+Verify the shared manifest against the [registered digest](README.md#shared-development-data)
+and run `sha256sum -c SHA256SUMS` in its directory. Replay from the checkout
+with the following calls.
+
+```python
+from pathlib import Path
+
+import sabueso as sab
+from sabueso.mappings import eppic as mapping
+from sabueso.tools.db import eppic, pdbe_pisa, rcsb
+
+client = eppic.FixtureEPPICClient(
+    "local_data/sources/eppic-1tcd-2026-12-14", retrieved_at="2026-12-14"
+)
+entry = sab.get_tile(
+    "1TCD",
+    rcsb_client=rcsb.FixtureRCSBClient(Path("temp_data/rcsb_structural_context")),
+)
+assembly = entry.assembly("1", pisa=True, pisa_client=pdbe_pisa.FixturePDBePISAClient())
+bundle = eppic.get_annotations("1TCD", client=client)
+result = assembly.interface(1).eppic_candidates(bundle)
+(hit,) = result["candidates"]
+assert hit["pisa_sides"] == [1, 0] and len(result["excluded"]) == 8
+assert [a["assembly_id"] for a in hit["cluster_assemblies"]] == [2]
+residues = eppic.get_interface_residues("1TCD", hit["interface_id"], client=client)
+assert residues["record"]["interfaces"] == bundle["record"]["interfaces"]
+assert len(mapping.map_interface_residues(residues)) == 497
+for side, counts in [(False, (249, 37)), (True, (248, 40))]:
+    rows = [row for row in residues["record"]["residues"] if row["side"] is side]
+    assert (len(rows), sum(row["bsa"] > 0 for row in rows)) == counts
+```
+
+The [ProtCID assessment](pending_proposals/protcid.md) remains open in
+the [source coverage plan](https://git.uibcdf.org/MolI/sabueso/issues/10).
+The TIM metadata requests returned HTTP 522. No cluster count is available.
+
 ## Recognition across native getters
 
 The [offline controls](../tests/core/test_native_recognition_offline.py)

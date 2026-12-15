@@ -239,6 +239,18 @@ class Tile:
         )
 
     @arg_digest()
+    def eppic_candidates(self, eppic_annotations, *, skip_digestion=False):
+        """Find compatible asymmetric-unit partners for a PDBePISA interface.
+
+        Pass the result of eppic.get_annotations for the same PDB entry.
+        This local check preserves independent method calls, areas and IDs.
+        A candidate establishes neither identical contacts nor residue mappings.
+        """
+        from .interface_correspondence import eppic_candidates
+
+        return eppic_candidates(self, eppic_annotations)
+
+    @arg_digest()
     def plddt(self, chain_id, *, region=None, skip_digestion=False):
         """Read pLDDT on the source atom or coordinate-residue axis."""
         from sabueso._private.argdigest.argument.chain_id import digest_chain_id

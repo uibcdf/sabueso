@@ -19,10 +19,12 @@ Keep automatic matching limited to source-supported representations.
 Use those controls for future providers, including their ambiguous,
 contradictory and incomplete cases.
 
-For a later interface extension, check the coverage and terms of
-[ProtCID](https://dunbrack2.fccc.edu/protcid/default.aspx) on a public
-control and establish when an EPPIC result can be related to a PISA
-report. Count entries and distinct crystal forms separately. Evaluate
+The [1TCD EPPIC comparison](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd)
+checks candidate pairs in the asymmetric unit. For a broader rule require
+verified transformations and independently supported residue axes.
+Resume the [ProtCID review](pending_proposals/protcid.md) with a real
+chain-cluster table and a data terms check. Count entries and distinct
+crystal forms separately. Evaluate
 [PPI3D's downloadable records](https://bioinformatics.lt/ppi3d/clusters/help)
 only for additional knowledge. Track local contact areas in
 [TopoMT #195](https://git.uibcdf.org/MolI/topomt/issues/195) and mapped

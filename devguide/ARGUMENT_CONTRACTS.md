@@ -21,6 +21,12 @@ zeros and fractional values are refused. The shared `interface_id`
 digester keeps the integer contract on source client calls. Omitting
 automatic digestion leaves the selector checks in place.
 
+`Tile.eppic_candidates(eppic_annotations)` accepts the full result of
+`eppic.get_annotations`. An individual row or residue response cannot
+supply that context. The mappers check the source, component hashes,
+interface IDs and assembly cluster references even with digestion skipped.
+The receiving Tile must be a PISA interface on the same PDB entry.
+
 `investigation_flag_rule` accepts exactly `None` (explicit legacy projection),
 `"ligand_investigation_flag@1"` (default, retained entity summaries) and
 `"ligand_investigation_flag@2"` (original validation scores) on the direct

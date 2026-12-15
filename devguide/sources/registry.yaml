@@ -832,6 +832,17 @@ resources:
       caveats: ["Noncommercial use, attribution and share-alike apply to database content. Independent contributing-source rights remain separate. No experimental confirmation, sequence/canonical correspondence, dataset revision or scoring-rule revision is inferred."]
     note: Native P60174 HTML has 72 substrate rows in three groups (62/7/3); provider sample Q15796 has 60 in three groups (42/15/3). Empty sites, native score0 labels, hidden PMID/source links and repeated/conflicting rows survive. Assertions use independent iptmnet report-group subjects, preserving raw HTML/identity/query/hash support. Earlier REST HTTP 503 remains a failed acquisition and is not retried or reclassified. Expanded view, other report sections, linked sources, sequence/isoform merge and automatic card intake remain unqueried. No guessed curated/inferred status or Sabueso confidence rule.
     links: ["#83"]
+  - id: protcid
+    name: ProtCID
+    url: https://dunbrack2.fccc.edu/protcid/default.aspx
+    category: structures_models
+    status: evaluating
+    since: 2026-12-14
+    description: Recurrence of chain and domain interfaces across PDB entries and crystal forms.
+    access: Group-specific cluster metadata via the Dunbrack download API.
+    licence: Separate reuse terms for cluster data remain unverified.
+    note: The TIM chain-cluster probes returned HTTP 522 from Ixtlilton. Coverage of 1TCD is unknown. Check an original table and distinguish PDB entries, crystal forms and interfaces before adoption.
+    links: [https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/protcid.md, https://dunbrack2.fccc.edu/protcid/Help/HelpDownload.aspx]
   - id: eppic
     name: EPPIC
     url: https://www.eppic-web.org/

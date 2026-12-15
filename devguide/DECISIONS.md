@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Compare reported copies before interpreting interface calls (2026-12-14)
+
+For the [source review](https://git.uibcdf.org/MolI/sabueso/issues/10)
+use `pisa_eppic_asymmetric_unit_candidates@1` on a retained PISA
+interface and a separate EPPIC annotation capture. Require a single
+identity generator, distinct protein chains, consistent author and
+original and generated asym labels in the reported contacts, and an
+EPPIC entry stating no noncrystallographic symmetry operators. Check
+both chain orders and explicit EPPIC identity and translation fields.
+Return all compatible candidates in source order. Preserve their
+method calls and link clusters to native assemblies separately from
+the unit cell. An assembly ID, equal interface rank, similar area or
+matching positive burial count supplies no independent copy identity.
+
+This derived report attaches no new source assertion or relationship
+to a Tile. It makes no assertion of identical coordinate revisions,
+residue numbering, contact membership or biological function.
+See [the 1TCD receipt](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd)
+and the [pending ProtCID check](pending_proposals/protcid.md).
+
 ## Recognize native copies at the available source coverage (2026-12-14)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), share the

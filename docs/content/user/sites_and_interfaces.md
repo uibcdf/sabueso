@@ -428,6 +428,50 @@ link opens the retained statements. A new capture of the same assembly
 has to match the original pin. An interface number in EPPIC has its own
 scope. Equal numbers alone establish no correspondence.
 
+### Look for EPPIC candidates for a PISA interface
+
+For an interface between two different protein chains in the asymmetric
+unit, ask which EPPIC reports describe a compatible pair of copies.
+Read the precomputed annotations explicitly. The comparison then runs
+offline, including on a reopened PISA Tile.
+
+```python
+from sabueso.tools.db import eppic
+
+annotations = eppic.get_annotations("1TCD")
+result = interface.eppic_candidates(annotations)
+print(result["status"], result["pisa"]["chains"], result["pisa"]["area"])
+for candidate in result["candidates"]:
+    print(candidate["interface_id"], candidate["chains"], candidate["area"])
+    print([s["callName"] for s in candidate["scores"] if s["method"] == "eppic"])
+    print([a["assembly_id"] for a in candidate["cluster_assemblies"]])
+```
+
+In the 1TCD control, PISA lists A then B. EPPIC lists B then A in
+interface 1, so `pisa_sides` is `[1, 0]`. These are zero-based positions
+in the PISA participant list. EPPIC reports about 1485.17 Å² and calls
+that interface `bio`. Its cluster occurs in EPPIC assembly 2. The PISA
+report belongs to deposited assembly 1. Each service numbers its own
+objects. The two areas are separate PyUnitWizard quantities.
+
+The comparison checks the assembly generator, identity operator, contact
+chain labels and EPPIC copy information. An operator that moves one
+chain to a neighbouring cell changes the pair, even when the chain
+names stay the same. See `result["excluded"]` for individual reasons.
+
+| Status | Meaning |
+| --- | --- |
+| `candidate` | One report passes the copy checks. |
+| `ambiguous` | Several reports pass. All remain available in source order. |
+| `no_candidate` | No returned interface passed all checks. |
+| `unavailable` | The input lacks the required context or lies outside this rule's scope. |
+
+The comparison leaves coordinate revision agreement unverified. It does
+not assert identical contacts, map residues or choose a biological assembly.
+To inspect a particular EPPIC report, pass its own ID to
+`eppic.get_interface_residues("1TCD", candidate["interface_id"])`.
+That separate request returns native EPPIC residue serials.
+
 ### Inspect the full captured view
 
 The examples below describe development behavior planned for 0.15.0: default

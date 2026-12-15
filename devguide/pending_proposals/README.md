@@ -8,6 +8,8 @@ reporting protocol. [CHECKPOINT](../CHECKPOINT.md) and the
 determine current qualification and execution order; this index is not a second
 development queue.
 
+- [ProtCID chain-interface recurrence](protcid.md) (Forgejo #10) records
+  the TIM metadata probes, missing reuse terms and next source checks.
 - [Interactive 0.16.0 implementation plan and checkpoint](interactive_implementation_0160.md)
   (#154/#153/#148): living stage/microstage statuses, objectives, completion checks,
   reusable foundations, provider dependencies and the next concrete task. Resume

@@ -994,6 +994,14 @@ resealed input, and the optional link to the exact parent. The shared
 `interface_id` selector has offline source-client controls independent
 of the separately qualified original EPPIC fixtures.
 
+For EPPIC correspondence add `test_interface_correspondence_offline.py`.
+Synthetic EPPIC bundles exercise reversed participants, multiple native
+assemblies per cluster, an unrelated cell mate with equal area and ID,
+missing labels, transformations, NCS, ambiguity and altered response
+hashes. The [1TCD control](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd)
+uses the separate local source bundle. Changing the source inventory
+also requires the registry and package-data checks.
+
 For construct correspondence include `test_construct_comparison_offline.py`,
 RefSeq Cards and structural references, assembly candidates and source
 support, operator and occurrence checks, Card location, molecular query,

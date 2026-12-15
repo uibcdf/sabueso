@@ -59,6 +59,10 @@
   covers the seven getter properties, source scope and independent reopening.
   The interface keeps the original assembly pin and an outgoing
   `interface_of` relationship. Selection performs no further acquisition.
+- [`interface.eppic_candidates(eppic_annotations)`](../docs/content/user/sites_and_interfaces.md#look-for-eppic-candidates-for-a-pisa-interface)
+  checks a supplied EPPIC annotation bundle for the same PDB entry. The
+  result keeps the PISA pin, EPPIC component hashes, native method calls
+  and cluster memberships separate. It leaves both inputs unchanged.
 - `Tile.save_reading(path, related_tiles=())` writes an Explorer workspace
   rooted at the Tile. Supply captured destinations for its outgoing links.
   The workspace pins the original Tile, the supplied captures and the exact

@@ -3011,6 +3011,22 @@
    ]
   },
   {
+   "id": "protcid",
+   "name": "ProtCID",
+   "url": "https://dunbrack2.fccc.edu/protcid/default.aspx",
+   "category": "structures_models",
+   "status": "evaluating",
+   "since": "2026-12-14",
+   "description": "Recurrence of chain and domain interfaces across PDB entries and crystal forms.",
+   "access": "Group-specific cluster metadata via the Dunbrack download API.",
+   "licence": "Separate reuse terms for cluster data remain unverified.",
+   "note": "The TIM chain-cluster probes returned HTTP 522 from Ixtlilton. Coverage of 1TCD is unknown. Check an original table and distinguish PDB entries, crystal forms and interfaces before adoption.",
+   "links": [
+    "https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/protcid.md",
+    "https://dunbrack2.fccc.edu/protcid/Help/HelpDownload.aspx"
+   ]
+  },
+  {
    "id": "proteins_plus",
    "name": "Proteins.plus (DoGSiteScorer)",
    "url": "https://proteins.plus/",
@@ -6369,6 +6385,20 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "protcid": {
+    "adoption_status": "evaluating",
+    "via": null,
+    "get_functions": [],
+    "mapping_functions": [],
+    "client_classes": [],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "proteins_plus": {
     "adoption_status": "out_of_scope",
     "via": null,
@@ -7264,6 +7294,7 @@
    "other_statuses": {
     "evaluating": [
      "modelarchive",
+     "protcid",
      "prothermdb"
     ],
     "queued": [],

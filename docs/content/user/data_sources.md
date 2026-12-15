@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 89, evaluating 11, queued 2, deferred 37, retired 3, out of scope 13.
+Summary: in use 89, evaluating 12, queued 2, deferred 37, retired 3, out of scope 13.
 
 ## In use
 
@@ -147,6 +147,7 @@ activates all providers or asks for unrequested records and links.
 | [mpstruc](https://blanco.biomol.uci.edu/mpstruc/) | Binding sites, cavities and specialised families | Membrane proteins of known structure, classified by topology and family. | under review | 2026-09-25 |
 | [sc-PDB](http://bioinfo-pharma.u-strasbg.fr/scPDB/) | Binding sites, cavities and specialised families | Druggable binding sites extracted from the PDB, cleaned of crystallographic artefacts. | under review | 2026-09-25 |
 | [ModelArchive](https://modelarchive.org/) | Macromolecular structures, models and dynamics | Open repository of computational macromolecular models with mmCIF metadata. | under review | 2026-09-25 |
+| [ProtCID](https://dunbrack2.fccc.edu/protcid/default.aspx) | Macromolecular structures, models and dynamics | Recurrence of chain and domain interfaces across PDB entries and crystal forms. | The TIM chain-cluster probes returned HTTP 522 from Ixtlilton. Coverage of 1TCD is unknown. Check an original table and distinguish PDB entries, crystal forms and interfaces before adoption. | 2026-12-14 |
 | [ProThermDB](https://web.iitm.ac.in/bioinfo2/prothermdb/) | Macromolecular structures, models and dynamics | Experimental protein stability data (ΔΔG, Tm) for point mutations. | under review | 2026-09-25 |
 | [DGIdb](https://dgidb.org/) | Target validation, genetics and functional networks | Aggregated drug–gene interactions and druggability categories. | under review | 2026-09-25 |
 
