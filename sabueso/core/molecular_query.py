@@ -845,6 +845,10 @@ class ProteinQueries(_FamilyQueries):
         """Read the retained SABIO-RK experiments with construct and condition scope."""
         return self._get("enzyme_kinetics", options)
 
+    def activity_regulation(self, **options):
+        """Read statements about activity regulation with their molecule scope."""
+        return self._get("activity_regulation", options)
+
     def enzyme_modulators(self, **options):
         """Read retained BRENDA inhibitor and activator records per protein."""
         return self._get("enzyme_modulators", options)

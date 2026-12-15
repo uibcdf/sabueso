@@ -1288,6 +1288,24 @@ class Card:
         )
 
     @arg_digest()
+    def functional_effects(
+        self,
+        ligand_deck: Any | None = None,
+        *,
+        skip_digestion: bool = False,
+    ) -> Dict[str, Any]:
+        """Read changes, activity regulation and explicit inhibitor or activator roles.
+
+        Includes the local ligand report. Inspect ``by_role`` by source and
+        ``enzyme_kinetics`` for participant links within each experiment.
+        Change descriptions retain their complete context. No polarity,
+        equivalent constructs or shared ligand identities are inferred.
+        """
+        from .functional_effects import functional_effects
+
+        return functional_effects(self, ligand_deck)
+
+    @arg_digest()
     def ligand_report(
         self,
         ligand_deck: Any | None = None,

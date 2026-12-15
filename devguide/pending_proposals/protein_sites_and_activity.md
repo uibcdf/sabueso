@@ -83,6 +83,10 @@ A bare getter never initiates a search across linked ligands or experiments.
   class from keywords. Each affirmative answer must lead back to a cited
   statement or a documented versioned derivation.
 
-The positional getters and per-form report cover the available records.
-Per-copy native projection remains on the getters. Linking an effect to
-a particular enzymatic reaction and interpreting mutations remain pending.
+The [functional report](../../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
+covers feature-scoped statements, explicit ligand roles and participant
+links within a kinetic entry. The [controls](../CHECKPOINT.md#tctim-ligands-and-activity)
+include the three TIM experiment contexts. The positional getters retain
+per-copy projection. Next evaluate explicit variant versus reference
+comparisons with matched reaction, conditions, endpoint and comparator.
+A comment alone cannot assign a quantitative effect to one substitution.

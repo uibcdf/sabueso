@@ -1,6 +1,6 @@
 # Sabueso — Checkpoint
 
-Current working-state checkpoint is **2026-12-14**. Start from `main` in
+Current working-state checkpoint is **2026-12-15**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November
 [workstation handoff](WORKSTATION_HANDOFF_20261106.md) for recovery history.
@@ -36,6 +36,17 @@ leaves selection to the caller. See also the separate
 [WormBase ParaSite control](pending_proposals/wormbase_parasite.md).
 
 ## TcTIM ligands and activity
+
+The [functional report](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
+retains the tested form and site for BTS, including the action in
+CHEMBL5138431. It preserves both roles for the BRENDA control with
+an unnamed compound. P60174 variant 105 retains all clauses and their
+common support. P52789 has one regulatory statement with its PubMed ID.
+The internal SABIO-RK control on 2026-12-15 linked nine parameters to
+participants in P52270 and 45 in P60174. Three and 21 respectively
+lacked a species key. The four P60174 inhibitor roles each led to one
+Ki in the same experiment. Acquisition and blocked-network replay
+agreed. The test uses the qualification commands below.
 
 On 2026-12-15 the [SABIO-RK client](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
 read five original JSON pages. P52270 returned three entries from

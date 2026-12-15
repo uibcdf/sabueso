@@ -29,6 +29,12 @@ def verify(archive):
             terms="non_commercial",
             resolver=EntityResolver(FixtureUniProtClient()),
         )
+        human = sab.get_card(
+            "P60174",
+            sabio_rk=True,
+            terms="non_commercial",
+            resolver=EntityResolver(FixtureUniProtClient()),
+        )
         repeated = sab.get(
             "1TCD",
             selection=[0, 1],
@@ -58,6 +64,38 @@ def verify(archive):
             raise ValueError("Review publication and kinetic parameter coverage.")
     if len(results["P60174"]["entries"]) != 28 or results["P00001"]["entries"]:
         raise ValueError("Review the multipage and empty controls.")
+    for protein, linked, unassigned, expected_ki in (
+        (card, 9, 3, set()),
+        (human, 45, 21, {12719, 12720, 12721, 12722}),
+    ):
+        report = protein.functional_effects()
+        experiments = {e["entry_id"]: e for e in report["enzyme_kinetics"]}
+        states = [
+            p["participant_status"]
+            for e in experiments.values()
+            for p in e["parameters"]
+        ]
+        if (
+            states.count("linked") != linked
+            or states.count("not_stated") != unassigned
+            or len(states) != linked + unassigned
+        ):
+            raise ValueError("Review kinetic parameter and species references.")
+        roles = report["by_role"]["inhibitor"]
+        if {r["entry_id"] for r in roles} != expected_ki or len(roles) != len(
+            expected_ki
+        ):
+            raise ValueError("Review inhibitor participant coverage.")
+        for role in roles:
+            experiment = experiments[role["entry_id"]]
+            (index,) = role["parameter_indices"]
+            parameter = experiment["parameters"][index]
+            if (
+                parameter["type"] != "Ki"
+                or parameter["participant_index"] != role["participant_index"]
+                or role["source_assertion_ids"] != experiment["source_assertion_ids"]
+            ):
+                raise ValueError("Review the experiment supporting this inhibitor.")
     if any(
         data["truncated"]
         or any(r["network_attempts"] for r in data["acquisition_trace"]["records"])

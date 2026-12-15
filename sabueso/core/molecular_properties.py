@@ -417,6 +417,76 @@ def _card_annotation_list(card, pin, *, cite, path):
     return answer
 
 
+def _activity_regulation(card, pin, *, cite):
+    """Read declarations by supporting assertion, never by equal text alone."""
+    from collections import Counter
+
+    from .entities import _subject_ref
+
+    path = "annotations.activity_regulation"
+    node = card.get(path) or {}
+    values = node.get("value")
+    if values is not None and not isinstance(values, list):
+        return PropertyAnswer(status="unavailable", reason="unsupported_source_value")
+    subject = _subject_ref(card)
+    support, items = {}, []
+    # A field can contain the same text for two different isoforms. Its
+    # flat ID list cannot establish which occurrence belongs to which one.
+    for fact in _assertions(
+        card.source_assertion_store, node.get("source_assertion_ids") or []
+    ):
+        text = assertion_value(fact)
+        if (
+            not subject
+            or fact.get("subject_ref") != subject
+            or fact["field_path"] != path
+            or not isinstance(text, str)
+            or not text.strip()
+            or text not in (values or [])
+        ):
+            continue
+        metadata = fact.get("source_metadata") or {}
+        if fact["source"]["name"] == "UniProt":
+            if subject != "uniprot:" + fact["source"]["record_id"]:
+                continue
+            native = fact["asserted_value"]
+            if isinstance(native, dict):
+                comment = native.get("comment")
+                index = native.get("text_index")
+                texts = comment.get("texts") if isinstance(comment, dict) else None
+                if (
+                    not isinstance(texts, list)
+                    or type(index) is not int
+                    or not 0 <= index < len(texts)
+                    or not isinstance(texts[index], dict)
+                    or comment.get("commentType") != "ACTIVITY REGULATION"
+                    or texts[index].get("value") != text
+                    or comment.get("molecule") != metadata.get("molecule")
+                ):
+                    continue
+            elif native != text:
+                continue
+        _add_support(support, [fact["id"]], len(items))
+        items.append(
+            {
+                "text": text,
+                "molecule": metadata.get("molecule"),
+                "eco": deepcopy(metadata.get("eco", [])),
+            }
+        )
+    answer = _annotation_answer(card, pin, items, support, (path,), cite=cite)
+    supported = Counter(item["text"] for item in items)
+    if values and (
+        any(not isinstance(v, str) for v in values) or Counter(values) - supported
+    ):
+        return replace(
+            answer,
+            status="partial" if items else "unavailable",
+            reason="support_not_recorded",
+        )
+    return answer
+
+
 def _enzyme_kinetics(card, pin, *, cite):
     from sabueso.mappings.sabio_rk import FIELD, VALUES
 
@@ -1379,6 +1449,13 @@ PROPERTIES = {
         "BRENDA inhibitor and activator records for this accession, with shared reference IDs.",
         card_types=("protein",),
         shortcut="deck.proteins.enzyme_modulators()",
+        direct=True,
+    ),
+    "activity_regulation": Property(
+        _activity_regulation,
+        "Reported regulation of protein activity, with the original wording, molecule scope and ECO references.",
+        card_types=("protein",),
+        shortcut="deck.proteins.activity_regulation()",
         direct=True,
     ),
     "catalytic_activity": Property(

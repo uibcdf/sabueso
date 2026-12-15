@@ -1,5 +1,22 @@
 # Sabueso — Decision Log
 
+## Attribute effects to their original declarations (2026-12-15)
+
+`protein_functional_effects@1` extends the selected ligand report locally.
+Read activity regulation by assertion so that identical text on different
+isoforms keeps distinct support. The change description and its references
+belong to the entire feature. Preserve all statements, including explicit
+null effects. A text fragment supplies neither a polarity nor a comparison.
+
+Index ChEMBL actions, BRENDA enzyme roles and SABIO-RK participants
+independently. Recheck the original records before indexing. Keep
+opposing roles and unassigned measurements. Under
+`sabio_rk_participant_parameters@1` require a native Species reference and
+a unique literal stoichiometry, name and role key within the experiment.
+A key has no meaning across experiments. No relationship to a UniProt
+reaction or to an individual substitution follows from a shared EC,
+paper, site or position.
+
 ## Keep SABIO-RK kinetics on the experimental construct (2026-12-15)
 
 A protein component can lead to a kinetic entry involving several

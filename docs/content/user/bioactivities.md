@@ -61,6 +61,61 @@ docking model. The retained structural records have no linked site for
 this compound. The discussion of the articles here is a separate reading.
 Sabueso does not mine the text automatically.
 
+## What effects are reported for changes and ligands?
+
+`card.functional_effects()` reads the captured protein and includes the
+ligand report above. Pass the same optional ligand Deck to follow tested
+forms to their reported sites. Select extra sources when building the Card.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", brenda=True, chembl={}, ligand_sites=True)
+report = card.functional_effects()
+for role in report["by_role"]["inhibitor"]:
+    print(role["source"], role.get("name") or role.get("molecule_ref"))
+    print(role["source_assertion_ids"])
+
+human = sab.get_card("P60174")
+for change in human.functional_effects()["sequence_changes"]:
+    if 105 in (change["positions"] or []):
+        print(change["annotation"]["substitution"])
+        print(change["annotation"]["description"])
+        print(change["support"])
+```
+
+The [human TIM record](https://www.uniprot.org/uniprotkb/P60174/entry)
+describes both a lack of effect on activity and a temperature-dependent
+effect involving the dimer. Read the complete feature. Its citations
+apply to the annotation as a whole. `description_parts` separates clauses
+for display. The report preserves experimental changes and natural
+variants separately and leaves combined changes together.
+
+To read only the regulatory statements, use
+`card.get(activity_regulation=True, output="both")`,
+`deck.proteins.activity_regulation()` or
+`sab.get("uniprot_id:P52789", activity_regulation=True)`. Each item keeps
+the original text, its molecule scope when supplied and the ECO references.
+The report lists catalytic reactions separately in `catalytic_activity`.
+A general regulatory comment can lack a specific reaction or compound link.
+
+`by_role` lists **declarations**, so two rows can refer to the same ligand.
+Both `inhibitor` and `activator` retain their supporting assertion IDs.
+
+| Source | How to inspect the context |
+| --- | --- |
+| ChEMBL | Find the `relationship_id` in an item's measurements. Check the tested form, assay, variant and document. Only a stated action supplies a role. |
+| BRENDA | Read the matching `enzyme_id` and `role_id` in `enzyme_modulators`. Shared references and a missing compound name remain visible. |
+| SABIO-RK | Use `entry_id` in `enzyme_kinetics`. Read the reaction participant at `participant_index` and the entry's parameters at `parameter_indices`. The indices start at zero. |
+
+Inspect `conflicts` for differences between captured statements. A disputed
+field can have `positions=None` while the original location remains
+available in `annotation`.
+Check `status` and `coverage` before interpreting empty lists. For
+example, a source marked `not_queried` was outside this reading.
+A reported site, an affinity or an IC50 alone never adds a role.
+A role by itself leaves the magnitude and mechanism open.
+
 ## Which kinetic parameters were measured for each construct?
 
 Review the [HITS terms](https://sabiork.h-its.org/ui/terms) before
@@ -99,6 +154,30 @@ concentration can describe an experimental variable. Check `role`,
 `unit_unresolved` leaves the original values in the supporting record.
 A Michaelis constant (Km) or a turnover number (kcat) alone cannot
 establish a dissociation constant (Kd).
+
+For a participant-specific reading, use the same enriched Card.
+
+```python
+report = card.functional_effects()
+for entry in report["enzyme_kinetics"]:
+    participants = entry["reaction"]["participants"]
+    for p in entry["parameters"]:
+        if p["participant_status"] == "linked":
+            partner = participants[p["participant_index"]]
+            print(
+                entry["entry_id"],
+                partner["name"],
+                partner["role"],
+                p["type"],
+                p["start"],
+            )
+```
+
+The original species reference must identify exactly one participant
+of that entry by stoichiometry, name and role. Inspect `participant_status`
+for an unstated key, an unsupported reference or record, an unmatched
+key or an ambiguous match. The parameter remains on its experiment in
+each case. Equal names across sources never join compounds here.
 
 Use `deck.proteins.enzyme_kinetics()` on enriched Cards. For a direct
 lookup, `sab.get("uniprot_id:P52270", enzyme_kinetics=True)[0]` requests

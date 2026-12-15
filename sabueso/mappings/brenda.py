@@ -384,6 +384,46 @@ def validate_modulators(payload, accession):
     return rows
 
 
+def _role_record(rows, indices):
+    row = rows[indices[0]]
+    role = _ROLES[_uri(row["effect"])]
+    role_id = _resource_id(row["role"], role)
+    enzyme = _resource_id(row["enzyme"], "enzyme")
+    label = row.get("label", {}).get("value")
+    references = [
+        {
+            "reference_id": _resource_id(rows[i]["reference"], "reference"),
+            "pubmed_id": rows[i].get("pmid", {}).get("value"),
+        }
+        for i in indices
+        if "reference" in rows[i]
+    ]
+    item = {
+        "enzyme_id": enzyme,
+        "role_id": f"{role}/{role_id}",
+        "effect": _uri(row["effect"]).removeprefix(_SCHEMA),
+        "compound_id": _resource_id(row["compound"], "compound")
+        if "compound" in row
+        else None,
+        "compound_name": label
+        if label and label.strip().casefold() not in {"", "more"}
+        else None,
+        "shared_references": references,
+    }
+    return item
+
+
+def matches_role(native, accession, reading):
+    """Check that every original binding supports this one role and reference set."""
+    payload = {"head": {"vars": list(MODULATOR_FIELDS)}, "results": native}
+    rows = validate_modulators(payload, accession)
+    keys = {
+        canonical_json({k: row[k] for k in MODULATOR_FIELDS[:6] if k in row})
+        for row in rows
+    }
+    return len(keys) == 1 and _role_record(rows, range(len(rows))) == reading
+
+
 def map_modulators(envelope):
     """Keep the original bindings per role. Shared references have no finer scope."""
     query = envelope.get("query") if isinstance(envelope, dict) else None
@@ -409,36 +449,12 @@ def map_modulators(envelope):
     response_hash = digest(canonical_json(envelope["record"]))
     assertions = []
     for indices in groups.values():
-        row = rows[indices[0]]
-        role = _ROLES[_uri(row["effect"])]
-        role_id = _resource_id(row["role"], role)
-        enzyme = _resource_id(row["enzyme"], "enzyme")
-        label = row.get("label", {}).get("value")
-        references = [
-            {
-                "reference_id": _resource_id(rows[i]["reference"], "reference"),
-                "pubmed_id": rows[i].get("pmid", {}).get("value"),
-            }
-            for i in indices
-            if "reference" in rows[i]
-        ]
-        item = {
-            "enzyme_id": enzyme,
-            "role_id": f"{role}/{role_id}",
-            "effect": _uri(row["effect"]).removeprefix(_SCHEMA),
-            "compound_id": _resource_id(row["compound"], "compound")
-            if "compound" in row
-            else None,
-            "compound_name": label
-            if label and label.strip().casefold() not in {"", "more"}
-            else None,
-            "shared_references": references,
-        }
+        item = _role_record(rows, indices)
         assertion = make_source_assertion(
             MODULATOR_FIELD,
             {"bindings": [deepcopy(rows[i]) for i in indices]},
             "BRENDA",
-            f"{accession}:enzyme/{enzyme}:{role}/{role_id}",
+            f"{accession}:enzyme/{item['enzyme_id']}:{item['role_id']}",
             envelope.get("retrieved_at"),
             subject_ref=f"uniprot:{accession}",
         )

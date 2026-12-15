@@ -1024,6 +1024,14 @@ measurement identity, source acquisition, argument and fixture controls.
 Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
 unknown sites and missing support. Check the HTML and TSV export.
 
+For `functional_effects` and `activity_regulation` run
+`tests/core/test_functional_effects_offline.py`, the ligand report,
+sequence change, molecular query, direct lookup, BRENDA and SABIO-RK
+tests. Check identical wording under two molecule scopes, conditional
+and combined changes, opposing roles, a species key with two matches
+and a reference to another experiment. The [internal control](CHECKPOINT.md#tctim-ligands-and-activity)
+also checks the four Ki assignments in disconnected replay.
+
 For SABIO-RK use `tests/tools/test_sabio_rk_offline.py`, terms,
 archive, direct query, enrichment, report, quantity, schema and migration
 controls. Include changed pagination, a late foreign accession, a mixed

@@ -121,6 +121,27 @@ def test_explicit_identity_links_assay_to_observed_site_on_two_chains(
     assert "Ki" not in report["by_endpoint"]
 
 
+def test_functional_roles_reference_the_stated_assay_only(tc, ligands):
+    report = tc.functional_effects(ligands)
+    roles = report["by_role"]["inhibitor"]
+    assert {r["ligand_ref"] for r in roles} == set(report["by_action"]["INHIBITOR"])
+    assert all(r["source"] == "ChEMBL" and r["molecule_ref"] != MBC for r in roles)
+    (role,) = [r for r in roles if r["molecule_ref"] == BTS_CHEMBL]
+    assert role["assay"] == "CHEMBL5138431"
+    item = find(report, BTS)
+    (measurement,) = [
+        m
+        for m in item["measurements"]
+        if m["relationship_id"] == role["relationship_id"]
+    ]
+    assert role["source_assertion_ids"] == [
+        measurement["reported_action"]["source_assertion_id"]
+    ]
+    assert item["sites"][0]["positions"] == [71, 75, 102]
+    assert report["status"]["sequence_changes"] == "not_stated"
+    assert report["status"]["enzyme_modulators"] == "not_queried"
+
+
 def test_affinity_activity_and_unreported_action_are_distinct(report):
     item = find(report, MBC)
     assert item["site_status"] == "not_linked"

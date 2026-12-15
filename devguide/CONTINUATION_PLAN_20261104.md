@@ -12,17 +12,18 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
 The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)
 includes the first site inventory, retained action labels and assay data.
-Next link changes and ligands to reported functional effects with reaction,
-construct and assay context. Keep catalytic residues and pocket extent separate.
+The [functional report](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
+adds scoped changes, regulatory statements, inhibitor and activator roles
+and reaction participants. Keep catalytic residues and pocket extent separate.
 Start with the [ligand source review](pending_proposals/ligand_source_review.md).
 The BRENDA, ROAD and Q-BioLiP queries are implemented. The
 [1SUX control](CHECKPOINT.md#tctim-ligands-and-activity) compares ROAD,
 PDBe and Q-BioLiP by ligand instance. Ten original searches cover
 assembly scope and ligand copies. A synthetic control covers missing
 locators. The restricted [SABIO-RK reader](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
-distinguishes the three construct contexts. Next link source-stated
-functional effects to changes and ligands with explicit reaction and
-reference support. Preserve comparisons the sources leave unresolved.
+distinguishes the three construct contexts. Next examine sources that explicitly
+compare a variant with a reference under the same reaction and conditions.
+Preserve comparisons the sources leave unresolved.
 
 ### Interface work and the return to recognition
 

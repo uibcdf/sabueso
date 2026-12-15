@@ -142,6 +142,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "road_sites",
                 "enzyme_kinetics",
                 "enzyme_modulators",
+                "activity_regulation",
                 "catalytic_activity",
                 "subcellular_locations",
                 "isoforms",
