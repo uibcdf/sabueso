@@ -67,6 +67,12 @@ LICENCES: Dict[str, Dict[str, Any]] = {
         "name": "PDBTM unchanged-content nonprofit/commercial-agreement terms",
         "classification_unknown": True,
     },
+    "HITS-SABIO-RK": {
+        "name": "HITS SABIO-RK internal non-commercial research and academic terms",
+        "attribution": "attribution",
+        "non_commercial": True,
+        "internal_only": True,
+    },
     "HPO-CONSORTIUM": {
         "name": "HPO Consortium unchanged-content and attribution terms",
         "classification_unknown": True,
@@ -181,6 +187,7 @@ def retention(name: str | None) -> Dict[str, Any]:
 
     - no terms recorded, an unstated reuse licence, or terms for each record (a depositor's, a
       publication's): ``keep: internal``, ``share: unknown``, to review;
+    - internal non-commercial terms keep raw copies internal and leave sharing for review,
     - otherwise ``keep: yes``, and ``share`` with the licence's conditions:
       ``attribution``, ``share_alike``, ``non_commercial`` (none for CC0 and public
       domain). Third-party rights, where a source's terms name them, stay the user's
@@ -192,6 +199,15 @@ def retention(name: str | None) -> Dict[str, Any]:
     licence_id = terms.get("retention_licence", terms["licence"]) if terms else None
     licence = LICENCES.get(licence_id)
     base: Dict[str, Any] = {"rule": RETENTION_RULE, "source": name}
+    if licence and licence.get("internal_only"):
+        return {
+            **base,
+            "licence": licence_id,
+            "keep": "internal",
+            "share": "unknown",
+            "reason": "internal_non_commercial_use",
+            "caveats": terms.get("caveats", []),
+        }
     if licence and licence.get("classification_unknown"):
         return {
             **base,
@@ -259,6 +275,8 @@ def verdict(name: str, use: str, today: date | None = None) -> Dict[str, Any]:
         return {**out, "verdict": "unknown", "reason": "terms_per_record"}
     if use == "commercial_product" and licence.get("non_commercial"):
         return {**out, "verdict": "restricted", "reason": "non_commercial_licence"}
+    if licence.get("internal_only") and use in ("redistribution", "derived_dataset"):
+        return {**out, "verdict": "restricted", "reason": "internal_non_commercial_use"}
     obligations: List[str] = []
     if use in SHARED:
         if licence.get("attribution"):

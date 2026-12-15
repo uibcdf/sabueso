@@ -140,6 +140,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "refseq_accession",
                 "q_biolip_sites",
                 "road_sites",
+                "enzyme_kinetics",
                 "enzyme_modulators",
                 "catalytic_activity",
                 "subcellular_locations",

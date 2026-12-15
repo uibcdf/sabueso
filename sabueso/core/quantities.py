@@ -33,6 +33,32 @@ FIELD_UNITS: Dict[str, str] = {
 CONCENTRATION_UNIT = "nanomolar"
 LENGTH_UNIT = "angstrom"
 
+# Use reported units. Normalized columns and original spellings stay in the assertion.
+KINETIC_UNITS = {
+    "M": "molar",
+    "mM": "millimolar",
+    "µM": "micromolar",
+    "μM": "micromolar",
+    "uM": "micromolar",
+    "nM": "nanomolar",
+    "pM": "picomolar",
+    "s^(-1)": "1/s",
+    "min^(-1)": "1/minute",
+    "U/mg": "enzyme_unit/milligram",
+    "U/g": "enzyme_unit/gram",
+    "µmol/(min*mg)": "micromole/minute/milligram",
+    **{
+        f"{name}^(-1)*{time}^(-1)": f"1/({concentration}*{duration})"
+        for name, concentration in (
+            ("M", "molar"),
+            ("mM", "millimolar"),
+            ("µM", "micromolar"),
+        )
+        for time, duration in (("s", "second"), ("min", "minute"))
+    },
+}
+KINETIC_TEMPERATURES = {"°C": "degree_Celsius", "K": "kelvin"}
+
 #: Every place a card stores quantities (a path template, as the seal names its columns)
 #: and the units negotiated for it. The writer refuses a quantity anywhere else, and the
 #: reader declares these, not what the card says, as the fields and dimensionalities it
@@ -48,6 +74,20 @@ NEGOTIATED_UNITS: Dict[str, Tuple[str, ...]] = {
             "median_distance",
             "mean_distance",
         )
+    },
+    **{
+        f"annotations.enzyme_kinetics.value.parameters.{part}": tuple(
+            dict.fromkeys(KINETIC_UNITS.values())
+        )
+        for part in ("start", "end", "standard_deviation")
+    },
+    **{
+        f"annotations.enzyme_kinetics.value.conditions.{kind}.{part}": units
+        for kind, units in (
+            ("ph", ("dimensionless",)),
+            ("temperature", tuple(KINETIC_TEMPERATURES.values())),
+        )
+        for part in ("start", "end")
     },
     # KLIFS's structures of a kinase (#83, schema 0.3.8).
     "annotations.kinase_structures.value.resolution": (LENGTH_UNIT,),

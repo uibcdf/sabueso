@@ -105,6 +105,7 @@ class ProteinLookup:
         brenda_client=None,
         road_client=None,
         q_biolip_client=None,
+        sabio_rk_client=None,
     ):
         self.msm = msm
         self.hints = hints
@@ -114,6 +115,7 @@ class ProteinLookup:
         self.brenda_client = brenda_client
         self.road_client = road_client
         self.q_biolip_client = q_biolip_client
+        self.sabio_rk_client = sabio_rk_client
         self.references = reference_sequences or {}
         self._entry = cache(self._read_entry)
         self.exact = cache(self._exact)
@@ -153,7 +155,12 @@ class ProteinLookup:
         if isinstance(envelope, PropertyAnswer):
             return envelope
         accession = envelope["record"]["primaryAccession"]
-        if key in ("enzyme_modulators", "road_sites", "q_biolip_sites"):
+        if key in (
+            "enzyme_modulators",
+            "road_sites",
+            "q_biolip_sites",
+            "enzyme_kinetics",
+        ):
             if not acquire_linked:
                 return PropertyAnswer(
                     status="not_queried",
@@ -194,7 +201,12 @@ class ProteinLookup:
         from .aggregator import build_card_from_mapping
         from .merge import merge_mapping_results
 
-        if key == "q_biolip_sites":
+        if key == "enzyme_kinetics":
+            from sabueso.enrichers.sabio_rk import kinetics_mapping as project
+            from sabueso.tools.db.sabio_rk import get_kinetics as fetch
+
+            client = self.sabio_rk_client
+        elif key == "q_biolip_sites":
             from sabueso.enrichers.q_biolip import site_mapping as project
             from sabueso.tools.db.q_biolip import get_sites as fetch
 

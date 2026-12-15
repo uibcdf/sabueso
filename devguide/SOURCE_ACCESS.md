@@ -18,6 +18,38 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## SABIO-RK kinetic laws
+
+Review the [HITS terms](https://sabiork.h-its.org/ui/terms) before use.
+The [client](../sabueso/tools/db/sabio_rk.py) uses the
+[JSON export](https://sabiork.h-its.org/openapi/export-api.json) with
+one literal `UniprotID`, ten rows per page and at most ten pages.
+The client paces online requests at one per second in this process.
+The provider's allowance applies across clients at the same IP.
+The 4 MiB budget applies per page. Check the media type, schema,
+stable totals, page numbers, cardinality, unique entry IDs and explicit
+membership. A malformed or missing page invalidates the read. A deliberate
+cut retains the first 100 entries and marks coverage partial. Record each
+page's original hash and retrieval time. Schema version identifies the
+wire format. The source gives no dataset release.
+
+The [mapping](../sabueso/mappings/sabio_rk.py) keeps one full native
+experiment per assertion. Aggregate expressions and individual components
+are independent descriptions. Never add up both. A sole component and
+its matching stoichiometric expression yield `single_accession`.
+Multiple distinct component IDs yield `mixed_complex`. A conflicting
+or unrecognized aggregate for an otherwise sole accession leaves
+composition `unresolved`. Preserve the variant label and specification
+in all cases. A single accession can still describe a modified construct.
+
+Only the explicit [unit vocabulary](../sabueso/core/quantities.py)
+feeds PyUnitWizard. Keep raw and source-normalized data in the original
+row. A numeric result lacking a recognized unit has `unit_unresolved`
+status. A parameter with no numbers has `unquantified` status.
+These states concern a parameter independently of entry coverage.
+The full source row retains ancillary conditions, external cross-references
+and supporting publication details. See [replay](CHECKPOINT.md#tctim-ligands-and-activity).
+
 ## Q-BioLiP assembly sites
 
 The [client](../sabueso/tools/db/q_biolip.py) posts one literal PDB

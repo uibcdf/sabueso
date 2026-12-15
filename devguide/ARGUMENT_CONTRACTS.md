@@ -275,6 +275,12 @@ HTML representation/selected panel, exact accession and unknown revision. Native
 accession/link identity and tab/table correspondence are checked; malformed late
 groups, duplicate sections/attributes, foreign queries, cuts and revisions fail.
 
+SABIO-RK `get_kinetics(accession)` requires an uppercase base UniProt
+accession even with digestion skipped. `sabio_rk` is a boolean enrichment
+flag. `sabio_rk_client` is an optional Card and direct lookup client.
+Only an explicit request initiates the search. The source reader fixes
+the query fields and pagination. See [scope](SOURCE_ACCESS.md#sabio-rk-kinetic-laws).
+
 Q-BioLiP `get_sites(identifier)` accepts one four-character PDB ID or
 base UniProt accession. The source checks the literal scope before
 retrieval even with digestion skipped. The protein option `q_biolip`

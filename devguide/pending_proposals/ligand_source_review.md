@@ -133,7 +133,7 @@ returned three records from [one paper](https://pubmed.ncbi.nlm.nih.gov/12641463
 and 3500 a mutant. The mixed record also carries a wild-type label. Read
 the entire composition and construct description. The records include Km
 and kcat, which answer a different question from Kd or Ki. Respect the
-[HITS terms](https://portal-vl.h-its.org/layouts/content/termscondition.gsp).
+[HITS terms](https://sabiork.h-its.org/ui/terms).
 The older service returned an HTML application page here. Check media type,
 schema, pagination and accession before interpreting a result.
 
@@ -206,8 +206,9 @@ P52270 measurements were established from this group.
    structure and assembly scope, ligand instance, residue axes, mapping
    status, definition, assertion IDs and release. Keep measured effects
    independently addressable.
-3. Validate a restricted SABIO-RK reader against all three construct
-   scopes before associating kinetics with sequence changes. Keep failure,
+3. Validated the [restricted SABIO-RK reader](../SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
+   against all three construct scopes. Linking kinetic measurements to
+   individual sequence changes still needs direct support. Keep failure,
    unqueried source, partial results, unlinked site and explicitly measured
    absence of an effect distinct. Require fixture and disconnected replay
    controls for each adopted reader. Bare getters must remain local.

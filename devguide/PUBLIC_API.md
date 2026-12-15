@@ -29,6 +29,10 @@
   The last form searches UniProt's protein names, including indexed short names,
   within the supplied scientific name or NCBI taxonomy ID. Resolution errors
   retain the status, decision and candidates in `error.extra["resolution"]`.
+  `sabio_rk=True` requests [kinetic experiments](../docs/content/user/bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct).
+  Use `card.get(enzyme_kinetics=True)`, `deck.proteins.enzyme_kinetics()`
+  or `sabueso.get("uniprot_id:P52270", enzyme_kinetics=True)`.
+  Review HITS terms before requesting SABIO-RK.
   `q_biolip=True` requests [assembly sites](../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report).
   Read `card.get(q_biolip_sites=True)`, `deck.proteins.q_biolip_sites()`
   or `sabueso.get("uniprot_id:P52270", q_biolip_sites=True)`.

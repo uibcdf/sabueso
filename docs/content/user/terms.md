@@ -185,6 +185,12 @@ card.quality["terms_profile"]  # the profile, and the sources it excluded, with 
   explicitly override `terms`. Located Europe PMC article fragments have unrecorded
   publication terms, so both profiles exclude that intake before fetching.
 
+The explicit [SABIO-RK query](bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct)
+is available under the non-commercial profile. The commercial profile
+excludes it before acquisition. Sabueso flags redistribution and derived
+datasets as restricted under the recorded [HITS terms](https://sabiork.h-its.org/ui/terms).
+Keep archives internal. Check permissions with HITS for any wider use.
+
 Some sources need an account, a key, an academic licence or a written agreement before
 they can be asked at all. They are listed, with what each needs, on the *Data sources*
 page.

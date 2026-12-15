@@ -37,6 +37,35 @@ leaves selection to the caller. See also the separate
 
 ## TcTIM ligands and activity
 
+On 2026-12-15 the [SABIO-RK client](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
+read five original JSON pages. P52270 returned three entries from
+[PMID 12641463](https://pubmed.ncbi.nlm.nih.gov/12641463/). Entry
+3497 is a homodimer. Entry 3499 has the wild-type label together with
+components P52270 and P04789. Entry 3500 describes multiple changes in
+one construct. Preserve the three contexts when reading Km and kcat.
+Both 1TCD protein copies returned the same inventory on disconnected
+replay. P60174 returned 28 entries over three pages. P00001 returned
+a valid empty result. The P52270 page matched the [previous digest](pending_proposals/ligand_source_review.md#recheck-identifiers).
+
+Use the [qualification script](../devtools/qualify_sabio_rk.py)
+under the [HITS terms](https://sabiork.h-its.org/ui/terms) for internal
+non-commercial research. The first command requires a new path, records
+the five responses and verifies replay with network access blocked.
+The second uses an existing archive. Keep any retained capture within
+its authorized scope. Only invented examples are distributed for tests.
+
+```bash
+python devtools/qualify_sabio_rk.py --record "$archive"
+python devtools/qualify_sabio_rk.py "$archive"
+```
+
+The two runs yielded identical response hashes and entry counts.
+The [public example](../docs/content/user/bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct)
+also ran against live UniProt and SABIO-RK. Exact replay using the
+Card's archive manifest preserved the source assertion IDs. The same
+report reopened from SQLite. Attribution of an effect to one substitution
+remains open.
+
 The [Q-BioLiP reader](../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report)
 returned 32 records for P52270 on 2026-12-14 in Mexico City. A live
 search and disconnected archive replay yielded identical source mappings.

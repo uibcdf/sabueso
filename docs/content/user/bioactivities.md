@@ -61,6 +61,53 @@ docking model. The retained structural records have no linked site for
 this compound. The discussion of the articles here is a separate reading.
 Sabueso does not mine the text automatically.
 
+## Which kinetic parameters were measured for each construct?
+
+Review the [HITS terms](https://sabiork.h-its.org/ui/terms) before
+requesting [SABIO-RK](https://doi.org/10.1093/nar/gkag1118). The source
+is for internal non-commercial research and academic use. Cite SABIO-RK
+and the original article.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", sabio_rk=True, terms="non_commercial")
+answer = card.get(enzyme_kinetics=True, output="both")
+print(answer.status)
+for entry in answer.value or []:
+    construct = entry["construct"]
+    print(entry["entry_id"], entry["pubmed_id"], entry["reaction"]["equation"])
+    print(construct["components"], construct["variant"], construct["description"])
+    for parameter in entry["parameters"]:
+        if parameter["role"] == "Constant":
+            print(parameter["type"], parameter["species_key"], parameter["start"])
+```
+
+**Check the components even for a wild-type label.** The [P52270 search](https://sabiork.h-its.org/export-api/sabio/kinlaw-entry/json?q=UniprotID%3AP52270&pageSize=10)
+includes three entries from [one study](https://pubmed.ncbi.nlm.nih.gov/12641463/).
+Entry 3497 refers to a P52270 homodimer. Entry 3499 describes a mixed
+complex containing P52270 and P04789. Both have the same wild-type
+label. Entry 3500 describes a mutant construct with several changes.
+The experiment measures the whole construct. The result leaves the
+contribution of each substitution open.
+
+`start`, `end` and `standard_deviation` are PyUnitWizard quantities
+when reported with a recognized unit. The interval for a substrate
+concentration can describe an experimental variable. Check `role`,
+`type`, `species_key` and `conditions` before comparing entries.
+`unquantified` means the parameter has no reported numbers.
+`unit_unresolved` leaves the original values in the supporting record.
+A Michaelis constant (Km) or a turnover number (kcat) alone cannot
+establish a dissociation constant (Kd).
+
+Use `deck.proteins.enzyme_kinetics()` on enriched Cards. For a direct
+lookup, `sab.get("uniprot_id:P52270", enzyme_kinetics=True)[0]` requests
+the same source. The direct lookup has no terms profile. For project
+filtering, set `terms` when building the Card. The reader takes up to
+100 entries per accession and marks a larger response as `partial`.
+In `card.ligand_report()`, `enzyme_kinetics` retains these experiments
+separately from compound activity and affinity indexes.
+
 ## Which assembly sites does Q-BioLiP report?
 
 For a **protein**, ask for `q_biolip_sites`. This reads all interactions

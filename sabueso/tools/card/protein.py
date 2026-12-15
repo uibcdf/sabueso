@@ -117,6 +117,8 @@ def resolve_protein_card(
     q_biolip_client: Any | None = None,
     road: bool = False,
     road_client: Any | None = None,
+    sabio_rk: bool = False,
+    sabio_rk_client: Any | None = None,
 ) -> Tuple[Card | None, EntityResolution]:
     """Resolve ``query`` and build the ProteinCard of the resolved entity.
 
@@ -129,6 +131,8 @@ def resolve_protein_card(
     UniProt accession. Read them locally with ``card.get(enzyme_modulators=True)``.
     ``q_biolip=True`` reads assembly sites for this UniProt accession.
     Sites from assemblies with multiple accessions remain unassigned.
+    ``sabio_rk=True`` reads SABIO-RK kinetic entries for internal non-commercial
+    research under the HITS terms. Each entry describes a complete construct.
     ``road=True`` requests ROAD nonredundant ligand sites for that exact
     accession. The first online read downloads a 14.5 MB CSV. Read the
     PDB-numbered sites locally using ``card.get(road_sites=True)``.
@@ -419,6 +423,7 @@ def resolve_protein_card(
         "brenda": (brenda, brenda_client),
         "q_biolip": (q_biolip, q_biolip_client),
         "road": (road, road_client),
+        "sabio_rk": (sabio_rk, sabio_rk_client),
         "phi_base": (phi_base, phi_base_client),
         "diseases": (diseases, diseases_client),
         "open_targets": (open_targets, open_targets_client),

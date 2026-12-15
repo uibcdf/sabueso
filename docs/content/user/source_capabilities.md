@@ -96,6 +96,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [Repository for Orthosteric and Allosteric Design (ROAD)](https://github.com/WeiVen-Tee/ROAD-database) | 1 / 1 | `road` | 0 / 0 |
 | [Rhea](https://www.rhea-db.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |
+| [SABIO-RK](https://sabiork.h-its.org/) | 1 / 1 | `sabio_rk` | 0 / 0 |
 | [SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) | 1 / 1 | none declared | 0 / 1 |
 | [SIGNOR](https://signor.uniroma2.it/) | 1 / 1 | none declared | 3 / 0 |
 | [SKEMPI 2.0](https://life.bsc.es/pid/skempi2/) | 1 / 1 | `skempi` | 0 / 0 |

@@ -9,7 +9,7 @@ repository's GitHub Discussions; triage adds it here as *queued*.
 See [source capabilities](source_capabilities.md) for declared access, mapping,
 card contributions and recovered input scope; adoption is not complete integration.
 
-Summary: in use 92, evaluating 12, queued 2, deferred 38, retired 3, out of scope 15.
+Summary: in use 93, evaluating 12, queued 2, deferred 37, retired 3, out of scope 15.
 
 ## In use
 
@@ -98,6 +98,7 @@ Summary: in use 92, evaluating 12, queued 2, deferred 38, retired 3, out of scop
 | [KLIFS](https://klifs.net/) | Binding sites, cavities and specialised families | REST API (api_v2), no key: the kinase list once per process, then per kinase its information, its structures and one structure's pocket residues, when resolve(..., klifs={}) | No formal licence found (2026-09-30); the FAQ states that all KLIFS data is freely available and open, for academia and industry, and asks to be cited. The earlier 'CC BY 4.0' could not be confirmed. | 2026-09-25 |
 | [GPCRdb](https://gpcrdb.org/) | Binding sites, cavities and specialised families | REST services, no key: the receptor by UniProt accession, its residues and its structures (three requests), when resolve(..., gpcrdb={}) | CC BY 4.0 (the data, as the legal notice at docs.gpcrdb.org states; the code is Apache 2.0) | 2026-09-25 |
 | [BRENDA](https://brenda-enzymes.org/) | Binding sites, cavities and specialised families | Public SPARQL queries for EC descriptions and for modulators (brenda=True), with snapshot and archive replay. Optional local synonym index over a supplied BRENDA JSON release. | CC BY 4.0 for BRENDA data and online use; SOAP account and bulk active acceptance are separate routes. | 2026-10-07 |
+| [SABIO-RK](https://sabiork.h-its.org/) | Binding sites, cavities and specialised families | Explicit UniProt accession query via JSON export or supplied pages. Optional protein enrichment with sabio_rk=True. | HITS terms for internal non-commercial research and academic purposes. Cite SABIO-RK. | 2026-09-25 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | Binding sites, cavities and specialised families | SAbDab2's annotations of the PDB (api/rcsb-pdb-annotations, about 15 MB, JSON), downloaded once per process and indexed by PDB entry, its SHA-256 and the API version recorded, when resolve(..., sabdab=True) | CC BY 4.0 (SAbDab2's OpenAPI description and site) | 2026-09-25 |
 | [BindingDB](https://www.bindingdb.org/) | Binding affinity and experimental bioactivity | REST getLigandsByUniprots, no key; monomers anchored through UniChem | CC BY 3.0 (BindingDB curation) and CC BY-SA 3.0 (imported from ChEMBL); treated as CC BY-SA 3.0, since the REST records state no origin | 2026-09-25 |
 | [OpenPLBind](https://scinetics.ai/OpenPLBind/) | Binding affinity and experimental bioactivity | Offline lookup in three caller-supplied original metadata files pinned by SHA-256. | The publisher advertises free use with citation. The reviewed pages state no separate redistribution terms for the metadata exports. | 2026-12-05 |
@@ -134,6 +135,7 @@ activates all providers or asks for unrequested records and links.
 | KLIFS | 5000 | structures of the kinase; klifs={"limit": n} asks for fewer |
 | GPCRdb | 5000 | structures of the receptor; gpcrdb={"limit": n} asks for fewer |
 | BRENDA | 1000 | modulator bindings per accession before grouping shared references |
+| SABIO-RK | 100 | kinetic law entries per UniProt accession |
 | BindingDB | 5000 | affinity records per protein, ordered by bindingdb_record_order@1 (each kept monomer needs one UniChem lookup) |
 | PubChem BioAssay | 5000 | result rows of the protein, ordered by pubchem_row_order@1 (confirmatory rows with a value first) |
 | ClinicalTrials.gov | 5000 | trials per molecule, among those ChEMBL's indications cite |
@@ -191,7 +193,6 @@ activates all providers or asks for unrequested records and links.
 | [ASBench](https://mdl.shsmu.edu.cn/asbench/) | Useful for site recovery in AlloMT and BindingMT. Shares ASD ancestry and carries research-only and redistribution restrictions. | An authorized benchmark needs native site mapping and has controls for shared structures and training overlap. | 2026-12-14 |
 | [OPM (Orientations of Proteins in Membranes)](https://opm.phar.umich.edu/) | Evaluated 2026-09-30. Its transmembrane segments reach cards through RCSB, which integrates them as instance features with their provenance (has_structure qualifier membrane_segments, beside PDBTM's). Its own API (opm-back.cc.lehigh.edu) adds the hydrophobic thickness, tilt, transfer energy and membrane type per entry, but names chains by the letters of its own model (C and D for 2RH1, chain A in the PDB), and proteins by UniProt entry name; no data licence was found on its site (the earlier 'CC BY 3.0' could not be confirmed). | A use needs the membrane position (thickness, tilt, transfer energy), and OPM states its terms and a mapping of its chains to the PDB's. | 2026-09-25 |
 | [M-CSA (Mechanism and Catalytic Site Atlas)](https://www.ebi.ac.uk/thornton-srv/m-csa/) | Evaluated: it links both TIMs to an entry but states catalytic residues and roles only in the numbering of a reference species; placing them on another sequence needs an alignment. | A residue mapping from an alignment (MolSysMT) can be applied to curated sites (#30). | 2026-09-23 |
-| [SABIO-RK](https://sabiork.h-its.org/) | The new export API returned three P52270 records on 2026-12-14. Access is subject to HITS terms for internal non-commercial research and academic use. A mixed complex and a mutant require separate attribution. | The restricted profile can accommodate the HITS terms and preserve construct, composition, parameter, reaction and condition scope. | 2026-09-25 |
 | [CovPDB](https://bioinfo.fudan.edu.cn/CovPDB/) | Did not answer on 2026-09-29. | It answers again; covalent complexes are also in the PDB. | 2026-09-25 |
 | [PDBbind-CN](http://www.pdbbind.org.cn/) | The legacy site and PDBbind+ have different coverage. The current service provides limited registered access and additional subscription data. The scope of reuse needs review. | An authorized release can supply additional complex-specific annotations under compatible terms. | 2026-09-25 |
 | [OpenBind](https://openbind.uk/) | Open-science structures and affinities; most reach Sabueso through the PDB and ChEMBL already. | A target has data here that the PDB and ChEMBL do not hold. | 2026-09-25 |
@@ -256,4 +257,5 @@ or an agreement is the user's to obtain; Sabueso only reports which one binds.
 | [PDBbind-CN](http://www.pdbbind.org.cn/) | deferred | an account (login) | Registration to download. |
 | [VEuPathDB services (expression by stage, phenotype screens)](https://veupathdb.org/) | deferred | a personal key | A registered user's API key; reuse terms not found (#84). |
 | [Tox21 / ToxCast](https://www.epa.gov/chemical-research/toxicity-forecasting) | being evaluated | a personal key | A key for the CTX API; the summary files are CC0. |
+| [SABIO-RK](https://sabiork.h-its.org/) | in use | an academic licence | Review the HITS terms before use. Contact HITS for commercial licensing. |
 | [PhosphoSitePlus](https://www.phosphosite.org/) | retired | an account (login), a written agreement | Login for its data, internal research only, no downloads, no automated access; anything else needs a written agreement with Cell Signaling Technology (terms read 2026-09-29). |

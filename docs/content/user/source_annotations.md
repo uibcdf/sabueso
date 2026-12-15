@@ -121,6 +121,18 @@ revisions are unknown; per-request form fields are not scientific releases.
 Online, fixture, bound HTML/gzip/hash/time and exact archive replay preserve
 original support. Database terms are CC BY-NC-SA 4.0 with independent input rights.
 
+## SABIO-RK kinetic laws
+
+After reviewing [the terms and example](bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct),
+use `from sabueso.tools.db import sabio_rk` and
+`sabio_rk.get_kinetics("P52270")` to inspect the source.
+`record` holds the native JSON pages. `entries` lists the checked
+experiments in source order. `page_sha256` and `page_retrieved_at`
+identify each page. Check `truncated` before interpreting coverage.
+To read supplied JSON, pass `client=sabio_rk.FixtureSabioRKClient(directory)`
+with `P52270.json` and, where needed, `P52270.2.json` and later pages
+from the same query with ten entries per page.
+
 ## Q-BioLiP assembly interactions
 
 Use [the protein or entry lookup](bioactivities.md#which-assembly-sites-does-q-biolip-report)

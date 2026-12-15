@@ -841,6 +841,10 @@ class ProteinQueries(_FamilyQueries):
         """Read ROAD binding and functional residues in the provider's PDB numbering."""
         return self._get("road_sites", options)
 
+    def enzyme_kinetics(self, **options):
+        """Read the retained SABIO-RK experiments with construct and condition scope."""
+        return self._get("enzyme_kinetics", options)
+
     def enzyme_modulators(self, **options):
         """Read retained BRENDA inhibitor and activator records per protein."""
         return self._get("enzyme_modulators", options)

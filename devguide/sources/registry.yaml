@@ -2299,12 +2299,27 @@ resources:
     name: "SABIO-RK"
     url: https://sabiork.h-its.org/
     category: sites_families
-    status: deferred
+    status: in_use
     description: "Reaction participants and kinetic parameters under stated experimental conditions."
     since: 2026-09-25
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
-    reason: "The new export API returned three P52270 records on 2026-12-14. Access is subject to HITS terms for internal non-commercial research and academic use. A mixed complex and a mutant require separate attribution."
-    revisit_when: "The restricted profile can accommodate the HITS terms and preserve construct, composition, parameter, reaction and condition scope."
+    reason: Preserve construct, composition, parameter and reaction scope on individual experiments.
+    access: "Explicit UniProt accession query via JSON export or supplied pages. Optional protein enrichment with sabio_rk=True."
+    licence: HITS terms for internal non-commercial research and academic purposes. Cite SABIO-RK.
+    requires: [academic_licence]
+    requires_note: "Review the HITS terms before use. Contact HITS for commercial licensing."
+    module: [sabueso.tools.db.sabio_rk, sabueso.mappings.sabio_rk]
+    limit:
+      constant: sabueso.mappings.sabio_rk.ENTRY_LIMIT
+      of: kinetic law entries per UniProt accession
+    note: Keep measurements on the entire construct, including mixed complexes and mutants.
+    terms:
+      source_names: [SABIO-RK]
+      licence: HITS-SABIO-RK
+      attribution: "Cite SABIO-RK (Rey and colleagues, doi:10.1093/nar/gkag1118) and the original study."
+      statement: https://sabiork.h-its.org/ui/terms
+      reviewed: 2026-12-15
+      caveats: ["Internal non-commercial research and academic use only. Check with HITS before redistribution or commercial use. Cite SABIO-RK in publications and presentations."]
     links: ["#83", "#94", "https://sabiork.h-its.org/openapi/export-api.json", "https://doi.org/10.1093/nar/gkag1118"]
   - id: covpdb
     name: "CovPDB"

@@ -79,6 +79,7 @@ def _options(
     brenda_client,
     road_client,
     q_biolip_client,
+    sabio_rk_client,
     skip_digestion=False,
 ):
     return (
@@ -386,6 +387,7 @@ def get(
     brenda_client=None,
     road_client=None,
     q_biolip_client=None,
+    sabio_rk_client=None,
     skip_digestion=False,
     **flags,
 ):
@@ -400,6 +402,8 @@ def get(
     properties follow UniChem links after PubChem identity verification.
     Request enzyme_modulators to read BRENDA roles after protein identification.
     Request q_biolip_sites for assembly sites attributed to a single accession.
+    Request enzyme_kinetics for SABIO-RK entries under the HITS terms for
+    internal non-commercial research. Check each experimental construct.
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
@@ -426,6 +430,7 @@ def get(
         brenda_client,
         road_client,
         q_biolip_client,
+        sabio_rk_client,
         skip_digestion=skip_digestion,
     )
     hints = digest_hints(hints)
@@ -455,6 +460,7 @@ def get(
             brenda_client,
             road_client,
             q_biolip_client,
+            sabio_rk_client,
         )
         row = {
             key: (
@@ -489,6 +495,7 @@ def get(
         brenda_client,
         road_client,
         q_biolip_client,
+        sabio_rk_client,
     )
     compound = CompoundLookup(
         keys if form in (NATIVE, PDB, SMILES) else (),

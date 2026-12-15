@@ -15,6 +15,12 @@ finding. Data terms remain NOT-STATED with unknown sharing. Development iPTMnet
 reads all original HTML substrate-group rows and hidden references under database
 CC BY-NC-SA 4.0, without canonical residue projection or confidence recalculation.
 
+The [SABIO-RK lookup](bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct)
+reads kinetic entries that explicitly list the requested UniProt accession.
+The assay can involve a mixed complex, a tagged form or a mutant. Check
+composition and construct description before comparing activity. Queries
+are explicit and subject to the [HITS terms](https://sabiork.h-its.org/ui/terms).
+
 The [Q-BioLiP lookup](bioactivities.md#which-assembly-sites-does-q-biolip-report)
 covers interactions returned by one PDB or UniProt search, including
 both relevance flags. Multi-accession sites remain at assembly scope.

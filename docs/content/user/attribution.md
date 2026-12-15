@@ -169,6 +169,12 @@ Information Resource and Georgetown University, retaining original source/PMID
 links and the [database licence](https://research.bioinformatics.udel.edu/iptmnet/license).
 These source declarations do not constitute MOLI Evidence or clinical conclusions.
 
+Credit SABIO-RK in publications and presentations that use its data.
+See [Rey and colleagues](https://doi.org/10.1093/nar/gkag1118) and
+cite the original studies. Consult [HITS](https://sabiork.h-its.org/ui/terms)
+before use or sharing. The terms limit use to internal non-commercial
+research and academic purposes.
+
 Q-BioLiP assembly sites credit [Wei and colleagues](https://doi.org/10.1093/gpbjnl/qzae001).
 The [search service](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/)
 and the databases cited in its affinity columns may have different

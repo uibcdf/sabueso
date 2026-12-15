@@ -1300,6 +1300,8 @@ class Card:
         ``sabueso.ligand_deck(card, structure_ligands="all")`` to connect
         chemical records through supported identities. A tested compound
         need not bind. Missing site links describe only this reading.
+        When requested, enzyme_kinetics retains SABIO-RK experiments at
+        construct scope independently of tested compound identities.
         If BRENDA roles were requested, enzyme_modulators lists their
         original records separately from the chemical identity groups.
         Q-BioLiP sites preserve both numbering axes and relevance flags.

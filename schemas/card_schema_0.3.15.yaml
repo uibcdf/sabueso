@@ -2,8 +2,10 @@ schema:
   name: sabueso-card
   version: 0.3.15
   created_at: 2026-02-10
-  updated_at: 2026-12-14
+  updated_at: 2026-12-15
   note: |
+    Optional annotations.enzyme_kinetics keeps SABIO-RK experiments grouped
+    by construct, including assay conditions, parameters and publication.
     Optional annotations.q_biolip_sites records single-accession assembly
     interactions, native ligand locators and separate residue numbering axes.
     Optional annotations.road_sites retains ROAD site IDs, PDB-numbered
@@ -1372,6 +1374,79 @@ protein_card:
         resolution:
           value: number
           unit: string
+      source_assertion_ids:
+      - string
+    enzyme_kinetics:
+      value:
+      - entry_id: number
+        publication_id: number
+        pubmed_id: string
+        organism: string
+        taxon_id: number
+        experiment_type: string
+        comment: string
+        ec_number: string
+        construct:
+          composition: string
+          components:
+          - accession: string
+            stoichiometry: string
+          expressions:
+          - string
+          variant: string
+          description: string
+          recombinant: boolean
+          expressed_in: string
+        reaction:
+          id: number
+          equation: string
+          participants:
+          - compound_id: number
+            name: string
+            role: string
+            stoichiometry: string
+        conditions:
+          ph:
+            status: string
+            start:
+              value: number
+              unit: string
+            end:
+              value: number
+              unit: string
+          temperature:
+            reported_unit: string
+            status: string
+            start:
+              value: number
+              unit: string
+            end:
+              value: number
+              unit: string
+          buffer: string
+          comment: string
+        law: string
+        reversibility: string
+        formula: string
+        parameters:
+        - index: number
+          name: string
+          role: string
+          type: string
+          sbo_term: string
+          species_key: string
+          comment: string
+          reported_unit: string
+          status: string
+          start:
+            value: number
+            unit: string
+          end:
+            value: number
+            unit: string
+          standard_deviation:
+            value: number
+            unit: string
       source_assertion_ids:
       - string
     enzyme_modulators:

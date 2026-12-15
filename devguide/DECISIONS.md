@@ -1,5 +1,22 @@
 # Sabueso — Decision Log
 
+## Keep SABIO-RK kinetics on the experimental construct (2026-12-15)
+
+A protein component can lead to a kinetic entry involving several
+accessions. The enzyme label alone cannot establish composition.
+`sabio_rk_kinetic_entry@1` requires an explicit component, retains the
+aggregate expression separately and reports unresolved composition.
+Keep combined changes together. Parameter roles distinguish constants
+from experimental variables. Preserve original units and the source's
+own normalized columns in the assertion. A comparison requires further
+support for the reference, reaction and conditions.
+
+Only an explicit request adds `enzyme_kinetics` to the ligand report
+under `protein_ligand_report@5`. Kinetic species names give no chemical
+identity bridge. Keep the earlier report rules for previous scopes.
+The HITS profile limits use to internal non-commercial research and
+academic purposes. Use synthetic examples in Git.
+
 ## Keep Q-BioLiP sites at assembly scope (2026-12-14)
 
 Use the paired page and export to preserve both ligand locators and

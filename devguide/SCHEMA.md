@@ -1,5 +1,17 @@
 # Sabueso — Card Schema Notes
 
+## SABIO-RK kinetics
+
+Unpublished 0.3.15 adds the optional protein field
+`annotations.enzyme_kinetics`. Request `sabio_rk=True` explicitly.
+Older Cards require no backfill. Each item states the experiment ID,
+protein composition, construct description, reaction participants,
+conditions, kinetic law, parameters and publication identifiers.
+`sabio_rk_kinetic_entry@1` records the selection basis alongside the
+native assertion. Quantity columns include parameter bounds and standard
+deviation, temperature bounds and dimensionless pH. Unknown units keep
+their original numbers in the source assertion. See [source scope](SOURCE_ACCESS.md#sabio-rk-kinetic-laws).
+
 ## Q-BioLiP sites
 
 Unpublished 0.3.15 adds optional `annotations.q_biolip_sites` for

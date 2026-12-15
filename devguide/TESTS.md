@@ -1024,6 +1024,14 @@ measurement identity, source acquisition, argument and fixture controls.
 Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
 unknown sites and missing support. Check the HTML and TSV export.
 
+For SABIO-RK use `tests/tools/test_sabio_rk_offline.py`, terms,
+archive, direct query, enrichment, report, quantity, schema and migration
+controls. Include changed pagination, a late foreign accession, a mixed
+complex labelled wild type, unquantified variables, unsupported units,
+truncation and a commercial exclusion before acquisition. Repeat the
+[internal experiment controls](CHECKPOINT.md#tctim-ligands-and-activity)
+on source or mapping changes. Keep provider data outside Git.
+
 For Q-BioLiP run `tests/tools/test_q_biolip_offline.py`, report, direct
 query, enrichment, knowledge, schema, source and archive controls. Include
 paired replay, a mismatched export, absent locators, polymer ligands,

@@ -15,6 +15,7 @@ RULE = "protein_ligand_report@1"
 MODULATOR_RULE = "protein_ligand_report@2"
 ROAD_RULE = "protein_ligand_report@3"
 Q_BIOLIP_RULE = "protein_ligand_report@4"
+KINETICS_RULE = "protein_ligand_report@5"
 _AREAS = {
     "features_positional.active_site",
     "features_positional.binding_site",
@@ -334,12 +335,16 @@ def ligand_report(card, deck):
             }
         ):
             endpoints[endpoint].append(ref)
-    # A BRENDA label supplies no bridge to a tested form or CCD instance.
-    # Preserve the original report contract for Cards without this request.
-    if "BRENDA" in requested:
-        answer = card.get(enzyme_modulators=True, output="both")
+    # A role or a kinetic parameter does not establish chemical identity.
+    for provider, field in (
+        ("BRENDA", "enzyme_modulators"),
+        ("SABIO-RK", "enzyme_kinetics"),
+    ):
+        if provider not in requested:
+            continue
+        answer = card.get(**{field: True}, output="both")
         coverage.extend(answer.coverage)
-        extra["enzyme_modulators"] = [
+        extra[field] = [
             {
                 **item,
                 "source_assertion_ids": [
@@ -350,7 +355,9 @@ def ligand_report(card, deck):
         ]
     return deepcopy(
         {
-            "rule": Q_BIOLIP_RULE
+            "rule": KINETICS_RULE
+            if "SABIO-RK" in requested
+            else Q_BIOLIP_RULE
             if "Q-BioLiP" in requested
             else ROAD_RULE
             if "ROAD" in requested

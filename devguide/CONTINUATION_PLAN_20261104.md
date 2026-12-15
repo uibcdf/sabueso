@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-Updated 2026-12-14. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-15. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
@@ -19,8 +19,10 @@ The BRENDA, ROAD and Q-BioLiP queries are implemented. The
 [1SUX control](CHECKPOINT.md#tctim-ligands-and-activity) compares ROAD,
 PDBe and Q-BioLiP by ligand instance. Ten original searches cover
 assembly scope and ligand copies. A synthetic control covers missing
-locators. Next validate the restricted SABIO-RK reader against the
-three construct contexts before linking measurements to sequence changes.
+locators. The restricted [SABIO-RK reader](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
+distinguishes the three construct contexts. Next link source-stated
+functional effects to changes and ligands with explicit reaction and
+reference support. Preserve comparisons the sources leave unresolved.
 
 ### Interface work and the return to recognition
 

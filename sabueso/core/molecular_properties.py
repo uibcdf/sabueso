@@ -417,6 +417,24 @@ def _card_annotation_list(card, pin, *, cite, path):
     return answer
 
 
+def _enzyme_kinetics(card, pin, *, cite):
+    from sabueso.mappings.sabio_rk import FIELD, VALUES
+
+    from .quantities import to_quantity
+
+    answer = _card_annotation_list(card, pin, cite=cite, path=FIELD)
+    if not answer.value:
+        return answer
+    entries = deepcopy(answer.value)
+    for entry in entries:
+        conditions = entry["conditions"]
+        for item in [conditions["ph"], conditions["temperature"], *entry["parameters"]]:
+            for key in VALUES:
+                if item.get(key) is not None:
+                    item[key] = to_quantity(item[key])
+    return replace(answer, value=entries)
+
+
 def _road_sites(card, pin, *, cite):
     from sabueso.mappings.road import FIELD, LENGTHS
 
@@ -1347,6 +1365,13 @@ PROPERTIES = {
         "ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class.",
         card_types=("protein",),
         shortcut="deck.proteins.road_sites()",
+        direct=True,
+    ),
+    "enzyme_kinetics": Property(
+        _enzyme_kinetics,
+        "SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs.",
+        card_types=("protein",),
+        shortcut="deck.proteins.enzyme_kinetics()",
         direct=True,
     ),
     "enzyme_modulators": Property(

@@ -650,6 +650,16 @@
    "statement": "https://reactome.org/license",
    "reviewed": "2026-09-29"
   },
+  "SABIO-RK": {
+   "registry_id": "sabio_rk",
+   "licence": "HITS-SABIO-RK",
+   "attribution": "Cite SABIO-RK (Rey and colleagues, doi:10.1093/nar/gkag1118) and the original study.",
+   "statement": "https://sabiork.h-its.org/ui/terms",
+   "reviewed": "2026-12-15",
+   "caveats": [
+    "Internal non-commercial research and academic use only. Check with HITS before redistribution or commercial use. Cite SABIO-RK in publications and presentations."
+   ]
+  },
   "SAbDab": {
    "registry_id": "sabdab",
    "licence": "CC-BY-4.0",

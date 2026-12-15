@@ -67,6 +67,22 @@ def card_shape(data: dict) -> List[str]:
     return sorted(paths)
 
 
+def _synthetic_kinetics_card(resolver):
+    """Exercise parameter ranges and uncertainties without distributing source data."""
+    from tempfile import TemporaryDirectory
+
+    import sabueso
+    from tools.sabio_rk_example import entry, write
+
+    with TemporaryDirectory() as directory:
+        return sabueso.get_card(
+            "P52270",
+            resolver=resolver,
+            sabio_rk=True,
+            sabio_rk_client=write(Path(directory), entry()),
+        )
+
+
 def _synthetic_q_biolip_card(resolver):
     """Cover assembly and residue axes with a synthetic page and export."""
     from tempfile import TemporaryDirectory
@@ -460,6 +476,7 @@ def fixture_cards() -> List[dict]:
     )
     cards = (
         located,
+        _synthetic_kinetics_card(resolver),
         _synthetic_q_biolip_card(resolver),
         _synthetic_road_card(resolver),
         refseq_card,
