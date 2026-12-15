@@ -35,6 +35,7 @@ for reading in columns["binding_affinities"] or []:
 | `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
+| `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `kinetic_participants` | One kinetic experiment with its complete construct, conditions and links between parameters and reaction participants. Look here for a Ki from SABIO-RK. |
 | `mutation_effects` | One natural variant or experimental change with its complete description, including null and conditional statements. A change can lack an effect description. |
@@ -132,6 +133,56 @@ temperature and any bounds. `ddg_rule` identifies a derived ΔΔG, and
 A change in catalytic activity needs independent support.
 The direct query `sab.get("P00648", interface_mutations=True)` reads
 SKEMPI without loading deposits for residue mapping.
+
+## Which reported changes overlap a site?
+
+Use `site_mutations` to read each change beside the sites it overlaps.
+For a first look at human hexokinase 2, UniProt alone has both kinds
+of annotation.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52789")
+answer = card.get(site_mutations=True, output="both")
+for change in answer.value or []:
+    for site in change["binding_sites"]:
+        print(site["matched"], site["ligand"], change["annotation"].get("description"))
+    for site in change["functional_sites"]:
+        print(site["matched"], site["kind"], site["description"])
+```
+
+In the captured entry, the changes at positions 209 and 657 each have a
+description of decreased hexokinase activity. Each position also has separate
+annotations for D-glucose and D-glucose 6-phosphate. The activity statement
+applies to the reported change. A shared position alone cannot tell us how
+the change affects binding of either ligand.
+
+For human TIM, include PDBe-KB in the direct query. An existing Card can
+add the same source with `card = card.enrich(site_mutations=True)`.
+
+```python
+human = sab.get("P60174", site_mutations=True, output="both")[0]
+for row in human.value or []:
+    print(row["positions"], row["site_comparison"]["status"])
+    for site in row["binding_sites"]:
+        print(site["ligand_ref"], site["structures"], site["matched"])
+```
+
+- `positions` on the change and on each site retain their own spans.
+  `matched` gives their intersection. `functional_sites` holds active and
+  family annotations even where a ligand is unknown.
+- `site_comparison.status` describes the retained observations. With
+  `computed`, empty lists mean no shared position among the sites compared.
+  `partial` leaves some sites unplaced. For `not_computed`, inspect
+  `reason`. The original change stays in `annotation` even when its
+  positions cannot be verified. Check `answer.coverage` for missing sources.
+- A matched binding site can include `ligand_measurements` when assays
+  are available for that ligand. Their scope remains `ligand_only`.
+  Keep the individual assay and endpoint when reading a value.
+- `card.proteins.site_mutations()` reads the same local rows.
+  `deck.proteins.site_mutations(molecular_system=molsys)` adds placements
+  for each change in the selected protein copies.
 
 ## Which ligands have a reported site, activity or affinity?
 

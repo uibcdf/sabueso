@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Compare changes and sites on a verified reference (2026-12-15)
+
+`protein_site_mutations@1` reads each retained change, reuses the
+source-specific site mapping and intersects admitted canonical positions.
+Require an exact match to the original residue string when stated. Keep the
+full change, all separate site occurrences and the exact intersection.
+Cite the change, reference, matched features, assays and any separate
+ligand Card at their own pins. Read activity wording at change scope and
+measurements at ligand scope. A positional overlap supplies no evidence
+of a ligand-specific change in affinity or catalysis. Compute this view on
+request without changing the stored Card or the functional report.
+
 ## Retain molecular identity and Deck occurrences across scope changes (2026-12-15)
 
 `molecule_enrichment_scope@1` checks original UniChem statements and

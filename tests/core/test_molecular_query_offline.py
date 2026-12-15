@@ -151,6 +151,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "ligand_measurements",
                 "binding_affinities",
                 "mutation_effects",
+                "site_mutations",
                 "interface_mutations",
                 "kinetic_participants",
                 "catalytic_comparisons",

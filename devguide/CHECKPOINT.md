@@ -1,5 +1,16 @@
 # Sabueso — Checkpoint
 
+## Protein changes and reported sites
+
+[Site mutations](../docs/content/user/bioactivities.md#which-reported-changes-overlap-a-site)
+retain every change. In the [offline controls](../tests/core/test_site_mutations_offline.py)
+two of 16 P52789 changes share positions with two ligand annotations
+each. Two of eight P60174 variants overlap PDBe-KB observations. P52270
+has no stated change in its UniProt capture. Synthetic coordinate probes
+exercise the ligand Deck, independent assay and site support, native copy
+selection and rejection of uncertain positions. They supply no biological
+claim about P52270.
+
 ## Molecular enrichment and Deck selection
 
 [Small molecules and Decks](../docs/content/user/resolving.md#enrich-a-small-molecule)

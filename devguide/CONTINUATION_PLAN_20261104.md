@@ -11,6 +11,8 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 
 The [site property](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
 now distinguishes deposited instances, provider records and annotations.
+[Site mutations](CHECKPOINT.md#protein-changes-and-reported-sites)
+connect each retained change to sites on the same canonical reference.
 `mutation_effects` indexes mentions and `interface_mutations` exposes
 paired SKEMPI binding data. The local catalytic comparison reader verifies
 a curated pair and its original parameter support. A real positive control

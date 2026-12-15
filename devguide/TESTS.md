@@ -1041,6 +1041,9 @@ an incomplete replay and the distinct Kd and IC50 for CHEMBL567076.
 For `binding_sites` include the ligand report, ROAD and Q-BioLiP controls.
 Verify the distinct residue axes, missing support after a modified contact,
 per-copy placement and the separation between site and assay citations.
+For `site_mutations` also run `tests/core/test_site_mutations_offline.py`.
+Verify matched positions, source and sequence revisions, unplaced sites,
+the complete change, ligand-only assay scope and independent Card pins.
 For `interface_mutations` include `tests/core/test_skempi_offline.py`.
 Check the whole comparison, paired affinities, bounds and unmapped changes.
 

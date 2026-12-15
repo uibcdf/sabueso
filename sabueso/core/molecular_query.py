@@ -888,6 +888,10 @@ class ProteinQueries(_FamilyQueries):
         """Read conditional, null and other reported effects on the original changes."""
         return self._get("mutation_effects", options)
 
+    def site_mutations(self, **options):
+        """Read reported changes and sites sharing canonical positions."""
+        return self._get("site_mutations", options)
+
     def interface_mutations(self, **options):
         """Read the reported mutant and reference values for each binding experiment."""
         return self._get("interface_mutations", options)

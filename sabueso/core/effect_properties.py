@@ -6,7 +6,7 @@ from dataclasses import replace
 
 from sabueso._private.argdigest.argument.ligand_deck import digest_ligand_deck
 
-from . import binding_sites
+from . import binding_sites, site_mutations
 from .functional_effects import (
     PARTICIPANT_RULE,
     RULE,
@@ -30,7 +30,8 @@ from .molecular_properties import (
 ROLES = {"inhibitors": "inhibitor", "activators": "activator"}
 MEASUREMENTS = {"binding_affinities", "ligand_measurements"}
 LIGANDS = MEASUREMENTS | {"reported_ligands"}
-REPORTS = LIGANDS | ROLES.keys() | {"functional_effects", "binding_sites"}
+SITES = {"binding_sites", "site_mutations"}
+REPORTS = LIGANDS | ROLES.keys() | SITES | {"functional_effects"}
 
 
 def check_ligand_deck(deck, keys):
@@ -57,11 +58,17 @@ class EffectReadings:
             )
         self._ligands = {}
         self._roles = {}
+        self._sites = {}
+
+    def sites(self, card, pin, report):
+        if pin not in self._sites:
+            self._sites[pin] = binding_sites.binding_sites(card, report)
+        return self._sites[pin]
 
     def report(self, card, pin, key):
         if pin not in self._ligands:
             self._ligands[pin] = ligand_report(card, self.deck)
-        if key in LIGANDS or key == "binding_sites":
+        if key in LIGANDS or key in SITES:
             return self._ligands[pin]
         if key == "functional_effects":
             return functional_effects(card, self.deck, base=self._ligands[pin])
@@ -162,6 +169,16 @@ def _ligand_support(item):
             yield row["source_assertion_id"]
 
 
+def _site_support(site):
+    yield from site["source_assertion_ids"]
+    yield from site["reference_assertion_ids"]
+    for overlap in site["overlaps"]:
+        if ref := overlap["source_assertion_id"]:
+            yield ref
+    for measurement in site["ligand_measurements"]:
+        yield from measurement["source_assertion_ids"]
+
+
 def _citations_for(card, pin, deck, key, rows, report):
     """Keep protein and ligand Card citations on their respective capture pins."""
     protein = {}
@@ -174,25 +191,31 @@ def _citations_for(card, pin, deck, key, rows, report):
         else {}
     )
     for index, row in enumerate(rows):
+        records = row["binding_sites"] if key == "site_mutations" else [row]
         if key in {"reported_ligands", "functional_effects"}:
             _add_support(protein, dict.fromkeys(_ligand_support(row)), index)
-        elif key == "binding_sites":
-            refs = dict.fromkeys(row["source_assertion_ids"])
-            refs.update(dict.fromkeys(row["reference_assertion_ids"]))
-            for overlap in row["overlaps"]:
-                if ref := overlap["source_assertion_id"]:
-                    refs[ref] = None
-            for measurement in row["ligand_measurements"]:
-                refs.update(dict.fromkeys(measurement["source_assertion_ids"]))
-            _add_support(protein, refs, index)
+        elif key in SITES:
+            refs = []
+            if key == "site_mutations":
+                refs.extend(row["source_assertion_ids"])
+                refs.extend(row["reference_assertion_ids"])
+                refs.extend(s["source_assertion_id"] for s in row["functional_sites"])
+            for site in records:
+                refs.extend(_site_support(site))
+            _add_support(protein, dict.fromkeys(refs), index)
         else:
             _add_support(protein, row["source_assertion_ids"], index)
-        identity = row.get("identity") or identities.get(row.get("ligand_ref"), {})
-        for basis in identity.get("support", []):
-            for link in basis["deck_links"]:
-                _add_support(
-                    members[link["member_index"]], link["source_assertion_ids"], index
-                )
+        for record in records:
+            identity = record.get("identity") or identities.get(
+                record.get("ligand_ref"), {}
+            )
+            for basis in identity.get("support", []):
+                for link in basis["deck_links"]:
+                    _add_support(
+                        members[link["member_index"]],
+                        link["source_assertion_ids"],
+                        index,
+                    )
     if key == "functional_effects":
         for field in (
             "sequence_changes",
@@ -225,17 +248,11 @@ def _coverage(report, key):
     rows = report["coverage"]
     if key == "functional_effects":
         return rows
-    if key == "binding_sites":
-        return [
-            r
-            for r in rows
-            if r["area"]
-            not in {
-                "relationships.has_bioactivity",
-                "annotations.enzyme_kinetics",
-                "annotations.enzyme_modulators",
-            }
-        ]
+    if key in SITES:
+        excluded = {"annotations.enzyme_kinetics", "annotations.enzyme_modulators"}
+        if key == "binding_sites":
+            excluded.add("relationships.has_bioactivity")
+        return [r for r in rows if r["area"] not in excluded]
     if key in ROLES:
         return [
             r
@@ -297,6 +314,38 @@ def _state(card, report, key, rows, coverage):
     return "not_queried" if "not_queried" in states else "unknown_coverage"
 
 
+def _site_mutations(card, pin, readings, cite):
+    changes = _mutations(card, pin, cite)
+    report = readings.report(card, pin, "site_mutations")
+    coverage = changes.coverage + _coverage(report, "site_mutations")
+    if not changes.value:
+        return replace(changes, coverage=coverage, selection_rule=site_mutations.RULE)
+    rows = site_mutations.compare(
+        card, changes.value, readings.sites(card, pin, report), report
+    )
+    status = _state(card, report, "site_mutations", rows, coverage)
+    if changes.status == "conflicting" or report["canonical_reference"]["reason"] in {
+        "conflicting_canonical_inputs",
+        "conflicting_canonical_source_values",
+        "invalid_or_conflicting_canonical_revision",
+    }:
+        status = "conflicting"
+    elif status == "known" and (
+        changes.status != "known"
+        or any(row["site_comparison"]["status"] != "computed" for row in rows)
+    ):
+        status = "partial"
+    return PropertyAnswer(
+        rows,
+        _citations_for(card, pin, readings.deck, "site_mutations", rows, report)
+        if cite
+        else [],
+        status=status,
+        coverage=coverage,
+        selection_rule=site_mutations.RULE,
+    )
+
+
 def read_effect(card, pin, key, *, cite, readings=None):
     if key == "catalytic_comparisons":
         from .catalytic_comparisons import read
@@ -309,9 +358,11 @@ def read_effect(card, pin, key, *, cite, readings=None):
     if key == "interface_mutations":
         return _interface_mutations(card, pin, cite)
     readings = readings or EffectReadings(None, detach=False)
+    if key == "site_mutations":
+        return _site_mutations(card, pin, readings, cite)
     report = readings.report(card, pin, key)
     if key == "binding_sites":
-        rows = binding_sites.binding_sites(card, report)
+        rows = readings.sites(card, pin, report)
     elif key in ROLES:
         rows = report["by_role"][ROLES[key]]
     elif key in MEASUREMENTS:

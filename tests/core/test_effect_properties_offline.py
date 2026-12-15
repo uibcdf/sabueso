@@ -26,6 +26,7 @@ FLAGS = dict.fromkeys(
         "binding_affinities",
         "ligand_measurements",
         "mutation_effects",
+        "site_mutations",
         "interface_mutations",
         "kinetic_participants",
         "catalytic_activity",

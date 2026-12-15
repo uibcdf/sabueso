@@ -20,6 +20,7 @@ CONCEPTS = {
     "catalytic_activity": (),
     "activity_regulation": (),
     "binding_sites": ("ligand_sites",),
+    "site_mutations": ("ligand_sites",),
     "binding_affinities": ("chembl", "bindingdb"),
     "ligand_measurements": ("chembl", "bindingdb"),
     "reported_ligands": ("ligand_sites", "chembl", "bindingdb"),

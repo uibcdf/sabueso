@@ -1528,6 +1528,15 @@ PROPERTIES = {
         direct=True,
         positional=True,
     ),
+    "site_mutations": Property(
+        partial(_effect_property, key="site_mutations"),
+        "Sequence changes with overlapping binding, active and family sites on the verified canonical sequence.",
+        card_types=("protein",),
+        shortcut="deck.proteins.site_mutations()",
+        direct=True,
+        positional=True,
+        client_option="effect_readings",
+    ),
     "interface_mutations": Property(
         partial(_effect_property, key="interface_mutations"),
         "Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions.",

@@ -14,7 +14,9 @@ rebuilds from the recorded source requests under the existing
   expose one observation per source grouping through `binding_sites`.
   Read `positions` on the verified reference and `residues` on the provider
   axis. `interface_mutations` exposes SKEMPI rows and derived binding changes.
-  Read both through the same protein property API.
+  [Site mutations](../docs/content/user/bioactivities.md#which-reported-changes-overlap-a-site)
+  associate a reported change with overlapping observations through
+  `site_mutations`. All three use the protein property API.
 
 - [Functional effects](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
   use the [property census](../docs/content/user/bioactivities.md#ask-for-one-property-or-several)

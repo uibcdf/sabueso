@@ -404,7 +404,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `site_mutations`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -432,6 +432,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. |  | `deck.proteins.ligand_measurements()` |
 | `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. |  | `deck.proteins.binding_affinities()` |
 | `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. |  | `deck.proteins.mutation_effects()` |
+| `site_mutations` | Sequence changes with overlapping binding, active and family sites on the verified canonical sequence. |  | `deck.proteins.site_mutations()` |
 | `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. |  | `deck.proteins.interface_mutations()` |
 | `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. |  | `deck.proteins.kinetic_participants()` |
 | `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. |  | `deck.proteins.catalytic_comparisons()` |

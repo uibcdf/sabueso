@@ -297,7 +297,7 @@ These are source observations and can describe overlapping sites.
 | Request to `enrich` | Scope to add when missing |
 | --- | --- |
 | `canonical_sequence`, `mutation_effects`, `sequence_changes`, `annotated_binding_sites`, `annotated_active_sites`, `catalytic_activity`, `activity_regulation` | Already covered by the UniProt reading, including possible omissions |
-| `binding_sites` | PDBe-KB ligand sites |
+| `binding_sites`, `site_mutations` | PDBe-KB ligand sites |
 | `binding_affinities`, `ligand_measurements` | ChEMBL and BindingDB with molecule links |
 | `reported_ligands` | PDBe-KB and both assay sources |
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
