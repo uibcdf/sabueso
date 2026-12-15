@@ -609,6 +609,9 @@ def fixture_cards() -> List[dict]:
             parameterized,
             native_scope,
             native_assembly,
+            native_assembly.enrich(
+                binding_sites=True, pdbe_kb_client=FixturePDBeKBClient(data)
+            ),
             native_model,
         )
     ]

@@ -1521,6 +1521,38 @@ class Card:
             cur = cur[key]
         return cur
 
+    def plan_enrichment(self, **options):
+        """Preview retained and missing protein sources without acquiring anything."""
+        from .card_enrichment import plan
+
+        return plan(self, options)
+
+    def enrich(self, **options):
+        """Return a new Card with the missing parts of an explicit protein request.
+
+        Use property flags, a profile or source options. Keep the returned Card.
+        The original Card and any Deck holding it remain unchanged.
+        """
+        from .card_enrichment import enrich
+
+        return enrich(self, options)
+
+    def prune(self, **options):
+        """Return a lighter Card without the selected optional protein sources.
+
+        This is a local projection. The input and its saved snapshots are unchanged.
+        """
+        from .card_enrichment import prune
+
+        return prune(self, options)
+
+    def refresh(self, **options):
+        """Reacquire the recorded sources, applying overrides, and return a new Card."""
+        from .card_enrichment import _store
+        from .migration import refresh_card
+
+        return refresh_card(self, store=_store(options), **options)[0]
+
     @arg_digest()
     def list_properties(self, *, include_aliases=False):
         """Return the scientific getter names for this Card's declared type."""

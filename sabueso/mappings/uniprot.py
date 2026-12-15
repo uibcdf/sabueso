@@ -542,7 +542,20 @@ def map_protein(uniprot_json: Dict[str, Any], retrieved_at: str) -> Dict[str, An
     # identifiers and names
     if primary:
         fields["identifiers.uniprot"] = primary
-        assert_value("identifiers.uniprot", primary)
+        # Retain the exact target pointers for later assay requests. Absence of
+        # this metadata on an older Card does not establish an empty list.
+        targets = [
+            ref["id"]
+            for ref in uniprot_json.get("uniProtKBCrossReferences") or []
+            if ref.get("database") == "ChEMBL" and ref.get("id")
+        ]
+        assert_value(
+            "identifiers.uniprot",
+            primary,
+            {"chembl_targets": targets}
+            if "uniProtKBCrossReferences" in uniprot_json
+            else None,
+        )
     description = uniprot_json.get("proteinDescription") or {}
     recommended = description.get("recommendedName") or {}
     name_metadata = None

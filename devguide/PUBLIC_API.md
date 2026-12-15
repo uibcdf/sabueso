@@ -1,5 +1,13 @@
 # Sabueso — Public API
 
+## Change the source scope of one Card
+
+[Enrich and prune a protein Card](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)
+covers `Card.plan_enrichment`, `Card.enrich`, `Card.prune` and `Card.refresh`.
+The first three require a current UniProt protein reference. A refresh
+rebuilds from the recorded source requests under the existing
+`refresh_card` contract. Keep the returned Card from every change.
+
 ## Molecular inventories and source Tiles
 
 - [Binding sites](../docs/content/user/bioactivities.md#read-binding-sites-by-source)

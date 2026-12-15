@@ -1,5 +1,18 @@
 # Sabueso — Card Schema Notes
 
+## Incremental protein requests
+
+Unpublished 0.3.15 allows two optional inputs. On the primary UniProt
+identifier assertion, `source_metadata.chembl_targets` retains the ordered
+list of ChEMBL target identifiers when the cross-reference list is present.
+An empty list and missing metadata differ. Earlier Cards keep their pins.
+Recover missing links only after checking the accession, entry version and
+sequence. `quality.enrichments[].requested_for` retains the sorted names
+of concepts, versioned profiles or explicit source requests sharing that
+read under `protein_enrichment_scope@1`. Ordinary one-shot reads can recover
+the scope from the resolution decision and source option. Neither field
+requires migration backfill.
+
 ## Selected variant limits
 
 Unpublished 0.3.15 records an explicit cut on the selected ClinVar or

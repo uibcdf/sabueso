@@ -8,6 +8,10 @@ def digest_profile(profile, caller=None):
     if profile is None:
         return None
     known = load_enrichment_profiles()
-    if profile in known:
-        return profile
+    if isinstance(profile, str):
+        name = {"minimal": "identity@1", "enzymology": "enzymology@1"}.get(
+            profile, profile
+        )
+        if name in known:
+            return name
     raise refuse("profile", profile, caller, f"expected one of {sorted(known)}")

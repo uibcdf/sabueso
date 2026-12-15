@@ -365,49 +365,16 @@ def resolve_protein_card(
         request_record={"request_options": copy.deepcopy(pubchem_options)},
     ):
         pubchem_options = None
-    from sabueso.tools.db.rcsb import fetch_many
-
-    # Many entries per request where the client can (#98); one record per structure.
-    fetched = fetch_many(resolver.rcsb, structures) if structures else {}
-    for pdb_id in structures:
-        record = {
-            "source": "RCSB PDB",
-            "structure": pdb_id,
-            "request_options": copy.deepcopy(requested_structures),
-        }
-        answer = fetched.get(pdb_id.upper())
-        if isinstance(answer, RecordNotFoundError):
-            enrichments.append({**record, "status": "not_found"})
-            continue
-        if isinstance(answer, ConnectorError) or answer is None:
-            detail = str(answer) if answer is not None else "no answer"
-            enrichments.append({**record, "status": "error", "detail": detail})
-            continue
-        rcsb_entry, rcsb_retrieved_at = answer
-        mapped = map_structure_entities(
-            rcsb_entry,
-            rcsb_retrieved_at,
-            subjects={anchor},
-            reference_lengths={anchor: length} if length else None,
-            reference_sequences={anchor: sequence} if sequence else None,
-        )
-        mappings.append(mapped)
-        partial = rcsb_entry.get("_partial")
-        enrichments.append(
-            {
-                **record,
-                "status": "partial" if partial else "added",
-                "count": len(mapped["relationships"]),
-                **(
-                    {
-                        "missing": partial.get("missing"),
-                        "detail": partial.get("reason"),
-                    }
-                    if partial
-                    else {}
-                ),
-            }
-        )
+    _structures(
+        anchor,
+        sequence,
+        length,
+        structures,
+        requested_structures,
+        resolver.rcsb if structures else None,
+        mappings,
+        enrichments,
+    )
 
     # Declared enrichers (#86), run in stages among the bespoke enrichments so that
     # records keep their order.
@@ -458,141 +425,21 @@ def resolve_protein_card(
     run_stage("after_structures", context, requested, mappings, enrichments)
 
     if chembl is not None:
-        from sabueso.tools.db.chembl import OnlineChEMBLClient
-
-        client = chembl_client or OnlineChEMBLClient()
-        targets = [
-            x["id"]
-            for x in entry.get("uniProtKBCrossReferences", [])
-            if x.get("database") == "ChEMBL"
-        ]
-        if not targets:
-            enrichments.append(
-                {
-                    "source": "ChEMBL",
-                    "request_options": copy.deepcopy(chembl),
-                    "status": "not_found",
-                    "detail": "no ChEMBL cross-reference in the UniProt entry",
-                }
-            )
-        for target in targets:
-            record = {
-                "source": "ChEMBL",
-                "target": target,
-                **chembl,
-                "request_options": copy.deepcopy(chembl),
-            }
-            try:
-                response = client.bioactivities(target, **chembl)
-            except RecordNotFoundError:
-                enrichments.append({**record, "status": "not_found"})
-                continue
-            except ConnectorError as exc:
-                enrichments.append({**record, "status": "error", "detail": str(exc)})
-                continue
-            mapped = map_bioactivities(
-                response, anchor, response.get("retrieved_at", "")
-            )
-            mappings.append(mapped)
-            enrichments.append(
-                {
-                    **record,
-                    "status": "added",
-                    "version": response.get("version"),
-                    "count": len(mapped["relationships"]),
-                    "total_count": response.get("total_count"),
-                    "truncated": response.get("truncated"),
-                }
-            )
+        _chembl(anchor, entry, chembl, chembl_client, mappings, enrichments)
 
     run_stage("after_chembl", context, requested, mappings, enrichments)
 
     identities: List[tuple] = []
     if bindingdb is not None:
-        from sabueso.mappings.bindingdb import map_affinities, molecule_identity
-        from sabueso.tools.db import _mirror
-        from sabueso.tools.db.bindingdb import OnlineBindingDBClient
-        from sabueso.tools.db.unichem import BINDINGDB_SOURCE, OnlineUniChemClient
-
-        # An installed mirror in use answers instead of the service (#100).
-        client = (
-            bindingdb_client
-            or _mirror.client_for("bindingdb")
-            or OnlineBindingDBClient()
+        _bindingdb(
+            anchor,
+            bindingdb,
+            bindingdb_client,
+            unichem_client,
+            mappings,
+            enrichments,
+            identities,
         )
-        record = {
-            "source": "BindingDB",
-            "identifier": anchor,
-            **bindingdb,
-            "request_options": copy.deepcopy(bindingdb),
-        }
-        try:
-            response = client.ligands(anchor, **bindingdb)
-        except RecordNotFoundError as exc:
-            # The release consulted, when there is one (#89): a mirror's.
-            version = getattr(exc, "version", None)
-            enrichments.append(
-                {
-                    **record,
-                    "status": "not_found",
-                    **({"version": version} if version else {}),
-                }
-            )
-        except ConnectorError as exc:
-            enrichments.append({**record, "status": "error", "detail": str(exc)})
-        else:
-            from sabueso.tools.db._http import gather
-
-            unichem = unichem_client or OnlineUniChemClient()
-            resolved: Dict[str, Any] = {}
-            unanchored, errors = [], []
-            # One UniChem lookup per monomer, a few at once and politely paced (#98).
-            monomers = sorted({str(r.get("monomerid")) for r in response["record"]})
-            for monomer, found in gather(
-                lambda m: unichem.compound_by_source(BINDINGDB_SOURCE, m),
-                monomers,
-                # The online client states its pace; saved answers need none.
-                workers=getattr(unichem, "workers", 1),
-                per_second=getattr(unichem, "per_second", None),
-                expected=(RecordNotFoundError, ConnectorError),
-            ):
-                if isinstance(found, RecordNotFoundError):
-                    resolved[monomer] = None
-                    unanchored.append(f"bindingdb:{monomer}")
-                elif isinstance(found, ConnectorError):
-                    resolved[monomer] = None
-                    errors.append(f"bindingdb:{monomer}")
-                else:
-                    resolved[monomer] = molecule_identity(found["compound"], monomer)
-            mapped = map_affinities(
-                response, anchor, response.get("retrieved_at", ""), resolved
-            )
-            mappings.append(mapped)
-            identities += [
-                (i["anchor"], i["records"]) for i in resolved.values() if i is not None
-            ]
-            enrichments.append(
-                {
-                    **record,
-                    "status": "added",
-                    "count": len(mapped["relationships"]),
-                    # Records BindingDB returned, and the rule that chose which to
-                    # keep (#88, #98).
-                    "total_count": response.get("total_count"),
-                    "truncated": (response.get("total_count") or 0)
-                    > len(response["record"]),
-                    "record_order": response.get("record_order"),
-                    "access": response.get("access", "api"),
-                    **(
-                        {"version": response["version"]}
-                        if response.get("version")
-                        else {}
-                    ),
-                    "anchored": sum(1 for i in resolved.values() if i is not None),
-                    "unanchored": unanchored,
-                    **({"unichem_errors": errors} if errors else {}),
-                }
-            )
 
     if pubchem_options is not None:
         from sabueso.mappings.chembl import map_bioactivities as map_chembl
@@ -754,33 +601,8 @@ def resolve_protein_card(
                     )
 
     if bindingdb is not None or pubchem_options is not None:
-        # ChEMBL's molecules anchored at the InChIKey ChEMBL states for them, so that the
-        # same molecule is recognised across sources (#66, #68).
-        from sabueso.tools.db.chembl import OnlineChEMBLClient
+        _link_chembl(mappings, chembl_client, identities)
 
-        chembl_ids = {
-            ref.split(":", 1)[1]
-            for m in mappings
-            for rel in m["relationships"]
-            if rel["predicate"] == "has_bioactivity"
-            and not (rel.get("qualifiers") or {}).get("source")
-            for ref in (
-                rel["object_ref"],
-                (rel.get("qualifiers") or {}).get("parent_molecule"),
-            )
-            if ref and ref.startswith("chembl:")
-        }
-        if chembl_ids:
-            try:
-                found = (chembl_client or OnlineChEMBLClient()).molecules(chembl_ids)
-            except ConnectorError:
-                found = {"molecules": {}}
-            for chembl_id, molecule in sorted((found.get("molecules") or {}).items()):
-                key = ((molecule or {}).get("molecule_structures") or {}).get(
-                    "standard_inchi_key"
-                )
-                if key:
-                    identities.append((f"inchikey:{key}", [f"chembl:{chembl_id}"]))
         # PubChem compounds, at the InChIKey PubChem states (in the mapping).
         for m in mappings:
             for rel in m["relationships"]:
@@ -909,3 +731,224 @@ def ambiguity_deck(resolution: EntityResolution, skip_digestion: bool = False) -
             },
         },
     )
+
+
+def _structures(
+    anchor,
+    sequence,
+    length,
+    structures,
+    requested_structures,
+    client,
+    mappings,
+    enrichments,
+):
+    from sabueso.tools.db.rcsb import fetch_many
+
+    # Many entries per request where the client can (#98); one record per structure.
+    fetched = fetch_many(client, structures) if structures else {}
+    for pdb_id in structures:
+        record = {
+            "source": "RCSB PDB",
+            "structure": pdb_id,
+            "request_options": copy.deepcopy(requested_structures),
+        }
+        answer = fetched.get(pdb_id.upper())
+        if isinstance(answer, RecordNotFoundError):
+            enrichments.append({**record, "status": "not_found"})
+            continue
+        if isinstance(answer, ConnectorError) or answer is None:
+            detail = str(answer) if answer is not None else "no answer"
+            enrichments.append({**record, "status": "error", "detail": detail})
+            continue
+        rcsb_entry, rcsb_retrieved_at = answer
+        mapped = map_structure_entities(
+            rcsb_entry,
+            rcsb_retrieved_at,
+            subjects={anchor},
+            reference_lengths={anchor: length} if length else None,
+            reference_sequences={anchor: sequence} if sequence else None,
+        )
+        mappings.append(mapped)
+        partial = rcsb_entry.get("_partial")
+        enrichments.append(
+            {
+                **record,
+                "status": "partial" if partial else "added",
+                "count": len(mapped["relationships"]),
+                **(
+                    {
+                        "missing": partial.get("missing"),
+                        "detail": partial.get("reason"),
+                    }
+                    if partial
+                    else {}
+                ),
+            }
+        )
+
+
+def _chembl(anchor, entry, chembl, chembl_client, mappings, enrichments):
+    from sabueso.tools.db.chembl import OnlineChEMBLClient
+
+    client = chembl_client or OnlineChEMBLClient()
+    targets = [
+        x["id"]
+        for x in entry.get("uniProtKBCrossReferences", [])
+        if x.get("database") == "ChEMBL"
+    ]
+    if not targets:
+        enrichments.append(
+            {
+                "source": "ChEMBL",
+                "request_options": copy.deepcopy(chembl),
+                "status": "not_found",
+                "detail": "no ChEMBL cross-reference in the UniProt entry",
+            }
+        )
+    for target in targets:
+        record = {
+            "source": "ChEMBL",
+            "target": target,
+            **chembl,
+            "request_options": copy.deepcopy(chembl),
+        }
+        try:
+            response = client.bioactivities(target, **chembl)
+        except RecordNotFoundError:
+            enrichments.append({**record, "status": "not_found"})
+            continue
+        except ConnectorError as exc:
+            enrichments.append({**record, "status": "error", "detail": str(exc)})
+            continue
+        mapped = map_bioactivities(response, anchor, response.get("retrieved_at", ""))
+        mappings.append(mapped)
+        enrichments.append(
+            {
+                **record,
+                "status": "added",
+                "version": response.get("version"),
+                "count": len(mapped["relationships"]),
+                "total_count": response.get("total_count"),
+                "truncated": response.get("truncated"),
+            }
+        )
+
+
+def _bindingdb(
+    anchor,
+    bindingdb,
+    bindingdb_client,
+    unichem_client,
+    mappings,
+    enrichments,
+    identities,
+):
+    from sabueso.mappings.bindingdb import map_affinities, molecule_identity
+    from sabueso.tools.db import _mirror
+    from sabueso.tools.db.bindingdb import OnlineBindingDBClient
+    from sabueso.tools.db.unichem import BINDINGDB_SOURCE, OnlineUniChemClient
+
+    # An installed mirror in use answers instead of the service (#100).
+    client = (
+        bindingdb_client or _mirror.client_for("bindingdb") or OnlineBindingDBClient()
+    )
+    record = {
+        "source": "BindingDB",
+        "identifier": anchor,
+        **bindingdb,
+        "request_options": copy.deepcopy(bindingdb),
+    }
+    try:
+        response = client.ligands(anchor, **bindingdb)
+    except RecordNotFoundError as exc:
+        # The release consulted, when there is one (#89): a mirror's.
+        version = getattr(exc, "version", None)
+        enrichments.append(
+            {
+                **record,
+                "status": "not_found",
+                **({"version": version} if version else {}),
+            }
+        )
+    except ConnectorError as exc:
+        enrichments.append({**record, "status": "error", "detail": str(exc)})
+    else:
+        from sabueso.tools.db._http import gather
+
+        unichem = unichem_client or OnlineUniChemClient()
+        resolved: Dict[str, Any] = {}
+        unanchored, errors = [], []
+        # One UniChem lookup per monomer, a few at once and politely paced (#98).
+        monomers = sorted({str(r.get("monomerid")) for r in response["record"]})
+        for monomer, found in gather(
+            lambda m: unichem.compound_by_source(BINDINGDB_SOURCE, m),
+            monomers,
+            # The online client states its pace; saved answers need none.
+            workers=getattr(unichem, "workers", 1),
+            per_second=getattr(unichem, "per_second", None),
+            expected=(RecordNotFoundError, ConnectorError),
+        ):
+            if isinstance(found, RecordNotFoundError):
+                resolved[monomer] = None
+                unanchored.append(f"bindingdb:{monomer}")
+            elif isinstance(found, ConnectorError):
+                resolved[monomer] = None
+                errors.append(f"bindingdb:{monomer}")
+            else:
+                resolved[monomer] = molecule_identity(found["compound"], monomer)
+        mapped = map_affinities(
+            response, anchor, response.get("retrieved_at", ""), resolved
+        )
+        mappings.append(mapped)
+        identities += [
+            (i["anchor"], i["records"]) for i in resolved.values() if i is not None
+        ]
+        enrichments.append(
+            {
+                **record,
+                "status": "added",
+                "count": len(mapped["relationships"]),
+                # Records BindingDB returned, and the rule that chose which to
+                # keep (#88, #98).
+                "total_count": response.get("total_count"),
+                "truncated": (response.get("total_count") or 0)
+                > len(response["record"]),
+                "record_order": response.get("record_order"),
+                "access": response.get("access", "api"),
+                **({"version": response["version"]} if response.get("version") else {}),
+                "anchored": sum(1 for i in resolved.values() if i is not None),
+                "unanchored": unanchored,
+                **({"unichem_errors": errors} if errors else {}),
+            }
+        )
+
+
+def _link_chembl(mappings, chembl_client, identities):
+    # ChEMBL's molecules anchored at the InChIKey ChEMBL states for them, so that the
+    # same molecule is recognised across sources (#66, #68).
+    from sabueso.tools.db.chembl import OnlineChEMBLClient
+
+    chembl_ids = {
+        ref.split(":", 1)[1]
+        for m in mappings
+        for rel in m["relationships"]
+        if rel["predicate"] == "has_bioactivity"
+        and not (rel.get("qualifiers") or {}).get("source")
+        for ref in (
+            rel["object_ref"],
+            (rel.get("qualifiers") or {}).get("parent_molecule"),
+        )
+        if ref and ref.startswith("chembl:")
+    }
+    if chembl_ids:
+        try:
+            found = (chembl_client or OnlineChEMBLClient()).molecules(chembl_ids)
+        except ConnectorError:
+            found = {"molecules": {}}
+        for chembl_id, molecule in sorted((found.get("molecules") or {}).items()):
+            key = ((molecule or {}).get("molecule_structures") or {}).get(
+                "standard_inchi_key"
+            )
+            if key:
+                identities.append((f"inchikey:{key}", [f"chembl:{chembl_id}"]))

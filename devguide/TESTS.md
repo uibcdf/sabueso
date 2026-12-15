@@ -1,5 +1,13 @@
 # Sabueso — Tests and Quality Gates
 
+For incremental protein requests run
+[the offline controls](../tests/core/test_card_enrichment_offline.py)
+and the affected mapping, acquisition, direct property, refresh, migration,
+storage and schema suites. Check original pins across save and reopen,
+shared requests in both removal orders, profile and source overrides, retry
+by target, terms exclusions, local curation and dangling-support refusal.
+Run the shape, schema and documentation checks after a stored scope change.
+
 For the completed workstation move, the
 [handoff](WORKSTATION_HANDOFF_20261106.md) records source/control identities,
 previous versus corrected candidate results, destination environment checks and

@@ -1,5 +1,13 @@
 # Sabueso — Canonical Field Paths
 
+Optional inputs on current protein Cards are described in
+[Incremental protein requests](SCHEMA.md#incremental-protein-requests).
+
+The identifier assertion for `identifiers.uniprot` retains the target pointers
+in `source_assertion_store[].source_metadata.chembl_targets`. The list in
+`quality.enrichments[].requested_for` describes which requests use a source.
+`request_options` continues to describe the actual acquisition parameters.
+
 Schema 0.3.15 allows `source_assertion_store[].source_metadata` to retain
 `truncated`, `count` and `total_count` on selected `annotations.clinical_variants`
 and `annotations.population_variants` assertions. See

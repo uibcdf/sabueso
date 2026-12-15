@@ -3,7 +3,8 @@
 ## Ask for one property or several
 
 Use the same names on a Card, on a Deck and in a direct query. A Card
-reads its current capture. Choose the sources when you build it.
+reads its current capture. Choose the sources when you build it or
+[enrich and prune the Card later](resolving.md#enrich-and-prune-a-protein-card).
 
 ```python
 import sabueso as sab

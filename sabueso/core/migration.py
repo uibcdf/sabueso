@@ -69,6 +69,18 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     ]
     + [
         {
+            "path": "source_assertion_store[].source_metadata.chembl_targets",
+            "filled_by": "uniprot",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
+            "path": "quality.enrichments[].requested_for",
+            "filled_by": "protein_enrichment_scope@1",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "annotations.q_biolip_sites",
             "filled_by": "q_biolip",
             "explicit_only": True,
@@ -986,6 +998,9 @@ def refresh_card(
     refreshed, resolution = sabueso.resolve(anchor, curations=curations, **given)
     if refreshed is None:
         raise StorageError(f"Refreshing {card.id} failed: {resolution.status}.")
+    from .card_enrichment import carry_scope
+
+    carry_scope(card, refreshed, options)
     history = copy.deepcopy(card.quality.get("migration") or [])
     open_gaps = [
         g

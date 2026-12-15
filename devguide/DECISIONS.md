@@ -1,5 +1,18 @@
 # Sabueso — Decision Log
 
+## Change optional protein knowledge explicitly (2026-12-15)
+
+A getter answers from the selected Card. `protein_enrichment_scope@1` maps
+protein questions to optional reads, also used by direct effect queries.
+`plan_enrichment` previews their scope locally. `enrich` acquires missing
+parts and records shared requests. `prune` withdraws a request locally
+and protects the remaining support. An explicit source removal releases
+that source across requests. `refresh` rebuilds from the remaining scope.
+Every change produces an independent Card, keeping earlier Deck members,
+source assertions and historical snapshots reproducible. Pruning does
+not erase retrieval archives. The first scope covers UniProt proteins
+and the [listed requests](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card).
+
 ## Preserve the scope of each binding observation (2026-12-15)
 
 `protein_binding_sites@1` keeps source groupings, original axes and independent

@@ -258,11 +258,88 @@ card, resolution = sabueso.resolve("P52270", profile="structural_baseline@1")
 print(resolution.decision["profile"])  # name, the options it gave, those you overrode
 ```
 
-- `identity@1` asks for no enrichment.
+- `minimal` selects `identity@1`. A protein keeps the UniProt entry, including
+  its sequence, annotations and references, without optional source requests.
+- `enzymology` selects `enzymology@1`. For proteins it adds PDBe-KB ligand
+  sites, InterPro family sites, ChEMBL and BindingDB measurements and BRENDA
+  modulators. Ask separately for kinetic laws or individual PDB entries.
 - `structural_baseline@1` asks for every experimental structure, interfaces, ligand and
   family sites, and ChEMBL bioactivities.
 - A published profile never changes; a change becomes a new version. Options you pass
   explicitly override the profile, and the override is recorded.
+
+## Enrich and prune a protein Card
+
+Start with the UniProt entry and choose additional questions as you go.
+Keep the returned Card each time. The input Card and Decks that contain it
+keep their original content.
+
+```python
+import sabueso as sab
+
+base = sab.get_card("P52270", profile="minimal")
+plan = base.plan_enrichment(binding_sites=True, binding_affinities=True)
+print(plan["sources"])  # possible reads, without contacting the sources
+
+rich = base.enrich(binding_sites=True, binding_affinities=True)
+sites = rich.proteins.binding_sites()
+affinities = rich.get(binding_affinities=True)
+
+light = rich.prune(binding_affinities=True)
+basic = light.prune(profile="minimal")
+```
+
+The initial Card may already answer part of the question. In the archived
+TcTIM example, two site observations come from UniProt. Adding PDBe-KB brings
+the count to eight. Removing that request leaves the two original observations.
+These are source observations and can describe overlapping sites.
+
+| Request to `enrich` | Scope to add when missing |
+| --- | --- |
+| `canonical_sequence`, `mutation_effects`, `sequence_changes`, `annotated_binding_sites`, `annotated_active_sites`, `catalytic_activity`, `activity_regulation` | Already covered by the UniProt reading, including possible omissions |
+| `binding_sites` | PDBe-KB ligand sites |
+| `binding_affinities`, `ligand_measurements` | ChEMBL and BindingDB with molecule links |
+| `reported_ligands` | PDBe-KB and both assay sources |
+| `inhibitors`, `activators` | ChEMBL and BRENDA |
+| `functional_effects` | PDBe-KB, both assay sources and BRENDA |
+| `enzyme_modulators`, `interface_mutations` | BRENDA or SKEMPI respectively |
+| `enzyme_kinetics`, `kinetic_participants` | SABIO-RK |
+| `road_sites`, `q_biolip_sites` | ROAD or Q-BioLiP respectively |
+
+You can also use `base.enrich(profile="enzymology")` or request specific
+sources with `structures=["1SUX"]`, `interfaces=True`, `family_sites=True`,
+`predicted_structures=True`, `ligand_sites=True`, `chembl={"limit": 25}`,
+`bindingdb={}`, `brenda=True`, `skempi=True`, `road=True`, `q_biolip=True`
+or `sabio_rk=True`. Access requirements for these sources still apply.
+
+- `plan_enrichment` separates `acquire`, `retained` and `blocked`. Its
+  `sources` list includes possible supporting reads such as UniChem. A source
+  can have no applicable identifier or require a local client.
+- `enrich` retries failures and keeps successful reads, including partial
+  results and explicit absence. A second concept can share an existing source
+  without another lookup. Its request is recorded so it survives pruning.
+- `prune` works locally. Use the same concept or profile that requested the
+  data. With both affinities and inhibitors requested, pruning affinities keeps
+  ChEMBL for the inhibitors. An explicit source removal such as
+  `prune(chembl=True)` removes that source across requests. Use
+  `prune(structures="1SUX")` to release one deposit while retaining its
+  original UniProt reference. The minimal projection removes all supported
+  optional requests. It preserves the original annotations and local curation.
+- `light.refresh()` asks again for the anchor and the remaining source scope.
+  Use source overrides such as `rich.refresh(chembl={"limit": 100})` to change
+  a limit. Supply `curations=` again when rebuilding with a curation set.
+  Use `sab.refresh_card` to also receive the resolution.
+- Pass a KnowledgeStore or its path as `store=` to `enrich`, `prune` or
+  `refresh` to save the input and result. Pruning leaves saved versions and
+  retrieval history intact. Load the original pin for an exact historical copy.
+
+Incremental changes require a current-schema protein Card with a supported,
+unambiguous UniProt reference. An older capture missing the target pointers
+may need the same UniProt entry version and sequence to recover them.
+Sabueso refuses a minimal projection with unsupported source requests, a
+removal that would leave a dangling reference, or an assay change that would
+split shared PubChem BioAssay copies. Keep that Card and choose a narrower
+change or build a separate Card. Getters only read the selected capture.
 
 ## What the card records
 

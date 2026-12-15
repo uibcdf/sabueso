@@ -434,6 +434,10 @@ uses `history_revision="1.3"` to repeat the comparison with that PDB audit.
 
 ### Refreshing a saved card
 
+`card.refresh(store=store)` returns the refreshed Card. To keep the existing
+capture and change only its optional protein sources, use
+[enrich or prune](resolving.md#enrich-and-prune-a-protein-card).
+
 Development `sabueso.refresh_card(card, store=store, **options)` builds a new card
 from its anchor and recorded enrichment requests. It saves both original and new
 states in the store; reading the original pin continues to return its exact facts

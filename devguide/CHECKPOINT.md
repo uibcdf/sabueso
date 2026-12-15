@@ -8,6 +8,17 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Incremental UniProt protein Cards
+
+[The user example](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)
+starts with a minimal Card and adds only the requested optional knowledge.
+[Offline controls](../tests/core/test_card_enrichment_offline.py) cover
+source sharing, retrieval replay, storage and local projection. The TcTIM
+fixture retains two UniProt site observations, eight with PDBe-KB and
+sixteen with 1SUX as well. These counts are specific to the captured inputs.
+Other Card types and sources outside the documented set remain outside
+the incremental API.
+
 ## ClinVar coverage and saved comparisons
 
 For [Forgejo #180](https://git.uibcdf.org/MolI/sabueso/issues/180),

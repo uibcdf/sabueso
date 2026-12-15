@@ -1,5 +1,14 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+`Card.plan_enrichment`, `Card.enrich` and `Card.prune` use the protein
+property flags registered for incremental acquisition in
+`core.card_enrichment.CONCEPTS`. Provider options, clients and `profile`
+use their existing digesters. `minimal` selects `identity@1` and
+`enzymology` selects `enzymology@1`. Pruning accepts `True` for a whole
+assay source or all structures and rejects acquisition clients. Changes
+accept `store` as a KnowledgeStore or path. `Card.refresh` uses the
+existing rebuild overrides and returns the Card alone.
+
 `binding_sites` and `interface_mutations` use the protein property census
 and its Boolean flag validation. A `ligand_deck` can supply identity links
 to a site query. A standalone interface mutation query rejects it.

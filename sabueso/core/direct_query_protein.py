@@ -8,7 +8,7 @@ from sabueso.tools.db._record import source_record
 from sabueso.tools.deck.entity_inventory import _alignment_candidates
 from sabueso.tools.sequence import find_protein_candidates
 
-from .effect_properties import LIGANDS, REPORTS, ROLES
+from .effect_properties import REPORTS
 from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer
 from .molecular_query_native import primary_accession
@@ -235,29 +235,20 @@ class ProteinLookup:
         from sabueso.resolver import EntityResolver
         from sabueso.tools.resolve import resolve
 
+        from .card_enrichment import CONCEPTS, PROVIDERS
+
         keys = self._effect_keys
-        full = "functional_effects" in keys
-        roles = full or bool(keys & ROLES.keys())
-        measurements = full or bool(keys & LIGANDS)
         options = {}
-        if measurements or roles:
-            options.update(
-                chembl={}, chembl_client=self._assay_clients["chembl_client"]
-            )
-        if measurements:
-            options.update(bindingdb={}, **self._assay_clients)
-        if full or keys & {"reported_ligands", "binding_sites"}:
-            options.update(ligand_sites=True, pdbe_kb_client=self.pdbe_kb_client)
-        if roles or "enzyme_modulators" in keys:
-            options.update(brenda=True, brenda_client=self.brenda_client)
-        if keys & {"enzyme_kinetics", "kinetic_participants"}:
-            options.update(sabio_rk=True, sabio_rk_client=self.sabio_rk_client)
-        if "interface_mutations" in keys:
-            options.update(skempi=True, skempi_client=self.skempi_client)
-        if "road_sites" in keys:
-            options.update(road=True, road_client=self.road_client)
-        if "q_biolip_sites" in keys:
-            options.update(q_biolip=True, q_biolip_client=self.q_biolip_client)
+        for name in sorted({name for key in keys for name in CONCEPTS[key]}):
+            if name == "chembl":
+                options.update(
+                    chembl={}, chembl_client=self._assay_clients["chembl_client"]
+                )
+            elif name == "bindingdb":
+                options.update(bindingdb={}, **self._assay_clients)
+            else:
+                client = PROVIDERS[name].client_argument
+                options.update({name: True, client: getattr(self, client)})
         try:
             card, _ = resolve(
                 "uniprot:" + accession, resolver=EntityResolver(self.entries), **options

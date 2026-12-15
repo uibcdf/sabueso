@@ -7,6 +7,17 @@
       "protein": {},
       "small_molecule": {"unichem": true}
     },
+    "enzymology@1": {
+      "description": "Protein ligand and family sites, assays and enzyme modulators. Kinetic laws and individual deposits require separate requests.",
+      "protein": {
+        "ligand_sites": true,
+        "family_sites": true,
+        "chembl": {},
+        "bindingdb": {},
+        "brenda": true
+      },
+      "small_molecule": {"unichem": true}
+    },
     "structural_baseline@1": {
       "description": "A structural and chemical knowledge baseline: every experimental structure with RCSB details, interface residues, ligand sites and family sites, and ChEMBL bioactivities.",
       "protein": {
