@@ -101,6 +101,10 @@ def _restore(enricher, records):
 
 def restoration_plan(card):
     """Return options and inspectable restoration rows; perform no source access."""
+    if getattr(card, "meta", {}).get("entity_type") == "small_molecule":
+        from .molecule_refresh import restoration_plan as molecular_plan
+
+        return molecular_plan(card)
     from sabueso.enrichers import ENRICHERS, Enricher
 
     selectors = {(e.source, kind): e for e in ENRICHERS for kind in e.record_kinds}

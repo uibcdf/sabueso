@@ -233,6 +233,30 @@ class Deck:
         """Typed finite Deck member pages over one detached captured context."""
         return self.explore().access
 
+    def plan_enrichment(self, **options):
+        """Preview one request per exact Card, with one row per selected member."""
+        from .deck_enrichment import plan
+
+        return plan(self, options)
+
+    def enrich(self, **options):
+        """Return a new Deck. Select by card_type or zero-based member_indices."""
+        from .deck_enrichment import apply
+
+        return apply(self, "enrich", options)
+
+    def prune(self, **options):
+        """Project selected Cards locally and retain the original inventory order."""
+        from .deck_enrichment import apply
+
+        return apply(self, "prune", options)
+
+    def refresh(self, **options):
+        """Refresh selected Cards from their sources, retaining membership and Tiles."""
+        from .deck_enrichment import apply
+
+        return apply(self, "refresh", options)
+
     def get(self, **options):
         """Read named scientific properties across members or native molecules."""
         from .molecular_query import get

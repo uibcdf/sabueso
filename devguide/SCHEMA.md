@@ -1,5 +1,14 @@
 # Sabueso — Card Schema Notes
 
+## Optional small-molecule records
+
+Unpublished 0.3.15 scopes molecular increments under
+`quality.enrichments[].data` equal to `molecule_enrichment_scope@1`.
+`requested_for` lists the reasons for retaining a source and
+`source_assertion_ids` identifies the support added by that request.
+This lets a projection withdraw shared support only after its final
+consumer is gone. Keep pre-existing acquisitions intact. No backfill.
+
 ## Incremental protein requests
 
 Unpublished 0.3.15 allows two optional inputs. On the primary UniProt

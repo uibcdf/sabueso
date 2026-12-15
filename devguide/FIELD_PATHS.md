@@ -1,5 +1,10 @@
 # Sabueso — Canonical Field Paths
 
+For [molecular increments](SCHEMA.md#optional-small-molecule-records),
+`quality.enrichments[].source_assertion_ids` identifies added assertions.
+`quality.enrichments[].requested_for` records their request scope. Both
+are operational metadata, outside the molecular property census.
+
 Optional inputs on current protein Cards are described in
 [Incremental protein requests](SCHEMA.md#incremental-protein-requests).
 

@@ -1,6 +1,6 @@
 """Acquire only missing requests, using the same readers as protein resolution."""
 
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 
 from sabueso._private.smonitor.outcomes import report_outcomes
 from sabueso.enrichers import Context, run_stage
@@ -227,6 +227,15 @@ def _records(card, report, owners, records):
 
 
 def acquire(card, report, owners, clients, inputs):
+    with acquisition(card, report):
+        mappings, records, identities = _read(card, report, clients, inputs)
+        _merge(card, inputs[0], mappings, identities)
+        _records(card, report, owners, records)
+
+
+@contextmanager
+def acquisition(card, report):
+    """Extend the same capture and produce an operation-local trace."""
     from sabueso.tools.db import _archive, _http
 
     mode = _archive.active()
@@ -239,9 +248,7 @@ def acquire(card, report, owners, clients, inputs):
         _archive.collecting() if mode else nullcontext([]) as made,
     ):
         try:
-            mappings, records, identities = _read(card, report, clients, inputs)
-            _merge(card, inputs[0], mappings, identities)
-            _records(card, report, owners, records)
+            yield
         except Exception as error:
             error.acquisition_trace = _trace(reads, "failed")
             raise

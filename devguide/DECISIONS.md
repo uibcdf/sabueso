@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Retain molecular identity and Deck occurrences across scope changes (2026-12-15)
+
+`molecule_enrichment_scope@1` checks original UniChem statements and
+the exact target record and key. Keep the initial molecular acquisition
+as the projection floor. Re-select only touched fields after additions
+or withdrawals. `deck_enrichment_scope@1` selects current Deck positions
+or a molecular type. Reuse one read per exact input pin, detach repeated
+members and rebind each retained occurrence to its new Card. Keep
+deposition and candidate captures independent.
+
 ## Bind a catalytic comparison to three original statements (2026-12-15)
 
 `curated_catalytic_comparison@1` checks a located literature claim plus

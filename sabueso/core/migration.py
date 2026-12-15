@@ -81,6 +81,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
             "entity_types": ("protein",),
         },
         {
+            "path": "quality.enrichments[].source_assertion_ids",
+            "filled_by": "molecule_enrichment_scope@1",
+            "explicit_only": True,
+            "entity_types": ("small_molecule",),
+        },
+        {
             "path": "annotations.q_biolip_sites",
             "filled_by": "q_biolip",
             "explicit_only": True,
@@ -995,12 +1001,18 @@ def refresh_card(
     restored, scope = restoration_plan(card)
     apply_overrides(scope, options)
     given = {**restored, **options}
-    refreshed, resolution = sabueso.resolve(anchor, curations=curations, **given)
+    if card.meta.get("entity_type") == "small_molecule":
+        from .molecule_refresh import refresh
+
+        refreshed, resolution = refresh(card, restored, options, curations)
+    else:
+        refreshed, resolution = sabueso.resolve(anchor, curations=curations, **given)
     if refreshed is None:
         raise StorageError(f"Refreshing {card.id} failed: {resolution.status}.")
     from .card_enrichment import carry_scope
 
-    carry_scope(card, refreshed, options)
+    if card.meta.get("entity_type") != "small_molecule":
+        carry_scope(card, refreshed, options)
     history = copy.deepcopy(card.quality.get("migration") or [])
     open_gaps = [
         g

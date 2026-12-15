@@ -119,6 +119,7 @@
   "quality.enrichments[].row_order",
   "quality.enrichments[].sequence_matches",
   "quality.enrichments[].source",
+  "quality.enrichments[].source_assertion_ids",
   "quality.enrichments[].species",
   "quality.enrichments[].status",
   "quality.enrichments[].structure",

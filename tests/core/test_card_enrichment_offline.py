@@ -356,6 +356,20 @@ def test_archive_extension_and_replay_preserve_original_input(tmp_path, monkeypa
     assert replay.acquisition_trace["records"][0]["network_attempts"] == 0
 
 
+def test_ranked_lineage_and_reaction_links_use_the_verified_entry():
+    from sabueso.tools.db.ncbi_taxonomy import FixtureNCBITaxonomyClient
+    from sabueso.tools.db.reactome import FixtureReactomeClient
+
+    tc = protein()
+    ranked = tc.enrich(taxonomy=True, taxonomy_client=FixtureNCBITaxonomyClient(DATA))
+    assert ranked.get("annotations.taxonomy")["value"]
+    assert ranked.prune(taxonomy=True).pinned_ref() == tc.pinned_ref()
+    hs = protein("P60174")
+    linked = hs.enrich(reactome=True, reactome_client=FixtureReactomeClient(DATA))
+    assert linked.relationships("participates_in")
+    assert linked.prune(reactome=True).pinned_ref() == hs.pinned_ref()
+
+
 def test_predicted_structures_have_original_canonical_inputs():
     base = protein()
     new = base.enrich(

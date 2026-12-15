@@ -7,6 +7,9 @@ schema:
     The primary UniProt identifier assertion may retain source_metadata.chembl_targets,
     the target pointers for a later activity request. quality.enrichments[].requested_for
     records the concepts, source options or profiles sharing an incremental request.
+    On small molecules, molecule_enrichment_scope@1 uses the same reasons
+    and quality.enrichments[].source_assertion_ids to distinguish added
+    support from the original identity and data.
     These optional inputs do not require any backfill.
     Forgejo #180. On a truncated ClinVar or gnomAD protein variant list,
     the selected assertions keep optional source_metadata.truncated,

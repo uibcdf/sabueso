@@ -310,7 +310,8 @@ You can also use `base.enrich(profile="enzymology")` or request specific
 sources with `structures=["1SUX"]`, `interfaces=True`, `family_sites=True`,
 `predicted_structures=True`, `ligand_sites=True`, `chembl={"limit": 25}`,
 `bindingdb={}`, `brenda=True`, `skempi=True`, `road=True`, `q_biolip=True`
-or `sabio_rk=True`. Access requirements for these sources still apply.
+or `sabio_rk=True`. Use `taxonomy=True` for the ranked NCBI lineage and
+`reactome=True` for pathway and reaction links. Access requirements for these sources still apply.
 
 - `plan_enrichment` separates `acquire`, `retained` and `blocked`. Its
   `sources` list includes possible supporting reads such as UniChem. A source
@@ -333,13 +334,70 @@ or `sabio_rk=True`. Access requirements for these sources still apply.
   `refresh` to save the input and result. Pruning leaves saved versions and
   retrieval history intact. Load the original pin for an exact historical copy.
 
-Incremental changes require a current-schema protein Card with a supported,
+These protein requests require a current-schema Card with a supported,
 unambiguous UniProt reference. An older capture missing the target pointers
 may need the same UniProt entry version and sequence to recover them.
 Sabueso refuses a minimal projection with unsupported source requests, a
 removal that would leave a dangling reference, or an assay change that would
 split shared PubChem BioAssay copies. Keep that Card and choose a narrower
 change or build a separate Card. Getters only read the selected capture.
+
+## Enrich a small molecule
+
+Start from the exact ChEMBL record. This example defers even the
+cross-reference lookup until the first question about chemical roles.
+
+```python
+base = sab.get_card("chembl:CHEMBL90555", unichem=False)
+plan = base.plan_enrichment(chemical_roles=True)
+print(plan["sources"])  # UniChem and ChEBI
+drug = base.enrich(chemical_roles=True, chemical_classes=True)
+print(drug.get(chemical_roles=True))
+light = drug.prune(chemical_roles=True)  # classes still need ChEBI
+original_scope = light.prune(profile="minimal")
+```
+
+A current small-molecule Card needs a source-supported standard InChIKey.
+Sabueso reads the retained UniChem links or requests them once. It checks
+the linked record and its full key before adding its assertions. Conflicts
+between providers remain visible. A lookup failure can be retried. A
+missing link does not establish absence of a property.
+
+| Property request | Linked record |
+| --- | --- |
+| `chemical_roles`, `chemical_classes`, `chebi_id` | ChEBI |
+| `chembl_id`, `aromatic_rings` | ChEMBL |
+| `pubchem_cid`, `connectivity_smiles` | PubChem |
+
+Use `unichem=True` for links alone. `chebi=True` and `pubchem=True` request
+the corresponding records directly. On molecules the minimal projection
+withdraws incremental requests only. It keeps the original acquisition,
+including any optional records originally obtained together.
+`refresh()` reads the seed record again and repeats the surviving requests.
+Change incremental scope first with `prune()` or `enrich()`. For a ligand
+Deck, refresh reads the original CCD and ChEMBL record identifiers. A
+different standard InChIKey stops the update.
+
+## Update selected Deck members
+
+```python
+deck = sab.get_deck("1TCD")
+plan = deck.plan_enrichment(card_type="protein", binding_sites=True)
+print(plan["members"])
+rich = deck.enrich(card_type="protein", binding_sites=True)
+print(rich.proteins.binding_sites())
+light = rich.prune(member_indices=[0], binding_sites=True)
+```
+
+The same selectors work with `refresh()`. Member positions are zero-based
+positions in this Deck. For a mixed inventory select the relevant Card
+type or positions. With both selectors every selected member must match
+the type. With neither, every member must support the request.
+Enrichment validates the whole selection before the first lookup and
+reads each distinct input Card revision once. The returned Deck retains
+member order, the original Tile, candidate Cards and occurrence numbers.
+Each occurrence has an independent Card. Save this new Deck to persist
+its inventory. The optional `store=` saves the selected Card revisions.
 
 ## What the card records
 

@@ -1551,13 +1551,13 @@ class Card:
         return cur
 
     def plan_enrichment(self, **options):
-        """Preview retained and missing protein sources without acquiring anything."""
+        """Preview retained and missing sources without acquiring anything."""
         from .card_enrichment import plan
 
         return plan(self, options)
 
     def enrich(self, **options):
-        """Return a new Card with the missing parts of an explicit protein request.
+        """Return a new Card with the missing parts of an explicit request.
 
         Use property flags, a profile or source options. Keep the returned Card.
         The original Card and any Deck holding it remain unchanged.
@@ -1567,7 +1567,7 @@ class Card:
         return enrich(self, options)
 
     def prune(self, **options):
-        """Return a lighter Card without the selected optional protein sources.
+        """Return a lighter Card without the selected optional sources.
 
         This is a local projection. The input and its saved snapshots are unchanged.
         """

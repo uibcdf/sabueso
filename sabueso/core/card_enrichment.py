@@ -47,6 +47,8 @@ PROVIDERS = {
         "sabio_rk",
         "skempi",
         "predicted_structures",
+        "taxonomy",
+        "reactome",
     }
 }
 SOURCES = {
@@ -75,6 +77,10 @@ def _validated(
     sabio_rk=False,
     skempi=False,
     predicted_structures=False,
+    taxonomy=False,
+    taxonomy_client=None,
+    reactome=False,
+    reactome_client=None,
     chembl=None,
     bindingdb=None,
     resolver=None,
@@ -307,6 +313,10 @@ def _scope(card, options):
 
 
 def plan(card, options):
+    if card.meta.get("entity_type") == "small_molecule":
+        from .molecule_enrichment import plan as molecule_plan
+
+        return molecule_plan(card, options)[0]
     return deepcopy(_scope(card, options)[0])
 
 
@@ -361,6 +371,10 @@ def enrich(card, options):
     from .card_enrichment_sources import acquire
 
     store = _store(options)
+    if card.meta.get("entity_type") == "small_molecule":
+        from .molecule_enrichment import enrich as molecule_enrich
+
+        return _save(store, card, molecule_enrich(card, options))
     report, owners, clients, context = _scope(card, options)
     result = deepcopy(card)
     result._acquisition_trace = None
@@ -378,6 +392,10 @@ def prune(card, options):
     from .card_pruning import project
 
     store = _store(options)
+    if card.meta.get("entity_type") == "small_molecule":
+        from .molecule_enrichment import prune as molecule_prune
+
+        return _save(store, card, molecule_prune(card, options))
     requested, owners, args = _request(options, removing=True)
     if args["profile"] == "identity@1" and any(
         route(row) is None for row in card.quality.get("enrichments", [])

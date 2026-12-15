@@ -612,6 +612,13 @@ def fixture_cards() -> List[dict]:
             native_assembly.enrich(
                 binding_sites=True, pdbe_kb_client=FixturePDBeKBClient(data)
             ),
+            sabueso.get_card(
+                "chembl:CHEMBL90555", chembl_client=chembl, unichem=False
+            ).enrich(
+                chemical_classes=True,
+                unichem_client=FixtureUniChemClient(data),
+                chebi_client=FixtureChEBIClient(data),
+            ),
             native_model,
         )
     ]

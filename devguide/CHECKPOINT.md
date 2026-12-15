@@ -1,5 +1,14 @@
 # Sabueso — Checkpoint
 
+## Molecular enrichment and Deck selection
+
+[Small molecules and Decks](../docs/content/user/resolving.md#enrich-a-small-molecule)
+extend explicit requests to ChEBI, PubChem and ChEMBL records. The
+[offline controls](../tests/core/test_molecule_enrichment_offline.py)
+exercise independent occurrences, changed anchors, failed reads,
+refresh and projection back to the initial pin. On proteins NCBI
+Taxonomy and Reactome can also be requested independently.
+
 ## Ligand selection and catalytic comparisons
 
 [Selected ligands](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
