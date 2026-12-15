@@ -1,5 +1,18 @@
 # Sabueso — Decision Log
 
+## Delegate chemical representation to MolSysMT (2026-12-15)
+
+[Sabueso #182](https://git.uibcdf.org/MolI/sabueso/issues/182) exposed
+a direct toolkit import in native recognition predating the lookup PR.
+Keep the [chemistry boundary](#computable-properties-are-recorded-not-computed-2026-09-23)
+and the existing graph comparison rules. Use MolSysMT to read explicit
+SMILES and write isomeric SMILES. When a record has atom map labels,
+drop those labels from the serialized representation and ask MolSysMT
+to canonicalize it again. The comparison supplies no computed property.
+The original and delegated paths agreed on 290 distinct SMILES from the
+retained ChEMBL, PubChem and CCD fixtures. Tests also cover isotopes,
+charged hydrogen, stereochemistry, salts, labels and invalid input.
+
 ## Attribute effects to their original declarations (2026-12-15)
 
 `protein_functional_effects@1` extends the selected ligand report locally.

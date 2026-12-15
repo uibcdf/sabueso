@@ -1,5 +1,7 @@
 """Source-bound recognition shared by direct, captured and inventory reads."""
 
+import re
+
 from depdigest import dep_digest
 
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
@@ -7,23 +9,27 @@ CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
 
 @dep_digest("rdkit")
 def normalized_smiles(text):
-    from rdkit import Chem
+    """Use MolSysMT's isomeric round trip to compare source representations."""
+    from smonitor.integrations import FormatError
 
-    parser = Chem.SmilesParserParams()
-    parser.removeHs = False
-    molecule = Chem.MolFromSmiles(text, parser)
-    if molecule is None or not molecule.GetNumAtoms():
+    from .molecular_query_native import provider
+
+    if not isinstance(text, str) or not text.strip():
         return None
-    removal = Chem.RemoveHsParameters()
-    removal.removeIsotopes = False
-    removal.removeAndTrackIsotopes = False
-    removal.removeHydrides = False
-    removal.removeDefiningBondStereo = False
-    removal.removeWithWedgedBond = False
-    removal.removeWithQuery = False
-    for atom in molecule.GetAtoms():
-        atom.SetAtomMapNum(0)
-    return Chem.MolToSmiles(Chem.RemoveHs(molecule, removal), isomericSmiles=True)
+    msm = provider()
+
+    def canonical(value):
+        molecule = msm.convert("smiles:" + value, to_form="rdkit.Mol")
+        return msm.convert(molecule, to_form="string:smiles").removeprefix("smiles:")
+
+    try:
+        encoded = canonical(text)
+        # Atom maps label a particular record. Remove labels only on the
+        # serialized molecule, then let the provider choose the traversal again.
+        unlabelled = re.sub(r":[0-9]+(?=\])", "", encoded)
+        return (canonical(unlabelled) if unlabelled != encoded else encoded) or None
+    except FormatError:
+        return None
 
 
 def native_smiles(scope, system, index):

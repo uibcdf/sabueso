@@ -28,6 +28,25 @@ def msm():
     return pytest.importorskip("molsysmt")
 
 
+def test_provider_normalization_preserves_nonordinary_hydrogen_and_ignores_atom_maps(
+    msm,
+):
+    pytest.importorskip("rdkit")
+    from sabueso.core.compound_recognition import normalized_smiles
+
+    for original, mapped in [
+        ("CO", "[OH:8][CH3:3]"),
+        ("CO", "[H:4][O:8][CH3:3]"),
+        ("C[C@H](F)O", "[CH3:5][C@H:4]([F:2])[OH:1]"),
+    ]:
+        assert normalized_smiles(original) == normalized_smiles(mapped)
+    assert normalized_smiles("[H-][Li+]") == "[H-][Li+]"
+    assert normalized_smiles("[H][H]") == "[H][H]"
+    assert normalized_smiles("[2H]OC") == "[2H]OC"
+    assert normalized_smiles("CC(") is None
+    assert normalized_smiles("") is None
+
+
 @pytest.fixture
 def caffeine(msm):
     pytest.importorskip("rdkit.Chem")
