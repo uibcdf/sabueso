@@ -75,6 +75,7 @@ file. The listed digests pin the contents used for those checkpoints.
 
 | Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
 | --- | --- | ---: | --- |
+| `sources/eppic-sequences-1tcd-2026-12-14` | Precomputed EPPIC 1TCD chain clusters and residue numbering for the [canonical comparison](CHECKPOINT.md#residue-correspondence-and-active-sites). Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 42,678 | `c89a75bf43ec382972f584bf401eff862e061d0032e4709e255063ca5427aa5d` |
 | `sources/eppic-1tcd-2026-12-14` | Four public EPPIC REST v3 response bodies for the [1TCD comparison](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd), plus a local access note. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 138,554 | `5f0c616ef9ed754cb3a1acfe48eaa1b3174cf6219f99984054f1e42249c1ebef` |
 | `validation/prediction-confidence-164-20261211` | Original AF-P52270-F1 v6 ModelCIF, PAE and prediction API response from EMBL-EBI. [Sabueso #164](https://git.uibcdf.org/MolI/sabueso/issues/164) | 364,570 | `7257cdb2c0af7b33b8ac018ba23f39d0675ca5631c481c35e31ba51bedbb45d6` |
 | `explorer/visual-receiving-2026-12-01` | Public BTS, PGA/SO4 and 1BRS inputs, 1TCD and pinned Sketcher/Viewer handoffs. The received native-controls site is under `inputs/linked-1brs-native-controls-v1/site`. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) · [#149](https://git.uibcdf.org/MolI/sabueso/issues/149) | 50,688,415 | `c498eceb8e4cce44e277e873a258e7df0124f646619eac79071580623ed02290` |

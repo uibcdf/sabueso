@@ -27,6 +27,13 @@ supply that context. The mappers check the source, component hashes,
 interface IDs and assembly cluster references even with digestion skipped.
 The receiving Tile must be a PISA interface on the same PDB entry.
 
+`Tile.compare_eppic_residues` also requires the bound
+`eppic_residues` and `eppic_sequences` envelopes and keyword arguments
+`pdb_entry` and `protein_card`. Require the original entry pin, a UniProt
+protein Card, a verified candidate and matching interface context.
+The residue selection hash binds the ID and both response hashes.
+Older unbound responses remain readable as native rows.
+
 `investigation_flag_rule` accepts exactly `None` (explicit legacy projection),
 `"ligand_investigation_flag@1"` (default, retained entity summaries) and
 `"ligand_investigation_flag@2"` (original validation scores) on the direct

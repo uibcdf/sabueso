@@ -2,6 +2,9 @@
 
 ## Molecular inventories and source Tiles
 
+- [Active and binding sites](../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
+  are separate positional properties. Use `annotated_active_sites=True`
+  or `deck.proteins.annotated_active_sites()` for catalytic annotations.
 - `sabueso.get(molecular_system, **properties)` accepts the flags in
   `sabueso.list_properties(direct=True)`. Use `card_type=` to limit that
   tuple by family and `include_aliases=True` to list alternate spellings.
@@ -67,6 +70,10 @@
   checks a supplied EPPIC annotation bundle for the same PDB entry. The
   result keeps the PISA pin, EPPIC component hashes, native method calls
   and cluster memberships separate. It leaves both inputs unchanged.
+- [`interface.compare_eppic_residues`](../docs/content/user/sites_and_interfaces.md#compare-burial-by-residue-on-the-canonical-sequence)
+  compares the explicitly selected residue response against the original
+  entry Tile and UniProt Card. Supply the separate `eppic.get_sequences`
+  envelope. The comparison makes no source requests.
 - `Tile.save_reading(path, related_tiles=())` writes an Explorer workspace
   rooted at the Tile. Supply captured destinations for its outgoing links.
   The workspace pins the original Tile, the supplied captures and the exact

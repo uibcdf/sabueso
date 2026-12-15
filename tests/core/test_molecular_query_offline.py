@@ -130,6 +130,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "canonical_sequence",
                 "supplied_sequence",
                 "annotated_binding_sites",
+                "annotated_active_sites",
                 "sequence_changes",
                 "name",
                 "organism",
@@ -224,14 +225,14 @@ def test_property_census_matches_types_and_generated_reference(deck):
         deck.list_properties()
         == Deck([]).list_properties()
         == (
-            *protein[:4],
+            *protein[:5],
             "solubility",
             "entity_declaration",
             "observed_sequences",
             "component_id",
-            *protein[4:8],
+            *protein[5:9],
             *census["cards"]["small_molecule"][2:6],
-            *protein[8:-3],
+            *protein[9:-3],
             *census["cards"]["small_molecule"][6:],
             *protein[-3:],
         )
@@ -324,12 +325,41 @@ def test_property_shortcuts_are_single_property(deck):
     for getter in (
         "canonical_sequences",
         "annotated_binding_sites",
+        "annotated_active_sites",
         "sequence_changes",
     ):
         for output in ("value", "source", "both"):
             assert getattr(deck.proteins, getter)(output=output) == getattr(
                 deck.query().proteins, getter
             )(output=output)
+
+
+def test_active_site_roles_stay_separate_from_binding_and_changes(deck, model):
+    card = deck.cards[0]
+    report = card.get(
+        annotated_binding_sites=True,
+        annotated_active_sites=True,
+        sequence_changes=True,
+        output="both",
+    )
+    active = report["annotated_active_sites"]
+    assert [
+        (row["positions"], row["annotation"]["description"]) for row in active.value
+    ] == [([96], "Electrophile"), ([168], "Proton acceptor")]
+    assert all(row["kind"] == "active_site" for row in active.value)
+    assert [(s.record_id, s.item_indices) for s in active.sources] == [
+        ("P52270", (0,)),
+        ("P52270", (1,)),
+    ]
+    sites = report["annotated_binding_sites"].value
+    assert [row["positions"] for row in sites] == [[12], [14]]
+    assert all(row["annotation"]["ligand"] == {"name": "substrate"} for row in sites)
+    assert report["sequence_changes"].status == "not_stated"
+    assert deck.proteins.annotated_active_sites() == [active.value]
+    copies = deck.proteins.annotated_active_sites(molecular_system=model)
+    assert [
+        [row["placements"][0]["group_index"] for row in rows] for rows in copies
+    ] == [[92, 164], [341, 413]]
 
 
 def test_methods_remain_on_the_entry_tile(deck, monkeypatch):

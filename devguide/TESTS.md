@@ -998,6 +998,10 @@ Exercise the [5ZFX controls](CHECKPOINT.md#pdbepisa-assembly-identifiers-on-5zfx
 in both directions and retain 1TPD/2 as an unresolved standalone report.
 
 For EPPIC correspondence add `test_interface_correspondence_offline.py`.
+Include `test_eppic_sequences_offline.py`, the construct controls and
+the [two-part 1TCD replay](CHECKPOINT.md#residue-correspondence-and-active-sites).
+Compare source-specific serials, author codes, conflicting mappings,
+duplicates, unmatched rows and zero areas on each chain.
 Synthetic EPPIC bundles exercise reversed participants, multiple native
 assemblies per cluster, an unrelated cell mate with equal area and ID,
 missing labels, transformations, NCS, ambiguity and altered response

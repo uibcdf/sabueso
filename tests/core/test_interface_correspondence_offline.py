@@ -256,3 +256,300 @@ def test_pisa_needs_a_single_declared_identity_copy(problem):
     assert result["status"] == "unavailable"
     assert result["reason"] == "assembly_identity_operation_unverified"
     assert not result["candidates"]
+
+
+@pytest.fixture(scope="module")
+def protein():
+    return sab.create_protein_card("P52270", data_dir=Path("temp_data"))
+
+
+class Numbering:
+    """Synthetic EPPIC serials unrelated to the PISA labels or author numbers."""
+
+    def __init__(self, interface, protein):
+        self.annotation = annotations(row(7), row(8), row(11, operatorType="XT"))
+        self.rows = []
+        infos = {}
+        for m in interface.fields["report"]["value"]["molecules"]:
+            for i, name in enumerate(m["residue_label_comp_ids"]):
+                label = int(m["residue_label_seq_ids"][i])
+                position = label + 2
+                serial = 1000 + label
+                infos[serial] = {
+                    "residueNumber": serial,
+                    "uniProtNumber": position,
+                    "pdbResidueNumber": str(position) if position != 3 else None,
+                    "residueType": name,
+                    "mismatchToRef": False,
+                }
+                self.rows.append(
+                    {
+                        "side": m["chain_id"] == "A",
+                        "residueNumber": serial,
+                        "residueType": name,
+                        "region": -1,
+                        "asa": 4.0,
+                        "bsa": float(m["buried_surface_areas"][i] > 0),
+                        "burialFraction": "NaN",
+                        "entropyScore": -1.0,
+                    }
+                )
+        self.rows.reverse()
+        sequence = protein.get(canonical_sequence=True)
+        self.clusters = [
+            {
+                "pdbCode": "1tcd",
+                "memberChains": "A,B",
+                "numMembers": 2,
+                "repChain": "A",
+                "protein": True,
+                "hasUniProtRef": True,
+                "refUniProtId": "P52270",
+                "refAlignedSeq": sequence,
+                "pdbAlignedSeq": "--" + sequence[2:],
+                "residueInfos": list(infos.values()),
+            }
+        ]
+
+    def component(self, key, component):
+        assert key == "1tcd"
+        raw = (
+            self.clusters
+            if component == "sequences"
+            else self.annotation["record"][component]
+        )
+        return {"record": raw, "retrieved_at": "test"}
+
+    def interface_residues(self, key, selected):
+        return {"record": self.rows, "retrieved_at": "test"}
+
+    def inputs(self, selected=7):
+        return (
+            self.annotation,
+            eppic.get_interface_residues("1TCD", selected, client=self),
+            eppic.get_sequences("1TCD", client=self),
+        )
+
+
+def test_residue_join_by_copy_and_reference_after_reopening(interface, entry, protein):
+    source = Numbering(interface, protein)
+    a, r, s = source.inputs()
+    original = deepcopy((a, r, s))
+    reopened = sab.Tile.from_dict(interface.to_dict())
+    with puw.context(standard_units=["nanometer", "ps", "K", "mole", "dalton"]):
+        result = reopened.compare_eppic_residues(
+            a, r, s, pdb_entry=entry, protein_card=protein
+        )
+    assert (a, r, s) == original
+    assert result["status"] == "complete"
+    assert result["rule"] == "pisa_eppic_reference_residues@1"
+    assert result["revision_agreement"] == "unverified"
+    assert result["candidate"]["interface_id"] == 7
+    assert result["reference"]["accession"] == "P52270"
+    assert (
+        result["card_ref"] == protein.pinned_ref()
+        and result["entry_ref"] == entry.pinned_ref()
+    )
+    left, right = result["chains"]
+    assert [x["chain_id"] for x in result["chains"]] == ["A", "B"]
+    assert [len(x["matched"]) for x in [left, right]] == [248, 249]
+    assert [x["positive_burial"]["both"] for x in [left, right]] == [40, 37]
+    assert left["matched"][0]["position"] == 4 and right["matched"][0]["position"] == 3
+    assert right["matched"][0]["eppic"]["side"] is False
+    first = left["matched"][0]
+    assert (
+        first["pisa"]["label_seq_id"] == "2"
+        and first["pisa"]["author_residue_id"] == "4"
+    )
+    assert (
+        first["eppic"]["native_residue_number"] == 1002
+        and first["eppic"]["burial_fraction"] == "NaN"
+    )
+    assert (
+        first["eppic"]["source_assertion_id"]
+        == mapping.map_interface_residues(r)[first["eppic"]["row_index"]]["id"]
+    )
+    assert left["sequence_assertion_id"] == mapping.map_sequences(s)[0]["id"]
+    assert puw.get_value(
+        first["eppic"]["accessible_surface_area"], to_unit="angstrom ** 2"
+    ) == pytest.approx(4)
+    assert puw.get_value(
+        first["pisa"]["accessible_surface_area"], to_unit="angstrom ** 2"
+    ) == pytest.approx(131.47)
+    assert left["construct_assertion_ids"] and result["reference_assertion_ids"]
+
+
+def test_unmatched_rows_are_never_zero_burial(interface, entry, protein):
+    source = Numbering(interface, protein)
+    subset = [r for r in source.rows if r["side"]]
+    by_serial = {r["residueNumber"]: r for r in subset}
+    by_serial[1002]["bsa"] = 2.0
+    by_serial[1010]["bsa"] = 0.0
+    source.rows.remove(by_serial[1012])
+    source.rows.append(dict(by_serial[1014]))
+    by_serial[1015]["residueNumber"] = -1
+    result = interface.compare_eppic_residues(
+        *source.inputs(), pdb_entry=entry, protein_card=protein
+    )
+    left, right = result["chains"]
+    assert result["status"] == "partial"
+    assert (
+        left["positive_burial"]["pisa_only"],
+        left["positive_burial"]["eppic_only"],
+    ) == (1, 1)
+    assert len(left["matched"]) == 245 and len(left["unmatched"]) == 6
+    assert {x["reason"] for x in left["unmatched"]} == {
+        "duplicate_position",
+        "no_verified_counterpart",
+        "missing_or_ambiguous_serial",
+    }
+    assert all(row["position"] not in (14, 16, 17) for row in left["matched"])
+    assert not right["unmatched"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "duplicate_cluster",
+        "wrong_accession",
+        "reference",
+        "construct",
+        "no_membership",
+        "no_assignment",
+        "duplicate_mapping",
+        "conflict",
+        "missing_table",
+    ],
+)
+def test_unavailable_numbering_retains_every_native_occurrence(
+    interface, entry, protein, fault
+):
+    source = Numbering(interface, protein)
+    source.rows = [source.rows[0]]
+    cluster = source.clusters[0]
+    info = next(
+        row
+        for row in cluster["residueInfos"]
+        if row["residueNumber"] == source.rows[0]["residueNumber"]
+    )
+    if fault == "duplicate_cluster":
+        source.clusters.append(deepcopy(cluster))
+    elif fault == "wrong_accession":
+        cluster["refUniProtId"] = "P60174"
+    elif fault == "reference":
+        cluster["refAlignedSeq"] = "A" + cluster["refAlignedSeq"][1:]
+    elif fault == "construct":
+        cluster["pdbAlignedSeq"] = cluster["refAlignedSeq"]
+    elif fault == "no_membership":
+        cluster["memberChains"] = "A,C"
+    elif fault == "no_assignment":
+        info["uniProtNumber"] = 0
+    elif fault == "duplicate_mapping":
+        cluster["residueInfos"].append(dict(info))
+    elif fault == "conflict":
+        info["mismatchToRef"] = True
+    else:
+        cluster["residueInfos"] = None
+    result = interface.compare_eppic_residues(
+        *source.inputs(), pdb_entry=entry, protein_card=protein
+    )
+    assert result["status"] == "unavailable"
+    assert sum(len(c["unmatched"]) for c in result["chains"]) == 498
+    assert all(not c["matched"] for c in result["chains"])
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "other_entry",
+        "hash",
+        "residue_hash",
+        "different_context",
+        "selection",
+        "wrong_operator",
+        "other_tile",
+    ],
+)
+def test_residue_comparison_rechecks_inputs_even_without_digestion(
+    interface, entry, protein, fault
+):
+    source = Numbering(interface, protein)
+    source.rows = source.rows[:1]
+    a, r, s = source.inputs(11 if fault == "wrong_operator" else 7)
+    if fault == "other_entry":
+        s["query"]["pdb_id"] = "1hti"
+    elif fault == "hash":
+        s["record"][0]["refUniProtId"] = "P60174"
+    elif fault == "residue_hash":
+        r["record"]["residues"][0]["bsa"] += 1
+    elif fault == "different_context":
+        a = annotations(row(7), row(8))
+    elif fault == "selection":
+        r["query"]["interface_id"] = 8
+    elif fault == "other_tile":
+        entry = sab.get_tile(
+            "1TCD",
+            rcsb_client=rcsb.FixtureRCSBClient(
+                Path("temp_data/rcsb_structural_context"), retrieved_at="later"
+            ),
+        )
+    with pytest.raises((ConnectorError, ArgumentError)):
+        interface.compare_eppic_residues(
+            a, r, s, pdb_entry=entry, protein_card=protein, skip_digestion=True
+        )
+
+
+def test_pisa_contact_disagreement_is_local_to_one_copy(entry, protein):
+    class Changed(pdbe_pisa.FixturePDBePISAClient):
+        def interface(self, *args):
+            data, stamp = super().interface(*args)
+            data["hydrogen_bonds"]["atom_site_1_unp_nums"][0] = "74"
+            return data, stamp
+
+    tile = entry.assembly("1", pisa=True, pisa_client=Changed()).interface(1)
+    source = Numbering(tile, protein)
+    result = tile.compare_eppic_residues(
+        *source.inputs(), pdb_entry=entry, protein_card=protein
+    )
+    left, right = result["chains"]
+    assert len(left["matched"]) == 247 and len(right["matched"]) == 249
+    assert "pisa_contact_reference_disagrees" in {
+        r["reason"] for r in left["unmatched"]
+    }
+    assert 73 not in [row["position"] for row in left["matched"]]
+
+
+def test_alignment_bounds_conflict_and_missing_rows_are_not_zero(
+    interface, entry, protein
+):
+    source = Numbering(interface, protein)
+    source.clusters[0]["refUniProtStart"] = 1
+    source.rows = source.rows[:2]
+    report = interface.compare_eppic_residues(
+        *source.inputs(), pdb_entry=entry, protein_card=protein
+    )
+    assert all(
+        c["reason"] == "alignment_bounds_disagree" and c["positive_burial"] is None
+        for c in report["chains"]
+    )
+
+
+def test_wrong_representative_number_does_not_renumber_the_second_chain(
+    interface, entry, protein
+):
+    source = Numbering(interface, protein)
+    info = next(
+        x for x in source.clusters[0]["residueInfos"] if x["uniProtNumber"] == 4
+    )
+    info["pdbResidueNumber"] = "4A"
+    source.rows = [r for r in source.rows if r["residueNumber"] == 1002]
+    report = interface.compare_eppic_residues(
+        *source.inputs(), pdb_entry=entry, protein_card=protein
+    )
+    first, second = report["chains"]
+    assert not first["matched"]
+    assert {r["reason"] for r in first["unmatched"]} == {
+        "representative_number_disagrees",
+        "no_verified_counterpart",
+    }
+    assert [m["position"] for m in second["matched"]] == [4]

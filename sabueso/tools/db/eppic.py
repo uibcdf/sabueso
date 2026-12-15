@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
@@ -21,6 +22,7 @@ from sabueso.mappings.eppic import (
     _validated,
     _validated_residues,
     pdb_id,
+    residue_selection_hash,
     validate_component,
     validate_residues,
 )
@@ -30,7 +32,12 @@ from sabueso.tools.db._record import online, source_record
 from sabueso.tools.source_snapshot import _json, load_source_snapshot
 
 URL = "https://eppic-rest.rcsb.org/rest/api/v3/job/"
-COMPONENTS = {"entry": "pdb", "interfaces": "interfaces", "assemblies": "assemblies"}
+COMPONENTS = {
+    "entry": "pdb",
+    "interfaces": "interfaces",
+    "assemblies": "assemblies",
+    "sequences": "sequences",
+}
 
 
 def _summarize(result, query, fixture, requests):
@@ -86,7 +93,14 @@ class OnlineEPPICClient:
                 expect_json=True,
             ) as response:
                 payload = _json(response.read().decode("utf-8"))
-        except (HTTPError, URLError, OSError, ValueError, UnicodeError) as error:
+        except (
+            IncompleteRead,
+            HTTPError,
+            URLError,
+            OSError,
+            ValueError,
+            UnicodeError,
+        ) as error:
             if isinstance(error, HTTPError):
                 error.close()
             raise ConnectorError(f"EPPIC {component} access failed: {error}") from error
@@ -104,7 +118,14 @@ class OnlineEPPICClient:
                 expect_json=True,
             ) as response:
                 payload = _json(response.read().decode("utf-8"))
-        except (HTTPError, URLError, OSError, ValueError, UnicodeError) as error:
+        except (
+            IncompleteRead,
+            HTTPError,
+            URLError,
+            OSError,
+            ValueError,
+            UnicodeError,
+        ) as error:
             if isinstance(error, HTTPError):
                 error.close()
             raise ConnectorError(
@@ -173,7 +194,7 @@ def get_annotations(identifier, client=None, skip_digestion=False):
     identifier = pdb_id(identifier)
     client = online(client, OnlineEPPICClient)
     record, metadata = {}, {}
-    for component in COMPONENTS:
+    for component in ("entry", "interfaces", "assemblies"):
         result = client.component(identifier, component)
         if not isinstance(result, dict) or result.get("version") is not None:
             raise ConnectorError(
@@ -201,6 +222,35 @@ def get_annotations(identifier, client=None, skip_digestion=False):
     )
     envelope["component_metadata"] = metadata
     _validated(envelope)
+    return envelope
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_sequences(identifier, client=None, skip_digestion=False):
+    """Read precomputed chain clusters, residue numbering and reference alignments.
+
+    Only the PDB identifier is sent. The response can contain homologs, gaps
+    and clusters without a UniProt assignment. Keep the full native record.
+    """
+    identifier = pdb_id(identifier)
+    result = online(client, OnlineEPPICClient).component(identifier, "sequences")
+    if not isinstance(result, dict) or result.get("version") is not None:
+        raise ConnectorError("Unsupported EPPIC sequence response or revision.")
+    rows = validate_component(result.get("record"), identifier, "sequences")
+    envelope = source_record(
+        "EPPIC",
+        "sequences",
+        {"pdb_id": identifier},
+        result.get("retrieved_at"),
+        None,
+        deepcopy(rows),
+        truncated=False,
+    )
+    envelope["response_hash"] = digest(canonical_json(rows))
+    if "snapshot_receipt" in result:
+        envelope["snapshot_receipt"] = deepcopy(result["snapshot_receipt"])
     return envelope
 
 
@@ -257,5 +307,10 @@ def get_interface_residues(identifier, interface_id, client=None, skip_digestion
         truncated=False,
     )
     envelope["component_metadata"] = metadata
+    # Individual residue rows contain neither the parent PDB ID nor interface ID.
+    # Keep the selection together with the two independently hashed responses.
+    metadata["residues"]["selection_hash"] = residue_selection_hash(
+        envelope["query"], metadata
+    )
     _validated_residues(envelope)
     return envelope

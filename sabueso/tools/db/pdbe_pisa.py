@@ -1,5 +1,6 @@
 """Read a PDBePISA assembly or an individual interface through the shared transport."""
 
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
@@ -61,7 +62,7 @@ class OnlinePDBePISAClient:
             raise ConnectorError(
                 f"PDBePISA request for {suffix}: HTTP {exc.code}."
             ) from exc
-        except (URLError, OSError, ValueError) as exc:
+        except (IncompleteRead, URLError, OSError, ValueError) as exc:
             raise ConnectorError(
                 f"PDBePISA response unavailable for {suffix}."
             ) from exc

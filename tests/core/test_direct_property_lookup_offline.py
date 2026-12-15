@@ -239,6 +239,7 @@ def test_uniprot_selection_preserves_source_errors_and_shares_the_entry(tmp_path
         return sab.get(
             "uniprot_id:P52270",
             taxon_id=True,
+            annotated_active_sites=True,
             uniprot_client=client,
             output=output,
             **options,
@@ -247,7 +248,12 @@ def test_uniprot_selection_preserves_source_errors_and_shares_the_entry(tmp_path
     direct, acquired = check_output_modes(read, requests)
     assert acquired == ["P52270"]
     card = sab.create_protein_card_from_file(DATA / "P52270.json", client.retrieved_at)
-    captured = card.get(canonical_sequence=True, taxon_id=True, output="both")
+    captured = card.get(
+        canonical_sequence=True,
+        taxon_id=True,
+        annotated_active_sites=True,
+        output="both",
+    )
     for key, answers in direct.items():
         assert len(answers) == 1
         assert_same_knowledge(answers[0], captured[key])

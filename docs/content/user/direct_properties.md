@@ -91,6 +91,26 @@ original annotation types and reference positions.
 MolSysMT detects the input form. Use `smiles:CCC` for propane or
 `amino_acids_1:CCC` for Cys–Cys–Cys when the short text is ambiguous.
 
+## Sites and activity on a protein
+
+```python
+facts = sab.get(
+    "uniprot_id:P52270",
+    annotated_binding_sites=True,
+    annotated_active_sites=True,
+    sequence_changes=True,
+    catalytic_activity=True,
+    output="both",
+)
+for field, (answer,) in facts.items():
+    print(field, answer.status, answer.value, answer.sources)
+```
+
+For ligand identities and structural contacts, see
+[sites and reported changes](sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein).
+The reaction annotation describes the protein's activity. It does not
+establish whether a ligand or a sequence change affects that activity.
+
 ## Protein names and annotations
 
 Ask for multiple fields in one call. The two native copies in 1TCD share

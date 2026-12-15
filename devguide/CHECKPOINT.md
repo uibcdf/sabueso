@@ -117,6 +117,48 @@ The [ProtCID assessment](pending_proposals/protcid.md) remains open in
 the [source coverage plan](https://git.uibcdf.org/MolI/sabueso/issues/10).
 The TIM metadata requests returned HTTP 522. No cluster count is available.
 
+## Residue correspondence and active sites
+
+On 2026-12-14 the [1TCD comparison](../docs/content/user/sites_and_interfaces.md#compare-burial-by-residue-on-the-canonical-sequence)
+paired 248 A and 249 B occurrences on UniProt P52270 sequence version 1.
+The [cluster record](https://eppic-rest.rcsb.org/rest/api/v3/job/sequences/1tcd)
+names A as representative. Its missing PDB number for serial 1 leaves
+the independently verified Ser3 on B intact. The two proteins share
+the label 1–249 to reference 3–251 declaration. PISA and EPPIC agree
+on the positive burial positions in this control. There are 40 on A
+and 37 on B. Positions 12, 14 and 96 appear in both sets. Position
+168 has zero reported burial on each copy.
+
+After the [candidate replay](#eppic-and-pdbepisa-on-1tcd), verify the
+separate sequences manifest in [shared data](README.md#shared-development-data).
+
+```python
+sequences = eppic.get_sequences(
+    "1TCD",
+    client=eppic.FixtureEPPICClient(
+        "local_data/sources/eppic-sequences-1tcd-2026-12-14", retrieved_at="2026-12-14"
+    ),
+)
+card = sab.create_protein_card("P52270", data_dir=Path("temp_data"))
+comparison = assembly.interface(1).compare_eppic_residues(
+    bundle, residues, sequences, pdb_entry=entry, protein_card=card
+)
+assert comparison["status"] == "complete"
+assert [len(c["matched"]) for c in comparison["chains"]] == [248, 249]
+assert [c["positive_burial"]["both"] for c in comparison["chains"]] == [40, 37]
+```
+
+The live public reading and a network-blocked RetrievalArchive replay
+agreed. The first attempt received 40,252 of 52,181 PDBePISA bytes.
+The two interface clients now surface premature EOF as a ConnectorError.
+The shared transport excludes incomplete responses from the archive.
+The current 1HTI control read nine interfaces, three assembly records and
+496 surface rows under EPPIC 3.5.7 and UniProt 2026_04. These responses
+differ from the historical local-only 1HTI inputs.
+
+The [site and activity plan](pending_proposals/protein_sites_and_activity.md)
+tracks explicit functional consequences beyond the available site getters.
+
 ## Recognition across native getters
 
 The [offline controls](../tests/core/test_native_recognition_offline.py)

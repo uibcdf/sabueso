@@ -8,6 +8,8 @@ reporting protocol. [CHECKPOINT](../CHECKPOINT.md) and the
 determine current qualification and execution order; this index is not a second
 development queue.
 
+- [Protein sites and reported effects](protein_sites_and_activity.md)
+  (Forgejo #23 and #10) tracks the joined site, change and assay reading.
 - [ProtCID chain-interface recurrence](protcid.md) (Forgejo #10) records
   the TIM metadata probes, missing reuse terms and next source checks.
 - [Interactive 0.16.0 implementation plan and checkpoint](interactive_implementation_0160.md)

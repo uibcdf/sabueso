@@ -851,10 +851,10 @@ resources:
     since: 2026-10-06
     description: Precomputed native interface and assembly method interpretations for an explicitly identified public PDB entry.
     reason: Recover provider-calculated structural context with original scores, alternatives, chain operators and run parameters.
-    access: EPPIC RCSB REST v3 entry, interfaces, assemblies and explicitly selected interfaceResidues endpoints; observed shared transport and public fixtures.
+    access: EPPIC RCSB REST v3 entry, interfaces, assemblies, selected interfaceResidues and separately requested sequences by public PDB ID.
     licence: Separate prediction-data reuse licence not established; software/API licences are not assigned to data.
     module: [sabueso.tools.db.eppic, sabueso.mappings.eppic]
-    note: Three native annotation components remain separate. Explicit residue detail reads interface context and one selected residue table with independent times/hashes. ASA/BSA carry square-angstrom quantities; zero area and quoted NaN fractions survive. Native side/serial/region is not canonical, author or label numbering or contact membership. No coordinate download, current UniProt projection or automatic card enrichment.
+    note: Three annotation components remain separate. Explicit residue detail reads the interface context and selected table with independent times and hashes. ASA and BSA retain units, zero areas and quoted NaN fractions. Native serials require cluster residueInfos and independent PDB and UniProt support for local comparison. No job submission, coordinate download or automatic Card enrichment.
     terms:
       source_names: [EPPIC]
       licence: NOT-STATED

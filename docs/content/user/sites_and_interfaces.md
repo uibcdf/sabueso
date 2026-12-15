@@ -5,6 +5,51 @@ protein's structures, UniProt and InterPro from its sequence, and RCSB from each
 structure's assemblies. Sabueso does not compute contacts from coordinates; that is
 modelling.
 
+## Which sites, ligands and changes are reported for a protein?
+
+Start with the protein's annotations. Ask explicitly for PDBe-KB ligand
+sites if you also want ligands observed in deposited structures.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", ligand_sites=True)
+facts = card.get(
+    annotated_binding_sites=True,
+    annotated_active_sites=True,
+    sequence_changes=True,
+    catalytic_activity=True,
+    output="both",
+)
+for key in ("annotated_binding_sites", "annotated_active_sites", "sequence_changes"):
+    answer = facts[key]
+    print(key, answer.status)
+    for item in answer.value or []:
+        annotation = item["annotation"]
+        print(
+            item["positions"], annotation.get("ligand"), annotation.get("description")
+        )
+print(facts["catalytic_activity"].value)
+for site in card.ligand_sites()["items"]:
+    print(site["ligand_ref"], site["positions"], site["site_class"])
+```
+
+In the retained [P52270 record](https://www.uniprot.org/uniprotkb/P52270/entry),
+UniProt names the ligand at positions 12 and 14 as “substrate”. It assigns
+His96 the role of electrophile and Glu168 the role of proton acceptor.
+These are canonical positions. A catalytic annotation alone leaves the
+full extent of the pocket unspecified. The PDBe-KB capture includes BTS at
+71, 75 and 102 and sulfate at several positions including 14. These
+observations span deposits and describe contacts. To establish inhibition or
+activation, look for an explicit functional statement or an assay measuring
+the reaction of interest.
+
+`sequence_changes` retains the original descriptions of variants and
+experimental mutagenesis. Use `item["kind"]` to distinguish them, and
+`answer.sources` with `item_indices` for the supporting records. A
+`not_stated` result for TcTIM only describes the consulted annotations.
+There is no automatic classification of the effect on enzyme activity.
+
 ## Ligand binding sites (PDBe-KB)
 
 PDBe-KB states, for each ligand seen in a protein's structures, the residues it contacts,
@@ -502,6 +547,54 @@ not assert identical contacts, map residues or choose a biological assembly.
 To inspect a particular EPPIC report, pass its own ID to
 `eppic.get_interface_residues("1TCD", candidate["interface_id"])`.
 That separate request returns native EPPIC residue serials.
+
+### Compare burial by residue on the canonical sequence
+
+Keep the original entry Tile from which the interface was selected. The
+sequence request reads a precomputed EPPIC record by PDB ID. The example
+requires one compatible candidate. If several are returned, inspect them
+and pass the EPPIC interface ID of interest explicitly.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import eppic
+
+card = sab.get_card("P52270")
+entry = sab.get_tile("pdb_id:1TCD")
+interface = entry.assembly("1", pisa=True).interface(1)
+annotations = eppic.get_annotations("1TCD")
+(candidate,) = interface.eppic_candidates(annotations)["candidates"]
+residues = eppic.get_interface_residues("1TCD", candidate["interface_id"])
+sequences = eppic.get_sequences("1TCD")
+comparison = interface.compare_eppic_residues(
+    annotations, residues, sequences, pdb_entry=entry, protein_card=card
+)
+print(comparison["status"], comparison["reason"])
+for chain in comparison["chains"]:
+    print(chain["chain_id"], chain["positive_burial"], len(chain["unmatched"]))
+    for pair in chain["matched"]:
+        if pair["position"] in (12, 14, 96, 168):
+            print(pair["position"], pair["residue"], pair["positive_burial"])
+```
+
+For 1TCD the comparison paired 248 rows on A and 249 on B. Both reports
+give positive buried areas at the same 40 positions on A and 37 on B,
+including 12, 14 and 96. Both report zero at 168. The individual areas in
+`pair["pisa"]["buried_surface_area"]` and
+`pair["eppic"]["buried_surface_area"]` are PyUnitWizard quantities.
+Agreement on positive burial leaves the magnitudes, atomic contacts,
+input coordinate revisions and effects on catalysis separate.
+
+`pisa_eppic_reference_residues@1` requires a verified deposited construct
+and a matching EPPIC sequence cluster with an explicit UniProt mapping.
+It compares each copy independently. The PISA label, author position and
+insertion code and the EPPIC side and serial stay available in each pair.
+A position counts from one on the Card. The four counts cover only matched
+pairs. A chain with no verified pair returns `None` for the counts.
+`unmatched` keeps the individual rows and reasons, including missing or
+ambiguous numbering. Check for `partial` or `unavailable` before using the
+counts. Reuse the three captured EPPIC responses to rerun this comparison
+offline, including after reopening the original Tiles and Card.
 
 ### Inspect the full captured view
 

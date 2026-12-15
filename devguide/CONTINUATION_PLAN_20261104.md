@@ -7,6 +7,14 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Protein sites, ligands and functional consequences
+
+Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
+The four protein getters and explicit structural ligand reading are available.
+Next assemble a source-scoped site inventory, then link changes and ligands
+to reported effects with reaction and assay context. Keep catalytic residues
+and the extent of a binding pocket separate.
+
 ### Interface work and the return to recognition
 
 The first [source-scoped interface Tile](CHECKPOINT.md#interfaces-from-captured-assemblies)
@@ -20,7 +28,8 @@ Use those controls for future providers, including their ambiguous,
 contradictory and incomplete cases.
 
 The [1TCD EPPIC comparison](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd)
-checks candidate pairs in the asymmetric unit. For a broader rule require
+checks candidate pairs in the asymmetric unit. The [residue comparison](CHECKPOINT.md#residue-correspondence-and-active-sites)
+uses a separate chain mapping and a verified UniProt Card. For a broader rule require
 verified transformations and independently supported residue axes.
 Resume the [ProtCID review](pending_proposals/protcid.md) with a real
 chain-cluster table and a data terms check. Count entries and distinct

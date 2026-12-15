@@ -13,7 +13,6 @@ from .snapshot import canonical_json
 from .source_assertion_store import assertion_value
 
 CANONICAL_PATH = "sequence.primary"
-BINDING_PATH = "features_positional.binding_site"
 CHANGE_KINDS = ("natural_variant", "mutagenesis")
 
 
@@ -547,18 +546,20 @@ def _chemical_terms(card, pin, *, cite, path):
     return replace(answer, selection_rule=rule)
 
 
-def annotated_binding_sites(card, pin, *, cite):
-    from .ligand_sites import annotated_sites
+def _site_annotations(card, pin, *, cite, kind):
+    from .ligand_sites import ANNOTATED_SITES, annotated_sites
+
+    path = ANNOTATED_SITES[kind]
 
     items = []
     support = {}
-    node = card.get(BINDING_PATH) or {}
+    node = card.get(path) or {}
     # Validate retained links, including field references omitted by the site reader.
     list(
         _assertions(card.source_assertion_store, node.get("source_assertion_ids") or [])
     )
     by_occurrence = {}
-    for site in annotated_sites(card, kinds=("binding_site",)):
+    for site in annotated_sites(card, kinds=(kind,)):
         if not isinstance(site["recorded_annotation"], dict):
             continue
         occurrence = site["scope"]["index"]
@@ -576,7 +577,7 @@ def annotated_binding_sites(card, pin, *, cite):
             _add_support(
                 support, (site["source_assertion_id"],), by_occurrence[occurrence]
             )
-    return _annotation_answer(card, pin, items, support, (BINDING_PATH,), cite=cite)
+    return _annotation_answer(card, pin, items, support, (path,), cite=cite)
 
 
 def sequence_changes(card, pin, *, cite):
@@ -1076,10 +1077,18 @@ PROPERTIES = {
         card_types=("protein",),
     ),
     "annotated_binding_sites": Property(
-        annotated_binding_sites,
+        partial(_site_annotations, kind="binding_site"),
         "List of source-reported binding sites with native placements when verified.",
         card_types=("protein",),
         shortcut="deck.proteins.annotated_binding_sites()",
+        positional=True,
+        direct=True,
+    ),
+    "annotated_active_sites": Property(
+        partial(_site_annotations, kind="active_site"),
+        "Source-reported catalytic residues and their roles, with native placements when verified.",
+        card_types=("protein",),
+        shortcut="deck.proteins.annotated_active_sites()",
         positional=True,
         direct=True,
     ),

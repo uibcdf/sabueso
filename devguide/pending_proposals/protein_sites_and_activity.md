@@ -1,0 +1,71 @@
+# From a protein to sites, ligands and reported effects
+
+Development priority for [the property API](https://git.uibcdf.org/MolI/sabueso/issues/23)
+and the [source review](https://git.uibcdf.org/MolI/sabueso/issues/10).
+Start from a single protein, a Deck or a molecular system. A researcher should
+be able to follow a reported change or a ligand to the site, reaction, assay
+and source that support each statement. Keep all unlinked observations visible.
+
+## Available now
+
+The [public example](../../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
+reads `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`
+and `catalytic_activity` together. Use `output="both"` and item-level citations.
+The three positional getters also locate residues per verified native copy.
+`card.ligand_sites()` reads PDBe-KB observations after explicit enrichment.
+It keeps source numbering, annotated overlap and instance-specific context.
+A bare getter never initiates a search across linked ligands or experiments.
+
+## Implementation order
+
+1. **Site inventory.** Bring annotated binding and active residues, family sites
+   and PDBe-KB ligand records into a common read-only view. Keep the kinds
+   separate. Include source, assertion ID, scope, role, exact positions or
+   uncertainty, canonical sequence version, verified native copies and ligand
+   identifiers when supplied. Preserve a generic substrate, a ChEBI compound,
+   a CCD component and a particular bound instance as distinct descriptions.
+   Group residues into one site only when the source supplies the grouping.
+   Preserve repeated ligands at distinct sites and multi-chain contacts.
+   Evaluate a site Tile only for independently identifiable records.
+2. **Changes and reported consequences.** Reuse the sequence-change reader.
+   Retain the original and replacement residues, combinatorial changes,
+   natural versus experimental origin, species, construct, isoform and source
+   text. Keep phenotype, binding, stability, oligomerization, expression and
+   catalytic effects separate. Only an explicit source link can assign a
+   consequence to a change. Retain conflicting, conditional and null effects.
+3. **Enzymatic activity.** Link by a supported reaction, target, construct,
+   ligand and assay, preserving the source's endpoint, direction, comparator,
+   substrate, conditions, units, references and uncertainty. Review the
+   existing UniProt reaction and regulation records and ChEMBL and BindingDB
+   assay readers before adding sources. Preserve measurements separately
+   from interpretations. A binding constant, physical contact, assay hit,
+   site overlap or disease label alone cannot establish altered catalysis.
+   Keep a record with inadequate context as unresolved.
+4. **Delivery and replay.** Add validated properties to the census only
+   after defining their scope. Keep source expansion explicit. Return
+   values, citations or both, in the selected molecule order. Preserve
+   annotations when coordinates are missing. Reopen the reading and replay
+   with networking blocked. Distinguish unqueried, failed, unstated, explicit
+   no effect, partial and conflicting results. Report coverage per source.
+
+## Acceptance controls
+
+- P52270 and 1TCD. UniProt distinguishes substrate positions 12 and 14
+  from catalytic His96 and Glu168. Both copies map separately. The retained
+  PDBe-KB response includes six ligand references. BTS has positions 71,
+  75 and 102. Sulfate includes 14. Neither observation establishes an
+  enzymatic effect or presence in 1TCD. UniProt has no sequence changes
+  in this capture. Other resources remain unqueried.
+- P60174 position 105. Preserve the source description's distinct statements
+  about activity, dimerization and temperature. A single polarity would
+  discard the conditions. Keep the disease context for the other variants.
+- P52789. Retain the two distinct ATP labels. Check the existing ligand-site
+  tests before consolidating annotations.
+- Add controlled records for a measured inhibitor, activator, explicit no
+  effect, activity measured on a different construct, ambiguous ligand,
+  contradictory studies and unreported activity. Do not infer an activity
+  class from keywords. Each affirmative answer must lead back to a cited
+  statement or a documented versioned derivation.
+
+The first release of the positional getter covers the available reading.
+The consolidated view and activity-specific interpretation remain pending.

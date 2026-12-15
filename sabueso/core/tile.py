@@ -251,6 +251,34 @@ class Tile:
         return eppic_candidates(self, eppic_annotations)
 
     @arg_digest()
+    def compare_eppic_residues(
+        self,
+        eppic_annotations,
+        eppic_residues,
+        eppic_sequences,
+        *,
+        pdb_entry,
+        protein_card,
+        skip_digestion=False,
+    ):
+        """Compare reported residue burial locally on one UniProt Card.
+
+        Supply the annotation, selected interface residue and sequence
+        responses from EPPIC, the original PDB entry Tile and a protein
+        Card. Each partner keeps its own verified and unmatched rows.
+        """
+        from .interface_residues import compare_residues
+
+        return compare_residues(
+            self,
+            eppic_annotations,
+            eppic_residues,
+            eppic_sequences,
+            pdb_entry,
+            protein_card,
+        )
+
+    @arg_digest()
     def plddt(self, chain_id, *, region=None, skip_digestion=False):
         """Read pLDDT on the source atom or coordinate-residue axis."""
         from sabueso._private.argdigest.argument.chain_id import digest_chain_id

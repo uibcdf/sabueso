@@ -233,7 +233,7 @@ identifies the sites it supports.
 
 ### Reading native positions
 
-`annotated_binding_sites` and `sequence_changes` retain the reference
+`annotated_binding_sites`, `annotated_active_sites` and `sequence_changes` retain the reference
 annotation for each copy. For a verified construct, read
 `sites[0]["placements"][0]` for the first position in the first site.
 `reference_position` and `construct_position` count from one.
@@ -384,13 +384,14 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
 | `canonical_sequence` | Complete canonical amino acid sequence as a string. | `canonical_sequences` | `deck.proteins.canonical_sequences()` |
 | `supplied_sequence` | Normalized amino acid sequence of the explicitly supplied FASTA record. |  |  |
 | `annotated_binding_sites` | List of source-reported binding sites with native placements when verified. |  | `deck.proteins.annotated_binding_sites()` |
+| `annotated_active_sites` | Source-reported catalytic residues and their roles, with native placements when verified. |  | `deck.proteins.annotated_active_sites()` |
 | `sequence_changes` | List of reported natural variants and experimental mutagenesis, with native placements when verified. |  | `deck.proteins.sequence_changes()` |
 | `name` | The preferred name of the molecular entity or disease in the capture. |  |  |
 | `organism` | The source-reported scientific name of the protein's organism. |  |  |

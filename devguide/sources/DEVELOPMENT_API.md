@@ -419,6 +419,10 @@ and unknown scientific revisions stay explicit.
   no entity merge, parent offset, current UniProt projection, experimental class or
   region-specific publication/method is inferred. Missing selection is scoped to
   this received export. Record/sequence/export revisions and data reuse are unknown.
+- `sabueso.tools.db.eppic.get_sequences(identifier, client=None)` reads
+  precomputed chain clusters for a PDB ID. `map_sequences` cites the
+  numbering, membership and alignment per cluster. The original response
+  retains the other native fields. Sequence submission is outside this API.
 - `sabueso.tools.db.eppic.get_interface_residues(identifier, interface_id, client=None)`
   reads native context and residue detail for one explicit positive EPPIC interface
   ID on a public PDB entry. `map_interface_residues` keeps each side/serial occurrence,

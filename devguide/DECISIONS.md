@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Compare surface rows on a declared reference (2026-12-14)
+
+For [#10](https://git.uibcdf.org/MolI/sabueso/issues/10),
+`pisa_eppic_reference_residues@1` joins one verified partner at a time on
+a UniProt position. Require the PISA entry pin, its deposited construct
+and residue scheme, compatible EPPIC copies and full reference and
+construct sequences. Use the EPPIC cluster's explicit serial-to-UniProt
+map. Check representative numbering only on its own chain. Equal numbers
+alone never authorize the join. Count positive burial over unique paired
+rows only. Keep both provider values and every unmatched observation.
+See the [receipt](CHECKPOINT.md#residue-correspondence-and-active-sites).
+
 ## Bind PISA-lite reports to the requested assembly (2026-12-14)
 
 The [5ZFX control](CHECKPOINT.md#pdbepisa-assembly-identifiers-on-5zfx)

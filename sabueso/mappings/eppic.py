@@ -39,6 +39,28 @@ def validate_component(payload, identifier, component):
         canonical_json(payload)
     except (StorageError, TypeError, ValueError) as error:
         raise ConnectorError("EPPIC response is not finite JSON.") from error
+    if component == "sequences":
+        if not isinstance(payload, list):
+            raise ConnectorError("EPPIC sequences must be a chain cluster array.")
+        for row in payload:
+            if (
+                not isinstance(row, dict)
+                or row.get("pdbCode") != identifier
+                or not isinstance(row.get("repChain"), str)
+                or not row["repChain"]
+                or not isinstance(row.get("memberChains"), str)
+                or not isinstance(row.get("protein"), bool)
+                or not isinstance(row.get("hasUniProtRef"), bool)
+                or row.get("residueInfos") is not None
+                and (
+                    not isinstance(row["residueInfos"], list)
+                    or any(not isinstance(r, dict) for r in row["residueInfos"])
+                )
+            ):
+                raise ConnectorError(
+                    "EPPIC sequence cluster identity or shape differs."
+                )
+        return payload
     if component == "entry":
         if (
             not isinstance(payload, dict)
@@ -240,6 +262,60 @@ def map_interfaces(envelope):
     return _map(envelope, "interfaces")
 
 
+def map_sequences(envelope):
+    """Keep the numbering table for each native cluster as one cited assertion."""
+    if (
+        not isinstance(envelope, dict)
+        or envelope.get("source") != "EPPIC"
+        or envelope.get("kind") != "sequences"
+        or envelope.get("version") is not None
+        or envelope.get("truncated") is not False
+        or not isinstance(envelope.get("query"), dict)
+    ):
+        raise ConnectorError("Expected the EPPIC sequences response.")
+    identifier = pdb_id(envelope["query"].get("pdb_id"))
+    rows = validate_component(envelope.get("record"), identifier, "sequences")
+    if digest(canonical_json(rows)) != envelope.get("response_hash"):
+        raise ConnectorError("EPPIC sequence response hash differs.")
+    claims = []
+    for index, cluster in enumerate(rows):
+        value = {
+            key: deepcopy(cluster[key])
+            for key in (
+                "pdbCode",
+                "repChain",
+                "memberChains",
+                "numMembers",
+                "protein",
+                "refUniProtId",
+                "hasUniProtRef",
+                "refAlignedSeq",
+                "pdbAlignedSeq",
+                "pdbStart",
+                "pdbEnd",
+                "refUniProtStart",
+                "refUniProtEnd",
+                "residueInfos",
+            )
+            if key in cluster
+        }
+        claim = make_source_assertion(
+            "structures.sequences.eppic",
+            value,
+            "EPPIC",
+            f"{identifier}:sequences:{index}:{cluster['repChain']}",
+            envelope.get("retrieved_at"),
+            subject_ref="pdb:" + identifier.upper(),
+        )
+        claim["source"]["version"] = None
+        claim["source_metadata"] = {
+            "record_path": [index],
+            "response_hash": envelope["response_hash"],
+        }
+        claims.append(claim)
+    return claims
+
+
 def map_assemblies(envelope):
     """Read EPPIC assembly interpretations, including unit-cell and alternative calls."""
     return _map(envelope, "assemblies")
@@ -299,6 +375,19 @@ def validate_residues(payload):
     return payload
 
 
+def residue_selection_hash(query, metadata):
+    """Bind the selection to two responses which arrive separately."""
+    return digest(
+        canonical_json(
+            [
+                query,
+                metadata["interfaces"]["response_hash"],
+                metadata["residues"]["response_hash"],
+            ]
+        )
+    )
+
+
 def _validated_residues(envelope):
     if (
         not isinstance(envelope, dict)
@@ -338,6 +427,10 @@ def _validated_residues(envelope):
             != digest(canonical_json(record[name]))
         ):
             raise ConnectorError("EPPIC residue component revision/hash differs.")
+    if "selection_hash" in metadata["residues"] and metadata["residues"][
+        "selection_hash"
+    ] != residue_selection_hash(envelope["query"], metadata):
+        raise ConnectorError("EPPIC residue selection hash differs.")
     return identifier, context, record, metadata
 
 
