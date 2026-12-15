@@ -26,6 +26,13 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## PPI3D contact numbering
+
+The [1TCD comparison](pending_proposals/protcid.md#ppi3d-numbering-control)
+reproduced an axis discrepancy at all 280 contact endpoints. The local
+control preserves the three original inputs and performs no assignment.
+The separate ProtCID group requests timed out without returning a table.
+
 ## Foldseek interface search
 
 [Forgejo #183](https://git.uibcdf.org/MolI/sabueso/issues/183) has a

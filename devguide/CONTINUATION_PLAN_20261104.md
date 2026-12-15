@@ -50,9 +50,10 @@ uses a separate chain mapping and a verified UniProt Card. For a broader rule re
 verified transformations and independently supported residue axes.
 Resume the [ProtCID review](pending_proposals/protcid.md) with a real
 chain-cluster table and a data terms check. Count entries and distinct
-crystal forms separately. Evaluate
-[PPI3D's downloadable records](https://bioinformatics.lt/ppi3d/clusters/help)
-only for additional knowledge. Track local contact areas in
+crystal forms separately. The [PPI3D control](pending_proposals/protcid.md#ppi3d-numbering-control)
+found inconsistent residue numbering between tables. Keep assignment
+unresolved until a provider clarification and an independent test.
+Track local contact areas in
 [TopoMT #195](https://git.uibcdf.org/MolI/topomt/issues/195) and mapped
 comparisons in [BindingMT #117](https://git.uibcdf.org/MolI/bindingmt/issues/117).
 Consider a binding-site Tile when a source gives a stable site identity,
