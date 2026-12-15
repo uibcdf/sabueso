@@ -61,6 +61,67 @@ docking model. The retained structural records have no linked site for
 this compound. The discussion of the articles here is a separate reading.
 Sabueso does not mine the text automatically.
 
+## Which assembly sites does Q-BioLiP report?
+
+For a **protein**, ask for `q_biolip_sites`. This reads all interactions
+that [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/) links
+to assemblies with this single accession. Filter on `relevant` to see
+the provider's selection while keeping the other observations available.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", q_biolip=True)
+answer = card.get(q_biolip_sites=True, output="both")
+print(answer.status)
+for site in answer.value or []:
+    if site["relevant"]:
+        ligand = site["ligand"]
+        print(
+            site["pdb_id"],
+            site["assembly_id"],
+            site["site_id"],
+            ligand["label"],
+            ligand["chain"],
+            ligand["number"],
+        )
+```
+
+In the December 2026 P52270 capture, 4 of 27 interactions carry this
+flag. HEX occurs three times in 1CI1, at B261, B262 and B263. BTS
+occurs in 1SUX at B401, assembly 1, site BS06. Its `pdb_residues`
+list contains Arg71 in A and Tyr102 in B. Keep the separate
+`provider_residues` list on its own axis. Both lists describe a
+source-defined site. Canonical positions require a verified mapping.
+
+Use `deck.proteins.q_biolip_sites()` on enriched Cards or
+`sab.get("uniprot_id:P52270", q_biolip_sites=True)[0]` for a direct
+lookup. `sab.get("1TCD", q_biolip_sites=True)` repeats the protein's
+answer for each protein copy. To restrict the question to **one PDB
+entry**, use the source reader.
+
+```python
+from sabueso.tools.db import q_biolip
+
+entry = q_biolip.get_sites("pdb_id:1SUX")
+for site in entry["sites"]:
+    print(site["record_id"], site["ligand"]["pdb_locator"], site["relevant"])
+    original = entry["record"][site["row_index"]]
+```
+
+The 1TCD entry itself has one protein-only record and zero interactions
+in this capture. The 1SUX entry has BTS and seven sulfate instances.
+When a result names several protein accessions, the source reader
+retains it. Protein answers mark coverage as `partial` if any
+interaction could not be assigned to one accession.
+
+In `card.ligand_report()`, look under each compound's `q_biolip_sites`.
+Polymer ligands appear separately in `q_biolip_polymer_sites`.
+`affinity_sources` identifies populated reference columns. Original
+values are available in the cited rows. A relevance flag or an affinity
+cross-reference alone cannot establish a measured affinity, activation
+or inhibition.
+
 ## Which ligand instances and residues does ROAD report?
 
 Use `road_sites` to ask about a protein's sites in the

@@ -260,12 +260,21 @@ def knowledge_state(card: Any, *, _support: list | None = None) -> Dict[str, Any
             # within one item (e.g. the references of a BRENDA role). Use
             # its own support, never an unrelated request for the same source.
             cuts = set()
+            unassigned = set()
             for identifier in ids:
                 assertion = card.source_assertion_store.get(identifier)
                 metadata = assertion.get("source_metadata")
                 if isinstance(metadata, dict) and metadata.get("truncated") is True:
                     cuts.add(assertion.get("subject_ref") or identifier)
-            state = "partial" if cuts else "known"
+                # Unassigned assembly sites mark a scope gap, even when
+                # the provider returned the full table. Keep their IDs once
+                # in the enrichment report, independently of selected rows.
+                if (
+                    isinstance(metadata, dict)
+                    and metadata.get("unassigned_sites") is True
+                ):
+                    unassigned.add(assertion.get("subject_ref") or identifier)
+            state = "partial" if cuts or unassigned else "known"
             emit(
                 _row(
                     path,
@@ -274,6 +283,7 @@ def knowledge_state(card: Any, *, _support: list | None = None) -> Dict[str, Any
                     "; ".join(sorted(r for r in releases if r)) or None,
                     len(value) if isinstance(value, list) else None,
                     truncated_for=sorted(cuts) or None,
+                    incomplete_for=sorted(unassigned) or None,
                 ),
                 basis="selected_field",
                 field_path=path,

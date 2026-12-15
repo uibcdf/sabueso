@@ -616,6 +616,16 @@
     "BindingDB": "BindingDB"
    }
   },
+  "Q-BioLiP": {
+   "registry_id": "q_biolip",
+   "licence": "NOT-STATED",
+   "attribution": "Wei and colleagues, Genomics, Proteomics & Bioinformatics (2024), doi:10.1093/gpbjnl/qzae001.",
+   "statement": "https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/",
+   "reviewed": "2026-12-14",
+   "caveats": [
+    "Verify provider and underlying database terms before redistribution."
+   ]
+  },
   "RCSB PDB": {
    "registry_id": "rcsb_pdb",
    "licence": "CC0-1.0",

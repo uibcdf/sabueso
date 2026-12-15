@@ -3184,12 +3184,31 @@
   {
    "id": "q_biolip",
    "name": "Q-BioLiP",
-   "url": "https://yanglab.qd.sdu.edu.cn/BioLiP2/",
+   "url": "https://yanglab.qd.sdu.edu.cn/Q-BioLiP/",
    "category": "sites_families",
-   "status": "evaluating",
+   "status": "in_use",
    "description": "Assembly-specific ligand sites with a provider judgement of biological relevance.",
    "since": "2026-12-14",
-   "note": "The 1SUX export distinguishes BTS from seven sulfate instances. Qualify release, instance mapping, residue definitions and reuse terms before intake.",
+   "reason": "Distinguish ligand copies and retain the provider and PDB residue axes independently.",
+   "access": "Search by PDB or UniProt identifier with both relevance flags. Verify the page against its CSV export. Optional protein enrichment with q_biolip=True.",
+   "licence": "No separate data redistribution grant established.",
+   "module": [
+    "sabueso.tools.db.q_biolip",
+    "sabueso.mappings.q_biolip"
+   ],
+   "note": "Multi-accession assemblies remain available in the source result without assigning their sites to a protein Card.",
+   "terms": {
+    "source_names": [
+     "Q-BioLiP"
+    ],
+    "licence": "NOT-STATED",
+    "attribution": "Wei and colleagues, Genomics, Proteomics & Bioinformatics (2024), doi:10.1093/gpbjnl/qzae001.",
+    "statement": "https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/",
+    "reviewed": "2026-12-14",
+    "caveats": [
+     "Verify provider and underlying database terms before redistribution."
+    ]
+   },
    "links": [
     "#10",
     "#23",
@@ -6668,12 +6687,27 @@
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
    "q_biolip": {
-    "adoption_status": "evaluating",
+    "adoption_status": "in_use",
     "via": null,
-    "get_functions": [],
-    "mapping_functions": [],
-    "client_classes": [],
-    "declared_enrichers": [],
+    "get_functions": [
+     "sabueso.tools.db.q_biolip.get_sites"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.q_biolip.map_sites"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.q_biolip.FixtureQBioLiPClient",
+     "sabueso.tools.db.q_biolip.OnlineQBioLiPClient"
+    ],
+    "declared_enrichers": [
+     {
+      "option": "q_biolip",
+      "entity_type": "protein",
+      "areas": [
+       "annotations.q_biolip_sites"
+      ]
+     }
+    ],
     "recovery_inputs": {
      "repository": [],
      "local_only": []
@@ -7600,6 +7634,7 @@
     "pdbe_kb",
     "pdbe_pisa",
     "probis",
+    "q_biolip",
     "road",
     "sabdab",
     "tcdb"
@@ -7607,7 +7642,6 @@
    "other_statuses": {
     "evaluating": [
      "mpstruc",
-     "q_biolip",
      "sc_pdb"
     ],
     "queued": [],

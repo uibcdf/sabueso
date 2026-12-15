@@ -78,6 +78,7 @@ def _options(
     pdbe_kb_client,
     brenda_client,
     road_client,
+    q_biolip_client,
     skip_digestion=False,
 ):
     return (
@@ -384,6 +385,7 @@ def get(
     pdbe_kb_client=None,
     brenda_client=None,
     road_client=None,
+    q_biolip_client=None,
     skip_digestion=False,
     **flags,
 ):
@@ -397,6 +399,7 @@ def get(
     inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     Request enzyme_modulators to read BRENDA roles after protein identification.
+    Request q_biolip_sites for assembly sites attributed to a single accession.
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
@@ -422,6 +425,7 @@ def get(
         pdbe_kb_client,
         brenda_client,
         road_client,
+        q_biolip_client,
         skip_digestion=skip_digestion,
     )
     hints = digest_hints(hints)
@@ -450,6 +454,7 @@ def get(
             pdbe_kb_client,
             brenda_client,
             road_client,
+            q_biolip_client,
         )
         row = {
             key: (
@@ -483,6 +488,7 @@ def get(
         pdbe_kb_client,
         brenda_client,
         road_client,
+        q_biolip_client,
     )
     compound = CompoundLookup(
         keys if form in (NATIVE, PDB, SMILES) else (),

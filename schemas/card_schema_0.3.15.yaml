@@ -4,6 +4,8 @@ schema:
   created_at: 2026-02-10
   updated_at: 2026-12-14
   note: |
+    Optional annotations.q_biolip_sites records single-accession assembly
+    interactions, native ligand locators and separate residue numbering axes.
     Optional annotations.road_sites retains ROAD site IDs, PDB-numbered
     residues, ligand instances, nearby ions, geometric labels and lengths.
     Optional annotations.enzyme_modulators records BRENDA roles for an exact
@@ -1296,6 +1298,42 @@ protein_card:
         tissue_site: string
         ontology_id: string
         ontology_iri: string
+      source_assertion_ids:
+      - string
+    q_biolip_sites:
+      value:
+      - row_index: number
+        record_id: string
+        site_id: string
+        pdb_id: string
+        assembly_id: string
+        accessions:
+        - string
+        ligand:
+          label: string
+          kind: string
+          comp_id: string
+          provider_locator: string
+          pdb_locator: string
+          chain: string
+          number: number
+          insertion_code: string
+        relevant: boolean
+        sequence_mapping: string
+        provider_residues:
+        - chain: string
+          amino_acid: string
+          number: number
+          insertion_code: string
+        pdb_residues:
+        - chain: string
+          amino_acid: string
+          number: number
+          insertion_code: string
+        pubmed_ids:
+        - string
+        affinity_sources:
+        - string
       source_assertion_ids:
       - string
     road_sites:

@@ -14,6 +14,7 @@ from .source_assertion_store import generate_source_assertion_id
 RULE = "protein_ligand_report@1"
 MODULATOR_RULE = "protein_ligand_report@2"
 ROAD_RULE = "protein_ligand_report@3"
+Q_BIOLIP_RULE = "protein_ligand_report@4"
 _AREAS = {
     "features_positional.active_site",
     "features_positional.binding_site",
@@ -224,6 +225,7 @@ def _site_status(item, coverage):
         or item["annotations"]
         or item["engagements"]
         or item.get("road_sites")
+        or item.get("q_biolip_sites")
     ):
         return "reported_unmapped"
     if item["identity"]["status"] == "conflicting":
@@ -269,20 +271,29 @@ def ligand_report(card, deck):
         by_ref[row["molecule_ref"]]["measurements"].append(row)
 
     requested = {r.get("source") for r in card.quality.get("enrichments", [])}
-    if "ROAD" in requested:
-        answer = card.get(road_sites=True, output="both")
+    extra = {}
+    site_fields = []
+    for provider, field in (("ROAD", "road_sites"), ("Q-BioLiP", "q_biolip_sites")):
+        if provider not in requested:
+            continue
+        site_fields.append(field)
+        if provider == "Q-BioLiP":
+            extra["q_biolip_polymer_sites"] = []
+        answer = card.get(**{field: True}, output="both")
         coverage.extend(answer.coverage)
         for i, site in enumerate(answer.value or []):
-            ref = f"pdb.ligand:{site['ligand']['comp_id']}"
-            by_ref[ref]["road_sites"].append(
-                {
-                    **site,
-                    "ligand_ref": ref,
-                    "source_assertion_ids": [
-                        s.assertion_id for s in answer.sources if i in s.item_indices
-                    ],
-                }
-            )
+            supported = {
+                **site,
+                "source_assertion_ids": [
+                    s.assertion_id for s in answer.sources if i in s.item_indices
+                ],
+            }
+            comp_id = site["ligand"]["comp_id"]
+            if comp_id is None:
+                extra["q_biolip_polymer_sites"].append(supported)
+                continue
+            ref = f"pdb.ligand:{comp_id}"
+            by_ref[ref][field].append({**supported, "ligand_ref": ref})
     groups = _identities(card, deck, by_ref)
     actions = defaultdict(list)
     endpoints = defaultdict(list)
@@ -293,7 +304,7 @@ def ligand_report(card, deck):
             "structures",
             "engagements",
             "measurements",
-            *(("road_sites",) if "ROAD" in requested else ()),
+            *site_fields,
         ):
             item[field] = [
                 row for record in item["records"] for row in by_ref[record][field]
@@ -325,7 +336,6 @@ def ligand_report(card, deck):
             endpoints[endpoint].append(ref)
     # A BRENDA label supplies no bridge to a tested form or CCD instance.
     # Preserve the original report contract for Cards without this request.
-    extra = {}
     if "BRENDA" in requested:
         answer = card.get(enzyme_modulators=True, output="both")
         coverage.extend(answer.coverage)
@@ -340,7 +350,9 @@ def ligand_report(card, deck):
         ]
     return deepcopy(
         {
-            "rule": ROAD_RULE
+            "rule": Q_BIOLIP_RULE
+            if "Q-BioLiP" in requested
+            else ROAD_RULE
             if "ROAD" in requested
             else MODULATOR_RULE
             if extra

@@ -1302,6 +1302,8 @@ class Card:
         need not bind. Missing site links describe only this reading.
         If BRENDA roles were requested, enzyme_modulators lists their
         original records separately from the chemical identity groups.
+        Q-BioLiP sites preserve both numbering axes and relevance flags.
+        Polymer ligands are listed separately in q_biolip_polymer_sites.
         ROAD sites retain PDB-numbered ligand instances and geometric classes
         on each matching CCD record, independently of assay action.
         """

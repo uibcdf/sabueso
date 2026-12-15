@@ -18,8 +18,10 @@ BindingDB, ChEMBL and PubChem records. [BRENDA roles](../../docs/content/user/bi
 are now available as `enzyme_modulators` for an exact accession.
 Use [ROAD sites](../../docs/content/user/bioactivities.md#which-ligand-instances-and-residues-does-road-report)
 for source-defined residue sets on each ligand instance. The 1SUX control
-checks differences against PDBe and Q-BioLiP. A general Q-BioLiP reader
-and construct-specific SABIO-RK kinetics remain proposals. Keep predicted
+checks differences against PDBe and [Q-BioLiP](../../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report).
+Use `q_biolip_sites` for reported assembly sites and the source reader
+for unassigned interactions. Construct-specific SABIO-RK kinetics remain
+the next step. Keep predicted
 pockets outside the inventory of reported ligands.
 
 The [public example](../../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)

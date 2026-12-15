@@ -1024,6 +1024,12 @@ measurement identity, source acquisition, argument and fixture controls.
 Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
 unknown sites and missing support. Check the HTML and TSV export.
 
+For Q-BioLiP run `tests/tools/test_q_biolip_offline.py`, report, direct
+query, enrichment, knowledge, schema, source and archive controls. Include
+paired replay, a mismatched export, absent locators, polymer ligands,
+incomplete assignment and repeated molecules. Recheck the [native cases](CHECKPOINT.md#tctim-ligands-and-activity)
+on mapping or provider changes.
+
 For ROAD run `tests/tools/test_road_offline.py`, source, enrichment,
 schema, quantities, direct lookup and report tests. The [1SUX replay](CHECKPOINT.md#tctim-ligands-and-activity)
 uses the original table and two independent site definitions. Synthetic

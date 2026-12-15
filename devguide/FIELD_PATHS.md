@@ -189,6 +189,7 @@ Existing comparative values, original scientific rules and saved pins are unchan
 - `annotations.function`
 - `annotations.catalytic_activity` (list of `{reaction, ec_number, rhea_id, molecule?}`)
 - `annotations.enzyme_modulators` (BRENDA inhibitor and activator records with [shared references](SCHEMA.md#enzyme-modulators))
+- `annotations.q_biolip_sites` (Q-BioLiP assembly interactions with ligand instances, relevance flags and separate provider and PDB residue lists)
 - `annotations.road_sites` (ROAD sites with ligand, binding and functional residues on the source PDB axes, ions, geometric class, resolution and distance quantities)
 - `annotations.pathway`
 - `annotations.subunit`

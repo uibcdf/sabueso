@@ -16,6 +16,7 @@ from sabueso.core.source_acquisition import (
     missing_fixture,
 )
 from sabueso.mappings import road
+from sabueso.mappings.road import SOURCE
 from sabueso.tools.db import _archive, _mirror, _release
 from sabueso.tools.db._http import request, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
@@ -79,7 +80,7 @@ class OnlineROADClient:
         self.timeout = timeout
 
     def _download(self):
-        retrieval = stamp(road.SOURCE)
+        retrieval = stamp(SOURCE)
         try:
             with urlopen(
                 request(URL), timeout=self.timeout, max_response_bytes=MAX_BYTES
@@ -93,11 +94,11 @@ class OnlineROADClient:
         except (HTTPException, URLError, OSError) as error:
             raise ConnectorError(f"ROAD retrieval failed: {error}") from error
 
-    @acquisition(road.SOURCE, "release", summarize=_summarize)
+    @acquisition(SOURCE, "release", summarize=_summarize)
     def fetch_release(self):
         if _archive.active() is not None or _mirror.offline():
             return self._download()
-        return _release.remembered(road.SOURCE, ("bytes", road.SHA256), self._download)
+        return _release.remembered(SOURCE, ("bytes", road.SHA256), self._download)
 
 
 class FixtureROADClient:
@@ -107,7 +108,7 @@ class FixtureROADClient:
         self.path = Path(path)
         self.retrieved_at = retrieved_at
 
-    @acquisition(road.SOURCE, "release", fixture=True, summarize=_summarize)
+    @acquisition(SOURCE, "release", fixture=True, summarize=_summarize)
     def fetch_release(self):
         try:
             with self.path.open("rb") as stream:
@@ -135,15 +136,13 @@ def get_sites(accession, client=None, skip_digestion=False):
         raise ConnectorError("Expected ROAD release bytes and retrieval time.")
     body, retrieved = result
     _verified(body)
-    index = _release.remembered(
-        road.SOURCE, ("index", road.SHA256), lambda: _index(body)
-    )
+    index = _release.remembered(SOURCE, ("index", road.SHA256), lambda: _index(body))
     matches = index.get(accession, ())
     rows = [dict(zip(road.COLUMNS, fields)) for _, fields in matches]
     indices = [i for i, _ in matches]
     return {
         **source_record(
-            road.SOURCE, "sites", query, retrieved, road.REVISION, rows, truncated=False
+            SOURCE, "sites", query, retrieved, road.REVISION, rows, truncated=False
         ),
         "checksum": road.SHA256,
         "row_indices": indices,

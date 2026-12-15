@@ -275,6 +275,12 @@ HTML representation/selected panel, exact accession and unknown revision. Native
 accession/link identity and tab/table correspondence are checked; malformed late
 groups, duplicate sections/attributes, foreign queries, cuts and revisions fail.
 
+Q-BioLiP `get_sites(identifier)` accepts one four-character PDB ID or
+base UniProt accession. The source checks the literal scope before
+retrieval even with digestion skipped. The protein option `q_biolip`
+is boolean. `q_biolip_client` accepts an injected reader on Card and
+direct queries. An injected client alone requests no enrichment.
+
 ROAD `get_sites` validates a literal UniProt accession or explicit isoform
 before acquisition, even with digestion skipped. The protein flag `road`
 defaults to false. Inject `road_client=` on the public queries or `client=`

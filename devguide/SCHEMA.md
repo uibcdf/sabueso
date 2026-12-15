@@ -1,5 +1,17 @@
 # Sabueso — Card Schema Notes
 
+## Q-BioLiP sites
+
+Unpublished 0.3.15 adds optional `annotations.q_biolip_sites` for
+proteins. Acquisition requires `q_biolip=True`. Migration leaves it
+unqueried. Each list member preserves the original row index, entry
+and assembly, site identifiers, ligand locators, relevance, residue
+lists, projection state, publication IDs and populated affinity sources.
+The supporting assertion retains the paired native row, both response
+hashes and `q_biolip_assembly_site@1`. The enrichment report lists
+unassigned site IDs once. Selected assertions also carry a boolean
+coverage marker. See [source scope](SOURCE_ACCESS.md#q-biolip-assembly-sites).
+
 ## ROAD sites
 
 Unpublished 0.3.15 adds optional `annotations.road_sites` on protein

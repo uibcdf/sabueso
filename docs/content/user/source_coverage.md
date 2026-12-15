@@ -15,6 +15,11 @@ finding. Data terms remain NOT-STATED with unknown sharing. Development iPTMnet
 reads all original HTML substrate-group rows and hidden references under database
 CC BY-NC-SA 4.0, without canonical residue projection or confidence recalculation.
 
+The [Q-BioLiP lookup](bioactivities.md#which-assembly-sites-does-q-biolip-report)
+covers interactions returned by one PDB or UniProt search, including
+both relevance flags. Multi-accession sites remain at assembly scope.
+An empty search and a failed page or export have distinct outcomes.
+
 The [ROAD lookup](bioactivities.md#which-ligand-instances-and-residues-does-road-report)
 reads the versioned nonredundant table. A site belongs to one ligand
 instance. The source class describes geometry. ROAD membership cannot

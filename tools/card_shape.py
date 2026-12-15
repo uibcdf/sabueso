@@ -67,6 +67,22 @@ def card_shape(data: dict) -> List[str]:
     return sorted(paths)
 
 
+def _synthetic_q_biolip_card(resolver):
+    """Cover assembly and residue axes with a synthetic page and export."""
+    from tempfile import TemporaryDirectory
+
+    import sabueso
+    from tools.q_biolip_example import row, write
+
+    with TemporaryDirectory() as directory:
+        return sabueso.get_card(
+            "P52270",
+            resolver=resolver,
+            q_biolip=True,
+            q_biolip_client=write(Path(directory), row()),
+        )
+
+
 def _synthetic_road_card(resolver):
     """Exercise optional site columns without distributing the provider table."""
     import csv
@@ -444,6 +460,7 @@ def fixture_cards() -> List[dict]:
     )
     cards = (
         located,
+        _synthetic_q_biolip_card(resolver),
         _synthetic_road_card(resolver),
         refseq_card,
         sabueso.get_protein_card_from_fasta(

@@ -18,6 +18,40 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Q-BioLiP assembly sites
+
+The [client](../sabueso/tools/db/q_biolip.py) posts one literal PDB
+or base UniProt identifier with `relevance=2` to the public
+[search](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/). It accepts
+only the expected relative CSV path. It reads the JSON array as data
+without executing JavaScript. Both requests use the shared transport
+and a 16 MiB limit each. Replay requires the search and its export.
+The fixture client takes matching uppercase `<ID>.html` and `<ID>.csv`.
+A search result declares no release. Keep both byte hashes and bind
+the paired records and query in the response hash.
+
+The [mapping](../sabueso/mappings/q_biolip.py) checks the declared
+count, 18-column export, native order, unique IDs, query scope and
+shared row values. HTML displays `QBL` before the numeric ID and
+may abbreviate several accessions. The export uses `BL` and lists all
+accessions. It omits the PDB locator supplied by the page. Peptide
+sequences appear in the displayed filename only. Retain both rows.
+The [format notes](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Download/readme.txt)
+and live exports differ for protein-only rows. A placeholder such
+as `BS01` in 1TCD supplies no site when interaction is negative.
+Use the actual search export header and flags. A provider error page,
+a stale CSV or an unknown encoding fails the read.
+
+Each interaction records the unfiltered row index and both residue
+axes. An omitted locator stays unassigned. Preserve author chain
+tokens, insertions and relevance even when negative. The native
+affinity columns remain source text. Expose their contributing
+databases without deriving a measurement or action. A protein Card
+keeps only interactions for its sole accession, with support in
+`annotations.q_biolip_sites`. The source result retains every
+interaction. Multi-accession rows yield partial Card coverage with
+unassigned record IDs in the enrichment report. See [native checks](CHECKPOINT.md#tctim-ligands-and-activity).
+
 ## ROAD nonredundant sites
 
 The [source reader](../sabueso/tools/db/road.py) reads a 14,519,515-byte

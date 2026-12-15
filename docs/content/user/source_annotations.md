@@ -121,6 +121,17 @@ revisions are unknown; per-request form fields are not scientific releases.
 Online, fixture, bound HTML/gzip/hash/time and exact archive replay preserve
 original support. Database terms are CC BY-NC-SA 4.0 with independent input rights.
 
+## Q-BioLiP assembly interactions
+
+Use [the protein or entry lookup](bioactivities.md#which-assembly-sites-does-q-biolip-report)
+to retain ligand instances, provider relevance flags and residue lists.
+`q_biolip.get_sites("1SUX")` returns the paired page and CSV rows in
+`record`, validated interactions in `sites` and both original SHA-256
+values in `sha256`. To repeat a search from supplied files, place
+`1SUX.html` and `1SUX.csv` from the same query in a directory and pass
+`client=q_biolip.FixtureQBioLiPClient(directory)`. Use the uppercase
+accession for a protein query. An archive must include both requests.
+
 ## ROAD nonredundant sites
 
 Read the original selected rows and their zero-based indices after the

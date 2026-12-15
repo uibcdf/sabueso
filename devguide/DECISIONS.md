@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Keep Q-BioLiP sites at assembly scope (2026-12-14)
+
+Use the paired page and export to preserve both ligand locators and
+the full list of protein accessions. `q_biolip_assembly_site@1` admits
+an interaction to an accession query only if that accession occurs
+alone. This conservative rule leaves the chain assignment open.
+`protein_ligand_report@4` adds Q-BioLiP observations by CCD ID and keeps
+polymer sites separate. Previous report scopes apply when Q-BioLiP
+was never requested. Preserve the source's relevance judgement
+independently of ROAD geometry and primary bioactivity measurements.
+
 ## Keep ROAD geometry on the ligand instance (2026-12-14)
 
 The [1SUX control](CHECKPOINT.md#tctim-ligands-and-activity) found

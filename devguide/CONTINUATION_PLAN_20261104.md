@@ -15,11 +15,12 @@ includes the first site inventory, retained action labels and assay data.
 Next link changes and ligands to reported functional effects with reaction,
 construct and assay context. Keep catalytic residues and pocket extent separate.
 Start with the [ligand source review](pending_proposals/ligand_source_review.md).
-The BRENDA role and ROAD site queries are implemented. The
+The BRENDA, ROAD and Q-BioLiP queries are implemented. The
 [1SUX control](CHECKPOINT.md#tctim-ligands-and-activity) compares ROAD,
-PDBe and Q-BioLiP by ligand instance. Next qualify the Q-BioLiP assembly
-and author locators beyond that entry, including repeated ligands and
-missing coordinates. Keep SABIO-RK construct controls for the restricted profile.
+PDBe and Q-BioLiP by ligand instance. Ten original searches cover
+assembly scope and ligand copies. A synthetic control covers missing
+locators. Next validate the restricted SABIO-RK reader against the
+three construct contexts before linking measurements to sequence changes.
 
 ### Interface work and the return to recognition
 

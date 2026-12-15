@@ -169,6 +169,11 @@ Information Resource and Georgetown University, retaining original source/PMID
 links and the [database licence](https://research.bioinformatics.udel.edu/iptmnet/license).
 These source declarations do not constitute MOLI Evidence or clinical conclusions.
 
+Q-BioLiP assembly sites credit [Wei and colleagues](https://doi.org/10.1093/gpbjnl/qzae001).
+The [search service](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/)
+and the databases cited in its affinity columns may have different
+terms. Check permissions before sharing source responses.
+
 ROAD site records credit Wei-Ven Tee and colleagues,
 [Protein Science (2026)](https://doi.org/10.1002/pro.70845). The
 [repository](https://github.com/WeiVen-Tee/ROAD-database) declares GPL-3.0.

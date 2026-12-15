@@ -37,6 +37,37 @@ leaves selection to the caller. See also the separate
 
 ## TcTIM ligands and activity
 
+The [Q-BioLiP reader](../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report)
+returned 32 records for P52270 on 2026-12-14 in Mexico City. A live
+search and disconnected archive replay yielded identical source mappings.
+The public `sab.get_card("P52270", q_biolip=True)` example used live
+UniProt and Q-BioLiP. Replay preserved the sites, the 27 supporting
+assertion IDs and all ligand groups.
+Five records describe assemblies without a reported interaction. The
+27 interactions comprise 17 SO4, three HEX, three PEG, two GOL, one BTS
+and one PGE. Only HEX in 1CI1 and BTS in 1SUX carry the provider's
+positive relevance flag. A direct query on both 1TCD protein copies
+returned the same accession inventory. The 1TCD entry alone reports
+zero interactions.
+
+Run the [offline controls](../devtools/qualify_q_biolip.py) using the
+[shared inputs](README.md#shared-development-data) from the checkout root.
+
+```bash
+d=local_data/validation/q-biolip-2026-12-14
+(cd "$d" && sha256sum -c SHA256SUMS)
+python devtools/qualify_q_biolip.py "$d"
+```
+
+Compare stdout with `qualification.json`. The P60174 partial warning
+accounts for 11 of 99 interactions that name multiple accessions.
+The Card retains 88. The other controls include 1B5C (empty), 1BRS
+(protein only), 1AAY (DNA), 1HHO (four heme copies), 5ZFX (one
+assembly with two magnesium records and one with no interaction)
+and 4KQR (VPP in two assemblies). In 4KQR assembly 2, the VPP
+locator is B601, the provider list starts at B:S279 and its PDB list
+starts at A:S294. The reader preserves that discrepancy for review.
+
 The [ROAD reader](../docs/content/user/bioactivities.md#which-ligand-instances-and-residues-does-road-report)
 validated all 27,164 native site rows. Exact P52270 selected data index
 2390, `1SUX_B401BTS`, online and on archive replay. Both 1TCD protein

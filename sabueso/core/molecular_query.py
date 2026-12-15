@@ -833,6 +833,10 @@ class ProteinQueries(_FamilyQueries):
         """Read source-annotated active residues with their stated roles."""
         return self._get("annotated_active_sites", options)
 
+    def q_biolip_sites(self, **options):
+        """Read Q-BioLiP assembly sites with their provider relevance flags."""
+        return self._get("q_biolip_sites", options)
+
     def road_sites(self, **options):
         """Read ROAD binding and functional residues in the provider's PDB numbering."""
         return self._get("road_sites", options)

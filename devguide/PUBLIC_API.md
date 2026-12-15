@@ -29,6 +29,10 @@
   The last form searches UniProt's protein names, including indexed short names,
   within the supplied scientific name or NCBI taxonomy ID. Resolution errors
   retain the status, decision and candidates in `error.extra["resolution"]`.
+  `q_biolip=True` requests [assembly sites](../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report).
+  Read `card.get(q_biolip_sites=True)`, `deck.proteins.q_biolip_sites()`
+  or `sabueso.get("uniprot_id:P52270", q_biolip_sites=True)`.
+  `sabueso.tools.db.q_biolip.get_sites("1SUX")` scopes results to that PDB.
   `road=True` requests [ROAD sites](../docs/content/user/bioactivities.md#which-ligand-instances-and-residues-does-road-report).
   Read `card.get(road_sites=True)`, `deck.proteins.road_sites()` or
   `sabueso.get("uniprot_id:P52270", road_sites=True)`.

@@ -18,7 +18,7 @@ These observations concern BTS, also known as compound 8 in the original paper.
 | Question | Answer and scope |
 | --- | --- |
 | What was observed? | [1SUX](https://www.rcsb.org/structure/1SUX) includes a BTS instance at the dimer interface, author chain B residue 401, label asym ID J. |
-| Which residues belong to the site? | [PDBe interactions](https://www.ebi.ac.uk/pdbe/api/pdb/bound_molecule_interactions/1sux/bm8) involve Arg71 and Phe75 of A and Tyr102 of B. Keep two water contacts separate. [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/BioLiP2/) BL554375, site BS06 in assembly 1, lists Arg71 and Tyr102. Both definitions survive. |
+| Which residues belong to the site? | [PDBe interactions](https://www.ebi.ac.uk/pdbe/api/pdb/bound_molecule_interactions/1sux/bm8) involve Arg71 and Phe75 of A and Tyr102 of B. Keep two water contacts separate. [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/) BL554375, site BS06 in assembly 1, lists Arg71 and Tyr102. Both definitions survive. |
 | How was the site classified? | [ROAD](https://github.com/WeiVen-Tee/ROAD-database/tree/7b22ebc2abc6b7cf2fbeea1a1a17f1178deca9d8/ROAD_DATA) identifies the same three protein residues as PDBe. Its minimum distance to its functional residue set is 6.62 Å, above its 5 Å threshold for the allosteric class. |
 | What effect was reported? | [BRENDA 662625](https://www.brenda-enzymes.org/literature.php?e=5.3.1.1&r=662625) cites the [2004 study](https://pubmed.ncbi.nlm.nih.gov/15321726/). Its authors report loss of activity associated with perturbation of the interface. They distinguish one molecule seen in the crystal from the two binding events implicated in inactivation. |
 | What was measured? | [ChEMBL activity 24815542](https://www.ebi.ac.uk/chembl/api/data/activity/24815542.json) reports IC50 of 33 µM for CHEMBL1161789. BindingDB 50597989 also reports 33 µM with the [2022 publication](https://pubmed.ncbi.nlm.nih.gov/35189560/). Neither row supplies a Kd. RCSB relays a BindingDB value. Keep its source attribution. |
@@ -199,8 +199,10 @@ P52270 measurements were established from this group.
    independent chemical and measurement identities.
 2. Implemented a versioned [ROAD reader](../../tests/tools/test_road_offline.py)
    for supplied and online tables. The [1SUX comparison](../CHECKPOINT.md#tctim-ligands-and-activity)
-   uses the HTML locator alongside the Q-BioLiP CSV. Check these keys
-   beyond 1SUX before generalizing. A possible site Tile should keep a source ID,
+   uses the HTML locator alongside the Q-BioLiP CSV. The [Q-BioLiP reader](../../tests/tools/test_q_biolip_offline.py)
+   checks both responses and retains the two residue axes. Ten original
+   searches include repeated copies and multi-accession assemblies.
+   A possible site Tile should keep a source ID,
    structure and assembly scope, ligand instance, residue axes, mapping
    status, definition, assertion IDs and release. Keep measured effects
    independently addressable.

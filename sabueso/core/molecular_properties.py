@@ -1335,6 +1335,13 @@ PROPERTIES = {
         "The exact RefSeq protein accession and version.",
         card_types=("protein",),
     ),
+    "q_biolip_sites": Property(
+        partial(_card_annotation_list, path="annotations.q_biolip_sites"),
+        "Q-BioLiP assembly sites for one accession, with ligand instances, relevance and both residue axes.",
+        card_types=("protein",),
+        shortcut="deck.proteins.q_biolip_sites()",
+        direct=True,
+    ),
     "road_sites": Property(
         _road_sites,
         "ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class.",
