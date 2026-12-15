@@ -37,6 +37,13 @@ leaves selection to the caller. See also the separate
 
 ## TcTIM ligands and activity
 
+The [ligand source review](pending_proposals/ligand_source_review.md)
+checked BindingDB online against the frozen 17 rows and compared the
+13 PubChem assay depositors with ChEMBL. It records the exact ROAD entry
+for BTS in 1SUX, alternate site definitions, four accession-linked BRENDA
+inhibitor records and three distinct SABIO-RK construct contexts. These
+are source checks. The registry distinguishes them from integrated readers.
+
 The [report](../docs/content/user/bioactivities.md) and
 [offline export](../examples/user_journeys/tctim_ligands.py) use P52270.
 On 2026-12-14 in Mexico City, the online read and disconnected replay

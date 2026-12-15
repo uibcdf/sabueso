@@ -2086,9 +2086,19 @@ resources:
     since: 2026-09-23
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
     decided_by: "Sabueso maintainers, review of #25 and #28 (2026-09-25)"
-    reason: "Bulk downloads of a third-party pipeline, not a per-record service; the PDB subject-of-investigation flag already separates ligands from additives, and PDBe-KB gives contacts."
-    revisit_when: "A batch import exists, or a question needs curated biologically relevant sites that PDBe-KB and the PDB flag do not give."
+    reason: "BioLiP3 distinguishes experimental complexes, computed structures with activity data and literature extraction. Each track needs separate attribution and overlap checks with the PDB and BindingDB."
+    revisit_when: "A track provides traceable ligand or site assertions beyond PDBe-KB and Q-BioLiP, with qualified reuse terms."
+    note: "Reviewed 2026-12-14. Keep the Zhang group release separate from the Yang group Q-BioLiP records."
     links: ["#25", "#28"]
+  - id: q_biolip
+    name: Q-BioLiP
+    url: https://yanglab.qd.sdu.edu.cn/BioLiP2/
+    category: sites_families
+    status: evaluating
+    description: Assembly-specific ligand sites with a provider judgement of biological relevance.
+    since: 2026-12-14
+    note: "The 1SUX export distinguishes BTS from seven sulfate instances. Qualify release, instance mapping, residue definitions and reuse terms before intake."
+    links: ["#10", "#23", "https://doi.org/10.1093/gpbjnl/qzae001"]
   - id: binding_moad
     name: "Binding MOAD"
     url: https://bindingmoad.org/
@@ -2102,7 +2112,7 @@ resources:
     links: ["#83"]
   - id: asd
     name: "ASD (Allosteric Database)"
-    url: http://mdl.shsmu.edu.cn/ASD/
+    url: https://mdl.shsmu.edu.cn/ASD/
     category: sites_families
     status: deferred
     description: "Allosteric modulators, regulatory sites and conformational communication."
@@ -2112,10 +2122,49 @@ resources:
     links: ["#83"]
     reason: "Useful allosteric-site/modulator requirements, but downloads require an application/login and research-only terms prohibit third-party redistribution; no authorized native artifact is available."
     access: The official download page links module/download/js/download.js; the script lists named release artifacts and only displays download links after a licence application/login state. No application submitted or gated artifact acquired.
-    note: Reviewed 2026-10-07. The original 18694-byte script identifies release 5.1 site/PPI and 5.01 protein XML/potential-site artifacts, and explicit research-only/no-third-party-distribution conditions. Filename dates differ by artifact; no universal release inferred. Native identity, residue/structure scope and authorized input receipt remain required. Predicted potential sites stay separate from recorded allosteric sites. Legacy caller-accession fallback and universal curated status are not restored.
+    note: Rechecked 2026-12-14. The original 18694-byte script identifies release 5.1 site/PPI and 5.01 protein XML/potential-site artifacts, and explicit research-only/no-third-party-distribution conditions. Filename dates differ by artifact. Native identity, residue/structure scope and authorized input receipt remain required. Predicted potential sites stay separate from recorded allosteric sites.
     revisit_when: "An authorized original ASD artifact and applicable research-use agreement are available, including a lawful verification route without third-party redistribution and native recorded-versus-potential-site/structure/residue/release scope."
     decided_by: Maintainer-requested local recovery assessment
     # Follow-up 27 closes active recovery triage; conditional reactivation is tracked in #83.
+  - id: road
+    name: Repository for Orthosteric and Allosteric Design (ROAD)
+    url: https://github.com/WeiVen-Tee/ROAD-database
+    category: sites_families
+    status: evaluating
+    description: Structure-specific ligand sites classified by distance to mapped functional residues.
+    since: 2026-12-14
+    note: "Verified P52270 and 1SUX_B401BTS in the published CSV. Preserve the geometric criterion separately from reported functional effects. Qualify residue mapping and data terms before intake."
+    links: ["#10", "#23", "https://doi.org/10.1002/pro.70845"]
+  - id: asbench
+    name: ASBench
+    url: https://mdl.shsmu.edu.cn/asbench/
+    category: benchmarks
+    status: deferred
+    description: Core and Core-Diversity benchmarks of allosteric sites derived from ASD.
+    since: 2026-12-14
+    reason: "Useful for site recovery in AlloMT and BindingMT. Shares ASD ancestry and carries research-only and redistribution restrictions."
+    revisit_when: "An authorized benchmark needs native site mapping and has controls for shared structures and training overlap."
+    links: ["#10", "https://doi.org/10.1093/bioinformatics/btv169"]
+  - id: passer
+    name: PASSer
+    url: https://passer.smu.edu/
+    category: sites_families
+    status: out_of_scope
+    description: Machine learning predictions of allosteric pockets.
+    since: 2026-12-14
+    reason: "Ranks candidate pockets on a specified structure. A model score cannot establish a reported ligand, measured affinity or functional effect."
+    owner: "AlloMT (prediction and evaluation)"
+    links: ["#10", "https://passer.smu.edu/tutorial/"]
+  - id: enamine_allosteric_kinase
+    name: Enamine Allosteric Kinase Library
+    url: https://enamine.net/compound-libraries/targeted-libraries/kinase-library/allosteric-kinase-library
+    category: chemistry_admet
+    status: out_of_scope
+    description: Commercial collection of candidate kinase modulators.
+    since: 2026-12-14
+    reason: "Selection for a screening library does not establish measured activity against an individual kinase."
+    owner: "Praxis (library selection) and BindingMT (optional modeling input)"
+    links: ["#10"]
   - id: klifs
     name: "KLIFS"
     url: https://klifs.net/
@@ -2223,15 +2272,15 @@ resources:
     links: ["#83", "#94"]
   - id: sabio_rk
     name: "SABIO-RK"
-    url: http://sabiork.h-its.org/
+    url: https://sabiork.h-its.org/
     category: sites_families
     status: deferred
-    description: "Kinetic constants of purified biochemical reactions under stated conditions (REST API)."
+    description: "Reaction participants and kinetic parameters under stated experimental conditions."
     since: 2026-09-25
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
-    reason: "Non-commercial use only (HITS terms, CC BY-NC). Reviewed 2026-09-29 (#94): the non_commercial profile could admit it, but its site and REST API did not answer that day."
-    revisit_when: "Its services answer, and kinetics a target needs that BRENDA (CC BY 4.0) does not give; then for the non_commercial profile only."
-    links: ["#83"]
+    reason: "The new export API returned three P52270 records on 2026-12-14. Access is subject to HITS terms for internal non-commercial research and academic use. A mixed complex and a mutant require separate attribution."
+    revisit_when: "The restricted profile can accommodate the HITS terms and preserve construct, composition, parameter, reaction and condition scope."
+    links: ["#83", "#94", "https://sabiork.h-its.org/openapi/export-api.json", "https://doi.org/10.1093/nar/gkag1118"]
   - id: covpdb
     name: "CovPDB"
     url: https://bioinfo.fudan.edu.cn/CovPDB/
@@ -2279,7 +2328,7 @@ resources:
     url: https://www.bindingdb.org/
     category: bioactivity
     status: in_use
-    description: "Equilibrium binding affinities (Ki, Kd) and ITC data."
+    description: "Binding constants (Ki, Kd) and concentration-response measurements (IC50, EC50) with bibliographic references."
     since: 2026-09-25
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
     decided_by: "Sabueso maintainers (2026-09-25)"
@@ -2329,8 +2378,9 @@ resources:
     requires: ["account"]
     requires_note: "Registration to download."
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
-    reason: "Did not answer on 2026-09-29, and needs registration; affinities also come from ChEMBL and BindingDB."
-    revisit_when: "It answers, and its terms fit MOLI."
+    reason: "The legacy site and PDBbind+ have different coverage. The current service provides limited registered access and additional subscription data. The scope of reuse needs review."
+    revisit_when: "An authorized release can supply additional complex-specific annotations under compatible terms."
+    note: "Reviewed 2026-12-14. Assess the current service at https://www.pdbbind-plus.org.cn/ separately from older sets."
     links: ["#83"]
   - id: pubchem_bioassay
     name: "PubChem BioAssay"

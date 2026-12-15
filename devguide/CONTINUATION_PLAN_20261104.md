@@ -14,6 +14,9 @@ The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)
 includes the first site inventory, retained action labels and assay data.
 Next link changes and ligands to reported functional effects with reaction,
 construct and assay context. Keep catalytic residues and pocket extent separate.
+Start with the [ligand source review](pending_proposals/ligand_source_review.md).
+Check BRENDA role and citation scope first, then ROAD sites alongside PDBe
+and Q-BioLiP. Keep the SABIO-RK construct controls for the restricted profile.
 
 ### Interface work and the return to recognition
 
