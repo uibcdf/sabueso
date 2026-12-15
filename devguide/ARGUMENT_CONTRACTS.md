@@ -1,5 +1,14 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+[Whole-molecule lookup](../docs/content/user/sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
+accepts a loaded native MolSys and a selector or flat union of selectors.
+The `selection` digester permits nonnegative integer indices, nonempty strings,
+protein Cards, one-dimensional index arrays and `None` for no request. It
+rejects Booleans, nested and empty unions. MolSysMT checks index bounds and
+expression syntax. `structure_ref` supplies a PDB inventory and context for
+deposited protein verification. Selector failures remain visible in
+`output="both"` and raise in value mode even with digestion skipped.
+
 WormBase ParaSite accepts a `family_id` of `PF` and five digits or
 `IPR` and six digits. Supply a nonempty ordered list or tuple of
 distinct lowercase BioMart genome selectors as `projects` and a

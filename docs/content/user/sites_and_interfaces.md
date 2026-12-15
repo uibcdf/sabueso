@@ -195,6 +195,52 @@ cannot supply an experimental basis. A shared key such as
 Local reference numbers such as `Ref.1` stay local. Different keys cannot
 establish independent observations. No score or model decision is implied.
 
+### Find whole molecules on the loaded system
+
+`sab.find_molecules` returns zero-based molecule indices in source order.
+Use it to combine local selections with names from a deposited inventory or
+copies verified against a protein Card. The caller decides which molecules
+to keep and whether to extract them together.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+
+system = msm.convert("temp_data/rcsb_structural_context/coordinates/1sux.bcif.gz")
+indices = sab.find_molecules(system, ["proteins", "pdb.ligand:BTS"])
+assert indices == [0, 1, 9]
+```
+
+| Selector | What Sabueso looks up |
+| --- | --- |
+| `9`, `[9, 0]`, `"waters"` | Molecule indices or types in the loaded MolSys |
+| `'group_name == "SER"'` | Whole molecules containing a match to the MolSysMT expression |
+| `"pdb.ligand:SER"` | A separate single-group component with code SER |
+| `"BTS"`, `"name:Sulfate Ion"` | A name or code, or a literal name |
+| `"uniprot:P52270"` or a protein Card | Copies verified by `Card.find_in` |
+
+Use `msm:` to force expression interpretation. Supplying `structure_ref="pdb:1SUX"`
+enables a deposited component inventory for code and name lookup. Citations
+support the inventory declarations. A match by label alone cannot verify
+chemical identity or prove the origin of the coordinates. A UniProt identifier
+requires Card resolution. Provide `resolver` and `rcsb_client` for offline sources.
+Use `Card.find_in` directly when the grouping of copies into assemblies matters.
+
+`None` requests nothing. A failed explicit selector raises `ArgumentError` in
+the default value mode, including when another selector succeeded. Inspect
+`output="both"` before using a partial result.
+
+```python
+answer = sab.find_molecules(system, ["proteins", "pdb.ligand:SER"], output="both")
+assert answer.status == "partial"
+assert answer.binding["selectors"][1]["status"] == "absent"
+```
+
+An integer vector is one native selector. Each selector records its basis, matching indices and links into
+`answer.sources`. Use `output="source"` for citations alone. Local selections
+have no source assertions. With `return_recorda=True`, the operation keeps
+counts and bounded samples of the result and its sources.
+
 ### Find the represented copies and assemblies in a MolSys
 
 ```python
