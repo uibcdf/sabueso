@@ -47,6 +47,7 @@ COVERAGE = {
         "Orphanet",
         "DISEASES",
         "ClinVar",
+        "ClinVar VCV",
         "MedGen",
         "ClinicalTrials.gov",
         "NCBI Taxonomy",

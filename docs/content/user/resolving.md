@@ -311,7 +311,10 @@ sources with `structures=["1SUX"]`, `interfaces=True`, `family_sites=True`,
 `predicted_structures=True`, `ligand_sites=True`, `chembl={"limit": 25}`,
 `bindingdb={}`, `brenda=True`, `skempi=True`, `road=True`, `q_biolip=True`
 or `sabio_rk=True`. Use `taxonomy=True` for the ranked NCBI lineage and
-`reactome=True` for pathway and reaction links. Access requirements for these sources still apply.
+`reactome=True` for pathway and reaction links. On a human protein, use
+`base.enrich(clinvar_records="VCV000012470.2")` for an [explicit variant record](bioactivities.md#which-canonical-position-corresponds-to-the-reported-variant).
+Use `prune(clinvar_records=True)` to remove the selected set. Access
+requirements for these sources still apply.
 
 - `plan_enrichment` separates `acquire`, `retained` and `blocked`. Its
   `sources` list includes possible supporting reads such as UniChem. A source

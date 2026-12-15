@@ -37,6 +37,7 @@ for reading in columns["binding_affinities"] or []:
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
 | `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
+| `variant_references` | One selected ClinVar allele with its aliases, cited observations and any verified canonical UniProt feature. |
 | `kinetic_participants` | One kinetic experiment with its complete construct, conditions and links between parameters and reaction participants. Look here for a Ki from SABIO-RK. |
 | `mutation_effects` | One natural variant or experimental change with its complete description, including null and conditional statements. A change can lack an effect description. |
 | `activity_regulation`, `catalytic_activity` | One regulatory statement or reaction annotation. |
@@ -400,6 +401,55 @@ for pair in answer.value or []:
 
 The statement comes from the curator's reading of the paper. Sabueso
 does not create a claim by dividing measurements or matching PubMed IDs.
+
+### Which canonical position corresponds to the reported variant?
+
+[ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/RCV000013287/) lists
+`F240L` as an alias for the allele named `p.Phe241Leu`. Its references
+to `P60174#VAR_007541` and `rs121964847` agree with the natural variant
+at position 241 of [human TIM in UniProt](https://www.uniprot.org/uniprotkb/P60174/entry).
+Read the allele independently of the kinetic measurements.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P60174", clinvar_records="VCV000012470.2")
+for variant in card.proteins.variant_references() or []:
+    print(variant["aliases"], variant.get("canonical_change"), variant["status"])
+    # ['F240L'] F241L linked
+
+answer = card.get(variant_references=True, output="both")
+```
+
+For the curated `human` Card above, keep both numbering systems on the
+comparison and inspect the observations that support the correspondence.
+
+```python
+annotated = human.enrich(clinvar_records="VCV000012470.2")
+for pair in annotated.proteins.catalytic_comparisons() or []:
+    if pair["status"] == "curated":
+        link = pair["variant_correspondence"]
+        print(link["reported_change"], link.get("canonical_change"))
+        print(link.get("observations"), link.get("expression_conflicts"))
+```
+
+The name and PubMed ID occur together in two observations of
+`SCV000033534.4`. Each observation cites more than one paper. The
+curator's table locator remains the source for the activity comparison.
+The VCV also reports `P60174:p.Phe278Leu`. ClinVar flags this expression
+as invalid on the linked record. Sabueso preserves it in
+`expression_conflicts` and keeps transcript-specific names separate.
+The correspondence applies to this allele only. An ambiguous alias,
+insufficient support or a missing co-citation leaves the correspondence
+`unresolved` while retaining the curated pair. With a molecular system,
+check `placements` separately. A position on UniProt alone cannot identify
+a group in a particular chain.
+
+Select up to 20 distinct versioned VCV accessions per request. The
+gene-wide `clinvar={}` option reads a separate summary. To inspect a single
+XML record use `sabueso.tools.db.clinvar.get_variant_record("VCV000012470.2")`.
+Credit ClinVar, National Library of Medicine. These records require
+professional review for any clinical use.
 
 ## Which kinetic parameters were measured for each construct?
 

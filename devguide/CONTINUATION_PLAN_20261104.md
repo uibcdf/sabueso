@@ -18,6 +18,8 @@ paired SKEMPI binding data. The local catalytic comparison reader verifies
 a curated pair and its original parameter support. The
 [human TIM control](CHECKPOINT.md#verified-catalytic-comparison-in-human-tim)
 covers recombinant specific activity in the original experiments.
+A separate versioned ClinVar record now connects the reported alias
+to the canonical UniProt feature for this control.
 
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
 The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)

@@ -17,8 +17,10 @@ index literal topics and preserve complete SKEMPI comparisons.
 identify positions shared by changes and binding, active or family sites.
 Keep the effect description on its complete feature and each assay on its
 tested ligand. The [human TIM control](../CHECKPOINT.md#verified-catalytic-comparison-in-human-tim)
-reopens a published comparison of recombinant specific activities. An
-unlinked pair of SABIO-RK entries still supplies no explicit comparison.
+reopens a published comparison of recombinant specific activities.
+[Versioned ClinVar alleles](../SOURCE_ACCESS.md#versioned-clinvar-alleles)
+can supply an independent correspondence to UniProt. An unlinked pair
+of SABIO-RK entries still supplies no explicit comparison.
 
 [The property census](../../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
 exposes individual effect readings and the complete report across Card,

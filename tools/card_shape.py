@@ -237,6 +237,7 @@ def fixture_cards() -> List[dict]:
             reactome=True,
             reactome_client=FixtureReactomeClient(data),
             clinvar={},
+            clinvar_records=["VCV000012470.2"],
             clinvar_client=FixtureClinVarClient(data),
             gnomad={},
             exon_usage=True,  # gnomAD's pext (0.3.8, #102)

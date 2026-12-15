@@ -435,6 +435,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `site_mutations` | Sequence changes with overlapping binding, active and family sites on the verified canonical sequence. |  | `deck.proteins.site_mutations()` |
 | `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. |  | `deck.proteins.interface_mutations()` |
 | `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. |  | `deck.proteins.kinetic_participants()` |
+| `variant_references` | Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions. |  | `deck.proteins.variant_references()` |
 | `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. |  | `deck.proteins.catalytic_comparisons()` |
 | `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. |  | `deck.proteins.functional_effects()` |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |

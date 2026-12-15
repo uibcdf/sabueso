@@ -26,6 +26,27 @@ interface results locally. The [access receipt](sources/NATIVE_ACCESS_REFERENCE.
 [mapping](sources/NATIVE_MAPPING_CONVENTIONS.md#foldseek-interface-search)
 separate the real catalogue replay from synthetic web alignment controls.
 
+## Versioned ClinVar alleles
+
+Use [NCBI EFetch](https://www.ncbi.nlm.nih.gov/clinvar/docs/programmatic_access/)
+with `db=clinvar`, `rettype=vcv` and an explicit VCV accession and version.
+The [client](../sabueso/tools/db/clinvar.py) requests one record at a time,
+at least 0.4 seconds apart in this process. The public request uses no
+API key. Account for other NCBI clients sharing the same address.
+`get_variant_record` retains the UTF-8 XML and the allele reading. The
+limit is 2 MiB per document. The fixture client reads lossless gzip.
+A record version applies to that accession. Gene summaries have their
+own coverage and release.
+
+The [reader](../sabueso/mappings/clinvar_vcv.py) requires one current,
+classified human record with a single allele and matching accession,
+version and Variation ID. The Card request accepts 1 to 20 distinct
+accessions with a UniProt variant reference to this protein. A failed
+record invalidates this request. Read the [human TIM example](../docs/content/user/bioactivities.md#which-canonical-position-corresponds-to-the-reported-variant)
+for coordinate admission and observation scope. Use `clinvar_records`
+explicitly on creation or enrichment. Refresh to change the selection.
+`card.prune(clinvar_records=True)` removes the entire VCV request locally.
+
 ## SABIO-RK kinetic laws
 
 Review the [HITS terms](https://sabiork.h-its.org/ui/terms) before use.

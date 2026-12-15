@@ -1,5 +1,15 @@
 # Sabueso — Card Schema Notes
 
+## Explicit ClinVar allele references
+
+Unpublished 0.3.15 adds optional `annotations.variant_references` for
+a selected list of versioned human ClinVar VCV records. The native
+SourceAssertion retains the XML and the projection retains distinct
+alias observations with their submission and publication lists.
+`clinvar_records` is independent of `clinvar` gene summaries.
+Feature correspondence and canonical positions are computed on read.
+Existing Cards require no backfill.
+
 ## Optional small-molecule records
 
 Unpublished 0.3.15 scopes molecular increments under

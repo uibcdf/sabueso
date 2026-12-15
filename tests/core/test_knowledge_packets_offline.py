@@ -339,6 +339,7 @@ def test_a_packet_never_leaves_unasked_what_its_aspects_could_ask(packet, query)
 OUTSIDE_PACKETS = {
     "string": "functional association networks are not a packet aspect yet",
     "sabio_rk": "construct kinetics require an explicit restricted source query",
+    "clinvar_records": "single-allele records require explicit versioned VCV accessions",
     "brenda": "accession-linked roles are explicit and independent of measured bioactivities",
     "q_biolip": "assembly-site lookup requires an explicit Q-BioLiP request",
     "road": "geometric site classifications require an explicit nonredundant table query",

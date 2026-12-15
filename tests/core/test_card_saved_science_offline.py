@@ -91,13 +91,13 @@ def test_public_original_results_and_saved_topic_closure(bundles, topic, tmp_pat
     )
     assert topic in view.explorer.capabilities["scientific_topics"]
     assert view.explorer.view(topic).result_ref == view.result_ref
-    assert len(view.items()) == (7 if topic == "structures" else 97)
+    assert len(view.items()) == (7 if topic == "structures" else 98)
     if topic == "coverage":
         assert {
             row["source"]
             for row in view.native_payload["rows"]
             if row["state"] == "not_queried"
-        } >= {"BRENDA", "ROAD", "Q-BioLiP", "SABIO-RK"}
+        } >= {"BRENDA", "ROAD", "Q-BioLiP", "SABIO-RK", "ClinVar VCV"}
     assert view.capabilities["save"]
     for item in view.items():
         assert item.explain().back() is view

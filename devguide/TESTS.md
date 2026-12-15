@@ -1054,6 +1054,12 @@ an unresolved historical link. Repeat the [human TIM control](CHECKPOINT.md#veri
 under the HITS terms. Review any change to the native assertions before
 revising the original-record pins.
 
+For `variant_references` include `tests/core/test_variant_references_offline.py`.
+Verify the exact XML digest after replay, the distinction between a
+record citation and an observation citation, multiple possible alleles,
+changed support and independent withdrawal of just the VCV request.
+The human TIM control checks the combined reading after a round trip.
+
 For [ClinVar coverage](CHECKPOINT.md#clinvar-coverage-and-saved-comparisons)
 run the ClinVar and gnomAD offline tests with knowledge state, scoped
 explanations, source observations, saved science and comparison controls.

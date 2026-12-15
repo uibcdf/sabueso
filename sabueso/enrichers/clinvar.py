@@ -65,4 +65,45 @@ class ClinVar(Enricher):
         return _variant_result(mapped, report)
 
 
+class ClinVarRecords(Enricher):
+    """Explicitly selected VCV records, independent of gene summary coverage."""
+
+    option = "clinvar_records"
+    source = "ClinVar VCV"
+    registry_id = "clinvar"
+    areas = ("annotations.variant_references",)
+    organisms = (9606,)
+    coverage_detail = "ClinVar VCV covers human variants only"
+    option_kind = "options"
+    client_option = "clinvar_client"
+
+    @property
+    def default_request(self):
+        """An allele and its version must always be selected explicitly."""
+        return None
+
+    def client(self):
+        return ENRICHER.client()
+
+    def fetch(self, client, request, options):
+        from sabueso._private.argdigest.argument.clinvar_records import (
+            digest_clinvar_records,
+        )
+        from sabueso.mappings.clinvar_vcv import map_records
+        from sabueso.tools.db.clinvar import get_variant_record
+
+        records = [
+            get_variant_record(vcv, client=client)
+            for vcv in digest_clinvar_records(options)
+        ]
+        return map_records(records, request.identifier)
+
+    def map(self, context, request, response, options):
+        return response, {
+            "status": "added",
+            "count": len(response["source_assertions"]),
+        }
+
+
 ENRICHER = ClinVar()
+RECORDS = ClinVarRecords()

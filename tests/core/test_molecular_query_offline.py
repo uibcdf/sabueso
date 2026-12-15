@@ -154,6 +154,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "site_mutations",
                 "interface_mutations",
                 "kinetic_participants",
+                "variant_references",
                 "catalytic_comparisons",
                 "functional_effects",
                 "subcellular_locations",

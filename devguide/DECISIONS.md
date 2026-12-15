@@ -1,5 +1,19 @@
 # Sabueso — Decision Log
 
+## Trace a reported substitution through one explicit allele (2026-12-15)
+
+`clinvar_feature_correspondence@1` requires a versioned human VCV,
+one exact UniProt feature reference, a matching dbSNP identifier,
+the preferred substitution and verified residue on the Card sequence.
+Keep alternative expressions and disclose same-accession conflicts.
+The original record and the UniProt feature remain independently cited.
+`catalytic_variant_correspondence@1` additionally requires a whole
+single-substitution label matching one stated alias and an observation
+that mentions it and cites the curated publication. Preserve every
+citation on that observation. A numbering decision cannot create,
+remove or reinterpret a kinetic comparison. Never infer a sequence
+offset or transfer a position from another isoform.
+
 ## Compare changes and sites on a verified reference (2026-12-15)
 
 `protein_site_mutations@1` reads each retained change, reuses the

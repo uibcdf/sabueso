@@ -46,6 +46,7 @@ PROVIDERS = {
         "q_biolip",
         "road",
         "sabio_rk",
+        "clinvar_records",
         "skempi",
         "predicted_structures",
         "taxonomy",
@@ -76,6 +77,8 @@ def _validated(
     q_biolip=False,
     road=False,
     sabio_rk=False,
+    clinvar_records=None,
+    clinvar_client=None,
     skempi=False,
     predicted_structures=False,
     taxonomy=False,
@@ -108,6 +111,9 @@ def _request(options, *, removing=False):
     from .molecular_query import _properties
 
     opts = dict(options)
+    remove_records = removing and opts.get("clinvar_records") is True
+    if remove_records:
+        opts.pop("clinvar_records")
     if removing:
         for key in ("bindingdb", "chembl", "structures"):
             if opts.get(key) is True:
@@ -120,6 +126,8 @@ def _request(options, *, removing=False):
     if removing and any(k.endswith("_client") or k == "resolver" for k in args):
         raise ArgumentError("Pruning is local. Supply only the scope to remove.")
     valid = _validated(**args)
+    if remove_records:
+        args["clinvar_records"] = valid["clinvar_records"] = True
     profile = valid["profile"]
     flags = _properties("cards", tuple(CONCEPTS), opts) if opts else ()
     requested, owners = {}, defaultdict(set)
@@ -262,7 +270,7 @@ def _scope(card, options):
         elif rows and any(r["status"] not in ("error", "not_queried") for r in rows):
             if (
                 value
-                and key in {"chembl", "bindingdb"}
+                and key in {"chembl", "bindingdb", "clinvar_records"}
                 and any(r.get("request_options") != value for r in rows)
             ):
                 raise ArgumentError(
@@ -418,6 +426,14 @@ def prune(card, options):
         ):
             kept.append(row)
             continue
+        if (
+            key == "clinvar_records"
+            and requested[key] is not True
+            and requested[key] != row.get("request_options")
+        ):
+            raise ArgumentError(
+                "Remove the full ClinVar record selection or use clinvar_records=True."
+            )
         remaining = scope(result, row) - owners[key]
         if remaining and key not in owners[key]:
             set_scope(result, row, remaining)

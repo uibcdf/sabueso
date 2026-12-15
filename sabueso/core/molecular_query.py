@@ -900,6 +900,10 @@ class ProteinQueries(_FamilyQueries):
         """Read parameters and their participant assignments per kinetic experiment."""
         return self._get("kinetic_participants", options)
 
+    def variant_references(self, **options):
+        """Read exact ClinVar variant names and their UniProt feature links."""
+        return self._get("variant_references", options)
+
     def catalytic_comparisons(self, **options):
         """Read explicit literature comparisons of retained kinetic measurements."""
         return self._get("catalytic_comparisons", options)

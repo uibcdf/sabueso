@@ -160,6 +160,16 @@
     "Not for direct diagnostic use or medical decisions without review by a genetics professional."
    ]
   },
+  "ClinVar VCV": {
+   "registry_id": "clinvar",
+   "licence": "US-PD",
+   "attribution": "ClinVar, National Library of Medicine (https://www.ncbi.nlm.nih.gov/clinvar/)",
+   "statement": "https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/",
+   "reviewed": "2026-09-29",
+   "caveats": [
+    "Not for direct diagnostic use or medical decisions without review by a genetics professional."
+   ]
+  },
   "ClinicalTrials.gov": {
    "registry_id": "clinicaltrials_gov",
    "licence": "US-PD",

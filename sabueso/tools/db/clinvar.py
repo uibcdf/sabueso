@@ -12,13 +12,19 @@ database build. ``OnlineClinVarClient`` uses the E-utilities, with the optional 
 (``api_key=``, or ``$SABUESO_NCBI_KEY``; ``tools.db._keys``); ``FixtureClinVarClient`` reads
 ``<directory>/clinvar/<gene id>.json``.
 
+Use ``get_variant_record`` for one explicitly versioned VCV. The fixture
+client reads ``<directory>/clinvar/<accession.version>.xml.gz``. EFetch uses
+public requests without a key.
+
 Terms: freely available; ClinVar asks to be credited as the source. It is not for
 direct diagnostic use or medical decisions without review by a genetics professional.
 """
 
 from __future__ import annotations
 
+import gzip
 import json
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 from urllib.error import HTTPError, URLError
@@ -27,9 +33,14 @@ from urllib.parse import urlencode
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.errors import ConnectorError
 from sabueso.core.ncbi_disease_acquisition import note_fixture, observe, validate
-from sabueso.core.source_acquisition import capture_acquisitions, missing_fixture
-from sabueso.tools.db import _keys
-from sabueso.tools.db._http import request, stamp, urlopen
+from sabueso.core.source_acquisition import (
+    acquisition,
+    capture_acquisitions,
+    missing_fixture,
+)
+from sabueso.mappings import clinvar_vcv as vcv_mapping
+from sabueso.tools.db import _archive, _keys
+from sabueso.tools.db._http import Pace, request, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 
 SOURCE = "ClinVar"
@@ -95,10 +106,50 @@ def _summary(record: Dict[str, Any]) -> Dict[str, Any]:
     return kept
 
 
+_PACE = Pace(0.4)
+
+
+def _vcv_summary(result, query, fixture, requests):
+    if isinstance(result, Exception):
+        return {}
+    return {
+        "outcome": "received",
+        "retrieved_at": result[1],
+        "source_version": {"value": query["vcv"], "basis": "requested_record_version"},
+        "response_identity": {
+            "basis": "original_bytes",
+            "hash": "sha256:" + sha256(result[0]).hexdigest(),
+        },
+    }
+
+
 class OnlineClinVarClient:
     def __init__(self, timeout: float = 60.0, api_key: str | None = None) -> None:
         self.timeout = timeout
         self._api_key = api_key
+
+    @acquisition(vcv_mapping.SOURCE, "variant_record", summarize=_vcv_summary)
+    def variant_record(self, vcv):
+        from sabueso._private.argdigest.argument.vcv import digest_vcv
+
+        query = {"db": "clinvar", "rettype": "vcv", "id": digest_vcv(vcv)}
+        mode = _archive.active()
+        if mode is None or mode.name != "replay":
+            _PACE.wait()
+        retrieval = stamp("ClinVar VCV")
+        try:
+            with urlopen(
+                request(f"{EUTILS}/efetch.fcgi?" + urlencode(query)),
+                timeout=self.timeout,
+                max_response_bytes=vcv_mapping.MAX_BYTES,
+            ) as resp:
+                if resp.status != 200:
+                    raise ConnectorError("ClinVar VCV did not return HTTP 200.")
+                return resp.read(), retrieval.value
+        except (HTTPError, URLError, OSError) as exc:
+            if isinstance(exc, HTTPError):
+                exc.close()
+            raise ConnectorError(f"ClinVar VCV retrieval failed: {exc}") from exc
 
     @observe(SOURCE, "variants")
     def variants(
@@ -155,6 +206,19 @@ class FixtureClinVarClient:
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
 
+    @acquisition(
+        vcv_mapping.SOURCE, "variant_record", fixture=True, summarize=_vcv_summary
+    )
+    def variant_record(self, vcv):
+        from sabueso._private.argdigest.argument.vcv import digest_vcv
+
+        path = self.directory / (digest_vcv(vcv) + ".xml.gz")
+        try:
+            with gzip.open(path, "rb") as stream:
+                return stream.read(vcv_mapping.MAX_BYTES + 1), self.retrieved_at
+        except (OSError, EOFError) as error:
+            raise missing_fixture(f"ClinVar VCV unavailable at {path}.") from error
+
     @observe(SOURCE, "variants", fixture=True)
     def variants(
         self, gene_ids: Iterable[str], limit: int = DEFAULT_LIMIT
@@ -202,6 +266,44 @@ class FixtureClinVarClient:
             "total_count": total,
             "truncated": total > len(records),
         }
+
+
+@arg_digest()
+@capture_acquisitions
+def get_variant_record(vcv, client=None, skip_digestion=False):
+    """Read one versioned human ClinVar single-allele record with its original XML."""
+    from sabueso._private.argdigest.argument.vcv import digest_vcv
+
+    vcv = digest_vcv(vcv)
+    fetch = getattr(online(client, OnlineClinVarClient), "variant_record", None)
+    if not callable(fetch):
+        raise ConnectorError("The client must implement variant_record(vcv).")
+    result = fetch(vcv)
+    if (
+        not isinstance(result, tuple)
+        or len(result) != 2
+        or not isinstance(result[0], bytes)
+        or len(result[0]) > vcv_mapping.MAX_BYTES
+        or not isinstance(result[1], (str, type(None)))
+    ):
+        raise ConnectorError("Expected bounded ClinVar XML and its retrieval time.")
+    raw, retrieved = result
+    try:
+        xml = raw.decode("utf-8")
+    except UnicodeError as error:
+        raise ConnectorError("Expected UTF-8 ClinVar XML.") from error
+    detail = vcv_mapping.parse(xml, vcv)
+    return {
+        **source_record(
+            vcv_mapping.SOURCE,
+            "variant_record",
+            {"vcv": vcv},
+            retrieved,
+            vcv.split(".")[1],
+            {"xml": xml},
+        ),
+        "allele": detail,
+    }
 
 
 # --- Public source access (uibcdf/sabueso#49) -----------------------------------------

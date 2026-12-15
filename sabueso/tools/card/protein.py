@@ -119,6 +119,7 @@ def resolve_protein_card(
     road_client: Any | None = None,
     sabio_rk: bool = False,
     sabio_rk_client: Any | None = None,
+    clinvar_records: list[str] | str | None = None,
 ) -> Tuple[Card | None, EntityResolution]:
     """Resolve ``query`` and build the ProteinCard of the resolved entity.
 
@@ -183,6 +184,9 @@ def resolve_protein_card(
     ``reactome`` adds the Reactome pathways and reactions the entry takes part in
     (``participates_in``), with each pathway's ancestors and whether Reactome inferred
     the event from orthology.
+
+    ``clinvar_records`` selects versioned ClinVar VCV accessions carrying an
+    explicit UniProt feature reference, independently of gene summaries.
 
     ``clinvar`` (e.g. ``{}`` or ``{"limit": 100}``; default all, up to 5000 per gene)
     adds ClinVar's variants of the gene, found by the NCBI Gene id the entry cross-references, with
@@ -400,6 +404,7 @@ def resolve_protein_card(
         "exon_usage": (exon_usage, gnomad_client),
         "gtex": (gtex, gtex_client),
         "clinvar": (clinvar, clinvar_client),
+        "clinvar_records": (clinvar_records, clinvar_client),
         "skempi": (skempi, skempi_client),
         "sabdab": (sabdab, sabdab_client),
         "oma": (oma, oma_client),

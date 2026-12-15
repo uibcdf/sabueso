@@ -56,6 +56,9 @@ rebuilds from the recorded source requests under the existing
   Use `card.get(enzyme_kinetics=True)`, `deck.proteins.enzyme_kinetics()`
   or `sabueso.get("uniprot_id:P52270", enzyme_kinetics=True)`.
   Review HITS terms before requesting SABIO-RK.
+  `clinvar_records="VCV000012470.2"` requests one [versioned allele](../docs/content/user/bioactivities.md#which-canonical-position-corresponds-to-the-reported-variant).
+  Read `card.get(variant_references=True)` or `deck.proteins.variant_references()`.
+  Curated kinetic pairs carry a separate `variant_correspondence` reading.
   `q_biolip=True` requests [assembly sites](../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report).
   Read `card.get(q_biolip_sites=True)`, `deck.proteins.q_biolip_sites()`
   or `sabueso.get("uniprot_id:P52270", q_biolip_sites=True)`.

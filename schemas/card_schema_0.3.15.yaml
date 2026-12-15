@@ -14,6 +14,8 @@ schema:
     Forgejo #180. On a truncated ClinVar or gnomAD protein variant list,
     the selected assertions keep optional source_metadata.truncated,
     count and total_count for that request. Earlier captures stay unchanged.
+    Optional annotations.variant_references preserves explicitly selected
+    ClinVar VCV single alleles, alternate names and observation citations.
     Optional annotations.enzyme_kinetics keeps SABIO-RK experiments grouped
     by construct, including assay conditions, parameters and publication.
     Optional annotations.q_biolip_sites records single-accession assembly
@@ -1384,6 +1386,28 @@ protein_card:
         resolution:
           value: number
           unit: string
+      source_assertion_ids:
+      - string
+    variant_references:
+      value:
+      - vcv: string
+        allele_id: string
+        preferred_name: string
+        aliases:
+        - string
+        uniprot_features:
+        - string
+        dbsnp:
+        - string
+        protein_expressions:
+        - string
+        cited_aliases:
+        - alias: string
+          publications:
+          - string
+          submission: string
+          observation_index: number
+        xml_sha256: string
       source_assertion_ids:
       - string
     enzyme_kinetics:

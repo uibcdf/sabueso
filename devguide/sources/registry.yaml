@@ -1895,21 +1895,21 @@ resources:
     description: "Human genomic variants and their clinical significance."
     since: 2026-09-25
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
-    reason: "Variants of a human gene with their germline classification, review status and conditions, as ClinVar states them. Found by the NCBI Gene id UniProt cross-references; placed in UniProt numbering only through a canonical transcript UniProt states and a matching residue."
-    access: "E-utilities (einfo, esearch by gene id, esummary), optional NCBI key, when resolve(..., clinvar={})"
+    reason: "Variants of a human gene with their germline classification, review status and conditions, as ClinVar states them. For gene summaries, require the stated canonical transcript and residue to place a change. Separate VCV records can link aliases to an explicit UniProt natural variant through the feature and dbSNP identifiers and the verified substitution."
+    access: "Gene summaries via E-utilities with clinvar={}. Exact single-allele VCV XML via EFetch with clinvar_records or clinvar.get_variant_record."
     limit:
       constant: sabueso.tools.db.clinvar.DEFAULT_LIMIT
       of: records per gene
     licence: "Freely available; ClinVar asks to be credited as the source. Not for diagnostic use without review by a genetics professional."
     terms:
-      source_names: ["ClinVar"]
+      source_names: ["ClinVar", "ClinVar VCV"]
       licence: US-PD
       attribution: "ClinVar, National Library of Medicine (https://www.ncbi.nlm.nih.gov/clinvar/)"
       statement: https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/
       reviewed: 2026-09-29
       caveats:
         - "Not for direct diagnostic use or medical decisions without review by a genetics professional."
-    module: [sabueso.tools.db.clinvar, sabueso.mappings.clinvar]
+    module: [sabueso.tools.db.clinvar, sabueso.mappings.clinvar, sabueso.mappings.clinvar_vcv]
     links: ["#83"]
   - id: gnomad
     name: "gnomAD"

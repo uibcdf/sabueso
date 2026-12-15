@@ -16,11 +16,48 @@ from unittest.mock import patch
 import sabueso as sab
 from sabueso.core.card import Card
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
-from sabueso.tools.db import rcsb, sabio_rk
+from sabueso.tools.db import clinvar, rcsb, sabio_rk
 
 
 def collect():
     return {key: sabio_rk.get_kinetics(key) for key in ("P52270", "P60174", "P00001")}
+
+
+def verify_numbering(card):
+    """Use the separate public ClinVar VCV fixture. Leave the kinetic Card unchanged."""
+    enriched = card.enrich(
+        clinvar_records="VCV000012470.2",
+        clinvar_client=clinvar.FixtureClinVarClient("temp_data"),
+    )
+    answer = enriched.get(catalytic_comparisons=True, output="both")
+    reopened = Card.from_dict(enriched.to_dict()).proteins.catalytic_comparisons(
+        output="both"
+    )
+    (pair,) = answer.value
+    link = pair["variant_correspondence"]
+    if (
+        reopened != answer
+        or link["status"] != "linked"
+        or link["reported_change"] != "F240L"
+        or link["canonical_change"] != "F241L"
+        or link["positions"] != [241]
+        or link["feature_id"] != "VAR_007541"
+        or link["expression_conflicts"] != ["P60174:p.Phe278Leu"]
+        or {c.name for c in answer.sources}
+        != {"UniProt", "ClinVar VCV", "Literature", "SABIO-RK"}
+        or len(answer.sources) != 8
+        or any(
+            c.item_indices != (0,) or c.capture_ref != enriched.pinned_ref()
+            for c in answer.sources
+        )
+        or enriched.prune(clinvar_records="VCV000012470.2").pinned_ref()
+        != card.pinned_ref()
+    ):
+        raise ValueError("Review the independent VCV and UniProt feature references.")
+    return {
+        k: link[k]
+        for k in ("rule", "vcv", "feature_id", "reported_change", "canonical_change")
+    }
 
 
 def verify_specific_activity(card):
@@ -82,6 +119,7 @@ def verify_specific_activity(card):
         ):
             raise ValueError("Review Table 1 for the recombinant specific activities.")
     return {
+        "variant_correspondence": verify_numbering(local),
         "publication": row["claim"]["publication"],
         "locator": row["claim"]["locator"],
         "rule": answer.selection_rule,

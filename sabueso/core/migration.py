@@ -99,6 +99,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
             "entity_types": ("protein",),
         },
         {
+            "path": "annotations.variant_references",
+            "filled_by": "clinvar_records",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "annotations.enzyme_kinetics",
             "filled_by": "sabio_rk",
             "explicit_only": True,

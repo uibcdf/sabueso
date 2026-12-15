@@ -343,6 +343,7 @@ def _registered() -> List[Enricher]:
         q_biolip.ENRICHER,
         road.ENRICHER,
         sabio_rk.ENRICHER,
+        clinvar.RECORDS,
         phi_base.ENRICHER,
         diseases.ENRICHER,
         open_targets.ENRICHER,

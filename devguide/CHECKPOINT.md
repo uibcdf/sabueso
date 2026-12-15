@@ -13,8 +13,20 @@ with a located literature claim for parameter 0 of entries 26956 and 26957
 reopened with the two original quantities, the claim and three citations.
 The authors distinguish recombinant Phe240Leu TPI from hemolysates.
 Keep the microtubule incubation footnote separate from specific activity.
-This control validates a curated comparison at construct scope. It supplies
-no mapping between the paper's numbering and a canonical feature.
+This comparison retains the construct description and the paper's numbering.
+
+The optional [ClinVar reading](SOURCE_ACCESS.md#versioned-clinvar-alleles)
+linked F240L to UniProt P60174 F241L, VAR_007541, on the same control.
+On 2026-12-15 the live UniProt and ClinVar Card and its disconnected
+replay returned the same feature, sequence version 4 and five citations.
+The VCV000012470.2 EFetch response had XML SHA-256
+`94169d3077e4077029f2429d488901392d5d0363221bcd51da7f2d2c6ddf0e7b`.
+The [NCBI record](https://www.ncbi.nlm.nih.gov/clinvar/RCV000013287/)
+flags the conflicting P60174:p.Phe278Leu expression. The XML still
+contains it. The [regression tests](../tests/core/test_variant_references_offline.py)
+check the original allele, distinct numbering systems and two observations
+in SCV000033534.4. The linked comparison reopened with eight citations.
+Removing this enrichment restored the earlier kinetic Card's pin.
 
 ## Protein changes and reported sites
 
@@ -102,7 +114,10 @@ selected cut keeps its original interpretation. Saving the coverage and
 a comparison against the earlier representation also exposed a catalogue
 gap. The verifier now supports the original catalogue and the extended
 one with BRENDA, ROAD, Q-BioLiP and SABIO-RK. Both views reopened with
-the original decisions and without a live lookup.
+the original decisions and without a live lookup. The later ClinVar VCV
+catalogue adds a separate coverage row. Earlier readings keep their
+original row count. Refresh requires an explicit override if the VCV
+accessions and versions are missing.
 
 A separate [gnomAD control](../tests/core/test_gnomad_offline.py) for
 P60174 reproduced the same gap with `gnomad={"limit": 5}`. The selected

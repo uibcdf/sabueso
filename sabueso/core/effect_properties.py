@@ -347,6 +347,10 @@ def _site_mutations(card, pin, readings, cite):
 
 
 def read_effect(card, pin, key, *, cite, readings=None):
+    if key == "variant_references":
+        from .variant_references import read
+
+        return read(card, pin, cite=cite)
     if key == "catalytic_comparisons":
         from .catalytic_comparisons import read
 

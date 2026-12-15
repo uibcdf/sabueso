@@ -2601,6 +2601,18 @@
       "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
       "basis": "Original public UniProtKB A0A8T0DDY8 record for the UniParc positive control. Release 2026_04, retrieved 2026-12-15 UTC, Sabueso #178. Credit the UniProt Consortium.",
       "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/clinvar/VCV000012470.2.xml.gz",
+      "source_id": "clinvar",
+      "sha256": "305336857c84ec0b1c0e4a39666b785c040f4df1950d0dcbf243e5c97601b1c2",
+      "bytes": 4448,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/",
+      "basis": "One public NCBI ClinVar VCV EFetch record compressed losslessly for offline testing. The fixture notice credits ClinVar and identifies the accession version.",
+      "terms_sha256": "42b4d8d00472c28d4aee812b8b898b68a7a5256a7c413767fa4f7b43f53e38c4"
     }
   ],
   "local_qualification_tests": {

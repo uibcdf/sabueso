@@ -209,7 +209,10 @@ def _read(card, claim, records):
 
 
 def read(card, pin, *, cite):
+    from . import variant_references
+
     answer, records = _entries(card, pin)
+    variants = None
     rows = []
     support = {}
     for claim in card.claims("mechanism")["items"]:
@@ -224,10 +227,17 @@ def read(card, pin, *, cite):
             item = {"status": "unresolved", "reason": "comparison_support_unverified"}
         else:
             ids.extend(pair[side]["source_assertion_ids"][0] for side in SIDES)
+            if variants is None:
+                variants = variant_references.read(card, pin, cite=False)
+            link = variant_references.for_comparison(
+                variants, pair["variant"], claim["publication"]
+            )
+            ids.extend(link["source_assertion_ids"])
             item = {
                 "status": "curated",
                 "comparison_scope": "whole_construct",
                 "conditions_scope": "sabio_rk_entry",
+                "variant_correspondence": link,
                 **pair,
             }
         _add_support(support, ids, len(rows))
@@ -246,5 +256,6 @@ def read(card, pin, *, cite):
         if not rows and answer.status == "known"
         else answer.reason,
         sources=_citations(card.source_assertion_store, support, pin) if cite else [],
+        coverage=answer.coverage + (variants.coverage if variants is not None else []),
         selection_rule=RULE,
     )

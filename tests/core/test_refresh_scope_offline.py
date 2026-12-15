@@ -30,11 +30,11 @@ SELECTORS = [(e, kind) for e in ENRICHERS for kind in e.record_kinds]
     "enricher,kind", SELECTORS, ids=[f"{e.option}:{k}" for e, k in SELECTORS]
 )
 def test_every_declared_selector_restores_a_failed_record(enricher, kind):
-    value = (
-        {"article_ids": ["MED:18562316"]}
-        if kind == "located_accession_annotations"
-        else enricher.default_request
-    )
+    value = enricher.default_request
+    if kind == "located_accession_annotations":
+        value = {"article_ids": ["MED:18562316"]}
+    elif enricher.option == "clinvar_records":
+        value = ["VCV000012470.2"]
     record = {
         "source": enricher.source,
         "data": kind,
@@ -75,6 +75,12 @@ def test_historical_declared_requests_report_missing_parameters(enricher):
             }
         )
     )
+    if enricher.option == "clinvar_records":
+        assert enricher.default_request is None
+        assert options == {}
+        assert report[0]["status"] == "requires_override"
+        assert report[0]["basis"] == "unrestorable_request"
+        return
     assert options == {enricher.option: enricher.default_request}
     assert report[0]["unrecorded_parameters"] == sorted(enricher.historical_parameters)
     assert report[0]["basis"] != "recorded_request_options"

@@ -1552,6 +1552,13 @@ PROPERTIES = {
         shortcut="deck.proteins.kinetic_participants()",
         direct=True,
     ),
+    "variant_references": Property(
+        partial(_effect_property, key="variant_references"),
+        "Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions.",
+        card_types=("protein",),
+        shortcut="deck.proteins.variant_references()",
+        positional=True,
+    ),
     "catalytic_comparisons": Property(
         partial(_effect_property, key="catalytic_comparisons"),
         "Curated pairs of kinetic parameters with verified source support and matched reported contexts.",

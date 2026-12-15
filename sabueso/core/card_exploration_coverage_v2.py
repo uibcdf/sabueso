@@ -1,7 +1,7 @@
 """Independent expectations for the December protein coverage catalogue.
 
-Reuse the frozen v1 rows, support and explanation format. Only the four new
-source areas and explicit limits on selected assertions extend the snapshot.
+Reuse the frozen v1 rows, support and explanation format. Keep the first
+December catalogue readable after adding the optional VCV area.
 A retained catalogue chooses a verifier, never which individual rows to admit.
 """
 
@@ -13,23 +13,28 @@ from .card_exploration_coverage_v1 import (
 )
 from .errors import StorageError
 
-_ADDITIONS = (
+_DECEMBER = (
     ("annotations.enzyme_modulators", "BRENDA"),
     ("annotations.q_biolip_sites", "Q-BioLiP"),
     ("annotations.road_sites", "ROAD"),
     ("annotations.enzyme_kinetics", "SABIO-RK"),
 )
+_VCV = ("annotations.variant_references", "ClinVar VCV")
+_ADDITIONS = _DECEMBER + (_VCV,)
 _FIRST_LATER = next(
     i for i, (_, source, _) in enumerate(_ENRICHMENTS) if source == "PHI-base"
 )
 _LATER = {(a, s) for a, s, _ in _ENRICHMENTS[_FIRST_LATER:]}
 
 
-def _extended(original):
+def _catalogue_size(original):
     rows = original.get("rows") if isinstance(original, dict) else None
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise StorageError("Malformed saved knowledge-state catalogue.")
-    return any((row.get("area"), row.get("source")) in _ADDITIONS for row in rows)
+    keys = [(row.get("area"), row.get("source")) for row in rows]
+    if _VCV in keys:
+        return len(_ADDITIONS)
+    return len(_DECEMBER) if any(key in _DECEMBER for key in keys) else 0
 
 
 def _selected_limits(card, row, basis):
@@ -50,14 +55,17 @@ def _selected_limits(card, row, basis):
                 row["state"] = "partial"
 
 
-def _snapshot(card, *, extended=True, reader=_v1_knowledge_state):
+def _snapshot(card, *, size=len(_ADDITIONS), reader=_v1_knowledge_state):
     inputs = []
     state = reader(card, _support=inputs)
     rows = state["rows"]
     for row, basis in zip(rows, inputs):
         if basis["basis"] == "selected_field":
             _selected_limits(card, row, basis)
-    if not extended or card.meta.get("entity_type") != "protein":
+    reports = card.quality.get("enrichments") or []
+    if any(report.get("source") == _VCV[1] for report in reports):
+        size = len(_ADDITIONS)
+    if not size or card.meta.get("entity_type") != "protein":
         return state, inputs
     # The new requests follow InterPro and precede PHI-base. Selected fields
     # may suppress either neighbour or one of the new request rows.
@@ -71,8 +79,7 @@ def _snapshot(card, *, extended=True, reader=_v1_knowledge_state):
         ),
         len(rows),
     )
-    reports = card.quality.get("enrichments") or []
-    for area, source in _ADDITIONS:
+    for area, source in _ADDITIONS[:size]:
         if (area, source) in seen:
             continue
         indexes = [
@@ -92,7 +99,7 @@ def _snapshot(card, *, extended=True, reader=_v1_knowledge_state):
 
 
 def expected_state(card, original):
-    return _snapshot(card, extended=_extended(original))[0]
+    return _snapshot(card, size=_catalogue_size(original))[0]
 
 
 def expected_explanation(card, area, source):
@@ -105,15 +112,15 @@ def comparison_capture(original):
     from ._knowledge_comparison_history_v1.adapter import CapturedKnowledge
     from ._knowledge_comparison_history_v1.knowledge_state import knowledge_state
 
-    extended = True
+    size = len(_ADDITIONS)
     if original is not None:
         states = original["native_payload"].get("state_inputs")
         if not isinstance(states, list) or len(states) != 2:
             raise StorageError("Expected two saved knowledge-state inputs.")
-        extended = any(_extended(state) for state in states)
+        size = max(_catalogue_size(state) for state in states)
 
     class CapturedProtein(CapturedKnowledge):
         def knowledge_state(self):
-            return _snapshot(self, extended=extended, reader=knowledge_state)[0]
+            return _snapshot(self, size=size, reader=knowledge_state)[0]
 
     return CapturedProtein

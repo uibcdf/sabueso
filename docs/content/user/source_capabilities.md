@@ -37,7 +37,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [CIViC](https://civicdb.org/) | 1 / 1 | none declared | 1 / 0 |
 | [ClinGen](https://clinicalgenome.org/) | 1 / 1 | none declared | 1 / 0 |
 | [ClinicalTrials.gov](https://clinicaltrials.gov/) | 2 / 2 | none declared | 0 / 0 |
-| [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) | 1 / 1 | `clinvar` | 0 / 0 |
+| [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) | 2 / 2 | `clinvar_records`, `clinvar` | 1 / 0 |
 | [Complex Portal](https://www.ebi.ac.uk/complexportal/) | 1 / 2 | none declared | 3 / 0 |
 | [DepMap](https://depmap.org/) | 1 / 1 | none declared | 3 / 0 |
 | [DISEASES (Jensen lab)](https://diseases.jensenlab.org/) | 1 / 1 | `diseases` | 0 / 0 |
