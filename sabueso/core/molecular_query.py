@@ -896,6 +896,10 @@ class ProteinQueries(_FamilyQueries):
         """Read parameters and their participant assignments per kinetic experiment."""
         return self._get("kinetic_participants", options)
 
+    def catalytic_comparisons(self, **options):
+        """Read explicit literature comparisons of retained kinetic measurements."""
+        return self._get("catalytic_comparisons", options)
+
     def functional_effects(self, **options):
         """Read the full functional report for each protein."""
         return self._get("functional_effects", options)

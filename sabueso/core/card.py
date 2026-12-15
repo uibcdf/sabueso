@@ -627,6 +627,35 @@ class Card:
         )
 
     @arg_digest()
+    def add_catalytic_comparison(
+        self,
+        *,
+        reference_parameter,
+        variant_parameter,
+        text,
+        publication,
+        curator,
+        locator,
+        skip_digestion=False,
+    ):
+        """Record a publication's explicit comparison of two retained kinetic parameters.
+
+        Each selector is (SABIO-RK entry ID, zero-based parameter index).
+        As with add_literature_claim, this curation changes the current Card.
+        """
+        from .catalytic_comparisons import add
+
+        return add(
+            self,
+            reference_parameter,
+            variant_parameter,
+            text,
+            publication,
+            curator,
+            locator,
+        )
+
+    @arg_digest()
     def claims(
         self, topic: str | None = None, skip_digestion: bool = False
     ) -> Dict[str, Any]:

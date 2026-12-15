@@ -177,6 +177,24 @@ schema, pagination and accession before interpreting a result.
   BindingMT. For reported kinase complexes Sabueso already reads
   [KLIFS](https://klifs.net/). TcTIM is an isomerase.
 
+## December 15 coverage check
+
+The three [OpenPLBind v2 files](openplbind_source_assessment.md#release-identity-and-publication-lookup)
+matched their pinned hashes on a fresh download. The local reader verified
+7QC5, 7U2Z and 7LA9. None of the seven PDB references on the P52270
+fixture (1CI1, 1SUX, 1TCD, 2OMA, 2V5B, 3Q37 and 4HHP) had a selected row
+in that edition. This finding only describes the queried release.
+
+[PLBD](https://plbd.org/db/) distinguishes intrinsic binding parameters
+and focuses on carbonic anhydrases and heat shock proteins. Keep its
+quantities separate from assay values without matching experimental scope.
+The [Guide to Pharmacology access policy](https://www.guidetopharmacology.org/gtopdbAccessPolicy.jsp)
+requires registration and distinguishes commercial use. Retain its CC BY-SA
+4.0 scope and attribution separately. No account or data request was made.
+[IntEnzyDB](https://pmc.ncbi.nlm.nih.gov/articles/PMC10335264/) is a lead
+for comparisons with matched substrate, pH and temperature. Its matching
+criteria alone cannot establish an explicit comparator in a publication.
+
 ## Other sources worth comparing
 
 These are screening recommendations from the documentation. No additional

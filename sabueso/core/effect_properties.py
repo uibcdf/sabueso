@@ -298,6 +298,10 @@ def _state(card, report, key, rows, coverage):
 
 
 def read_effect(card, pin, key, *, cite, readings=None):
+    if key == "catalytic_comparisons":
+        from .catalytic_comparisons import read
+
+        return read(card, pin, cite=cite)
     if key == "mutation_effects":
         return _mutations(card, pin, cite)
     if key == "kinetic_participants":

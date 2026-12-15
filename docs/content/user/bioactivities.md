@@ -167,6 +167,25 @@ for ref in report["by_endpoint"].get("Kd", []):
             print(m["assay_record"], m["document_record"], ligand["site_status"])
 ```
 
+### Build Cards for selected ligands
+
+When the protein already holds the relevant ChEMBL and PDB records, request
+only those records. The selection runs before the molecule lookups.
+
+```python
+chosen = sab.ligand_deck(card, ligand_refs=["pdb.ligand:BTS", "chembl:CHEMBL1161789"])
+ligands = card.get(reported_ligands=True, ligand_deck=chosen, output="both")
+bts = next(row for row in ligands.value if "pdb.ligand:BTS" in row["records"])
+print(bts["site_status"], bts["reported_actions"])
+```
+
+This supplies identity links for selected ligands. The protein still reports
+its other records. Use exact tested forms or their explicit parents, keeping
+each record separate. The default structure filter still applies. Use
+`structure_ligands="all"` to include other observed components. Unknown or
+excluded references fail before lookup. See `chosen.meta["selection"]` for
+the original protein pin and requested records.
+
 Use `card.ligand_report()` to work with the protein's own identity links.
 Add `bindingdb={}` to the protein request for another measurement source.
 Inspect `coverage`, `identity_sources` and `excluded` before interpreting
@@ -246,6 +265,36 @@ Check `status` and `coverage` before interpreting empty lists. For
 example, a source marked `not_queried` was outside this reading.
 A reported site, an affinity or an IC50 alone never adds a role.
 A role by itself leaves the magnitude and mechanism open.
+
+## Compare two source-linked catalytic measurements
+
+Read `card.get(catalytic_comparisons=True, output="both")` or
+`deck.proteins.catalytic_comparisons()`. A shared paper, matching values
+and identical conditions alone leave the comparison unassigned.
+`no_explicit_pair` means the captured experiments have no curated link.
+
+When a publication explicitly compares two retained SABIO-RK parameters,
+a curator can record the comparison. The selectors below are illustrative
+entry IDs and zero-based parameter indices. Replace them with the two
+records, the source statement, its PubMed reference and exact locator.
+
+```python
+card.add_catalytic_comparison(
+    reference_parameter=(reference_entry_id, 0),
+    variant_parameter=(variant_entry_id, 0),
+    text=statement,
+    publication=publication_ref,
+    curator=curator_name,
+    locator=table_and_row,
+)
+```
+
+Like other literature curation methods, this changes the current Card.
+The getter verifies both original records again, checks the reported
+reaction, construct composition, endpoint, units and conditions, and keeps
+all three citations. The comparison applies to the whole construct.
+No change in activity is inferred from the values or the wording. A
+missing or altered source leaves the recorded claim unresolved.
 
 ## Which kinetic parameters were measured for each construct?
 

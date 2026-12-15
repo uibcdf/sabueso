@@ -1543,6 +1543,12 @@ PROPERTIES = {
         shortcut="deck.proteins.kinetic_participants()",
         direct=True,
     ),
+    "catalytic_comparisons": Property(
+        partial(_effect_property, key="catalytic_comparisons"),
+        "Curated pairs of kinetic parameters with verified source support and matched reported contexts.",
+        card_types=("protein",),
+        shortcut="deck.proteins.catalytic_comparisons()",
+    ),
     "functional_effects": Property(
         partial(_effect_property, key="functional_effects"),
         "Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage.",

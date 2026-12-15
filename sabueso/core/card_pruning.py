@@ -21,6 +21,8 @@ def _referenced(value, removed):
         return any(k in removed or _referenced(v, removed) for k, v in value.items())
     if isinstance(value, (tuple, list)):
         return any(_referenced(v, removed) for v in value)
+    if isinstance(value, str) and value.startswith("sabio-rk:comparison@1:"):
+        return value.rsplit(":", 1)[-1] in removed
     return isinstance(value, str) and value in removed
 
 

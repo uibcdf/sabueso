@@ -1,5 +1,14 @@
 # Sabueso — Decision Log
 
+## Bind a catalytic comparison to three original statements (2026-12-15)
+
+`curated_catalytic_comparison@1` checks a located literature claim plus
+two original SABIO-RK parameter readings in that publication. Keep the
+claim on `literature.claims` with two typed references in `about`. Each
+reference binds a role, entry, parameter index and original assertion ID.
+The derived reading is local to a curated Card. Keep a missing or stale
+pair unresolved and never infer a comparison from co-publication.
+
 ## Change optional protein knowledge explicitly (2026-12-15)
 
 A getter answers from the selected Card. `protein_enrichment_scope@1` maps

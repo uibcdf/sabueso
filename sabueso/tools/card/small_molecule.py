@@ -26,7 +26,12 @@ from sabueso._private.smonitor.outcomes import report_outcomes, report_unanchore
 from sabueso.core.aggregator import build_card_from_mapping
 from sabueso.core.card import Card, make_card_id
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ConnectorError, RecordNotFoundError, SchemaError
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    RecordNotFoundError,
+    SchemaError,
+)
 from sabueso.core.merge import merge_mapping_results
 from sabueso.core.source_acquisition import capture_acquisitions
 from sabueso.mappings.molecule_identity import (
@@ -687,6 +692,8 @@ def ligand_deck(
     unichem: bool = False,
     unichem_client: Any | None = None,
     skip_digestion: bool = False,
+    *,
+    ligand_refs: str | list[str] | None = None,
 ) -> Deck:
     """Deck of the small molecules a protein card refers to, anchored at the InChIKey.
 
@@ -702,10 +709,39 @@ def ligand_deck(
 
     Every source outcome and every record without a standard InChIKey are recorded in
     ``deck.meta``. UniChem is off by default because it takes one request per molecule.
+
+    Supply exact ``ligand_refs`` to fetch only selected ChEMBL records and CCD
+    components. Tested forms stay separate from their parents. The structure
+    filter still applies. An unknown or excluded record fails before acquisition.
     """
     chembl_ids, codes, excluded_ligands = _protein_molecule_records(
         protein_card, structure_ligands
     )
+    selection = {}
+    if ligand_refs is not None:
+        allowed = {f"chembl:{code}" for code in chembl_ids}
+        allowed.update(f"pdb.ligand:{code}" for code in codes)
+        allowed.update(
+            r["object_ref"] for r in protein_card.relationships("has_bioactivity")
+        )
+        if not set(ligand_refs) <= allowed:
+            raise ArgumentError(
+                "Select only ChEMBL records or eligible CCD components on this protein Card.",
+                argument="ligand_refs",
+            )
+        chembl_ids = [
+            ref.split(":", 1)[1] for ref in ligand_refs if ref.startswith("chembl:")
+        ]
+        codes = [
+            ref.split(":", 1)[1] for ref in ligand_refs if ref.startswith("pdb.ligand:")
+        ]
+        selection = {
+            "selection": {
+                "rule": "selected_ligand_records@1",
+                "protein_ref": protein_card.pinned_ref(),
+                "records": list(ligand_refs),
+            }
+        }
     chembl_client, ccd_client, unichem_client = _clients(
         chembl_client, ccd_client, unichem_client if unichem else None
     )
@@ -725,6 +761,12 @@ def ligand_deck(
                  "detail": str(exc)}
             )  # fmt: skip
             continue
+        if ligand_refs is not None and not set(response.get(field) or {}) <= set(
+            requested
+        ):
+            raise SchemaError(
+                "Ligand response includes records outside the requested selection."
+            )
         sources.append(
             {
                 "source": name,
@@ -771,6 +813,7 @@ def ligand_deck(
                 for key in sorted(cards)
             },
             "kind": "protein_ligands",
+            **selection,
             "protein": protein_card.id,
             "identity_rule": IDENTITY_RULE,
             "sources": sources,

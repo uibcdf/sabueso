@@ -13,7 +13,7 @@ now combine captured observations while preserving each source's grouping.
 Defer a BindingSiteTile until an independently addressable record needs a
 separate lifecycle. [Mutation readings](../../docs/content/user/bioactivities.md#read-the-context-of-reported-mutations)
 index literal topics and preserve complete SKEMPI comparisons. The open
-step is a matched catalytic comparison. The retained SABIO-RK constructs
+step is to receive an independently documented catalytic comparison. The retained SABIO-RK constructs
 alone supply no explicit pairing. Keep them separate.
 
 [The property census](../../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
@@ -100,6 +100,10 @@ The [functional report](../../docs/content/user/bioactivities.md#what-effects-ar
 covers feature-scoped statements, explicit ligand roles and participant
 links within a kinetic entry. The [controls](../CHECKPOINT.md#tctim-ligands-and-activity)
 include the three TIM experiment contexts. The positional getters retain
-per-copy projection. Next evaluate explicit variant versus reference
-comparisons with matched reaction, conditions, endpoint and comparator.
+per-copy projection. [Selective ligand Decks](../../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
+retain the same BTS sites, measurements and actions with two record requests.
+[Curated pairs](../../docs/content/user/bioactivities.md#compare-two-source-linked-catalytic-measurements)
+use an explicit reference and variant parameter in the same cited publication.
+Synthetic positive and refusal cases cover the public contract. The original
+TcTIM entries lack the pair needed for a positive claim.
 A comment alone cannot assign a quantitative effect to one substitution.

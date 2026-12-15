@@ -1,5 +1,14 @@
 # Sabueso — Checkpoint
 
+## Ligand selection and catalytic comparisons
+
+[Selected ligands](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
+use exact protein records before acquisition. [Kinetic pairs](../docs/content/user/bioactivities.md#compare-two-source-linked-catalytic-measurements)
+are available through the local property census. The
+[tests](../tests/core/test_catalytic_comparisons_offline.py) use synthetic
+experiments. See the [coverage check](pending_proposals/ligand_source_review.md#december-15-coverage-check)
+for the separate OpenPLBind v2 reception.
+
 Current working-state checkpoint is **2026-12-15**. Start from `main` in
 Forgejo with `MolI_dev@3.14` and the [shared development data](README.md#shared-development-data).
 See [ONBOARDING](ONBOARDING.md) for project context and the November

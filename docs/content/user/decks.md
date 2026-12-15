@@ -434,6 +434,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. |  | `deck.proteins.mutation_effects()` |
 | `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. |  | `deck.proteins.interface_mutations()` |
 | `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. |  | `deck.proteins.kinetic_participants()` |
+| `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. |  | `deck.proteins.catalytic_comparisons()` |
 | `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. |  | `deck.proteins.functional_effects()` |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |

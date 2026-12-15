@@ -78,6 +78,48 @@ def find(report, record):
     return item
 
 
+def test_select_exact_records_before_acquiring_the_ligand_deck(tc, report):
+    calls = []
+
+    class ChEMBL(chembl.FixtureChEMBLClient):
+        def molecules(self, identifiers):
+            calls.append(list(identifiers))
+            return super().molecules(identifiers)
+
+    class CCD(pdb_ccd.FixtureCCDClient):
+        def components(self, identifiers):
+            calls.append(list(identifiers))
+            return super().components(identifiers)
+
+    subset = sab.ligand_deck(
+        tc,
+        ligand_refs=[BTS, BTS_CHEMBL, BTS],
+        chembl_client=ChEMBL(DATA),
+        ccd_client=CCD(DATA),
+    )
+    assert calls == [["CHEMBL1161789"], ["BTS"]]
+    assert len(subset.cards) == 1
+    assert subset.meta["selection"]["protein_ref"] == tc.pinned_ref()
+    assert subset.meta["selection"]["records"] == [BTS, BTS_CHEMBL]
+    exact = find(tc.ligand_report(subset), BTS)
+    original = find(report, BTS)
+    for key in ("sites", "site_status", "measurements", "reported_actions", "records"):
+        assert exact[key] == original[key]
+    assert {
+        link["member_index"]
+        for support in exact["identity"]["support"]
+        for link in support["deck_links"]
+    } == {0}
+
+
+@pytest.mark.parametrize(
+    "bad", [[], "BTS", "pdb.ligand:SO4", "chembl:CHEMBL9999999999", [BTS, None]]
+)
+def test_unknown_or_excluded_ligands_fail_before_any_read(tc, bad):
+    with pytest.raises(ArgumentError):
+        sab.ligand_deck(tc, ligand_refs=bad)
+
+
 def test_explicit_identity_links_assay_to_observed_site_on_two_chains(
     tc, ligands, report
 ):
