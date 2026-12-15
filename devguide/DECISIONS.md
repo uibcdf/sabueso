@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Read activity on the tested form (2026-12-14)
+
+`protein_ligand_report@1` uses Card entity links and supported
+`same_as` assertions on supplied small-molecule Cards. A parent name,
+assay value or common publication never transfers a site or an action.
+Separate unresolved records and conflicting anchors. Index original
+ChEMBL activity labels only after checking the activity and ligand.
+Preserve endpoint types, inequalities, unquantified records and uncertain
+measurement independence. The [example](CHECKPOINT.md#tctim-ligands-and-activity)
+distinguishes structural, family and biochemical observations.
+
 ## Verify declared reference intervals by copy (2026-12-14)
 
 For [#177](https://git.uibcdf.org/MolI/sabueso/issues/177),

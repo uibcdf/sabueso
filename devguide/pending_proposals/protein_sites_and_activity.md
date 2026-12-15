@@ -8,6 +8,11 @@ and source that support each statement. Keep all unlinked observations visible.
 
 ## Available now
 
+The [ligand report](../CHECKPOINT.md#tctim-ligands-and-activity)
+delivers the first site inventory and source-stated ChEMBL actions.
+Individual compound forms retain their assays, limits and publications.
+Keep the automated report separate from independent reading of articles.
+
 The [public example](../../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
 reads `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`
 and `catalytic_activity` together. Use `output="both"` and item-level citations.
@@ -67,5 +72,6 @@ A bare getter never initiates a search across linked ligands or experiments.
   class from keywords. Each affirmative answer must lead back to a cited
   statement or a documented versioned derivation.
 
-The first release of the positional getter covers the available reading.
-The consolidated view and activity-specific interpretation remain pending.
+The positional getters and per-form report cover the available records.
+Per-copy native projection remains on the getters. Linking an effect to
+a particular enzymatic reaction and interpreting mutations remain pending.

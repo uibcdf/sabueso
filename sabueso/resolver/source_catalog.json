@@ -6033,7 +6033,11 @@
       "temp_data/pdb_ccd_charge/pdb_ccd/SO4.json",
       "temp_data/pdb_ccd_charge/wire/SO4.graphql.json",
       "temp_data/pdb_ccd_charge/wire/SO4.request.json",
-      "temp_data/pdb_ccd/HEM.json"
+      "temp_data/pdb_ccd/HEM.json",
+      "temp_data/pdb_ccd/GOL.json",
+      "temp_data/pdb_ccd/HEX.json",
+      "temp_data/pdb_ccd/PEG.json",
+      "temp_data/pdb_ccd/PGE.json"
      ],
      "local_only": []
     },

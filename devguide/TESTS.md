@@ -1009,6 +1009,12 @@ hashes. The [1TCD control](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd)
 uses the separate local source bundle. Changing the source inventory
 also requires the registry and package-data checks.
 
+For ligand reports include `test_ligand_report_offline.py`, ligand sites,
+Deck and identity explanations, activity target scope and classification,
+measurement identity, source acquisition, argument and fixture controls.
+Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
+unknown sites and missing support. Check the HTML and TSV export.
+
 For construct correspondence include `test_construct_comparison_offline.py`,
 RefSeq Cards and structural references, assembly candidates and source
 support, operator and occurrence checks, Card location, molecular query,

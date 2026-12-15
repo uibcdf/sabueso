@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TcTIM · Ligands and activity | Sabueso</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto;padding:2.5rem 4%;max-width:1440px;font:17px/1.5 system-ui;color:#193543;background:#f7faf9}
+h1 {font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.16;letter-spacing:-.03em;margin:.6rem 0}
+h2,summary {font-weight:600} a,summary {color:#006759}
+header {max-width:82ch} small {display:block;color:#47616e;margin:.35em 0}
+form {display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem 0}
+input,select,button {font:inherit;background:white;color:inherit;border:1px solid #819aa3;padding:.48rem;border-radius:.28rem;max-width:100%}
+input {width:26rem} button,summary {cursor:pointer}
+output {font-weight:700;margin-left:auto}
+section {overflow:auto;border:1px solid #dae3e1;max-height:68vh;background:white}
+table {width:100%;border-collapse:collapse;text-align:left;font-size:.96rem;min-width:820px}
+th,td {padding:.9rem;vertical-align:top;overflow-wrap:anywhere}
+th {position:sticky;top:0;background:#173e49;color:white}
+th:first-child {width:28%} th:nth-child(2){width:26%} th:nth-child(3){width:15%}
+td {border-bottom:1px solid #dce9e5}
+tr:hover {background:#ecf6f1} details {margin:.25rem 0}
+footer {font-size:.92rem;max-width:100ch;color:#415966}
+</style>
+<header>
+<strong>SABUESO &nbsp; / &nbsp; <a href="https://www.uniprot.org/uniprotkb/P52270/entry">P52270</a></strong>
+<h1>TcTIM · Ligands and activity</h1>
+<p><i>Trypanosoma cruzi</i> triosephosphate isomerase. Each row follows a tested form or structural component.
+Expand a measurement to read the assay and publication. Positions use UniProt numbering.</p>
+<details><summary>Protein annotations and family sites</summary><ul><!-- annotations --></ul></details>
+</header>
+<form id="controls">
+<input type="search" id="search" aria-label="Search records" placeholder="Ligand, PDB, assay, residue or PMID">
+<select id="filter" aria-label="Filter by report">
+<option value="">All records</option><option value="reported">Site reported</option>
+<option value="not_linked">No linked site</option><option value="INHIBITOR">Explicit inhibitor</option>
+<option value="Kd">Kd reported</option><option value="IC50">IC50 reported</option>
+<option value="Inhibition">Inhibition percentage reported</option>
+</select>
+<button type="reset">Reset</button><output id="count" aria-live="polite"></output>
+</form>
+<section aria-label="Ligand results" tabindex="0">
+<table>
+<thead><tr><th>Source identifiers</th><th>Contacts by component</th><th>Stated action</th><th>Source measurements</th></tr></thead>
+<tbody><!-- entries --></tbody>
+</table>
+</section>
+<footer>
+<p>Source scope · Six PDBe-KB components across deposits. Only 1SUX has detailed RCSB context here.
+Positions can span entries and copies. A missing link leaves the site unknown. A contact or a screening result alone cannot establish inhibition.
+Only explicit ChEMBL actions appear in the action column. Kd measures dissociation. IC50 describes an assay response.
+Records from different providers may describe the same experiment.</p>
+<p>Offline example · UniProt Consortium, PDBe-KB, RCSB PDB and wwPDB, InterPro 110.0 and CDD,
+ChEMBL 37, BindingDB and UniChem. See the
+<a href="https://git.uibcdf.org/MolI/sabueso/src/branch/main/temp_data/NOTICE.md">source dates, credits and terms</a>.
+ChEMBL and BindingDB data retained under CC BY-SA 3.0. Rule protein_ligand_report@1.</p>
+</footer>
+<script>
+const search = document.querySelector('#search'), filter = document.querySelector('#filter');
+const rows = Array.from(document.querySelectorAll('tbody tr'));
+function update() {
+  let n = 0;
+  const key = search.value.toLowerCase().trim();
+  for (const row of rows) {
+    row.hidden = (filter.value && !row.dataset.tags.split(' ').includes(filter.value))
+      || !row.textContent.toLowerCase().includes(key);
+    if (!row.hidden) n++;
+  }
+  document.querySelector('#count').textContent = n + ' of ' + rows.length;
+  document.querySelector('section').scrollTop = 0;
+}
+document.querySelector('form').addEventListener('input', update);
+document.querySelector('form').addEventListener('reset', () => setTimeout(update));
+document.querySelector('form').addEventListener('submit', event => event.preventDefault());
+update();
+</script>
+</html>

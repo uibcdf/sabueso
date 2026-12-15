@@ -1,0 +1,164 @@
+"""Reproduce the TcTIM ligand report offline from the public checkout fixtures."""
+
+import argparse
+import csv
+from html import escape
+from pathlib import Path
+
+import sabueso as sab
+from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
+from sabueso.tools.db import bindingdb, chembl, interpro, pdb_ccd, pdbe_kb, unichem
+
+
+def read(fixtures):
+    molecules = chembl.FixtureChEMBLClient(fixtures)
+    card = sab.get_card(
+        "P52270",
+        resolver=EntityResolver(
+            FixtureUniProtClient(fixtures), rcsb_client=FixtureRCSBClient(fixtures)
+        ),
+        structures=["1SUX"],
+        ligand_sites=True,
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(fixtures),
+        family_sites=True,
+        interpro_client=interpro.FixtureInterProClient(fixtures),
+        chembl={},
+        chembl_client=molecules,
+        bindingdb={},
+        bindingdb_client=bindingdb.FixtureBindingDBClient(fixtures),
+        unichem_client=unichem.FixtureUniChemClient(fixtures),
+    )
+    deck = sab.ligand_deck(
+        card,
+        structure_ligands="all",
+        chembl_client=molecules,
+        ccd_client=pdb_ccd.FixtureCCDClient(fixtures),
+    )
+    return card.ligand_report(deck)
+
+
+def rows(report):
+    """One line per source record, keeping structural-only observations visible."""
+    for item in report["items"]:
+        contacts = [
+            f"{s['ligand_ref']} ({', '.join(s['structures'])}) "
+            + ", ".join(map(str, s["positions"] or []))
+            for s in item["sites"]
+        ]
+        for m in item["measurements"] or [{}]:
+            assay, doc = m.get("assay_record") or {}, m.get("document_record") or {}
+            yield {
+                "ligand": item["ligand_ref"],
+                "records": " | ".join(item["records"]),
+                "names": " | ".join(item["names"]),
+                "site_status": item["site_status"],
+                "contacts": " | ".join(contacts),
+                "action": (m.get("reported_action") or {}).get("action_type"),
+                "tested_form": m.get("molecule_ref"),
+                "parent": m.get("parent_ref"),
+                "endpoint": m.get("type"),
+                "relation": m.get("relation"),
+                "value": m.get("value"),
+                "unit": m.get("units"),
+                "result": m.get("result_status"),
+                "provider": m.get("source"),
+                "activity": m.get("activity_id"),
+                "assay": m.get("assay"),
+                "assay_description": assay.get("description"),
+                "PMID": doc.get("pubmed"),
+                "DOI": doc.get("doi"),
+                "group": m.get("group"),
+                "relationship": m.get("relationship_id"),
+                "activity_assertions": " | ".join(m.get("source_assertion_ids", [])),
+                "site_assertions": " | ".join(
+                    a for s in item["sites"] for a in s["source_assertion_ids"]
+                ),
+            }
+
+
+def _result(m):
+    if m["result_status"] != "quantified":
+        return m["type"] + " · " + m["result_status"].replace("_", " ")
+    return f"{m['type']} {m['relation'] or ''} {m['value']:g} {m['units']}"
+
+
+def _entry(item):
+    def text(values):
+        return "<br>".join(escape(str(v)) for v in values)
+
+    records = text(item["records"])
+    sites = text(
+        f"{', '.join(s['structures'])} · {', '.join(map(str, s['positions'] or []))}"
+        for s in item["sites"]
+    )
+    details = []
+    tags = {item["site_status"], *item["reported_actions"]}
+    for m in item["measurements"]:
+        if m["result_status"] == "quantified":
+            tags.add(m["type"])
+        doc = m["document_record"] or {}
+        pmid = str(doc.get("pubmed") or "")
+        link = (
+            f'<a href="https://pubmed.ncbi.nlm.nih.gov/{pmid}/">PMID {pmid}</a>'
+            if pmid.isdecimal()
+            else ""
+        )
+        assay = m["assay_record"] or {}
+        details.append(
+            f"<details><summary>{escape(_result(m))} · {escape(m['source'])}</summary>"
+            f"{text([m['molecule_ref'], assay.get('description') or 'Protocol unavailable', m['assay'] or m['activity_id']])} {link}</details>"
+        )
+    return (
+        f'<tr data-tags="{escape(" ".join(sorted(tags)))}">'
+        f"<td><strong>{records}</strong><small>{text(item['names'])}</small></td>"
+        f"<td>{sites or 'No site linked'}</td><td>{text(item['reported_actions']) or '—'}</td>"
+        f"<td>{''.join(details) or 'No assay linked'}</td></tr>"
+    )
+
+
+def export(report, directory):
+    directory.mkdir(parents=True, exist_ok=True)
+    data = list(rows(report))
+    with (directory / "tctim.tsv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=data[0], delimiter="\t")
+        writer.writeheader()
+        writer.writerows(data)
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    items = sorted(
+        report["items"],
+        key=lambda i: (not i["sites"], not i["reported_actions"], i["records"]),
+    )
+    annotations = "".join(
+        "<li>"
+        + escape((a["description"] or a["kind"]).replace("_", " "))
+        + " · "
+        + escape(a["source"])
+        + " · "
+        + ", ".join(map(str, a["positions"] or []))
+        + "</li>"
+        for a in report["annotated_sites"]
+    )
+    page = template.replace("<!-- annotations -->", annotations).replace(
+        "<!-- entries -->", "\n".join(map(_entry, items))
+    )
+    (directory / "tctim.html").write_text(page, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output", type=Path, help="Write HTML and TSV files in this directory."
+    )
+    args = parser.parse_args()
+    report = read(Path("temp_data"))
+    for item in report["items"]:
+        if (
+            item["sites"]
+            or item["reported_actions"]
+            or item["ligand_ref"] in report["by_endpoint"]["Kd"]
+        ):
+            print(item["records"], item["site_status"], item["reported_actions"])
+            for m in item["measurements"]:
+                print(" ", _result(m), m["source"], m["assay"] or m["activity_id"])
+    if args.output:
+        export(report, args.output)

@@ -1,5 +1,68 @@
 # Bioactivities of a protein
 
+## Which ligands have a reported site, activity or affinity?
+
+Choose the sources when building the protein Card. The optional ligand
+Deck supplies additional chemical identities. Building it can request many
+records. The report itself reads only retained data.
+
+```python
+import sabueso as sab
+
+card = sab.get_card(
+    "P52270",
+    ligand_sites=True,
+    family_sites=True,
+    structures=["1SUX"],
+    chembl={},
+)
+molecules = sab.ligand_deck(card, structure_ligands="all")
+report = card.ligand_report(molecules)
+by_ref = {item["ligand_ref"]: item for item in report["items"]}
+
+for site in report["annotated_sites"]:
+    print(site["source"], site["kind"], site["description"], site["positions"])
+for item in report["items"]:
+    for site in item["sites"]:
+        print(item["records"], site["structures"], site["positions"], site["instances"])
+inhibitors = [by_ref[ref] for ref in report["by_action"].get("INHIBITOR", [])]
+for ref in report["by_endpoint"].get("Kd", []):
+    ligand = by_ref[ref]
+    for m in ligand["measurements"]:
+        if m["type"] == "Kd":
+            print(ligand["names"], m["relation"], m["normalized"])
+            print(m["assay_record"], m["document_record"], ligand["site_status"])
+```
+
+Use `card.ligand_report()` to work with the protein's own identity links.
+Add `bindingdb={}` to the protein request for another measurement source.
+Inspect `coverage`, `identity_sources` and `excluded` before interpreting
+a missing record.
+
+| Question | Where to look |
+| --- | --- |
+| Which sites are annotated? | `annotated_sites` includes UniProt ligands, catalytic roles and optional InterPro family annotations. A generic substrate stays on its original annotation. |
+| Which form was tested? | Each measurement keeps its exact `molecule_ref` and optional `parent_ref`. Parent grouping in the bioactivity summary can give a different count. |
+| Where is a site reported? | `sites` holds PDBe-KB aggregates, `structures` holds RCSB instances, `annotations` holds exact ChEBI-linked annotations and `engagements` holds curated reports. `site_status` is `reported` for positions or `reported_unmapped` for a site without placed positions. |
+| What if no site is linked? | `not_linked` means the search supplied sites but no link to this record. Other states include `not_queried`, `unavailable`, `partial`, `not_stated` and `conflicting_identity`. None establishes that a site is absent. |
+| What does the action index cover? | Explicit ChEMBL action labels with support in the original activity. An IC50 or screen alone leaves the action unassigned. Check the variant, target and protocol in `assay_record`. |
+| What does the endpoint index cover? | Quantified results. Kd is a dissociation constant, Ki an inhibition constant and IC50 an assay-dependent concentration. Keep the relation, range, uncertainty and units. Check `result_status` for unquantified records. |
+
+In [1SUX](https://www.rcsb.org/structure/1SUX), BTS contacts Arg71 and
+Phe75 on A and Tyr102 on B. The [original study](https://pubmed.ncbi.nlm.nih.gov/15321726/)
+discusses inactivation at the dimer interface. ChEMBL activity 24815542
+cites a [separate assay](https://pubmed.ncbi.nlm.nih.gov/35189560/)
+reporting IC50 = 33 µM.
+
+For methylbrevifolin carboxylate (CHEMBL567076), ChEMBL 37 records
+Kd = 10.4 µM and IC50 = 6.5 µM in different assays. The
+[publication](https://pubmed.ncbi.nlm.nih.gov/19733070/) describes a
+docking model. The retained structural records have no linked site for
+this compound. The discussion of the articles here is a separate reading.
+Sabueso does not mine the text automatically.
+
+## Read measured bioactivities
+
 Measured bioactivities come from ChEMBL, BindingDB and PubChem BioAssay, and from papers
 a curator reads ({doc}`literature_and_curation`).
 

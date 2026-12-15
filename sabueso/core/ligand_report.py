@@ -1,0 +1,322 @@
+"""A local reading of protein sites, tested forms and stated pharmacological actions."""
+
+from collections import defaultdict
+from copy import deepcopy
+from re import fullmatch
+
+from sabueso._private.argdigest.argument.ligand_deck import digest_ligand_deck
+from sabueso.mappings.molecule_identity import is_standard_inchikey, linked_records
+
+from .errors import ArgumentError
+from .ligand_sites import _structure_statements
+from .source_assertion_store import generate_source_assertion_id
+
+RULE = "protein_ligand_report@1"
+_AREAS = {
+    "features_positional.active_site",
+    "features_positional.binding_site",
+    "features_positional.family_site",
+    "relationships.has_ligand_site",
+    "relationships.has_structure (entry details)",
+    "relationships.has_bioactivity",
+    "relationships.engages",
+}
+_ENDPOINTS = {
+    "Kd": "dissociation_constant",
+    "Ki": "inhibition_constant",
+    "IC50": "half_maximal_inhibition",
+    "EC50": "half_maximal_effect",
+    "Inhibition": "inhibition_readout",
+}
+
+
+def _original(card, key, path):
+    fact = card.source_assertion_store.get(key)
+    if not fact or fact.get("id") != key or fact.get("field_path") != path:
+        return None
+    source, value = fact.get("source"), fact.get("asserted_value")
+    if not isinstance(source, dict) or not isinstance(value, dict):
+        return None
+    if key != generate_source_assertion_id(
+        source.get("name"), source.get("record_id"), path, value
+    ):
+        return None
+    return fact
+
+
+def _identity_links(deck):
+    """Check that each bridge between records refers to the same exact anchor."""
+    links = defaultdict(list)
+    if deck is None:
+        return links
+    for member, molecule in enumerate(deck.cards):
+        anchor = (molecule.id or "").removeprefix("sabueso:small_molecule:")
+        if not anchor.startswith("inchikey:") or not is_standard_inchikey(anchor[9:]):
+            continue
+        for rel in molecule.relationships("same_as", object_ref=anchor):
+            record = rel["subject_ref"]
+            support = []
+            for key in rel["source_assertion_ids"]:
+                fact = _original(molecule, key, "relationships.same_as")
+                if not fact:
+                    continue
+                value = fact["asserted_value"]
+                if value.get("object_ref") != anchor:
+                    continue
+                if fact["source"]["name"] == "UniChem":
+                    namespace, _, code = record.partition(":")
+                    if code not in linked_records(value).get(namespace, ()):
+                        continue
+                elif fact["subject_ref"] != record:
+                    continue
+                support.append(key)
+            if support:
+                links[record].append(
+                    {
+                        "member_index": member,
+                        "anchor": anchor,
+                        "relationship_id": rel["id"],
+                        "source_assertion_ids": support,
+                    }
+                )
+    return links
+
+
+def _identities(card, deck, records):
+    """Partition the observed records. Never transfer a site to an assay parent."""
+    glossary = {}
+    for key, info in card.entities().items():
+        if info["entity_type"] == "small_molecule":
+            for ref in [key, *info["records"]]:
+                glossary[ref] = (key, info)
+    links = _identity_links(deck)
+    groups = {}
+    for ref in sorted(records):
+        key, info = glossary.get(ref, (ref, {}))
+        aliases = sorted({key, *info.get("records", ())})
+        evidence = [dict(link, record=r) for r in aliases for link in links.get(r, ())]
+        anchors = {r for r in aliases if r.startswith("inchikey:")}
+        anchors.update(link["anchor"] for link in evidence)
+        conflict = len(anchors) > 1
+        # Competing anchors must not produce an implicit chemical equivalence.
+        group = ref if conflict else next(iter(anchors), key)
+        row = groups.setdefault(
+            group,
+            {
+                "ligand_ref": group,
+                "records": [],
+                "names": [],
+                "identity": {
+                    "status": "conflicting"
+                    if conflict
+                    else "anchored"
+                    if anchors
+                    else "source_records",
+                    "anchors": sorted(anchors),
+                    "support": [],
+                },
+            },
+        )
+        row["records"].append(ref)
+        if not conflict:
+            row["names"] = sorted(set(row["names"]).union(info.get("names", ())))
+        if not any(v["key"] == key for v in row["identity"]["support"]):
+            row["identity"]["support"].append(
+                {
+                    "key": key,
+                    "aliases": aliases,
+                    "resolution": info.get("identity"),
+                    "deck_links": evidence,
+                }
+            )
+    return groups
+
+
+def _action(card, rel):
+    """Index only explicit actions on the original, corresponding activity."""
+    q = rel["qualifiers"]
+    action = q["measurement"].get("action_type")
+    if not isinstance(action, dict) or not isinstance(action.get("action_type"), str):
+        return None
+    for key in rel["source_assertion_ids"]:
+        fact = _original(card, key, "relationships.has_bioactivity")
+        if not fact:
+            continue
+        original = fact["asserted_value"]
+        activity = original.get("activity") or {}
+        if (
+            fact["source"]["name"] == "ChEMBL"
+            and isinstance(activity, dict)
+            and q.get("activity_id") is not None
+            and original.get("object_ref") == rel["object_ref"]
+            and activity.get("activity_id") == q.get("activity_id")
+            and activity.get("action_type") == action
+        ):
+            return {**action, "source_assertion_id": key}
+    return None
+
+
+def _measurements(card, view, relationships):
+    for item in view["items"]:
+        for reading in item["measurements"]:
+            rel = relationships[reading["relationship_id"]]
+            q = rel["qualifiers"]
+            yield {
+                **reading,
+                "endpoint_kind": _ENDPOINTS.get(reading["type"], "other"),
+                "result_status": "quantified"
+                if reading["value"] is not None
+                else "not_determined"
+                if reading["class"] == "not_determined"
+                else "not_quantified",
+                "reported_action": _action(card, rel),
+                "parent_ref": q.get("parent_molecule"),
+                "assay_record": q.get("assay"),
+                "document_record": q.get("document"),
+                "reported_measurement": q["measurement"],
+                "source_assertion_ids": rel["source_assertion_ids"],
+            }
+
+
+def _annotation_ref(site):
+    # A label distinguishes sites. It is never a compound identifier.
+    ligand = site.get("ligand") or {}
+    code = ligand.get("id")
+    if isinstance(code, str) and (
+        match := fullmatch(r"(?:ChEBI:)?CHEBI:([0-9]+)", code)
+    ):
+        return "chebi:" + match[1]
+    return None
+
+
+def _structure_records(card, relationships):
+    codes = {
+        ligand["comp_id"]
+        for rel in card.relationships("has_structure")
+        for ligand in rel["qualifiers"].get("ligands") or ()
+        if ligand.get("comp_id")
+    }
+    for code in sorted(codes):
+        _, instances, identifiers = _structure_statements(card, code)
+        for key in identifiers:
+            rel = relationships[key]
+            yield {
+                "ligand_ref": f"pdb.ligand:{code}",
+                "structure_ref": rel["object_ref"],
+                "relationship_id": key,
+                "source_assertion_ids": rel["source_assertion_ids"],
+                "instances": [i for i in instances if i["relationship_id"] == key],
+            }
+
+
+def _site_status(item, coverage):
+    if any(
+        site["positions"]
+        for site in item["sites"] + item["annotations"] + item["engagements"]
+    ) or any(
+        i["positions"] for entry in item["structures"] for i in entry["instances"]
+    ):
+        return "reported"
+    if item["sites"] or item["annotations"] or item["engagements"]:
+        return "reported_unmapped"
+    if item["identity"]["status"] == "conflicting":
+        return "conflicting_identity"
+    # A missing match is scoped specifically to the structural site search.
+    state = next(
+        (
+            row["state"]
+            for row in coverage
+            if row["area"] == "relationships.has_ligand_site"
+            and row["source"] == "PDBe-KB"
+        ),
+        "not_queried",
+    )
+    return "not_linked" if state == "known" else state
+
+
+def ligand_report(card, deck):
+    """Combine retained observations on one protein, without acquiring related Cards."""
+    digest_ligand_deck(deck)
+    if card.meta.get("entity_type") != "protein":
+        raise ArgumentError(
+            "A ligand report requires a protein Card.", argument="protein_card"
+        )
+    sites = card.ligand_sites()
+    bio = card.bioactivities()
+    relationships = {r["id"]: r for r in card.relationships()}
+    coverage = [r for r in card.knowledge_state()["rows"] if r["area"] in _AREAS]
+    by_ref = defaultdict(lambda: defaultdict(list))
+    for key in ("items", "curated_engagements"):
+        for site in sites[key]:
+            rel = relationships[site["relationship_id"]]
+            field = "sites" if key == "items" else "engagements"
+            by_ref[site["ligand_ref"]][field].append(
+                {**site, "source_assertion_ids": rel["source_assertion_ids"]}
+            )
+    for annotation in sites["annotated_sites"]:
+        if ref := _annotation_ref(annotation):
+            by_ref[ref]["annotations"].append(annotation)
+    for structure in _structure_records(card, relationships):
+        by_ref[structure["ligand_ref"]]["structures"].append(structure)
+    for row in _measurements(card, bio, relationships):
+        by_ref[row["molecule_ref"]]["measurements"].append(row)
+
+    groups = _identities(card, deck, by_ref)
+    actions = defaultdict(list)
+    endpoints = defaultdict(list)
+    for ref, item in sorted(groups.items()):
+        for field in (
+            "sites",
+            "annotations",
+            "structures",
+            "engagements",
+            "measurements",
+        ):
+            item[field] = [
+                row for record in item["records"] for row in by_ref[record][field]
+            ]
+        item["site_status"] = _site_status(item, coverage)
+        item["names"] = sorted(
+            set(item["names"]).union(
+                name
+                for site in item["annotations"]
+                if (name := site["ligand"].get("name"))
+            )
+        )
+        item["reported_actions"] = sorted(
+            {
+                row["reported_action"]["action_type"]
+                for row in item["measurements"]
+                if row["reported_action"]
+            }
+        )
+        for action in item["reported_actions"]:
+            actions[action].append(ref)
+        for endpoint in sorted(
+            {
+                r["type"]
+                for r in item["measurements"]
+                if r["type"] and r["result_status"] == "quantified"
+            }
+        ):
+            endpoints[endpoint].append(ref)
+    return deepcopy(
+        {
+            "rule": RULE,
+            "card_ref": card.pinned_ref(),
+            "ligand_deck_snapshot": deck.snapshot_id() if deck is not None else None,
+            "identity_sources": deck.meta.get("sources", [])
+            if deck is not None
+            else [],
+            "canonical_reference": sites["canonical_reference"],
+            "annotated_sites": sites["annotated_sites"],
+            "items": [groups[ref] for ref in sorted(groups)],
+            "by_action": dict(actions),
+            "by_endpoint": dict(endpoints),
+            "coverage": coverage,
+            "excluded": bio["excluded"],
+            "target_selection": bio["target_selection"],
+            "measurement_identity": bio["measurement_identity"],
+            "classification": bio["classification"],
+        }
+    )

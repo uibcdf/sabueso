@@ -2462,6 +2462,58 @@
       "basis": "Original UniProtKB record for Q10657 in the public partial and full reference controls for Sabueso #177. Retrieved 2026-12-15 UTC.",
       "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
       "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/pdb_ccd/GOL.json",
+      "source_id": "pdb_ccd",
+      "sha256": "b75a310e8f7d767186061246d90b8178319f36bdc44a1e74f6f3bba8328ce4ca",
+      "bytes": 390,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public CCD component GOL from RCSB GraphQL. Decoded and re-encoded for the P52270 ligand report, 2026-12-15 UTC. Credit wwPDB and RCSB PDB.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/pdb_ccd/HEX.json",
+      "source_id": "pdb_ccd",
+      "sha256": "c69a02428d515faa4cea9b0d854efc7dd4a0741a28801ffddefe68537167f6fb",
+      "bytes": 378,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public CCD component HEX from RCSB GraphQL. Decoded and re-encoded for the P52270 ligand report, 2026-12-15 UTC. Credit wwPDB and RCSB PDB.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/pdb_ccd/PEG.json",
+      "source_id": "pdb_ccd",
+      "sha256": "56f25d80e4bfb040b83c8a2ffa8840f0ffa088f0994ce26adc8283a1b59fd49b",
+      "bytes": 405,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public CCD component PEG from RCSB GraphQL. Decoded and re-encoded for the P52270 ligand report, 2026-12-15 UTC. Credit wwPDB and RCSB PDB.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8",
+      "decision_reviewed": "2026-12-14"
+    },
+    {
+      "path": "temp_data/pdb_ccd/PGE.json",
+      "source_id": "pdb_ccd",
+      "sha256": "3643e21a2ecd420bf8ec6ebc760b23791f5e48d3d77fe12fb549247276316a2c",
+      "bytes": 416,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public CCD component PGE from RCSB GraphQL. Decoded and re-encoded for the P52270 ligand report, 2026-12-15 UTC. Credit wwPDB and RCSB PDB.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8",
+      "decision_reviewed": "2026-12-14"
     }
   ],
   "local_qualification_tests": {

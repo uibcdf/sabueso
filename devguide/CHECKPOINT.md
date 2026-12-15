@@ -8,6 +8,33 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## TcTIM ligands and activity
+
+The [report](../docs/content/user/bioactivities.md) and
+[offline export](../examples/user_journeys/tctim_ligands.py) use P52270.
+On 2026-12-14 in Mexico City, the online read and disconnected replay
+of ChEMBL 37, UniProt, PDBe-KB, RCSB, CCD and InterPro 111.0 returned
+493 activity rows, including 185 undetermined results. Six structural
+components had sites, nine tested forms had an explicit inhibitor action,
+20 had IC50 values or bounds and one had Kd. The [1SUX](https://www.rcsb.org/structure/1SUX)
+contact linked BTS to CHEMBL1161789 through the supported CCD identity.
+
+The [offline controls](../tests/core/test_ligand_report_offline.py)
+include InterPro 110.0 and 17 additional BindingDB records. The 262 rows
+are forms or source records. Of these, 257 have assay records and six have
+structural sites, with BTS in both. There are 21 entries with IC50.
+BindingDB 50597994 links to CHEMBL5221269, the parent of tested
+CHEMBL5172018. Preserve both even though the reported values and publication
+agree. The mixed input exposed 16 BindingDB identifiers being sent to
+ChEMBL by `ligand_deck`. The client now receives only ChEMBL identifiers.
+
+The [shared data](README.md#shared-development-data) path
+`local_data/validation/tctim-ligands-2026-12-14` contains the offline
+HTML and TSV plus a separate online RetrievalArchive and replay instructions.
+The SHA-256 of `SHA256SUMS` is
+`f22b3fed90ebe07ec63d957423e4189e3703c7f5fa1d9fd010b5dbf15993d3f5`.
+Ten filter and search checks passed in Qt WebEngine 6.11.2 offscreen.
+
 ## Interfaces from captured assemblies
 
 The [interface Tile](../docs/content/user/sites_and_interfaces.md#keep-one-interface-as-a-tile)

@@ -1288,6 +1288,24 @@ class Card:
         )
 
     @arg_digest()
+    def ligand_report(
+        self,
+        ligand_deck: Any | None = None,
+        *,
+        skip_digestion: bool = False,
+    ) -> Dict[str, Any]:
+        """Read reported sites, actions and direct-target measurements by ligand.
+
+        Read only retained records. Optionally supply the result of
+        ``sabueso.ligand_deck(card, structure_ligands="all")`` to connect
+        chemical records through supported identities. A tested compound
+        need not bind. Missing site links describe only this reading.
+        """
+        from .ligand_report import ligand_report
+
+        return ligand_report(self, ligand_deck)
+
+    @arg_digest()
     def ligand_sites(
         self,
         *,

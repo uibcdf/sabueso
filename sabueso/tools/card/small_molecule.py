@@ -608,19 +608,20 @@ def _expand(chembl_client, ccd_client, chembl, ccd, linked, enrichments):
 STRUCTURE_LIGAND_MODES = ("of_interest", "all")
 
 
-def _parent_id(rel: Dict[str, Any]) -> str:
-    ref = rel["qualifiers"].get("parent_molecule") or rel["object_ref"]
-    return ref.split(":", 1)[1]
-
-
 def _protein_molecule_records(protein_card: Card, structure_ligands: str | None):
     """ChEMBL parent ids, PDB component codes, and the structure ligands left out."""
     if structure_ligands not in (*STRUCTURE_LIGAND_MODES, None, False):
         raise ValueError(
             f"structure_ligands must be one of {STRUCTURE_LIGAND_MODES} or None"
         )
+    # A BindingDB monomer, PubChem CID or curated InChIKey is not a
+    # ChEMBL molecule identifier. Preserve its original record on the protein.
+    parents = {
+        rel["qualifiers"].get("parent_molecule") or rel["object_ref"]
+        for rel in protein_card.relationships("has_bioactivity")
+    }
     chembl_ids = sorted(
-        {_parent_id(rel) for rel in protein_card.relationships("has_bioactivity")}
+        ref.removeprefix("chembl:") for ref in parents if ref.startswith("chembl:")
     )
     seen: Dict[str, Dict[str, Any]] = {}
     for rel in protein_card.relationships("has_structure"):

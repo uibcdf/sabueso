@@ -1,0 +1,299 @@
+"""Public TcTIM controls for per-form sites, activity and source coverage."""
+
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+import sabueso as sab
+from sabueso.core.card import Card
+from sabueso.core.deck import Deck
+from sabueso.core.errors import ArgumentError
+from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
+from sabueso.tools.db import bindingdb, chembl, interpro, pdb_ccd, pdbe_kb, unichem
+
+DATA = Path("temp_data")
+BTS = "pdb.ligand:BTS"
+BTS_CHEMBL = "chembl:CHEMBL1161789"
+MBC = "chembl:CHEMBL567076"
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch):
+    def blocked(*args, **kwargs):
+        pytest.fail("A retained ligand report attempted a remote read")
+
+    monkeypatch.setattr("socket.socket.connect", blocked)
+
+
+def protein(**kwargs):
+    return sab.get_card(
+        "P52270",
+        resolver=EntityResolver(
+            FixtureUniProtClient(DATA), rcsb_client=FixtureRCSBClient(DATA)
+        ),
+        **kwargs,
+    )
+
+
+@pytest.fixture(scope="module")
+def tc():
+    return protein(
+        chembl={},
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        bindingdb={},
+        bindingdb_client=bindingdb.FixtureBindingDBClient(DATA),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+        ligand_sites=True,
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+        structures=["1SUX"],
+        family_sites=True,
+        interpro_client=interpro.FixtureInterProClient(DATA),
+    )
+
+
+@pytest.fixture(scope="module")
+def ligands(tc):
+    class CheckedChEMBL(chembl.FixtureChEMBLClient):
+        def molecules(self, chembl_ids):
+            assert len(chembl_ids) == 256
+            assert all(code.startswith("CHEMBL") for code in chembl_ids)
+            return super().molecules(chembl_ids)
+
+    return sab.ligand_deck(
+        tc,
+        structure_ligands="all",
+        chembl_client=CheckedChEMBL(DATA),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+    )
+
+
+@pytest.fixture(scope="module")
+def report(tc, ligands):
+    return tc.ligand_report(ligands)
+
+
+def find(report, record):
+    (item,) = [i for i in report["items"] if record in i["records"]]
+    return item
+
+
+def test_explicit_identity_links_assay_to_observed_site_on_two_chains(
+    tc, ligands, report
+):
+    assert report["rule"] == "protein_ligand_report@1"
+    assert report["card_ref"] == tc.pinned_ref()
+    assert report["ligand_deck_snapshot"] == ligands.snapshot_id()
+    assert [s["missing"] for s in report["identity_sources"]] == [[], []]
+    assert [s["requested"] for s in report["identity_sources"]] == [256, 6]
+    assert len(report["items"]) == 262
+    assert Counter(i["site_status"] for i in report["items"]) == {
+        "reported": 6,
+        "not_linked": 256,
+    }
+    item = find(report, BTS)
+    assert item["records"] == ["bindingdb:50597989", BTS_CHEMBL, BTS]
+    assert item["reported_actions"] == ["INHIBITOR"]
+    assert item["ligand_ref"] in report["by_action"]["INHIBITOR"]
+    assert item["identity"]["status"] == "anchored"
+    assert {
+        link["record"]
+        for entry in item["identity"]["support"]
+        for link in entry["deck_links"]
+    } == {BTS, BTS_CHEMBL}
+    (site,) = item["sites"]
+    assert site["positions"] == [71, 75, 102]
+    assert site["source_assertion_ids"]
+    assert site["structures"] == ["pdb:1SUX"]
+    assert site["instances"][0]["chains"] == ["A", "B"]
+    assert {m["source"] for m in item["measurements"]} == {"ChEMBL", "BindingDB"}
+    (record,) = [m for m in item["measurements"] if m["reported_action"]]
+    assert record["document_record"]["pubmed"] == "35189560"
+    assert record["assay"] == "CHEMBL5138431"
+    assert (
+        record["reported_action"]["source_assertion_id"]
+        in record["source_assertion_ids"]
+    )
+    assert record["endpoint_kind"] == "half_maximal_inhibition"
+    assert record["normalized"].to("micromolar").magnitude == pytest.approx(33)
+    assert len(report["by_action"]["INHIBITOR"]) == 9
+    assert len(report["by_endpoint"]["IC50"]) == 21
+    assert "Ki" not in report["by_endpoint"]
+
+
+def test_affinity_activity_and_unreported_action_are_distinct(report):
+    item = find(report, MBC)
+    assert item["site_status"] == "not_linked"
+    assert item["reported_actions"] == []
+    assert report["by_endpoint"]["Kd"] == [item["ligand_ref"]]
+    kd = next(m for m in item["measurements"] if m["type"] == "Kd")
+    ic50 = next(m for m in item["measurements"] if m["type"] == "IC50")
+    assert kd["endpoint_kind"] == "dissociation_constant"
+    assert kd["normalized"].to("micromolar").magnitude == pytest.approx(10.4)
+    assert (
+        kd["document_record"]["pubmed"]
+        == ic50["document_record"]["pubmed"]
+        == "19733070"
+    )
+    assert ic50["normalized"].to("micromolar").magnitude == pytest.approx(6.5)
+    assert kd["assay"] != ic50["assay"]
+    rows = [m for i in report["items"] for m in i["measurements"]]
+    assert len(rows) == len({m["relationship_id"] for m in rows}) == 510
+    assert Counter(m["result_status"] for m in rows) == {
+        "quantified": 325,
+        "not_determined": 185,
+    }
+    assert any(m["relation"] == ">" and m["type"] == "IC50" for m in rows)
+    assert all(m["reported_action"] is None for m in rows if m["type"] == "Inhibition")
+    assert all(m["source_assertion_ids"] for m in rows)
+
+
+def test_retains_annotations_and_does_not_turn_a_generic_substrate_into_a_molecule(
+    report,
+):
+    sites = report["annotated_sites"]
+    assert [s["positions"] for s in sites if s["kind"] == "binding_site"] == [
+        [12],
+        [14],
+    ]
+    assert [s["positions"] for s in sites if s["kind"] == "active_site"] == [
+        [96],
+        [168],
+    ]
+    assert next(s for s in sites if s["description"] == "catalytic triad")[
+        "positions"
+    ] == [14, 96, 168]
+    assert all(s["source_assertion_id"] for s in sites)
+    assert all(i["annotations"] == [] for i in report["items"])
+    assert all(
+        not find(report, "pdb.ligand:" + code)["measurements"]
+        for code in ("SO4", "PGE", "GOL", "HEX", "PEG")
+    )
+    assert report["canonical_reference"]["sequence_versions"] == [1]
+    assert any(
+        row["source"] == "PubChem BioAssay" and row["state"] == "not_queried"
+        for row in report["coverage"]
+    )
+
+
+def test_uniprot_ligand_identifier_keeps_both_labels_and_each_original_annotation():
+    hk = sab.create_protein_card("P52789", data_dir=DATA)
+    report = hk.ligand_report()
+    atp = find(report, "chebi:30616")
+    assert atp["names"] == ["ATP"]
+    assert atp["site_status"] == "reported"
+    assert {a["ligand"]["label"] for a in atp["annotations"]} == {"1", "2"}
+    assert atp["measurements"] == [] and atp["sites"] == []
+
+
+def test_unmatched_sources_and_different_tested_forms_stay_visible(tc, report):
+    plain = tc.ligand_report()
+    assert plain["ligand_deck_snapshot"] is None
+    assert find(plain, BTS)["measurements"] == []
+    assert find(plain, BTS_CHEMBL)["site_status"] == "not_linked"
+    tested = find(report, "chembl:CHEMBL5172018")
+    parent = find(report, "bindingdb:50597994")
+    assert tested["measurements"][0]["parent_ref"] == "chembl:CHEMBL5221269"
+    assert parent["ligand_ref"] != tested["ligand_ref"]
+    assert parent["reported_actions"] == []
+    assert tested["reported_actions"] == ["INHIBITOR"]
+
+
+def test_absent_site_lookup_is_different_from_a_failed_request_and_from_entry_contacts():
+    base = dict(chembl={}, chembl_client=chembl.FixtureChEMBLClient(DATA))
+    plain = protein(**base).ligand_report()
+    assert find(plain, MBC)["site_status"] == "not_queried"
+    structure = protein(structures=["1SUX"]).ligand_report()
+    bts = find(structure, BTS)
+    assert bts["sites"] == [] and bts["site_status"] == "reported"
+    assert bts["structures"][0]["instances"][0]["positions"] == [71, 75, 102]
+    from sabueso._private.smonitor.warnings import EnrichmentFailedWarning
+
+    with pytest.warns(EnrichmentFailedWarning):
+        failed = protein(
+            **base,
+            ligand_sites=True,
+            pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA, failing={"P52270"}),
+        )
+    assert find(failed.ligand_report(), MBC)["site_status"] == "unavailable"
+
+
+def test_reopening_and_mutating_a_result_do_not_change_the_card(
+    tc, ligands, report, tmp_path
+):
+    original = tc.pinned_ref()
+    card_path, deck_path = tmp_path / "protein.json", tmp_path / "molecules.jsonl"
+    tc.to_json(str(card_path))
+    ligands.to_jsonl(str(deck_path))
+    restored = Card.from_json(str(card_path)).ligand_report(
+        Deck.from_jsonl(str(deck_path))
+    )
+    assert restored == report
+    item = find(restored, BTS)
+    item["measurements"][0]["assay_record"].clear()
+    item["sites"][0]["positions"].clear()
+    assert tc.pinned_ref() == original
+    assert tc.ligand_report(ligands) == report
+
+
+def test_missing_support_never_creates_a_site_link_or_an_action(tc, ligands):
+    molecule = next(
+        m for m in ligands.cards if m.id.endswith("XBNHRNFODJOFRU-UHFFFAOYSA-N")
+    )
+    altered = Card.from_dict(molecule.to_dict())
+    (link,) = [r for r in altered.relationships("same_as") if r["subject_ref"] == BTS]
+    altered.source_assertion_store.get(link["source_assertion_ids"][0])[
+        "asserted_value"
+    ]["object_ref"] = "other"
+    protein_copy = Card.from_dict(tc.to_dict())
+    row = next(
+        r
+        for r in protein_copy.relationships("has_bioactivity")
+        if r["object_ref"] == BTS_CHEMBL
+    )
+    protein_copy.source_assertion_store.get(row["source_assertion_ids"][0])[
+        "asserted_value"
+    ]["activity"]["action_type"]["action_type"] = "OTHER"
+    changed = protein_copy.ligand_report(Deck([altered]))
+    assert not find(changed, BTS)["measurements"]
+    assert not find(changed, BTS_CHEMBL)["reported_actions"]
+
+
+def test_rejects_wrong_types_even_when_digestion_is_skipped(tc, ligands):
+    for skip in (True, False):
+        for obj in ("all", Deck([tc])):
+            with pytest.raises(ArgumentError):
+                tc.ligand_report(obj, skip_digestion=skip)
+    with pytest.raises(ArgumentError):
+        ligands.cards[0].ligand_report()
+
+
+def test_competing_identifiers_never_transfer_a_site(tc, ligands):
+    changed = Card.from_dict(tc.to_dict())
+    changed.register_identity(
+        "inchikey:PEDCQBHIVMGVHV-UHFFFAOYSA-N",
+        [BTS],
+        "small_molecule",
+        {"by": "synthetic negative control"},
+    )
+    report = changed.ligand_report(ligands)
+    assert find(report, BTS)["identity"]["status"] == "conflicting"
+    assert not find(report, BTS)["measurements"]
+    assert not find(report, BTS_CHEMBL)["sites"]
+
+
+def test_offline_example_exports_both_numeric_and_missing_records(report, tmp_path):
+    import csv
+    import runpy
+
+    example = runpy.run_path("examples/user_journeys/tctim_ligands.py")
+    example["export"](report, tmp_path)
+    with (tmp_path / "tctim.tsv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    assert len(rows) == 515
+    assert sum(r["result"] == "not_determined" for r in rows) == 185
+    assert {r["endpoint"] for r in rows if r["tested_form"] == MBC} == {"IC50", "Kd"}
+    assert all(r["activity_assertions"] for r in rows if r["provider"])
+    page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
+    assert page.count("<tr data-tags=") == len(report["items"])
+    assert "CHEMBL5138431" in page and "19733070" in page

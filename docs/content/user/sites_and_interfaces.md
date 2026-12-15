@@ -7,6 +7,9 @@ modelling.
 
 ## Which sites, ligands and changes are reported for a protein?
 
+For one row per chemical identity or unresolved record, see the
+[ligand and activity report](bioactivities.md#which-ligands-have-a-reported-site-activity-or-affinity).
+
 Start with the protein's annotations. Ask explicitly for PDBe-KB ligand
 sites if you also want ligands observed in deposited structures.
 

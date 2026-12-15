@@ -15,6 +15,11 @@ The scientific `resolution` flag uses the common Boolean check. The
 Literal Card field paths keep their original dispatch.
 [Property census contract](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census)
 
+`Card.ligand_report(ligand_deck=None)` reads a protein Card and optionally
+a Deck of small-molecule Cards. The receiver checks the Deck type and
+members even when automatic digestion is skipped. Neither reading makes
+source requests. See the [ligand report](../docs/content/user/bioactivities.md).
+
 `Tile.interface(interface_id)` accepts a positive integer or the canonical
 decimal string returned by the assembly report. Booleans, signs, leading
 zeros and fractional values are refused. The shared `interface_id`

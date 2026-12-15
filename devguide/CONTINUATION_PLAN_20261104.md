@@ -10,10 +10,10 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 ### Protein sites, ligands and functional consequences
 
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
-The four protein getters and explicit structural ligand reading are available.
-Next assemble a source-scoped site inventory, then link changes and ligands
-to reported effects with reaction and assay context. Keep catalytic residues
-and the extent of a binding pocket separate.
+The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)
+includes the first site inventory, retained action labels and assay data.
+Next link changes and ligands to reported functional effects with reaction,
+construct and assay context. Keep catalytic residues and pocket extent separate.
 
 ### Interface work and the return to recognition
 
