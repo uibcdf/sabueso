@@ -7,6 +7,25 @@ records cards/decks/stores and shared public entry points; source-specific
 validation and access are in [the native reference](NATIVE_ACCESS_REFERENCE.md).
 File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTURE_DELIVERY.md).
 
+## Foldseek interface search
+
+Use `from sabueso.tools.db import foldseek`.
+`get_interface_databases(client=None, expected_sha256=None)` reads the
+fixed public catalogue with a 1 MiB limit. The fixture client takes
+catalogue bytes and an optional retrieval time. `databases` retains the
+interface subset in source order with zero-based row indices and availability.
+`record` keeps the complete input. A missing interface flag, duplicate
+interface path or invalid response is a connector failure.
+
+`get_interface_results(result_bytes, query_ref=..., catalog=..., expected_sha256=None)`
+reconstructs the supplied catalogue from its receipt and checks its contents.
+The input limit is 16 MiB of UTF-8 JSON and 20,000 alignment rows. Keep
+`reading_sha256` for the caller reference, catalogue and original result
+bytes. A digest mismatch raises StorageError. A result for a foreign
+database, conflicting version or incompatible schema raises ConnectorError.
+See the [example](../../docs/content/user/sites_and_interfaces.md#read-a-supplied-foldseek-interface-result)
+and [current qualification](NATIVE_ACCESS_REFERENCE.md#foldseek-interface-search).
+
 ## WormBase ParaSite
 
 Use `from sabueso.tools.db import wormbase_parasite as wb`.

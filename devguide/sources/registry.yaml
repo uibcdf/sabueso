@@ -132,6 +132,26 @@ resources:
       reviewed: 2026-10-06
       caveat: CC0 applies to CIViC content; linked publication and third-party rights remain separate. Source Evidence Items are CIViC concepts, not
         MOLI Evidence.
+  - id: foldseek
+    name: Foldseek-Interface
+    url: https://search.foldseek.com/interface
+    category: sites_families
+    status: in_use
+    since: 2026-12-15
+    description: Interface database catalogue and offline interpretation of supplied web interface alignments.
+    reason: Keep database versions, assignment labels and directional interface scores without inferring identity or recurrence.
+    access: Fixed public catalogue GET only. Interface search JSON must be supplied locally.
+    licence: NOT-STATED for catalogue and results. Keep software, publication and underlying data rights separate.
+    module: [sabueso.tools.db.foldseek, sabueso.mappings.foldseek]
+    links: [https://search.foldseek.com/api/databases, https://github.com/soedinglab/MMseqs2-App/blob/0e8a08063c96825ae3f676c3cd09ac04c401d89d/backend/alignment.go]
+    note: Catalogue received. Supplied result reading tested against synthetic server-shaped JSON only. No submission, CLI parsing or Card enrichment.
+    terms:
+      source_names: [Foldseek]
+      licence: NOT-STATED
+      attribution: Credit Foldseek-Interface authors (doi:10.64898/2026.08.24.746585), the server and the original database producers.
+      statement: https://search.foldseek.com/interface
+      reviewed: 2026-12-15
+      caveat: Separate redistribution permission for web data was not established. Retain only authorized original responses locally.
   - id: channelsdb
     name: ChannelsDB 2.0
     url: https://channelsdb2.biodata.ceitec.cz/

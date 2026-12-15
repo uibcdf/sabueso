@@ -112,6 +112,64 @@ to inspect retained RCSB validation scores per instance. An explicit `None`
 selects the legacy projection from 0.15.0. Saved readings replay the original
 rule. [Sabueso #125](https://git.uibcdf.org/MolI/sabueso/issues/125)
 
+## Read a supplied Foldseek interface result
+
+The [Foldseek catalogue](https://search.foldseek.com/api/databases) lists
+the available databases. Sabueso only requests that public catalogue.
+Use a saved web response you are authorized to read. The original JSON
+can contain query sequences and coordinates. Keep it in authorized storage.
+
+```python
+from pathlib import Path
+from sabueso.tools.db import foldseek
+
+catalog = foldseek.get_interface_databases()
+for db in catalog["databases"]:
+    print(db["path"], db.get("version"), db["available"], db["clustered"])
+
+# Supply the database snapshot corresponding to the saved search.
+report = foldseek.get_interface_results(
+    Path("interface-result.json").read_bytes(),
+    query_ref="my-study:interface-1",
+    catalog=catalog,
+)
+for group in report["results"]:
+    for hit in group["alignments"]:
+        print(hit["assignment_id"], hit["target_link"])
+        print(hit["query"]["interface_tm_score"], hit["target"]["interface_tm_score"])
+```
+
+The caller declares the query reference and the catalogue snapshot.
+A fresh catalogue can differ from the one used in a past search. Save
+the entire catalogue envelope for later readings. Use
+`foldseek.FixtureFoldseekClient(catalog_bytes)` to read local catalogue
+bytes, or record and replay the GET with a RetrievalArchive. Both functions
+accept `expected_sha256` for the original payload. Keep the result bytes,
+`report["reading_sha256"]` and both input identities together.
+`receipt["text"].encode("utf-8")` recovers the original bytes of either
+successful reading.
+
+Use the web JSON from `/result/{ticket}/{entry}` with type
+`interfacesearch`. The separate interface download returns a CIF.
+Local command-line output has a different format. The web mapping has
+been tested with synthetic JSON based on the public server code.
+A permitted original web search result is still needed for confirmation.
+
+An alignment keeps its native labels and axes. The two TM-scores use
+different normalizations. Rank, coverage and interface LDDT stay unknown
+unless explicitly supplied. Inspect `record` for the original values.
+An empty `alignments` array can mean `no_matches` in one returned
+database. A missing array or an unfinished answer yields `incomplete`.
+A service failure raises a connector error. A clustered search cannot
+establish exhaustive coverage.
+
+A recognizable target label can name a deposition, an assembly or a
+versioned prediction. The label alone leaves symmetry copies unresolved.
+For example, a hit on 5ZFX needs an assembly label to distinguish the two
+assemblies. A chain A label on 1TPD cannot identify which occurrence
+participates. Similarity alone establishes neither biological identity
+nor recurrence of an interface.
+
 ## Oligomer and interfaces
 
 ### Read the reported state, assemblies and interfaces

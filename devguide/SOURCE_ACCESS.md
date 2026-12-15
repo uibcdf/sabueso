@@ -18,6 +18,14 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Foldseek interface search
+
+Only the public catalogue uses the shared GET transport. Read approved
+interface results locally. The [access receipt](sources/NATIVE_ACCESS_REFERENCE.md#foldseek-interface-search),
+[API](sources/DEVELOPMENT_API.md#foldseek-interface-search) and
+[mapping](sources/NATIVE_MAPPING_CONVENTIONS.md#foldseek-interface-search)
+separate the real catalogue replay from synthetic web alignment controls.
+
 ## SABIO-RK kinetic laws
 
 Review the [HITS terms](https://sabiork.h-its.org/ui/terms) before use.

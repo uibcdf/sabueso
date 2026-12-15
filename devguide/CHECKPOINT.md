@@ -8,6 +8,15 @@ Use [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
 to resume and the [development review](ISSUE_TRACKING.md#development-review)
 to distinguish completed work from pending decisions.
 
+## Foldseek interface search
+
+[Forgejo #183](https://git.uibcdf.org/MolI/sabueso/issues/183) has a
+[verified catalogue and replay](sources/NATIVE_ACCESS_REFERENCE.md#foldseek-interface-search).
+The [local reader](sources/DEVELOPMENT_API.md#foldseek-interface-search)
+uses supplied web JSON. Verification against an authorized original result
+is open. No search jobs or molecular inputs were sent. ProtCID recurrence
+remains separate under [#10](https://git.uibcdf.org/MolI/sabueso/issues/10).
+
 ## Incremental UniProt protein Cards
 
 [The user example](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)

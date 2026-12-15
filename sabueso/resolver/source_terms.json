@@ -260,6 +260,13 @@
     "The received page states source regulatory declarations with unknown revisions; no current clinical advice or protein-target inference. Date, source link and original support are retained."
    ]
   },
+  "Foldseek": {
+   "registry_id": "foldseek",
+   "licence": "NOT-STATED",
+   "attribution": "Credit Foldseek-Interface authors (doi:10.64898/2026.08.24.746585), the server and the original database producers.",
+   "statement": "https://search.foldseek.com/interface",
+   "reviewed": "2026-12-15"
+  },
   "GPCRdb": {
    "registry_id": "gpcrdb",
    "licence": "CC-BY-4.0",

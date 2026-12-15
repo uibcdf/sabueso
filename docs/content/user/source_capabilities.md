@@ -49,6 +49,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [EPPIC](https://www.eppic-web.org/) | 3 / 4 | none declared | 0 / 4 |
 | [Europe PMC](https://europepmc.org/) | 3 / 2 | `europepmc` | 1 / 0 |
 | [FDA Orphan Drug Designations and Approvals](https://www.accessdata.fda.gov/scripts/opdlisting/oopd/index.cfm) | 1 / 1 | none declared | 3 / 0 |
+| [Foldseek-Interface](https://search.foldseek.com/interface) | 2 / 2 | none declared | 0 / 0 |
 | [Gene Ontology annotations](https://geneontology.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [GlyGen](https://www.glygen.org/) | 1 / 2 | none declared | 1 / 0 |
 | [gnomAD](https://gnomad.broadinstitute.org/) | 3 / 3 | `gnomad`, `exon_usage` | 0 / 0 |

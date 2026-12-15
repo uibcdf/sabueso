@@ -1416,6 +1416,37 @@
    "note": "Only public documentation is read. No native experiments, downloads or jobs are fetched. The old synthetic ddG row lacks the native measurement/condition/sequence contract and is not restored as an experimental assertion."
   },
   {
+   "id": "foldseek",
+   "name": "Foldseek-Interface",
+   "url": "https://search.foldseek.com/interface",
+   "category": "sites_families",
+   "status": "in_use",
+   "since": "2026-12-15",
+   "description": "Interface database catalogue and offline interpretation of supplied web interface alignments.",
+   "reason": "Keep database versions, assignment labels and directional interface scores without inferring identity or recurrence.",
+   "access": "Fixed public catalogue GET only. Interface search JSON must be supplied locally.",
+   "licence": "NOT-STATED for catalogue and results. Keep software, publication and underlying data rights separate.",
+   "module": [
+    "sabueso.tools.db.foldseek",
+    "sabueso.mappings.foldseek"
+   ],
+   "links": [
+    "https://search.foldseek.com/api/databases",
+    "https://github.com/soedinglab/MMseqs2-App/blob/0e8a08063c96825ae3f676c3cd09ac04c401d89d/backend/alignment.go"
+   ],
+   "note": "Catalogue received. Supplied result reading tested against synthetic server-shaped JSON only. No submission, CLI parsing or Card enrichment.",
+   "terms": {
+    "source_names": [
+     "Foldseek"
+    ],
+    "licence": "NOT-STATED",
+    "attribution": "Credit Foldseek-Interface authors (doi:10.64898/2026.08.24.746585), the server and the original database producers.",
+    "statement": "https://search.foldseek.com/interface",
+    "reviewed": "2026-12-15",
+    "caveat": "Separate redistribution permission for web data was not established. Retain only authorized original responses locally."
+   }
+  },
+  {
    "id": "fragalysis",
    "name": "Fragalysis / XChem",
    "url": "https://fragalysis.diamond.ac.uk/",
@@ -5214,6 +5245,29 @@
     "live_health": "not_assessed_by_offline_inventory",
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
+   "foldseek": {
+    "adoption_status": "in_use",
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.foldseek.get_interface_databases",
+     "sabueso.tools.db.foldseek.get_interface_results"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.foldseek.map_catalog",
+     "sabueso.mappings.foldseek.map_results"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.foldseek.FixtureFoldseekClient",
+     "sabueso.tools.db.foldseek.OnlineFoldseekClient"
+    ],
+    "declared_enrichers": [],
+    "recovery_inputs": {
+     "repository": [],
+     "local_only": []
+    },
+    "live_health": "not_assessed_by_offline_inventory",
+    "consumer_acceptance": "not_assessed_by_offline_inventory"
+   },
    "fragalysis": {
     "adoption_status": "deferred",
     "via": null,
@@ -7668,6 +7722,7 @@
    "in_use": [
     "brenda",
     "channelsdb",
+    "foldseek",
     "gpcrdb",
     "klifs",
     "ligysis",

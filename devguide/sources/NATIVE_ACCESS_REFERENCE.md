@@ -8,6 +8,44 @@ Published and development scopes below keep their stated qualification boundarie
 
 # Provider qualification details
 
+## Foldseek interface search
+
+[Forgejo #183](https://git.uibcdf.org/MolI/sabueso/issues/183) permits a
+read-only catalogue and local web responses. On 2026-12-15 at 21:57:45 UTC
+the [catalogue](https://search.foldseek.com/api/databases) returned 19 rows.
+SHA-256 was `e7209a7df7cf6d2e468f26558037f156188fa8d25efa4b9f94bd2dc0a7596eb6`.
+Three complete interface databases were present.
+
+| Path | Version | Default | Clustered in provider name |
+| --- | --- | --- | --- |
+| pdb_interface | 20250313 | yes | yes |
+| humanppi_interface | v0 | yes | unstated |
+| afdb_homodimer_interface | v0 | no | yes |
+
+The live catalogue replay with RetrievalArchive made zero network attempts.
+The original and replayed catalogue envelopes, excluding the acquisition
+trace and digest itself, both yielded SHA-256
+`2f74a7b4e7df9e36ea0b140c672f6cf175bbec05eaea91d83ad443eafe733ed1`.
+This digest includes the capture time and retained headers. The portable
+check for a fresh GET uses the payload digest.
+
+The [server](https://github.com/soedinglab/MMseqs2-App/blob/0e8a08063c96825ae3f676c3cd09ac04c401d89d/backend/server.go#L1323)
+and [entry fields](https://github.com/soedinglab/MMseqs2-App/blob/0e8a08063c96825ae3f676c3cd09ac04c401d89d/backend/alignment.go#L144)
+at 0e8a0806 describe `interfacesearch` and its nested alignment arrays.
+The interface-specific download is a CIF. The [web parser](https://github.com/soedinglab/MMseqs2-App/blob/0e8a08063c96825ae3f676c3cd09ac04c401d89d/frontend/lib/parseResults.js)
+supports a cluster prefix, assembly labels and model suffixes with an
+interface pair and side. The deployed server can differ. No authorized
+original response was available. The [offline tests](../../tests/tools/test_foldseek_offline.py)
+use synthetic JSON. A future original response needs independent verification
+of headers, identifier patterns, assignment grouping, field directions and
+missing values. No remote submission, ticket access or CLI substitution.
+
+Review of the [service](https://search.foldseek.com/interface),
+[article](https://doi.org/10.64898/2026.08.24.746585) and public software
+did not establish a separate redistribution grant for catalogue or results.
+The registry records `NOT-STATED`. Keep authorized originals in their
+permitted storage and credit the original database producers separately.
+
 ## WormBase ParaSite
 
 The [WBPS19 control](../pending_proposals/wormbase_parasite.md) uses

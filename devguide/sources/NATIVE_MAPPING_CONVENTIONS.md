@@ -6,6 +6,28 @@ These field scopes do not change frozen cards or authorize automatic card intake
 
 # Source-specific mapping notes
 
+## Foldseek interface search
+
+`foldseek_interface_reading@1` keeps database and alignment assertions
+at `interfaces.search_database` and `interfaces.search_alignment`.
+Paths identify databases within a catalogue. The payload digest and original
+position distinguish snapshots. For results, preserve the result block,
+outer array and inner row indices, including repeated targets. The backend
+can omit empty arrays for individual chains. Never assign a query by
+position or infer rank from array order. Keep `complexid` within its
+database and query scope. No similarity score or search completeness is
+derived here.
+
+`complexqtm` is query-normalized and `complexttm` target-normalized.
+Keep the native query and database axes and full alignments separately.
+`rank`, `qcov`, `tcov` and `interfacelddt` are optional literal extensions
+tested synthetically. They are absent from the reviewed server declaration.
+Avoid score, E-value and probability substitutions. A label match is
+limited to the relevant catalogue path. Preserve the whole chain, pair and
+side labels. Assembly numbers, copy labels and operators are distinct.
+HumanPPI and unknown formats stay unmapped. No automatic Card contribution,
+identity, recurrence or acceptance decision.
+
 ## PDB reference segments
 
 The PDB day comparison follows
