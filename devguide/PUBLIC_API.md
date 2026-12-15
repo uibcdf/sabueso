@@ -3,9 +3,12 @@
 ## Molecular inventories and source Tiles
 
 - [Functional effects](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
-  are available locally with `card.functional_effects(ligand_deck=None)`.
-  Use `activity_regulation=True` on a protein Card, Deck or direct
-  `sabueso.get` query for the scoped regulatory text alone.
+  use the [property census](../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
+  across `card.get`, `deck.get`, bound queries and `sabueso.get`.
+  The same names are available on `card.proteins` and `deck.proteins`.
+  `functional_effects=True` preserves the complete local report.
+  See the [source schedule](../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession)
+  for direct queries.
 - [Active and binding sites](../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
   are separate positional properties. Use `annotated_active_sites=True`
   or `deck.proteins.annotated_active_sites()` for catalytic annotations.

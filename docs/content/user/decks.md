@@ -372,6 +372,19 @@ protein.get(uniprot_accession=True, catalytic_activity=True, isoforms=True)
 compound.get(tpsa=True, logp=True, output="both")
 ```
 
+Ask for [reported ligands and effects](bioactivities.md#ask-for-one-property-or-several)
+on the same axis as the other molecular properties.
+
+```python
+changes = deck.proteins.mutation_effects()
+reactions = deck.proteins.catalytic_activity()
+inhibitors = deck.proteins.inhibitors(output="both")
+```
+
+These shortcuts also work on `card.proteins` for a single protein.
+Use `deck.query(ligand_deck=molecules)` to reuse one captured Deck of
+small-molecule identities across several queries.
+
 `isoforms` returns the captured identifiers and sequence statuses.
 Inspect the detailed status for entries that report no isoforms.
 
@@ -391,7 +404,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `inhibitors`, `activators`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -411,7 +424,15 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `enzyme_kinetics` | SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs. |  | `deck.proteins.enzyme_kinetics()` |
 | `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. |  | `deck.proteins.enzyme_modulators()` |
 | `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. |  | `deck.proteins.activity_regulation()` |
-| `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  |  |
+| `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  | `deck.proteins.catalytic_activity()` |
+| `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. |  | `deck.proteins.inhibitors()` |
+| `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. |  | `deck.proteins.activators()` |
+| `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. |  | `deck.proteins.reported_ligands()` |
+| `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. |  | `deck.proteins.ligand_measurements()` |
+| `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. |  | `deck.proteins.binding_affinities()` |
+| `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. |  | `deck.proteins.mutation_effects()` |
+| `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. |  | `deck.proteins.kinetic_participants()` |
+| `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. |  | `deck.proteins.functional_effects()` |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |
 | `oligomeric_state` | Reported protein subunit statements with exact recognized states and counts. |  | `deck.proteins.oligomeric_state()` |

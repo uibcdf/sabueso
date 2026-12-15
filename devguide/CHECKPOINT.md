@@ -37,6 +37,28 @@ leaves selection to the caller. See also the separate
 
 ## TcTIM ligands and activity
 
+On 2026-12-15 the [direct protein getter](../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession)
+returned nine inhibitor declarations from ChEMBL and four from BRENDA for
+P52270. Neither source stated an activator in these results. Count
+original declarations separately from distinct compounds. A first BRENDA
+read exceeded the 30 second timeout. The following call succeeded and
+blocked-network replay preserved values, citations and status. Replaying
+the incomplete capture retained the nine ChEMBL declarations with partial
+coverage. SABIO-RK was outside the scope of both calls.
+
+```python
+import sabueso as sab
+from sabueso.tools.db.brenda import OnlineBrendaClient
+
+answers = sab.get(
+    "P52270",
+    inhibitors=True,
+    activators=True,
+    output="both",
+    brenda_client=OnlineBrendaClient(timeout=120),
+)
+```
+
 The [functional report](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
 retains the tested form and site for BTS, including the action in
 CHEMBL5138431. It preserves both roles for the BRENDA control with

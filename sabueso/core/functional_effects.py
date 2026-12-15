@@ -120,6 +120,19 @@ def _link_parameters(entry, native):
         parameter["participant_status"] = status
 
 
+def _link_experiment(card, entry):
+    native = _experiment_source(card, entry, "SABIO-RK", "annotations.enzyme_kinetics")
+    _link_parameters(entry, native)
+    entry["record_status"] = "verified" if native else "unsupported_record"
+
+
+def _verified_status(records, status):
+    verified = sum(row["record_status"] == "verified" for row in records)
+    if verified < len(records):
+        return "partial" if verified else "unavailable"
+    return status
+
+
 def _roles(card, report):
     """One row per explicit role, never one row per presumed compound."""
     roles = {"inhibitor": [], "activator": []}
@@ -155,12 +168,8 @@ def _roles(card, report):
                 }
             )
     for entry in report["enzyme_kinetics"]:
-        native = _experiment_source(
-            card, entry, "SABIO-RK", "annotations.enzyme_kinetics"
-        )
-        _link_parameters(entry, native)
-        entry["record_status"] = "verified" if native else "unsupported_record"
-        if not native:
+        _link_experiment(card, entry)
+        if entry["record_status"] != "verified":
             continue
         for index, participant in enumerate(entry["reaction"]["participants"]):
             if participant["role"] not in ("Inhibitor", "Activator"):
@@ -183,24 +192,34 @@ def _roles(card, report):
     return roles
 
 
-def functional_effects(card, deck):
-    """Extend the local ligand reading without pooling different experiments."""
-    report = ligand_report(card, deck)
-    report["ligand_report_rule"] = report["rule"]
-    report["rule"] = RULE
-    answers = card.get(
-        sequence_changes=True,
-        activity_regulation=True,
-        catalytic_activity=True,
-        enzyme_modulators=True,
-        enzyme_kinetics=True,
-        output="both",
-    )
-    report["status"] = {name: answer.status for name, answer in answers.items()}
-    for name, answer in answers.items():
-        if name not in report:
+def _role_reading(card, base, *, full=False):
+    """Skip sequence features for role-only queries and keep census order otherwise."""
+    report = dict(base, coverage=list(base["coverage"]), status={})
+    fields = dict(enzyme_modulators=True, enzyme_kinetics=True)
+    if full:
+        fields.update(
+            sequence_changes=True, activity_regulation=True, catalytic_activity=True
+        )
+    for name, answer in card.get(**fields, output="both").items():
+        if name in base:
+            report[name] = deepcopy(base[name])
+        else:
             report["coverage"].extend(answer.coverage)
             report[name] = _supported_items(answer)
+        report["status"][name] = answer.status
+    report["by_role"] = _roles(card, report)
+    for key in ("enzyme_kinetics", "enzyme_modulators"):
+        report["status"][key] = _verified_status(report[key], report["status"][key])
+    return report
+
+
+def functional_effects(card, deck, *, base=None):
+    """Extend the local ligand reading without pooling different experiments."""
+    if base is None:
+        base = ligand_report(card, deck)
+    report = _role_reading(card, base, full=True)
+    report["ligand_report_rule"] = report["rule"]
+    report["rule"] = RULE
     report["sequence_changes"] = [
         _change(card, item) for item in report["sequence_changes"]
     ]
@@ -209,7 +228,7 @@ def functional_effects(card, deck):
         "features_positional.mutagenesis": "sequence_changes",
         **{
             f"annotations.{name}": name
-            for name in answers
+            for name in report["status"]
             if name != "sequence_changes"
         },
     }
@@ -219,10 +238,4 @@ def functional_effects(card, deck):
         if name:
             report["conflicts"].append(deepcopy(conflict))
             report["status"][name] = "conflicting"
-    report["by_role"] = _roles(card, report)
-    for key in ("enzyme_kinetics", "enzyme_modulators"):
-        records = report[key]
-        verified = sum(row["record_status"] == "verified" for row in records)
-        if verified < len(records):
-            report["status"][key] = "partial" if verified else "unavailable"
     return report

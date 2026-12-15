@@ -111,6 +111,33 @@ For ligand identities and structural contacts, see
 The reaction annotation describes the protein's activity. It does not
 establish whether a ligand or a sequence change affects that activity.
 
+### Ask for reported effects by accession
+
+```python
+inhibitors = sab.get("P52270", inhibitors=True)[0]
+effects = sab.get("P60174", mutation_effects=True, output="both")[0]
+print(effects.status, effects.sources)
+```
+
+The direct getter verifies the protein before expanding linked sources.
+Several properties on the same accession reuse the same source reading
+within the query, including repeated copies of that protein.
+
+| Requested property | Sources beyond the UniProt record |
+| --- | --- |
+| `mutation_effects`, `catalytic_activity`, `activity_regulation` | None |
+| `inhibitors`, `activators` | ChEMBL and BRENDA |
+| `ligand_measurements`, `binding_affinities` | ChEMBL and BindingDB, including UniChem lookups for BindingDB identities |
+| `reported_ligands` | The assay sources above and PDBe-KB ligand sites |
+| `functional_effects` | All the preceding sources |
+| `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
+
+To include SABIO-RK participant roles in a direct inhibitor query, explicitly
+request `kinetic_participants=True` or `enzyme_kinetics=True` in the same
+call. Check the terms first. A captured Card already containing kinetic
+entries uses them locally. For a narrower source selection, build the Card
+with the desired sources and use its [property getters](bioactivities.md#ask-for-one-property-or-several).
+
 ## Protein names and annotations
 
 Ask for multiple fields in one call. The two native copies in 1TCD share

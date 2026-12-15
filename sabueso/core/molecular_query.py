@@ -229,6 +229,7 @@ class MolecularQuery:
         source_policy="captured",
         rcsb_client=None,
         bigsoldb_client=None,
+        ligand_deck=None,
         skip_digestion=False,
         _detach=True,
         _capture_groups=True,
@@ -253,6 +254,9 @@ class MolecularQuery:
         )
 
         self._bigsoldb_client = shared_rows(digest_bigsoldb_client(bigsoldb_client))
+        from .effect_properties import EffectReadings
+
+        self._effect_readings = EffectReadings(ligand_deck, detach=_detach)
         self._source_cache = {}
         self._properties = {}
         self._capture_support = _detach
@@ -772,6 +776,13 @@ class _FamilyQueries:
 
     def list_properties(self, *, include_aliases=False):
         """Return the property names for this molecular family."""
+        if (
+            isinstance(self._parent, Card)
+            and self._parent.meta.get("entity_type") != self.family
+        ):
+            raise ArgumentError(
+                "Incompatible family and Card scope.", argument="card_type"
+            )
         if isinstance(self._parent, MolecularQuery) and (
             self._parent._tile_axis or self._parent._kind not in (None, self.family)
         ):
@@ -815,7 +826,7 @@ class _FamilyQueries:
 
 
 class ProteinQueries(_FamilyQueries):
-    """Discoverable protein properties on a Deck or a bound query."""
+    """Discoverable protein properties on a Card, Deck or bound query."""
 
     family = "protein"
 
@@ -844,6 +855,42 @@ class ProteinQueries(_FamilyQueries):
     def enzyme_kinetics(self, **options):
         """Read the retained SABIO-RK experiments with construct and condition scope."""
         return self._get("enzyme_kinetics", options)
+
+    def catalytic_activity(self, **options):
+        """Read catalytic reactions and their EC and Rhea identifiers."""
+        return self._get("catalytic_activity", options)
+
+    def inhibitors(self, **options):
+        """Read explicit inhibitor declarations and their source-specific references."""
+        return self._get("inhibitors", options)
+
+    def activators(self, **options):
+        """Read explicit activator declarations and their source-specific references."""
+        return self._get("activators", options)
+
+    def reported_ligands(self, **options):
+        """Read ligand records with their sites and measurements by tested form."""
+        return self._get("reported_ligands", options)
+
+    def ligand_measurements(self, **options):
+        """Read all retained direct-target ligand measurements."""
+        return self._get("ligand_measurements", options)
+
+    def binding_affinities(self, **options):
+        """Read dissociation and inhibition constants as separate endpoints."""
+        return self._get("binding_affinities", options)
+
+    def mutation_effects(self, **options):
+        """Read conditional, null and other reported effects on the original changes."""
+        return self._get("mutation_effects", options)
+
+    def kinetic_participants(self, **options):
+        """Read parameters and their participant assignments per kinetic experiment."""
+        return self._get("kinetic_participants", options)
+
+    def functional_effects(self, **options):
+        """Read the full functional report for each protein."""
+        return self._get("functional_effects", options)
 
     def activity_regulation(self, **options):
         """Read statements about activity regulation with their molecule scope."""
@@ -898,6 +945,7 @@ def get(
     source_policy="captured",
     rcsb_client=None,
     bigsoldb_client=None,
+    ligand_deck=None,
     solvent=None,
     temperature=None,
     skip_digestion=False,
@@ -908,6 +956,9 @@ def get(
     keys = _properties(category, property_names(category, kind), flags)
     _query_options(output, return_indices, skip_digestion=skip_digestion)
     filters = solubility_conditions(keys, solvent, temperature)
+    from .effect_properties import check_ligand_deck
+
+    check_ligand_deck(ligand_deck, keys)
     query = MolecularQuery(
         query_input,
         molecular_system=molecular_system,
@@ -918,6 +969,7 @@ def get(
         source_policy=source_policy,
         rcsb_client=rcsb_client,
         bigsoldb_client=bigsoldb_client,
+        ligand_deck=ligand_deck,
         skip_digestion=skip_digestion,
         _detach=False,
         _capture_groups=any(PROPERTIES[key].positional for key in keys),

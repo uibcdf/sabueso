@@ -8,6 +8,11 @@ and source that support each statement. Keep all unlinked observations visible.
 
 ## Available now
 
+[The property census](../../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
+exposes individual effect readings and the complete report across Card,
+Deck, native selections and [direct queries](../../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession).
+Use the same property names as shortcuts under `proteins`.
+
 The [ligand report](../CHECKPOINT.md#tctim-ligands-and-activity)
 delivers the first site inventory and source-stated ChEMBL actions.
 Individual compound forms retain their assays, limits and publications.

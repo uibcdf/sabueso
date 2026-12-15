@@ -1024,6 +1024,12 @@ measurement identity, source acquisition, argument and fixture controls.
 Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
 unknown sites and missing support. Check the HTML and TSV export.
 
+For the [protein effect properties](../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
+run `tests/core/test_effect_properties_offline.py` with the getter and
+report controls below. Verify repeated native selections, single source
+acquisition, retained ligand pins, scalar Card output, role-only sources,
+an incomplete replay and the distinct Kd and IC50 for CHEMBL567076.
+
 For `functional_effects` and `activity_regulation` run
 `tests/core/test_functional_effects_offline.py`, the ligand report,
 sequence change, molecular query, direct lookup, BRENDA and SABIO-RK

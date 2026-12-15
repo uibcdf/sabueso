@@ -8,6 +8,7 @@ from sabueso.tools.db._record import source_record
 from sabueso.tools.deck.entity_inventory import _alignment_candidates
 from sabueso.tools.sequence import find_protein_candidates
 
+from .effect_properties import LIGANDS, REPORTS, ROLES
 from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer
 from .molecular_query_native import primary_accession
@@ -106,6 +107,12 @@ class ProteinLookup:
         road_client=None,
         q_biolip_client=None,
         sabio_rk_client=None,
+        *,
+        keys=(),
+        ligand_deck=None,
+        chembl_client=None,
+        bindingdb_client=None,
+        unichem_client=None,
     ):
         self.msm = msm
         self.hints = hints
@@ -123,6 +130,24 @@ class ProteinLookup:
         self._cards = {}
         self._values = {}
         self._interface_cards = {}
+        self._effects = cache(self._effect_answers)
+        self._effect_keys = set(keys).intersection(REPORTS | {"kinetic_participants"})
+        if self._effect_keys:
+            self._effect_keys.update(
+                set(keys)
+                & {
+                    "enzyme_kinetics",
+                    "enzyme_modulators",
+                    "road_sites",
+                    "q_biolip_sites",
+                }
+            )
+        self._ligand_deck = ligand_deck
+        self._assay_clients = dict(
+            chembl_client=chembl_client,
+            bindingdb_client=bindingdb_client,
+            unichem_client=unichem_client,
+        )
 
     def _read_entry(self, accession):
         try:
@@ -155,6 +180,12 @@ class ProteinLookup:
         if isinstance(envelope, PropertyAnswer):
             return envelope
         accession = envelope["record"]["primaryAccession"]
+        if key in self._effect_keys:
+            if not acquire_linked:
+                return PropertyAnswer(
+                    status="not_queried", reason=f"candidate_{key}_not_queried"
+                )
+            return self._effects(accession)[key]
         if key in (
             "enzyme_modulators",
             "road_sites",
@@ -194,6 +225,50 @@ class ProteinLookup:
                 card, card.pinned_ref(), cite=True
             )
         return self._values[accession, key]
+
+    def _effect_answers(self, accession):
+        """Build one explicitly scoped capture after an exact accession is admitted."""
+        from sabueso.resolver import EntityResolver
+        from sabueso.tools.resolve import resolve
+
+        keys = self._effect_keys
+        full = "functional_effects" in keys
+        roles = full or bool(keys & ROLES.keys())
+        measurements = full or bool(keys & LIGANDS)
+        options = {}
+        if measurements or roles:
+            options.update(
+                chembl={}, chembl_client=self._assay_clients["chembl_client"]
+            )
+        if measurements:
+            options.update(bindingdb={}, **self._assay_clients)
+        if full or "reported_ligands" in keys:
+            options.update(ligand_sites=True, pdbe_kb_client=self.pdbe_kb_client)
+        if roles or "enzyme_modulators" in keys:
+            options.update(brenda=True, brenda_client=self.brenda_client)
+        if keys & {"enzyme_kinetics", "kinetic_participants"}:
+            options.update(sabio_rk=True, sabio_rk_client=self.sabio_rk_client)
+        if "road_sites" in keys:
+            options.update(road=True, road_client=self.road_client)
+        if "q_biolip_sites" in keys:
+            options.update(q_biolip=True, q_biolip_client=self.q_biolip_client)
+        try:
+            card, _ = resolve(
+                "uniprot:" + accession, resolver=EntityResolver(self.entries), **options
+            )
+        except (ConnectorError, RecordNotFoundError) as exc:
+            return dict.fromkeys(keys, source_failure(exc))
+        if card is None or card.id != "sabueso:protein:uniprot:" + accession:
+            return dict.fromkeys(
+                keys,
+                PropertyAnswer(
+                    status="unassigned", reason="primary_accession_unverified"
+                ),
+            )
+        answer = card.get(
+            **dict.fromkeys(keys, True), output="both", ligand_deck=self._ligand_deck
+        )
+        return {next(iter(keys)): answer} if len(keys) == 1 else answer
 
     def _linked_annotation(self, key, accession, envelope):
         from sabueso.mappings.uniprot import map_protein

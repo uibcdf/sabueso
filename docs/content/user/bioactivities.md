@@ -1,5 +1,57 @@
 # Bioactivities of a protein
 
+## Ask for one property or several
+
+Use the same names on a Card, on a Deck and in a direct query. A Card
+reads its current capture. Choose the sources when you build it.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", chembl={}, bindingdb={}, brenda=True, ligand_sites=True)
+inhibitors = card.get(inhibitors=True)
+activators = card.proteins.activators()
+columns = card.get(
+    reported_ligands=True,
+    binding_affinities=True,
+    ligand_measurements=True,
+    mutation_effects=True,
+    catalytic_activity=True,
+)
+for reading in columns["binding_affinities"] or []:
+    print(
+        reading["molecule_ref"],
+        reading["type"],
+        reading["relation"],
+        reading["normalized"],
+    )
+```
+
+| Property | What one row describes |
+| --- | --- |
+| `inhibitors`, `activators` | One explicit declaration by ChEMBL, BRENDA or a captured SABIO-RK reaction participant. The count is a count of declarations. |
+| `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
+| `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
+| `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
+| `kinetic_participants` | One kinetic experiment with its complete construct, conditions and links between parameters and reaction participants. Look here for a Ki from SABIO-RK. |
+| `mutation_effects` | One natural variant or experimental change with its complete description, including null and conditional statements. A change can lack an effect description. |
+| `activity_regulation`, `catalytic_activity` | One regulatory statement or reaction annotation. |
+
+Use `output="both"` to check source coverage, status and citations.
+For each list, `citation.item_indices` gives the supported rows.
+A requested source may have failed or be missing from an archive.
+A partial list can still contain useful observations. A source outside
+the requested scope remains `not_queried`.
+
+For the complete inventory, `card.get(functional_effects=True)` returns
+the same dictionary as `card.functional_effects()`. This includes the
+source coverage, conflicts, exclusions, rules and indexes. To supply
+additional identity links use `ligand_deck=molecules` on the getter, or
+bind the Deck once with `query = card.query(ligand_deck=molecules)`.
+Then `query.proteins.inhibitors()` and `query.proteins.reported_ligands()`
+share the captured inventory. Citations from a ligand Card retain its
+own capture reference.
+
 ## Which ligands have a reported site, activity or affinity?
 
 Choose the sources when building the protein Card. The optional ligand
@@ -63,21 +115,19 @@ Sabueso does not mine the text automatically.
 
 ## What effects are reported for changes and ligands?
 
-`card.functional_effects()` reads the captured protein and includes the
-ligand report above. Pass the same optional ligand Deck to follow tested
-forms to their reported sites. Select extra sources when building the Card.
+Request the properties of interest directly. The same names work as
+shortcuts on `deck.proteins` for all protein Cards in a Deck.
 
 ```python
 import sabueso as sab
 
 card = sab.get_card("P52270", brenda=True, chembl={}, ligand_sites=True)
-report = card.functional_effects()
-for role in report["by_role"]["inhibitor"]:
+for role in card.proteins.inhibitors() or []:
     print(role["source"], role.get("name") or role.get("molecule_ref"))
     print(role["source_assertion_ids"])
 
 human = sab.get_card("P60174")
-for change in human.functional_effects()["sequence_changes"]:
+for change in human.get(mutation_effects=True) or []:
     if 105 in (change["positions"] or []):
         print(change["annotation"]["substitution"])
         print(change["annotation"]["description"])
@@ -99,7 +149,7 @@ the original text, its molecule scope when supplied and the ECO references.
 The report lists catalytic reactions separately in `catalytic_activity`.
 A general regulatory comment can lack a specific reaction or compound link.
 
-`by_role` lists **declarations**, so two rows can refer to the same ligand.
+In the full report, `by_role` lists **declarations**, so two rows can refer to the same ligand.
 Both `inhibitor` and `activator` retain their supporting assertion IDs.
 
 | Source | How to inspect the context |
@@ -158,8 +208,7 @@ establish a dissociation constant (Kd).
 For a participant-specific reading, use the same enriched Card.
 
 ```python
-report = card.functional_effects()
-for entry in report["enzyme_kinetics"]:
+for entry in card.proteins.kinetic_participants() or []:
     participants = entry["reaction"]["participants"]
     for p in entry["parameters"]:
         if p["participant_status"] == "linked":

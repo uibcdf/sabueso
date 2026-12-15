@@ -142,6 +142,44 @@ def test_functional_roles_reference_the_stated_assay_only(tc, ligands):
     assert report["status"]["enzyme_modulators"] == "not_queried"
 
 
+def test_captured_effect_properties_share_one_reading_and_pin_the_deck(
+    tc, ligands, report, monkeypatch
+):
+    from unittest.mock import Mock
+
+    from sabueso.core import effect_properties
+
+    reader = Mock(wraps=effect_properties.ligand_report)
+    monkeypatch.setattr(effect_properties, "ligand_report", reader)
+    copies = Deck([tc, tc]).query(ligand_deck=ligands)
+    first, second = copies.proteins.reported_ligands(output="both")
+    assert first.value == second.value == report["items"]
+    bts_index = next(i for i, item in enumerate(first.value) if BTS in item["records"])
+    support = [s for s in first.sources if bts_index in s.item_indices]
+    assert any(s.capture_ref == tc.pinned_ref() for s in support)
+    assert any(s.capture_ref != tc.pinned_ref() for s in support)
+    first.value[bts_index]["sites"].clear()
+    assert second.value[bts_index]["sites"]
+    effects = copies.proteins.functional_effects()[0]
+    assert effects["ligand_deck_snapshot"] == report["ligand_deck_snapshot"]
+    assert effects["items"] == report["items"]
+    roles = copies.proteins.inhibitors(output="both")[0]
+    assert effects["by_role"]["inhibitor"] == roles.value
+    index = next(
+        i for i, row in enumerate(roles.value) if row["molecule_ref"] == BTS_CHEMBL
+    )
+    citations = [s for s in roles.sources if index in s.item_indices]
+    assert [s.assertion_id for s in citations if s.capture_ref == tc.pinned_ref()] == (
+        roles.value[index]["source_assertion_ids"]
+    )
+    assert {s.capture_ref for s in citations if s.capture_ref != tc.pinned_ref()} == {
+        s.capture_ref for s in support if s.capture_ref != tc.pinned_ref()
+    }
+    assert all(s.item_indices.count(index) == 1 for s in citations)
+    assert copies.proteins.binding_affinities()[0][0]["type"] == "Kd"
+    assert reader.call_count == 1
+
+
 def test_affinity_activity_and_unreported_action_are_distinct(report):
     item = find(report, MBC)
     assert item["site_status"] == "not_linked"

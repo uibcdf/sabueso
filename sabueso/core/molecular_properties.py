@@ -487,6 +487,12 @@ def _activity_regulation(card, pin, *, cite):
     return answer
 
 
+def _effect_property(card, pin, *, cite, key, client=None):
+    from .effect_properties import read_effect
+
+    return read_effect(card, pin, key, cite=cite, readings=client)
+
+
 def _enzyme_kinetics(card, pin, *, cite):
     from sabueso.mappings.sabio_rk import FIELD, VALUES
 
@@ -1462,7 +1468,71 @@ PROPERTIES = {
         partial(_card_annotation_list, path="annotations.catalytic_activity"),
         "List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied.",
         card_types=("protein",),
+        shortcut="deck.proteins.catalytic_activity()",
         direct=True,
+    ),
+    "inhibitors": Property(
+        partial(_effect_property, key="inhibitors"),
+        "Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference.",
+        card_types=("protein",),
+        shortcut="deck.proteins.inhibitors()",
+        direct=True,
+        client_option="effect_readings",
+    ),
+    "activators": Property(
+        partial(_effect_property, key="activators"),
+        "Explicit activator declarations by source, with the original assay, role or kinetic participant reference.",
+        card_types=("protein",),
+        shortcut="deck.proteins.activators()",
+        direct=True,
+        client_option="effect_readings",
+    ),
+    "reported_ligands": Property(
+        partial(_effect_property, key="reported_ligands"),
+        "Reported ligand forms with names, identity support, sites, actions and measurements.",
+        card_types=("protein",),
+        shortcut="deck.proteins.reported_ligands()",
+        direct=True,
+        client_option="effect_readings",
+    ),
+    "ligand_measurements": Property(
+        partial(_effect_property, key="ligand_measurements"),
+        "Direct-target measurements by tested form and assay, retaining units, limits and documents.",
+        card_types=("protein",),
+        shortcut="deck.proteins.ligand_measurements()",
+        direct=True,
+        client_option="effect_readings",
+    ),
+    "binding_affinities": Property(
+        partial(_effect_property, key="binding_affinities"),
+        "Kd and Ki assay records with distinct endpoint types, limits, quantities and sources.",
+        card_types=("protein",),
+        shortcut="deck.proteins.binding_affinities()",
+        direct=True,
+        client_option="effect_readings",
+    ),
+    "mutation_effects": Property(
+        partial(_effect_property, key="mutation_effects"),
+        "Natural variants and experimental changes with full descriptions, clauses and feature-level support.",
+        card_types=("protein",),
+        shortcut="deck.proteins.mutation_effects()",
+        direct=True,
+        positional=True,
+    ),
+    "kinetic_participants": Property(
+        partial(_effect_property, key="kinetic_participants"),
+        "Kinetic entries with links from parameters to reaction participants within each experimental construct.",
+        card_types=("protein",),
+        shortcut="deck.proteins.kinetic_participants()",
+        direct=True,
+    ),
+    "functional_effects": Property(
+        partial(_effect_property, key="functional_effects"),
+        "Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage.",
+        card_types=("protein",),
+        shortcut="deck.proteins.functional_effects()",
+        direct=True,
+        client_option="effect_readings",
     ),
     "subcellular_locations": Property(
         partial(_card_annotation_list, path="annotations.subcellular_location"),

@@ -1530,6 +1530,13 @@ class Card:
             "cards", self.meta.get("entity_type") or "", include_aliases=include_aliases
         )
 
+    @property
+    def proteins(self):
+        """Read protein properties with the same scalar shape as Card.get."""
+        from .molecular_query import ProteinQueries
+
+        return ProteinQueries(self)
+
     def query(self, **options):
         """Capture this Card for repeated scientific property reads."""
         from .molecular_query import MolecularQuery

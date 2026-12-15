@@ -34,6 +34,12 @@ The scientific `resolution` flag uses the common Boolean check. The
 Literal Card field paths keep their original dispatch.
 [Property census contract](MOLECULAR_QUERY_API_DRAFT.md#queryable-property-census)
 
+For captured and direct getters, `ligand_deck` supplies an optional Deck of
+small-molecule Cards for the ligand, assay, role or complete effects properties.
+Pass it when binding a query to retain a detached copy across property reads.
+The direct getter accepts `bindingdb_client` alongside the other source clients.
+Supplying a client alone never requests the source.
+
 `Card.ligand_report(ligand_deck=None)` and
 `Card.functional_effects(ligand_deck=None)` read a protein Card and optionally
 a Deck of small-molecule Cards. The receiver checks the Deck type and

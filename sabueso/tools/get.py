@@ -80,6 +80,8 @@ def _options(
     road_client,
     q_biolip_client,
     sabio_rk_client,
+    bindingdb_client,
+    ligand_deck,
     skip_digestion=False,
 ):
     return (
@@ -388,6 +390,8 @@ def get(
     road_client=None,
     q_biolip_client=None,
     sabio_rk_client=None,
+    bindingdb_client=None,
+    ligand_deck=None,
     skip_digestion=False,
     **flags,
 ):
@@ -401,6 +405,11 @@ def get(
     inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     Request enzyme_modulators to read BRENDA roles after protein identification.
+    Inhibitors and activators request BRENDA and ChEMBL. Ligand measurements
+    and affinities request ChEMBL and BindingDB with identity lookups.
+    Reported ligands additionally request PDBe-KB sites. The full effects
+    report combines these requests. Include kinetic_participants or enzyme_kinetics
+    explicitly to include SABIO-RK in a direct lookup.
     Request q_biolip_sites for assembly sites attributed to a single accession.
     Request enzyme_kinetics for SABIO-RK entries under the HITS terms for
     internal non-commercial research. Check each experimental construct.
@@ -431,7 +440,18 @@ def get(
         road_client,
         q_biolip_client,
         sabio_rk_client,
+        bindingdb_client,
+        ligand_deck,
         skip_digestion=skip_digestion,
+    )
+    from sabueso.core.effect_properties import check_ligand_deck
+
+    effect_options = dict(
+        keys=keys,
+        ligand_deck=check_ligand_deck(ligand_deck, keys),
+        chembl_client=chembl_client,
+        bindingdb_client=bindingdb_client,
+        unichem_client=unichem_client,
     )
     hints = digest_hints(hints)
     assignments = _query_assignments(assignments, skip_digestion=skip_digestion)
@@ -461,6 +481,7 @@ def get(
             road_client,
             q_biolip_client,
             sabio_rk_client,
+            **effect_options,
         )
         row = {
             key: (
@@ -496,6 +517,7 @@ def get(
         road_client,
         q_biolip_client,
         sabio_rk_client,
+        **effect_options,
     )
     compound = CompoundLookup(
         keys if form in (NATIVE, PDB, SMILES) else (),

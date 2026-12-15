@@ -1,5 +1,22 @@
 # Sabueso — Decision Log
 
+## Read functional effects through the protein census (2026-12-15)
+
+Use a common property name on Card, Deck, bound and direct reads. Keep
+`functional_effects=True` for the whole view and the existing Card method
+for compatibility. The projected role lists count original declarations.
+Keep site support and identity links on their respective Card pins.
+`protein_ligand_measurements@1` retains every admitted direct-target reading.
+`protein_binding_affinities@1` selects its literal Kd and Ki endpoints.
+Kinetic parameters stay on their own experiments. Changes retain
+annotation-level support and the positional getter's placement limits.
+
+A direct role query selects ChEMBL and BRENDA after verifying protein
+identity. Requesting kinetics explicitly adds SABIO-RK under its terms.
+A local reading can use all captured sources. Missing requested records
+during replay limit the combined answer. Never turn omission into a
+claim of absent activity.
+
 ## Delegate chemical representation to MolSysMT (2026-12-15)
 
 [Sabueso #182](https://git.uibcdf.org/MolI/sabueso/issues/182) exposed
