@@ -275,7 +275,13 @@ HTML representation/selected panel, exact accession and unknown revision. Native
 accession/link identity and tab/table correspondence are checked; malformed late
 groups, duplicate sections/attributes, foreign queries, cuts and revisions fail.
 
-Development BRENDA reuses the `identifier` digester, then enforces one exact
+BRENDA `get_modulators` requires a base UniProt accession even when digestion
+is skipped. The protein Card flag `brenda` is boolean and defaults to false.
+An injected `brenda_client` can supply `modulators(accession)` independently
+of the optional synonym reader. Direct queries request linked roles once per
+resolved accession and never for an unresolved candidate.
+
+BRENDA `get_enzyme_class` reuses the `identifier` digester, then enforces one exact
 four-component ASCII numeric EC literal without prefixes, leading zeroes or
 wildcards, even with digestion skipped. Snapshot declarations bind BRENDA,
 `enzyme_class`, the exact EC/four-field SPARQL query and an unknown scientific

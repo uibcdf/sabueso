@@ -78,6 +78,7 @@ def fixture_cards() -> List[dict]:
     )
     from sabueso.tools.db.alphafold import FixtureAlphaFoldClient
     from sabueso.tools.db.bindingdb import FixtureBindingDBClient
+    from sabueso.tools.db.brenda import FixtureBrendaClient
     from sabueso.tools.db.chembl import FixtureChEMBLClient
     from sabueso.tools.db.clinicaltrials import FixtureClinicalTrialsClient
     from sabueso.tools.db.clinvar import FixtureClinVarClient
@@ -127,6 +128,8 @@ def fixture_cards() -> List[dict]:
             taxonomy_client=FixtureNCBITaxonomyClient(data),
             bindingdb={},
             bindingdb_client=FixtureBindingDBClient(data),
+            brenda=True,
+            brenda_client=FixtureBrendaClient(data),
             unichem_client=FixtureUniChemClient(data),
             pubchem_bioassay=True,
             pubchem_bioassay_client=FixturePubChemBioAssayClient(data),

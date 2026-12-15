@@ -76,6 +76,7 @@ def _options(
     ccd_client,
     bigsoldb_client,
     pdbe_kb_client,
+    brenda_client,
     skip_digestion=False,
 ):
     return (
@@ -380,6 +381,7 @@ def get(
     solvent=None,
     temperature=None,
     pdbe_kb_client=None,
+    brenda_client=None,
     skip_digestion=False,
     **flags,
 ):
@@ -392,6 +394,7 @@ def get(
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
+    Request enzyme_modulators to read BRENDA roles after protein identification.
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
     filters = solubility_conditions(keys, solvent, temperature)
@@ -414,6 +417,7 @@ def get(
         ccd_client,
         bigsoldb_client,
         pdbe_kb_client,
+        brenda_client,
         skip_digestion=skip_digestion,
     )
     hints = digest_hints(hints)
@@ -440,6 +444,7 @@ def get(
             uniparc_client,
             sequence_references,
             pdbe_kb_client,
+            brenda_client,
         )
         row = {
             key: (
@@ -465,7 +470,13 @@ def get(
     if select == []:
         return _output(keys, [], [], False, output, return_indices)
     protein = ProteinLookup(
-        msm, hints, uniprot_client, uniparc_client, sequence_references, pdbe_kb_client
+        msm,
+        hints,
+        uniprot_client,
+        uniparc_client,
+        sequence_references,
+        pdbe_kb_client,
+        brenda_client,
     )
     compound = CompoundLookup(
         keys if form in (NATIVE, PDB, SMILES) else (),

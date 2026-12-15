@@ -1,4 +1,4 @@
-"""Native BRENDA EC-class descriptions, without protein activity transfer."""
+"""BRENDA class descriptions, synonyms and accession-scoped enzyme roles."""
 
 from __future__ import annotations
 
@@ -201,9 +201,7 @@ def _literal(node):
         )
 
 
-def validate_enzyme_class(payload, identifier):
-    """Validate every solution; preserve missing OPTIONALs and empty literals."""
-    response_query(identifier)
+def _sparql_rows(payload, fields):
     try:
         canonical_json(payload)
     except (StorageError, ValueError, TypeError) as error:
@@ -213,7 +211,7 @@ def validate_enzyme_class(payload, identifier):
         or set(payload) != {"head", "results"}
         or not isinstance(payload["head"], dict)
         or not {"vars"} <= set(payload["head"]) <= {"vars", "link"}
-        or payload["head"]["vars"] != list(FIELDS)
+        or payload["head"]["vars"] != list(fields)
         or (
             "link" in payload["head"]
             and (
@@ -228,7 +226,13 @@ def validate_enzyme_class(payload, identifier):
         raise ConnectorError(
             "Unsupported BRENDA SPARQL results, fields or cut metadata."
         )
-    rows = payload["results"]["bindings"]
+    return payload["results"]["bindings"]
+
+
+def validate_enzyme_class(payload, identifier):
+    """Validate every solution; preserve missing OPTIONALs and empty literals."""
+    response_query(identifier)
+    rows = _sparql_rows(payload, FIELDS)
     for row in rows:
         if (
             not isinstance(row, dict)
@@ -289,3 +293,172 @@ def map_enzyme_class(envelope):
             )
         assertions.append(assertion)
     return assertions
+
+
+MODULATOR_FIELD = "annotations.enzyme_modulators"
+MODULATOR_FIELDS = (
+    "accession",
+    "enzyme",
+    "effect",
+    "role",
+    "compound",
+    "label",
+    "reference",
+    "pmid",
+)
+MODULATOR_LIMIT = 1000
+_SCHEMA = "https://purl.dsmz.de/schema/"
+_UNIPROT = "http://purl.uniprot.org/uniprot/"
+_ROLES = {_SCHEMA + "inhibits": "inhibitor", _SCHEMA + "activates": "activator"}
+
+
+def modulator_query(accession):
+    """Query only roles linked to this accession. Intersect reference sets in RDF."""
+    from sabueso.mappings.uniprot_isoforms import BASE
+
+    if not isinstance(accession, str) or not re.fullmatch(BASE, accession):
+        raise ConnectorError("BRENDA requires an exact base UniProt accession.")
+    sparql = (
+        "PREFIX d3o: <https://purl.dsmz.de/schema/> "
+        "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> "
+        "SELECT DISTINCT ?accession ?enzyme ?effect ?role ?compound ?label ?reference ?pmid "
+        f"WHERE {{ VALUES ?accession {{ <{_UNIPROT}{accession}> }} "
+        "VALUES ?effect { d3o:inhibits d3o:activates } "
+        "?enzyme d3o:hasIdentifier ?accession . ?role ?effect ?enzyme . "
+        "OPTIONAL { ?role d3o:refersToCompound ?compound . "
+        "OPTIONAL { ?compound rdfs:label ?label } } "
+        "OPTIONAL { ?role d3o:hasReference ?reference . ?enzyme d3o:hasReference ?reference . "
+        "OPTIONAL { ?reference d3o:hasPubMedID ?pmid } } } "
+        f"ORDER BY ?enzyme ?effect ?role ?compound ?label ?reference ?pmid LIMIT {MODULATOR_LIMIT + 1}"
+    )
+    return {"accession": accession, "fields": list(MODULATOR_FIELDS), "sparql": sparql}
+
+
+def _uri(term):
+    if not (
+        isinstance(term, dict)
+        and set(term) == {"type", "value"}
+        and term["type"] == "uri"
+        and isinstance(term["value"], str)
+    ):
+        raise ConnectorError("Expected a BRENDA RDF resource URI.")
+    return term["value"]
+
+
+def _resource_id(term, kind):
+    prefix = f"https://purl.dsmz.de/brenda/{kind}/"
+    uri = _uri(term)
+    if not uri.startswith(prefix) or not re.fullmatch(r"[0-9]+", uri[len(prefix) :]):
+        raise ConnectorError(f"Expected a BRENDA {kind} resource.")
+    return uri[len(prefix) :]
+
+
+def validate_modulators(payload, accession):
+    """Validate all bindings including the extra row that detects a cut."""
+    modulator_query(accession)
+    rows = _sparql_rows(payload, MODULATOR_FIELDS)
+    if len(rows) > MODULATOR_LIMIT + 1:
+        raise ConnectorError("BRENDA returned more solutions than requested.")
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not set(MODULATOR_FIELDS[:4]) <= set(row) <= set(MODULATOR_FIELDS)
+            or _uri(row["accession"]) != _UNIPROT + accession
+            or _uri(row["effect"]) not in _ROLES
+            or ("label" in row and "compound" not in row)
+            or ("pmid" in row and "reference" not in row)
+        ):
+            raise ConnectorError(
+                "BRENDA modulator identity, effect or scope differs from query."
+            )
+        _resource_id(row["enzyme"], "enzyme")
+        _resource_id(row["role"], _ROLES[_uri(row["effect"])])
+        for name in ("compound", "reference"):
+            if name in row:
+                _resource_id(row[name], name)
+        for name in ("label", "pmid"):
+            if name in row:
+                _literal(row[name])
+        if "pmid" in row and not re.fullmatch(r"[1-9][0-9]*", row["pmid"]["value"]):
+            raise ConnectorError("Invalid BRENDA PubMed identifier.")
+    return rows
+
+
+def map_modulators(envelope):
+    """Keep the original bindings per role. Shared references have no finer scope."""
+    query = envelope.get("query") if isinstance(envelope, dict) else None
+    if (
+        not isinstance(query, dict)
+        or query != modulator_query(query.get("accession"))
+        or envelope.get("source") != "BRENDA"
+        or envelope.get("kind") != "modulators"
+        or envelope.get("version") is not None
+    ):
+        raise ConnectorError("Expected an accession-bound BRENDA modulator envelope.")
+    accession = query["accession"]
+    rows = validate_modulators(envelope.get("record"), accession)
+    if envelope.get("truncated") is not (len(rows) > MODULATOR_LIMIT):
+        raise ConnectorError(
+            "BRENDA modulator cut differs from the received solutions."
+        )
+    groups = {}
+    for index, row in enumerate(rows[:MODULATOR_LIMIT]):
+        key = canonical_json({k: row[k] for k in MODULATOR_FIELDS[:6] if k in row})
+        groups.setdefault(key, []).append(index)
+
+    response_hash = digest(canonical_json(envelope["record"]))
+    assertions = []
+    for indices in groups.values():
+        row = rows[indices[0]]
+        role = _ROLES[_uri(row["effect"])]
+        role_id = _resource_id(row["role"], role)
+        enzyme = _resource_id(row["enzyme"], "enzyme")
+        label = row.get("label", {}).get("value")
+        references = [
+            {
+                "reference_id": _resource_id(rows[i]["reference"], "reference"),
+                "pubmed_id": rows[i].get("pmid", {}).get("value"),
+            }
+            for i in indices
+            if "reference" in rows[i]
+        ]
+        item = {
+            "enzyme_id": enzyme,
+            "role_id": f"{role}/{role_id}",
+            "effect": _uri(row["effect"]).removeprefix(_SCHEMA),
+            "compound_id": _resource_id(row["compound"], "compound")
+            if "compound" in row
+            else None,
+            "compound_name": label
+            if label and label.strip().casefold() not in {"", "more"}
+            else None,
+            "shared_references": references,
+        }
+        assertion = make_source_assertion(
+            MODULATOR_FIELD,
+            {"bindings": [deepcopy(rows[i]) for i in indices]},
+            "BRENDA",
+            f"{accession}:enzyme/{enzyme}:{role}/{role_id}",
+            envelope.get("retrieved_at"),
+            subject_ref=f"uniprot:{accession}",
+        )
+        assertion["normalized_value"] = item
+        assertion["source"]["version"] = None
+        assertion["source_metadata"] = {
+            "rule": "brenda_enzyme_modulators@1",
+            "binding_indices": indices,
+            "response_hash": response_hash,
+            "reference_scope": "shared_by_enzyme_and_role",
+            "truncated": envelope["truncated"],
+        }
+        assertions.append(assertion)
+    return {
+        "fields": {MODULATOR_FIELD: [a["normalized_value"] for a in assertions]}
+        if assertions
+        else {},
+        "field_source_assertions": {MODULATOR_FIELD: [a["id"] for a in assertions]}
+        if assertions
+        else {},
+        "source_assertions": assertions,
+        "relationships": [],
+    }

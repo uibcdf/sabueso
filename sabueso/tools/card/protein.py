@@ -111,6 +111,7 @@ def resolve_protein_card(
     terms: str | None = None,
     skip_digestion: bool = False,
     *,
+    brenda: bool = False,
     brenda_client: Any | None = None,
 ) -> Tuple[Card | None, EntityResolution]:
     """Resolve ``query`` and build the ProteinCard of the resolved entity.
@@ -120,6 +121,8 @@ def resolve_protein_card(
     ``{"required_score": 900, "limit": 20}``; default score 700, every partner up to
     5000) adds STRING functional associations for the entry's organism. ``chembl`` (e.g. ``{}`` or ``{"limit": 1000}``) adds the ChEMBL
     bioactivities of the targets the entry cross-references (``Card.bioactivities()``).
+    ``brenda=True`` adds inhibitor and activator records for the resolved
+    UniProt accession. Read them locally with ``card.get(enzyme_modulators=True)``.
     ``ligand_sites`` adds the residues each ligand contacts in the protein's structures,
     from PDBe-KB (``Card.ligand_sites()``). ``interfaces`` adds the residues PDBe-KB
     reports at the protein's interfaces with other chains, per partner
@@ -258,7 +261,9 @@ def resolve_protein_card(
     """
     if ncbi_gene or brenda_client is not None or taxonomy_client is not None:
         resolver = copy.copy(resolver) if resolver is not None else EntityResolver()
-        if brenda_client is not None:
+        if brenda_client is not None and (
+            not brenda or hasattr(brenda_client, "synonyms")
+        ):
             resolver.brenda = brenda_client
         if taxonomy_client is not None:
             resolver.taxonomy = taxonomy_client
@@ -402,6 +407,7 @@ def resolve_protein_card(
         "predicted_structures": (predicted_structures, alphafold_client),
         "taxonomy": (taxonomy, taxonomy_client),
         "family_sites": (family_sites, interpro_client),
+        "brenda": (brenda, brenda_client),
         "phi_base": (phi_base, phi_base_client),
         "diseases": (diseases, diseases_client),
         "open_targets": (open_targets, open_targets_client),

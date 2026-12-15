@@ -18,7 +18,9 @@ CC BY-NC-SA 4.0, without canonical residue projection or confidence recalculatio
 Development BRENDA reads source EC-class names and descriptions, preserving
 native RDF terms and every received solution on an independent EC subject.
 This does not establish an individual protein's catalytic activity or kinetics.
-ASD remains evaluating. TTD now has a scoped native listing reader; its unknown
+The [enzyme modulator query](bioactivities.md#which-inhibitors-or-activators-does-brenda-report)
+uses only inhibitor and activator records linked to the exact UniProt accession.
+ASD is deferred pending authorized access. TTD has a scoped native listing reader. Its unknown
 use/sharing conditions are recorded in the source catalog.
 
 Development Pharos/TCRD reads exact native target identity and five selected fields,

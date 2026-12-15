@@ -96,7 +96,15 @@ acquired. Online/fixture/bound HTML/gzip/hash/time clients and exact replay reta
 full-response identity/time. A changing form nonce outside mapped panels changes
 the original response hash; it is never erased or replaced by a scientific revision.
 
-Development BRENDA uses one exact EC query with fixed `ec label name description`
+BRENDA `get_modulators` binds one base UniProt accession to an enzyme via
+`hasIdentifier`. Only `inhibits` and `activates` qualify. Optional compounds,
+labels and references can be missing. A shared reference must have the same
+URI on the enzyme and the role. The query validates up to 1,001 ordered
+solutions and maps the first 1,000. The extra solution signals truncation,
+including a possible cut within a role's references. Record the query and
+the entire native response for replay. See the [controls](../../tests/tools/test_brenda_modulators_offline.py).
+
+The separate BRENDA EC query uses fixed `ec label name description`
 fields through the officially linked public SPARQL prototype. Independent OPTIONAL
 bindings preserve systematic names even if descriptions are missing. No LIMIT,
 OFFSET, row repair or protein/organism projection. Every received solution validates

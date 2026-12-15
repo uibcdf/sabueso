@@ -391,7 +391,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `enzyme_modulators`, `catalytic_activity`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -406,6 +406,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `pdb_entries` | List of retained PDB entry references with the sources for each association. |  |  |
 | `uniprot_accession` | The UniProt accession attached to the protein Card. |  |  |
 | `refseq_accession` | The exact RefSeq protein accession and version. |  |  |
+| `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. |  | `deck.proteins.enzyme_modulators()` |
 | `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  |  |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |

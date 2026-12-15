@@ -1,5 +1,11 @@
 # Sabueso — Canonical Field Paths
 
+Schema 0.3.15 adds `annotations.enzyme_modulators` to protein Cards.
+Each item carries BRENDA `enzyme_id`, `role_id`, `effect`, optional
+`compound_id` and `compound_name`, and `shared_references` with
+`reference_id` and optional `pubmed_id`. The supporting SourceAssertion
+retains the original RDF bindings. See [source scope](SCHEMA.md#enzyme-modulators).
+
 Schema 0.3.15 uses the existing
 `relationships.<predicate>.qualifier_conflicts.<path>` quantity columns
 even on rows without derivation applications. The stored `entities`
@@ -182,6 +188,7 @@ Existing comparative values, original scientific rules and saved pins are unchan
 ### annotations.*
 - `annotations.function`
 - `annotations.catalytic_activity` (list of `{reaction, ec_number, rhea_id, molecule?}`)
+- `annotations.enzyme_modulators` (BRENDA inhibitor and activator records with [shared references](SCHEMA.md#enzyme-modulators))
 - `annotations.pathway`
 - `annotations.subunit`
 - `annotations.subcellular_location` (list of `{location, topology?, orientation?, molecule?}`)

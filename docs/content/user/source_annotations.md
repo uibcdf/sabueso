@@ -139,6 +139,17 @@ kinetic quantity inferred or card automatically enriched. Prototype revision is
 unknown. An empty query response differs from failed access. BRENDA data terms
 are CC BY 4.0 with provider and publication attribution.
 
+For accession-specific [inhibitors and activators](bioactivities.md#which-inhibitors-or-activators-does-brenda-report),
+use a separate query. The envelope retains the query and native bindings.
+
+```python
+from sabueso.tools.db.brenda import FixtureBrendaClient, get_modulators
+from sabueso.mappings.brenda import map_modulators
+
+result = get_modulators("P52270", client=FixtureBrendaClient())
+assert len(map_modulators(result)["source_assertions"]) == 4
+```
+
 ## Pharos target development context
 
 ```python

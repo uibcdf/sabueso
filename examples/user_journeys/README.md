@@ -11,7 +11,10 @@ Run `python examples/user_journeys/tctim_ligands.py --output <directory>`
 from the checkout root. Open `tctim.html` to filter sites, actions, measured
 endpoints, assays and publications. The companion `tctim.tsv` retains all
 510 source activity records and five chemical components with only site
-data. Keep the provider credits in the HTML and the [source notice](../../temp_data/NOTICE.md)
+data. Expand **BRENDA enzyme modulators** to inspect four separate
+inhibitor records. The `tctim_modulators.tsv` export retains the role IDs,
+shared references and source assertion IDs independently of the assays.
+Keep the provider credits in the HTML and the [source notice](../../temp_data/NOTICE.md)
 with the export. See the [scope and interpretation](../../docs/content/user/bioactivities.md).
 
 ## From a direct question to a saved Deck

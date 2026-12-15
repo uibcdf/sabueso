@@ -7,7 +7,15 @@ from pathlib import Path
 
 import sabueso as sab
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
-from sabueso.tools.db import bindingdb, chembl, interpro, pdb_ccd, pdbe_kb, unichem
+from sabueso.tools.db import (
+    bindingdb,
+    brenda,
+    chembl,
+    interpro,
+    pdb_ccd,
+    pdbe_kb,
+    unichem,
+)
 
 
 def read(fixtures):
@@ -26,6 +34,8 @@ def read(fixtures):
         chembl_client=molecules,
         bindingdb={},
         bindingdb_client=bindingdb.FixtureBindingDBClient(fixtures),
+        brenda=True,
+        brenda_client=brenda.FixtureBrendaClient(fixtures),
         unichem_client=unichem.FixtureUniChemClient(fixtures),
     )
     deck = sab.ligand_deck(
@@ -116,6 +126,55 @@ def _entry(item):
     )
 
 
+def _modulators(report, directory):
+    """Keep roles independent of the measured forms in the main table."""
+    if "enzyme_modulators" not in report:
+        return ""
+    roles = report["enzyme_modulators"]
+    entries = []
+    with (directory / "tctim_modulators.tsv").open(
+        "w", encoding="utf-8", newline=""
+    ) as stream:
+        writer = csv.writer(stream, delimiter="\t")
+        keys = ("enzyme_id", "role_id", "effect", "compound_id", "compound_name")
+        writer.writerow(
+            [*keys, "shared_reference_id", "shared_pmid", "source_assertion_ids"]
+        )
+        for role in roles:
+            leads = []
+            for ref in role["shared_references"] or [{}]:
+                pmid = ref.get("pubmed_id")
+                writer.writerow(
+                    [
+                        *(role[k] for k in keys),
+                        ref.get("reference_id"),
+                        pmid,
+                        " | ".join(role["source_assertion_ids"]),
+                    ]
+                )
+                if pmid and pmid.isdecimal():
+                    leads.append(
+                        f'<a href="https://pubmed.ncbi.nlm.nih.gov/{pmid}/">PMID {pmid}</a>'
+                    )
+                elif ref:
+                    leads.append("Reference " + escape(ref["reference_id"]))
+            entries.append(
+                f"<li><strong>{escape(role['compound_name'] or 'Unspecified compound')}</strong>"
+                f" · {escape(role['effect'])} · BRENDA {escape(role['role_id'])}"
+                f" · {', '.join(leads) or 'No shared reference'}</li>"
+            )
+    return (
+        f"<details><summary>BRENDA enzyme modulators ({len(roles)})</summary>"
+        "<p>These roles are linked to P52270. The references appear on both the enzyme "
+        "and the role. Check the paper for the experimental context. "
+        "Names alone cannot link a role to a form or site in the table.</p>"
+        f"<ul>{''.join(entries)}</ul>"
+        '<small>BRENDA, DSMZ Digital Diversity · <a href="https://doi.org/10.1093/nar/gkaf1113">'
+        'Hauenstein et al. (2026)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">'
+        "CC BY 4.0</a> · Grouped by role and compound.</small></details>"
+    )
+
+
 def export(report, directory):
     directory.mkdir(parents=True, exist_ok=True)
     data = list(rows(report))
@@ -138,8 +197,11 @@ def export(report, directory):
         + "</li>"
         for a in report["annotated_sites"]
     )
-    page = template.replace("<!-- annotations -->", annotations).replace(
-        "<!-- entries -->", "\n".join(map(_entry, items))
+    page = (
+        template.replace("<!-- rule -->", escape(report["rule"]))
+        .replace("<!-- annotations -->", annotations)
+        .replace("<!-- modulators -->", _modulators(report, directory))
+        .replace("<!-- entries -->", "\n".join(map(_entry, items)))
     )
     (directory / "tctim.html").write_text(page, encoding="utf-8")
 

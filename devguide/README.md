@@ -75,6 +75,7 @@ file. The listed digests pin the contents used for those checkpoints.
 
 | Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
 | --- | --- | ---: | --- |
+| `validation/tctim-brenda-2026-12-14` | [TcTIM modulator controls](CHECKPOINT.md#tctim-ligands-and-activity), BRENDA table, HTML and UniProt/BRENDA replay. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 222,946 | `fed3ec3e277e5c9460c3e8006cefe20bd6601a2836bbd2ca2dbbd256c6fe2ded` |
 | `sources/wormbase-parasite-wbps19-2026-12-14` | Internal WBPS19 BioMart and four project archives for the [family replay](CHECKPOINT.md#wormbase-parasite-translations). Sabueso [#179](https://git.uibcdf.org/MolI/sabueso/issues/179). | 12,720,558 | `982f0875ad198f1d9030358ec73f18db2a1ec6cc8fa1282a332e061dfdbd9107` |
 | `sources/eppic-sequences-1tcd-2026-12-14` | Precomputed EPPIC 1TCD chain clusters and residue numbering for the [canonical comparison](CHECKPOINT.md#residue-correspondence-and-active-sites). Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 42,678 | `c89a75bf43ec382972f584bf401eff862e061d0032e4709e255063ca5427aa5d` |
 | `sources/eppic-1tcd-2026-12-14` | Four public EPPIC REST v3 response bodies for the [1TCD comparison](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd), plus a local access note. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 138,554 | `5f0c616ef9ed754cb3a1acfe48eaa1b3174cf6219f99984054f1e42249c1ebef` |

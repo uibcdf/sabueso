@@ -2254,11 +2254,14 @@ resources:
     url: https://brenda-enzymes.org/
     category: sites_families
     status: in_use
-    description: "EC-class descriptions from the public SPARQL prototype and exact synonyms with native protein and literature links from a supplied BRENDA JSON release."
+    description: "EC descriptions and accession-specific inhibitor and activator records from the public SPARQL prototype. Exact synonyms from a supplied JSON release."
     since: 2026-10-07
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
-    reason: Read descriptive EC records and identify enzyme names when BRENDA declares an explicit accession for the matching synonym.
-    access: A fixed four-field exact EC query to the public SPARQL endpoint with snapshot and archive replay. An opt-in local synonym lookup indexes the official user-supplied JSON release version 2.0.0 and retains its release identifier and SHA-256.
+    reason: Read inhibitor and activator roles linked to an exact UniProt accession, describe EC classes and identify enzymes from explicitly linked synonyms.
+    access: "Public SPARQL queries for EC descriptions and for modulators (brenda=True), with snapshot and archive replay. Optional local synonym index over a supplied BRENDA JSON release."
+    limit:
+      constant: sabueso.mappings.brenda.MODULATOR_LIMIT
+      of: "modulator bindings per accession before grouping shared references"
     module: [sabueso.tools.db.brenda, sabueso.mappings.brenda]
     licence: CC BY 4.0 for BRENDA data and online use; SOAP account and bulk active acceptance are separate routes.
     terms:
@@ -2268,7 +2271,7 @@ resources:
       statement: https://brenda-enzymes.org/license.php
       reviewed: 2026-12-08
       caveats: [The EC prototype does not declare its dataset or record revision. The synonym route requires a supplied release. The official bulk download requires active licence acceptance.]
-    note: The EC route preserves native RDF terms and repeated solutions. The exact-synonym route keeps original rows, local record identifiers, and citations. Only source-declared UniProt links can settle identity. Competing accessions remain separate. Enzyme kinetics and inhibitors are outside this scope.
+    note: The EC route preserves native RDF terms and repeated solutions. The exact-synonym route keeps original rows, local record identifiers, and citations. Inhibitor and activator records require an explicit accession. Shared references are the intersection of enzyme and role reference links. Kinetic measurements and chemical identity matching remain outside this scope.
     links: ["#83", "#94"]
   - id: sabio_rk
     name: "SABIO-RK"

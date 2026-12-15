@@ -41,8 +41,23 @@ The [ligand source review](pending_proposals/ligand_source_review.md)
 checked BindingDB online against the frozen 17 rows and compared the
 13 PubChem assay depositors with ChEMBL. It records the exact ROAD entry
 for BTS in 1SUX, alternate site definitions, four accession-linked BRENDA
-inhibitor records and three distinct SABIO-RK construct contexts. These
-are source checks. The registry distinguishes them from integrated readers.
+inhibitor records and three distinct SABIO-RK construct contexts.
+
+The [BRENDA reader](../docs/content/user/bioactivities.md#which-inhibitors-or-activators-does-brenda-report)
+returned the same four inhibitor records and source IDs for P52270 online
+and on disconnected replay. The [controls](../tests/tools/test_brenda_modulators_offline.py)
+include activation, an unresolved label shared by both effects, an empty
+result, and a cut. The native graph links inhibitor 1690 to many papers.
+Only reference 749118 also links to enzyme 294748. Keep that intersection
+separate from assay-specific citations and chemical identity links.
+
+The [shared bundle](README.md#shared-development-data) at
+`local_data/validation/tctim-brenda-2026-12-14` contains the updated
+HTML, `tctim_modulators.tsv` and an independent UniProt/BRENDA archive.
+The assay and site TSV still matches the earlier file byte for byte.
+Chrome opened the four roles and retained one Kd match in 262 entries.
+The separate [ClinVar coverage issue](https://git.uibcdf.org/MolI/sabueso/issues/180)
+tracks a cut reported only at request level in the existing ClinVar reader.
 
 The [report](../docs/content/user/bioactivities.md) and
 [offline export](../examples/user_journeys/tctim_ligands.py) use P52270.

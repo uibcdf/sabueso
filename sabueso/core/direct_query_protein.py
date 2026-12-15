@@ -102,12 +102,14 @@ class ProteinLookup:
         uniparc_client,
         reference_sequences,
         pdbe_kb_client=None,
+        brenda_client=None,
     ):
         self.msm = msm
         self.hints = hints
         self.entries = _Entries(uniprot_client)
         self.uniparc_client = uniparc_client
         self.pdbe_kb_client = pdbe_kb_client
+        self.brenda_client = brenda_client
         self.references = reference_sequences or {}
         self._entry = cache(self._read_entry)
         self.exact = cache(self._exact)
@@ -143,10 +145,18 @@ class ProteinLookup:
         answer = self.assigned("canonical_sequence", accession)
         return self._cards.get(accession) if answer.status == "known" else None
 
-    def property(self, key, envelope, *, acquire_interfaces=False, structure_ref=None):
+    def property(self, key, envelope, *, acquire_linked=False, structure_ref=None):
         if isinstance(envelope, PropertyAnswer):
             return envelope
         accession = envelope["record"]["primaryAccession"]
+        if key == "enzyme_modulators":
+            if not acquire_linked:
+                return PropertyAnswer(
+                    status="not_queried", reason="candidate_modulators_not_queried"
+                )
+            if (accession, key) not in self._values:
+                self._values[accession, key] = self._modulators(accession, envelope)
+            return self._values[accession, key]
         if accession not in self._cards:
             self._cards[accession] = uniprot.create_protein_card_from_json(
                 envelope["record"], envelope["retrieved_at"]
@@ -156,7 +166,7 @@ class ProteinLookup:
                 status="not_queried", reason="explicit_pdb_assembly_context_required"
             )
         if key == "interfaces":
-            if not acquire_interfaces:
+            if not acquire_linked:
                 return PropertyAnswer(
                     status="not_queried",
                     reason="candidate_interface_source_not_queried",
@@ -168,6 +178,31 @@ class ProteinLookup:
                 card, card.pinned_ref(), cite=True
             )
         return self._values[accession, key]
+
+    def _modulators(self, accession, envelope):
+        from sabueso.enrichers.brenda import modulator_mapping
+        from sabueso.mappings.uniprot import map_protein
+        from sabueso.tools.db.brenda import get_modulators
+
+        from .aggregator import build_card_from_mapping
+        from .merge import merge_mapping_results
+
+        response = read_source(get_modulators, accession, client=self.brenda_client)
+        if isinstance(response, PropertyAnswer):
+            return response
+        mapping, outcome = modulator_mapping(response)
+        protein = map_protein(envelope["record"], envelope["retrieved_at"])
+        card = build_card_from_mapping(
+            merge_mapping_results([protein, mapping]),
+            meta={"entity_type": "protein"},
+            entity_subjects={f"uniprot:{accession}"},
+        )
+        card.quality["enrichments"] = [
+            {"source": "BRENDA", "identifier": accession, **outcome}
+        ]
+        return PROPERTIES["enzyme_modulators"].reader(
+            card, card.pinned_ref(), cite=True
+        )
 
     def _interfaces(self, accession, structure_ref):
         from sabueso.mappings.pdbe_kb import map_interfaces
@@ -215,7 +250,7 @@ class ProteinLookup:
             if reason:
                 return PropertyAnswer(status="unassigned", reason=reason)
         return self.property(
-            key, envelope, acquire_interfaces=True, structure_ref=structure_ref
+            key, envelope, acquire_linked=True, structure_ref=structure_ref
         )
 
     def _clues(self):
@@ -373,7 +408,7 @@ class ProteinLookup:
             for accession, entry, basis in checks
         ]
         if not isinstance(answer, PropertyAnswer):
-            answer = self.property(key, answer, acquire_interfaces=True)
+            answer = self.property(key, answer, acquire_linked=True)
         return replace(
             answer, binding={**binding, "candidates": candidates, "search": detail}
         )

@@ -234,6 +234,23 @@ def test_selected_field_precedes_request_reports_without_changing_the_rule():
     assert "reports" not in row["classification_inputs"]
 
 
+def test_explicit_cut_on_a_selected_assertion_is_scoped_to_its_own_source():
+    card = synthetic()
+    path = "annotations.enzyme_modulators"
+    value = [{"effect": "inhibits"}]
+    partial = assertion(card, path, value, "BRENDA")
+    complete = assertion(card, path, value, "Other")
+    record = card.source_assertion_store.get(partial)
+    record["source_metadata"] = {"truncated": True}
+    card.set(path, value, [partial, complete])
+    _, row = select(card, path, "BRENDA")
+    assert row["row"]["state"] == "partial"
+    assert row["classification_inputs"]["source_assertion_ids"] == [partial]
+    _, other = select(card, path, "Other")
+    assert other["row"]["state"] == "known"
+    assert "truncated_for" not in other["row"]["basis"]
+
+
 @pytest.mark.parametrize("missing_all", [False, True])
 def test_missing_selected_support_is_partial_even_if_no_field_row_survives(missing_all):
     card = synthetic()

@@ -14,9 +14,10 @@ Individual compound forms retain their assays, limits and publications.
 Keep the automated report separate from independent reading of articles.
 
 The [ligand source review](ligand_source_review.md) compares live
-BindingDB, ChEMBL and PubChem records. It proposes accession-specific
-BRENDA roles, ROAD site definitions and construct-specific SABIO-RK
-kinetics. Use 1SUX to check multi-chain sites and conflicting residue
+BindingDB, ChEMBL and PubChem records. [BRENDA roles](../../docs/content/user/bioactivities.md#which-inhibitors-or-activators-does-brenda-report)
+are now available as `enzyme_modulators` for an exact accession.
+ROAD site definitions and construct-specific SABIO-RK kinetics remain
+proposals. Use 1SUX to check multi-chain sites and conflicting residue
 sets. Keep predicted pockets outside the inventory of reported ligands.
 
 The [public example](../../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)

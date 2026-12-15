@@ -125,6 +125,54 @@
       "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
     },
     {
+      "path": "temp_data/brenda/modulators__P52270.json",
+      "source_id": "brenda",
+      "sha256": "f6e6e453f9d4a872f018322bee3e764691285a22350a556b2f1a8e6d3dfc1c41",
+      "bytes": 2425,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
+      "path": "temp_data/brenda/modulators__P69905.json",
+      "source_id": "brenda",
+      "sha256": "826dab83a8f01dc3824374da8e64d201afbfcb751404384264b323e9dc8d9e32",
+      "bytes": 120,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
+      "path": "temp_data/brenda/modulators__Q9JMH6.json",
+      "source_id": "brenda",
+      "sha256": "4d3c303161f748f9a4dd577c026726f27c5a729018cbe27829b5b2926ebd0ebf",
+      "bytes": 1238,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
+      "path": "temp_data/brenda/modulators__Q9P2T1.json",
+      "source_id": "brenda",
+      "sha256": "29124a3491f862205a85cf5b2e65e06a5b16194b1258a8c3412892a7e46f3a39",
+      "bytes": 8946,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Recorded source data terms and file-specific notice; obligations remain in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
       "path": "temp_data/cath/v4_4_0/domain_summary__1cukA01.json",
       "source_id": "cath",
       "sha256": "b2824b38a5b930a258f65e71c11d5b285c14aa152c322b4f18b039fe678dc909",

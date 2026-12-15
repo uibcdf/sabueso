@@ -295,6 +295,7 @@ def run(
 def _registered() -> List[Enricher]:
     from . import (
         alphafold,
+        brenda,
         clinvar,
         disease_identity,
         diseases,
@@ -325,6 +326,7 @@ def _registered() -> List[Enricher]:
         alphafold.ENRICHER,
         ncbi_taxonomy.ENRICHER,
         interpro.ENRICHER,
+        brenda.ENRICHER,
         phi_base.ENRICHER,
         diseases.ENRICHER,
         open_targets.ENRICHER,

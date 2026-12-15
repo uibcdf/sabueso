@@ -1,5 +1,18 @@
 # Sabueso — Card Schema Notes
 
+## Enzyme modulators
+
+Unpublished 0.3.15 adds the optional protein annotation
+`annotations.enzyme_modulators`. Only an explicit BRENDA query supplies
+the field. Existing Cards need no backfill. The subject is the exact
+UniProt accession linked by the enzyme. `brenda_enzyme_modulators@1`
+groups role bindings and records their row indices, canonical response
+hash, reference scope and truncation in `source_metadata`. Original
+bindings support each item independently of measurement identities.
+An explicit cut on a selected assertion makes coverage partial for that
+source. The field count measures grouped roles and the enrichment count
+measures native bindings. A cut may affect only the references of one role.
+
 ## Historical Card integrity
 
 Under [Forgejo #131](https://git.uibcdf.org/MolI/sabueso/issues/131)

@@ -12,6 +12,7 @@ from .ligand_sites import _structure_statements
 from .source_assertion_store import generate_source_assertion_id
 
 RULE = "protein_ligand_report@1"
+MODULATOR_RULE = "protein_ligand_report@2"
 _AREAS = {
     "features_positional.active_site",
     "features_positional.binding_site",
@@ -300,9 +301,25 @@ def ligand_report(card, deck):
             }
         ):
             endpoints[endpoint].append(ref)
+    # A BRENDA label supplies no bridge to a tested form or CCD instance.
+    # Preserve the original report contract for Cards without this request.
+    extra = {}
+    if any(r.get("source") == "BRENDA" for r in card.quality.get("enrichments", [])):
+        answer = card.get(enzyme_modulators=True, output="both")
+        coverage.extend(answer.coverage)
+        extra["enzyme_modulators"] = [
+            {
+                **item,
+                "source_assertion_ids": [
+                    ref.assertion_id for ref in answer.sources if i in ref.item_indices
+                ],
+            }
+            for i, item in enumerate(answer.value or [])
+        ]
     return deepcopy(
         {
-            "rule": RULE,
+            "rule": MODULATOR_RULE if extra else RULE,
+            **extra,
             "card_ref": card.pinned_ref(),
             "ligand_deck_snapshot": deck.snapshot_id() if deck is not None else None,
             "identity_sources": deck.meta.get("sources", [])

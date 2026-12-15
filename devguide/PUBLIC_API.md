@@ -29,7 +29,10 @@
   The last form searches UniProt's protein names, including indexed short names,
   within the supplied scientific name or NCBI taxonomy ID. Resolution errors
   retain the status, decision and candidates in `error.extra["resolution"]`.
-  A supplied `brenda_client=` or `SABUESO_BRENDA_SYNONYM_INDEX` enables exact
+  `brenda=True` explicitly requests [enzyme modulators](../docs/content/user/bioactivities.md#which-inhibitors-or-activators-does-brenda-report)
+  for the resolved accession. Read `card.get(enzyme_modulators=True)` locally
+  or use `sabueso.get("uniprot_id:P52270", enzyme_modulators=True)` directly.
+  A synonym-capable `brenda_client=` or `SABUESO_BRENDA_SYNONYM_INDEX` enables exact
   BRENDA synonym lookup for bare names and after a scoped UniProt no-match.
   [BRENDA index setup](../docs/content/user/resolving.md#optional-enzyme-synonyms-from-brenda)
   With the development Recorda per-call API, `return_recorda=True` adds a scoped

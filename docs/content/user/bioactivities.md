@@ -61,6 +61,42 @@ docking model. The retained structural records have no linked site for
 this compound. The discussion of the articles here is a separate reading.
 Sabueso does not mine the text automatically.
 
+## Which inhibitors or activators does BRENDA report?
+
+Ask for the roles directly or retain them on a protein Card. Both routes
+use the [public BRENDA graph](https://sparql.dsmz.de/brenda) and require
+an exact UniProt accession. There is no database download or local index
+to set up for this query.
+
+```python
+import sabueso as sab
+
+roles = sab.get("uniprot_id:P52270", enzyme_modulators=True)[0]
+
+card = sab.get_card("P52270", brenda=True)
+answer = card.get(enzyme_modulators=True, output="both")
+print(answer.status)
+for role in answer.value or []:
+    print(role["effect"], role["compound_name"], role["shared_references"])
+```
+
+The P52270 control has four `inhibits` records. For compound 80996 (BTS),
+the enzyme and inhibitor records both link to BRENDA reference 662625
+([PMID 15321726](https://pubmed.ncbi.nlm.nih.gov/15321726/)). Each
+`shared_references` entry is a lead for reading the paper. The graph
+does not say which experiment supports a particular effect. A missing
+label or the placeholder `more` gives `compound_name=None`. The original
+label remains available through the item's source assertion.
+
+Use `deck.proteins.enzyme_modulators()` on enriched Cards. Card and Deck
+getters read retained data. With `brenda=True`, `card.ligand_report()`
+includes a separate `enzyme_modulators` list with source assertion IDs.
+Names alone cannot link a role to a tested chemical form, binding site
+or affinity. The `by_action` index still covers explicit ChEMBL actions.
+Inspect coverage before interpreting an empty list. The query keeps up
+to 1,000 graph solutions, with a truncation flag if more are returned.
+Several solutions can describe one role.
+
 ## Read measured bioactivities
 
 Measured bioactivities come from ChEMBL, BindingDB and PubChem BioAssay, and from papers

@@ -1309,6 +1309,13 @@ PROPERTIES = {
         "The exact RefSeq protein accession and version.",
         card_types=("protein",),
     ),
+    "enzyme_modulators": Property(
+        partial(_card_annotation_list, path="annotations.enzyme_modulators"),
+        "BRENDA inhibitor and activator records for this accession, with shared reference IDs.",
+        card_types=("protein",),
+        shortcut="deck.proteins.enzyme_modulators()",
+        direct=True,
+    ),
     "catalytic_activity": Property(
         partial(_card_annotation_list, path="annotations.catalytic_activity"),
         "List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied.",

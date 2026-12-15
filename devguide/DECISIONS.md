@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Scope BRENDA roles to the linked enzyme (2026-12-14)
+
+The [source review](pending_proposals/ligand_source_review.md) found
+inhibitor records shared across enzymes and publications. Record only
+links to the requested UniProt accession. `shared_references` gives the
+intersection of the two reference sets. It cannot identify a particular
+experiment. Keep BRENDA roles separate from site and assay records until
+a source links the chemical identities. `protein_ligand_report@2` adds
+these roles and their coverage on request. Other Cards retain @1.
+For a selected field, respect a cut recorded in its own supporting
+assertions under `source_metadata.truncated`. This applies the existing
+`knowledge_state@5` partial-coverage rule to the new field. It preserves
+the distinction between a selected value and a separate request report.
+Existing knowledge packet aspects make no BRENDA request because none
+asks for enzyme modulator roles.
+
 ## Bind a translation to the reported genome project (2026-12-14)
 
 For [#179](https://git.uibcdf.org/MolI/sabueso/issues/179),

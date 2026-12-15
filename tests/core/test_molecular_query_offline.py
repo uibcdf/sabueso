@@ -138,6 +138,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "pdb_entries",
                 "uniprot_accession",
                 "refseq_accession",
+                "enzyme_modulators",
                 "catalytic_activity",
                 "subcellular_locations",
                 "isoforms",

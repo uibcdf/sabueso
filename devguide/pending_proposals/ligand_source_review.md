@@ -96,9 +96,9 @@ Keep the [terms for imported records](https://www.bindingdb.org/rwd/bind/info.js
    reading the UniProt cross-references. A generic substrate annotation
    alone does not identify a bound PDB component.
 3. [BRENDA](https://sparql.dsmz.de/brenda) can answer a new question online
-   without the full JSON download. The current Sabueso client reads EC
-   descriptions and optionally supplied synonyms. The following separate
-   exploratory query used the [public endpoint](https://sparql.dsmz.de/api/brenda)
+   without the full JSON download. The exploratory query below predates
+   the [accession-specific reader](../sources/NATIVE_ACCESS_REFERENCE.md).
+   It used the [public endpoint](https://sparql.dsmz.de/api/brenda)
    with `format=json`. Check for truncation before declaring coverage.
 
 ```sparql
@@ -192,10 +192,11 @@ P52270 measurements were established from this group.
 
 ## Proposed implementation order
 
-1. Extend BRENDA with an explicit accession-level role query. Preserve
-   unresolved compounds, role IDs, predicate, enzyme ID and reference
-   scope. Keep the species-only inventory opt-in. Retain the existing
-   ChEMBL, BindingDB and PubChem views in parallel.
+1. Implemented the [BRENDA accession query](../../tests/tools/test_brenda_modulators_offline.py).
+   It retains unresolved compounds, role IDs, predicate, enzyme ID and
+   references shared by enzyme and role. The species-only inventory
+   stays outside this query. ChEMBL, BindingDB and PubChem retain
+   independent chemical and measurement identities.
 2. Evaluate a versioned ROAD reader over supplied tabular data with
    P52270 as the positive case. Test the same ligand on different copies,
    missing functional residues, alternate numbering, a changed file and a

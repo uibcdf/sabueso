@@ -251,21 +251,33 @@ def knowledge_state(card: Any, *, _support: list | None = None) -> Dict[str, Any
         sources = _supporting_sources(card, fields[path]["source_assertion_ids"])
         for source, releases in sorted(sources.items()):
             value = fields[path].get("value")
+            ids = [
+                identifier
+                for identifier in fields[path]["source_assertion_ids"]
+                if source in _supporting_sources(card, [identifier])
+            ]
+            # A selected list can itself carry an explicit source cut, even
+            # within one item (e.g. the references of a BRENDA role). Use
+            # its own support, never an unrelated request for the same source.
+            cuts = set()
+            for identifier in ids:
+                assertion = card.source_assertion_store.get(identifier)
+                metadata = assertion.get("source_metadata")
+                if isinstance(metadata, dict) and metadata.get("truncated") is True:
+                    cuts.add(assertion.get("subject_ref") or identifier)
+            state = "partial" if cuts else "known"
             emit(
                 _row(
                     path,
                     source,
-                    "conflicting" if path in conflicting else "known",
+                    "conflicting" if path in conflicting else state,
                     "; ".join(sorted(r for r in releases if r)) or None,
                     len(value) if isinstance(value, list) else None,
+                    truncated_for=sorted(cuts) or None,
                 ),
                 basis="selected_field",
                 field_path=path,
-                source_assertion_ids=[
-                    identifier
-                    for identifier in fields[path]["source_assertion_ids"]
-                    if source in _supporting_sources(card, [identifier])
-                ],
+                source_assertion_ids=ids,
             )
 
     is_protein = card.meta.get("entity_type") == "protein"

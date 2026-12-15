@@ -2,8 +2,11 @@ schema:
   name: sabueso-card
   version: 0.3.15
   created_at: 2026-02-10
-  updated_at: 2026-12-11
+  updated_at: 2026-12-14
   note: |
+    Optional annotations.enzyme_modulators records BRENDA roles for an exact
+    UniProt accession. shared_references lists reference nodes common to
+    the enzyme and role. Each item retains source support in the field node.
     Forgejo #173. A supplied_fasta protein records identifiers.supplied_fasta,
     sequence.supplied and the caller's annotations.taxon_id. The optional
     quality.supplied_reference records the identity basis, source declaration
@@ -1291,6 +1294,18 @@ protein_card:
         tissue_site: string
         ontology_id: string
         ontology_iri: string
+      source_assertion_ids:
+      - string
+    enzyme_modulators:
+      value:
+      - enzyme_id: string
+        role_id: string
+        effect: string
+        compound_id: string
+        compound_name: string
+        shared_references:
+        - reference_id: string
+          pubmed_id: string
       source_assertion_ids:
       - string
     pathogen_phenotypes:

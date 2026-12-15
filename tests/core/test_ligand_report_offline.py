@@ -297,3 +297,41 @@ def test_offline_example_exports_both_numeric_and_missing_records(report, tmp_pa
     page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
     assert page.count("<tr data-tags=") == len(report["items"])
     assert "CHEMBL5138431" in page and "19733070" in page
+    assert "protein_ligand_report@1" in page and "BRENDA enzyme modulators" not in page
+
+
+def test_example_keeps_brenda_roles_separate_from_assay_and_site_indices(
+    report, tmp_path
+):
+    import csv
+    import runpy
+    from copy import deepcopy
+
+    example = runpy.run_path("examples/user_journeys/tctim_ligands.py")
+    enriched = example["read"](DATA)
+    # A new Card must pin site declarations to its own snapshot.
+    assert enriched["card_ref"] != report["card_ref"]
+    expected = deepcopy(report["items"])
+    for item in expected:
+        for site in item["sites"]:
+            for flags in site.get("investigation_flags", {}).values():
+                for declaration in flags["declarations"]:
+                    location = declaration["location"]
+                    assert location["card_ref"] == report["card_ref"]
+                    location["card_ref"] = enriched["card_ref"]
+                    location["snapshot_id"] = enriched["card_ref"].rsplit("@", 1)[1]
+    assert enriched["items"] == expected
+    for key in ("by_action", "by_endpoint"):
+        assert enriched[key] == report[key]
+    example["export"](enriched, tmp_path)
+    with (tmp_path / "tctim_modulators.tsv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        roles = list(csv.DictReader(stream, delimiter="\t"))
+    assert len(roles) == 4
+    assert all(r["source_assertion_ids"] for r in roles)
+    assert roles[-1]["role_id"] == "inhibitor/80996"
+    assert roles[-1]["shared_pmid"] == "15321726"
+    page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
+    assert "protein_ligand_report@2" in page and "BRENDA enzyme modulators (4)" in page
+    assert "https://pubmed.ncbi.nlm.nih.gov/15321726/" in page

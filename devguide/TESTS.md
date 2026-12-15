@@ -1024,6 +1024,11 @@ measurement identity, source acquisition, argument and fixture controls.
 Verify both ChEMBL-only and mixed-source scopes, including alternate forms,
 unknown sites and missing support. Check the HTML and TSV export.
 
+For BRENDA roles run `tests/tools/test_brenda_modulators_offline.py`
+alongside EC and synonym tests. Check shared reference scope, both effects,
+unresolved labels, late invalid bindings, truncation, repeated protein
+copies, archive replay and reopening pinned Cards in JSON and SQLite.
+
 For construct correspondence include `test_construct_comparison_offline.py`,
 RefSeq Cards and structural references, assembly candidates and source
 support, operator and occurrence checks, Card location, molecular query,
