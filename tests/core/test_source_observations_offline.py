@@ -126,6 +126,7 @@ def test_metadata_conflicts_never_become_completion_or_list_union(old, new):
 
 def test_public_alias_intake_keeps_both_dated_requests_in_its_explanation():
     from sabueso.core.card_exploration_coverage_v1 import _v1_knowledge_state
+    from sabueso.core.card_exploration_coverage_v2 import expected_state
     from sabueso.tools.db.europepmc import FixtureEuropePMCClient
 
     class DatedAnswers:
@@ -145,7 +146,15 @@ def test_public_alias_intake_keeps_both_dated_requests_in_its_explanation():
         europepmc_client=DatedAnswers(),
     )
     explanation = card.explain_literature("pubmed:40832834")
-    assert card.knowledge_state()["rows"] == _v1_knowledge_state(card)["rows"]
+    state = card.knowledge_state()
+    assert state["rows"] == expected_state(card, state)["rows"]
+    original = _v1_knowledge_state(card)
+    assert [
+        r
+        for r in state["rows"]
+        if r["source"] not in {"BRENDA", "SABIO-RK", "ROAD", "Q-BioLiP"}
+    ] == original["rows"]
+    assert expected_state(card, original) == original
     assert all(row["status"] == "added" for row in explanation["annotation_requests"])
     assert {
         tuple(row["article_ids"]) for row in explanation["annotation_requests"]

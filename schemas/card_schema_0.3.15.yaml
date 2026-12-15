@@ -4,6 +4,9 @@ schema:
   created_at: 2026-02-10
   updated_at: 2026-12-15
   note: |
+    Forgejo #180. On a truncated ClinVar or gnomAD protein variant list,
+    the selected assertions keep optional source_metadata.truncated,
+    count and total_count for that request. Earlier captures stay unchanged.
     Optional annotations.enzyme_kinetics keeps SABIO-RK experiments grouped
     by construct, including assay conditions, parameters and publication.
     Optional annotations.q_biolip_sites records single-accession assembly

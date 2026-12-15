@@ -140,7 +140,7 @@ class KnowledgeResult(ProteinContextResult):
         return frame
 
 
-def materialize(access, options):
+def materialize(access, options, *, capture_type=CapturedKnowledge):
     options = options_for_comparison(options)
     target = options["other_ref"]
     if (
@@ -159,8 +159,8 @@ def materialize(access, options):
         return access._scientific_cache[key]
     mapping = options["residue_map"]
     native_result = native.compare(
-        CapturedKnowledge(access._focal),
-        CapturedKnowledge(access._captures[target]),
+        capture_type(access._focal),
+        capture_type(access._captures[target]),
         None if mapping is None else dict(mapping),
     )
     ref = _handle(

@@ -1,5 +1,10 @@
 # Sabueso — Canonical Field Paths
 
+Schema 0.3.15 allows `source_assertion_store[].source_metadata` to retain
+`truncated`, `count` and `total_count` on selected `annotations.clinical_variants`
+and `annotations.population_variants` assertions. See
+[selected variant limits](SCHEMA.md#selected-variant-limits).
+
 Schema 0.3.15 adds `annotations.enzyme_modulators` to protein Cards.
 Each item carries BRENDA `enzyme_id`, `role_id`, `effect`, optional
 `compound_id` and `compound_name`, and `shared_references` with

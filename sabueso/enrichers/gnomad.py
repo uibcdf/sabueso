@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from sabueso.enrichers import Enricher, Request, RequestPrerequisiteMissing
+from sabueso.enrichers import (
+    Enricher,
+    Request,
+    RequestPrerequisiteMissing,
+    _variant_result,
+)
 
 #: Every protein-level variant, up to a safety ceiling; a cut is reported.
 DEFAULT_LIMIT = 5000
@@ -138,7 +143,7 @@ class GnomAD(Enricher):
             response.get("retrieved_at", ""),
             response.get("version"),
         )
-        return mapped, {
+        report = {
             "status": "added" if variants else "not_found",
             "version": response.get("version"),
             "count": len(mapped["source_assertions"]),
@@ -151,6 +156,7 @@ class GnomAD(Enricher):
             ],
             "consequences_checked": response.get("checked", 0),
         }
+        return _variant_result(mapped, report)
 
 
 def _asked(transcript, answer):

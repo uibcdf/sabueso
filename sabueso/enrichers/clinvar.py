@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from sabueso.enrichers import Enricher, Request, RequestPrerequisiteMissing
+from sabueso.enrichers import (
+    Enricher,
+    Request,
+    RequestPrerequisiteMissing,
+    _variant_result,
+)
 
 
 class ClinVar(Enricher):
@@ -50,13 +55,14 @@ class ClinVar(Enricher):
             response.get("retrieved_at", ""),
             response.get("version"),
         )
-        return mapped, {
+        report = {
             "status": "added" if response["record"] else "not_found",
             "version": response.get("version"),
             "count": len(response["record"]),
             "truncated": response.get("truncated", False),
             "total_count": response.get("total_count"),
         }
+        return _variant_result(mapped, report)
 
 
 ENRICHER = ClinVar()

@@ -199,12 +199,9 @@ class _OriginalContext:
 
 
 def _verify_objects(bundle, accesses):
-    """Check original decisions with frozen v1 predicates, never current readers."""
+    """Check original decisions with frozen predicates, never current readers."""
     from .card_exploration_adapter_v1 import _v1_expected_structures
-    from .card_exploration_coverage_v1 import (
-        _v1_explain_knowledge_state,
-        _v1_knowledge_state,
-    )
+    from .card_exploration_coverage_v2 import expected_explanation, expected_state
 
     for ref, record in bundle.get("scientific_results", {}).items():
         access = accesses[record["focal"]]
@@ -254,14 +251,14 @@ def _verify_objects(bundle, accesses):
         if value.get("adapter") == ADAPTERS[1]:
             _require_matches(
                 value["native_payload"],
-                _v1_knowledge_state(card),
+                expected_state(card, value["native_payload"]),
                 "knowledge-state decisions",
             )
         elif rule == RULES[1]:
             params = value["rule"]["parameters"]
             _require_matches(
                 value,
-                _v1_explain_knowledge_state(
+                expected_explanation(
                     card, params["knowledge_area"], params["knowledge_source"]
                 ),
                 "scoped knowledge-state explanation",
@@ -333,7 +330,7 @@ def _verify_objects(bundle, accesses):
             )
         elif rule == RULES[0]:
             _require_matches(
-                value, _v1_knowledge_state(card), "knowledge-state decisions"
+                value, expected_state(card, value), "knowledge-state decisions"
             )
 
 

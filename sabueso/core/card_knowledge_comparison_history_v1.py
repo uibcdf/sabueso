@@ -54,8 +54,12 @@ def expected_result(access, options, *, original=None):
                 "Unsupported original knowledge-comparison producer rule."
             )
         version = rule["sabueso_version"]
+    from .card_exploration_coverage_v2 import comparison_capture
+
     with producer(version):
-        return materialize(_FrozenAccess(access), options)
+        return materialize(
+            _FrozenAccess(access), options, capture_type=comparison_capture(original)
+        )
 
 
 def verify_result(access, ref, wire):

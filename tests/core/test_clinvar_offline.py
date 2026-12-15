@@ -11,6 +11,7 @@ import pytest
 
 import sabueso
 from sabueso._private.smonitor.warnings import EnrichmentTruncatedWarning
+from sabueso.core.card import Card
 from sabueso.mappings._hgvs import place
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db.clinvar import FixtureClinVarClient
@@ -131,3 +132,101 @@ def test_uniprots_isoform_edits_give_a_position_map():
             context["maps"],
         )
         assert placed["location"] == {"start": 105, "end": 105}
+
+
+def _coverage(card):
+    (row,) = card.explain_knowledge_state(FIELD, "ClinVar")["rows"]
+    assert row["row"] in card.knowledge_state()["rows"]
+    return row
+
+
+def test_selected_cut_survives_storage_and_keeps_all_21_originals(card, tmp_path):
+    before = card.to_dict()
+    result = _coverage(card)
+    assert result["row"]["state"] == "partial"
+    assert result["row"]["count"] == 21
+    assert result["row"]["basis"] == {"truncated_for": ["uniprot:P60174"]}
+    assert len(result["source_assertions"]) == 21
+    for record in result["source_assertions"]:
+        assert record["source_metadata"] == {
+            "truncated": True,
+            "count": 21,
+            "total_count": 249,
+        }
+    store = sabueso.KnowledgeStore(tmp_path / "clinvar.sqlite")
+    reopened = store.load(store.save(card))
+    assert _coverage(reopened) == result
+    assert reopened.get(FIELD) == card.get(FIELD)
+    assert card.to_dict() == before
+
+
+def test_cut_is_local_to_the_selected_capture_and_preserves_conflicts(card):
+    legacy = card._detached_copy()
+    for key in legacy.get(FIELD)["source_assertion_ids"]:
+        legacy.source_assertion_store.get(key).pop("source_metadata")
+    assert _coverage(legacy)["row"]["state"] == "known"
+    assert legacy.get(FIELD) == card.get(FIELD)
+    assert legacy.pinned_ref() != card.pinned_ref()
+    (delta,) = card.compare_knowledge(legacy)["knowledge_states"]
+    assert delta["self"][0]["state"] == "partial"
+    assert delta["other"][0]["state"] == "known"
+    disputed = card._detached_copy()
+    disputed.quality.setdefault("conflicts", []).append({"field": FIELD})
+    row = _coverage(disputed)["row"]
+    assert row["state"] == "conflicting"
+    assert row["basis"]["truncated_for"] == ["uniprot:P60174"]
+
+
+def test_complete_list_ignores_unrelated_request_cuts():
+    class Complete(FixtureClinVarClient):
+        def variants(self, genes, limit):
+            reply = super().variants(genes, limit)
+            return dict(reply, truncated=False, total_count=len(reply["record"]))
+
+    c = sabueso.get_card(
+        "P60174",
+        resolver=EntityResolver(FixtureUniProtClient("temp_data")),
+        clinvar={},
+        clinvar_client=Complete("temp_data"),
+    )
+    c.quality["enrichments"].append(
+        {
+            "source": "ClinVar",
+            "status": "added",
+            "data": "other",
+            "identifier": "other",
+            "truncated": True,
+        }
+    )
+    assert _coverage(c)["row"]["state"] == "known"
+
+
+def test_selected_cut_saved_coverage_and_comparison(tmp_path, card, monkeypatch):
+    # A compact capture uses one real assertion. Keep its original list limit.
+    key = card.get(FIELD)["source_assertion_ids"][0]
+    sample = Card(meta={"card_id": card.id, "entity_type": "protein"})
+    sample.source_assertion_store.add(card.source_assertion_store.get(key).copy())
+    sample.set(FIELD, [card.get(FIELD)["value"][0]], [key])
+    previous = sample._detached_copy()
+    previous.source_assertion_store.get(key).pop("source_metadata")
+    coverage = sample.explore().view("coverage")
+    explorer = sample.explore(related_cards=[previous])
+    comparison = explorer.view(
+        "comparative_context",
+        options={"mode": "knowledge", "other_ref": explorer.context["inputs"][1]},
+    )
+    assert (
+        comparison.native_payload["knowledge_states"][0]["self"][0]["state"]
+        == "partial"
+    )
+    for name, view in (("coverage", coverage), ("comparison", comparison)):
+        path = tmp_path / (name + ".json")
+        view.save(path)
+        with monkeypatch.context() as guard:
+
+            def blocked(*args, **kwargs):
+                pytest.fail("Reopening must use only frozen expectations")
+
+            guard.setattr("sabueso.core.knowledge_state.knowledge_state", blocked)
+            guard.setattr("sabueso.enrichers.knowledge_areas", blocked)
+            assert sabueso.read_exploration(path).native_payload == view.native_payload

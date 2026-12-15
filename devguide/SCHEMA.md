@@ -1,5 +1,15 @@
 # Sabueso — Card Schema Notes
 
+## Selected variant limits
+
+Unpublished 0.3.15 records an explicit cut on the selected ClinVar or
+gnomAD variant assertions in `source_metadata`. The optional `truncated`,
+`count` and `total_count` refer to the source request. ClinVar counts
+returned variant summaries. The gnomAD limit applies after transcript
+resolution and exclusion of variants without protein changes. A complete
+list or historical capture needs no new metadata. Migration leaves
+previous coverage intact. See [Forgejo #180](https://git.uibcdf.org/MolI/sabueso/issues/180).
+
 ## SABIO-RK kinetics
 
 Unpublished 0.3.15 adds the optional protein field

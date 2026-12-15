@@ -30,6 +30,36 @@ def card():
     return card
 
 
+def test_selected_limit_is_scoped_to_population_variants(card):
+    from sabueso._private.smonitor.warnings import EnrichmentTruncatedWarning
+
+    with pytest.warns(EnrichmentTruncatedWarning):
+        limited = sabueso.get_card(
+            "P60174",
+            resolver=EntityResolver(FixtureUniProtClient("temp_data")),
+            gnomad={"limit": 5},
+            gnomad_client=FixtureGnomADClient("temp_data"),
+        )
+    (result,) = limited.explain_knowledge_state(FIELD, "gnomAD")["rows"]
+    assert result["row"]["state"] == "partial"
+    assert result["row"]["count"] == 5
+    assert result["row"]["basis"] == {"truncated_for": ["uniprot:P60174"]}
+    assert len(result["source_assertions"]) == 5
+    for record in result["source_assertions"]:
+        metadata = record["source_metadata"]
+        assert metadata["coordinate_scope"]["assembly"] == "GRCh38"
+        assert metadata["truncated"] is True
+        assert (metadata["count"], metadata["total_count"]) == (5, 15)
+    (complete,) = card.explain_knowledge_state(FIELD, "gnomAD")["rows"]
+    assert complete["row"]["state"] == "known"
+    assert limited.get(FIELD)["value"] == card.get(FIELD)["value"][:5]
+    assert all(
+        r["state"] == "not_queried"
+        for r in limited.knowledge_state()["rows"]
+        if r["source"] == "gnomAD" and r["area"] != FIELD
+    )
+
+
 def test_frequencies_are_kept_as_gnomad_states_them(card):
     e105d = next(v for v in card.get(FIELD)["value"] if v["hgvs_p"] == "p.Glu105Asp")
     assert e105d["exome"] == {

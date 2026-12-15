@@ -534,6 +534,11 @@ def _v1_explain_knowledge_state(card, knowledge_area=None, knowledge_source=None
     pin = card.pinned_ref()
     inputs = []
     view = _v1_knowledge_state(card, _support=inputs)
+    return _explain_captured(card, pin, view, inputs, knowledge_area, knowledge_source)
+
+
+def _explain_captured(card, pin, view, inputs, knowledge_area, knowledge_source):
+    """Render the supplied frozen state and its aligned classification inputs."""
     gaps = []
 
     def assertion_ids(groups):

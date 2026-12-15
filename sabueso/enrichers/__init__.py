@@ -38,6 +38,16 @@ from typing import Any, Dict, List, Tuple
 from sabueso.core.errors import ConnectorError, MissingKeyError, RecordNotFoundError
 
 
+def _variant_result(mapped, report):
+    """Keep a cut on the exact ClinVar or gnomAD list that supplied the variants."""
+    if report.get("truncated") is True:
+        for assertion in mapped["source_assertions"]:
+            assertion.setdefault("source_metadata", {}).update(
+                truncated=True, count=report["count"], total_count=report["total_count"]
+            )
+    return mapped, report
+
+
 class NothingToAsk(Exception):
     """The entry states nothing this source can be asked with; the message says why."""
 

@@ -59,6 +59,16 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     ]
     + [
         {
+            "path": f"source_assertion_store[].source_metadata.{key}",
+            "filled_by": option,
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        }
+        for option in ("clinvar", "gnomad")
+        for key in ("truncated", "count", "total_count")
+    ]
+    + [
+        {
             "path": "annotations.q_biolip_sites",
             "filled_by": "q_biolip",
             "explicit_only": True,
