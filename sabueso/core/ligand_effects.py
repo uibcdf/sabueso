@@ -26,7 +26,7 @@ def has_unsupported_action(report):
     return False
 
 
-def _chembl_context(card, measurement):
+def _verified_chembl(card, measurement, key):
     """Rebuild the exact tested form, endpoint and assay from the native assertions."""
     rel = card.relationship_store.get(measurement["relationship_id"])
     subject = _subject_ref(card)
@@ -38,12 +38,15 @@ def _chembl_context(card, measurement):
         or rel["predicate"] != "has_bioactivity"
     ):
         return None
-    action = measurement["reported_action"]
-    key = action["source_assertion_id"]
     fact = _original(card, key, "relationships.has_bioactivity")
     if not fact or fact["source"]["name"] != "ChEMBL":
         return None
-    activity = fact["asserted_value"]["activity"]
+    activity = fact["asserted_value"].get("activity")
+    if (
+        not isinstance(activity, dict)
+        or fact["asserted_value"].get("object_ref") != rel["object_ref"]
+    ):
+        return None
     target = activity.get("target_chembl_id")
     assay_id = activity.get("assay_chembl_id")
     if (
@@ -95,7 +98,16 @@ def _chembl_context(card, measurement):
         )
     ):
         return None
-    parameters = assays.get(assay_id, {}).get("assay_parameters")
+    return fact, fields, assays.get(assay_id, {})
+
+
+def _chembl_context(card, measurement):
+    key = measurement["reported_action"]["source_assertion_id"]
+    verified = _verified_chembl(card, measurement, key)
+    if verified is None:
+        return None
+    fact, fields, assay = verified
+    parameters = assay.get("assay_parameters")
     return {
         "effect_scope": "assay_action",
         "target_ref": fact["subject_ref"],

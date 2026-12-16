@@ -5,7 +5,11 @@ from copy import deepcopy
 from re import fullmatch
 
 from sabueso._private.argdigest.argument.ligand_deck import digest_ligand_deck
-from sabueso.mappings.molecule_identity import is_standard_inchikey, linked_records
+from sabueso.mappings.molecule_identity import (
+    is_standard_inchikey,
+    linked_records,
+    unichem_records,
+)
 
 from .errors import ArgumentError
 from .ligand_sites import _structure_statements
@@ -48,7 +52,7 @@ def _original(card, key, path):
     return fact
 
 
-def _identity_links(deck):
+def _identity_links(deck, *, include_bindingdb=False):
     """Check that each bridge between records refers to the same exact anchor."""
     links = defaultdict(list)
     if deck is None:
@@ -69,7 +73,10 @@ def _identity_links(deck):
                     continue
                 if fact["source"]["name"] == "UniChem":
                     namespace, _, code = record.partition(":")
-                    if code not in linked_records(value).get(namespace, ()):
+                    if include_bindingdb and namespace == "bindingdb":
+                        if record not in unichem_records(value):
+                            continue
+                    elif code not in linked_records(value).get(namespace, ()):
                         continue
                 elif fact["subject_ref"] != record:
                     continue

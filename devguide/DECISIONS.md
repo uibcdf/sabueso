@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Link observations to the exact reaction compound (2026-12-16)
+
+Keep the lightweight reaction reading available. The optional
+[combined property](SOURCE_ACCESS.md#reaction-participants-and-ligands)
+uses the same ChEBI identifier or supported record identities at the
+same full standard InChIKey. A protein glossary can expose a conflict.
+Require the original molecular assertions for a cross-database link.
+Keep each site and each direct assay independent, even when the compound
+and publication coincide. Each result retains the participant's own
+direction and scope. A match cannot establish an assay location or a
+mechanism of action.
+
 ## Cite the protein and reaction together (2026-12-16)
 
 A [participant row](SOURCE_ACCESS.md#rhea-reactions) requires both

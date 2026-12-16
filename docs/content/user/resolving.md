@@ -306,6 +306,7 @@ These are source observations and can describe overlapping sites.
 | `functional_effects` | PDBe-KB, both assay sources and BRENDA |
 | `enzyme_modulators`, `interface_mutations` | BRENDA or SKEMPI respectively |
 | `reaction_participants` | [Rhea](bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein) via the original UniProt links |
+| [`reaction_ligand_links`](bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements) | Rhea, PDBe-KB, ChEMBL and BindingDB |
 | `enzyme_kinetics`, `kinetic_participants` | SABIO-RK |
 | `road_sites`, `q_biolip_sites` | ROAD or Q-BioLiP respectively |
 

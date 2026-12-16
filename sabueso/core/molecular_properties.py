@@ -1458,6 +1458,14 @@ PROPERTIES = {
         shortcut="deck.proteins.reaction_participants()",
         direct=True,
     ),
+    "reaction_ligand_links": Property(
+        partial(_effect_property, key="reaction_ligand_links"),
+        "Reaction participants with independently reported sites and direct measurements linked by exact chemical identity.",
+        card_types=("protein",),
+        shortcut="deck.proteins.reaction_ligand_links()",
+        direct=True,
+        client_option="effect_readings",
+    ),
     "enzyme_kinetics": Property(
         _enzyme_kinetics,
         "SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs.",

@@ -134,6 +134,7 @@ within the query, including repeated copies of that protein.
 | `binding_sites`, [`site_mutations`](bioactivities.md#which-reported-changes-overlap-a-site) | PDBe-KB. Add `road_sites` or `q_biolip_sites` for the corresponding provider rows and `ligand_measurements` for assay context. |
 | `interface_mutations` | SKEMPI. Use an explicitly enriched Card for deposited residue mappings. |
 | `reaction_participants` | [Rhea reactions and directions](bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein) explicitly linked by UniProt |
+| [`reaction_ligand_links`](bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements) | Rhea, PDBe-KB, ChEMBL and BindingDB. Pass `ligand_deck` for links across databases. |
 | `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
 
 Read [site observations](bioactivities.md#read-binding-sites-by-source) and

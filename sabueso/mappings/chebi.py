@@ -4,7 +4,7 @@ The entry joins a card only through the InChIKey ChEBI states for its structure
 (``same_as`` ``chebi:<n>`` → ``inchikey:<key>``, backed by a ChEBI SourceAssertion).
 It states:
 
-- ``identifiers.chebi`` (``CHEBI:<n>``);
+- ``identifiers.chebi`` (``CHEBI:<n>``) and ``identifiers.inchikey`` from the structure;
 - ``names.canonical_name`` and ``properties.physchem.formula``: the native entry's
   name and formula, without deriving identity or rewriting their spelling;
 - ``annotations.chemical_classes``: the classes ChEBI says the molecule is a member of
@@ -133,6 +133,7 @@ def map_chebi_identity(
         return value
 
     field("identifiers.chebi", chebi_id)
+    field("identifiers.inchikey", key)
     for path, value in descriptive.items():
         field(path, value)
     field(

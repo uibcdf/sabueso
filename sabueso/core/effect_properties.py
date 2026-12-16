@@ -29,7 +29,7 @@ from .molecular_properties import (
 
 ROLES = {"inhibitors": "inhibitor", "activators": "activator"}
 MEASUREMENTS = {"binding_affinities", "ligand_measurements"}
-LIGANDS = MEASUREMENTS | {"reported_ligands"}
+LIGANDS = MEASUREMENTS | {"reported_ligands", "reaction_ligand_links"}
 SITES = {"binding_sites", "site_mutations"}
 REPORTS = LIGANDS | ROLES.keys() | SITES | {"functional_effects", "ligand_effects"}
 
@@ -198,8 +198,10 @@ def _citations_for(card, pin, deck, key, rows, report):
         records = row["binding_sites"] if key == "site_mutations" else [row]
         if key in {"reported_ligands", "functional_effects"}:
             _add_support(protein, dict.fromkeys(_ligand_support(row)), index)
-        elif key == "ligand_effects":
+        elif key in {"ligand_effects", "reaction_ligand_links"}:
             refs = list(row["source_assertion_ids"])
+            for measurement in row.get("ligand_measurements", ()):
+                refs.extend(measurement["source_assertion_ids"])
             for site in row["binding_sites"]:
                 refs.extend(_site_support(site))
             _add_support(protein, dict.fromkeys(refs), index)
@@ -377,6 +379,10 @@ def read_effect(card, pin, key, *, cite, readings=None):
     if key == "interface_mutations":
         return _interface_mutations(card, pin, cite)
     readings = readings or EffectReadings(None, detach=False)
+    if key == "reaction_ligand_links":
+        from .reaction_ligands import read
+
+        return read(card, pin, readings, cite=cite)
     if key == "site_effects":
         from .site_effects import read
 

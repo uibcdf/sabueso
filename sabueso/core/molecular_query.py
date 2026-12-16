@@ -856,6 +856,10 @@ class ProteinQueries(_FamilyQueries):
         """Read retained Rhea side memberships for explicit UniProt references."""
         return self._get("reaction_participants", options)
 
+    def reaction_ligand_links(self, **options):
+        """Read the sites and measurements linked to each reaction participant."""
+        return self._get("reaction_ligand_links", options)
+
     def enzyme_kinetics(self, **options):
         """Read the retained SABIO-RK experiments with construct and condition scope."""
         return self._get("enzyme_kinetics", options)

@@ -421,6 +421,8 @@ def get(
     explicitly to include SABIO-RK in a direct lookup.
     Request q_biolip_sites for assembly sites attributed to a single accession.
     Request reaction_participants for the Rhea records linked by UniProt.
+    Request reaction_ligand_links to compare those participants with PDBe-KB,
+    ChEMBL and BindingDB. Supply ligand_deck for cross-database identities.
     Request enzyme_kinetics for SABIO-RK entries under the HITS terms for
     internal non-commercial research. Check each experimental construct.
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).

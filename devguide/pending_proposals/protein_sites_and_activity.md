@@ -50,8 +50,10 @@ Use `q_biolip_sites` for reported assembly sites and the source reader
 for unassigned interactions. [SABIO-RK kinetics](../SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
 are available as `enzyme_kinetics` at construct scope. The optional
 [Rhea reader](../SOURCE_ACCESS.md#rhea-reactions) returns `reaction_participants`
-with support from the protein annotation and the exact reaction. Keep predicted
-pockets outside the inventory of reported ligands.
+with support from the protein annotation and the exact reaction.
+[`reaction_ligand_links`](../SOURCE_ACCESS.md#reaction-participants-and-ligands)
+now compares each occurrence with independently supported sites and
+direct assays. Keep predicted pockets outside the inventory of reported ligands.
 
 The [public example](../../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
 reads `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`

@@ -276,6 +276,11 @@ def test_tctim_explicit_lookup_then_separate_cards_with_archive_replay(
     assert calls == ["18585", "chebi-59776", "chebi-57642"]
     assert protein.pinned_ref() == before
     assert [c.get(chebi_id=True) for c in cards] == ["CHEBI:59776", "CHEBI:57642"]
+    for card in cards:
+        key = card.get(inchikey=True, output="both")
+        assert key.status == "known" and key.value == card.id.split(":")[-1]
+        (source,) = key.sources
+        assert source.name == "ChEBI" and source.record_id == card.get(chebi_id=True)
     assert [c.id.split(":")[-1] for c in cards] == [
         "LXJXRIRHZLFYRP-VKHMYHEASA-L",
         "GNGACRATGGDKBX-UHFFFAOYSA-L",

@@ -178,7 +178,7 @@ Existing comparative values, original scientific rules and saved pins are unchan
 - `identifiers.pubchem`
 - `identifiers.drugbank`
 - `identifiers.inchi`
-- `identifiers.inchikey`
+- `identifiers.inchikey` (also populated from the ChEBI structure on ChEBI-only Cards)
 - `identifiers.smiles` (isomeric: keeps stereochemistry where the source defines it)
 - `identifiers.smiles_connectivity` (connectivity only, no stereochemistry)
 - `identifiers.gene_loci` (list of `{database, id}`: gene loci in organism databases, e.g. `{"database": "TriTrypDB", "id": "TcCLB.508647.200"}` from UniProt's VEuPathDB cross-references, and `{"database": "NCBI Gene", "id": "7167"}`; identity anchors that tell paralogs apart, #54)

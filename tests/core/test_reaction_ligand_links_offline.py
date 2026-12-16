@@ -1,0 +1,403 @@
+"""Native reaction/site controls and synthetic cross-database experiment links."""
+
+import json
+import socket
+from copy import deepcopy
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+import sabueso as sab
+from sabueso.core.card import Card
+from sabueso.core.deck import Deck
+from sabueso.core.errors import ConnectorError
+from sabueso.resolver import EntityResolver, FixtureUniProtClient
+from sabueso.tools.card.small_molecule import single_molecule_card
+from sabueso.tools.db import bindingdb, chembl, pdb_ccd, pdbe_kb, rcsb, rhea, unichem
+
+DATA = Path("temp_data")
+KEY = "LXJXRIRHZLFYRP-VKHMYHEASA-L"
+OTHER = "GNGACRATGGDKBX-UHFFFAOYSA-L"
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch):
+    def fail(*args, **kwargs):
+        pytest.fail("Unexpected network access")
+
+    monkeypatch.setattr(socket.socket, "connect", fail)
+
+
+def protein(code="P52270", **options):
+    return sab.get_card(
+        code, resolver=EntityResolver(FixtureUniProtClient()), **options
+    )
+
+
+def test_tctim_site_label_alone_cannot_identify_either_participant():
+    base = protein()
+    assert base.proteins.reaction_ligand_links(output="both").status == "not_queried"
+    assert base.plan_enrichment(reaction_ligand_links=True)["acquire"] == {
+        "rhea": True,
+        "ligand_sites": True,
+        "chembl": {},
+        "bindingdb": {},
+    }
+    rich = base.enrich(
+        reaction_ligand_links=True,
+        rhea_client=rhea.FixtureRheaClient(),
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        bindingdb_client=bindingdb.FixtureBindingDBClient(DATA),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+    )
+    assert [
+        s["ligand"]["name"]
+        for s in rich.proteins.binding_sites()
+        if s["source"] == "UniProt"
+    ] == ["substrate", "substrate"]
+    assert rich.proteins.ligand_measurements()
+    answer = rich.get(reaction_ligand_links=True, output="both")
+    assert answer.status == "known"
+    assert {s.name for s in answer.sources} == {"UniProt", "Rhea"}
+    assert [p["molecule_ref"] for p in answer.value] == ["chebi:59776", "chebi:57642"]
+    for p in answer.value:
+        assert p["site_status"] == p["measurement_status"] == "not_linked"
+        assert not p["binding_sites"] and not p["ligand_measurements"]
+        assert p["link_scope"] is None
+    observed = sab.ligand_deck(
+        rich,
+        structure_ligands="all",
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+    )
+    assert all(not s["missing"] for s in observed.meta["sources"])
+    identities = Deck([chebi_card("59776"), chebi_card("57642"), *observed.cards])
+    checked = rich.proteins.reaction_ligand_links(ligand_deck=identities, output="both")
+    assert [s.item_indices for s in checked.sources if s.name == "ChEBI"] == [
+        (0,),
+        (1,),
+    ]
+    for row in checked.value:
+        assert row["site_status"] == row["measurement_status"] == "not_linked"
+        assert row["identity"]["support"]
+    assert rich.prune(reaction_ligand_links=True).pinned_ref() == base.pinned_ref()
+
+
+def chebi_card(code):
+    entry = json.loads((DATA / "rhea" / f"chebi-{code}.json").read_bytes())
+    return single_molecule_card(chebi=dict(compounds=entry, retrieved_at="fixture"))
+
+
+def test_real_uniprot_binding_annotations_share_the_exact_chebi_record():
+    # The public fixture supplies 17989. The two other Rhea records are absent.
+    c = protein("O75716", rhea=True, rhea_client=rhea.FixtureRheaClient())
+    a = c.proteins.reaction_ligand_links(output="both")
+    assert a.status == "partial" and a.selection_rule == "reaction_ligand_links@1"
+    assert len(a.value) == 5
+    atp, *others = a.value
+    assert atp["molecule_ref"] == "chebi:30616" and atp["rhea_id"] == "RHEA:17989"
+    assert atp["site_status"] == "linked" and atp["measurement_status"] == "not_queried"
+    assert [s["positions"] for s in atp["binding_sites"]] == [list(range(26, 35)), [49]]
+    for s in atp["binding_sites"]:
+        assert (
+            s["link_basis"] == "same_chebi_record" and s["ligand_ref"] == "chebi:30616"
+        )
+        assert any(
+            citation.assertion_id in s["source_assertion_ids"]
+            and citation.item_indices == (0,)
+            for citation in a.sources
+        )
+    assert all(not p["binding_sites"] for p in others)
+    assert [p["site_status"] for p in others if not p["molecule_ref"]] == [
+        "no_molecule_ref"
+    ] * 2
+
+
+class Synthetic:
+    """Invented assay, monomer and CCD IDs for identity and endpoint tests only."""
+
+    def bioactivities(self, target):
+        return dict(
+            retrieved_at="synthetic",
+            total_count=1,
+            activities=[
+                dict(
+                    target_chembl_id=target,
+                    molecule_chembl_id="CHEMBL99999001",
+                    parent_molecule_chembl_id="CHEMBL99999002",
+                    activity_id=90000001,
+                    assay_chembl_id="CHEMBL99999003",
+                    standard_value="45",
+                    standard_relation="<",
+                    standard_type="IC50",
+                    standard_units="nM",
+                )
+            ],
+            assays={
+                "CHEMBL99999003": {
+                    "assay_chembl_id": "CHEMBL99999003",
+                    "relationship_type": "D",
+                }
+            },
+        )
+
+    def molecules(self, identifiers):
+        return {"molecules": {}}
+
+    def ligands(self, accession):
+        return dict(
+            retrieved_at="synthetic",
+            total_count=1,
+            record=[dict(monomerid="99999004", affinity_type="Kd", affinity="7")],
+        )
+
+    def compound_by_source(self, source, identifier):
+        return {"compound": {"standardInchiKey": KEY, "sources": []}}
+
+    def ligand_sites(self, accession):
+        return dict(
+            accession=accession,
+            retrieved_at="synthetic",
+            record={
+                "data": [
+                    {
+                        "accession": "TST",
+                        "name": "synthetic",
+                        "residues": [
+                            dict(startIndex=19, endIndex=19, indexType="UNIPROT")
+                        ],
+                    }
+                ]
+            },
+        )
+
+
+def synthetic():
+    client = Synthetic()
+    return dict(
+        rhea_client=rhea.FixtureRheaClient(),
+        chembl_client=client,
+        bindingdb_client=client,
+        unichem_client=client,
+        pdbe_kb_client=client,
+    )
+
+
+def bridge(key=KEY, *, parent=False, participant=True, ccd="TST"):
+    records = [
+        ("bindingdb", "99999004"),
+        ("rcsb_pdb", ccd),
+        ("chembl", "CHEMBL99999002" if parent else "CHEMBL99999001"),
+    ]
+    if participant:
+        records.append(("chebi", "CHEBI:59776"))
+    compound = {
+        "uci": "synthetic",
+        "standardInchiKey": key,
+        "sources": [{"shortName": name, "compoundId": code} for name, code in records],
+    }
+    return single_molecule_card(
+        unichem=[dict(compound=compound, retrieved_at="synthetic")]
+    )
+
+
+@pytest.fixture
+def captured():
+    return protein().enrich(reaction_ligand_links=True, **synthetic())
+
+
+def test_deck_support_is_pinned_and_measurements_stay_independent(captured, tmp_path):
+    deck = Deck([bridge()])
+    pin = captured.pinned_ref()
+    answer = captured.get(reaction_ligand_links=True, ligand_deck=deck, output="both")
+    assert answer.status == "known"
+    first, second = answer.value
+    assert (
+        first["identity"]["status"] == "linked" and first["link_scope"] == "ligand_only"
+    )
+    (site,) = first["binding_sites"]
+    assert site["positions"] == [19] and "ligand_measurements" not in site
+    assert site["link_basis"] == "same_standard_inchikey"
+    assert not second["binding_sites"] and not second["ligand_measurements"]
+    measurements = {r["source"]: r for r in first["ligand_measurements"]}
+    assert set(measurements) == {"ChEMBL", "BindingDB"}
+    kd = measurements["BindingDB"]
+    assert kd["type"] == "Kd" and kd["normalized"].to("nanomolar").magnitude == 7
+    ic = measurements["ChEMBL"]
+    assert ic["type"] == "IC50" and ic["relation"] == "<"
+    assert ic["normalized"].to("nanomolar").magnitude == 45
+    assert not ic["reported_action"]
+    assert all(
+        m["link_basis"] == "same_standard_inchikey" for m in measurements.values()
+    )
+    assert {s.name for s in answer.sources} == {
+        "Rhea",
+        "UniProt",
+        "PDBe-KB",
+        "ChEMBL",
+        "BindingDB",
+        "UniChem",
+    }
+    for s in answer.sources:
+        assert s.capture_ref == (
+            deck.cards[0].pinned_ref() if s.name == "UniChem" else pin
+        )
+        if s.name not in ("Rhea", "UniProt"):
+            assert s.item_indices == (0,)
+    assert captured.pinned_ref() == pin
+    path = str(tmp_path / "card.json")
+    captured.to_json(path)
+    restored = Card.from_json(path, expected_ref=pin)
+    assert (
+        restored.proteins.reaction_ligand_links(ligand_deck=deck, output="both")
+        == answer
+    )
+    assert Deck([restored]).query(
+        ligand_deck=deck
+    ).proteins.reaction_ligand_links() == [answer.value]
+    assert not restored.proteins.reaction_ligand_links()[0]["ligand_measurements"]
+
+
+def test_both_molecular_cards_can_supply_a_bridge_and_parent_cannot(captured):
+    participant = chebi_card("59776")
+    queried = captured.proteins.reaction_ligand_links
+    without = queried(ligand_deck=Deck([bridge(participant=False)]))[0]
+    assert not without["binding_sites"] and not without["ligand_measurements"]
+    deck = Deck([participant, bridge(participant=False, parent=True)])
+    answer = queried(ligand_deck=deck, output="both")
+    assert [m["source"] for m in answer.value[0]["ligand_measurements"]] == [
+        "BindingDB"
+    ]
+    assert {
+        s.capture_ref for s in answer.sources if s.name in {"ChEBI", "UniChem"}
+    } == {card.pinned_ref() for card in deck.cards}
+
+
+def test_conflicting_molecular_anchors_cannot_transfer_observations(captured):
+    answer = captured.proteins.reaction_ligand_links(
+        ligand_deck=Deck([bridge(), bridge(OTHER)]), output="both"
+    )
+    first = answer.value[0]
+    assert answer.status == first["identity"]["status"] == "conflicting"
+    assert not first["binding_sites"] and not first["ligand_measurements"]
+    assert first["site_status"] == "conflicting_identity"
+
+
+@pytest.mark.parametrize("source", ["ChEMBL", "BindingDB", "PDBe-KB"])
+def test_stale_support_withholds_only_its_own_observation(captured, source):
+    c = deepcopy(captured)
+    fact = next(
+        f for f in c.source_assertion_store.to_list() if f["source"]["name"] == source
+    )
+    fact["asserted_value"]["changed"] = True
+    answer = c.proteins.reaction_ligand_links(
+        ligand_deck=Deck([bridge()]), output="both"
+    )
+    assert answer.status == "partial"
+    row = answer.value[0]
+    assert {m["source"] for m in row["ligand_measurements"]} == {
+        "ChEMBL",
+        "BindingDB",
+    } - {source}
+    assert len(row["binding_sites"]) == (0 if source == "PDBe-KB" else 1)
+
+
+def test_repeated_copies_share_each_requested_read():
+    opts = synthetic()
+    clients = opts["chembl_client"]
+    clients.bioactivities = Mock(wraps=clients.bioactivities)
+    opts["rhea_client"].reaction = Mock(wraps=opts["rhea_client"].reaction)
+    indices, answers = sab.get(
+        "1TCD",
+        selection=[1, 0, 1],
+        return_indices=True,
+        reaction_ligand_links=True,
+        reaction_participants=True,
+        output="both",
+        ligand_deck=Deck([bridge()]),
+        uniprot_client=FixtureUniProtClient(),
+        rcsb_client=rcsb.FixtureRCSBClient(DATA / "rcsb_structural_context"),
+        **opts,
+    )
+    assert indices == [1, 0, 1]
+    for row in answers["reaction_ligand_links"]:
+        assert len(row.value[0]["ligand_measurements"]) == 2
+    for row in answers["reaction_participants"]:
+        assert "ligand_measurements" not in row.value[0]
+    clients.bioactivities.assert_called_once()
+    opts["rhea_client"].reaction.assert_called_once()
+
+
+def test_native_chebi_anchor_and_a_constructed_literature_statement():
+    participant = chebi_card("59776")
+    c = protein(rhea=True, rhea_client=rhea.FixtureRheaClient())
+    c.add_literature_engagement(
+        participant, [15], "non_covalent", "doi:10.0000/constructed-engagement", "test"
+    )
+    answer = c.proteins.reaction_ligand_links(
+        ligand_deck=Deck([participant]), output="both"
+    )
+    (site,) = answer.value[0]["binding_sites"]
+    assert site["positions"] == [15] and site["source"] == "Literature"
+    assert {"Literature", "ChEBI"} <= {s.name for s in answer.sources}
+
+
+def test_linked_assembly_site_keeps_its_own_coordinates(tmp_path):
+    from tools.q_biolip_example import row, write
+
+    c = protein(
+        rhea=True,
+        rhea_client=rhea.FixtureRheaClient(),
+        q_biolip=True,
+        q_biolip_client=write(tmp_path, row(label="TST")),
+    )
+    deck = Deck([bridge()])
+    linked = c.proteins.reaction_ligand_links(ligand_deck=deck)
+    (site,) = linked[0]["binding_sites"]
+    assert site["assembly_id"] == "1" and site["positions"] is None
+    assert site["source"] == "Q-BioLiP" and site["residues"]
+    fact = c.source_assertion_store.get(site["source_assertion_ids"][0])
+    fact["asserted_value"]["csv"]["Q-BioLiP ID"] = "wrong"
+    changed = c.proteins.reaction_ligand_links(ligand_deck=deck)
+    assert changed[0]["site_status"] == "unverified" and not changed[0]["binding_sites"]
+
+
+def test_road_site_keeps_its_own_numbering():
+    from tools.card_shape import _synthetic_road_card
+
+    c = _synthetic_road_card(EntityResolver(FixtureUniProtClient())).enrich(
+        reaction_participants=True, rhea_client=rhea.FixtureRheaClient()
+    )
+    answer = c.proteins.reaction_ligand_links(ligand_deck=Deck([bridge(ccd="XYZ")]))
+    (site,) = answer[0]["binding_sites"]
+    assert site["source"] == "ROAD" and site["positions"] is None
+    assert site["record"]["numbering"] == "road_pdb" and site["residues"]
+
+
+def test_pruning_preserves_an_independent_participant_request():
+    base = protein().enrich(
+        reaction_participants=True, rhea_client=rhea.FixtureRheaClient()
+    )
+    rich = base.enrich(reaction_ligand_links=True, **synthetic())
+    assert rich.prune(reaction_ligand_links=True).pinned_ref() == base.pinned_ref()
+
+
+def test_altered_identity_assertion_cannot_supply_a_bridge(captured):
+    card = bridge()
+    (fact,) = card.source_assertion_store.find_by_field("relationships.same_as")
+    fact["asserted_value"]["sources"].pop()
+    first = captured.proteins.reaction_ligand_links(ligand_deck=Deck([card]))[0]
+    assert not first["binding_sites"] and not first["ligand_measurements"]
+
+
+def test_unavailable_assays_do_not_turn_into_empty_results():
+    opts = synthetic()
+    client = opts["chembl_client"]
+    client.bioactivities = Mock(side_effect=ConnectorError("Synthetic failure"))
+    client.ligands = Mock(side_effect=ConnectorError("Synthetic failure"))
+    c = protein().enrich(reaction_ligand_links=True, **opts)
+    result = c.proteins.reaction_ligand_links(output="both")
+    assert result.status == "partial"
+    assert result.value[0]["measurement_status"] == "unavailable"

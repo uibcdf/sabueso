@@ -66,6 +66,9 @@ rebuilds from the recorded source requests under the existing
   `card.get(reaction_participants=True)` or `deck.proteins.reaction_participants()`
   for local reading and `sabueso.get("P52270", reaction_participants=True)`
   for a direct query.
+  Ask for [`reaction_ligand_links`](../docs/content/user/bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements)
+  on the same surfaces to include sites and measurements. Supply
+  `ligand_deck=` to the getter for cross-database identities.
   `sabio_rk=True` requests [kinetic experiments](../docs/content/user/bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct).
   Use `card.get(enzyme_kinetics=True)`, `deck.proteins.enzyme_kinetics()`
   or `sabueso.get("uniprot_id:P52270", enzyme_kinetics=True)`.

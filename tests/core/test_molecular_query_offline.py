@@ -141,6 +141,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "q_biolip_sites",
                 "road_sites",
                 "reaction_participants",
+                "reaction_ligand_links",
                 "enzyme_kinetics",
                 "enzyme_modulators",
                 "activity_regulation",

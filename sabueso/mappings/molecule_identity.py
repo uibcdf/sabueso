@@ -225,6 +225,11 @@ def _unichem_ref(source: Dict[str, Any]) -> str | None:
     return f"{namespace}:{record}"
 
 
+def unichem_records(compound):
+    """All same_as records declared in this UniChem result, including BindingDB."""
+    return {ref for s in compound.get("sources", []) if (ref := _unichem_ref(s))}
+
+
 def map_unichem_identity(
     compound: Dict[str, Any], retrieved_at: str
 ) -> Tuple[Dict[str, Any], str | None]:
@@ -241,7 +246,7 @@ def map_unichem_identity(
         retrieved_at,
     )
     mapping["source_assertions"].append(stated)
-    refs = sorted({r for s in compound.get("sources", []) if (r := _unichem_ref(s))})
+    refs = sorted(unichem_records(compound))
     mapping["relationships"] = [
         make_relationship(
             ref, "same_as", anchor_ref(key), source_assertion_ids=[stated["id"]]

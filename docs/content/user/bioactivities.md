@@ -41,6 +41,7 @@ for reading in columns["binding_affinities"] or []:
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `variant_references` | One selected ClinVar allele with its aliases, cited observations and any verified canonical UniProt feature. |
 | `reaction_participants` | One compound occurrence on a Rhea reaction side, with the UniProt reference for this protein. |
+| `reaction_ligand_links` | One reaction occurrence with independently supported binding sites and direct measurements for the same compound. |
 | `kinetic_participants` | One kinetic experiment with its complete construct, conditions and links between parameters and reaction participants. Look here for a Ki from SABIO-RK. |
 | `mutation_effects` | One natural variant or experimental change with its complete description, including null and conditional statements. A change can lack an effect description. |
 | `activity_regulation`, `catalytic_activity` | One regulatory statement or reaction annotation. |
@@ -194,6 +195,69 @@ record, its SHA-256, release when stated, SourceAssertion and acquisition
 trace. An empty search gives `reaction=None`. Incomplete or contradictory
 records raise a source error. These explicit requests leave the protein
 Card unchanged.
+
+## Which reaction participants have reported sites or measurements?
+
+Use `reaction_ligand_links` to read the reaction side, sites and direct
+assays together. The lighter `reaction_participants` query above is enough
+if you only want the reaction itself.
+
+```python
+import sabueso as sab
+
+base = sab.get_card("P52270")
+card = base.enrich(reaction_ligand_links=True)
+answer = card.proteins.reaction_ligand_links(output="both")
+for part in answer.value or []:
+    print(part["name"], part["site_status"], part["measurement_status"])
+    for site in part["binding_sites"]:
+        print(site["source"], site["positions"], site["link_basis"])
+    for assay in part["ligand_measurements"]:
+        print(assay["source"], assay["type"], assay["relation"], assay["normalized"])
+```
+
+Enrichment requests Rhea, PDBe-KB, ChEMBL and BindingDB. To look up
+the same property directly, use `sab.get("P52270", reaction_ligand_links=True)[0]`.
+On an existing Card or Deck, the getter reads only the retained sources.
+Use `card.prune(reaction_ligand_links=True)` to remove this request.
+Independent requests for the same sources survive.
+
+A UniProt binding site can name exactly the ChEBI record on the reaction
+side. For example, the O75716 capture connects ATP (CHEBI:30616) in
+RHEA:17989 to positions 26–34 and 49. To check other databases, supply
+molecular Cards that support the same full standard InChIKey for both
+records. This example explicitly requests ChEBI and UniChem for one
+participant and then repeats the local reading.
+
+```python
+from sabueso.core.deck import Deck
+
+compound = sab.get_card("chebi:59776", unichem=True)
+identities = Deck([compound])
+answer = card.get(reaction_ligand_links=True, ligand_deck=identities, output="both")
+print(answer.status, answer.coverage)
+```
+
+You can also pass `ligand_deck=identities` to `sab.get` or use
+`deck.query(ligand_deck=identities).proteins.reaction_ligand_links()`.
+Inspect `identity["support"]` on each participant and `answer.sources`
+for the supporting Cards and assertions. A shared name, the assay
+parent or a partial key cannot establish the link.
+
+In the TcTIM capture, two UniProt annotations call the ligand
+“substrate”. Neither identifies which participant binds there.
+`not_linked` means that the available records do not support a match.
+`not_queried` means that the relevant source was never requested.
+Check coverage for unavailable or partial results. A conflicting
+identity or an unverified observation leaves the disputed link out.
+Generic participants without a compound identifier keep their place
+with `no_molecule_ref`.
+
+`link_scope="ligand_only"` keeps the assays separate from the sites.
+A measurement for the same compound does not establish where it bound.
+Read the endpoint, relation, units and any reported action separately.
+For kinetic constants tied to an experimental construct, use
+`kinetic_participants`.
 
 ## Read binding sites by source
 

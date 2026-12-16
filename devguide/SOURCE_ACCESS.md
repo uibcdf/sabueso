@@ -63,6 +63,31 @@ tracks distinct retrieved memberships, so two isoform comments can
 produce twice as many rows. The reader uses no online client. See
 [protein controls](CHECKPOINT.md#reaction-participants-on-protein-cards).
 
+### Reaction participants and ligands
+
+The [combined reader](../sabueso/core/reaction_ligands.py) applies
+`reaction_ligand_links@1` after `uniprot_rhea_participants@1`. Preserve
+the reaction occurrence even without an identifiable molecule. Use
+`same_chebi_record` for an exact ChEBI reference. For
+`same_standard_inchikey`, verify the supplied Deck's `same_as`
+assertions for each record against the full anchor. A curated engagement
+can cite that anchor directly. UniChem must list the precise record,
+including the BindingDB monomer when used. Ambiguous anchors block the
+disputed link. Preserve the relevant Deck member pins in citations.
+
+Check site support and reproject direct ChEMBL and BindingDB activities
+from their original records. Use the tested form, never the parent.
+`binding_sites` retains each site's numbering. `ligand_measurements`
+keeps qualifiers, endpoint types and quantities at ligand scope. Check
+`site_status`, `measurement_status` and coverage independently.
+`known` can describe a reaction whose compounds have no linked experiment.
+
+A direct request or enrichment selects Rhea, PDBe-KB, ChEMBL and BindingDB.
+Read any additional site sources already on the Card. The reader never
+fetches a molecular Deck or infers identities from text. See the
+[public example](../docs/content/user/bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements)
+and [controls](CHECKPOINT.md#reaction-participants-and-ligand-observations).
+
 ## Foldseek interface search
 
 Only the public catalogue uses the shared GET transport. Read approved

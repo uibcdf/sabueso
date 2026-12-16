@@ -19,6 +19,7 @@ CONCEPTS = {
     "annotated_active_sites": (),
     "catalytic_activity": (),
     "reaction_participants": ("rhea",),
+    "reaction_ligand_links": ("rhea", "ligand_sites", "chembl", "bindingdb"),
     "activity_regulation": (),
     "binding_sites": ("ligand_sites",),
     "site_mutations": ("ligand_sites",),

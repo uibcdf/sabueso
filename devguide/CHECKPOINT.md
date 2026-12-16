@@ -1,5 +1,27 @@
 # Sabueso — Checkpoint
 
+## Reaction participants and ligand observations
+
+On 2026-12-16 the [offline controls](../tests/core/test_reaction_ligand_links_offline.py)
+linked ATP in RHEA:17989 to the two UniProt features on O75716 at
+26–34 and 49 through CHEBI:30616. Two other Rhea records were outside
+the retained fixtures. The result stayed partial.
+
+For P52270 the captured inventory held eight site records and 510
+direct measurements. Reconstructing the activities from the original
+assertions verified 493 ChEMBL and 17 BindingDB rows. The ligand Deck
+held 261 Cards from 256 ChEMBL and six CCD requests. Adding both
+ChEBI participants of RHEA:18585 supplied no exact match to those sites
+or tested forms. Both UniProt binding features said “substrate”.
+This outcome describes the available captures only.
+
+Synthetic links exercise positive PDBe-KB, ROAD, Q-BioLiP, literature,
+ChEMBL and BindingDB cases, independently pinned molecular support,
+conflicts, damaged records, pruning and repeated copies. The constructed
+assays carry no claim about TcTIM. A ChEBI-only Card now returns the
+source's full key via `get(inchikey=True)`, fixing the missing value
+that prevented its use in a literature engagement.
+
 ## Reaction participants on protein Cards
 
 On 2026-12-16 [offline controls](../tests/core/test_reaction_participants_offline.py)
