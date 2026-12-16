@@ -107,6 +107,7 @@ class ProteinLookup:
         road_client=None,
         q_biolip_client=None,
         sabio_rk_client=None,
+        rhea_client=None,
         *,
         keys=(),
         ligand_deck=None,
@@ -124,6 +125,7 @@ class ProteinLookup:
         self.road_client = road_client
         self.q_biolip_client = q_biolip_client
         self.sabio_rk_client = sabio_rk_client
+        self.rhea_client = rhea_client
         self.references = reference_sequences or {}
         self._entry = cache(self._read_entry)
         self.exact = cache(self._exact)
@@ -134,7 +136,8 @@ class ProteinLookup:
         self._effects = cache(self._effect_answers)
         self.skempi_client = skempi_client
         self._effect_keys = set(keys).intersection(
-            REPORTS | {"kinetic_participants", "interface_mutations"}
+            REPORTS
+            | {"kinetic_participants", "interface_mutations", "reaction_participants"}
         )
         if self._effect_keys:
             self._effect_keys.update(

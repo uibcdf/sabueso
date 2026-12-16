@@ -25,7 +25,9 @@ to the canonical UniProt feature for this control.
 now retain the ChEBI and Rhea identifiers and direction-specific
 citations. [Explicit Rhea lookup](CHECKPOINT.md#direct-rhea-and-chebi-lookup)
 supplies sides and coefficients. Only directional records assign
-substrates and products. Open ChEBI participant Cards on demand.
+substrates and products. [Optional protein enrichment](CHECKPOINT.md#reaction-participants-on-protein-cards)
+now supplies these rows through `reaction_participants` with both citations.
+Open ChEBI participant Cards on demand.
 Keep organism-specific claims tied to their own directional support.
 
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).

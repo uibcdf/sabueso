@@ -338,6 +338,7 @@ def test_a_packet_never_leaves_unasked_what_its_aspects_could_ask(packet, query)
 #: Enrichers no aspect covers yet, and why.
 OUTSIDE_PACKETS = {
     "string": "functional association networks are not a packet aspect yet",
+    "rhea": "reaction membership requires explicit UniProt-linked Rhea requests",
     "sabio_rk": "construct kinetics require an explicit restricted source query",
     "clinvar_records": "single-allele records require explicit versioned VCV accessions",
     "brenda": "accession-linked roles are explicit and independent of measured bioactivities",

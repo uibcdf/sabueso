@@ -80,6 +80,7 @@ def _options(
     road_client,
     q_biolip_client,
     sabio_rk_client,
+    rhea_client,
     bindingdb_client,
     skempi_client,
     ligand_deck,
@@ -391,6 +392,7 @@ def get(
     road_client=None,
     q_biolip_client=None,
     sabio_rk_client=None,
+    rhea_client=None,
     bindingdb_client=None,
     skempi_client=None,
     ligand_deck=None,
@@ -418,6 +420,7 @@ def get(
     Include kinetic_participants or enzyme_kinetics
     explicitly to include SABIO-RK in a direct lookup.
     Request q_biolip_sites for assembly sites attributed to a single accession.
+    Request reaction_participants for the Rhea records linked by UniProt.
     Request enzyme_kinetics for SABIO-RK entries under the HITS terms for
     internal non-commercial research. Check each experimental construct.
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).
@@ -447,6 +450,7 @@ def get(
         road_client,
         q_biolip_client,
         sabio_rk_client,
+        rhea_client,
         bindingdb_client,
         skempi_client,
         ligand_deck,
@@ -456,6 +460,7 @@ def get(
 
     effect_options = dict(
         keys=keys,
+        rhea_client=rhea_client,
         ligand_deck=check_ligand_deck(ligand_deck, keys),
         chembl_client=chembl_client,
         bindingdb_client=bindingdb_client,

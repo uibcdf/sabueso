@@ -852,6 +852,10 @@ class ProteinQueries(_FamilyQueries):
         """Read ROAD binding and functional residues in the provider's PDB numbering."""
         return self._get("road_sites", options)
 
+    def reaction_participants(self, **options):
+        """Read retained Rhea side memberships for explicit UniProt references."""
+        return self._get("reaction_participants", options)
+
     def enzyme_kinetics(self, **options):
         """Read the retained SABIO-RK experiments with construct and condition scope."""
         return self._get("enzyme_kinetics", options)

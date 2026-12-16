@@ -404,7 +404,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `ligand_effects`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `site_mutations`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `reaction_participants`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `ligand_effects`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `site_mutations`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -421,6 +421,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `refseq_accession` | The exact RefSeq protein accession and version. |  |  |
 | `q_biolip_sites` | Q-BioLiP assembly sites for one accession, with ligand instances, relevance and both residue axes. |  | `deck.proteins.q_biolip_sites()` |
 | `road_sites` | ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class. |  | `deck.proteins.road_sites()` |
+| `reaction_participants` | Rhea participants per UniProt reaction reference, with side, stoichiometry and explicitly supported roles. |  | `deck.proteins.reaction_participants()` |
 | `enzyme_kinetics` | SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs. |  | `deck.proteins.enzyme_kinetics()` |
 | `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. |  | `deck.proteins.enzyme_modulators()` |
 | `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. |  | `deck.proteins.activity_regulation()` |

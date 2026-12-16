@@ -305,6 +305,11 @@ Records of how the card was resolved and enriched, not source-stated fields:
 
 ## 2) ProteinCard Extensions
 
+The optional Rhea assertion has field path `reaction` on its own reaction
+subject. The protein links it through `quality.enrichments[].source_assertion_ids`.
+The provider release lives in `source_metadata.release`. The
+[participant property](SCHEMA.md#linked-rhea-reactions) is computed on read.
+
 - `annotations.enzyme_class`
 - `annotations.family`
 - `annotations.similar_proteins`

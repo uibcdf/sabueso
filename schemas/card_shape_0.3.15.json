@@ -2321,6 +2321,7 @@
   "source_assertion_store[].source_metadata.record_path",
   "source_assertion_store[].source_metadata.record_sha256",
   "source_assertion_store[].source_metadata.reference_scope",
+  "source_assertion_store[].source_metadata.release",
   "source_assertion_store[].source_metadata.representation",
   "source_assertion_store[].source_metadata.requested_article",
   "source_assertion_store[].source_metadata.requested_identifier",

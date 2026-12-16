@@ -1,5 +1,19 @@
 # Sabueso — Checkpoint
 
+## Reaction participants on protein Cards
+
+On 2026-12-16 [offline controls](../tests/core/test_reaction_participants_offline.py)
+reproduced the two P52270 memberships with one Rhea read. The
+[local getter](../docs/content/user/bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein),
+direct lookup, Card construction, incremental enrichment, refresh and
+archive replay agreed. The 1TCD selection `[1, 0, 1]` returned the same
+two participants for each requested copy with one Rhea read. Pruning
+restored the base Card pin. P60174
+retained separate references for the master and both directions.
+A simulated interruption on its other reaction left six supported
+rows. A retry requested only the missing ID. The empty retry response
+was synthetic. The Rhea inputs used here came from the captures below.
+
 ## Direct Rhea and ChEBI lookup
 
 On 2026-12-16 the [reaction reader](SOURCE_ACCESS.md#rhea-reactions)

@@ -18,6 +18,7 @@ CONCEPTS = {
     "annotated_binding_sites": (),
     "annotated_active_sites": (),
     "catalytic_activity": (),
+    "reaction_participants": ("rhea",),
     "activity_regulation": (),
     "binding_sites": ("ligand_sites",),
     "site_mutations": ("ligand_sites",),
@@ -47,6 +48,7 @@ PROVIDERS = {
         "q_biolip",
         "road",
         "sabio_rk",
+        "rhea",
         "clinvar_records",
         "skempi",
         "predicted_structures",
@@ -77,6 +79,7 @@ def _validated(
     brenda=False,
     q_biolip=False,
     road=False,
+    rhea=False,
     sabio_rk=False,
     clinvar_records=None,
     clinvar_client=None,
@@ -95,6 +98,7 @@ def _validated(
     brenda_client=None,
     q_biolip_client=None,
     road_client=None,
+    rhea_client=None,
     sabio_rk_client=None,
     skempi_client=None,
     alphafold_client=None,
@@ -281,9 +285,9 @@ def _scope(card, options):
             retained[key] = [
                 r["status"] for r in rows if r["status"] not in ("error", "not_queried")
             ]
-            if key != "chembl" or len(retained[key]) == len(rows):
+            if key not in {"chembl", "rhea"} or len(retained[key]) == len(rows):
                 continue
-            # Only retry missing targets with the bounds used for their siblings.
+            # Only retry missing targets or reactions with the bounds used for their siblings.
             value = rows[0].get("request_options", value)
         sources = [SOURCES[key]] + (["UniChem"] if key == "bindingdb" else [])
         denied = next((s for s in sources if profile and not profile.admits(s)), None)

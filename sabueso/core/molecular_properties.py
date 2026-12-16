@@ -74,7 +74,9 @@ def _citations(store, support, capture_ref):
                 locator=metadata.get("record_path", metadata.get("locators")),
                 revision=metadata.get(
                     "sequence_version",
-                    metadata.get("entry_revision", source.get("version")),
+                    metadata.get(
+                        "entry_revision", source.get("version", metadata.get("release"))
+                    ),
                 ),
                 item_indices=tuple(support[assertion["id"]] or ()),
             )
@@ -491,6 +493,12 @@ def _effect_property(card, pin, *, cite, key, client=None):
     from .effect_properties import read_effect
 
     return read_effect(card, pin, key, cite=cite, readings=client)
+
+
+def _reaction_participants(card, pin, *, cite):
+    from .reaction_participants import read
+
+    return read(card, pin, cite=cite)
 
 
 def _enzyme_kinetics(card, pin, *, cite):
@@ -1441,6 +1449,13 @@ PROPERTIES = {
         "ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class.",
         card_types=("protein",),
         shortcut="deck.proteins.road_sites()",
+        direct=True,
+    ),
+    "reaction_participants": Property(
+        _reaction_participants,
+        "Rhea participants per UniProt reaction reference, with side, stoichiometry and explicitly supported roles.",
+        card_types=("protein",),
+        shortcut="deck.proteins.reaction_participants()",
         direct=True,
     ),
     "enzyme_kinetics": Property(

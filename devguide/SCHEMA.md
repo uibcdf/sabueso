@@ -1,5 +1,16 @@
 # Sabueso — Card Schema Notes
 
+## Linked Rhea reactions
+
+Unpublished 0.3.15 allows the optional Rhea source on protein Cards.
+Each successful request in `quality.enrichments` links one native
+`reaction` assertion through `source_assertion_ids`. The subject is
+`rhea:<number>`. Its `source_metadata.release` holds the provider
+release or null. The UniProt comment retains its own subject, linkage
+and evidence qualifiers. [Participant rows](SOURCE_ACCESS.md#rhea-reactions)
+are derived on read. Earlier Cards require explicit enrichment and a
+current native UniProt comment. Migration never reconstructs that comment.
+
 ## UniProt catalytic references
 
 Unpublished 0.3.15 extends each `annotations.catalytic_activity` item with

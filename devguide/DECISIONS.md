@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Cite the protein and reaction together (2026-12-16)
+
+A [participant row](SOURCE_ACCESS.md#rhea-reactions) requires both
+a retained UniProt reference on this protein and the exact Rhea record.
+Keep original assertions about their respective subjects. Fetch each
+identifier once and preserve separate molecule and direction contexts
+when reading it. Scope roles to the directional reference that supports
+them. A reaction participant alone supplies no measured binding or site
+assignment. Acquisition stays optional and reversible.
+
 ## Read one Rhea record and resolve selected participants (2026-12-16)
 
 Use the [structured Rhea graph](SOURCE_ACCESS.md#rhea-reactions) to

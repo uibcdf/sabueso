@@ -178,6 +178,7 @@ def fixture_cards() -> List[dict]:
     from sabueso.tools.db.pubchem_bioassay import FixturePubChemBioAssayClient
     from sabueso.tools.db.reactome import FixtureReactomeClient
     from sabueso.tools.db.refseq import FixtureRefSeqClient
+    from sabueso.tools.db.rhea import FixtureRheaClient
     from sabueso.tools.db.skempi import FixtureSKEMPIClient
     from sabueso.tools.db.stringdb import FixtureStringClient
     from sabueso.tools.db.unichem import FixtureUniChemClient
@@ -209,6 +210,8 @@ def fixture_cards() -> List[dict]:
             bindingdb_client=FixtureBindingDBClient(data),
             brenda=True,
             brenda_client=FixtureBrendaClient(data),
+            rhea=True,
+            rhea_client=FixtureRheaClient(data, version="2026_04"),
             unichem_client=FixtureUniChemClient(data),
             pubchem_bioassay=True,
             pubchem_bioassay_client=FixturePubChemBioAssayClient(data),

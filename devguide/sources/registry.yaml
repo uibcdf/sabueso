@@ -1376,7 +1376,7 @@ resources:
     description: Curated biochemical reactions.
     since: 2026-09-23
     reason: UniProt states reaction identifiers. Rhea supplies source-defined sides, stoichiometry, direction and compound references.
-    access: "Explicit get_reaction(identifier) over SPARQL, with native JSON fixtures and archive replay. Reading a protein Card uses only its retained UniProt links."
+    access: "Explicit get_reaction(identifier) over SPARQL, with native JSON fixtures and archive replay. Optional rhea=True follows explicit UniProt references. The local reaction_participants getter cites both records."
     licence: CC BY 4.0
     terms:
       source_names: [Rhea]
@@ -1387,7 +1387,7 @@ resources:
     limit:
       constant: sabueso.mappings.rhea.LIMIT
       of: reaction side memberships per lookup. Excess and incomplete responses are refused
-    module: [sabueso.tools.db.rhea, sabueso.mappings.rhea, sabueso.mappings.uniprot]
+    module: [sabueso.tools.db.rhea, sabueso.mappings.rhea, sabueso.mappings.uniprot, sabueso.enrichers.rhea]
   - id: orthodb
     name: OrthoDB
     url: https://www.orthodb.org/

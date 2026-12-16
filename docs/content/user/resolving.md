@@ -305,13 +305,14 @@ These are source observations and can describe overlapping sites.
 | [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |
 | `functional_effects` | PDBe-KB, both assay sources and BRENDA |
 | `enzyme_modulators`, `interface_mutations` | BRENDA or SKEMPI respectively |
+| `reaction_participants` | [Rhea](bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein) via the original UniProt links |
 | `enzyme_kinetics`, `kinetic_participants` | SABIO-RK |
 | `road_sites`, `q_biolip_sites` | ROAD or Q-BioLiP respectively |
 
 You can also use `base.enrich(profile="enzymology")` or request specific
 sources with `structures=["1SUX"]`, `interfaces=True`, `family_sites=True`,
 `predicted_structures=True`, `ligand_sites=True`, `chembl={"limit": 25}`,
-`bindingdb={}`, `brenda=True`, `skempi=True`, `road=True`, `q_biolip=True`
+`bindingdb={}`, `brenda=True`, `skempi=True`, `road=True`, `q_biolip=True`, `rhea=True`
 or `sabio_rk=True`. Use `taxonomy=True` for the ranked NCBI lineage and
 `reactome=True` for pathway and reaction links. On a human protein, use
 `base.enrich(clinvar_records="VCV000012470.2")` for an [explicit variant record](bioactivities.md#which-canonical-position-corresponds-to-the-reported-variant).

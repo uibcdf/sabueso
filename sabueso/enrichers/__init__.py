@@ -64,6 +64,8 @@ class Context:
     entry: Dict[str, Any]
     #: The mappings built so far (the bespoke enrichments' among them), read-only.
     mappings: List[Dict[str, Any]] = field(default_factory=list)
+    # Existing requests on incremental enrichment, including empty results.
+    prior_enrichments: tuple = ()
 
     @property
     def taxon(self) -> int | None:
@@ -324,6 +326,7 @@ def _registered() -> List[Enricher]:
         phi_base,
         q_biolip,
         reactome,
+        rhea,
         road,
         sabdab,
         sabio_rk,
@@ -344,6 +347,7 @@ def _registered() -> List[Enricher]:
         road.ENRICHER,
         sabio_rk.ENRICHER,
         clinvar.RECORDS,
+        rhea.ENRICHER,
         phi_base.ENRICHER,
         diseases.ENRICHER,
         open_targets.ENRICHER,

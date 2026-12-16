@@ -61,6 +61,11 @@ rebuilds from the recorded source requests under the existing
   The last form searches UniProt's protein names, including indexed short names,
   within the supplied scientific name or NCBI taxonomy ID. Resolution errors
   retain the status, decision and candidates in `error.extra["resolution"]`.
+  `rhea=True` requests [linked reactions](../docs/content/user/bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein).
+  Use `card.enrich(reaction_participants=True)` for incremental acquisition,
+  `card.get(reaction_participants=True)` or `deck.proteins.reaction_participants()`
+  for local reading and `sabueso.get("P52270", reaction_participants=True)`
+  for a direct query.
   `sabio_rk=True` requests [kinetic experiments](../docs/content/user/bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct).
   Use `card.get(enzyme_kinetics=True)`, `deck.proteins.enzyme_kinetics()`
   or `sabueso.get("uniprot_id:P52270", enzyme_kinetics=True)`.

@@ -76,7 +76,14 @@ def _read(card, report, clients, inputs):
         "relationships": card.relationships(),
         "source_assertions": card.source_assertion_store.to_list(),
     }
-    context = Context(anchor, entry, [original])
+    if "rhea" in pending:
+        path = "annotations.catalytic_activity"
+        original["field_source_assertions"] = {
+            path: (card.get(path) or {}).get("source_assertion_ids", [])
+        }
+    context = Context(
+        anchor, entry, [original], tuple(card.quality.get("enrichments", ()))
+    )
     records = []
     identities = []
     for key, detail in report["blocked"].items():
@@ -189,6 +196,8 @@ def _records(card, report, owners, records):
     old = card.quality.get("enrichments", [])
 
     def request(row):
+        if route(row) == "rhea":
+            return "rhea", row.get("identifier")
         return route(row), row.get("structure"), row.get("target")
 
     previous = {request(r): scope(card, r) for r in old if route(r)}

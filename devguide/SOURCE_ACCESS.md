@@ -47,6 +47,22 @@ ChEBI redirects require both the primary pointer and the originally
 requested secondary accession in the entry. A standard InChIKey anchors
 the Card. See the [source controls](CHECKPOINT.md#direct-rhea-and-chebi-lookup).
 
+The [protein enricher](../sabueso/enrichers/rhea.py) accepts `rhea=True`
+and `rhea_client=`. It groups the original UniProt catalytic comments by
+exact Rhea ID. Require one unambiguous parent per comment. Request that
+parent and only explicitly linked physiological records. Check the
+parent ID and direction against each linked context. Record an error
+on disagreement and exclude the disputed result. Keep release, original
+byte checksum, membership count and assertion ID on successful reads.
+An empty result is retained. Retry failed requests independently.
+
+The [participant reader](../sabueso/core/reaction_participants.py)
+revalidates both original assertions under `uniprot_rhea_participants@1`.
+It emits one row per membership and referring context. A source count
+tracks distinct retrieved memberships, so two isoform comments can
+produce twice as many rows. The reader uses no online client. See
+[protein controls](CHECKPOINT.md#reaction-participants-on-protein-cards).
+
 ## Foldseek interface search
 
 Only the public catalogue uses the shared GET transport. Read approved

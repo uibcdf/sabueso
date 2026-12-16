@@ -95,7 +95,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 60 / 0 |
 | [Reactome](https://reactome.org/) | 1 / 1 | `reactome` | 0 / 0 |
 | [Repository for Orthosteric and Allosteric Design (ROAD)](https://github.com/WeiVen-Tee/ROAD-database) | 1 / 1 | `road` | 0 / 0 |
-| [Rhea](https://www.rhea-db.org/) | 1 / 2 | none declared | 7 / 0 |
+| [Rhea](https://www.rhea-db.org/) | 1 / 2 | `rhea` | 7 / 0 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |
 | [SABIO-RK](https://sabiork.h-its.org/) | 1 / 1 | `sabio_rk` | 0 / 0 |
 | [SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) | 1 / 1 | none declared | 0 / 1 |

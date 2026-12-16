@@ -40,6 +40,7 @@ for reading in columns["binding_affinities"] or []:
 | `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `variant_references` | One selected ClinVar allele with its aliases, cited observations and any verified canonical UniProt feature. |
+| `reaction_participants` | One compound occurrence on a Rhea reaction side, with the UniProt reference for this protein. |
 | `kinetic_participants` | One kinetic experiment with its complete construct, conditions and links between parameters and reaction participants. Look here for a Ki from SABIO-RK. |
 | `mutation_effects` | One natural variant or experimental change with its complete description, including null and conditional statements. A change can lack an effect description. |
 | `activity_regulation`, `catalytic_activity` | One regulatory statement or reaction annotation. |
@@ -86,6 +87,54 @@ its own reference and qualifiers. Keep these distinct from the support
 for the overall reaction. A missing `physiological_reactions` key leaves
 direction unknown. Cards built before this addition may lack both
 lists. Rebuild from UniProt to obtain the current annotations.
+
+## Which compounds participate in the reactions of this protein?
+
+Start with a protein Card and ask for the reaction participants when
+you need them. Only the enrichment step contacts Rhea.
+
+```python
+import sabueso as sab
+
+base = sab.get_card("P52270")
+card = base.enrich(reaction_participants=True)
+answer = card.proteins.reaction_participants(output="both")
+print(answer.status)
+for part in answer.value or []:
+    print(
+        part["rhea_id"],
+        part["side"],
+        part["stoichiometry"],
+        part["name"],
+        part["molecule_ref"],
+        part["role"],
+    )
+
+assert card.get(reaction_participants=True) == answer.value
+light = card.prune(reaction_participants=True)
+```
+
+For a new Card, `sab.get_card("P52270", rhea=True)` requests the same
+source at construction time. Use `prune(rhea=True)` to remove that
+source. For an existing Deck, `deck.proteins.reaction_participants()`
+reads each protein locally. For a direct lookup without keeping a Card,
+use `sab.get("P52270", reaction_participants=True)[0]`.
+
+Each row cites the UniProt comment and the Rhea record. The
+`reference` field distinguishes the main `reaction` from an explicitly
+linked `physiological_reaction`. These can describe the same compounds.
+For example, in the human TIM capture, 18585 gives two rows and
+18586 and 18587 give two rows each with opposite roles. Use
+`part["reference"] == "reaction"` to list the sides once per main
+annotation. Inspect `eco` on the directional rows for support specific
+to that direction.
+
+The TcTIM capture gives only the two main rows shown below. Both
+have `role=None`. Missing or ambiguous parent references leave the
+source unqueried. A failed lookup can leave a partial answer. Repeating
+`enrich(reaction_participants=True)` retries missing responses and
+keeps the successful ones. Reading this property never opens ChEBI
+Cards or assigns binding sites, affinities or inhibition.
 
 ## Which side of the reaction contains each compound?
 

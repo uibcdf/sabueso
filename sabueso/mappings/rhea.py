@@ -4,7 +4,10 @@ import re
 from copy import deepcopy
 
 from sabueso.core.errors import ArgumentError, ConnectorError
-from sabueso.core.source_assertion_store import make_source_assertion
+from sabueso.core.source_assertion_store import (
+    generate_source_assertion_id,
+    make_source_assertion,
+)
 
 RH = "http://rdf.rhea-db.org/"
 OBO = "http://purl.obolibrary.org/obo/"
@@ -192,6 +195,57 @@ def project(payload, identifier):
         "direction": direction,
         "participants": participants,
     }
+
+
+def links(facts, subject):
+    """Group explicit UniProt references for acquisition, preserving each context."""
+    from sabueso.mappings.uniprot import _eco, _reaction
+
+    grouped = {}
+    path = "annotations.catalytic_activity"
+    for fact in facts:
+        if fact["field_path"] != path or fact["source"]["name"] != "UniProt":
+            continue
+        record = fact["source"]["record_id"]
+        raw = fact["asserted_value"]
+        if (
+            fact["subject_ref"] != subject
+            or subject != "uniprot:" + record
+            or not isinstance(raw, dict)
+            or raw.get("commentType") != "CATALYTIC ACTIVITY"
+            or fact["id"] != generate_source_assertion_id("UniProt", record, path, raw)
+        ):
+            continue
+        item = _reaction(raw)
+        master = item["rhea_id"]
+        if not master or not re.fullmatch(r"RHEA:[1-9][0-9]{0,9}", master):
+            continue
+        base = {
+            "assertion_id": fact["id"],
+            "master_id": master,
+            "molecule": item.get("molecule"),
+            "ec_number": item["ec_number"],
+        }
+        grouped.setdefault(master, []).append(
+            dict(base, direction=None, eco=_eco(raw["reaction"].get("evidences")))
+        )
+        for row in item.get("physiological_reactions", []):
+            ref = row.get("cross_reference", {})
+            if ref.get("database") == "Rhea" and re.fullmatch(
+                r"RHEA:[1-9][0-9]{0,9}", ref["id"]
+            ):
+                grouped.setdefault(ref["id"], []).append(
+                    dict(base, direction=row["direction"], eco=row.get("eco", []))
+                )
+    return grouped
+
+
+def matches(link, reaction):
+    """A physiological claim must resolve to the stated parent and direction."""
+    return reaction["master_id"] == link["master_id"] and (
+        reaction["direction"]
+        == ("undefined" if link["direction"] is None else link["direction"])
+    )
 
 
 def map_reaction(payload, identifier, retrieved_at, version):
