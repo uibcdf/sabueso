@@ -1471,6 +1471,14 @@ PROPERTIES = {
         shortcut="deck.proteins.catalytic_activity()",
         direct=True,
     ),
+    "ligand_effects": Property(
+        partial(_effect_property, key="ligand_effects"),
+        "Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites.",
+        card_types=("protein",),
+        shortcut="deck.proteins.ligand_effects()",
+        direct=True,
+        client_option="effect_readings",
+    ),
     "inhibitors": Property(
         partial(_effect_property, key="inhibitors"),
         "Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference.",

@@ -23,6 +23,10 @@ rebuilds from the recorded source requests under the existing
   across `card.get`, `deck.get`, bound queries and `sabueso.get`.
   The same names are available on `card.proteins` and `deck.proteins`.
   `functional_effects=True` preserves the complete local report.
+  [Ligand effects](../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
+  expose a separate reading through `ligand_effects=True`. Each row retains an
+  explicit role, the measurements linked to that declaration and any
+  independently supported sites for the same ligand.
   See the [source schedule](../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession)
   for direct queries.
 - [Active and binding sites](../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)

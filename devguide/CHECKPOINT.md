@@ -154,6 +154,33 @@ leaves selection to the caller. See also the separate
 
 ## TcTIM ligands and activity
 
+On 2026-12-15 the [ligand effects check](../devtools/qualify_ligand_effects.py)
+verified 13 inhibitor declarations and 23 source bindings for P52270.
+The [public example](../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
+links activity 24815542 (IC50 of 33 µM, assay CHEMBL5138431,
+[publication](https://pubmed.ncbi.nlm.nih.gov/35189560/)) to the tested
+form CHEMBL1161789. PDBe-KB reports positions 71, 75 and 102 for BTS.
+The [offline control](../tests/core/test_ligand_effects_offline.py) adds
+a separate [1SUX](https://www.rcsb.org/structure/1SUX) contact observation
+and verifies that BindingDB measurements stay outside the assay.
+
+To repeat, use a new directory for the public responses and snapshots.
+The second command blocks socket connections.
+
+```bash
+python devtools/qualify_ligand_effects.py --record "$work/tctim"
+python devtools/qualify_ligand_effects.py "$work/tctim"
+```
+
+Reopening the protein and ligand Cards in KnowledgeStore reproduced
+the exact answer. The protein and ligand requests read ChEMBL status
+at different times. Use `archive.replaying(of=stored)` for the protein
+to select its original responses. Unscoped replay can select the later
+status response. The script checks the retrieval IDs, ligand revisions,
+values, coverage and every citation. The reconstructed protein revision
+records replay mode, so its pin changes even with the same source records.
+Use KnowledgeStore when an exact Card revision is required.
+
 On 2026-12-15 the [site getter](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
 returned 44 source observations for P52270 in a combined offline read.
 The UniProt and PDBe-KB fixtures gave two annotations and six aggregates.

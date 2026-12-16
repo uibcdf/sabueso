@@ -6,7 +6,7 @@ from dataclasses import replace
 
 from sabueso._private.argdigest.argument.ligand_deck import digest_ligand_deck
 
-from . import binding_sites, site_mutations
+from . import binding_sites, ligand_effects, site_mutations
 from .functional_effects import (
     PARTICIPANT_RULE,
     RULE,
@@ -31,7 +31,7 @@ ROLES = {"inhibitors": "inhibitor", "activators": "activator"}
 MEASUREMENTS = {"binding_affinities", "ligand_measurements"}
 LIGANDS = MEASUREMENTS | {"reported_ligands"}
 SITES = {"binding_sites", "site_mutations"}
-REPORTS = LIGANDS | ROLES.keys() | SITES | {"functional_effects"}
+REPORTS = LIGANDS | ROLES.keys() | SITES | {"functional_effects", "ligand_effects"}
 
 
 def check_ligand_deck(deck, keys):
@@ -175,7 +175,7 @@ def _site_support(site):
     for overlap in site["overlaps"]:
         if ref := overlap["source_assertion_id"]:
             yield ref
-    for measurement in site["ligand_measurements"]:
+    for measurement in site.get("ligand_measurements", []):
         yield from measurement["source_assertion_ids"]
 
 
@@ -194,6 +194,11 @@ def _citations_for(card, pin, deck, key, rows, report):
         records = row["binding_sites"] if key == "site_mutations" else [row]
         if key in {"reported_ligands", "functional_effects"}:
             _add_support(protein, dict.fromkeys(_ligand_support(row)), index)
+        elif key == "ligand_effects":
+            refs = list(row["source_assertion_ids"])
+            for site in row["binding_sites"]:
+                refs.extend(_site_support(site))
+            _add_support(protein, dict.fromkeys(refs), index)
         elif key in SITES:
             refs = []
             if key == "site_mutations":
@@ -248,6 +253,12 @@ def _coverage(report, key):
     rows = report["coverage"]
     if key == "functional_effects":
         return rows
+    if key == "ligand_effects":
+        return [
+            r
+            for r in rows
+            if r["area"] != "relationships.has_bioactivity" or r["source"] == "ChEMBL"
+        ]
     if key in SITES:
         excluded = {"annotations.enzyme_kinetics", "annotations.enzyme_modulators"}
         if key == "binding_sites":
@@ -295,7 +306,7 @@ def _state(card, report, key, rows, coverage):
     )
     if key == "functional_effects":
         states.update(report["status"].values())
-    if key in ROLES:
+    if key in ROLES or key == "ligand_effects":
         states.update(
             report["status"][name] for name in ("enzyme_kinetics", "enzyme_modulators")
         )
@@ -367,6 +378,8 @@ def read_effect(card, pin, key, *, cite, readings=None):
     report = readings.report(card, pin, key)
     if key == "binding_sites":
         rows = readings.sites(card, pin, report)
+    elif key == "ligand_effects":
+        rows = ligand_effects.read(card, report, readings.sites(card, pin, report))
     elif key in ROLES:
         rows = report["by_role"][ROLES[key]]
     elif key in MEASUREMENTS:
@@ -384,7 +397,25 @@ def read_effect(card, pin, key, *, cite, readings=None):
         rows = report["items"]
     coverage = _coverage(report, key)
     value = report if key == "functional_effects" else rows
-    status = _state(card, report, key, value, coverage)
+    # Site coverage alone says nothing about the presence of a declaration.
+    state_coverage = (
+        _coverage(report, "inhibitors")
+        if key == "ligand_effects" and not rows
+        else coverage
+    )
+    status = _state(card, report, key, value, state_coverage)
+    if (
+        key == "ligand_effects"
+        and status != "conflicting"
+        and (
+            ligand_effects.has_unsupported_action(report)
+            or any(
+                r["site_status"] in {"conflicting_identity", "unverified", "partial"}
+                for r in rows
+            )
+        )
+    ):
+        status = "partial" if rows else "unavailable"
     if (
         key == "binding_sites"
         and status == "known"
@@ -394,6 +425,8 @@ def read_effect(card, pin, key, *, cite, readings=None):
     rule = report["rule"]
     if key == "binding_sites":
         rule = binding_sites.RULE
+    elif key == "ligand_effects":
+        rule = ligand_effects.RULE
     elif key in MEASUREMENTS:
         rule = f"protein_{key}@1"
     elif key in ROLES:

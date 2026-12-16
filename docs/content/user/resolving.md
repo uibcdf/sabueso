@@ -301,6 +301,7 @@ These are source observations and can describe overlapping sites.
 | `binding_affinities`, `ligand_measurements` | ChEMBL and BindingDB with molecule links |
 | `reported_ligands` | PDBe-KB and both assay sources |
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
+| [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |
 | `functional_effects` | PDBe-KB, both assay sources and BRENDA |
 | `enzyme_modulators`, `interface_mutations` | BRENDA or SKEMPI respectively |
 | `enzyme_kinetics`, `kinetic_participants` | SABIO-RK |

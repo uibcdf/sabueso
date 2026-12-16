@@ -860,6 +860,10 @@ class ProteinQueries(_FamilyQueries):
         """Read catalytic reactions and their EC and Rhea identifiers."""
         return self._get("catalytic_activity", options)
 
+    def ligand_effects(self, **options):
+        """Read declared actions with their measurements, context and ligand sites."""
+        return self._get("ligand_effects", options)
+
     def inhibitors(self, **options):
         """Read explicit inhibitor declarations and their source-specific references."""
         return self._get("inhibitors", options)

@@ -404,7 +404,7 @@ study.get(study_phases=True, study_enrollment=True, output="both")
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `site_mutations`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
+Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `ligand_effects`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `site_mutations`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
 
 | Property | Default value per subject | Alias | Shortcut |
 | --- | --- | --- | --- |
@@ -425,6 +425,7 @@ Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`,
 | `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. |  | `deck.proteins.enzyme_modulators()` |
 | `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. |  | `deck.proteins.activity_regulation()` |
 | `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  | `deck.proteins.catalytic_activity()` |
+| `ligand_effects` | Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites. |  | `deck.proteins.ligand_effects()` |
 | `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. |  | `deck.proteins.inhibitors()` |
 | `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. |  | `deck.proteins.activators()` |
 | `binding_sites` | Source-specific binding annotations, ligand sites and deposit instances with their original residue axes and ligand context. |  | `deck.proteins.binding_sites()` |

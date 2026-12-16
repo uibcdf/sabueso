@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Keep each ligand effect with its own experiment (2026-12-15)
+
+`protein_ligand_effects@1` reads one row per source-stated inhibitor
+or activator. ChEMBL contributes only the measurement of the stated
+activity on the tested form. BRENDA supplies roles and shared references.
+SABIO-RK constants require a unique link to the participant of that
+entry. Keep variables among the conditions. A source-supported chemical
+link permits displaying the ligand's independent sites beside a role.
+It establishes neither a mechanism nor the site of the measured effect.
+Keep unresolved identities separate and preserve unsupported or incomplete
+context in the status. See the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity).
+
 ## Trace a reported substitution through one explicit allele (2026-12-15)
 
 `clinvar_feature_correspondence@1` requires a versioned human VCV,

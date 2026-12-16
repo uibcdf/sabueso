@@ -1038,6 +1038,14 @@ report controls below. Verify repeated native selections, single source
 acquisition, retained ligand pins, scalar Card output, role-only sources,
 an incomplete replay and the distinct Kd and IC50 for CHEMBL567076.
 
+For `ligand_effects` include `tests/core/test_ligand_effects_offline.py`
+with the protein effect, ligand, direct lookup, enrichment and SABIO-RK
+controls. Check the exact assay, bounds, zero without a role, participant
+ambiguity, unsupported records, separate site support and citation pins.
+Use the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity) for a fresh
+capture and offline reconstruction. The SABIO-RK check separately verifies
+each paired inhibitor constant under the HITS terms.
+
 For `binding_sites` include the ligand report, ROAD and Q-BioLiP controls.
 Verify the distinct residue axes, missing support after a modified contact,
 per-copy placement and the separation between site and assay citations.

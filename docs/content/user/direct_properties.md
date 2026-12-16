@@ -127,6 +127,7 @@ within the query, including repeated copies of that protein.
 | --- | --- |
 | `mutation_effects`, `catalytic_activity`, `activity_regulation` | None |
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
+| [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |
 | `ligand_measurements`, `binding_affinities` | ChEMBL and BindingDB, including UniChem lookups for BindingDB identities |
 | `reported_ligands` | The assay sources above and PDBe-KB ligand sites |
 | `functional_effects` | ChEMBL, BindingDB, UniChem, PDBe-KB and BRENDA |

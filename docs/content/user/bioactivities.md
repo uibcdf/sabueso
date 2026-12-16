@@ -30,6 +30,7 @@ for reading in columns["binding_affinities"] or []:
 
 | Property | What one row describes |
 | --- | --- |
+| `ligand_effects` | One declared role with its own experimental context and any independently linked ligand sites. |
 | `inhibitors`, `activators` | One explicit declaration by ChEMBL, BRENDA or a captured SABIO-RK reaction participant. The count is a count of declarations. |
 | `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
 | `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
@@ -317,6 +318,63 @@ Check `status` and `coverage` before interpreting empty lists. For
 example, a source marked `not_queried` was outside this reading.
 A reported site, an affinity or an IC50 alone never adds a role.
 A role by itself leaves the magnitude and mechanism open.
+
+## What was measured for a reported inhibitor or activator?
+
+Ask for `ligand_effects` to read the experiment beside each explicit role.
+For a quick lookup, use
+`sab.get("P52270", ligand_effects=True, output="both")[0]`.
+For repeated questions, keep the enriched Card and supply only the ligand
+Cards needed to check chemical identity across sources.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270").enrich(ligand_effects=True)
+ligands = sab.ligand_deck(
+    card,
+    structure_ligands="all",
+    ligand_refs=["pdb.ligand:BTS", "chembl:CHEMBL1161789"],
+)
+answer = card.get(ligand_effects=True, ligand_deck=ligands, output="both")
+print(answer.status, answer.coverage)
+for row in answer.value or []:
+    print(row["role"], row["source"], row.get("name"), row["measurement_status"])
+    if row.get("molecule_ref") == "chembl:CHEMBL1161789":
+        print(row["assay"], row["conditions"], row.get("document"))
+        for result in row["measurements"]:
+            print(result["type"], result["relation"], result["value"])
+        for site in row["binding_sites"]:
+            print(site["source"], site["positions"])
+```
+
+The same reading is available through
+`card.proteins.ligand_effects(ligand_deck=ligands)` and
+`deck.proteins.ligand_effects(ligand_deck=ligands)`. A local reading
+uses only the captured records. Each row keeps its own `role_assertion_id`.
+Inspect `answer.sources` for the separate protein and ligand Card revisions.
+
+In the TcTIM example, [ChEMBL activity 24815542](https://www.ebi.ac.uk/chembl/api/data/activity/24815542.json)
+reports an IC50 of 33 µM in assay CHEMBL5138431. It describes the
+assay conditions in text. The linked BTS record in PDBe-KB gives
+positions 71, 75 and 102. With `site_scope="ligand_only"`, the records
+refer to the same ligand. Whether those residues mediate the reported
+inhibition remains open. An empty site list can mean that a chemical
+link is missing. Check `site_status` and the sources queried.
+
+| `effect_scope` | What supports the row |
+| --- | --- |
+| `assay_action` | ChEMBL declares an action on the tested form. The measurement belongs to that activity alone. Check the relation, upper bound, flags and the assay description. `assay_parameter_count` counts structured parameters when supplied. |
+| `enzyme_role` | BRENDA supplies a role and any shared references. A name match cannot supply a measurement or site. |
+| `reaction_participant` | SABIO-RK links a role to one participant in a particular construct and reaction. Only constants linked to that participant enter `measurements`. Concentration variables remain in `conditions`. |
+
+SABIO-RK requires [explicit acquisition](direct_properties.md#ask-for-reported-effects-by-accession)
+under its terms. If a measurement or site loses its support, check for
+`unverified` or `partial` before using the surviving data. A linked assay
+can lack a quantified result. Read its measurement status and text.
+For other measurements of the same ligand, including BindingDB records,
+request `ligand_measurements` separately. Use `binding_affinities` for
+the Kd and Ki subset. An IC50 alone supplies neither constant.
 
 ## Compare two source-linked catalytic measurements
 

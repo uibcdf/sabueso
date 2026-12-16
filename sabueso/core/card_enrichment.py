@@ -24,6 +24,7 @@ CONCEPTS = {
     "binding_affinities": ("chembl", "bindingdb"),
     "ligand_measurements": ("chembl", "bindingdb"),
     "reported_ligands": ("ligand_sites", "chembl", "bindingdb"),
+    "ligand_effects": ("ligand_sites", "chembl", "brenda"),
     "inhibitors": ("chembl", "brenda"),
     "activators": ("chembl", "brenda"),
     "functional_effects": ("ligand_sites", "chembl", "bindingdb", "brenda"),

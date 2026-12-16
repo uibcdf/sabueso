@@ -33,9 +33,13 @@ The BRENDA, ROAD and Q-BioLiP queries are implemented. The
 PDBe and Q-BioLiP by ligand instance. Ten original searches cover
 assembly scope and ligand copies. A synthetic control covers missing
 locators. The restricted [SABIO-RK reader](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
-distinguishes the three construct contexts. Next investigate explicit
-correspondence between the publication's variant numbering and a canonical
-feature. Keep a construct-level comparison intact when that link is absent.
+distinguishes the three construct contexts. Keep a construct-level
+comparison intact in the absence of a verified variant link.
+[Ligand effects](../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
+pair each explicit role with measurements from its own experiment.
+The TcTIM control also checks independent sites on the same chemical form.
+For any future link from an assay to a particular site, require an explicit
+source statement and verify its scope on a public example.
 
 ### Interface work and the return to recognition
 

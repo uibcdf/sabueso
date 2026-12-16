@@ -144,6 +144,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "enzyme_modulators",
                 "activity_regulation",
                 "catalytic_activity",
+                "ligand_effects",
                 "inhibitors",
                 "activators",
                 "binding_sites",

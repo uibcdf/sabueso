@@ -19,6 +19,7 @@ DATA = Path("temp_data")
 ARCHIVE = DATA / "rcsb_structural_context"
 FLAGS = dict.fromkeys(
     (
+        "ligand_effects",
         "inhibitors",
         "activators",
         "binding_sites",

@@ -193,12 +193,25 @@ def verify(archive):
             expected_ki
         ):
             raise ValueError("Review inhibitor participant coverage.")
+        effects = protein.proteins.ligand_effects(output="both")
+        by_entry = {r["entry_id"]: r for r in effects.value or []}
+        if set(by_entry) != expected_ki or len(effects.value or []) != len(roles):
+            raise ValueError("Review the kinetic role and ligand effect link.")
         for role in roles:
             experiment = experiments[role["entry_id"]]
+            effect = by_entry[role["entry_id"]]
+            (measurement,) = effect["measurements"]
             (index,) = role["parameter_indices"]
             parameter = experiment["parameters"][index]
             if (
-                parameter["type"] != "Ki"
+                effect["role"] != "inhibitor"
+                or effect["construct"] != experiment["construct"]
+                or effect["conditions"]["temperature"]
+                != experiment["conditions"]["temperature"]
+                or measurement["value"] != parameter["start"]
+                or measurement["type"] != "Ki"
+                or effect["binding_sites"]
+                or parameter["type"] != "Ki"
                 or parameter["participant_index"] != role["participant_index"]
                 or role["source_assertion_ids"] != experiment["source_assertion_ids"]
             ):
