@@ -1324,6 +1324,23 @@ Every client uses the shared services in `sabueso/tools/db/`:
   Mappings absorb that; direct users of `get_*` see it. The envelope is stable, the
   record is not.
 
+## Explicit abstract acquisition
+
+Europe PMC `get_abstract(identifier)` uses the same query, core service
+and bounded retrieval as `get_article`. Its operation is `abstract`.
+The projection adds the original `abstractText` only when present.
+It distinguishes omitted, null, blank and populated text. A separate
+fixture path `europepmc/abstracts/` keeps metadata-only projections
+out of the reader. A completed search with no results returns an empty
+record set. Unavailable fixtures and transport failures remain errors.
+
+The receipt includes the projection digest and a per-record text state,
+length and UTF-8 digest for strings. No abstract is copied into the
+bibliography or runtime credit. Publication terms apply to raw and
+projected text. No full-text URL is followed. For the
+[public check](../CHECKPOINT.md#explicit-europe-pmc-abstracts),
+replay the original core response to reproduce the projection.
+
 ## Explicit article metadata acquisition (since 0.13.0, #92/#108)
 
 Europe PMC `get_article(identifier)` explicitly queries REST search with `resultType=core`

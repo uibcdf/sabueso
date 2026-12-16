@@ -1046,6 +1046,13 @@ Use the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity) for a fresh
 capture and offline reconstruction. The SABIO-RK check separately verifies
 each paired inhibitor constant under the HITS terms.
 
+For `europepmc.get_abstract` run `tests/core/test_article_abstract_offline.py`
+with the article metadata, literal extraction, Europe PMC, acquisition,
+attribution, source registry, retrieval, argument and terms controls.
+Verify the [1SUX check](CHECKPOINT.md#explicit-europe-pmc-abstracts) with
+the original article and blocked-network replay. Keep article text
+outside traces and use synthetic text in regression tests.
+
 For `site_effects` run `tests/core/test_site_effects_offline.py` alongside
 the effect, ligand, curation store, pruning, argument and molecular query
 controls. Check empty versus unavailable contacts, publication and copy

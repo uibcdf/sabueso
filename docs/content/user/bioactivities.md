@@ -410,6 +410,11 @@ is present you can explicitly request its bibliography with
 `europepmc.get_article(site["publication_ref"])` from
 [`sabueso.tools.db.europepmc`](literature_and_curation.md#explicit-article-bibliography-and-declared-terms-since-0-13-0).
 
+To [read the native abstract](literature_and_curation.md#read-an-abstract-from-europe-pmc)
+for a selected instance with a publication, use
+`europepmc.get_abstract(site["publication_ref"])`. The citation alone
+does not establish which instance or measurement the authors discuss.
+
 - `answer.status` describes the site inventory. Inspect
   `answer.coverage[0]["deposits"]` for the coverage of individual
   entries. In this example RCSB reports no ligand neighbors for 1TCD.

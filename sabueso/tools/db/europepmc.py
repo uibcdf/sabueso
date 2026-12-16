@@ -30,6 +30,11 @@ MED even when the request used PMC. An empty answer does not establish absence i
 article. Explicit card intake uses ``europepmc={"article_ids": ...}``; source access
 does not infer identity from names.
 
+An explicit ``get_abstract`` projects the optional native abstract alongside
+bibliography for a requested publication. It uses the same core request as
+``get_article``. Only the abstract operation exposes this field. Its fixture directory
+is ``europepmc/abstracts`` because the article fixtures omit text.
+
 Terms: EMBL-EBI places no restrictions of its own on the data and expects attribution;
 each article keeps its licence. Accession search keeps bibliography. Explicit annotation
 intake keeps text fragments; their storage follows the article's licence, which the
@@ -52,6 +57,7 @@ from sabueso.core.article_acquisition import (
     observe as observe_article,
 )
 from sabueso.core.article_metadata import (
+    abstract_response,
     fixture_name,
 )
 from sabueso.core.article_metadata import (
@@ -117,6 +123,14 @@ class OnlineEuropePMCClient:
     @observe_article()
     def article(self, identifier: str) -> Dict[str, Any]:
         """Core metadata for an explicit native publication identifier; no full-text access."""
+        return self._core(identifier, article_response)
+
+    @observe_article(abstract=True)
+    def abstract(self, identifier: str) -> Dict[str, Any]:
+        """Explicit core abstract request for a named publication."""
+        return self._core(identifier, abstract_response, require_match=False)
+
+    def _core(self, identifier, project, *, require_match=True):
         normalize_article(identifier)
         retrieval = stamp(SOURCE)
         params = {
@@ -133,7 +147,7 @@ class OnlineEuropePMCClient:
             ) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
                 note_article_response(payload)
-            record = article_response(payload, identifier)
+            record = project(payload, identifier)
         except HTTPError as exc:
             exc.close()
             if exc.code == 404:
@@ -145,7 +159,7 @@ class OnlineEuropePMCClient:
             ) from exc
         except (URLError, TimeoutError, OSError, ValueError) as exc:
             raise ConnectorError(f"Europe PMC article request failed: {exc}") from exc
-        if record["total_count"] == 0:
+        if record["total_count"] == 0 and require_match:
             raise RecordNotFoundError(
                 f"Europe PMC has no article metadata for {identifier}"
             )
@@ -252,19 +266,30 @@ class FixtureEuropePMCClient:
 
     @observe_article(fixture=True)
     def article(self, identifier: str) -> Dict[str, Any]:
+        return self._core(identifier, "articles", article_response)
+
+    @observe_article(fixture=True, abstract=True)
+    def abstract(self, identifier: str) -> Dict[str, Any]:
+        return self._core(identifier, "abstracts", abstract_response)
+
+    def _core(self, identifier, folder, project):
         normalize_article(identifier)
         if identifier in self.failing:
             raise ConnectorError(
                 f"Europe PMC article request for {identifier} failed (simulated)"
             )
-        path = self.directory / "europepmc" / "articles" / fixture_name(identifier)
+        path = self.directory / "europepmc" / folder / fixture_name(identifier)
         if not path.is_file():
+            if folder == "abstracts":
+                raise missing_fixture(
+                    f"No saved Europe PMC abstract response for {identifier}"
+                )
             raise RecordNotFoundError(
                 f"No saved Europe PMC article metadata for {identifier}"
             )
         payload = json.loads(path.read_text(encoding="utf-8"))
         note_article_response(payload)
-        record = article_response(payload, identifier)
+        record = project(payload, identifier)
         return {
             "record": record,
             "version": payload.get("version"),
@@ -365,6 +390,27 @@ def get_mentions(
         response.get("version"),
         record,
         truncated=record["hitCount"] > len(record["articles"]),
+    )
+
+
+@arg_digest()
+@capture_acquisitions
+def get_abstract(identifier: str, client: Any = None, skip_digestion: bool = False):
+    """Request the native abstract field for a PMID, PMCID or DOI.
+
+    Return all matching core records, preserving omitted, null and empty fields.
+    Publication terms apply to the text. No full-text links are followed.
+    """
+    normalize_article(identifier)
+    response = online(client, OnlineEuropePMCClient).abstract(identifier)
+    return source_record(
+        SOURCE,
+        "abstract",
+        {"identifier": identifier},
+        response.get("retrieved_at"),
+        response.get("version"),
+        response["record"],
+        truncated=response["record"]["truncated"],
     )
 
 

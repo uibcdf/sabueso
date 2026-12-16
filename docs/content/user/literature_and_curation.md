@@ -4,6 +4,50 @@ What sources say about publications, and what a curator reads in them. A curated
 statement is a SourceAssertion whose source is the paper: it is compared with the
 databases, never given priority, and kept across rebuilds.
 
+## Read an abstract from Europe PMC
+
+A [deposited site](bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
+can lead to a paper that covers several ligands or experiments. Use
+`europepmc.get_abstract` to read the native abstract for a publication
+identified by `pubmed:<id>`, `pmc:PMC<id>` or `doi:<doi>`.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import europepmc
+
+card = sab.get_card("P52270", structures=["1SUX"])
+bts = next(
+    row
+    for row in card.proteins.site_effects()
+    if row.get("ligand_ref") == "pdb.ligand:BTS"
+)
+result = europepmc.get_abstract(bts["publication_ref"])
+record = result["record"]
+print(record["total_count"], record["truncated"])
+for article in record["articles"]:
+    print(article.get("pmid"), article.get("doi"), article.get("license"))
+    print(article.get("abstractText"))
+```
+
+For [PubMed 15321726](https://pubmed.ncbi.nlm.nih.gov/15321726/) the
+request returned one record. A lookup can return several records, a
+partial page or zero results. Check the count and truncation before using
+a particular record. A failed request raises a source error.
+
+Each article retains the original `abstractText` field when supplied.
+The matching `acquisition_trace["records"][0]["entries"]` list reports
+`abstract_identity` per record. Its state distinguishes `available`,
+`abstract_omitted`, `abstract_null` and `abstract_empty`. Strings have a
+Unicode character count and a SHA-256 digest of their UTF-8 bytes.
+The trace omits the text. The response and any raw retrieval archive
+contain publication content. Check the article terms before retaining
+or sharing it. An absent licence remains unknown.
+
+The call follows no full-text links and leaves the Card unchanged.
+Read the source to determine which ligand and experiment the authors
+discuss. Only an explicit [reviewed statement](bioactivities.md#record-a-reviewed-site-effect)
+can assign an effect to a deposited instance.
+
 ## Literal extraction from supplied text (since 0.13.0)
 
 `sabueso.extract_literature_mentions(text, identifier, publication, locator)` runs

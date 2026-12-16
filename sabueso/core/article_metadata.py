@@ -106,6 +106,46 @@ def response(payload, identifier):
         ) from error
 
 
+def abstract_identity(article):
+    """Identify the optional native field without copying its text into a receipt."""
+    text = article.get("abstractText")
+    if "abstractText" not in article:
+        return {"state": "abstract_omitted"}
+    if text is None:
+        return {"state": "abstract_null"}
+    if not isinstance(text, str):
+        return {"state": "invalid"}
+    return {
+        "state": "available" if text.strip() else "abstract_empty",
+        "sha256": digest(text),
+        "characters": len(text),
+    }
+
+
+def abstract_response(payload, identifier):
+    """Preserve the optional native abstract only on the explicit text route."""
+    record = response(payload, identifier)
+    for native, article in zip(
+        payload["resultList"]["result"], record["articles"], strict=True
+    ):
+        for source, field in (("MED", "pmid"), ("PMC", "pmcid")):
+            if (
+                native.get("source") == source
+                and native.get("id")
+                and native.get(field)
+                and native["id"] != native[field]
+            ):
+                raise ConnectorError(
+                    "Europe PMC returned conflicting article identifiers."
+                )
+        if "abstractText" in native:
+            text = native["abstractText"]
+            if text is not None and not isinstance(text, str):
+                raise ConnectorError("Europe PMC returned an unreadable abstract.")
+            article["abstractText"] = text
+    return record
+
+
 def article_terms(article):
     """A licence literal is a declaration, not a normalized licence or fragment grant."""
     value = deepcopy(article.get("license"))

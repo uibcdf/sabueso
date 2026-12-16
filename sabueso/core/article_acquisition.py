@@ -1,10 +1,10 @@
-"""Observe explicit article metadata queries without crediting full-text reading."""
+"""Observe bibliography and abstract requests without retaining text in attribution."""
 
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
 
-from .article_metadata import matches, project
+from .article_metadata import abstract_identity, matches, project
 from .snapshot import canonical_json, digest
 from .source_acquisition import _terminal, acquisition
 
@@ -17,7 +17,7 @@ def note_response(payload):
         state["payload"] = deepcopy(payload)
 
 
-def observe(*, fixture=False):
+def observe(*, fixture=False, abstract=False):
     def decorate(function):
         @wraps(function)
         def observed(*args, **kwargs):
@@ -26,10 +26,10 @@ def observe(*, fixture=False):
             try:
                 return acquisition(
                     "Europe PMC",
-                    "article",
+                    "abstract" if abstract else "article",
                     fixture=fixture,
                     summarize=lambda result, query, local, requests: summarize(
-                        result, query, local, requests, state
+                        result, query, local, requests, state, abstract=abstract
                     ),
                 )(function)(*args, **kwargs)
             finally:
@@ -40,7 +40,7 @@ def observe(*, fixture=False):
     return decorate
 
 
-def summarize(result, query, fixture, requests, state):
+def summarize(result, query, fixture, requests, state, *, abstract=False):
     failed = isinstance(result, Exception)
     payload = state.get("payload")
     results = payload.get("resultList") if isinstance(payload, dict) else None
@@ -49,7 +49,7 @@ def summarize(result, query, fixture, requests, state):
     total = payload.get("hitCount") if isinstance(payload, dict) else None
     entries = []
     for index, article in enumerate(articles if isinstance(articles, list) else []):
-        valid = matches(article, query["identifier"])
+        valid = matches(article, query["identifier"]) and not (abstract and failed)
         entries.append(
             {
                 "record_index": index,
@@ -61,6 +61,8 @@ def summarize(result, query, fixture, requests, state):
                 },
             }
         )
+        if abstract and isinstance(article, dict):
+            entries[-1]["abstract_identity"] = abstract_identity(article)
     outcome = _terminal(result, fixture, requests) if failed else "received"
     good = [e for e in entries if e["outcome"] == "received"]
     if failed and good:
@@ -74,7 +76,11 @@ def summarize(result, query, fixture, requests, state):
         [
             {
                 "response_identity": {
-                    "basis": "decoded_fixture_metadata"
+                    "basis": (
+                        "decoded_fixture_abstract"
+                        if abstract
+                        else "decoded_fixture_metadata"
+                    )
                     if fixture
                     else "decoded_api_response",
                     "hash": digest(canonical_json(payload)),
@@ -111,6 +117,17 @@ def summarize(result, query, fixture, requests, state):
             "license_basis": "native_declaration_not_fragment_permission_or_inferred_license_version",
         },
     }
+    if abstract:
+        context = metadata["article_context"]
+        context.update(
+            scope="explicit_article_abstract",
+            text_access="core_abstract_requested_without_full_text",
+            projection="bibliography_identifiers_license_and_native_abstract_when_returned",
+            text_terms="publication_terms",
+        )
+        metadata["count_basis"] = "received_matching_article_records"
+        if not failed:
+            context["projection_sha256"] = digest(canonical_json(result["record"]))
     if not failed:
         metadata.update(
             retrieved_at=result["retrieved_at"], truncated=result["record"]["truncated"]

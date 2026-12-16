@@ -43,6 +43,11 @@ now expose the primary citation per deposited instance. Explicit curation
 requires a located passage and an exact deposit. For a link to a specific
 assay, require a source that actually assigns that measurement to the site.
 Keep independent review separate from software qualification.
+[Abstract acquisition](CHECKPOINT.md#explicit-europe-pmc-abstracts)
+retains the native text on explicit request. Continue with structured
+sources. Revisit automated literature interpretation in
+[Forgejo #15](https://git.uibcdf.org/MolI/sabueso/issues/15) when an
+optional local model and independent validation are available.
 
 ### Interface work and the return to recognition
 

@@ -1,5 +1,19 @@
 # Sabueso — Decision Log
 
+## Separate publication access from interpretation (2026-12-16)
+
+[Forgejo #15](https://git.uibcdf.org/MolI/sabueso/issues/15) keeps
+abstract acquisition explicit and the bibliography projection text-free.
+A prototype based on terms co-occurring in one sentence missed a relation
+across sentences and matched an effect on a different target. It was
+retired before publication. No such filter selects or excludes articles.
+
+Revisit automated interpretation with an optional local language model
+and independently annotated examples. Require verifiable passages,
+exact entities, experiment scope, uncertainty, traceable model inputs
+and measured precision and recall before considering adoption. Human
+review and structured sources remain available independently.
+
 ## Cite effects at one deposited ligand site (2026-12-15)
 
 `deposited_site_effects@1` reads the primary citation of each verified

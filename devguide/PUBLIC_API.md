@@ -1088,6 +1088,14 @@ Diagnostics are SMonitor signals with stable codes (`DIAGNOSTICS.md`).
   cards are read or migrated (`migrate_card`).
 - The reference forms are provisional until uibcdf/moli#3 (#53).
 
+## Explicit abstract acquisition (development)
+
+`sabueso.tools.db.europepmc.get_abstract(identifier, client=None)` returns
+the optional native abstract on every matching article and a separate
+acquisition trace. See [text states and terms](../docs/content/user/literature_and_curation.md#read-an-abstract-from-europe-pmc).
+The operation has no Card or ExtractionStore intake. Existing bibliography
+and literal extraction APIs remain separate.
+
 ## Explicit article metadata (since 0.13.0, #92/#108)
 
 `tools.db.europepmc.get_article(identifier, client=None)` returns the standard source

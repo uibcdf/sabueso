@@ -152,6 +152,23 @@ UPI001D5D8D4B had a listed reference and verified A0A8T0DDY8 under taxon
 leaves selection to the caller. See also the separate
 [WormBase ParaSite control](pending_proposals/wormbase_parasite.md).
 
+## Explicit Europe PMC abstracts
+
+On 2026-12-16 the [abstract lookup](../docs/content/user/literature_and_curation.md#read-an-abstract-from-europe-pmc)
+followed the BTS instance of 1SUX on the P52270 Card to
+[PubMed 15321726](https://pubmed.ncbi.nlm.nih.gov/15321726/).
+Europe PMC service 6.9 returned one article with DOI
+`10.1016/j.jmb.2004.06.056`. Its abstract contained 1,626 Unicode
+characters with UTF-8 SHA-256
+`799648fafe4128fcc6d1bbda7c509cb71a2079bde135c9c6764850fb1d4efd56`.
+The response supplied no article licence. Keep the text out of fixtures.
+
+A disconnected replay preserved the text and Card pin. The
+[synthetic controls](../tests/core/test_article_abstract_offline.py)
+check identifiers, missing text, incomplete pages and the reuse of
+the same core response for bibliography. [Automated interpretation](DECISIONS.md#separate-publication-access-from-interpretation-2026-12-16)
+is deferred.
+
 ## Deposited sites and primary publications
 
 On 2026-12-15 the [site effects getter](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)

@@ -891,6 +891,14 @@ reactivation conditions and design decisions.
 byte admission for the JSON acquisition path from historical #174. Use the
 existing archive and source-outcome contracts when defining bounded refusal.
 
+## Explicit abstract acquisition (development)
+
+The [abstract route](sources/NATIVE_ACCESS_REFERENCE.md#explicit-abstract-acquisition)
+uses the same Europe PMC core request as bibliography access, with a
+separate operation and an explicit text projection. A researcher can
+[read the abstract](../docs/content/user/literature_and_curation.md#read-an-abstract-from-europe-pmc)
+without adding claims to a Card.
+
 ## Explicit article metadata acquisition (since 0.13.0, #92/#108)
 
 Explicit Europe PMC PMID/PMCID/DOI metadata and source-stated binding preserve

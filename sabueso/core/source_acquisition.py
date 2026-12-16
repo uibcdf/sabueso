@@ -698,7 +698,10 @@ def _credit(record):
             reference_occurrences.setdefault(occurrence["citation_id"], []).append(
                 occurrence
             )
-    if record["source"] == "Europe PMC" and record["operation"] == "article":
+    if record["source"] == "Europe PMC" and record["operation"] in {
+        "article",
+        "abstract",
+    }:
         from .article_metadata import citations
 
         articles = [
