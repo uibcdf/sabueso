@@ -597,7 +597,7 @@
    "proposed_by": "Diego Prada, inventory of open resources for drug design (2026-09-25)",
    "decided_by": "Sabueso maintainers (2026-09-30)",
    "reason": "A molecule's native name, formula, chemical classes and roles (biological, chemical, applications), independently supported per entry, joined through UniChem's link and the InChIKey ChEBI states.",
-   "access": "ChEBI 2.0 API (compounds, 200 per request), no key, when resolve(..., chebi=True)",
+   "access": "ChEBI 2.0 API (compounds, 200 per request), no key, through an explicit chebi:<id> or linked records with resolve(..., chebi=True)",
    "licence": "CC BY 4.0 (ChEBI 2.0 API)",
    "terms": {
     "source_names": [
@@ -3318,11 +3318,26 @@
    "status": "in_use",
    "description": "Curated biochemical reactions.",
    "since": "2026-09-23",
-   "reason": "Catalytic activities are stated with their Rhea ids through UniProt.",
-   "access": "via UniProt",
+   "reason": "UniProt states reaction identifiers. Rhea supplies source-defined sides, stoichiometry, direction and compound references.",
+   "access": "Explicit get_reaction(identifier) over SPARQL, with native JSON fixtures and archive replay. Reading a protein Card uses only its retained UniProt links.",
    "licence": "CC BY 4.0",
-   "via": "uniprot",
+   "terms": {
+    "source_names": [
+     "Rhea"
+    ],
+    "licence": "CC-BY-4.0",
+    "attribution": "Rhea, SIB Swiss Institute of Bioinformatics, CC BY 4.0. Bansal et al., doi:10.1093/nar/gkab1016.",
+    "statement": "https://www.rhea-db.org/help/license-disclaimer",
+    "reviewed": "2026-12-16"
+   },
+   "limit": {
+    "constant": "sabueso.mappings.rhea.LIMIT",
+    "of": "reaction side memberships per lookup. Excess and incomplete responses are refused",
+    "value": 256
+   },
    "module": [
+    "sabueso.tools.db.rhea",
+    "sabueso.mappings.rhea",
     "sabueso.mappings.uniprot"
    ]
   },
@@ -4581,7 +4596,10 @@
     ],
     "declared_enrichers": [],
     "recovery_inputs": {
-     "repository": [],
+     "repository": [
+      "temp_data/rhea/chebi-57642.json",
+      "temp_data/rhea/chebi-59776.json"
+     ],
      "local_only": []
     },
     "live_health": "not_assessed_by_offline_inventory",
@@ -6927,15 +6945,29 @@
    },
    "rhea": {
     "adoption_status": "in_use",
-    "via": "uniprot",
-    "get_functions": [],
+    "via": null,
+    "get_functions": [
+     "sabueso.tools.db.rhea.get_reaction"
+    ],
     "mapping_functions": [
+     "sabueso.mappings.rhea.map_reaction",
      "sabueso.mappings.uniprot.map_protein"
     ],
-    "client_classes": [],
+    "client_classes": [
+     "sabueso.tools.db.rhea.FixtureRheaClient",
+     "sabueso.tools.db.rhea.OnlineRheaClient"
+    ],
     "declared_enrichers": [],
     "recovery_inputs": {
-     "repository": [],
+     "repository": [
+      "temp_data/rhea/10136.json",
+      "temp_data/rhea/10192.json",
+      "temp_data/rhea/17989.json",
+      "temp_data/rhea/18585.json",
+      "temp_data/rhea/18586.json",
+      "temp_data/rhea/18587.json",
+      "temp_data/rhea/18588.json"
+     ],
      "local_only": []
     },
     "live_health": "not_assessed_by_offline_inventory",

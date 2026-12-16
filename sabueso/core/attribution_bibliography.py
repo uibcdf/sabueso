@@ -43,6 +43,19 @@ _DESCRIPTIONS = {
         "title": "NCBI Taxonomy",
         "url": "https://www.ncbi.nlm.nih.gov/taxonomy",
     },
+    "ChEBI": {
+        "id": "url:https://www.ebi.ac.uk/chebi/",
+        "type": "dataset",
+        "title": "Chemical Entities of Biological Interest (ChEBI)",
+        "url": "https://www.ebi.ac.uk/chebi/",
+    },
+    "Rhea": {
+        "id": "doi:10.1093/nar/gkab1016",
+        "type": "article-journal",
+        "title": "Rhea, the reaction knowledgebase in 2022",
+        "doi": "10.1093/nar/gkab1016",
+        "url": "https://doi.org/10.1093/nar/gkab1016",
+    },
     "BRENDA": {
         "id": "doi:10.1093/nar/gkaf1113",
         "type": "article-journal",

@@ -1046,6 +1046,13 @@ Use the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity) for a fresh
 capture and offline reconstruction. The SABIO-RK check separately verifies
 each paired inhibitor constant under the HITS terms.
 
+For [direct Rhea and ChEBI](CHECKPOINT.md#direct-rhea-and-chebi-lookup)
+run `tests/tools/test_rhea_offline.py` and `tests/core/test_chebi_offline.py`
+with direct chemical links, molecule identity, resolution, enrichment,
+ligand Decks, UniProt catalytic references, registry, terms, attribution
+and retrieval tests. Verify both the Rhea release and the distinct
+record/replay revisions of the participant Cards.
+
 For [UniProt reaction references](CHECKPOINT.md#uniprot-reaction-references)
 run `tests/core/test_uniprot_catalytic_references_offline.py` alongside
 UniProt mapping, annotation support, functional effects, property,

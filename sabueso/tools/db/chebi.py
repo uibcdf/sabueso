@@ -5,9 +5,8 @@ states its structure (a standard InChIKey), the classes it belongs to (``is a``)
 roles (``has role``: biological, chemical, or an application), a definition and a
 curation level (stars, 3 = curated by ChEBI).
 
-Sabueso reaches a ChEBI entry only through a stated link: UniChem lists the ChEBI ids of
-a structure, and the entry joins the card only when the InChIKey ChEBI states for it is
-the card's anchor.
+An explicit ChEBI accession can establish the Card's standard InChIKey.
+Entries reached via UniChem must agree with the existing anchor.
 
 ``compounds(ids)`` returns ``{"retrieved_at", "compounds": {accession: record},
 "missing": [...]}``, asking ChEBI 2.0's API for up to 200 entries per request. A
@@ -24,6 +23,8 @@ from urllib.error import HTTPError, URLError
 
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.errors import ConnectorError
+from sabueso.core.snapshot import canonical_json, digest
+from sabueso.core.source_acquisition import acquisition, capture_acquisitions
 from sabueso.tools.db._http import request, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 
@@ -59,12 +60,30 @@ def _kept(data: Dict[str, Any]) -> Dict[str, Any]:
     return kept
 
 
+def _summarize(result, query, fixture, requests):
+    if isinstance(result, Exception):
+        return {}
+    return {
+        "outcome": "received" if result["compounds"] else "empty",
+        "count": len(result["compounds"]),
+        "retrieved_at": result["retrieved_at"],
+        "source_version": {"value": None, "basis": "not_stated"},
+        "response_identity": {
+            "basis": "projected_compounds_and_missing_ids",
+            "hash": digest(canonical_json([result["compounds"], result["missing"]])),
+        },
+    }
+
+
 class OnlineChEBIClient:
     def __init__(self, timeout: float = 120.0) -> None:
         self.timeout = timeout
 
     def compounds(self, ids: Iterable[str]) -> Dict[str, Any]:
-        wanted = sorted({accession(i) for i in ids if i})
+        return self._compounds(sorted({accession(i) for i in ids if i}))
+
+    @acquisition(SOURCE, "compounds", summarize=_summarize)
+    def _compounds(self, wanted):
         retrieval = stamp(SOURCE)
         found: Dict[str, Any] = {}
         missing = []
@@ -86,8 +105,20 @@ class OnlineChEBIClient:
                 if isinstance(exc, HTTPError):
                     exc.close()
                 raise ConnectorError(f"ChEBI request failed: {exc}") from exc
+            if not isinstance(answer, dict) or set(answer) != set(chunk):
+                raise ConnectorError(
+                    "ChEBI response differs from the requested accessions."
+                )
             for asked, entry in answer.items():
-                if entry.get("exists") and entry.get("data"):
+                if (
+                    not isinstance(entry, dict)
+                    or type(entry.get("exists")) is not bool
+                    or entry.get("standardized_chebi_id", asked) != asked
+                ):
+                    raise ConnectorError("Invalid ChEBI response entry.")
+                if entry["exists"]:
+                    if not isinstance(entry.get("data"), dict) or not entry["data"]:
+                        raise ConnectorError("Missing ChEBI compound data.")
                     found[accession(asked)] = {
                         "primary": entry.get("primary_chebi_id"),
                         "data": _kept(entry["data"]),
@@ -109,7 +140,10 @@ class FixtureChEBIClient:
         self.failing = set(failing or ())
 
     def compounds(self, ids: Iterable[str]) -> Dict[str, Any]:
-        wanted = sorted({accession(i) for i in ids if i})
+        return self._compounds(sorted({accession(i) for i in ids if i}))
+
+    @acquisition(SOURCE, "compounds", fixture=True, summarize=_summarize)
+    def _compounds(self, wanted):
         if set(wanted) & self.failing:
             raise ConnectorError("ChEBI request failed (simulated)")
         path = self.directory / "chebi" / "compounds.json"
@@ -130,6 +164,7 @@ class FixtureChEBIClient:
 
 
 @arg_digest()
+@capture_acquisitions
 def get_compounds(identifiers: Any, client: Any = None, skip_digestion: bool = False):
     """ChEBI entries by id (``CHEBI:<n>``): structure, classes, roles, definition."""
     response = online(client, OnlineChEBIClient).compounds(identifiers)

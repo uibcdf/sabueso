@@ -9,7 +9,7 @@ card's fields (``entity_subjects`` guard).
 
 - ``build_molecule_cards`` builds the cards from records already retrieved. It is shared by
   single-molecule resolution and by the ligand deck of a protein card.
-- ``resolve_molecule_card`` resolves one identifier (``chembl:<id>``,
+- ``resolve_molecule_card`` resolves one identifier (``chembl:<id>``, ``chebi:<id>``,
   ``pdb.ligand:<code>`` or ``inchikey:<key>``) and builds the card of its molecule.
 - ``ligand_deck`` builds the deck of the molecules a protein card refers to; cross it with
   the protein through ``Card.ligands(deck)``.
@@ -152,11 +152,15 @@ def single_molecule_card(**records: Any) -> Card:
     return next(iter(cards.values()))
 
 
-def _parse(identifier: str) -> Tuple[str | None, str]:
+def _parse(identifier: str) -> Tuple[str | None, str | None]:
     value = identifier.strip()
     if value.startswith("InChI="):
         return "inchi", value
     namespace, _, record = value.partition(":")
+    if namespace.lower() == "chebi":
+        if record.isascii() and record.isdecimal() and not record.startswith("0"):
+            return "chebi", f"CHEBI:{record}"
+        return "chebi", None
     if record.strip() and namespace.lower() in ("smiles", "inchi"):
         # A structure as given; PubChem says which compound it is (#93).
         return namespace.lower(), record.strip()
@@ -250,6 +254,7 @@ def resolve_molecule_card(
     """Resolve a small-molecule identifier and build the card of its molecule.
 
     ``identifier`` is ``chembl:<id>`` (or a bare ChEMBL id), ``pdb.ligand:<code>``,
+    ``chebi:<id>`` (only entries stating a standard InChIKey),
     ``pubchem:<cid>``, ``inchikey:<key>`` (or a bare standard InChIKey), or a structure:
     ``smiles:<SMILES>``, ``inchi:<InChI>`` (or a bare ``InChI=…``). With
     ``pubchem=True``, the PubChem compounds UniChem links are retrieved too; a
@@ -289,7 +294,7 @@ def resolve_molecule_card(
         decision["rules"].append(rule)
         return None, EntityResolution(status=status, decision=decision)
 
-    if namespace is None:
+    if namespace is None or record is None:
         return outcome("unsupported", "unsupported_identifier")
     profile, excluded_by_profile = None, []
     if terms is not None:
@@ -310,6 +315,7 @@ def resolve_molecule_card(
         return False
 
     primary = {
+        "chebi": "ChEBI",
         "chembl": "ChEMBL",
         "pdb.ligand": "PDB CCD",
         "pubchem": "PubChem",
@@ -355,6 +361,30 @@ def resolve_molecule_card(
     entries = None
     enrichments: List[Dict[str, Any]] = []
     try:
+        if namespace == "chebi":
+            from sabueso.mappings.chebi import matches_accession
+            from sabueso.tools.db.chebi import OnlineChEBIClient
+
+            if chebi_client is None:
+                chebi_client = OnlineChEBIClient()
+            entries = chebi_client.compounds([record])
+            decision["sources"].append({"name": "ChEBI", "records": [record]})
+            found = entries.get("compounds")
+            if found == {} and entries.get("missing") == [record]:
+                return outcome("not_found", "record_not_found")
+            if (
+                entries.get("missing") != []
+                or not isinstance(found, dict)
+                or set(found) != {record}
+                or not matches_accession(record, found[record])
+            ):
+                return outcome("error", "chebi_identifier_mismatch")
+            decision["primary_accession"] = found[record]["data"]["chebi_accession"]
+            # Keep the primary source mapping inside the resolution error boundary.
+            cards, _ = build_molecule_cards(chebi=entries)
+            if not cards:
+                return outcome("unsupported", "no_standard_inchikey")
+            (key,) = cards
         if chembl_ids:
             chembl = chembl_client.molecules(chembl_ids)
             decision["sources"].append({"name": "ChEMBL", "records": chembl_ids})
@@ -419,7 +449,7 @@ def resolve_molecule_card(
                 compounds = _expand_pubchem(
                     pubchem_client, compounds, linked, enrichments
                 )
-            if chebi:
+            if chebi and namespace != "chebi":
                 entries = _expand_chebi(chebi_client, linked, enrichments)
 
     cards, unanchored = build_molecule_cards(

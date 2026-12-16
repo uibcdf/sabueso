@@ -444,7 +444,7 @@ not promise card enrichment, live availability or public-package delivery.
     applies original literal-rule results for the exact UniProt subject and records
     reuse. It does not execute extraction; fragment terms remain unknown.
   - `query` is an identifier (UniProt accession, `pdb_id:`, `pubchem:`, `chembl:`,
-    `pdb.ligand:`, `inchikey:`, a structure (`smiles:`, `inchi:`, matched by PubChem,
+    `pdb.ligand:`, `chebi:`, `inchikey:`, a structure (`smiles:`, `inchi:`, matched by PubChem,
     #93), a disease id: `mondo:`, `doid:`, `orphanet:`, `omim:`,
     `mesh:`, `efo:`… (#90)) or an `EntityQuery(name=..., organism=...,
     include_subtaxa=...)`. `entity_type` is `protein`, `small_molecule` or `disease`.
@@ -474,6 +474,9 @@ not promise card enrichment, live availability or public-package delivery.
     - each source's `*_client`, and `resolver`.
   - For small molecules: `unichem`, `pubchem`, `chebi` (#83), `indications` and
     `trials` (#81).
+    An explicit ChEBI identifier anchors a Card directly when the requested
+    entry states a standard InChIKey. A secondary ID needs confirmation
+    on the returned primary entry. See [Rhea](SOURCE_ACCESS.md#rhea-reactions).
     Optional ChEBI enrichment retains native name and formula as independent
     SourceAssertions; names and formulas do not establish chemical identity.
   - For diseases: `mondo_client`.

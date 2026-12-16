@@ -148,6 +148,7 @@ print(resolution.decision["route"], resolution.decision["rules"])
 | `chembl:<id>` or a bare ChEMBL id | small molecule |
 | `pdb.ligand:<code>` | small molecule (PDB Chemical Component Dictionary) |
 | `pubchem:<cid>` | small molecule |
+| `chebi:<number>` or `CHEBI:<number>` | small molecule with a ChEBI standard InChIKey. See [reaction participants](bioactivities.md#open-a-participant-card-on-demand). |
 | `inchikey:<key>` or a standard InChIKey | small molecule |
 | `smiles:<SMILES>`, `inchi:<InChI>` or a bare `InChI=…` | small molecule, the compound PubChem states the structure is |
 

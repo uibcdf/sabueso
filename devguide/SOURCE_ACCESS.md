@@ -18,6 +18,35 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## Rhea reactions
+
+`sabueso.tools.db.rhea.get_reaction(identifier, client=None)` reads one
+approved reaction by a numeric string or `RHEA:<number>`. Use the
+[public example](../docs/content/user/bioactivities.md#which-side-of-the-reaction-contains-each-compound)
+to follow a UniProt annotation. The provider-specific reader returns
+the native JSON under `record`, the mapped `reaction` and its original
+`source_assertions`. This source operation leaves protein Cards untouched.
+
+The [SPARQL query](../sabueso/mappings/rhea.py) joins the exact record to
+its master via explicit direction links, limits the reaction class to
+the three Rhea types and counts memberships independently. In 10136
+the extra superclass 11628 would otherwise duplicate all four rows.
+Reject inconsistent identifiers, unsupported coefficients, missing
+sides, duplicate memberships, incomplete results or more than 256
+memberships. Enforce a 2 MiB response limit. Empty bindings yield
+`reaction=None`. Read the release from `X-Release` and keep that header
+in the archive. `FixtureRheaClient(root, version=...)` reads
+`root/rhea/<number>.json`. A missing fixture reports unavailability.
+
+`rhea_reaction_participants@1` keeps the curated side order and the
+direction-specific predicates. Only `substrates` and `products` assign a
+role. Preserve transport locations and symbolic multiplicities. A
+small-molecule reference requires a matching ChEBI accession and URI.
+Resolve the participant independently with `sab.get_card(ref, unichem=False)`.
+ChEBI redirects require both the primary pointer and the originally
+requested secondary accession in the entry. A standard InChIKey anchors
+the Card. See the [source controls](CHECKPOINT.md#direct-rhea-and-chebi-lookup).
+
 ## Foldseek interface search
 
 Only the public catalogue uses the shared GET transport. Read approved

@@ -73,7 +73,7 @@ Summary: in use 94, evaluating 12, queued 2, deferred 37, retired 3, out of scop
 | [AlphaFold 3 (supplied output)](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md) | Macromolecular structures, models and dynamics | Explicit local artifact manifest with SHA-256 digests. | Depends on the supplied artifacts | 2026-12-11 |
 | [Gene Ontology annotations](https://geneontology.org/) | Targets, sequence and basic pharmacology | via UniProt cross-references | CC BY 4.0 | 2026-09-23 |
 | [IntAct](https://www.ebi.ac.uk/intact/) | Protein–protein interactions and structural modulation | REST PSICQUIC single-page query; also via UniProt | CC BY 4.0 | 2026-09-23 |
-| [Rhea](https://www.rhea-db.org/) | Targets, sequence and basic pharmacology | via UniProt | CC BY 4.0 | 2026-09-23 |
+| [Rhea](https://www.rhea-db.org/) | Targets, sequence and basic pharmacology | Explicit get_reaction(identifier) over SPARQL, with native JSON fixtures and archive replay. Reading a protein Card uses only its retained UniProt links. | CC BY 4.0 | 2026-09-23 |
 | [OrthoDB](https://www.orthodb.org/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only, through UniProt (CC BY 4.0) | 2026-09-25 |
 | [eggNOG](http://eggnog5.embl.de/) | Organism, orthology and biological context | via UniProt cross-references | Identifiers only, through UniProt (CC BY 4.0) | 2026-09-25 |
 | [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/) | Targets, sequence and basic pharmacology | via UniProt cross-references; Entrez E-utilities efetch (XML), optional NCBI key, when resolve(..., ncbi_gene=True) | US public domain (NLM policy) | 2026-09-25 |
@@ -104,7 +104,7 @@ Summary: in use 94, evaluating 12, queued 2, deferred 37, retired 3, out of scop
 | [BindingDB](https://www.bindingdb.org/) | Binding affinity and experimental bioactivity | REST getLigandsByUniprots, no key; monomers anchored through UniChem | CC BY 3.0 (BindingDB curation) and CC BY-SA 3.0 (imported from ChEMBL); treated as CC BY-SA 3.0, since the REST records state no origin | 2026-09-25 |
 | [OpenPLBind](https://scinetics.ai/OpenPLBind/) | Binding affinity and experimental bioactivity | Offline lookup in three caller-supplied original metadata files pinned by SHA-256. | The publisher advertises free use with citation. The reviewed pages state no separate redistribution terms for the metadata exports. | 2026-12-05 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | Binding affinity and experimental bioactivity | PUG REST: every result of the target in one request (assay/target/accession/<acc>/concise), assay summaries and compound InChIKeys in batches | US public domain (NLM policy); deposited data keeps its depositor terms (ChEMBL copies: CC BY-SA 3.0) | 2026-09-25 |
-| [ChEBI](https://www.ebi.ac.uk/chebi/) | Chemical space, synthesis, ADMET and safety | ChEBI 2.0 API (compounds, 200 per request), no key, when resolve(..., chebi=True) | CC BY 4.0 (ChEBI 2.0 API) | 2026-09-25 |
+| [ChEBI](https://www.ebi.ac.uk/chebi/) | Chemical space, synthesis, ADMET and safety | ChEBI 2.0 API (compounds, 200 per request), no key, through an explicit chebi:<id> or linked records with resolve(..., chebi=True) | CC BY 4.0 (ChEBI 2.0 API) | 2026-09-25 |
 | [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) | Organism, orthology and biological context | NCBI Datasets REST API, optional NCBI key | US public domain (NLM policy) | 2026-09-25 |
 | [ClinicalTrials.gov](https://clinicaltrials.gov/) | Target validation, genetics and functional networks | API v2 (paginated studies by explicit NCT id), no key; resolve(..., trials={}) or get_studies. Development get_study_references retrieves native references separately; cited targets are not followed. | US government work (not under copyright in the US); NLM asks credit (Source: National Library of Medicine) | 2026-01-31 |
 | [MedGen (NCBI)](https://www.ncbi.nlm.nih.gov/medgen/) | Target validation, genetics and functional networks | E-utilities (esearch by [ConceptId], esummary), in batches, optional NCBI key, when resolve(..., medgen=True) | US public domain (NLM policy) for NCBI's records; names from integrated vocabularies may carry their own terms and are not kept | 2026-09-29 |
@@ -128,6 +128,7 @@ activates all providers or asks for unrequested records and links.
 | ChEMBL | 5000 | bioactivities per target |
 | STRING | 5000 | partners at the required score (700 by default); STRING states no total, so a cut is detected by asking for one more |
 | IntAct | 200 | MIQL result rows on one page; Sabueso ceiling, not a service or unique-partner limit |
+| Rhea | 256 | reaction side memberships per lookup. Excess and incomplete responses are refused |
 | OMA (Orthologous MAtrix) | 5000 | orthologs of the protein; oma={"limit": n} asks for fewer |
 | Open Targets Platform | 5000 | associations per gene |
 | Europe PMC | 5000 | articles mentioning the accession, newest first; europepmc={"limit": n} asks for fewer |

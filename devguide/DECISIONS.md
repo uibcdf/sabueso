@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Read one Rhea record and resolve selected participants (2026-12-16)
+
+Use the [structured Rhea graph](SOURCE_ACCESS.md#rhea-reactions) to
+answer side, coefficient and direction questions. Preserve the
+identity of the requested record and its master independently.
+The same charged molecule can occur in multiple compartments.
+Participant occurrences stay distinct even if both resolve to the
+same molecular Card. Follow explicit ChEBI IDs only on request.
+Keep the protein's stated references and physiological direction
+unchanged. A separate Rhea read supplies no new organism-level claim.
+
 ## Keep reaction and direction references separate (2026-12-16)
 
 Preserve the ordered UniProt cross-references for each reaction and the

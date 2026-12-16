@@ -667,6 +667,13 @@
    "statement": "https://reactome.org/license",
    "reviewed": "2026-09-29"
   },
+  "Rhea": {
+   "registry_id": "rhea",
+   "licence": "CC-BY-4.0",
+   "attribution": "Rhea, SIB Swiss Institute of Bioinformatics, CC BY 4.0. Bansal et al., doi:10.1093/nar/gkab1016.",
+   "statement": "https://www.rhea-db.org/help/license-disclaimer",
+   "reviewed": "2026-12-16"
+  },
   "SABIO-RK": {
    "registry_id": "sabio_rk",
    "licence": "HITS-SABIO-RK",

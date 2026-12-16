@@ -87,6 +87,65 @@ for the overall reaction. A missing `physiological_reactions` key leaves
 direction unknown. Cards built before this addition may lack both
 lists. Rebuild from UniProt to obtain the current annotations.
 
+## Which side of the reaction contains each compound?
+
+Ask Rhea for one of the reaction IDs from the Card. This makes one
+explicit source request. Use the master reaction for the two sides or
+a specific directional identifier for the substrate and product roles.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import rhea
+
+card = sab.get_card("P52270")
+annotation = card.proteins.catalytic_activity()[0]
+result = rhea.get_reaction(annotation["rhea_id"])
+reaction = result["reaction"]
+if reaction is not None:
+    print(reaction["equation"], reaction["direction"])
+    for part in reaction["participants"]:
+        print(part["side"], part["stoichiometry"], part["name"], part["role"])
+```
+
+[RHEA:18585](https://www.rhea-db.org/rhea/18585) has these participants.
+The ChEBI references in the captured UniProt entry happen to be in the
+opposite order.
+
+| Side | Participant | ChEBI | Coefficient |
+| --- | --- | --- | --- |
+| Left | D-glyceraldehyde 3-phosphate | CHEBI:59776 | 1 |
+| Right | Dihydroxyacetone phosphate | CHEBI:57642 | 1 |
+
+The [Rhea direction convention](https://www.rhea-db.org/help/reaction-side-direction)
+leaves `role` unset for an undefined or bidirectional reaction. Read
+`rhea.get_reaction("RHEA:18586")` for the left-to-right record or
+`rhea.get_reaction("RHEA:18587")` for the reverse. Either lookup describes
+the requested reaction. It does not establish physiological direction in
+*T. cruzi*. For a protein-specific statement, inspect that protein's
+`physiological_reactions` and their citations.
+
+### Open a participant Card on demand
+
+```python
+left = next(p for p in reaction["participants"] if p["side"] == "left")
+if left["molecule_ref"]:
+    compound = sab.get_card(left["molecule_ref"], unichem=False)
+    print(compound.id, compound.get(chebi_id=True))
+```
+
+This example selects the sole left-hand participant of 18585.
+`unichem=False` limits resolution to ChEBI. Generic macromolecular
+participants have no small-molecule reference. A ChEBI class without
+a standard InChIKey cannot supply a molecular Card. Use
+`sab.resolve(ref, unichem=False)` to inspect unsuccessful resolutions.
+
+Read `location` on each occurrence of a transported compound. Symbolic
+coefficients such as `n` remain symbolic. The response retains the native
+record, its SHA-256, release when stated, SourceAssertion and acquisition
+trace. An empty search gives `reaction=None`. Incomplete or contradictory
+records raise a source error. These explicit requests leave the protein
+Card unchanged.
+
 ## Read binding sites by source
 
 Start with an accession for UniProt annotations and PDBe-KB aggregates.

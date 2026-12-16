@@ -32,13 +32,39 @@ from sabueso.mappings.molecule_identity import anchor_ref, is_standard_inchikey
 SOURCE = "ChEBI"
 
 
+def matches_accession(identifier, entry):
+    """Require the requested primary id or a source-confirmed secondary redirect."""
+    if not isinstance(entry, dict) or not isinstance(entry.get("data"), dict):
+        return False
+    data = entry["data"]
+    primary = data.get("chebi_accession")
+    if not isinstance(primary, str) or not re.fullmatch(r"CHEBI:[1-9][0-9]*", primary):
+        return False
+    if data.get("id") is not None and f"CHEBI:{data['id']}" != primary:
+        return False
+    if entry.get("primary") not in (None, primary):
+        return False
+    if primary == identifier:
+        return True
+    # ChEBI can explicitly redirect a secondary accession to its primary entry.
+    secondary = data.get("secondary_ids")
+    return (
+        entry.get("primary") == primary
+        and isinstance(secondary, list)
+        and identifier in secondary
+    )
+
+
 def map_chebi_identity(
     record: Dict[str, Any], retrieved_at: str
 ) -> Tuple[Dict[str, Any], str | None]:
     """ChEBI entry -> (mapping, the standard InChIKey it states, or None)."""
     data = record.get("data") or record
     chebi_id = data.get("chebi_accession")
-    key = (data.get("default_structure") or {}).get("standard_inchi_key")
+    structure = data.get("default_structure")
+    if structure is not None and not isinstance(structure, dict):
+        raise ConnectorError("Invalid ChEBI default structure.")
+    key = (structure or {}).get("standard_inchi_key")
     mapping: Dict[str, Any] = {
         "fields": {},
         "field_source_assertions": {},

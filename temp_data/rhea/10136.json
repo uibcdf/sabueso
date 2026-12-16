@@ -1,0 +1,316 @@
+{
+  "head" : {
+    "vars" : [
+      "reaction",
+      "id",
+      "type",
+      "status",
+      "equation",
+      "base",
+      "total",
+      "side",
+      "order",
+      "role",
+      "participant",
+      "coefficient",
+      "compound",
+      "class",
+      "accession",
+      "name",
+      "chebi",
+      "location"
+    ]
+  },
+  "results" : {
+    "bindings" : [
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "1"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10136_compound_3124"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10136"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "4"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_3124"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains2"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "glyoxylate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "2 glyoxylate + H(+) = 2-hydroxy-3-oxopropanoate + CO2"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:36655"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_36655"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "1"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10136_compound_3249"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10136"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "4"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_3249"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "H(+)"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "2 glyoxylate + H(+) = 2-hydroxy-3-oxopropanoate + CO2"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:15378"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_15378"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10136_compound_1428"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10136"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "4"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_1428"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "2-hydroxy-3-oxopropanoate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "2 glyoxylate + H(+) = 2-hydroxy-3-oxopropanoate + CO2"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:57978"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_57978"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10136_compound_4391"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10136"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "4"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10136_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_4391"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "CO2"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "2 glyoxylate + H(+) = 2-hydroxy-3-oxopropanoate + CO2"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:16526"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_16526"
+        }
+      }
+    ]
+  }
+}

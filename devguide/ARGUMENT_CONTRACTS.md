@@ -1,5 +1,11 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+`rhea.get_reaction(identifier, client=None)` accepts a numeric string or
+`RHEA:<number>`. The source validates the identifier before constructing
+the SPARQL request or fixture path, including with digestion skipped.
+`get_card` and `resolve` route explicit `chebi:<number>` and `CHEBI:<number>`
+to the molecule resolver. Bare numbers have no implied ChEBI namespace.
+
 `Card.plan_enrichment`, `Card.enrich` and `Card.prune` use the protein
 property flags registered for incremental acquisition in
 `core.card_enrichment.CONCEPTS`. Provider options, clients and `profile`

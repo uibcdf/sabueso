@@ -1,5 +1,32 @@
 # Test fixtures: sources, versions and licences
 
+## Rhea reactions and ChEBI participant records
+
+The public responses in `rhea/` were obtained on 2026-12-16 UTC.
+Numbered files contain original [Rhea SPARQL](https://sparql.rhea-db.org/sparql)
+responses for the respective reaction IDs, release 2026_04, using the
+[participant query](../sabueso/mappings/rhea.py). Credit Rhea, SIB Swiss
+Institute of Bioinformatics, [Bansal et al.](https://doi.org/10.1093/nar/gkab1016),
+[CC BY 4.0](https://www.rhea-db.org/help/license-disclaimer).
+The two `chebi-` files are original single-accession POST responses from
+[ChEBI 2.0](https://www.ebi.ac.uk/chebi/backend/api/public/compounds/),
+EMBL-EBI, [CC BY 4.0](https://www.ebi.ac.uk/chebi/about). Their
+identifiers refer to the charged forms stated in the Rhea record.
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `10136.json` | 8418 | `c28fdfad1a7b8da94542abbc21aea478939a82abaa6f6693893605d6055b0ae7` |
+| `10192.json` | 14708 | `62240fd4a3a613a9aaa9d48b8e95378aedae31bba88d4123d226bd41598a23cc` |
+| `17989.json` | 10268 | `e17535ccea99291e8d050fd98c22d72cc626d356038071e1f5373530247c0731` |
+| `18585.json` | 4438 | `643ac27e413af9d2675709faaaa66ca6828397afd85b6ffcd0768a6288388598` |
+| `18586.json` | 4472 | `9a08bedc82c33af7e6c50d2c6fe0a91c7ab776bdf2d0bb9b9eeef8687272b83f` |
+| `18587.json` | 4472 | `46fa128af6a7c512378ba1226f746e102ae8c484172646374cd45267ed601376` |
+| `18588.json` | 4500 | `aa494013f2c64df80387af914ba4592bff64e37da310b34035b963e24c4c85ee` |
+| `chebi-57642.json` | 4322 | `ea9f0b9ef75602d8b46635288a4403956d5424a791da2175a02e30e5803f7a02` |
+| `chebi-59776.json` | 2370 | `70290f2c7cd500ffb3abb0d7767088a1e14a651c4890aeb0f910ae3d8f51118c` |
+
+## Versioned PDBML
+
 The three `rcsb_versions/` files preserve the original gzip responses
 from the RCSB PDB mirror of the [wwPDB versioned archive](https://www.wwpdb.org/ftp/pdb-versioned-ftp-site).
 Credit RCSB PDB, wwPDB and the depositors of [3Q37](https://doi.org/10.2210/pdb3Q37/pdb)

@@ -7,6 +7,12 @@ records cards/decks/stores and shared public entry points; source-specific
 validation and access are in [the native reference](NATIVE_ACCESS_REFERENCE.md).
 File delivery and local native qualification follow [FIXTURE_DELIVERY.md](FIXTURE_DELIVERY.md).
 
+## Rhea reactions
+
+Use [`rhea.get_reaction(identifier, client=None)`](../SOURCE_ACCESS.md#rhea-reactions)
+to request one reaction or [resolve a participant](../../docs/content/user/bioactivities.md#open-a-participant-card-on-demand)
+by its exact ChEBI accession. The two requests have independent provenance.
+
 ## Foldseek interface search
 
 Use `from sabueso.tools.db import foldseek`.

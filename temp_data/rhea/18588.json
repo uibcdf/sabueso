@@ -1,0 +1,172 @@
+{
+  "head" : {
+    "vars" : [
+      "reaction",
+      "id",
+      "type",
+      "status",
+      "equation",
+      "base",
+      "total",
+      "side",
+      "order",
+      "role",
+      "participant",
+      "coefficient",
+      "compound",
+      "class",
+      "accession",
+      "name",
+      "chebi",
+      "location"
+    ]
+  },
+  "results" : {
+    "bindings" : [
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "1"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_18585_compound_6062"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/18588"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:18588"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/18585"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/BidirectionalReaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/substratesOrProducts"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/18585_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_6062"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "D-glyceraldehyde 3-phosphate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "D-glyceraldehyde 3-phosphate <=> dihydroxyacetone phosphate"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:59776"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_59776"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_18585_compound_4255"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/18588"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:18588"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/18585"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/BidirectionalReaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/substratesOrProducts"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/18585_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_4255"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "dihydroxyacetone phosphate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "D-glyceraldehyde 3-phosphate <=> dihydroxyacetone phosphate"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:57642"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_57642"
+        }
+      }
+    ]
+  }
+}

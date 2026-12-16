@@ -1375,11 +1375,19 @@ resources:
     status: in_use
     description: Curated biochemical reactions.
     since: 2026-09-23
-    reason: Catalytic activities are stated with their Rhea ids through UniProt.
-    access: via UniProt
+    reason: UniProt states reaction identifiers. Rhea supplies source-defined sides, stoichiometry, direction and compound references.
+    access: "Explicit get_reaction(identifier) over SPARQL, with native JSON fixtures and archive replay. Reading a protein Card uses only its retained UniProt links."
     licence: CC BY 4.0
-    via: uniprot
-    module: [sabueso.mappings.uniprot]
+    terms:
+      source_names: [Rhea]
+      licence: CC-BY-4.0
+      attribution: "Rhea, SIB Swiss Institute of Bioinformatics, CC BY 4.0. Bansal et al., doi:10.1093/nar/gkab1016."
+      statement: https://www.rhea-db.org/help/license-disclaimer
+      reviewed: 2026-12-16
+    limit:
+      constant: sabueso.mappings.rhea.LIMIT
+      of: reaction side memberships per lookup. Excess and incomplete responses are refused
+    module: [sabueso.tools.db.rhea, sabueso.mappings.rhea, sabueso.mappings.uniprot]
   - id: orthodb
     name: OrthoDB
     url: https://www.orthodb.org/
@@ -2632,7 +2640,7 @@ resources:
     proposed_by: "Diego Prada, inventory of open resources for drug design (2026-09-25)"
     decided_by: "Sabueso maintainers (2026-09-30)"
     reason: "A molecule's native name, formula, chemical classes and roles (biological, chemical, applications), independently supported per entry, joined through UniChem's link and the InChIKey ChEBI states."
-    access: "ChEBI 2.0 API (compounds, 200 per request), no key, when resolve(..., chebi=True)"
+    access: "ChEBI 2.0 API (compounds, 200 per request), no key, through an explicit chebi:<id> or linked records with resolve(..., chebi=True)"
     licence: "CC BY 4.0 (ChEBI 2.0 API)"
     terms:
       source_names: ["ChEBI"]

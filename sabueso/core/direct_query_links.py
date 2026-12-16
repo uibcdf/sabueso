@@ -49,23 +49,9 @@ def _links(envelope, inchikey, source):
 def _matches_record(source, identifier, entry):
     if source == "ChEMBL":
         return entry.get("molecule_chembl_id") == identifier
-    data = entry["data"]
-    primary = data.get("chebi_accession")
-    if not isinstance(primary, str) or not re.fullmatch(r"CHEBI:[1-9][0-9]*", primary):
-        return False
-    if data.get("id") is not None and f"CHEBI:{data['id']}" != primary:
-        return False
-    if entry.get("primary") not in (None, primary):
-        return False
-    if primary == identifier:
-        return True
-    # ChEBI can explicitly redirect a secondary accession to its primary entry.
-    secondary = data.get("secondary_ids")
-    return (
-        entry.get("primary") == primary
-        and isinstance(secondary, list)
-        and identifier in secondary
-    )
+    from sabueso.mappings.chebi import matches_accession
+
+    return matches_accession(identifier, entry)
 
 
 def _target(envelope, identifier, inchikey):

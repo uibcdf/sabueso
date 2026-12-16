@@ -1,5 +1,25 @@
 # Sabueso — Checkpoint
 
+## Direct Rhea and ChEBI lookup
+
+On 2026-12-16 the [reaction reader](SOURCE_ACCESS.md#rhea-reactions)
+received eight Rhea 2026_04 records and two ChEBI responses. All
+eight projections, assertion IDs and source hashes reproduced from the
+retrieval archive with sockets blocked. The [public controls](../tests/tools/test_rhea_offline.py)
+use the [original responses](../temp_data/NOTICE.md#rhea-reactions-and-chebi-participant-records)
+for 18585–18588, 10136, 10192 and 17989. A separate lookup verified
+22741 as left-to-right. The participant order on 18585 is the reverse
+of the ChEBI list in the UniProt P52270 fixture. 10136 contains two
+glyoxylates. 10192 retains separate In and Out occurrences of CHEBI:16189.
+The generic polypeptides in 17989 have no small-molecule reference.
+
+The two [explicit participant Cards](../docs/content/user/bioactivities.md#open-a-participant-card-on-demand)
+opened as CHEBI:59776 and CHEBI:57642 with their stated standard
+InChIKeys. Each saved Card reopened at its exact pin. Rebuilding
+from the same responses reproduced the content apart from the
+recording versus replay mode in `quality.retrievals`. That difference
+changes the snapshot ID. The protein Card stayed unchanged.
+
 ## UniProt reaction references
 
 The [catalytic activity getter](../docs/content/user/bioactivities.md#which-compounds-does-uniprot-reference-for-a-reaction)

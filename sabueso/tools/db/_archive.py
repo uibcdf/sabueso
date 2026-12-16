@@ -62,6 +62,7 @@ KEPT_HEADERS = (
     "InterPro-Version",
     "X-Total-Results",
     "X-UniProt-Release",
+    "X-Release",
     "Link",
     "x-throttling-control",
 )

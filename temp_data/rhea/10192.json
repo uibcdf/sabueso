@@ -1,0 +1,540 @@
+{
+  "head" : {
+    "vars" : [
+      "reaction",
+      "id",
+      "type",
+      "status",
+      "equation",
+      "base",
+      "total",
+      "side",
+      "order",
+      "role",
+      "participant",
+      "coefficient",
+      "compound",
+      "class",
+      "accession",
+      "name",
+      "chebi",
+      "location"
+    ]
+  },
+  "results" : {
+    "bindings" : [
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "1"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_1283"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_1283"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "H2O"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:15377"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_15377"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "1"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_5441_out"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_5441"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "sulfate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:16189"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "location" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Out"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_16189"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "1"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_6372"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_6372"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "ATP"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:30616"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_30616"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_2710"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_2710"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "ADP"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:456216"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_456216"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_3249"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_3249"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "H(+)"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:15378"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_15378"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_5441_in"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_5441"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "sulfate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:16189"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "location" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/In"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_16189"
+        }
+      },
+      {
+        "order" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#long",
+          "type" : "literal",
+          "value" : "2"
+        },
+        "participant" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Participant_10192_compound_5518"
+        },
+        "reaction" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "id" : {
+          "type" : "literal",
+          "value" : "RHEA:10192"
+        },
+        "base" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192"
+        },
+        "total" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+          "type" : "literal",
+          "value" : "7"
+        },
+        "type" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Reaction"
+        },
+        "role" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/side"
+        },
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/10192_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_5518"
+        },
+        "coefficient" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/contains1"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "phosphate"
+        },
+        "status" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Approved"
+        },
+        "equation" : {
+          "type" : "literal",
+          "value" : "sulfate(out) + ATP + H2O = sulfate(in) + ADP + phosphate + H(+)"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:43474"
+        },
+        "class" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/SmallMolecule"
+        },
+        "chebi" : {
+          "type" : "uri",
+          "value" : "http://purl.obolibrary.org/obo/CHEBI_43474"
+        }
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
-"""ChEBI (#83, wave 2): a molecule's classes, roles and definition, joined only through
-UniChem's link and the InChIKey ChEBI states. Frozen ChEBI 2.0 entries of 2026-09-30."""
+"""ChEBI access by primary or secondary identifier and by UniChem links.
+
+Frozen ChEBI 2.0 entries of 2026-09-30.
+"""
 
 import json
 import warnings
@@ -99,3 +101,78 @@ def test_the_public_function_and_accessions():
     assert record["record"]["missing"] == ["CHEBI:0"]
     with pytest.raises(ArgumentError):
         _vincristine(chebi="yes")
+
+
+@pytest.mark.parametrize("accession_id", ["chebi:28445", "CHEBI:28445"])
+def test_primary_chebi_card_requires_no_unichem(accession_id):
+    card = sabueso.get_card(
+        accession_id, chebi_client=FixtureChEBIClient(), unichem=False
+    )
+    assert card.id == VCR and card.get(chebi_id=True) == "CHEBI:28445"
+    assert card.get(chemical_roles=True)
+    (event,) = card.acquisition_trace["records"]
+    assert event["source"] == "ChEBI" and event["count"] == 1
+    assert (
+        card.quality["entity_resolution"]["decision"]["primary_accession"]
+        == "CHEBI:28445"
+    )
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ("confirmed", "resolved"),
+        ("unconfirmed", "error"),
+        ("wrong_id", "error"),
+        ("no_key", "unsupported"),
+        ("bad_structure", "error"),
+        ("extra", "error"),
+        ("missing", "not_found"),
+        ("incomplete", "error"),
+    ],
+)
+def test_primary_lookup_checks_chosen_record_and_redirect(change, expected):
+    class Client:
+        def compounds(self, ids):
+            assert ids == ["CHEBI:9987"]
+            answer = FixtureChEBIClient().compounds(["CHEBI:28445"])
+            found = answer["compounds"]
+            item = found.pop("CHEBI:28445")
+            found[ids[0]] = item
+            if change == "unconfirmed":
+                item["data"]["secondary_ids"] = []
+            elif change == "wrong_id":
+                item["data"]["id"] = 1
+            elif change == "no_key":
+                item["data"]["default_structure"] = None
+            elif change == "bad_structure":
+                item["data"]["default_structure"] = ["bad"]
+            elif change == "extra":
+                found["CHEBI:123"] = item
+            elif change in {"missing", "incomplete"}:
+                found.clear()
+                answer["missing"] = ids if change == "missing" else []
+            return answer
+
+    card, resolution = sabueso.resolve(
+        "chebi:9987", chebi_client=Client(), unichem=False
+    )
+    assert resolution.status == expected
+    if expected == "resolved":
+        assert card.id == VCR and card.get(chebi_id=True) == "CHEBI:28445"
+        assert resolution.decision["primary_accession"] == "CHEBI:28445"
+        assert resolution.decision["sources"] == [
+            {"name": "ChEBI", "records": ["CHEBI:9987"]}
+        ]
+    else:
+        assert card is None
+
+
+@pytest.mark.parametrize(
+    "invalid", ["chebi:", "chebi:0", "CHEBI:001", "chebi:1A", "chebi:１２"]
+)
+def test_invalid_chebi_identifier_never_searches_a_protein(invalid):
+    card, resolution = sabueso.resolve(
+        invalid, unichem=False, chebi_client=FixtureChEBIClient()
+    )
+    assert card is None and resolution.status == "unsupported"
