@@ -92,9 +92,10 @@ Keep the [terms for imported records](https://www.bindingdb.org/rwd/bind/info.js
    mapping before attribution to a ligand instance.
 2. The [UniProt reaction](https://www.uniprot.org/uniprotkb/P52270/entry)
    links to [Rhea 18585](https://www.rhea-db.org/rhea/18585). Retain the
-   ChEBI participants (59776 and 57642) with side and reaction ID when
-   reading the UniProt cross-references. A generic substrate annotation
-   alone does not identify a bound PDB component.
+   [reaction-level ChEBI references](../CHECKPOINT.md#uniprot-reaction-references)
+   (57642 and 59776) with the reaction ID. The UniProt list gives
+   neither a side for each compound nor a mapping to a bound PDB
+   component. Verify the reaction sides separately before assigning roles.
 3. [BRENDA](https://sparql.dsmz.de/brenda) can answer a new question online
    without the full JSON download. The exploratory query below predates
    the [accession-specific reader](../sources/NATIVE_ACCESS_REFERENCE.md).

@@ -104,9 +104,10 @@ def test_human_tim_reactions_and_location():
     tim = next(
         card.source_assertion_store.get(sa_id)
         for sa_id in card.get("annotations.catalytic_activity")["source_assertion_ids"]
-        if card.source_assertion_store.get(sa_id)["asserted_value"]["ec_number"]
+        if card.source_assertion_store.get(sa_id)["normalized_value"]["ec_number"]
         == "5.3.1.1"
     )
+    assert tim["asserted_value"]["reaction"]["ecNumber"] == "5.3.1.1"
     assert any(
         e["code"] == "ECO:0000269" and e.get("source") == "PubMed"
         for e in tim["source_metadata"]["eco"]

@@ -46,6 +46,15 @@ MIGRATION_RULE = "card_migration@1"
 SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     "0.3.15": [
         {
+            "path": f"annotations.catalytic_activity.value[].{field}",
+            "filled_by": "uniprot",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        }
+        for field in ("cross_references", "physiological_reactions")
+    ]
+    + [
+        {
             "path": path,
             "filled_by": "supplied_fasta",
             "explicit_only": True,

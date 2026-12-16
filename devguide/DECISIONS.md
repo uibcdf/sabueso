@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Keep reaction and direction references separate (2026-12-16)
+
+Preserve the ordered UniProt cross-references for each reaction and the
+references for each physiological direction. The former projection
+retained only the first Rhea database identifier. Rhea component entries
+and multiple main identifiers make that choice unsafe. Keep all entries
+and expose a scalar only for one distinct reaction identifier. ChEBI
+cross-reference order cannot establish reaction sides, a role at a binding
+site or a measured activity. Resolving a side requires separate structured
+support. See the [fixture checks](CHECKPOINT.md#uniprot-reaction-references).
+
 ## Separate publication access from interpretation (2026-12-16)
 
 [Forgejo #15](https://git.uibcdf.org/MolI/sabueso/issues/15) keeps

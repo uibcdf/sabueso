@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from typing import Any, Dict, List, Tuple
 
@@ -233,19 +234,58 @@ def _disease(comment: Dict[str, Any]) -> Dict[str, Any] | None:
     return item
 
 
-def _reaction(reaction: Dict[str, Any], molecule: str | None) -> Dict[str, Any]:
-    rhea = [
-        x.get("id")
-        for x in reaction.get("reactionCrossReferences", []) or []
-        if x.get("database") == "Rhea"
-    ]
-    item = {
+def _reaction_reference(ref: Any) -> Dict[str, str]:
+    if not isinstance(ref, dict) or not all(
+        isinstance(ref.get(key), str) and ref[key].strip() for key in ("database", "id")
+    ):
+        raise ConnectorError("Invalid UniProt reaction cross-reference.")
+    return {"database": ref["database"], "id": ref["id"]}
+
+
+def _reaction(comment: Dict[str, Any]) -> Dict[str, Any]:
+    reaction = comment["reaction"]
+    if not isinstance(reaction, dict):
+        raise ConnectorError("Invalid UniProt reaction.")
+    refs = reaction.get("reactionCrossReferences", [])
+    directions = comment.get("physiologicalReactions", [])
+    if not isinstance(refs, list) or not isinstance(directions, list):
+        raise ConnectorError("Invalid UniProt reaction reference or direction list.")
+    # The same database also identifies reaction components (RHEA-COMP).
+    # Neither those identifiers nor a directional entry identify the main reaction.
+    references = [_reaction_reference(ref) for ref in refs]
+    rhea = {
+        ref["id"]
+        for ref in references
+        if ref["database"] == "Rhea" and re.fullmatch(r"RHEA:[0-9]+", ref["id"])
+    }
+    item: Dict[str, Any] = {
         "reaction": reaction.get("name"),
         "ec_number": reaction.get("ecNumber"),
-        "rhea_id": rhea[0] if rhea else None,
+        "rhea_id": next(iter(rhea)) if len(rhea) == 1 else None,
     }
-    if molecule:
-        item["molecule"] = molecule  # isoform/chain the comment is restricted to
+    if comment.get("molecule"):
+        item["molecule"] = comment["molecule"]
+    if "reactionCrossReferences" in reaction:
+        item["cross_references"] = references
+    if "physiologicalReactions" in comment:
+        item["physiological_reactions"] = []
+        for entry in directions:
+            if not isinstance(entry, dict) or not isinstance(
+                entry.get("directionType"), str
+            ):
+                raise ConnectorError("Invalid UniProt physiological reaction.")
+            row: Dict[str, Any] = {"direction": entry["directionType"]}
+            if "reactionCrossReference" in entry:
+                row["cross_reference"] = _reaction_reference(
+                    entry["reactionCrossReference"]
+                )
+            if "evidences" in entry:
+                if not isinstance(entry["evidences"], list) or not all(
+                    isinstance(ev, dict) for ev in entry["evidences"]
+                ):
+                    raise ConnectorError("Invalid UniProt direction evidence.")
+                row["eco"] = _eco(entry["evidences"])
+            item["physiological_reactions"].append(row)
     return item
 
 
@@ -615,8 +655,10 @@ def map_protein(uniprot_json: Dict[str, Any], retrieved_at: str) -> Dict[str, An
         elif ctype == "CATALYTIC ACTIVITY" and c.get("reaction"):
             reactions.append(
                 (
-                    _reaction(c["reaction"], c.get("molecule")),
+                    _reaction(c),
                     _eco(c["reaction"].get("evidences")),
+                    {"molecule": c["molecule"]} if c.get("molecule") else {},
+                    c,
                 )
             )
         elif ctype == "DISEASE":

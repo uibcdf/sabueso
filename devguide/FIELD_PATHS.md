@@ -205,7 +205,7 @@ Existing comparative values, original scientific rules and saved pins are unchan
 
 ### annotations.*
 - `annotations.function`
-- `annotations.catalytic_activity` (list of `{reaction, ec_number, rhea_id, molecule?}`)
+- `annotations.catalytic_activity` (list of `{reaction, ec_number, rhea_id, molecule?, cross_references?, physiological_reactions?}` with [reaction-specific support](SCHEMA.md#uniprot-catalytic-references))
 - `annotations.enzyme_kinetics` (SABIO-RK entries, each with experimental construct, reaction, parameters, conditions and publication)
 - `annotations.enzyme_modulators` (BRENDA inhibitor and activator records with [shared references](SCHEMA.md#enzyme-modulators))
 - `annotations.q_biolip_sites` (Q-BioLiP assembly interactions with ligand instances, relevance flags and separate provider and PDB residue lists)

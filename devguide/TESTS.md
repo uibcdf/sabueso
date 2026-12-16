@@ -1046,6 +1046,13 @@ Use the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity) for a fresh
 capture and offline reconstruction. The SABIO-RK check separately verifies
 each paired inhibitor constant under the HITS terms.
 
+For [UniProt reaction references](CHECKPOINT.md#uniprot-reaction-references)
+run `tests/core/test_uniprot_catalytic_references_offline.py` alongside
+UniProt mapping, annotation support, functional effects, property,
+curation, migration, storage and schema checks. Verify reaction-level
+and direction-specific citations independently. Recheck published
+Cards without populating new fields from matching reaction IDs.
+
 For `europepmc.get_abstract` run `tests/core/test_article_abstract_offline.py`
 with the article metadata, literal extraction, Europe PMC, acquisition,
 attribution, source registry, retrieval, argument and terms controls.

@@ -1,5 +1,16 @@
 # Sabueso — Checkpoint
 
+## UniProt reaction references
+
+The [catalytic activity getter](../docs/content/user/bioactivities.md#which-compounds-does-uniprot-reference-for-a-reaction)
+preserves all three cross-references on the P52270 fixture and both
+physiological directions of the first P60174 reaction. In P52789,
+`RHEA:22740` carries three literature references. Its left-to-right
+`RHEA:22741` entry cites only two of them. The [offline tests](../tests/core/test_uniprot_catalytic_references_offline.py)
+check the native UniProt comment, separate ECO qualifiers, component
+identifiers, repeated and competing identifiers, getters and reopening
+of current and frozen protein Cards.
+
 ## Verified catalytic comparison in human TIM
 
 The [SABIO-RK qualification](../devtools/qualify_sabio_rk.py) checks

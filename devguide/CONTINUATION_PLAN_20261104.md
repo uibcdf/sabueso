@@ -21,6 +21,11 @@ covers recombinant specific activity in the original experiments.
 A separate versioned ClinVar record now connects the reported alias
 to the canonical UniProt feature for this control.
 
+[UniProt reaction references](CHECKPOINT.md#uniprot-reaction-references)
+now retain the ChEBI and Rhea identifiers and direction-specific
+citations. Verify reaction sides against a structured source before
+assigning individual compounds as substrates or products.
+
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).
 The [ligand report](CHECKPOINT.md#tctim-ligands-and-activity)
 includes the first site inventory, retained action labels and assay data.

@@ -59,6 +59,34 @@ Then `query.proteins.inhibitors()` and `query.proteins.reported_ligands()`
 share the captured inventory. Citations from a ligand Card retain its
 own capture reference.
 
+## Which compounds does UniProt reference for a reaction?
+
+```python
+import sabueso as sab
+
+reactions = sab.get("P52270", catalytic_activity=True)[0]
+for reaction in reactions or []:
+    print(reaction["reaction"], reaction["rhea_id"])
+    for ref in reaction.get("cross_references", []):
+        print(ref["database"], ref["id"])
+    for entry in reaction.get("physiological_reactions", []):
+        print(entry["direction"], entry.get("cross_reference"), entry.get("eco"))
+```
+
+The captured [TcTIM entry](https://www.uniprot.org/uniprotkb/P52270/entry)
+references `RHEA:18585`, `CHEBI:57642` and `CHEBI:59776`. The order of
+these references tells us nothing about which side of the reaction a
+compound appears on. A reaction reference alone cannot establish binding
+at a particular site or an inhibitory effect.
+
+Use `card.proteins.catalytic_activity(output="both")` for local values
+and citations. For human TIM (P60174), the same reaction has two
+physiological directions in the captured entry. Each direction carries
+its own reference and qualifiers. Keep these distinct from the support
+for the overall reaction. A missing `physiological_reactions` key leaves
+direction unknown. Cards built before this addition may lack both
+lists. Rebuild from UniProt to obtain the current annotations.
+
 ## Read binding sites by source
 
 Start with an accession for UniProt annotations and PDBe-KB aggregates.

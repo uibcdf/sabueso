@@ -2,8 +2,11 @@ schema:
   name: sabueso-card
   version: 0.3.15
   created_at: 2026-02-10
-  updated_at: 2026-12-15
+  updated_at: 2026-12-16
   note: |
+    UniProt catalytic_activity items may carry the ordered cross_references
+    and physiological_reactions with separate directions and citations.
+    New assertions retain the original comment and its normalized value.
     The primary UniProt identifier assertion may retain source_metadata.chembl_targets,
     the target pointers for a later activity request. quality.enrichments[].requested_for
     records the concepts, source options or profiles sharing an incremental request.
@@ -646,6 +649,18 @@ card_base:
         ec_number: string
         rhea_id: string
         molecule: string
+        cross_references:
+        - database: string
+          id: string
+        physiological_reactions:
+        - direction: string
+          cross_reference:
+            database: string
+            id: string
+          eco:
+          - code: string
+            source: string
+            id: string
       source_assertion_ids:
       - string
     pathway:

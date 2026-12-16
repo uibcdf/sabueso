@@ -1,5 +1,22 @@
 # Sabueso — Card Schema Notes
 
+## UniProt catalytic references
+
+Unpublished 0.3.15 extends each `annotations.catalytic_activity` item with
+two optional lists. `cross_references` retains the order and multiplicity
+of the reaction's database and identifier pairs. `rhea_id` identifies a
+single distinct `RHEA:<digits>` reference in the Rhea database when one
+exists. Component identifiers remain in the list. Each entry in
+`physiological_reactions` keeps its direction and its own optional
+`cross_reference` and `eco` qualifiers. The reaction's own ECO qualifiers
+stay in `source_metadata.eco`.
+
+New UniProt reaction assertions retain the complete native comment as
+`asserted_value` and the Card item as `normalized_value`. Use
+`assertion_value` to read the Card item across versions. Published Cards
+keep the original assertions and pins. Rebuild from the source for the
+additional references. Migration cannot infer which fields were present.
+
 ## Explicit ClinVar allele references
 
 Unpublished 0.3.15 adds optional `annotations.variant_references` for
