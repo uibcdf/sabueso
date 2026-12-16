@@ -395,6 +395,9 @@ inferred it from orthology.
     It does not change the class, which is read from the value itself. It does not change
     the comparison with ChEMBL either: both read the same paper, so they should state
     the same number.
+- **A reviewed effect at a deposited ligand site.** [Record the passage](bioactivities.md#record-a-reviewed-site-effect)
+  with `card.add_site_effect(...)`. Read the statements and the primary
+  citation of each captured instance with `card.proteins.site_effects()`.
 - **How a compound acts on residues.** `card.add_literature_engagement(molecule,
   [{"position": 15, "residue": "Cys"}], "covalent", publication=..., curator=...,
   covalent_residue=15, method="mass spectrometry")`.

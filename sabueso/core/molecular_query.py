@@ -908,6 +908,10 @@ class ProteinQueries(_FamilyQueries):
         """Read exact ClinVar variant names and their UniProt feature links."""
         return self._get("variant_references", options)
 
+    def site_effects(self, **options):
+        """Read deposited sites with primary citations and explicit effect claims."""
+        return self._get("site_effects", options)
+
     def catalytic_comparisons(self, **options):
         """Read explicit literature comparisons of retained kinetic measurements."""
         return self._get("catalytic_comparisons", options)

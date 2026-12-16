@@ -9,6 +9,13 @@ assay source or all structures and rejects acquisition clients. Changes
 accept `store` as a KnowledgeStore or path. `Card.refresh` uses the
 existing rebuild overrides and returns the Card alone.
 
+`Card.add_site_effect` takes a classic `pdb_id`, a `ligand_instance`
+pair (CCD code, case-sensitive label asym ID), an `effect` from the
+[controlled list](../docs/content/user/bioactivities.md#record-a-reviewed-site-effect),
+`text`, `publication`, `curator` and a required `locator`. The Card
+must retain the primary citation and the source-supported ligand instance.
+The `site_effects` getter uses the protein property census.
+
 `binding_sites` and `interface_mutations` use the protein property census
 and its Boolean flag validation. A `ligand_deck` can supply identity links
 to a site query. A standalone interface mutation query rejects it.

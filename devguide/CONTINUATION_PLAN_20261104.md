@@ -38,8 +38,11 @@ comparison intact in the absence of a verified variant link.
 [Ligand effects](../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with measurements from its own experiment.
 The TcTIM control also checks independent sites on the same chemical form.
-For any future link from an assay to a particular site, require an explicit
-source statement and verify its scope on a public example.
+[Site effects](CHECKPOINT.md#deposited-sites-and-primary-publications)
+now expose the primary citation per deposited instance. Explicit curation
+requires a located passage and an exact deposit. For a link to a specific
+assay, require a source that actually assigns that measurement to the site.
+Keep independent review separate from software qualification.
 
 ### Interface work and the return to recognition
 

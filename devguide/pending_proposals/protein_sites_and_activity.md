@@ -34,6 +34,10 @@ Individual compound forms retain their assays, limits and publications.
 pair each explicit role with its own assay or participant constants and
 display independently supported sites at ligand scope. The TcTIM control
 checks exact reopening and reconstruction from captured responses.
+[Site effects](../CHECKPOINT.md#deposited-sites-and-primary-publications)
+identify the primary paper per deposited occurrence. A curated passage
+can link a reported effect to the site. Statements from secondary papers
+and assignments to particular assay readouts still need separate support.
 Keep the automated report separate from independent reading of articles.
 
 The [ligand source review](ligand_source_review.md) compares live

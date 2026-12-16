@@ -18,6 +18,11 @@ rebuilds from the recorded source requests under the existing
   associate a reported change with overlapping observations through
   `site_mutations`. All three use the protein property API.
 
+- [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
+  use `card.get(site_effects=True)` and the corresponding protein shortcuts
+  on captured Cards and Decks. `Card.add_site_effect` records a located
+  statement from the selected deposit's primary publication. This local
+  property requires explicit entry selection and has no direct lookup.
 - [Functional effects](../docs/content/user/bioactivities.md#what-effects-are-reported-for-changes-and-ligands)
   use the [property census](../docs/content/user/bioactivities.md#ask-for-one-property-or-several)
   across `card.get`, `deck.get`, bound queries and `sabueso.get`.

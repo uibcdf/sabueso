@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Cite effects at one deposited ligand site (2026-12-15)
+
+`deposited_site_effects@1` reads the primary citation of each verified
+RCSB ligand instance. A curator supplies the effect, text and locator.
+The `site-effect@1` reference in a mechanism claim binds the component,
+label asym ID, effect and exact deposit SourceAssertion on the protein
+Card. The original contact rule supplies the residue context. Keep
+assay measurements, stoichiometry and residue-specific effects separate.
+A rebuild that changes the cited record leaves the claim unresolved.
+The [TcTIM example](CHECKPOINT.md#deposited-sites-and-primary-publications)
+separates publication discovery from human reading of the paper.
+
 ## Keep each ligand effect with its own experiment (2026-12-15)
 
 `protein_ligand_effects@1` reads one row per source-stated inhibitor

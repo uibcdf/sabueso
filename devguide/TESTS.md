@@ -1046,6 +1046,13 @@ Use the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity) for a fresh
 capture and offline reconstruction. The SABIO-RK check separately verifies
 each paired inhibitor constant under the HITS terms.
 
+For `site_effects` run `tests/core/test_site_effects_offline.py` alongside
+the effect, ligand, curation store, pruning, argument and molecular query
+controls. Check empty versus unavailable contacts, publication and copy
+identity, no automatic reading of the citation, explicit no effect,
+unmatched claims on rebuild and detached results. The [public check](CHECKPOINT.md#deposited-sites-and-primary-publications)
+uses three PDB entries and a separate Europe PMC bibliography lookup.
+
 For `binding_sites` include the ligand report, ROAD and Q-BioLiP controls.
 Verify the distinct residue axes, missing support after a modified contact,
 per-copy placement and the separation between site and assay citations.

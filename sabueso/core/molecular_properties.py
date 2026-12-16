@@ -1567,6 +1567,13 @@ PROPERTIES = {
         shortcut="deck.proteins.variant_references()",
         positional=True,
     ),
+    "site_effects": Property(
+        partial(_effect_property, key="site_effects"),
+        "Deposited ligand instances, their primary publications and any explicitly curated site effects.",
+        card_types=("protein",),
+        shortcut="deck.proteins.site_effects()",
+        client_option="effect_readings",
+    ),
     "catalytic_comparisons": Property(
         partial(_effect_property, key="catalytic_comparisons"),
         "Curated pairs of kinetic parameters with verified source support and matched reported contexts.",

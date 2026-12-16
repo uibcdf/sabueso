@@ -50,7 +50,8 @@ def _deposited_contacts(card, rel):
             continue
         inputs = raw.get("ligand_contact_inputs") or {}
         if isinstance(inputs.get("polymer_entities"), list):
-            yield key, map_contacts(inputs["polymer_entities"])[1]
+            _, by_code, diagnostics = map_contacts(inputs["polymer_entities"])
+            yield key, by_code, diagnostics["neighbor_scope"]
 
 
 def _instances(card, canonical, record, deposits):
@@ -69,7 +70,7 @@ def _instances(card, canonical, record, deposits):
         instances = ligand.get("instances") or []
         ids = [
             key
-            for key, by_code in deposits[rel["id"]]
+            for key, by_code, _ in deposits[rel["id"]]
             if canonical_json(by_code.get(code)) == canonical_json(instances)
         ]
         for instance in instances:
@@ -147,8 +148,7 @@ def _curated_positions(card, canonical, site):
     return None
 
 
-def _observations(card, report):
-    deposits = {}
+def _observations(card, report, deposits):
     by_record = {ref: item for item in report["items"] for ref in item["records"]}
     for site in report["annotated_sites"]:
         if site["kind"] != "binding_site":
@@ -211,7 +211,7 @@ def _observations(card, report):
         yield None, _external("Q-BioLiP", site)
 
 
-def binding_sites(card, report):
+def binding_sites(card, report, *, deposits=None):
     """Keep ligand-level measurements separate from site-specific support."""
     canonical = report["canonical_reference"]
     annotations = [
@@ -220,7 +220,7 @@ def binding_sites(card, report):
         if site["kind"] in ("active_site", "family_site")
     ]
     rows = []
-    for item, row in _observations(card, report):
+    for item, row in _observations(card, report, {} if deposits is None else deposits):
         row["reference"] = canonical["sequence_ref"] if row["positions"] else None
         row["sequence_versions"] = (
             list(canonical["sequence_versions"]) if row["reference"] else []

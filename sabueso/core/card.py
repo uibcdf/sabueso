@@ -627,6 +627,33 @@ class Card:
         )
 
     @arg_digest()
+    def add_site_effect(
+        self,
+        *,
+        pdb_id,
+        ligand_instance,
+        effect,
+        text,
+        publication,
+        curator,
+        locator,
+        skip_digestion=False,
+    ):
+        """Record a reviewed effect statement about a deposited ligand site.
+
+        Select (CCD code, label asym ID) in a retained PDB entry. The
+        publication must be its primary citation. The curator supplies
+        the effect, the complete statement and its location. The selection
+        identifies the site and makes no claim about individual contacts.
+        Like add_literature_claim, this changes the current Card.
+        """
+        from .site_effects import add
+
+        return add(
+            self, pdb_id, ligand_instance, effect, text, publication, curator, locator
+        )
+
+    @arg_digest()
     def add_catalytic_comparison(
         self,
         *,

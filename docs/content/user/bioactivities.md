@@ -36,6 +36,7 @@ for reading in columns["binding_affinities"] or []:
 | `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
+| `site_effects` | One deposited ligand instance with its primary citation and any explicitly curated site effects. Unresolved claims remain separate. |
 | `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `variant_references` | One selected ClinVar allele with its aliases, cited observations and any verified canonical UniProt feature. |
@@ -375,6 +376,82 @@ can lack a quantified result. Read its measurement status and text.
 For other measurements of the same ligand, including BindingDB records,
 request `ligand_measurements` separately. Use `binding_affinities` for
 the Kd and Ki subset. An IC50 alone supplies neither constant.
+
+## Which paper reports an effect at a deposited site?
+
+Start with the deposits you want to inspect. `site_effects` reads one
+row per ligand instance with a recorded contact. Each row gives the
+primary publication of the deposit, the observed contacts and any
+statements a curator has explicitly linked to the site.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", structures=["1TCD", "1SUX", "2OMA"])
+answer = card.get(site_effects=True, output="both")
+for site in answer.value or []:
+    if site.get("ligand_ref") == "pdb.ligand:BTS":
+        print(site["structure_ref"], site["asym_id"], site["positions"])
+        print(site["publication_ref"], site["effect_status"], site["effects"])
+```
+
+For BTS this gives `pdb:1SUX`, label asym ID `J`, positions 71, 75 and
+102 and [PubMed 15321726](https://pubmed.ncbi.nlm.nih.gov/15321726/).
+In this paper the authors distinguish a molecule observed in the crystal
+from their interpretation of binding during inactivation. The coordinates
+alone cannot establish a mechanism or a functional stoichiometry. The
+[IC50 assay](#what-was-measured-for-a-reported-inhibitor-or-activator)
+comes from another publication.
+
+Use `card.proteins.site_effects()` or `deck.proteins.site_effects()`
+on previously captured Cards. These local getters do not search for
+additional deposits or read article text. When a publication reference
+is present you can explicitly request its bibliography with
+`europepmc.get_article(site["publication_ref"])` from
+[`sabueso.tools.db.europepmc`](literature_and_curation.md#explicit-article-bibliography-and-declared-terms-since-0-13-0).
+
+- `answer.status` describes the site inventory. Inspect
+  `answer.coverage[0]["deposits"]` for the coverage of individual
+  entries. In this example RCSB reports no ligand neighbors for 1TCD.
+  This says nothing about ligands in other entries.
+- `effect_status="not_curated"` means that the Card has no reviewed
+  statement attached to this instance. An explicit `no_effect` is a
+  statement and must cite a passage.
+- `effect_status="curated"` gives each recorded statement in `effects`,
+  with the text, curator, publication and locator under `claim`.
+  Preserve each statement's conditions. A site-level effect does not
+  assign causality to each residue.
+- `effect_status="unresolved"` signals unsupported context. If a stored
+  claim loses its exact deposit, it remains in a separate row with
+  `claim` and `reason`. Do not transfer it to a different capture by
+  matching positions, title or compound name.
+
+### Record a reviewed site effect
+
+After reviewing the primary publication, use the following pattern
+with your own reading. The call updates the current Card.
+
+```python
+def record_site_effect(card, *, effect, statement, curator, locator):
+    return card.add_site_effect(
+        pdb_id="1SUX",
+        ligand_instance=("BTS", "J"),
+        effect=effect,
+        text=statement,
+        publication="pubmed:15321726",
+        curator=curator,
+        locator=locator,
+    )
+```
+
+Supply the CCD code and the case-sensitive **label asym ID** of the
+ligand. The author chain of a protein cannot identify the ligand.
+Choose `inhibition`, `inactivation`, `activation`, `conditional` or
+`no_effect` only when the passage supports it. The caller is responsible
+for that reading. Sabueso verifies the deposited instance, primary
+citation and retained references. A [curation store](literature_and_curation.md#keep-curations-across-rebuilds)
+can carry the statement to a rebuild. A change in the original deposit
+requires review, even if the publication and positions still agree.
 
 ## Compare two source-linked catalytic measurements
 

@@ -152,6 +152,32 @@ UPI001D5D8D4B had a listed reference and verified A0A8T0DDY8 under taxon
 leaves selection to the caller. See also the separate
 [WormBase ParaSite control](pending_proposals/wormbase_parasite.md).
 
+## Deposited sites and primary publications
+
+On 2026-12-15 the [site effects getter](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
+returned 21 ligand instances for P52270 after explicit RCSB acquisition.
+1SUX supplied eight and 2OMA thirteen. Both polymer instance neighbor
+fields in 1TCD were retained as null. Coverage includes the 1TCD
+SourceAssertion even though that entry contributes no site row.
+
+For [1SUX](https://www.rcsb.org/structure/1SUX), BTS label asym J
+carried [PubMed 15321726](https://pubmed.ncbi.nlm.nih.gov/15321726/)
+and positions 71, 75 and 102. An explicit Europe PMC lookup returned
+one record with the same PMID and DOI. No human curation was added.
+KnowledgeStore reopened the exact Card and answer. Replay with sockets
+blocked preserved the original retrieval IDs, values, coverage and all
+six source bindings at the reconstructed revision. The bibliography
+also replayed unchanged.
+
+A separate synthetic curation on the fixture
+`SA_RCSB PDB_1SUX_1d87250deb41c43a` remained unresolved on the new
+`SA_RCSB PDB_1SUX_09bc3b7bb2098aa4`, even with matching positions
+and publication. These IDs identify different retained source records.
+They do not establish a change in the scientific finding. The
+[offline checks](../tests/core/test_site_effects_offline.py) also cover
+unrelated papers, missing inputs, an explicit null effect, different
+instances, altered claims and preservation across a matched rebuild.
+
 ## TcTIM ligands and activity
 
 On 2026-12-15 the [ligand effects check](../devtools/qualify_ligand_effects.py)

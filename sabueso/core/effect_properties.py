@@ -59,10 +59,14 @@ class EffectReadings:
         self._ligands = {}
         self._roles = {}
         self._sites = {}
+        self._deposits = {}
 
     def sites(self, card, pin, report):
         if pin not in self._sites:
-            self._sites[pin] = binding_sites.binding_sites(card, report)
+            self._deposits[pin] = {}
+            self._sites[pin] = binding_sites.binding_sites(
+                card, report, deposits=self._deposits[pin]
+            )
         return self._sites[pin]
 
     def report(self, card, pin, key):
@@ -373,6 +377,12 @@ def read_effect(card, pin, key, *, cite, readings=None):
     if key == "interface_mutations":
         return _interface_mutations(card, pin, cite)
     readings = readings or EffectReadings(None, detach=False)
+    if key == "site_effects":
+        from .site_effects import read
+
+        report = readings.report(card, pin, "binding_sites")
+        sites = readings.sites(card, pin, report)
+        return read(card, pin, sites, report, readings._deposits[pin], cite=cite)
     if key == "site_mutations":
         return _site_mutations(card, pin, readings, cite)
     report = readings.report(card, pin, key)
