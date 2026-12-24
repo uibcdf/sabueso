@@ -108,9 +108,15 @@ def build_molecule_cards(
                     "reason": "no_standard_inchikey",
                 }
             )
+    # A UniChem-only Card needs an explicit, citable key. Keep the existing
+    # field support when a primary compound record already supplies the key.
+    primary_keys = set(groups)
     for response in unichem:
         mapping, key = map_unichem_identity(
-            response["compound"], response.get("retrieved_at", "")
+            response["compound"],
+            response.get("retrieved_at", ""),
+            include_key=response["compound"].get("standardInchiKey")
+            not in primary_keys,
         )
         if key:
             groups.setdefault(key, []).append(mapping)
@@ -711,6 +717,66 @@ def _notes(structure_ligands: str | None) -> List[str]:
     return []
 
 
+def _selected_monomers(client, monomers):
+    """Request exactly the selected monomers, retaining direct UniChem support."""
+    from sabueso.tools.db._http import gather
+    from sabueso.tools.db.unichem import BINDINGDB_SOURCE
+
+    responses, missing, errors, unanchored = [], [], [], []
+    for code, result in gather(
+        lambda m: client.compound_by_source(BINDINGDB_SOURCE, m),
+        monomers,
+        workers=getattr(client, "workers", 1),
+        per_second=getattr(client, "per_second", None),
+        expected=(RecordNotFoundError, ConnectorError),
+    ):
+        ref = "bindingdb:" + code
+        if isinstance(result, RecordNotFoundError):
+            missing.append(ref)
+            continue
+        if isinstance(result, ConnectorError):
+            errors.append({"record": ref, "detail": str(result)})
+            continue
+        compound = result.get("compound") or {}
+        # A query identifier alone cannot support a same_as assertion.
+        if result.get("returned_compound_count", 1) != 1:
+            reason = "ambiguous_unichem_result"
+        elif not any(
+            s.get("id") == BINDINGDB_SOURCE
+            and s.get("shortName") == "bindingdb"
+            and str(s.get("compoundId")) == code
+            for s in compound.get("sources") or ()
+        ):
+            reason = "unconfirmed_monomer"
+        elif not is_standard_inchikey(compound.get("standardInchiKey")):
+            reason = "no_standard_inchikey"
+        else:
+            responses.append(result)
+            continue
+        unanchored.append({"ref": ref, "reason": reason})
+    if len(responses) == len(monomers):
+        status = "added"
+    elif responses:
+        status = "partial"
+    elif errors:
+        status = "unavailable"
+    else:
+        status = "unanchored" if unanchored else "not_found"
+    outcome = {
+        "source": "UniChem",
+        "lookup": "bindingdb_monomer",
+        "requested": len(monomers),
+        "found": len(responses),
+        "not_found": missing,
+        "errors": errors,
+        "status": status,
+        "missing": missing
+        + [r["ref"] for r in unanchored]
+        + [r["record"] for r in errors],
+    }
+    return responses, unanchored, outcome
+
+
 @signal(tags=["api", "small_molecule", "deck"])
 @arg_digest()
 @capture_acquisitions
@@ -738,16 +804,20 @@ def ligand_deck(
     - ``None``: no structure ligands.
 
     Every source outcome and every record without a standard InChIKey are recorded in
-    ``deck.meta``. UniChem is off by default because it takes one request per molecule.
+    ``deck.meta``. By default the Deck uses only ChEMBL and PDB CCD.
 
-    Supply exact ``ligand_refs`` to fetch only selected ChEMBL records and CCD
-    components. Tested forms stay separate from their parents. The structure
-    filter still applies. An unknown or excluded record fails before acquisition.
+    Supply exact ``ligand_refs`` to request selected ChEMBL forms, CCD components
+    or BindingDB monomers. Each explicit ``bindingdb:<id>`` requires one
+    UniChem source lookup. The ``unichem`` option controls additional lookups
+    by InChIKey for ChEMBL and CCD. Tested forms stay separate from parents.
+    The structure filter still applies. Unknown or excluded records fail
+    before acquisition.
     """
     chembl_ids, codes, excluded_ligands = _protein_molecule_records(
         protein_card, structure_ligands
     )
     selection = {}
+    monomers = []
     if ligand_refs is not None:
         allowed = {f"chembl:{code}" for code in chembl_ids}
         allowed.update(f"pdb.ligand:{code}" for code in codes)
@@ -756,7 +826,7 @@ def ligand_deck(
         )
         if not set(ligand_refs) <= allowed:
             raise ArgumentError(
-                "Select only ChEMBL records or eligible CCD components on this protein Card.",
+                "Select ChEMBL records, BindingDB monomers or eligible CCD components on this protein Card.",
                 argument="ligand_refs",
             )
         chembl_ids = [
@@ -765,15 +835,20 @@ def ligand_deck(
         codes = [
             ref.split(":", 1)[1] for ref in ligand_refs if ref.startswith("pdb.ligand:")
         ]
+        monomers = [
+            ref.split(":", 1)[1] for ref in ligand_refs if ref.startswith("bindingdb:")
+        ]
         selection = {
             "selection": {
-                "rule": "selected_ligand_records@1",
+                "rule": "selected_ligand_records@2"
+                if monomers
+                else "selected_ligand_records@1",
                 "protein_ref": protein_card.pinned_ref(),
                 "records": list(ligand_refs),
             }
         }
     chembl_client, ccd_client, unichem_client = _clients(
-        chembl_client, ccd_client, unichem_client if unichem else None
+        chembl_client, ccd_client, unichem_client if unichem or monomers else None
     )
     sources: List[Dict[str, Any]] = []
     chembl = ccd = None
@@ -811,12 +886,20 @@ def ligand_deck(
         else:
             ccd = response
 
-    cards, unanchored = build_molecule_cards(chembl, ccd)
-    if unichem and cards:
-        responses, not_found, errors = [], [], []
-        for key in cards:
+    responses, unresolved = [], []
+    if monomers:
+        responses, unresolved, outcome = _selected_monomers(unichem_client, monomers)
+        sources.append(outcome)
+
+    cards, unanchored = build_molecule_cards(chembl, ccd, responses)
+    # A selected monomer already has a UniChem response for its full key.
+    queried = {r["compound"]["standardInchiKey"] for r in responses}
+    remaining = [key for key in cards if key not in queried]
+    if unichem and remaining:
+        expanded, not_found, errors = [], [], []
+        for key in remaining:
             try:
-                responses.append(unichem_client.compound(key))
+                expanded.append(unichem_client.compound(key))
             except RecordNotFoundError:
                 not_found.append(key)
             except ConnectorError as exc:
@@ -824,13 +907,14 @@ def ligand_deck(
         sources.append(
             {
                 "source": "UniChem",
-                "status": "added" if responses else "not_found",
-                "found": len(responses),
+                "status": "added" if expanded else "not_found",
+                "found": len(expanded),
                 "not_found": not_found,
                 "errors": errors,
             }
         )
-        cards, unanchored = build_molecule_cards(chembl, ccd, responses)
+        cards, unanchored = build_molecule_cards(chembl, ccd, [*responses, *expanded])
+    unanchored.extend(unresolved)
 
     report_outcomes(sources, subject=protein_card.id or "the protein card")
     report_unanchored(unanchored, subject=protein_card.id or "the protein card")

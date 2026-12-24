@@ -57,6 +57,13 @@ def _identity_links(deck, *, include_bindingdb=False):
     links = defaultdict(list)
     if deck is None:
         return links
+    selection = deck.meta.get("selection")
+    selected = set()
+    if (
+        isinstance(selection, dict)
+        and selection.get("rule") == "selected_ligand_records@2"
+    ):
+        selected.update(selection["records"])
     for member, molecule in enumerate(deck.cards):
         anchor = (molecule.id or "").removeprefix("sabueso:small_molecule:")
         if not anchor.startswith("inchikey:") or not is_standard_inchikey(anchor[9:]):
@@ -73,7 +80,9 @@ def _identity_links(deck, *, include_bindingdb=False):
                     continue
                 if fact["source"]["name"] == "UniChem":
                     namespace, _, code = record.partition(":")
-                    if include_bindingdb and namespace == "bindingdb":
+                    if namespace == "bindingdb" and (
+                        include_bindingdb or record in selected
+                    ):
                         if record not in unichem_records(value):
                             continue
                     elif code not in linked_records(value).get(namespace, ()):

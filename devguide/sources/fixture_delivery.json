@@ -2699,6 +2699,30 @@
       "terms_sha256": "f45bfe0d96d6ca6ac3f7bffc1f75399e3c675285ab6c73b67313160912b016eb"
     },
     {
+      "path": "temp_data/rhea/chebi/compounds.json",
+      "source_id": "chebi",
+      "sha256": "efdfcf59f3b6b782c0a98f7c4b8f3587878d99a3ab98fdcc1b7311a0913a3776",
+      "bytes": 7562,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-30",
+      "statement": "https://www.ebi.ac.uk/chebi/about",
+      "basis": "2026-12-16 public compound projection for the TcTIM comparison. Attribution, changes and file licence in temp_data/NOTICE.md.",
+      "terms_sha256": "f4f6b5fb4cddd6411ab098bb1cf33f2619d1911ce3188b20fee9a0f4f7a92d62"
+    },
+    {
+      "path": "temp_data/rhea/chembl/molecules.json",
+      "source_id": "chembl",
+      "sha256": "2bb228ffcc45484cffd20ea11a1ca75c92b649b3bb94e4a074802a5bf305fc1d",
+      "bytes": 1060,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-SA-3.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://chembl.gitbook.io/chembl-interface-documentation/about",
+      "basis": "2026-12-16 public compound projection for the TcTIM comparison. Attribution, changes and file licence in temp_data/NOTICE.md.",
+      "terms_sha256": "e79c7cfed0a6e21702ead4a0919da6941b6bb3d88166470bc6905f09bef82f6f"
+    },
+    {
       "path": "temp_data/rhea/chebi-57642.json",
       "source_id": "chebi",
       "sha256": "ea9f0b9ef75602d8b46635288a4403956d5424a791da2175a02e30e5803f7a02",

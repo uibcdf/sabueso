@@ -14,7 +14,16 @@ from sabueso.core.deck import Deck
 from sabueso.core.errors import ConnectorError
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.card.small_molecule import single_molecule_card
-from sabueso.tools.db import bindingdb, chembl, pdb_ccd, pdbe_kb, rcsb, rhea, unichem
+from sabueso.tools.db import (
+    bindingdb,
+    chebi,
+    chembl,
+    pdb_ccd,
+    pdbe_kb,
+    rcsb,
+    rhea,
+    unichem,
+)
 
 DATA = Path("temp_data")
 KEY = "LXJXRIRHZLFYRP-VKHMYHEASA-L"
@@ -83,6 +92,67 @@ def test_tctim_site_label_alone_cannot_identify_either_participant():
         assert row["site_status"] == row["measurement_status"] == "not_linked"
         assert row["identity"]["support"]
     assert rich.prune(reaction_ligand_links=True).pinned_ref() == base.pinned_ref()
+    _check_tctim_forms(rich, observed)
+
+
+def _check_tctim_forms(rich, observed):
+    """Complete the tested-form inventory independently of the parent-based Deck."""
+    from sabueso.core.reaction_ligands import _identity_index
+
+    measurements = rich.proteins.ligand_measurements()
+    assert len(measurements) == 510
+    tested = {m["molecule_ref"] for m in measurements}
+    codes = {
+        s["ligand"]["record"]
+        for s in rich.proteins.binding_sites()
+        if s["source"] == "PDBe-KB"
+    }
+    assert len(tested) == 272 and len(codes) == 6
+    _, known = _identity_index(rich, observed)
+    missing = sorted((tested | codes) - known.keys())
+    assert len(missing) == 17
+    assert [r for r in missing if r.startswith("chembl:")] == ["chembl:CHEMBL5172018"]
+    supplement = sab.ligand_deck(
+        rich,
+        ligand_refs=missing,
+        chembl_client=chembl.FixtureChEMBLClient(DATA / "rhea"),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+    )
+    assert not supplement.meta["unanchored"]
+    assert [s["found"] for s in supplement.meta["sources"]] == [1, 16]
+    combined = [*observed.cards, *supplement.cards]
+    _, anchors = _identity_index(rich, Deck(combined))
+    assert all(len(anchors[r]) == 1 for r in tested | codes)
+    assert anchors["chembl:CHEMBL5172018"] != anchors["bindingdb:50597994"]
+    keys = {k.removeprefix("inchikey:") for r in tested | codes for k in anchors[r]}
+    assert len(keys) == 262
+    participants = []
+    acids = chebi.FixtureChEBIClient(DATA / "rhea")
+    for base, acid in (("59776", "29052"), ("57642", "16108")):
+        participant = chebi_card(base)
+        participants.append(participant)
+        acid_record = acids.compounds([acid])["compounds"]["CHEBI:" + acid]["data"]
+        # Only an explicit ChEBI relation identifies the conjugate acid.
+        assert any(
+            r["init_id"] == int(acid)
+            and r["final_id"] == int(base)
+            and r["relation_type"] == "is conjugate acid of"
+            for r in acid_record["ontology_relations"]["outgoing_relations"]
+        )
+        acid_card = sab.get_card("chebi:" + acid, chebi_client=acids, unichem=False)
+        charged = participant.get(inchikey=True)
+        neutral = acid_card.get(inchikey=True)
+        assert charged != neutral and charged[:-1] == neutral[:-1]
+        assert keys.isdisjoint({charged, neutral})
+        # A first-block match would be a diagnostic only.
+        assert not any(k[:14] == charged[:14] for k in keys)
+    checked = rich.proteins.reaction_ligand_links(
+        ligand_deck=Deck(participants + combined)
+    )
+    assert len(checked) == 2
+    assert all(
+        p["site_status"] == p["measurement_status"] == "not_linked" for p in checked
+    )
 
 
 def chebi_card(code):
@@ -273,6 +343,31 @@ def test_both_molecular_cards_can_supply_a_bridge_and_parent_cannot(captured):
     assert {
         s.capture_ref for s in answer.sources if s.name in {"ChEBI", "UniChem"}
     } == {card.pinned_ref() for card in deck.cards}
+
+
+def test_a_conjugate_acid_cannot_supply_the_participants_sites_or_assays():
+    acid = sab.get_card(
+        "chebi:29052",
+        chebi_client=chebi.FixtureChEBIClient(DATA / "rhea"),
+        unichem=False,
+    )
+    c = protein(
+        rhea=True,
+        rhea_client=rhea.FixtureRheaClient(),
+        chembl={},
+        chembl_client=Synthetic(),
+        ligand_sites=True,
+        pdbe_kb_client=Synthetic(),
+    )
+    participant = chebi_card("59776")
+    for key, matched in (
+        (acid.get(inchikey=True), False),
+        (participant.get(inchikey=True), True),
+    ):
+        deck = Deck([participant, bridge(key, participant=False)])
+        first = c.proteins.reaction_ligand_links(ligand_deck=deck)[0]
+        assert bool(first["binding_sites"]) is matched
+        assert bool(first["ligand_measurements"]) is matched
 
 
 def test_conflicting_molecular_anchors_cannot_transfer_observations(captured):

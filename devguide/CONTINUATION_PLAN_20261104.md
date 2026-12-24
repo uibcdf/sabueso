@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-Updated 2026-12-16. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-24. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
@@ -30,6 +30,8 @@ now supplies these rows through `reaction_participants` with both citations.
 Open ChEBI participant Cards on demand. Use
 [`reaction_ligand_links`](CHECKPOINT.md#reaction-participants-and-ligand-observations)
 to check their exact identities against retained sites and tested forms.
+The [TcTIM comparison](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
+covers the exact ChEMBL forms, BindingDB monomers and CCD records.
 Keep organism-specific claims tied to their own directional support.
 
 Follow the [protein activity plan](pending_proposals/protein_sites_and_activity.md).

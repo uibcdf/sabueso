@@ -244,8 +244,15 @@ Inspect `identity["support"]` on each participant and `answer.sources`
 for the supporting Cards and assertions. A shared name, the assay
 parent or a partial key cannot establish the link.
 
-In the TcTIM capture, two UniProt annotations call the ligand
-“substrate”. Neither identifies which participant binds there.
+In the TcTIM capture, UniProt calls the ligand “substrate” at positions
+12 and 14. Neither annotation identifies the compound. We checked the
+256 tested ChEMBL forms, 16 BindingDB monomers and six PDBe-KB components
+against both reaction participants and the conjugate acids
+[CHEBI:29052](https://www.ebi.ac.uk/chebi/CHEBI:29052) and
+[CHEBI:16108](https://www.ebi.ac.uk/chebi/CHEBI:16108). None of those
+four structures matched. This comparison covers the retained direct assays
+and structural observations. Kinetic experiments have a separate scope.
+
 `not_linked` means that the available records do not support a match.
 `not_queried` means that the relevant source was never requested.
 Check coverage for unavailable or partial results. A conflicting
@@ -439,6 +446,41 @@ each record separate. The default structure filter still applies. Use
 `structure_ligands="all"` to include other observed components. Unknown or
 excluded references fail before lookup. See `chosen.meta["selection"]` for
 the original protein pin and requested records.
+
+For a BindingDB assay, select the monomer recorded in the measurement.
+For example, the following query requests one monomer and a PDB component
+on TcTIM. The two records share a standard InChIKey in the saved data.
+
+```python
+card = sab.get_card("P52270", bindingdb={}, ligand_sites=True)
+chosen = sab.ligand_deck(
+    card,
+    ligand_refs=["bindingdb:50597989", "pdb.ligand:BTS"],
+    structure_ligands="all",
+)
+print(chosen.meta["sources"], chosen.meta["unanchored"])
+for compound in chosen.cards:
+    print(compound.get(inchikey=True, output="both"))
+```
+
+Each explicit `bindingdb:<id>` requests a UniChem lookup by source
+identifier. Repeated references share a request. `unichem=True` also
+looks up any remaining ChEMBL or CCD keys. Check the Deck metadata for
+missing records, failed requests and ambiguous chemical assignments.
+Without `ligand_refs`, the default Deck still uses ChEMBL parents
+and eligible PDB components.
+
+To select the exact tested forms from an enriched Card, read
+`molecule_ref` from each measurement. This can involve many requests.
+
+```python
+measurements = card.proteins.ligand_measurements() or []
+tested = sorted(
+    {m["molecule_ref"] for m in measurements if m["source"] in {"ChEMBL", "BindingDB"}}
+)
+if tested:
+    assayed = sab.ligand_deck(card, ligand_refs=tested)
+```
 
 Use `card.ligand_report()` to work with the protein's own identity links.
 Add `bindingdb={}` to the protein request for another measurement source.

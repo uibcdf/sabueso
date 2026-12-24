@@ -1,0 +1,250 @@
+{
+ "compounds": {
+  "CHEBI:16108": {
+   "data": {
+    "chebi_accession": "CHEBI:16108",
+    "chemical_data": {
+     "charge": 0,
+     "formula": "C3H7O6P",
+     "mass": "170.057",
+     "monoisotopic_mass": "169.99802"
+    },
+    "default_structure": {
+     "id": 3074153,
+     "is_r_group": false,
+     "smiles": "O=C(CO)COP(=O)(O)O",
+     "standard_inchi": "InChI=1S/C3H7O6P/c4-1-3(5)2-9-10(6,7)8/h4H,1-2H2,(H2,6,7,8)",
+     "standard_inchi_key": "GNGACRATGGDKBX-UHFFFAOYSA-N",
+     "wurcs": null
+    },
+    "definition": "A member of the class of glycerone phosphates that consists of glycerone bearing a single phospho substituent.",
+    "id": 16108,
+    "modified_on": "2024-04-18T12:46:07Z",
+    "name": "dihydroxyacetone phosphate",
+    "ontology_relations": {
+     "outgoing_relations": [
+      {
+       "final_id": 16016,
+       "final_name": "dihydroxyacetone",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "has functional parent"
+      },
+      {
+       "final_id": 75771,
+       "final_name": "mouse metabolite",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "has role"
+      },
+      {
+       "final_id": 77746,
+       "final_name": "human metabolite",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "has role"
+      },
+      {
+       "final_id": 75772,
+       "final_name": "<em>Saccharomyces cerevisiae </em> metabolite",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "has role"
+      },
+      {
+       "final_id": 76971,
+       "final_name": "<em>Escherichia coli</em> metabolite",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "has role"
+      },
+      {
+       "final_id": 24356,
+       "final_name": "glycerone phosphates",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "is a"
+      },
+      {
+       "final_id": 139590,
+       "final_name": "primary α-hydroxy ketone",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "is a"
+      },
+      {
+       "final_id": 57642,
+       "final_name": "glycerone phosphate(2−)",
+       "init_id": 16108,
+       "init_name": "dihydroxyacetone phosphate",
+       "relation_type": "is conjugate acid of"
+      }
+     ]
+    },
+    "roles_classification": [
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:75772",
+      "chemical_role": false,
+      "definition": "Any  fungal metabolite produced during a metabolic reaction in Baker's yeast (<em>Saccharomyces cerevisiae </em>).",
+      "id": 75772,
+      "name": "Saccharomyces cerevisiae metabolite"
+     },
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:76971",
+      "chemical_role": false,
+      "definition": "Any bacterial metabolite produced during a metabolic reaction in <em>Escherichia coli</em>.",
+      "id": 76971,
+      "name": "Escherichia coli metabolite"
+     },
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:77746",
+      "chemical_role": false,
+      "definition": "Any mammalian metabolite  produced during a metabolic reaction in humans (<em>Homo sapiens</em>).",
+      "id": 77746,
+      "name": "human metabolite"
+     },
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:75771",
+      "chemical_role": false,
+      "definition": "Any mammalian metabolite produced during a metabolic reaction in a mouse (<em>Mus musculus</em>).",
+      "id": 75771,
+      "name": "mouse metabolite"
+     }
+    ],
+    "secondary_ids": [
+     "CHEBI:5454",
+     "CHEBI:14341",
+     "CHEBI:14342",
+     "CHEBI:24355",
+     "CHEBI:39571"
+    ],
+    "stars": 3
+   },
+   "exists": true,
+   "primary_chebi_id": "CHEBI:16108"
+  },
+  "CHEBI:29052": {
+   "data": {
+    "chebi_accession": "CHEBI:29052",
+    "chemical_data": {
+     "charge": 0,
+     "formula": "C3H7O6P",
+     "mass": "170.057",
+     "monoisotopic_mass": "169.99802"
+    },
+    "default_structure": {
+     "id": 3272,
+     "is_r_group": false,
+     "smiles": "[H]C(=O)[C@H](O)COP(=O)(O)O",
+     "standard_inchi": "InChI=1S/C3H7O6P/c4-1-3(5)2-9-10(6,7)8/h1,3,5H,2H2,(H2,6,7,8)/t3-/m0/s1",
+     "standard_inchi_key": "LXJXRIRHZLFYRP-VKHMYHEASA-N",
+     "wurcs": null
+    },
+    "definition": null,
+    "id": 29052,
+    "modified_on": "2016-01-27T14:39:12Z",
+    "name": "<small>D</small>-glyceraldehyde 3-phosphate",
+    "ontology_relations": {
+     "outgoing_relations": [
+      {
+       "final_id": 17378,
+       "final_name": "<small>D</small>-glyceraldehyde",
+       "init_id": 29052,
+       "init_name": "<small>D</small>-glyceraldehyde 3-phosphate",
+       "relation_type": "has functional parent"
+      },
+      {
+       "final_id": 75771,
+       "final_name": "mouse metabolite",
+       "init_id": 29052,
+       "init_name": "<small>D</small>-glyceraldehyde 3-phosphate",
+       "relation_type": "has role"
+      },
+      {
+       "final_id": 17138,
+       "final_name": "glyceraldehyde 3-phosphate",
+       "init_id": 29052,
+       "init_name": "<small>D</small>-glyceraldehyde 3-phosphate",
+       "relation_type": "is a"
+      },
+      {
+       "final_id": 59776,
+       "final_name": "<small>D</small>-glyceraldehyde 3-phosphate(2−)",
+       "init_id": 29052,
+       "init_name": "<small>D</small>-glyceraldehyde 3-phosphate",
+       "relation_type": "is conjugate acid of"
+      },
+      {
+       "final_id": 48932,
+       "final_name": "<small>L</small>-glyceraldehyde 3-phosphate",
+       "init_id": 29052,
+       "init_name": "<small>D</small>-glyceraldehyde 3-phosphate",
+       "relation_type": "is enantiomer of"
+      }
+     ]
+    },
+    "roles_classification": [
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:75771",
+      "chemical_role": false,
+      "definition": "Any mammalian metabolite produced during a metabolic reaction in a mouse (<em>Mus musculus</em>).",
+      "id": 75771,
+      "name": "mouse metabolite"
+     },
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:76971",
+      "chemical_role": false,
+      "definition": "Any bacterial metabolite produced during a metabolic reaction in <em>Escherichia coli</em>.",
+      "id": 76971,
+      "name": "Escherichia coli metabolite"
+     },
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:77746",
+      "chemical_role": false,
+      "definition": "Any mammalian metabolite  produced during a metabolic reaction in humans (<em>Homo sapiens</em>).",
+      "id": 77746,
+      "name": "human metabolite"
+     },
+     {
+      "application": false,
+      "biological_role": true,
+      "chebi_accession": "CHEBI:76924",
+      "chemical_role": false,
+      "definition": "Any eukaryotic metabolite produced during a metabolic reaction in plants, the kingdom that include flowering plants, conifers and other gymnosperms.",
+      "id": 76924,
+      "name": "plant metabolite"
+     }
+    ],
+    "secondary_ids": [
+     "CHEBI:181",
+     "CHEBI:12983",
+     "CHEBI:12984",
+     "CHEBI:18324",
+     "CHEBI:21026"
+    ],
+    "stars": 3
+   },
+   "exists": true,
+   "primary_chebi_id": "CHEBI:29052"
+  }
+ },
+ "request": [
+  "CHEBI:29052",
+  "CHEBI:16108"
+ ],
+ "retrieved_at": "2026-12-16T21:20:30+00:00"
+}

@@ -338,6 +338,15 @@ def test_unichem_received_data_survives_processing_failure_with_explicit_selecti
     assert observed["provider"]["status"] == "available"
 
 
+def test_source_lookup_preserves_multiple_hit_count_for_monomer_selection(monkeypatch):
+    serve(
+        monkeypatch, "source", payload={"compounds": [COMPOUND, {**COMPOUND, "uci": 2}]}
+    )
+    result = lookup("source")
+    assert result["returned_compound_count"] == 2
+    assert result["compound"]["uci"] == 1
+
+
 def test_threaded_source_lookup_retains_shared_capture_context(monkeypatch):
     serve(monkeypatch, "source")
     client = unichem.OnlineUniChemClient()

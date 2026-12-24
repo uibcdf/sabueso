@@ -4598,6 +4598,7 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
+      "temp_data/rhea/chebi/compounds.json",
       "temp_data/rhea/chebi-57642.json",
       "temp_data/rhea/chebi-59776.json"
      ],
@@ -4622,7 +4623,9 @@
     ],
     "declared_enrichers": [],
     "recovery_inputs": {
-     "repository": [],
+     "repository": [
+      "temp_data/rhea/chembl/molecules.json"
+     ],
      "local_only": []
     },
     "live_health": "not_assessed_by_offline_inventory",

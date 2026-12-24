@@ -120,6 +120,93 @@ def test_unknown_or_excluded_ligands_fail_before_any_read(tc, bad):
         sab.ligand_deck(tc, ligand_refs=bad)
 
 
+def test_select_bindingdb_monomers_once_and_preserve_support(tc, tmp_path):
+    class Client(unichem.FixtureUniChemClient):
+        def compound_by_source(self, source_id, compound_id):
+            calls.append((source_id, compound_id))
+            return super().compound_by_source(source_id, compound_id)
+
+        def compound(self, key):
+            pytest.fail("Repeated lookup by full key")
+
+    calls = []
+    ref = "bindingdb:50597989"
+    deck = sab.ligand_deck(
+        tc,
+        ligand_refs=[ref, BTS, ref],
+        unichem=True,
+        unichem_client=Client(DATA),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+    )
+    assert calls == [(31, "50597989")]
+    assert deck.meta["selection"] == {
+        "rule": "selected_ligand_records@2",
+        "records": [ref, BTS],
+        "protein_ref": tc.pinned_ref(),
+    }
+    assert len(deck.cards) == 1
+    assert deck.acquisition_trace["deck_snapshot_id"] == deck.snapshot_id()
+    path = str(tmp_path / "monomers.jsonl")
+    deck.to_jsonl(path)
+    reopened = Deck.from_jsonl(path)
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    entry = find(tc.ligand_report(reopened), ref)
+    assert BTS in entry["records"]
+    assert any(
+        link["record"] == ref
+        for s in entry["identity"]["support"]
+        for link in s["deck_links"]
+    )
+    isolated = sab.ligand_deck(tc, ligand_refs=ref, unichem_client=Client(DATA))
+    (card,) = isolated.cards
+    key = card.get(inchikey=True, output="both")
+    assert key.value == "XBNHRNFODJOFRU-UHFFFAOYSA-N"
+    assert [s.name for s in key.sources] == ["UniChem"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["bindingdb:0", "bindingdb:050597989", "bindingdb:1234567890", "bindingdb:BTS"],
+)
+def test_invalid_or_absent_monomers_fail_before_acquisition(tc, bad):
+    with pytest.raises(ArgumentError):
+        sab.ligand_deck(tc, ligand_refs=["bindingdb:50597989", bad])
+
+
+def test_failed_and_unsupported_monomers_remain_distinct(tc):
+    from sabueso.core.errors import ConnectorError, RecordNotFoundError
+
+    class Client(unichem.FixtureUniChemClient):
+        def compound_by_source(self, source_id, compound_id):
+            if compound_id == "50332792":
+                raise ConnectorError("synthetic outage")
+            if compound_id == "50332793":
+                raise RecordNotFoundError("synthetic empty response")
+            if compound_id == "50332794":
+                return super().compound_by_source(source_id, "50597989")
+            response = super().compound_by_source(source_id, compound_id)
+            if compound_id == "50332795":
+                response["returned_compound_count"] = 2
+            if compound_id == "50332796":
+                response["compound"]["standardInchiKey"] = None
+            return response
+
+    ids = ["bindingdb:" + str(n) for n in range(50332792, 50332797)]
+    deck = sab.ligand_deck(
+        tc, ligand_refs=ids + ["bindingdb:50597989"], unichem_client=Client(DATA)
+    )
+    assert len(deck.cards) == 1
+    (source,) = deck.meta["sources"]
+    assert source["status"] == "partial" and source["found"] == 1
+    assert source["not_found"] == [ids[1]]
+    assert [e["record"] for e in source["errors"]] == [ids[0]]
+    assert {u["ref"]: u["reason"] for u in deck.meta["unanchored"]} == {
+        ids[2]: "unconfirmed_monomer",
+        ids[3]: "ambiguous_unichem_result",
+        ids[4]: "no_standard_inchikey",
+    }
+
+
 def test_explicit_identity_links_assay_to_observed_site_on_two_chains(
     tc, ligands, report
 ):

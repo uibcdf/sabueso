@@ -110,7 +110,12 @@ class OnlineUniChemClient:
         compounds = data.get("compounds") or []
         if not compounds:
             raise RecordNotFoundError(f"UniChem has no {label}")
-        return {"retrieved_at": retrieval.value, "compound": _compound(compounds[0])}
+        result = {"retrieved_at": retrieval.value, "compound": _compound(compounds[0])}
+        # Retain the original client projection for callers reading the first
+        # result. Exact record selection must also know about competing hits.
+        if len(compounds) > 1:
+            result["returned_compound_count"] = len(compounds)
+        return result
 
 
 class FixtureUniChemClient:

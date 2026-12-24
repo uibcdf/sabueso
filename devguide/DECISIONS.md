@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Select exact BindingDB monomers in ligand Decks (2026-12-24)
+
+Keep the default ligand selection unchanged. An explicit BindingDB
+monomer in `ligand_refs` selects `selected_ligand_records@2`. Require
+UniChem to state that monomer and a standard InChIKey. A query label,
+a parent or a matching PubMed citation cannot supply that identity.
+Record unresolved and competing answers. Keep the original selection
+rule for ChEMBL and CCD queries without monomers. The
+[TcTIM comparison](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
+also keeps conjugate acids separate from the Rhea participants.
+
 ## Link observations to the exact reaction compound (2026-12-16)
 
 Keep the lightweight reaction reading available. The optional

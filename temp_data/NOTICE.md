@@ -25,6 +25,29 @@ identifiers refer to the charged forms stated in the Rhea record.
 | `chebi-57642.json` | 4322 | `ea9f0b9ef75602d8b46635288a4403956d5424a791da2175a02e30e5803f7a02` |
 | `chebi-59776.json` | 2370 | `70290f2c7cd500ffb3abb0d7767088a1e14a651c4890aeb0f910ae3d8f51118c` |
 
+### TcTIM comparison with conjugate acids and tested forms
+
+Two **projected** responses downloaded on 2026-12-16 UTC supplement
+the original Rhea controls. Each uses the fields retained by its source
+client, reserialized as a Sabueso fixture. The older molecule inventories
+remain unchanged.
+
+- `rhea/chebi/compounds.json` contains the ChEBI 2.0 results for
+  [CHEBI:29052](https://www.ebi.ac.uk/chebi/CHEBI:29052) and
+  [CHEBI:16108](https://www.ebi.ac.uk/chebi/CHEBI:16108). The projection
+  keeps outgoing relations. Credit ChEBI, EMBL-EBI,
+  [CC BY 4.0](https://www.ebi.ac.uk/chebi/about).
+- `rhea/chembl/molecules.json` contains
+  [CHEMBL5172018](https://www.ebi.ac.uk/chembl/api/data/molecule/CHEMBL5172018.json)
+  from ChEMBL 37. The projection omits the molfile. Credit ChEMBL,
+  EMBL-EBI, [source terms](https://chembl.gitbook.io/chembl-interface-documentation/about).
+  This data file remains under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `rhea/chebi/compounds.json` | 7562 | `efdfcf59f3b6b782c0a98f7c4b8f3587878d99a3ab98fdcc1b7311a0913a3776` |
+| `rhea/chembl/molecules.json` | 1060 | `2bb228ffcc45484cffd20ea11a1ca75c92b649b3bb94e4a074802a5bf305fc1d` |
+
 ## Versioned PDBML
 
 The three `rcsb_versions/` files preserve the original gzip responses
@@ -198,6 +221,9 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `rhea/1*.json` | Original [Rhea reactions](#rhea-reactions-and-chebi-participant-records) | 2026_04 | 2026-12-16 UTC | CC BY 4.0, Rhea, SIB Swiss Institute of Bioinformatics |
+| `rhea/chebi-*.json`, `rhea/chebi/compounds.json` | ChEBI participants and [conjugate acid projections](#tctim-comparison-with-conjugate-acids-and-tested-forms) | ChEBI 2.0 API | 2026-12-16 UTC | CC BY 4.0, ChEBI, EMBL-EBI |
+| `rhea/chembl/molecules.json` | [ChEMBL tested-form projection](#tctim-comparison-with-conjugate-acids-and-tested-forms) | ChEMBL 37 | 2026-12-16 UTC | **CC BY-SA 3.0**, ChEMBL, EMBL-EBI |
 | `unisave/P52270.json` | Original [UniSave index](https://rest.uniprot.org/unisave/P52270?format=json) with 121 entry versions. | 2026_04 | 2026-12-14 UTC | [CC BY 4.0](https://rest.uniprot.org/help/license). Credit UniProt Consortium. |
 | `refseq_context/refseq/NP_010335.1.xml` | NCBI Protein EFetch XML for [NP_010335.1](https://www.ncbi.nlm.nih.gov/protein/NP_010335.1). | NP_010335.1 | 2026-12-11 UTC | NCBI-authored RefSeq record under the [NCBI data policy](https://www.ncbi.nlm.nih.gov/home/about/policies/). Credit NCBI and NLM. |
 | `refseq_context/mmdb/NP_010335.1.json`, `refseq_context/mmdb/102190_21871_21870_16586_3383_3124_2976_2490.json` | Original [NCBI MMDB](https://www.ncbi.nlm.nih.gov/structure/) ELink and ESummary records for eight PDB links. | E-utilities JSON 0.3 | 2026-12-11 UTC | [NCBI data policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) and [CC0 PDB metadata](https://www.rcsb.org/pages/usage-policy). Credit NCBI, NLM and wwPDB. |

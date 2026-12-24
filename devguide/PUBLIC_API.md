@@ -595,7 +595,9 @@ not promise card enrichment, live availability or public-package delivery.
   deck/member pins, rule/limit, source outcomes and exclusions. Reading stored
   payloads creates no new trace or credit; retain original sidecars.
 - `sabueso.ligand_deck(protein_card, ...)`: the small-molecule cards of a protein's
-  ligands and measured molecules.
+  ligands and measured molecules. Use [`ligand_refs`](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
+  for exact tested ChEMBL forms, BindingDB monomers and eligible CCD
+  components. Each selected monomer requests a UniChem source lookup.
 - `sabueso.expand(card, predicate, limit=50, options=None, terms=None)`: a deck of the
   cards of the entities a card relates to by a predicate, or several
   (`relationship_expansion@1`, #91). Also `Card.expand` and `Deck.expand`.

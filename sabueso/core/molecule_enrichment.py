@@ -340,6 +340,14 @@ def _append(card, report, owners, clients):
                     "The returned record has a different standard InChIKey."
                 )
             for fact in piece.source_assertion_store.to_list():
+                # The UniChem-only piece needs a key for standalone reading.
+                # On enrichment keep the primary field support, as in one-shot acquisition.
+                if (
+                    key == "unichem"
+                    and fact["field_path"] == "identifiers.inchikey"
+                    and card.get("identifiers.inchikey")
+                ):
+                    continue
                 if card.source_assertion_store.get(fact["id"]) is not None:
                     raise StorageError("A molecular source overlaps existing support.")
                 card.source_assertion_store.add(fact)

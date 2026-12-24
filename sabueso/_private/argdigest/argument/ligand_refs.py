@@ -14,7 +14,10 @@ def digest_ligand_refs(ligand_refs, caller=None):
         and values
         and all(
             isinstance(item, str)
-            and fullmatch(r"(?:chembl:CHEMBL[0-9]+|pdb\.ligand:[A-Z0-9]{1,5})", item)
+            and fullmatch(
+                r"(?:chembl:CHEMBL[0-9]+|bindingdb:[1-9][0-9]*|pdb\.ligand:[A-Z0-9]{1,5})",
+                item,
+            )
             for item in values
         )
     ):
@@ -23,5 +26,5 @@ def digest_ligand_refs(ligand_refs, caller=None):
         "ligand_refs",
         ligand_refs,
         caller,
-        "expected one or more exact ChEMBL or PDB CCD references",
+        "expected one or more exact ChEMBL, BindingDB or PDB CCD references",
     )

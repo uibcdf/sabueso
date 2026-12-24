@@ -88,6 +88,24 @@ fetches a molecular Deck or infers identities from text. See the
 [public example](../docs/content/user/bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements)
 and [controls](CHECKPOINT.md#reaction-participants-and-ligand-observations).
 
+### Select a BindingDB monomer
+
+In `sabueso.ligand_deck`, preflight the entire `ligand_refs` selection
+against the protein Card. For each distinct `bindingdb:<id>` call
+`compound_by_source(31, id)` with UniChem's client pacing. Keep
+`unichem=True` for additional lookups by full key on the remaining
+ChEMBL and CCD records. Only a unique projected compound that explicitly
+lists the same monomer under source 31 can support a selected Card.
+The online client retains the first projection and reports the count
+when multiple candidates arrive. Reject such results for exact selection.
+Historical single-record fixtures preserve only the saved projection.
+
+Preserve missing records, failed requests and unanchored results
+independently. A UniChem-only Card cites its source for
+`identifiers.inchikey`. Existing primary record citations remain
+unchanged when the Deck also acquires a matching CCD or ChEMBL record.
+See the [comparison](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids).
+
 ## Foldseek interface search
 
 Only the public catalogue uses the shared GET transport. Read approved

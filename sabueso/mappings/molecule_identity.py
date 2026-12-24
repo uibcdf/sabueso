@@ -231,7 +231,7 @@ def unichem_records(compound):
 
 
 def map_unichem_identity(
-    compound: Dict[str, Any], retrieved_at: str
+    compound: Dict[str, Any], retrieved_at: str, *, include_key: bool = False
 ) -> Tuple[Dict[str, Any], str | None]:
     """UniChem compound -> (same_as links of its source records, standard InChIKey)."""
     mapping = _empty()
@@ -246,6 +246,19 @@ def map_unichem_identity(
         retrieved_at,
     )
     mapping["source_assertions"].append(stated)
+    if include_key:
+        path = "identifiers.inchikey"
+        fact = make_source_assertion(
+            path,
+            key,
+            "UniChem",
+            stated["source"]["record_id"],
+            retrieved_at,
+            subject_ref=anchor_ref(key),
+        )
+        mapping["fields"][path] = key
+        mapping["source_assertions"].append(fact)
+        mapping["field_source_assertions"][path] = [fact["id"]]
     refs = sorted(unichem_records(compound))
     mapping["relationships"] = [
         make_relationship(

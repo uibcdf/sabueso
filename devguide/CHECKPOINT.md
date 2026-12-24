@@ -1,5 +1,33 @@
 # Sabueso — Checkpoint
 
+## TcTIM tested forms and conjugate acids
+
+The 2026-12-24 [offline comparison](../tests/core/test_reaction_ligand_links_offline.py)
+revisited the [earlier control](#reaction-participants-and-ligand-observations).
+The ligand Deck with `structure_ligands="all"` and the default parent
+selection covered six CCD components and 255 of 256 tested ChEMBL
+records. It included CHEMBL5221269, the parent of CHEMBL5172018.
+It did not request the 16 BindingDB monomer records.
+A source count alone could not establish tested-form coverage.
+
+The [selective Deck](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
+adds CHEMBL5172018 and the 16 requested BindingDB records from the
+[ChEMBL 37 supplement](../temp_data/NOTICE.md#tctim-comparison-with-conjugate-acids-and-tested-forms)
+and retained UniChem responses. Each of the 278 identifiers now has
+one supported key. They represent 262 distinct standard InChIKeys.
+BindingDB 50597989 and BTS share a key. BindingDB 50597994 and
+CHEMBL5172018 differ. The 510 measurement rows retain their own scope.
+
+ChEBI explicitly identifies [29052](https://www.ebi.ac.uk/chebi/CHEBI:29052)
+and [16108](https://www.ebi.ac.uk/chebi/CHEBI:16108) as conjugate acids
+of 59776 and 57642 respectively. Neither pair matched the measured
+forms or CCD components, even on a diagnostic comparison of the
+[initial InChIKey block](https://www.inchi-trust.org/technical-faq/).
+The latter check never establishes identity. UniProt's two generic
+substrate annotations at positions 12 and 14 remain unassigned to a
+particular compound. Kinetic experiments, additional deposits and the
+literature fall outside this comparison.
+
 ## Reaction participants and ligand observations
 
 On 2026-12-16 the [offline controls](../tests/core/test_reaction_ligand_links_offline.py)

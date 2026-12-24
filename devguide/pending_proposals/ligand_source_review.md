@@ -68,7 +68,10 @@ For each BindingDB row in that TSV, look for a ChEMBL row with the same
 endpoint, relation, value, unit and PMID. All 17 have a candidate. Requiring
 the same `ligand` key leaves 15. BindingDB 50597991 and CHEMBL5198783 have
 different chemical keys. BindingDB 50597994 corresponds to CHEMBL5221269,
-the parent of CHEMBL5172018, which was the form tested.
+the parent of CHEMBL5172018, which was the form tested. The
+[December comparison](../CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
+now checks each of the 278 source identifiers, including the distinct
+keys of 50597994 and CHEMBL5172018.
 
 Treat these matches as a diagnostic. Under `measurement_identity@2` only
 an explicit, resolved copy relationship joins records. The REST response
