@@ -15,9 +15,9 @@ from ._disease_association_history_v1.adapter import materialize
 from ._disease_association_history_v1.adapter import (
     options_for_associations as options_for_associations,
 )
-from ._disease_association_history_v1.inputs import _FrozenAccess
+from ._disease_association_history_v1.inputs import _CapturedCard, _FrozenAccess
 from ._disease_association_history_v1.rules import DEFAULT_PRODUCER, producer
-from .card_access import _Entry
+from .card_access import _Entry, _handle
 from .errors import StorageError
 from .snapshot import canonical_json
 
@@ -45,7 +45,52 @@ def expected_result(access, options=None, *, original=None):
             raise StorageError("Unsupported original disease association rule label.")
         version = rule["sabueso_version"]
     with producer(version):
-        return materialize(_FrozenAccess(access), options)
+        expected = materialize(_FrozenAccess(access), options)
+    if original is None:
+        return expected
+    return _with_retained_catalogue(access, expected, original["native_payload"])
+
+
+def _with_retained_catalogue(access, expected, native):
+    """Extend only the private SDK227 expectation for later coverage catalogues."""
+    from .card_exploration_coverage_v2 import _catalogue_size, _snapshot
+
+    contexts = native.get("contexts")
+    if not isinstance(contexts, list) or any(not isinstance(c, dict) for c in contexts):
+        raise StorageError("Malformed saved disease association contexts.")
+    # One catalogue applies to the whole question. Saved values select its
+    # generation only. The captured Cards supply every expected row.
+    size = max((_catalogue_size(c.get("knowledge_state")) for c in contexts), default=0)
+    if not size:
+        return expected
+
+    wire = expected.wire
+    positions = {key: i for i, key in enumerate(sorted(access._captures))}
+    for index, context in enumerate(wire["native_payload"]["contexts"]):
+        if context["nature"] != "protein":
+            continue
+        key = context["capture"]
+        state, _ = _snapshot(_CapturedCard(access._captures[key]), size=size)
+        state["rule"]["sabueso_version"] = context["knowledge_state"]["rule"][
+            "sabueso_version"
+        ]
+        context["knowledge_state"] = state
+        wire["coverage"]["contexts"][index]["knowledge_state"] = state
+        row = f"context:{positions[key]}"
+        wire["rows"][row]["item"]["knowledge_state"] = state
+        wire["explanations"][row]["item"]["knowledge_state"] = state
+
+    ref = _handle(
+        "XR_",
+        {
+            "format": "disease_association_result@1",
+            "focal": access._focal_key,
+            "native": wire["native_payload"],
+            "rows": wire["rows"],
+            "support": wire["support"],
+        },
+    )
+    return restore_result(ref, wire)
 
 
 def verify_result(access, ref, wire):

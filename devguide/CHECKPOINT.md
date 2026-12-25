@@ -23,6 +23,15 @@ The standalone backend also opened and closed an independent view
 without losing the first binding. This check covered the backend only.
 Manual desktop review and release qualification remain separate.
 
+## Reopening protein coverage in disease associations
+
+On 2026-12-24 two Explorer tests also failed on `a7f4d9fd`. The
+P60174 walkthrough saved 99 coverage rows. Its SDK227 verifier expected
+93, omitting the later BRENDA, Q-BioLiP, ROAD, SABIO-RK, ClinVar VCV
+and Rhea entries. The reader now checks the [retained catalogue](TESTS.md#retained-disease-associations-and-deck-orientation)
+against the captured inputs. The SDK227 files, saved results and source
+assertions remain unchanged. Reopening requires no source requests.
+
 ## TcTIM tested forms and conjugate acids
 
 The 2026-12-24 [offline comparison](../tests/core/test_reaction_ligand_links_offline.py)

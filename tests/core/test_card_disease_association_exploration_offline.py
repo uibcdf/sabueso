@@ -135,6 +135,59 @@ def add_statement(
     return rel, record
 
 
+def test_association_coverage_requires_complete_catalogue_even_after_resealing(
+    originals, monkeypatch
+):
+    from sabueso.core.card_access import _handle
+    from sabueso.core.card_disease_association_history_v1 import verify_result
+    from sabueso.core.errors import StorageError
+
+    explorer = explore(originals)
+    view = explorer.view(TOPIC)
+    access = explorer.access
+    wire = deepcopy(access._objects[view.result_ref])
+    before = canonical_json(wire)
+    monkeypatch.setattr(Card, "knowledge_state", forbidden)
+    verify_result(access, view.result_ref, wire)
+    assert canonical_json(wire) == before
+
+    def reseal():
+        return _handle(
+            "XR_",
+            {
+                "format": "disease_association_result@1",
+                "focal": access._focal_key,
+                "native": wire["native_payload"],
+                "rows": wire["rows"],
+                "support": wire["support"],
+            },
+        )
+
+    index, context = next(
+        (i, c)
+        for i, c in enumerate(wire["native_payload"]["contexts"])
+        if c["nature"] == "protein"
+    )
+    row = next(
+        key
+        for key, value in wire["rows"].items()
+        if value["kind"] == "association_context"
+        and value["context_nature"] == "protein"
+    )
+    # Keep all four copies consistent so a stale duplicate cannot cause rejection.
+    state = context["knowledge_state"]
+    wire["coverage"]["contexts"][index]["knowledge_state"] = state
+    wire["rows"][row]["item"]["knowledge_state"] = state
+    wire["explanations"][row]["item"]["knowledge_state"] = state
+    assert reseal() == view.result_ref
+    for source in ("Rhea", "ClinVar VCV"):
+        state["rows"].remove(next(r for r in state["rows"] if r["source"] == source))
+        verify_result(access, reseal(), wire)
+    state["rows"].remove(next(r for r in state["rows"] if r["source"] == "ROAD"))
+    with pytest.raises(StorageError, match="Saved disease associations differ"):
+        verify_result(access, reseal(), wire)
+
+
 def test_public_human_agent_native_and_original_input_parity(originals):
     from sabueso.core.diseases import _card_statements
 

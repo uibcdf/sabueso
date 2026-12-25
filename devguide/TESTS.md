@@ -2780,6 +2780,13 @@ inert original workspace reopening, unvisited `not_saved` scope and exact repeat
 Deck return. Compact member labels must retain complete pins; bounded membership
 previews must preserve typed literal values and point to full original metadata.
 
+When protein coverage changes, also run the four core disease association
+modules for live exploration, original inputs, history and saved files.
+The catalogue must agree across the native contexts, coverage, rows and
+explanations. Check the complete historical catalogues and reject a
+missing intermediate source even when every copy and the result reference
+agree with the altered data.
+
 Prepare inputs with `devtools/prepare_disease_walkthrough.py --help`, using only
 declared frozen public clients. Its separate fictitious phenotype control tests
 literal display/support and makes no scientific coverage claim. Receive
