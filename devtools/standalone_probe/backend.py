@@ -264,12 +264,12 @@ class Probe:
                     self.view.camera.reset()
                 elif name == "open_independent":
                     from molsysviewer.remote import RemoteSessionService
-                    from molsysviewer.viewer import MolSysView
+                    from molsysviewer.viewer import View
 
                     if self.independent is not None:
                         raise ValueError("The independent view is already open")
                     service = RemoteSessionService(render_on="client")
-                    view = MolSysView(transport=service.channel)
+                    view = View(transport=service.channel)
                     try:
                         view.load(str(self.inputs / "1tcd.bcif.gz"))
                         await service.start()
@@ -345,7 +345,7 @@ class Probe:
 async def run(args):
     started = time.monotonic()
     from molsysviewer.remote import RemoteSessionService
-    from molsysviewer.viewer import MolSysView
+    from molsysviewer.viewer import View
 
     args.output.mkdir(parents=True, exist_ok=False)
     loop = asyncio.get_running_loop()
@@ -356,7 +356,7 @@ async def run(args):
     probe = Probe(args.inputs, args.output)
     probe.service = RemoteSessionService(render_on="client")
     probe.buffers = BufferObservation(probe.service.channel)
-    probe.view = MolSysView(transport=probe.service.channel)
+    probe.view = View(transport=probe.service.channel)
     runner = None
     try:
         probe.view.load(str(args.inputs / "1tcd.bcif.gz"))

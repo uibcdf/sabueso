@@ -10,7 +10,7 @@ The same React/TypeScript/Dockview build and separately running Python service
 are used by thin Qt, Electron and Tauri windows. Python owns the original Card,
 native exploration results and saved reading. The molecular iframe is the
 provider's unmodified experimental `RemoteSessionService(render_on="client")`
-client, with one public `MolSysView` and its existing binary channel. No Mol*
+client, with one public `molsysviewer.viewer.View` and its existing binary channel. No Mol*
 scene, molecular parser or scientific protocol is reimplemented here. The
 preview provider surface still needs owner acceptance before production use.
 

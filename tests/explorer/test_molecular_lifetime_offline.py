@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from sabueso.core.card import Card
-from sabueso.core.errors import ArgumentError
+from sabueso.core.errors import ArgumentError, SabuesoError
 from sabueso.explorer import _molecular
 from sabueso.explorer._molecular import _Molecular
 from sabueso.explorer._service import _Service
@@ -54,6 +54,7 @@ def provider(monkeypatch):
 
     class View:
         def __init__(self, *, transport):
+            assert transport is state.services[-1].channel
             self.closed = False
             self.camera = SimpleNamespace(get_snapshot=lambda: {"synthetic": True})
             self.active_selection = SimpleNamespace(atom_indices=[0])
@@ -71,9 +72,7 @@ def provider(monkeypatch):
         "molsysviewer.remote",
         SimpleNamespace(RemoteSessionService=Service),
     )
-    monkeypatch.setitem(
-        sys.modules, "molsysviewer.viewer", SimpleNamespace(MolSysView=View)
-    )
+    monkeypatch.setitem(sys.modules, "molsysviewer.viewer", SimpleNamespace(View=View))
     return state
 
 
@@ -81,6 +80,19 @@ def model(tmp_path):
     path = tmp_path / "input.pdb"
     path.write_bytes(b"HEADER    synthetic lifetime-only control\nEND\n")
     return _Molecular(path)
+
+
+def test_missing_view_fails_before_capturing_input_or_starting_a_service(
+    tmp_path, provider, monkeypatch
+):
+    monkeypatch.setitem(
+        sys.modules, "molsysviewer.viewer", SimpleNamespace(Viewer=object)
+    )
+    runtime = model(tmp_path)
+    with pytest.raises(SabuesoError, match=r"molsysviewer\.viewer\.View\b"):
+        asyncio.run(runtime.start())
+    assert runtime.target is None and runtime.directory is None
+    assert not provider.views and not provider.services
 
 
 @pytest.mark.parametrize("entry", [None, "benzene_reference_only"])

@@ -75,6 +75,7 @@ file. The listed digests pin the contents used for those checkpoints.
 
 | Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
 | --- | --- | ---: | --- |
+| `validation/explorer-view-2026-12-24` | [Explorer with View](CHECKPOINT.md#molecular-view-in-explorer), Qt receipts for both original 3PTB files, 1TCD and invalid gzip. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154). | 69,773 | `1cb7edc07f6b84bf03c8e870015499ac902585fb0ad69278a78c97ac4941218d` |
 | `validation/q-biolip-2026-12-14` | [Q-BioLiP](CHECKPOINT.md#tctim-ligands-and-activity), ten public search pairs, checks and offline report. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10) and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23). | 285,246 | `fc36afc60378fadcbc032fdfa99ebfc3bbe097af30f60c5e908b9b3ad29954e4` |
 | `validation/road-1sux-2026-12-14` | [ROAD, PDBe and Q-BioLiP comparison](CHECKPOINT.md#tctim-ligands-and-activity), original responses and offline check. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 2,407,690 | `a295520ad42541fd998b82b0d404169d9759e933f9dff24fff5e1c758ee3d487` |
 | `validation/tctim-brenda-2026-12-14` | [TcTIM modulator controls](CHECKPOINT.md#tctim-ligands-and-activity), BRENDA table, HTML and UniProt/BRENDA replay. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 222,946 | `fed3ec3e277e5c9460c3e8006cefe20bd6601a2836bbd2ca2dbbd256c6fe2ded` |

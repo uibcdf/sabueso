@@ -105,10 +105,10 @@ class _Molecular:
     async def start(self):
         try:
             from molsysviewer.remote import RemoteSessionService
-            from molsysviewer.viewer import MolSysView
+            from molsysviewer.viewer import View
         except ImportError as error:
             raise SabuesoError(
-                "This MolSysViewer installation does not provide the received experimental embedding surface."
+                "The experimental molecular panel requires molsysviewer.viewer.View and molsysviewer.remote.RemoteSessionService."
             ) from error
         if self.finalized or self.service is not None or self.view is not None:
             raise ArgumentError(
@@ -123,7 +123,7 @@ class _Molecular:
         # broadens its loopback allowlist to accommodate a new runtime.
         port = urlsplit(self.allowed_origin).port if self.allowed_origin else 0
         self.service = RemoteSessionService(render_on="client", listen_port=port)
-        self.view = MolSysView(transport=self.service.channel)
+        self.view = View(transport=self.service.channel)
         # Load into a fresh runtime before making it available to the client.
         # Each provider owns validation and scene construction for its input.
         if target.suffix == SAVED_DOCKING_SUFFIX:

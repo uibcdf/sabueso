@@ -13,17 +13,18 @@ This is Sabueso's bounded consumer handoff for
 [Viewer #368](https://github.com/uibcdf/molsysviewer/issues/368), not a selected
 provider API, a new platform contract or a report of a newly reproduced defect.
 The [living plan](interactive_implementation_0160.md) owns S2/S5 acceptance.
-Provider source remains `0dcdd6ce574d3c99483480cb38c16c1e3cc4782f` in the reviewed
-local cohort. The existing issue and two consumer updates already report the
-need; this document makes the next receiving work concrete without publishing
-another provider comment or modifying that repository.
+The original local cohort used `0dcdd6ce574d3c99483480cb38c16c1e3cc4782f`.
+See the [current View check](../CHECKPOINT.md#molecular-view-in-explorer)
+for the later provider revisions. The existing issue and two consumer
+updates already report the need. This document describes the remaining
+receiving work.
 
 ## What already exists
 
 The product uses public `RemoteSessionService(render_on="client")` and
-`MolSysView` experimentally, with actual renderer/structure readiness observations,
-public camera and active-selection observations and owned final cleanup. Current
-source/wheel resource observations include two public models and twelve layout
+`molsysviewer.viewer.View` experimentally. It observes renderer and structure
+readiness, camera state and active selection, then cleans up its own resources.
+Earlier source and wheel checks covered two public models and twelve layout
 cycles each. None establishes a supported embedding or correspondence contract.
 
 Viewer has a public read-only `view.molsys` property and public selection/click

@@ -16,6 +16,10 @@ comparison. Its helper intentionally launches its owned prefix, not the active
 Conda environment. See the [current handoff](../FORGEJO_HANDOFF_20261119.md) before
 choosing a receiving scope. Old pause/installation statements below are historical.
 
+The pinned MolSysViewer exports only `MolSysView`. Reproduce that
+combination with its historical Sabueso revision. The current experimental
+panel requires [`molsysviewer.viewer.View`](../CHECKPOINT.md#molecular-view-in-explorer).
+
 The maintainer authorizes proceeding with adoption of the
 [received MolSysMT correction](interactive_model_scale_0160.md#received-provider-correction-2026-11-16-utc).
 The existing shared-prefix pause under MolSysSuite #82/#175 remains in force.

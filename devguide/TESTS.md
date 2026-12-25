@@ -2794,6 +2794,28 @@ binds artifacts, original compatibility, resources and failed receiver controls.
 These are selected changed-source checks, not live-source, human or platform
 acceptance or a full current-head suite.
 
+### 3PTB reopening
+
+After changes to the molecular provider or the H5BDM adapter, run
+`qt-3ptb.mjs` for both originals as described in the
+[shared controller](README.md#shared-development-data) directory
+`bindingmt/h5bdm-viewer-390-controller-2026-12-05`. Use the current
+[editable providers](CHECKPOINT.md#molecular-view-in-explorer) and link
+`fixture` for the two rejection checks. Require both controller runs
+to succeed, including the score inspector and interaction filter.
+
+The archived controller skips its frame assertion when the control is
+missing. Require an observed frame 0 both times and check the position
+against each captured input digest. From the Sabueso checkout run
+
+```sh
+node devtools/check_3ptb_receipt.mjs "$run/run-3ptb-reordered/receipt.json" "$run/run-3ptb-retained/receipt.json"
+```
+
+Here `run` is the writable controller directory. The same check accepts
+`reordered.json` and `retained.json` in the shared bundle
+`validation/explorer-view-2026-12-24`.
+
 ### Owned experimental molecular runtime lifetime
 
 Run `tests/explorer/test_molecular_lifetime_offline.py` with all application

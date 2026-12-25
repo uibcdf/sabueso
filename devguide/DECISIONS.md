@@ -1,5 +1,14 @@
 # Sabueso — Decision Log
 
+## One View per molecular session (2026-12-24)
+
+Bind one `molsysviewer.viewer.View` to the channel of each experimental
+`RemoteSessionService(render_on="client")`. The collection class
+`Viewer` cannot replace a single scene. Keep the import lazy and report
+the required API before capturing any input if the provider lacks it.
+The [tested source revisions](CHECKPOINT.md#molecular-view-in-explorer)
+do not establish a minimum published package version.
+
 ## Select exact BindingDB monomers in ligand Decks (2026-12-24)
 
 Keep the default ligand selection unchanged. An explicit BindingDB

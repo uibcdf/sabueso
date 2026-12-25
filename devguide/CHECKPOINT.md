@@ -1,5 +1,28 @@
 # Sabueso — Checkpoint
 
+## Molecular View in Explorer
+
+On 2026-12-24 the experimental panel and the standalone probe adopted
+[`molsysviewer.viewer.View`](DECISIONS.md#one-view-per-molecular-session-2026-12-24).
+The Linux development check used MolSysViewer `d7821ed7`, BindingMT
+`de20049f`, MolSysMT `4c120436` and Qt WebEngine 6.11.2 offscreen.
+The [shared receipts](README.md#shared-development-data) pin the source
+files, provider revisions and input hashes.
+
+Both original 3PTB files passed the [reopen check](TESTS.md#3ptb-reopening).
+Closing removed the iframe. Reopening showed the same five rows and
+`pose_1` at frame 0, position 4 for the reordered file and 1 for the
+retained file. Enter opened the score inspector. Filtering hid both
+hydrophobic segments while preserving their observations and all three
+hydrogen bonds. Neither invalid H5BDM input displaced the open model.
+The runs recorded no content security policy errors.
+
+With 1TCD, the camera, viewport and reading survived three float/reset
+cycles. A malformed gzip input left the original source readable.
+The standalone backend also opened and closed an independent view
+without losing the first binding. This check covered the backend only.
+Manual desktop review and release qualification remain separate.
+
 ## TcTIM tested forms and conjugate acids
 
 The 2026-12-24 [offline comparison](../tests/core/test_reaction_ligand_links_offline.py)
