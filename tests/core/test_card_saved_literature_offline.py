@@ -280,6 +280,33 @@ def compare_original_native(actual, expected):
     assert canonical_json(actual) == canonical_json(expected)
 
 
+def current_rows_from_original(wire):
+    """A new view of an SDK202 protein must retain every original row in order."""
+    rows = list(wire["coverage"]["rows"])
+    if wire["context"]["profile"] == "protein":
+        # The SDK202 Cards predate these six sources. None was queried.
+        at = next(i for i, row in enumerate(rows) if row["source"] == "PHI-base")
+        rows[at:at] = [
+            dict(
+                area=area,
+                source=source,
+                state="not_queried",
+                release=None,
+                count=None,
+                basis={},
+            )
+            for area, source in (
+                ("annotations.enzyme_modulators", "BRENDA"),
+                ("annotations.q_biolip_sites", "Q-BioLiP"),
+                ("annotations.road_sites", "ROAD"),
+                ("annotations.enzyme_kinetics", "SABIO-RK"),
+                ("annotations.variant_references", "ClinVar VCV"),
+                ("reaction", "Rhea"),
+            )
+        ]
+    return rows
+
+
 def test_archive_keeps_every_original_member_and_pre_reader_boundary(original):
     assert set(original.manifest["cases"]) == set(CASES)
     assert original.manifest["admitted_saved_format"] is False
@@ -289,6 +316,10 @@ def test_archive_keeps_every_original_member_and_pre_reader_boundary(original):
     assert len(original.native("tctim", BENZ_PAPER)["links"]) == 459
     assert len(original.native("tctim", BTS_PAPER)["links"]) == 9
     assert original.native("bare", MISSING_PAPER)["status"] == "not_on_card"
+    for case in CASES:
+        card = Card.from_dict(original.card(case))
+        _, wire = next(original.wires(case))
+        assert card.knowledge_state()["rows"] == current_rows_from_original(wire)
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -552,7 +583,9 @@ def test_saved_original_card_scopes_keep_native_and_source_uncertainty(
         for _, wire in original.wires(case)
         if wire["context"]["options"] == options
     )
-    assert coverage["rows"] == original_wire["coverage"]["rows"]
+    # produce() and whole_saved build a new view from an old Card. The frozen
+    # SDK202 results themselves are compared in full in the predicate test.
+    assert coverage["rows"] == current_rows_from_original(original_wire)
     assert (
         coverage["quality_source_original"]
         == original_wire["coverage"]["quality_source_original"]

@@ -16,10 +16,12 @@ from ._literature_history_v1.adapter import materialize
 from ._literature_history_v1.adapter import (
     options_for_literature as options_for_literature,
 )
-from ._literature_history_v1.inputs import _FrozenAccess
+from ._literature_history_v1.inputs import _CapturedCard, _FrozenAccess
 from ._literature_history_v1.rules import DEFAULT_PRODUCER, producers
 from .card_access import _Entry
+from .card_exploration_coverage_v2 import expected_state
 from .errors import StorageError
+from .snapshot import canonical_json
 
 
 def descriptor():
@@ -56,10 +58,13 @@ def _original_versions(original, options):
     native, versions = original["native_payload"], {}
     if not native:
         return versions, DEFAULT_PRODUCER
+    coverage = original.get("coverage")
+    if not isinstance(coverage, dict):
+        raise StorageError("Missing original literature coverage.")
     primary = _bind(
         versions,
         "knowledge_state",
-        (original.get("coverage") or {}).get("rule"),
+        coverage.get("rule"),
         "knowledge_state@5",
         "coverage.rule",
     )
@@ -91,8 +96,23 @@ def expected_result(access, options=None, *, original=None):
     """Evaluate only immutable original predicates over the captured input."""
     options = options_for_literature(options)
     versions, primary = _original_versions(original, options)
+    frozen = _FrozenAccess(access)
+    if original and original["native_payload"] and frozen.profile == "protein":
+        # Rebuild the full retained catalogue from the capture. Seed only the
+        # SDK202 knowledge_state request before it binds all publication links
+        # and locations to the result reference, which includes coverage.
+        state = expected_state(_CapturedCard(frozen._focal), original["coverage"])
+        state["rule"]["sabueso_version"] = primary
+        key = (
+            ADAPTER,
+            "native",
+            frozen._focal_key,
+            "knowledge_state",
+            canonical_json(()),
+        )
+        frozen._scientific_cache[key] = state
     with producers(versions, primary):
-        return materialize(_FrozenAccess(access), options)
+        return materialize(frozen, options)
 
 
 def restore_result(ref, wire):
