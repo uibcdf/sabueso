@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Compare sites per tested chemical record (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), retain the
+broader `reported_ligands` inventory. Start `protein_ligand_site_links@1`
+from each direct ChEMBL or BindingDB tested record. Require the original
+measurement and site assertions and a unique full standard InChIKey
+for each chemical endpoint. Reuse the checks for reaction participants.
+An identity in the protein glossary can flag a disagreement. To add a
+link, require molecular source support in a supplied Deck or a site
+that directly identifies the key.
+
+Expose missing record IDs for explicit retrieval. Keep valid measurements
+when the comparison fails and report coverage separately. A shared
+ligand supports neither a mechanism at a particular site nor an inference
+about the independence of assays. See the [control](CHECKPOINT.md#tested-ligands-and-independent-sites).
+
 ## Share identity checks while preserving the requested scope (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), validate an

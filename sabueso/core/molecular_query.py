@@ -804,6 +804,8 @@ class MolecularQuery:
                 **binding,
                 "coordinate": native.coordinate_summary(binding["coordinate"]),
             }
+        if answer.binding:
+            binding = {**answer.binding, **(binding or {})}
         return replace(
             deepcopy(answer),
             property_name=key,
@@ -941,6 +943,10 @@ class ProteinQueries(_FamilyQueries):
     def reported_ligands(self, **options):
         """Read ligand records with their sites and measurements by tested form."""
         return self._get("reported_ligands", options)
+
+    def ligand_site_links(self, **options):
+        """Compare each tested chemical record with independently reported sites."""
+        return self._get("ligand_site_links", options)
 
     def ligand_measurements(self, **options):
         """Read all retained direct-target ligand measurements."""

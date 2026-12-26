@@ -34,6 +34,7 @@ for reading in columns["binding_affinities"] or []:
 | `inhibitors`, `activators` | One explicit declaration by ChEMBL, BRENDA or a captured SABIO-RK reaction participant. The count is a count of declarations. |
 | `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
 | `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
+| `ligand_site_links` | One tested ChEMBL or BindingDB record with its measurements and independently reported sites for the same chemical form. |
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
 | `site_effects` | One deposited ligand instance with its primary citation and any explicitly curated site effects. Unresolved claims remain separate. |
@@ -474,6 +475,62 @@ for ref in report["by_endpoint"].get("Kd", []):
             print(ligand["names"], m["relation"], m["normalized"])
             print(m["assay_record"], m["document_record"], ligand["site_status"])
 ```
+
+### Which tested ligands have a reported binding site?
+
+Start with an enriched protein and choose the chemical records to compare.
+For example, check the two assay records and the deposited component BTS
+in the TcTIM example.
+
+```python
+card = sab.get_card("P52270", ligand_sites=True, chembl={}, bindingdb={})
+chosen = sab.ligand_deck(
+    card,
+    ligand_refs=["chembl:CHEMBL1161789", "bindingdb:50597989", "pdb.ligand:BTS"],
+    structure_ligands="all",
+)
+answer = card.get(ligand_site_links=True, ligand_deck=chosen, output="both")
+for row in answer.value or []:
+    if row["binding_sites"]:
+        print(row["molecule_ref"], row["site_status"])
+        for site in row["binding_sites"]:
+            print(site["source"], site["ligand_ref"], site["positions"])
+        for assay in row["ligand_measurements"]:
+            print(assay["type"], assay["normalized"])
+```
+
+In the saved data both rows link to BTS. PDBe-KB reports positions 71, 75
+and 102. Both records cite PMID 35189560 and give an IC50 of 33 µM.
+Treat them as two database records. They do not establish independent
+experiments, a dissociation constant or the site responsible for inhibition.
+`link_scope="ligand_only"` identifies what the match supports.
+
+Use `reported_ligands` for a wider inventory. Here each row keeps the
+original tested record. A parent compound, a matching name or a partial
+InChIKey cannot supply the link. A small selection leaves other rows
+unresolved. Check `answer.status`, `answer.coverage` and `answer.binding`
+before interpreting a gap. `not_linked` only applies to the comparable
+sites in this reading. Generic annotations remain in `binding_sites`.
+
+To plan the whole comparison, read the protein without a ligand Deck.
+The getter makes no chemical lookups. Requesting the missing records
+explicitly can involve hundreds of lookups.
+
+```python
+plan = card.proteins.ligand_site_links(output="both")
+refs = (plan.binding or {}).get("missing_ligand_refs", [])
+if refs:
+    compounds = sab.ligand_deck(card, ligand_refs=refs, structure_ligands="all")
+    checked = card.proteins.ligand_site_links(ligand_deck=compounds, output="both")
+    print(checked.status, checked.binding)
+```
+
+For an existing Deck, pass `ligand_deck=chosen` when planning to see
+only the outstanding references. Check `other_unresolved_refs` for
+records that need a different input, such as a ChEBI Card. Use
+`card.enrich(ligand_site_links=True)` to request the protein sources
+on a lighter Card. Select individual deposits separately for their
+contact instances.
 
 ### Build Cards for selected ligands
 

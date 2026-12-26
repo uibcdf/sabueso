@@ -481,6 +481,7 @@ archive policy.
 | `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.activators()` |
 | `binding_sites` | Source-specific binding annotations, ligand sites and deposit instances with their original residue axes and ligand context. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
 | `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reported_ligands()` |
+| `ligand_site_links` | ChEMBL and BindingDB measurements per tested record, with independent sites verified for the exact chemical form. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.ligand_site_links()` |
 | `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.ligand_measurements()` |
 | `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.binding_affinities()` |
 | `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. | UniProt | Core | `deck.proteins.mutation_effects()` |

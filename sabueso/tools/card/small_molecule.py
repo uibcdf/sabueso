@@ -719,6 +719,7 @@ def _notes(structure_ligands: str | None) -> List[str]:
 
 def _selected_monomers(client, monomers):
     """Request exactly the selected monomers, retaining direct UniChem support."""
+    from sabueso.mappings.bindingdb import monomer_identity_problem
     from sabueso.tools.db._http import gather
     from sabueso.tools.db.unichem import BINDINGDB_SOURCE
 
@@ -737,23 +738,13 @@ def _selected_monomers(client, monomers):
         if isinstance(result, ConnectorError):
             errors.append({"record": ref, "detail": str(result)})
             continue
-        compound = result.get("compound") or {}
-        # A query identifier alone cannot support a same_as assertion.
-        if result.get("returned_compound_count", 1) != 1:
-            reason = "ambiguous_unichem_result"
-        elif not any(
-            s.get("id") == BINDINGDB_SOURCE
-            and s.get("shortName") == "bindingdb"
-            and str(s.get("compoundId")) == code
-            for s in compound.get("sources") or ()
-        ):
-            reason = "unconfirmed_monomer"
-        elif not is_standard_inchikey(compound.get("standardInchiKey")):
-            reason = "no_standard_inchikey"
+        reason = monomer_identity_problem(
+            result.get("compound"), code, result.get("returned_compound_count", 1)
+        )
+        if reason:
+            unanchored.append({"ref": ref, "reason": reason})
         else:
             responses.append(result)
-            continue
-        unanchored.append({"ref": ref, "reason": reason})
     if len(responses) == len(monomers):
         status = "added"
     elif responses:

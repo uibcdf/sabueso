@@ -1099,6 +1099,12 @@ run `tests/core/test_ligand_report_offline.py`,
 ligand Deck and fixture controls. Require one supported key per record,
 check the monomer against its own source entry and separate absent,
 failed and ambiguous results. Preserve the two generic annotations.
+For [site links by tested record](CHECKPOINT.md#tested-ligands-and-independent-sites)
+also check the 17 missing references before supplementing the Deck,
+the 510 measurements in 272 rows and the two database
+records linked to BTS. Exercise invalid original assertions, conflicting
+keys, parent-only support, unavailable and unqueried sites, selection
+order and explicit enrichment and pruning.
 
 For [reaction and ligand links](CHECKPOINT.md#reaction-participants-and-ligand-observations)
 run `tests/core/test_reaction_ligand_links_offline.py` with the participant,

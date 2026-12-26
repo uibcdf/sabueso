@@ -496,3 +496,189 @@ def test_unavailable_assays_do_not_turn_into_empty_results():
     result = c.proteins.reaction_ligand_links(output="both")
     assert result.status == "partial"
     assert result.value[0]["measurement_status"] == "unavailable"
+    unavailable = c.proteins.ligand_site_links(output="both")
+    assert unavailable.status == "unavailable" and unavailable.value is None
+
+
+def test_tested_records_keep_separate_measurements_pins_and_limits(captured, tmp_path):
+    deck = Deck([bridge()])
+    answer = captured.get(ligand_site_links=True, ligand_deck=deck, output="both")
+    assert answer.status == "known"
+    assert answer.selection_rule == "protein_ligand_site_links@1"
+    assert answer.binding["missing_ligand_refs"] == []
+    assert answer.binding["ligand_deck_snapshot"] == deck.snapshot_id()
+    assert [row["molecule_ref"] for row in answer.value] == [
+        "bindingdb:99999004",
+        "chembl:CHEMBL99999001",
+    ]
+    for index, row in enumerate(answer.value):
+        assert row["link_scope"] == "ligand_only" and row["site_status"] == "linked"
+        assert row["identity"]["anchors"] == ["inchikey:" + KEY]
+        (site,) = row["binding_sites"]
+        assert site["positions"] == [19] and site["ligand_ref"] == "pdb.ligand:TST"
+        assert site["link_basis"] == "same_standard_inchikey"
+        assert "ligand_measurements" not in site
+        (m,) = row["ligand_measurements"]
+        assert m["molecule_ref"] == row["molecule_ref"]
+        assert m["type"] == ("Kd", "IC50")[index]
+        assert m["normalized"].to("nanomolar").magnitude == (7, 45)[index]
+        if index:
+            assert m["relation"] == "<" and m["parent_ref"] == "chembl:CHEMBL99999002"
+        sources = [s for s in answer.sources if index in s.item_indices]
+        assert {s.name for s in sources} >= {"UniChem", "PDBe-KB", m["source"]}
+        assert all(
+            s.name == m["source"] for s in sources if s.name in {"BindingDB", "ChEMBL"}
+        )
+        assert {s.capture_ref for s in sources} == {
+            captured.pinned_ref(),
+            deck.cards[0].pinned_ref(),
+        }
+    path = tmp_path / "ligands.jsonl"
+    deck.to_jsonl(path)
+    restored = Deck.from_jsonl(path)
+    query = Deck([captured]).query(ligand_deck=restored)
+    assert query.proteins.ligand_site_links() == [answer.value]
+    answer.value[0]["binding_sites"][0]["positions"].clear()
+    assert answer.value[1]["binding_sites"][0]["positions"] == [19]
+    assert query.proteins.ligand_site_links()[0][0]["binding_sites"][0][
+        "positions"
+    ] == [19]
+
+
+def test_parent_and_protonation_are_never_identity_bridges(captured):
+    partial = captured.proteins.ligand_site_links(
+        ligand_deck=Deck([bridge(parent=True)]), output="both"
+    )
+    assert partial.status == "partial"
+    assert partial.binding["missing_ligand_refs"] == ["chembl:CHEMBL99999001"]
+    monomer, child = partial.value
+    assert monomer["site_status"] == "linked"
+    assert child["site_status"] == "unresolved_identity"
+    assert child["ligand_measurements"] and not child["binding_sites"]
+    # The two anchors below have the same first 26 characters.
+    other = KEY[:-1] + "N"
+    deck = Deck([bridge(), bridge(other)])
+    conflict = captured.proteins.ligand_site_links(ligand_deck=deck, output="both")
+    assert conflict.status == "conflicting"
+    for row in conflict.value:
+        assert row["site_status"] == "conflicting_identity"
+        assert row["binding_sites"] == [] and row["link_scope"] is None
+        assert len(row["ligand_measurements"]) == 1
+    changed = bridge(other, ccd="XYZ")
+    from sabueso.core.relationship_store import RelationshipStore
+
+    site = bridge()
+    site.relationship_store = RelationshipStore(
+        [r for r in site.relationships() if r["subject_ref"] == "pdb.ligand:TST"]
+    )
+    different = captured.proteins.ligand_site_links(ligand_deck=Deck([changed, site]))
+    assert all(
+        r["site_status"] == "not_linked" and not r["binding_sites"] for r in different
+    )
+
+
+@pytest.mark.parametrize("source", ["ChEMBL", "BindingDB", "PDBe-KB"])
+def test_unverified_observation_cannot_carry_a_ligand_site_link(captured, source):
+    card = deepcopy(captured)
+    fact = next(
+        f
+        for f in card.source_assertion_store.to_list()
+        if f["source"]["name"] == source
+    )
+    fact["asserted_value"]["changed"] = True
+    answer = card.proteins.ligand_site_links(
+        ligand_deck=Deck([bridge()]), output="both"
+    )
+    assert answer.status == "partial"
+    assert all(c.assertion_id != fact["id"] for c in answer.sources)
+    for row in answer.value:
+        assert bool(row["binding_sites"]) == bool(
+            row["ligand_measurements"] and source != "PDBe-KB"
+        )
+        if not row["binding_sites"]:
+            assert row["site_status"] == "unverified"
+            assert row["link_scope"] is None
+
+
+def test_ligand_site_plan_keeps_unsupported_records_out_of_the_request():
+    class Unsupported(Synthetic):
+        def ligands(self, accession):
+            response = super().ligands(accession)
+            response["record"][0]["monomerid"] = "invalid"
+            return response
+
+    opts = synthetic()
+    del opts["rhea_client"]
+    opts["bindingdb_client"] = Unsupported()
+    card = protein().enrich(ligand_site_links=True, **opts)
+    answer = card.proteins.ligand_site_links(output="both")
+    assert answer.binding["missing_ligand_refs"] == [
+        "chembl:CHEMBL99999001",
+        "pdb.ligand:TST",
+    ]
+    assert answer.binding["other_unresolved_refs"] == ["bindingdb:invalid"]
+    assert answer.value[0]["molecule_ref"] == "bindingdb:invalid"
+    assert answer.value[0]["ligand_measurements"]
+
+
+def test_ligand_site_links_enrichment_and_repeated_direct_reads():
+    base = protein()
+    assert base.get(ligand_site_links=True, output="both").status == "not_queried"
+    assert base.plan_enrichment(ligand_site_links=True)["acquire"] == {
+        "ligand_sites": True,
+        "chembl": {},
+        "bindingdb": {},
+    }
+    opts = synthetic()
+    del opts["rhea_client"]
+    enriched = base.enrich(ligand_site_links=True, **opts)
+    assert enriched.prune(ligand_site_links=True).pinned_ref() == base.pinned_ref()
+    client = opts["chembl_client"]
+    client.bioactivities = Mock(wraps=client.bioactivities)
+    deck = Deck([bridge()])
+    answers = sab.get(
+        "1TCD",
+        selection=[1, 0, 1],
+        ligand_site_links=True,
+        ligand_deck=deck,
+        uniprot_client=FixtureUniProtClient(),
+        rcsb_client=rcsb.FixtureRCSBClient(DATA / "rcsb_structural_context"),
+        output="both",
+        **opts,
+    )
+    client.bioactivities.assert_called_once()
+    expected = enriched.proteins.ligand_site_links(ligand_deck=deck)
+    assert len(answers) == 3 and all(a.value == expected for a in answers)
+    assert all(a.binding["missing_ligand_refs"] == [] for a in answers)
+
+
+@pytest.mark.parametrize(
+    "site_status,status",
+    [("not_queried", "partial"), ("not_stated", "known"), ("unavailable", "partial")],
+)
+def test_measured_form_does_not_turn_a_site_gap_into_a_negative(site_status, status):
+    opts = synthetic()
+    del opts["rhea_client"]
+    if site_status == "not_queried":
+        del opts["pdbe_kb_client"]
+        card = protein().enrich(ligand_measurements=True, **opts)
+    else:
+        opts["pdbe_kb_client"].ligand_sites = Mock(
+            return_value={
+                "record": {"data": []},
+                "accession": "P52270",
+                "retrieved_at": "synthetic",
+            },
+            side_effect=ConnectorError("synthetic site failure")
+            if site_status == "unavailable"
+            else None,
+        )
+        card = protein().enrich(ligand_site_links=True, **opts)
+    answer = card.proteins.ligand_site_links(
+        ligand_deck=Deck([bridge()]), output="both"
+    )
+    assert answer.status == status
+    assert {r["site_status"] for r in answer.value} == {site_status}
+    assert all(
+        r["ligand_measurements"] and not r["binding_sites"] for r in answer.value
+    )

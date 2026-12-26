@@ -19,9 +19,12 @@ The [recognition controls](CHECKPOINT.md#recognition-across-native-getters)
 now span direct queries, native Deck construction, captured getters and
 `find_molecules`. They cover complete graphs, unresolved copies,
 incompatible assignments and source disagreements.
-Next, use the [TcTIM forms](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
-to track exact links between measured compounds and site records.
-Keep site support and the measured assay's mechanism separate.
+The [TcTIM comparison](CHECKPOINT.md#tested-ligands-and-independent-sites)
+now tracks exact links between measured compounds and site records.
+Next, check how a caller can follow an observed ligand in a molecular
+system to these records and locate the reported residues on each verified
+protein copy. Preserve unmapped positions and distinguish a site link
+from the measured assay's mechanism.
 
 ### Protein sites, ligands and functional consequences
 

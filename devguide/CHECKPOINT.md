@@ -3,8 +3,8 @@
 ## Property discovery and incomplete answers
 
 On 2026-12-26 the [public catalogue](../docs/content/user/decks.md#how-can-i-get-a-property)
-covered 90 canonical names across four Card types and eight Tile kinds.
-53 names support direct lookup. Every advertised enrichment option was
+covered 91 canonical names across four Card types and eight Tile kinds.
+54 names support direct lookup. Every advertised enrichment option was
 checked with a local plan. The generated reference uses the same public
 descriptions as a caller.
 
@@ -81,6 +81,25 @@ P60174 walkthrough saved 99 coverage rows. Its SDK227 verifier expected
 and Rhea entries. The reader now checks the [retained catalogue](TESTS.md#retained-disease-associations-and-deck-orientation)
 against the captured inputs. The SDK227 files, saved results and source
 assertions remain unchanged. Reopening requires no source requests.
+
+## Tested ligands and independent sites
+
+On 2026-12-26 the [TcTIM control](../tests/core/test_ligand_report_offline.py)
+checked the [per-record comparison](../docs/content/user/bioactivities.md#which-tested-ligands-have-a-reported-binding-site)
+against 493 ChEMBL and 17 BindingDB measurements. With the parent and
+all-component Deck, `missing_ligand_refs` identified the 17 outstanding
+records [listed below](#tctim-tested-forms-and-conjugate-acids). With
+the supplement the 256 ChEMBL forms and 16 BindingDB monomers could
+all be compared with six site components. Two generic UniProt annotations
+remained outside the identity comparison.
+
+Two of the 272 rows link to BTS via the full standard InChIKey.
+CHEMBL1161789 and BindingDB 50597989 both report an IC50 of 33 µM
+and cite PMID 35189560. Retain both records without counting them as
+independent experiments. The PDBe-KB site includes positions 71, 75
+and 102. Selecting 1SUX adds RCSB contact instances. Neither observation
+assigns the assay to those residues. The 270 other rows have no link
+within this comparison.
 
 ## TcTIM tested forms and conjugate acids
 
@@ -771,8 +790,8 @@ database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 53
-distinct properties, including 34 protein and 20 small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 54
+distinct properties, including 35 protein and 20 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and

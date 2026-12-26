@@ -1543,6 +1543,14 @@ PROPERTIES = {
         direct=True,
         client_option="effect_readings",
     ),
+    "ligand_site_links": Property(
+        partial(_effect_property, key="ligand_site_links"),
+        "ChEMBL and BindingDB measurements per tested record, with independent sites verified for the exact chemical form.",
+        card_types=("protein",),
+        shortcut="deck.proteins.ligand_site_links()",
+        direct=True,
+        client_option="effect_readings",
+    ),
     "ligand_measurements": Property(
         partial(_effect_property, key="ligand_measurements"),
         "Direct-target measurements by tested form and assay, retaining units, limits and documents.",

@@ -409,7 +409,9 @@ def get(
     Inhibitors and activators request BRENDA and ChEMBL. Ligand measurements
     and affinities request ChEMBL and BindingDB with identity lookups.
     Binding sites request PDBe-KB and the UniProt annotations. Reported
-    ligands combine PDBe-KB with the assay sources. Request ligand_effects
+    ligands combine PDBe-KB with the assay sources. Request ligand_site_links
+    to compare the exact tested records against independent sites using a
+    supplied ligand_deck. Request ligand_effects
     for explicit roles with their own measurements from ChEMBL or roles from
     BRENDA and independent site observations from PDBe-KB. The functional_effects
     report combines ligand and role requests. Request SKEMPI separately.

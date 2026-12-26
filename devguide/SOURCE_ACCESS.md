@@ -88,6 +88,15 @@ fetches a molecular Deck or infers identities from text. See the
 [public example](../docs/content/user/bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements)
 and [controls](CHECKPOINT.md#reaction-participants-and-ligand-observations).
 
+### Link measured ligands to sites
+
+`ligand_site_links` uses the [tested record](CHECKPOINT.md#tested-ligands-and-independent-sites)
+as its row key. Read retained ChEMBL and BindingDB measurements, validate
+both sides with `core.ligand_observations` and preserve the molecular
+assertion pins. Supply a ligand Deck explicitly. The getter only plans
+missing identity lookups. Its enrichment flag requests PDBe-KB, ChEMBL
+and BindingDB on the protein. Request RCSB entries separately.
+
 ### Select a BindingDB monomer
 
 In `sabueso.ligand_deck`, preflight the entire `ligand_refs` selection
@@ -95,7 +104,10 @@ against the protein Card. For each distinct `bindingdb:<id>` call
 `compound_by_source(31, id)` with UniChem's client pacing. Keep
 `unichem=True` for additional lookups by full key on the remaining
 ChEMBL and CCD records. Only a unique projected compound that explicitly
-lists the same monomer under source 31 can support a selected Card.
+lists the same monomer under source 31 and provides a valid standard
+InChIKey can support a selected Card. The same check applies when
+building the protein Card. Retain an unanchored measurement under its
+original monomer ID and record acquisition failures separately.
 The online client retains the first projection and reports the count
 when multiple candidates arrive. Reject such results for exact selection.
 Historical single-record fixtures preserve only the saved projection.

@@ -906,7 +906,13 @@ def _bindingdb(
                 resolved[monomer] = None
                 errors.append(f"bindingdb:{monomer}")
             else:
-                resolved[monomer] = molecule_identity(found["compound"], monomer)
+                resolved[monomer] = molecule_identity(
+                    found.get("compound"),
+                    monomer,
+                    returned_compound_count=found.get("returned_compound_count", 1),
+                )
+                if resolved[monomer] is None:
+                    unanchored.append(f"bindingdb:{monomer}")
         mapped = map_affinities(
             response, anchor, response.get("retrieved_at", ""), resolved
         )

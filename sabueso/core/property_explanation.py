@@ -18,6 +18,16 @@ _MESSAGES = {
 }
 
 _REASONS = {
+    "missing_ligand_identities": (
+        "Some tested forms or site ligands lack a verified chemical identity. "
+        "Inspect missing_ligand_refs and other_unresolved_refs in the binding."
+    ),
+    "conflicting_ligand_identities": (
+        "Different identities were reported for the same record. Inspect conflicting_refs."
+    ),
+    "unverified_ligand_observations": (
+        "Some assays or sites could not be verified against their original statements."
+    ),
     "binding_annotations_without_ligand_identity": (
         "The retained annotations do not identify a ligand that can be listed. "
         "Read annotated_binding_sites for the reported labels."

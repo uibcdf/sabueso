@@ -45,11 +45,30 @@ def parse_affinity(text: Any) -> tuple:
     return relation, float(number), number
 
 
+def monomer_identity_problem(compound, monomer, returned_compound_count=1):
+    """Require a single UniChem hit explicitly listing the requested monomer."""
+    from sabueso.mappings.molecule_identity import is_standard_inchikey
+    from sabueso.tools.db.unichem import BINDINGDB_SOURCE
+
+    if type(returned_compound_count) is not int or returned_compound_count != 1:
+        return "ambiguous_unichem_result"
+    if not compound or not any(
+        s.get("id") == BINDINGDB_SOURCE
+        and s.get("shortName") == "bindingdb"
+        and str(s.get("compoundId")) == monomer
+        for s in compound.get("sources") or ()
+    ):
+        return "unconfirmed_monomer"
+    if not is_standard_inchikey(compound.get("standardInchiKey")):
+        return "no_standard_inchikey"
+    return None
+
+
 def molecule_identity(
-    compound: Dict[str, Any] | None, monomer: str
+    compound: Dict[str, Any] | None, monomer: str, *, returned_compound_count=1
 ) -> Dict[str, Any] | None:
     """``{"anchor", "records"}`` from a UniChem compound, or None when unresolved."""
-    if not compound or not compound.get("standardInchiKey"):
+    if monomer_identity_problem(compound, monomer, returned_compound_count):
         return None
     records = {f"bindingdb:{monomer}"}
     for s in compound.get("sources") or []:

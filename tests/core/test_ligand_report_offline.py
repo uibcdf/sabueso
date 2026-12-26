@@ -205,6 +205,72 @@ def test_failed_and_unsupported_monomers_remain_distinct(tc):
         ids[3]: "ambiguous_unichem_result",
         ids[4]: "no_standard_inchikey",
     }
+    # The protein glossary must apply the same checks as a selected Deck.
+    captured = protein(
+        bindingdb={},
+        bindingdb_client=bindingdb.FixtureBindingDBClient(DATA),
+        unichem_client=Client(DATA),
+    )
+    record = next(
+        r for r in captured.quality["enrichments"] if r["source"] == "BindingDB"
+    )
+    assert record["unichem_errors"] == [ids[0]]
+    assert record["unanchored"] == ids[1:]
+    assert record["anchored"] == 11
+    measurements = captured.proteins.ligand_measurements()
+    assert len(measurements) == 17
+    # Two other valid UniChem responses also list 50332793 and 50332795.
+    # Inspect each monomer's own lookup, independently of those aliases.
+    for ref in ids:
+        assert any(m["molecule_ref"] == ref for m in measurements)
+        assert all(
+            r["qualifiers"]["molecule_ref"] is None
+            for r in captured.relationships("has_bioactivity", object_ref=ref)
+        )
+    for ref in (ids[0], ids[2], ids[4]):
+        assert all(ref not in i["records"] for i in captured.entity_identities.values())
+
+
+def test_tctim_links_the_exact_tested_form_before_reporting_sites(tc, ligands):
+    answer = tc.get(ligand_site_links=True, output="both", ligand_deck=ligands)
+    missing = answer.binding["missing_ligand_refs"]
+    assert answer.status == "partial" and answer.reason == "missing_ligand_identities"
+    assert len(missing) == 17 and "chembl:CHEMBL5172018" in missing
+    assert sum(ref.startswith("bindingdb:") for ref in missing) == 16
+    assert answer.binding["unidentified_site_count"] == 2
+    assert "missing_ligand_refs" in answer.explain()["summary"]
+    monomer = "bindingdb:50597989"
+    partial = next(r for r in answer.value if r["molecule_ref"] == monomer)
+    assert (
+        not partial["binding_sites"] and partial["site_status"] == "unresolved_identity"
+    )
+    extra = sab.ligand_deck(
+        tc,
+        ligand_refs=missing,
+        chembl_client=chembl.FixtureChEMBLClient(DATA / "rhea"),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+    )
+    complete = Deck([*ligands.cards, *extra.cards])
+    result = tc.proteins.ligand_site_links(ligand_deck=complete, output="both")
+    assert result.status == "known" and result.binding["missing_ligand_refs"] == []
+    assert len(result.value) == 272
+    assert sum(len(r["ligand_measurements"]) for r in result.value) == 510
+    assert Counter(r["site_status"] for r in result.value) == {
+        "linked": 2,
+        "not_linked": 270,
+    }
+    linked = {r["molecule_ref"]: r for r in result.value if r["binding_sites"]}
+    assert set(linked) == {monomer, BTS_CHEMBL}
+    for row in linked.values():
+        assert row["link_scope"] == "ligand_only"
+        assert {s["ligand_ref"] for s in row["binding_sites"]} == {BTS}
+        assert {s["source"] for s in row["binding_sites"]} == {"PDBe-KB", "RCSB PDB"}
+        assert any(s["positions"] == [71, 75, 102] for s in row["binding_sites"])
+        (measurement,) = row["ligand_measurements"]
+        assert measurement["molecule_ref"] == row["molecule_ref"]
+        assert measurement["type"] == "IC50"
+        assert measurement["normalized"].to("micromolar").magnitude == pytest.approx(33)
+        assert str(measurement["document_record"]["pubmed"]) == "35189560"
 
 
 def test_explicit_identity_links_assay_to_observed_site_on_two_chains(
