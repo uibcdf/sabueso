@@ -61,6 +61,53 @@ Then `query.proteins.inhibitors()` and `query.proteins.reported_ligands()`
 share the captured inventory. Citations from a ligand Card retain its
 own capture reference.
 
+## Why is the ligand list empty?
+
+Start with the UniProt Card and inspect the captured answer before
+choosing whether to request more data.
+
+```python
+card = sab.get_card("P52270")
+answer = card.get(reported_ligands=True, output="both")
+why = answer.explain()
+print(why["summary"])
+print(why["coverage_by_state"], why["cited_sources"])
+print(why["unchecked_in_enrichment"], why["separate_options"])
+
+options = card.describe_property("reported_ligands")["enrichment"]
+plan = card.plan_enrichment(**options)
+print(plan["retained"], plan["sources"], plan["blocked"])
+```
+
+In the TcTIM reference capture, UniProt names “substrate” at positions
+12 and 14. Neither annotation identifies a specific ligand. The list
+is empty with status `not_stated` and reason
+`binding_annotations_without_ligand_identity`. The annotations are
+available through `card.get(annotated_binding_sites=True)`.
+
+The plan covers ChEMBL, BindingDB and PDBe-KB. UniChem can supply identity
+links for BindingDB. Two other unchecked areas require separate choices.
+Use `structures=["1SUX"]` to select a deposit for enrichment or
+`pubchem_bioassay=True` when building the Card to include PubChem assays.
+To request the planned scope and repeat the read, run the following.
+
+```python
+richer = card.enrich(**options)
+updated = richer.proteins.reported_ligands(output="both")
+print(updated.explain()["unchecked_outside_enrichment"])
+```
+
+Coverage refers to areas checked for this property. A source can appear
+in several states across different areas. `cited_sources` lists only
+providers supporting the returned cell. `request_gaps` records matched
+unsuccessful requests, including missing replay records and exclusions
+by the terms profile. Each `coverage_index` points into `answer.coverage`.
+An unchecked area alone cannot establish that a request was attempted.
+
+The same distinction applies to affinities. In the BindingDB-only TcTIM
+control, `ligand_measurements` returns 17 IC50 records. The empty
+`binding_affinities` answer explains that none reports Kd or Ki.
+
 ## Which compounds does UniProt reference for a reaction?
 
 ```python

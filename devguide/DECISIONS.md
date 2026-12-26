@@ -1,5 +1,20 @@
 # Sabueso — Decision Log
 
+## Separate property routes from the scope of one answer (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), describe
+the getter through its existing name and type checks. Derive property
+requests from the two Card planners. A descriptor lists possible providers.
+Only a plan on a particular revision can identify retained, blocked and
+pending requests. Keep independent inputs such as BigSolDB explicit.
+
+`property_explanation@1` reads a detailed cell locally. Preserve the value,
+citations and original coverage rows. Match request failures to the same
+knowledge area and source using the declared selectors. This keeps unrelated
+PDBe-KB requests independent and retains replay gaps within a source with
+multiple targets. Keep these runtime observations outside stored Cards,
+SourceAssertions and historical coverage catalogues.
+
 ## Distinguish editable source from the installed build (2026-12-26)
 
 Keep `sabueso_version` as the original build label in scientific results.

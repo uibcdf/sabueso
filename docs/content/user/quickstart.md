@@ -23,7 +23,9 @@ recovers the detailed answer and the exact entry pin.
 ```
 
 Use `sab.list_properties(direct=True)` to discover which flags a direct
-query accepts. See {doc}`direct_properties` for additional inputs and
+query accepts. Try [`sab.describe_property("reported_ligands")`](decks.md#how-can-i-get-a-property)
+to inspect its sources and [explain an empty answer](bioactivities.md#why-is-the-ligand-list-empty).
+See {doc}`direct_properties` for additional inputs and
 {doc}`decks` to explore a captured subject.
 
 ## Install

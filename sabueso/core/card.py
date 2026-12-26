@@ -1610,6 +1610,13 @@ class Card:
         return refresh_card(self, store=_store(options), **options)[0]
 
     @arg_digest()
+    def describe_property(self, property_name):
+        """Describe a getter for this Card type without reading its contents."""
+        from .property_catalog import describe
+
+        return describe(property_name, "cards", self.meta.get("entity_type") or "")
+
+    @arg_digest()
     def list_properties(self, *, include_aliases=False):
         """Return the scientific getter names for this Card's declared type."""
         from .molecular_properties import property_names

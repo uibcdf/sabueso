@@ -1,0 +1,136 @@
+"""Explain a single getter slot using only its captured status and request scope."""
+
+from copy import deepcopy
+
+RULE = "property_explanation@1"
+
+_MESSAGES = {
+    "known": "The value is supported in the checked scope.",
+    "not_stated": "The checked scope yielded no matching value.",
+    "not_queried": "The required information was not queried.",
+    "partial": "The answer has incomplete support or coverage.",
+    "unavailable": "The requested data or their support were unavailable.",
+    "unknown_coverage": "The capture does not establish what was checked.",
+    "conflicting": "The retained statements disagree.",
+    "ambiguous": "The subject could not be assigned uniquely.",
+    "unassigned": "The subject could not be verified.",
+    "not_applicable": "This property does not apply to the subject.",
+}
+
+_REASONS = {
+    "binding_annotations_without_ligand_identity": (
+        "The retained annotations do not identify a ligand that can be listed. "
+        "Read annotated_binding_sites for the reported labels."
+    ),
+    "no_kd_or_ki_in_retained_measurements": (
+        "None of the retained measurements reports Kd or Ki. "
+        "Read ligand_measurements for the reported endpoints."
+    ),
+    "BigSolDB_not_configured": "A BigSolDB snapshot is required for this read.",
+    "pubchem_cid_not_recorded": "The Card lacks a PubChem CID for the solubility lookup.",
+    "supplied_record_only": "Read supplied_sequence for the submitted FASTA record.",
+    "explicit_pdb_assembly_context_required": "Supply a PDB entry to inspect deposited assemblies.",
+    "no_matching_conditions": "The selected conditions excluded the available measurements.",
+}
+
+
+def request_gaps(card, coverage):
+    """Match unsuccessful requests to their area, including multi-route sources."""
+    from .knowledge_state import _protein_enrichments
+
+    missed = [
+        r
+        for r in card.quality.get("enrichments") or ()
+        if r.get("status") in {"not_queried", "not_applicable", "error", "partial"}
+        or r.get("truncated")
+    ]
+    if not missed:
+        return ()
+    matches = {(area, source): match for area, source, match in _protein_enrichments()}
+    gaps = []
+    for i, row in enumerate(coverage):
+        match = matches.get((row.get("area"), row.get("source")))
+        # An area with several targets can contain both data and a replay miss.
+        # Preserve the area's reported state and retain the individual gaps.
+        if not match:
+            continue
+        for request in missed:
+            if all(request.get(k) == v for k, v in match.items()):
+                gaps.append(
+                    {
+                        "coverage_index": i,
+                        "area": row["area"],
+                        "source": row["source"],
+                        "status": request.get("status"),
+                        **{
+                            k: request[k]
+                            for k in (
+                                "reason",
+                                "detail",
+                                "identifier",
+                                "structure",
+                                "target",
+                                "truncated",
+                            )
+                            if request.get(k)
+                        },
+                    }
+                )
+    return tuple(gaps)
+
+
+def _by_state(answer):
+    # A source can have several areas with different outcomes. Entries for
+    # deposited assemblies identify the individual deposit instead of a source.
+    groups = {}
+    for row in answer.coverage:
+        label = row.get("source") or row.get("subject")
+        if not label:
+            continue
+        state = row.get("state") or row.get("status")
+        if not state:
+            # Single-source readers can carry just a count or a failure reason.
+            state = answer.status if len(answer.coverage) == 1 else "unknown_coverage"
+        group = groups.setdefault(state, [])
+        if label not in group:
+            group.append(label)
+    return groups
+
+
+def explain(answer):
+    """Keep the reader's decision separate from coverage of individual areas."""
+    from .property_catalog import describe
+
+    groups = _by_state(answer)
+    unchecked = groups.get("not_queried", [])
+    summary = [_MESSAGES.get(answer.status, f"The reader returned {answer.status}.")]
+    if answer.reason in _REASONS:
+        summary.append(_REASONS[answer.reason])
+    if unchecked:
+        labels = ", ".join(unchecked[:5])
+        if len(unchecked) > 5:
+            labels += f" and {len(unchecked) - 5} more"
+        summary.append(f"Unchecked areas remain for {labels}.")
+    if answer.status == "not_stated" and unchecked:
+        summary.append("This leaves the question open beyond the checked scope.")
+    if answer.request_gaps:
+        names = dict.fromkeys(gap["source"] for gap in answer.request_gaps)
+        summary.append(f"Recorded requests had gaps for {', '.join(names)}.")
+    scope, extra = [], {}
+    if answer.property_name and unchecked:
+        info = describe(answer.property_name)
+        scope = info["enrichment_sources"]
+        extra = info["additional_sources"]
+    return {
+        "rule": RULE,
+        "property": answer.property_name,
+        "status": answer.status,
+        "reason": answer.reason,
+        "summary": " ".join(summary),
+        "cited_sources": list(dict.fromkeys(s.name for s in answer.sources)),
+        "coverage_by_state": groups,
+        "request_gaps": deepcopy(list(answer.request_gaps)),
+        "unchecked_in_enrichment": [s for s in unchecked if s in scope],
+        "unchecked_outside_enrichment": [s for s in unchecked if s not in scope],
+        "separate_options": {s: extra[s] for s in unchecked if s in extra},
+    }

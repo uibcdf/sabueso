@@ -1,5 +1,26 @@
 # Sabueso — Checkpoint
 
+## Property discovery and incomplete answers
+
+On 2026-12-26 the [public catalogue](../docs/content/user/decks.md#how-can-i-get-a-property)
+covered 90 canonical names across four Card types and eight Tile kinds.
+53 names support direct lookup. Every advertised enrichment option was
+checked with a local plan. The generated reference uses the same public
+descriptions as a caller.
+
+The [TcTIM example](../docs/content/user/bioactivities.md#why-is-the-ligand-list-empty)
+starts with two UniProt binding annotations and no identified ligand.
+The three providers selected by the flag give 263 retained ligand groups.
+The RCSB entry details and PubChem BioAssay rows remain unchecked.
+The BindingDB-only control yields 17 IC50 measurements and zero Kd or Ki
+records. These counts apply to the fixture scope and its identity links.
+
+The [regressions](TESTS.md#property-discovery-and-request-coverage) also
+cover two defects. A missing PDBe-KB interface query used to mark a ligand
+answer partial. A successful ChEMBL target could hide another requested
+target missing from replay. The detailed getter distinguishes these cases
+without changing the stored coverage rows.
+
 ## December 26 audit follow-up
 
 The review of [`c75be3c1`](https://git.uibcdf.org/MolI/sabueso/commit/c75be3c192bcb3e2682813fc16fe95f311549909)

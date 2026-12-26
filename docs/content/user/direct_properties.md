@@ -11,6 +11,8 @@ import sabueso as sab
 
 sab.list_properties(direct=True)
 sab.list_properties(direct=True, card_type="protein", include_aliases=True)
+sab.describe_property("binding_affinities")["direct_sources"]
+sab.describe_property("solubility")["requirements"]
 ```
 
 The full {doc}`Card and Tile census <decks>` also includes properties
@@ -356,6 +358,9 @@ measurement can be assigned to that chemical form.
 `output="both"` returns a `PropertyAnswer` in each slot with the value,
 citations, status, coverage and molecular binding. With multiple property
 flags, the return value is a dictionary keyed by canonical property name.
+Use `answer.explain()` on an individual slot to see its status, reason,
+cited sources and [remaining coverage](bioactivities.md#why-is-the-ligand-list-empty).
+This step makes no source requests.
 `return_indices=True` includes the molecular indices as the first item in
 an `(indices, payload)` pair.
 

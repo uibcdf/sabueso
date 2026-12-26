@@ -186,6 +186,14 @@ Start with captured knowledge and offline source explanations. For a separately 
 
 ## Queryable property census
 
+The first census below records the original design. Use the
+[generated reference](../docs/content/user/decks.md#how-can-i-get-a-property)
+for current names and source routes. `describe_property` follows the same
+scope as `list_properties`. Pass a non-null `enrichment` mapping to the
+appropriate Card planner for the revision-specific cost. The
+[answer explanation](DECISIONS.md#separate-property-routes-from-the-scope-of-one-answer-2026-12-26)
+reports individual missed requests and unchecked areas.
+
 ### 1. Declare the properties of every Card and Tile type
 
 The census belongs to the Sabueso API. Key each type by object category and type name. Give every supported type an entry, including types with an empty census. [Card types](../schemas/card_schema_0.3.15.yaml) · [Tile types](../sabueso/core/tile.py) · [Property registry](../sabueso/core/molecular_properties.py)

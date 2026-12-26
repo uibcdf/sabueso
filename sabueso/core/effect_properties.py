@@ -26,6 +26,7 @@ from .molecular_properties import (
     _enzyme_kinetics,
     sequence_changes,
 )
+from .property_explanation import request_gaps
 
 ROLES = {"inhibitors": "inhibitor", "activators": "activator"}
 MEASUREMENTS = {"binding_affinities", "ligand_measurements"}
@@ -302,13 +303,8 @@ def _state(card, report, key, rows, coverage):
     states = {c["state"] for c in coverage}
     # An explicitly requested response missing from replay is different
     # from an optional provider the caller never selected.
-    missed = {
-        r["source"]
-        for r in card.quality.get("enrichments", [])
-        if r.get("status") == "not_queried" and r.get("source")
-    }
     incomplete = any(
-        c["state"] == "not_queried" and c["source"] in missed for c in coverage
+        gap["status"] == "not_queried" for gap in request_gaps(card, coverage)
     )
     if key == "functional_effects":
         states.update(report["status"].values())
@@ -447,10 +443,28 @@ def read_effect(card, pin, key, *, cite, readings=None):
         rule = f"protein_{key}@1"
     elif key in ROLES:
         rule = RULE
+    reason = None
+    if (
+        key == "reported_ligands"
+        and not rows
+        and any(
+            site["kind"] == "binding_site" and site.get("source_assertion_id")
+            for site in report["annotated_sites"]
+        )
+    ):
+        # Every accepted annotation identifier would already have a ligand row.
+        reason = "binding_annotations_without_ligand_identity"
+    elif (
+        key == "binding_affinities"
+        and not rows
+        and any(item["measurements"] for item in report["items"])
+    ):
+        reason = "no_kd_or_ki_in_retained_measurements"
     return PropertyAnswer(
         value if value or status == "not_stated" else None,
         _citations_for(card, pin, readings.deck, key, rows, report) if cite else [],
         status=status,
         coverage=coverage,
+        reason=reason,
         selection_rule=rule,
     )

@@ -3,8 +3,7 @@
 import argparse
 from pathlib import Path
 
-from sabueso import list_properties
-from sabueso.core.molecular_properties import PROPERTIES
+from sabueso import describe_property, list_properties
 
 PAGE = Path(__file__).resolve().parents[1] / "docs/content/user/decks.md"
 START = "<!-- BEGIN GENERATED PROPERTY CENSUS -->"
@@ -20,28 +19,37 @@ def render_page(page):
         label = "Card" if category == "cards" else "Tile"
         for kind, names in types.items():
             lines.append(f"#### `{kind}` {label}s\n\n")
-            if label == "Card":
-                direct = list_properties(direct=True, card_type=kind)
-                flags = ", ".join(f"`{name}`" for name in direct)
-                lines.append(f"Available through `sab.get` — {flags or 'none'}.\n\n")
             if names:
-                lines.append(
-                    "| Property | Default value per subject | Alias | Shortcut |\n"
-                    "| --- | --- | --- | --- |\n"
-                )
-                for name in names:
-                    definition = PROPERTIES[name]
-                    aliases = ", ".join(f"`{alias}`" for alias in definition.aliases)
-                    shortcut = (
-                        f"tile.get({name}=True)"
-                        if label == "Tile"
-                        else definition.shortcut
-                    )
-                    shortcut = f"`{shortcut}`" if shortcut else ""
+                scope = {"card_type" if label == "Card" else "tile_type": kind}
+                if label == "Card":
                     lines.append(
-                        f"| `{name}` | {definition.description} | {aliases}"
-                        f" | {shortcut} |\n"
+                        "| Property | Default value per subject | Direct sources | Enrichment by flag | Shortcut |\n"
+                        "| --- | --- | --- | --- | --- |\n"
                     )
+                else:
+                    lines.append(
+                        "| Property | Default value per subject | Sources |\n| --- | --- | --- |\n"
+                    )
+                for name in names:
+                    info = describe_property(name, **scope)
+                    flags = ", ".join(f"`{key}`" for key in (name, *info["aliases"]))
+                    row = [flags, info["description"]]
+                    if label == "Card":
+                        added = ", ".join(info["enrichment_sources"])
+                        if info["enrichment"] and not added:
+                            added = "Core"
+                        if info["client"]:
+                            added = f"Supply `{info['client']}`"
+                        row.extend(
+                            [
+                                ", ".join(info["direct_sources"]) or "—",
+                                added or "—",
+                                f"`{info['shortcut']}`" if info["shortcut"] else "",
+                            ]
+                        )
+                    else:
+                        row.append(", ".join(info["sources"]))
+                    lines.append("| " + " | ".join(row) + " |\n")
             else:
                 lines.append("The census for this type is empty.\n")
             lines.append("\n")

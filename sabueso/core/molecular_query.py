@@ -535,6 +535,13 @@ class MolecularQuery:
             solubility_conditions(keys, solvent, temperature),
         )
 
+    @arg_digest()
+    def describe_property(self, property_name):
+        """Describe a getter in the scope of this bound query."""
+        from .property_catalog import describe
+
+        return describe(property_name, self._category, self._kind)
+
     def list_properties(self, *, include_aliases=False):
         """Return the property names admitted by this bound query."""
         return property_names(
@@ -671,6 +678,12 @@ class MolecularQuery:
                 and self._policy == "acquire_missing"
             ):
                 answer = self._acquire_pdb_entry(subject, reader, cite)
+            if cite and answer.coverage and subject.kind == "protein":
+                from .property_explanation import request_gaps
+
+                gaps = request_gaps(subject.value, answer.coverage)
+                if gaps:
+                    answer = replace(answer, request_gaps=gaps)
             self._properties[cache_key] = answer
         return self._properties[cache_key]
 
@@ -761,6 +774,7 @@ class MolecularQuery:
             }
         return replace(
             deepcopy(answer),
+            property_name=key,
             value=value,
             binding=deepcopy(binding),
             subject_ref=subject.ref if subject else None,
@@ -773,6 +787,14 @@ class _FamilyQueries:
 
     def __init__(self, parent):
         self._parent = parent
+
+    @arg_digest()
+    def describe_property(self, property_name):
+        """Describe a getter admitted by this molecular family."""
+        from .property_catalog import describe
+
+        self.list_properties()
+        return describe(property_name, "cards", self.family)
 
     def list_properties(self, *, include_aliases=False):
         """Return the property names for this molecular family."""

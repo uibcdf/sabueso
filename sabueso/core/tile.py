@@ -190,6 +190,13 @@ class Tile:
         return get(self, **options)
 
     @arg_digest()
+    def describe_property(self, property_name):
+        """Describe a getter for this Tile kind."""
+        from .property_catalog import describe
+
+        return describe(property_name, "tiles", self.kind)
+
+    @arg_digest()
     def list_properties(self, *, include_aliases=False):
         """Return the scientific getter names for this Tile's kind."""
         from .molecular_properties import property_names

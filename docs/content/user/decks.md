@@ -408,171 +408,206 @@ disease.get(synonyms=True, equivalent_ids=True)
 study.get(study_phases=True, study_enrollment=True, output="both")
 ```
 
+### How can I get a property?
+
+`describe_property` works wherever you can list properties. It reads the
+local catalogue, even on an empty Deck. No records or clients are opened.
+
+```python
+info = sab.describe_property("reported_ligands")
+print(info["direct"], info["direct_sources"])
+print(info["enrichment"], info["enrichment_sources"])
+print(info["additional_sources"], info["optional_inputs"])
+
+deck.proteins.describe_property("canonical_sequences")["name"]  # canonical_sequence
+deck.tile().describe_property("resolution")["requirements"]
+sab.describe_property("interfaces", tile_type="pdb_assembly")["sources"]
+```
+
+Use `card_type=` or `tile_type=` to narrow a shared name. For example,
+protein `interfaces` uses PDBe-KB. An assembly Tile reads PDBePISA records.
+The dictionary also gives the description, aliases, shortcut, applicable
+types and whether the reader supports positional placement.
+
+1. **Read a capture.** Use `card.get(..., output="both")` and
+   [`answer.explain()`](bioactivities.md#why-is-the-ligand-list-empty)
+   to check what is present. The descriptor's `sources` field names typical
+   providers. The actual citations are in `answer.sources`.
+2. **Plan an extension.** If `info["enrichment"]` is a dictionary,
+   pass it to `card.plan_enrichment(**info["enrichment"])` on the matching
+   `enrichment_anchor`. Check `retained`, `acquire`, `sources` and `blocked`.
+   For a Deck, select matching Cards with `card_type=` or `member_indices=`.
+   Apply the plan with `enrich` to obtain a new revision.
+3. **Check other inputs.** When `enrichment` is `None`, the getter flag itself
+   cannot plan a source request. Check `requirements`, `client` and
+   `additional_sources` for separate options. For example, a captured
+   solubility read needs a PubChem CID and a BigSolDB client.
+
+The tables below list the canonical flag first, followed by any aliases.
+**Direct sources** shows the normal property route through `sab.get`.
+Input identification may need other records. **Enrichment by flag** lists
+the requested providers. Core means a UniProt Card already carries the
+entry used by the reader. A dash means that route is unavailable.
+Actual calls depend on the identity, retained records, source terms and
+archive policy.
+
 <!-- BEGIN GENERATED PROPERTY CENSUS -->
 
 #### `protein` Cards
 
-Available through `sab.get` — `canonical_sequence`, `annotated_binding_sites`, `annotated_active_sites`, `sequence_changes`, `name`, `organism`, `taxon_id`, `pdb_entries`, `uniprot_accession`, `q_biolip_sites`, `road_sites`, `reaction_participants`, `reaction_ligand_links`, `enzyme_kinetics`, `enzyme_modulators`, `activity_regulation`, `catalytic_activity`, `ligand_effects`, `inhibitors`, `activators`, `binding_sites`, `reported_ligands`, `ligand_measurements`, `binding_affinities`, `mutation_effects`, `site_mutations`, `interface_mutations`, `kinetic_participants`, `functional_effects`, `subcellular_locations`, `isoforms`, `oligomeric_state`, `biological_assemblies`, `interfaces`.
-
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `canonical_sequence` | Complete canonical amino acid sequence as a string. | `canonical_sequences` | `deck.proteins.canonical_sequences()` |
-| `supplied_sequence` | Normalized amino acid sequence of the explicitly supplied FASTA record. |  |  |
-| `annotated_binding_sites` | List of source-reported binding sites with native placements when verified. |  | `deck.proteins.annotated_binding_sites()` |
-| `annotated_active_sites` | Source-reported catalytic residues and their roles, with native placements when verified. |  | `deck.proteins.annotated_active_sites()` |
-| `sequence_changes` | List of reported natural variants and experimental mutagenesis, with native placements when verified. |  | `deck.proteins.sequence_changes()` |
-| `name` | The preferred name of the molecular entity or disease in the capture. |  |  |
-| `organism` | The source-reported scientific name of the protein's organism. |  |  |
-| `taxon_id` | The reported NCBI taxonomy identifier as an integer. |  |  |
-| `pdb_entries` | List of retained PDB entry references with the sources for each association. |  |  |
-| `uniprot_accession` | The UniProt accession attached to the protein Card. |  |  |
-| `refseq_accession` | The exact RefSeq protein accession and version. |  |  |
-| `q_biolip_sites` | Q-BioLiP assembly sites for one accession, with ligand instances, relevance and both residue axes. |  | `deck.proteins.q_biolip_sites()` |
-| `road_sites` | ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class. |  | `deck.proteins.road_sites()` |
-| `reaction_participants` | Rhea participants per UniProt reaction reference, with side, stoichiometry and explicitly supported roles. |  | `deck.proteins.reaction_participants()` |
-| `reaction_ligand_links` | Reaction participants with independently reported sites and direct measurements linked by exact chemical identity. |  | `deck.proteins.reaction_ligand_links()` |
-| `enzyme_kinetics` | SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs. |  | `deck.proteins.enzyme_kinetics()` |
-| `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. |  | `deck.proteins.enzyme_modulators()` |
-| `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. |  | `deck.proteins.activity_regulation()` |
-| `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. |  | `deck.proteins.catalytic_activity()` |
-| `ligand_effects` | Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites. |  | `deck.proteins.ligand_effects()` |
-| `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. |  | `deck.proteins.inhibitors()` |
-| `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. |  | `deck.proteins.activators()` |
-| `binding_sites` | Source-specific binding annotations, ligand sites and deposit instances with their original residue axes and ligand context. |  | `deck.proteins.binding_sites()` |
-| `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. |  | `deck.proteins.reported_ligands()` |
-| `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. |  | `deck.proteins.ligand_measurements()` |
-| `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. |  | `deck.proteins.binding_affinities()` |
-| `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. |  | `deck.proteins.mutation_effects()` |
-| `site_mutations` | Sequence changes with overlapping binding, active and family sites on the verified canonical sequence. |  | `deck.proteins.site_mutations()` |
-| `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. |  | `deck.proteins.interface_mutations()` |
-| `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. |  | `deck.proteins.kinetic_participants()` |
-| `variant_references` | Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions. |  | `deck.proteins.variant_references()` |
-| `site_effects` | Deposited ligand instances, their primary publications and any explicitly curated site effects. |  | `deck.proteins.site_effects()` |
-| `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. |  | `deck.proteins.catalytic_comparisons()` |
-| `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. |  | `deck.proteins.functional_effects()` |
-| `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. |  |  |
-| `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. |  |  |
-| `oligomeric_state` | Reported protein subunit statements with exact recognized states and counts. |  | `deck.proteins.oligomeric_state()` |
-| `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. |  | `deck.proteins.biological_assemblies()` |
-| `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. |  | `deck.proteins.interfaces()` |
+| Property | Default value per subject | Direct sources | Enrichment by flag | Shortcut |
+| --- | --- | --- | --- | --- |
+| `canonical_sequence`, `canonical_sequences` | Complete canonical amino acid sequence as a string. | UniProt | Core | `deck.proteins.canonical_sequences()` |
+| `supplied_sequence` | Normalized amino acid sequence of the explicitly supplied FASTA record. | — | — |  |
+| `annotated_binding_sites` | List of source-reported binding sites with native placements when verified. | UniProt | Core | `deck.proteins.annotated_binding_sites()` |
+| `annotated_active_sites` | Source-reported catalytic residues and their roles, with native placements when verified. | UniProt | Core | `deck.proteins.annotated_active_sites()` |
+| `sequence_changes` | List of reported natural variants and experimental mutagenesis, with native placements when verified. | UniProt | Core | `deck.proteins.sequence_changes()` |
+| `name` | The preferred name of the molecular entity or disease in the capture. | UniProt | — |  |
+| `organism` | The source-reported scientific name of the protein's organism. | UniProt | — |  |
+| `taxon_id` | The reported NCBI taxonomy identifier as an integer. | UniProt | — |  |
+| `pdb_entries` | List of retained PDB entry references with the sources for each association. | UniProt | — |  |
+| `uniprot_accession` | The UniProt accession attached to the protein Card. | UniProt | — |  |
+| `refseq_accession` | The exact RefSeq protein accession and version. | — | — |  |
+| `q_biolip_sites` | Q-BioLiP assembly sites for one accession, with ligand instances, relevance and both residue axes. | UniProt, Q-BioLiP | Q-BioLiP | `deck.proteins.q_biolip_sites()` |
+| `road_sites` | ROAD sites by ligand instance, with PDB residues, distance quantities and geometric class. | UniProt, ROAD | ROAD | `deck.proteins.road_sites()` |
+| `reaction_participants` | Rhea participants per UniProt reaction reference, with side, stoichiometry and explicitly supported roles. | UniProt, Rhea | Rhea | `deck.proteins.reaction_participants()` |
+| `reaction_ligand_links` | Reaction participants with independently reported sites and direct measurements linked by exact chemical identity. | UniProt, Rhea, PDBe-KB, ChEMBL, BindingDB, UniChem | Rhea, PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reaction_ligand_links()` |
+| `enzyme_kinetics` | SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs. | UniProt, SABIO-RK | SABIO-RK | `deck.proteins.enzyme_kinetics()` |
+| `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. | UniProt, BRENDA | BRENDA | `deck.proteins.enzyme_modulators()` |
+| `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. | UniProt | Core | `deck.proteins.activity_regulation()` |
+| `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. | UniProt | Core | `deck.proteins.catalytic_activity()` |
+| `ligand_effects` | Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.ligand_effects()` |
+| `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.inhibitors()` |
+| `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.activators()` |
+| `binding_sites` | Source-specific binding annotations, ligand sites and deposit instances with their original residue axes and ligand context. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
+| `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reported_ligands()` |
+| `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.ligand_measurements()` |
+| `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.binding_affinities()` |
+| `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. | UniProt | Core | `deck.proteins.mutation_effects()` |
+| `site_mutations` | Sequence changes with overlapping binding, active and family sites on the verified canonical sequence. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.site_mutations()` |
+| `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. | UniProt, SKEMPI | SKEMPI | `deck.proteins.interface_mutations()` |
+| `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. | UniProt, SABIO-RK | SABIO-RK | `deck.proteins.kinetic_participants()` |
+| `variant_references` | Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions. | — | — | `deck.proteins.variant_references()` |
+| `site_effects` | Deposited ligand instances, their primary publications and any explicitly curated site effects. | — | — | `deck.proteins.site_effects()` |
+| `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. | — | — | `deck.proteins.catalytic_comparisons()` |
+| `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. | UniProt, PDBe-KB, ChEMBL, BindingDB, BRENDA, UniChem | PDBe-KB, ChEMBL, BindingDB, BRENDA | `deck.proteins.functional_effects()` |
+| `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. | UniProt | — |  |
+| `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. | UniProt | — |  |
+| `oligomeric_state` | Reported protein subunit statements with exact recognized states and counts. | UniProt | — | `deck.proteins.oligomeric_state()` |
+| `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. | RCSB PDB | — | `deck.proteins.biological_assemblies()` |
+| `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.interfaces()` |
 
 #### `small_molecule` Cards
 
-Available through `sab.get` — `solubility`, `name`, `molecular_formula`, `inchikey`, `isomeric_smiles`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `logp`, `pubchem_cid`, `inchi`, `connectivity_smiles`, `rotatable_bonds`, `molar_solubility`, `chembl_id`, `aromatic_rings`, `chebi_id`, `chemical_classes`, `chemical_roles`.
-
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `solubility` | List of experimental solute mole fractions with solvent, temperature and publication from a supplied BigSolDB 2.0 snapshot. |  | `deck.small_molecules.solubility(bigsoldb_client=client)` |
-| `name` | The preferred name of the molecular entity or disease in the capture. |  |  |
-| `molecular_formula` | The reported molecular formula as text. |  |  |
-| `inchikey` | The reported InChIKey. |  |  |
-| `isomeric_smiles` | The SMILES from the stored isomeric representation field. |  |  |
-| `molecular_weight` | The reported molecular weight as a quantity in daltons. |  |  |
-| `tpsa` | The reported topological polar surface area as a quantity in square angstroms. |  |  |
-| `hydrogen_bond_donors` | The reported number of hydrogen-bond donors as an integer. |  |  |
-| `hydrogen_bond_acceptors` | The reported number of hydrogen-bond acceptors as an integer. |  |  |
-| `logp` | List of reported dimensionless logP values and their methods, with separate source support. |  |  |
-| `pubchem_cid` | The retained PubChem compound identifier as text. |  |  |
-| `inchi` | The source-reported InChI representation. |  |  |
-| `connectivity_smiles` | The source's connectivity SMILES, without stereochemical assignment. |  |  |
-| `rotatable_bonds` | List of rotatable bond counts with the method for each count. |  |  |
-| `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. |  | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
-| `chembl_id` | The retained ChEMBL molecule identifier. |  |  |
-| `aromatic_rings` | The reported aromatic ring count. |  |  |
-| `chebi_id` | The retained ChEBI accession. |  |  |
-| `chemical_classes` | ChEBI classes with verified membership for this chemical identity. |  |  |
-| `chemical_roles` | ChEBI roles with reported categories and direct or inherited assignment when supported. |  |  |
+| Property | Default value per subject | Direct sources | Enrichment by flag | Shortcut |
+| --- | --- | --- | --- | --- |
+| `solubility` | List of experimental solute mole fractions with solvent, temperature and publication from a supplied BigSolDB 2.0 snapshot. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.solubility(bigsoldb_client=client)` |
+| `name` | The preferred name of the molecular entity or disease in the capture. | PubChem | — |  |
+| `molecular_formula` | The reported molecular formula as text. | PubChem, PDB CCD | — |  |
+| `inchikey` | The reported InChIKey. | PubChem, PDB CCD | — |  |
+| `isomeric_smiles` | The SMILES from the stored isomeric representation field. | PubChem | — |  |
+| `molecular_weight` | The reported molecular weight as a quantity in daltons. | PubChem, PDB CCD | — |  |
+| `tpsa` | The reported topological polar surface area as a quantity in square angstroms. | PubChem | — |  |
+| `hydrogen_bond_donors` | The reported number of hydrogen-bond donors as an integer. | PubChem | — |  |
+| `hydrogen_bond_acceptors` | The reported number of hydrogen-bond acceptors as an integer. | PubChem | — |  |
+| `logp` | List of reported dimensionless logP values and their methods, with separate source support. | PubChem | — |  |
+| `pubchem_cid` | The retained PubChem compound identifier as text. | PubChem | PubChem |  |
+| `inchi` | The source-reported InChI representation. | PubChem, PDB CCD | — |  |
+| `connectivity_smiles` | The source's connectivity SMILES, without stereochemical assignment. | PubChem | PubChem |  |
+| `rotatable_bonds` | List of rotatable bond counts with the method for each count. | PubChem | — |  |
+| `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
+| `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
+| `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
+| `chebi_id` | The retained ChEBI accession. | PubChem, UniChem, ChEBI | ChEBI |  |
+| `chemical_classes` | ChEBI classes with verified membership for this chemical identity. | PubChem, UniChem, ChEBI | ChEBI |  |
+| `chemical_roles` | ChEBI roles with reported categories and direct or inherited assignment when supported. | PubChem, UniChem, ChEBI | ChEBI |  |
 
 #### `peptide` Cards
 
-Available through `sab.get` — none.
-
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. |  |  |
-| `observed_sequences` | List of observed peptide sequences with the input chain indices, labels and projection rules. |  |  |
+| Property | Default value per subject | Direct sources | Enrichment by flag | Shortcut |
+| --- | --- | --- | --- | --- |
+| `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. | — | — |  |
+| `observed_sequences` | List of observed peptide sequences with the input chain indices, labels and projection rules. | — | — |  |
 
 #### `molecular_entity` Cards
 
-Available through `sab.get` — none.
-
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. |  |  |
-| `component_id` | The reported chemical component code when the declaration includes one. |  |  |
+| Property | Default value per subject | Direct sources | Enrichment by flag | Shortcut |
+| --- | --- | --- | --- | --- |
+| `entity_declaration` | The captured entity declaration with its source identifiers and reported instances. | — | — |  |
+| `component_id` | The reported chemical component code when the declaration includes one. | — | — |  |
 
 #### `pdb_entry` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `resolution` | List of deposited resolution quantities with units. |  | `tile.get(resolution=True)` |
-| `experimental_methods` | List of experimental method names in deposited order. |  | `tile.get(experimental_methods=True)` |
-| `deposition_date` | The original PDB deposition date as an ISO calendar date. |  | `tile.get(deposition_date=True)` |
-| `primary_citation` | The PDB entry's reported primary citation record, including identifiers and authors when supplied. |  | `tile.get(primary_citation=True)` |
-| `assembly_refs` | List of unambiguous PDB assembly references in deposited order. |  | `tile.get(assembly_refs=True)` |
-| `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. |  | `tile.get(biological_assemblies=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `resolution` | List of deposited resolution quantities with units. | RCSB PDB |
+| `experimental_methods` | List of experimental method names in deposited order. | RCSB PDB |
+| `deposition_date` | The original PDB deposition date as an ISO calendar date. | RCSB PDB |
+| `primary_citation` | The PDB entry's reported primary citation record, including identifiers and authors when supplied. | RCSB PDB |
+| `assembly_refs` | List of unambiguous PDB assembly references in deposited order. | RCSB PDB |
+| `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. | RCSB PDB |
 
 #### `disease` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `name` | The preferred name of the molecular entity or disease in the capture. |  | `tile.get(name=True)` |
-| `definition` | The reported disease definition with its references when supplied. |  | `tile.get(definition=True)` |
-| `synonyms` | List of reported disease synonyms with their original synonym types. |  | `tile.get(synonyms=True)` |
-| `equivalent_ids` | List of identifiers the source declares equivalent to the disease. |  | `tile.get(equivalent_ids=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `name` | The preferred name of the molecular entity or disease in the capture. | MONDO |
+| `definition` | The reported disease definition with its references when supplied. | MONDO |
+| `synonyms` | List of reported disease synonyms with their original synonym types. | MONDO |
+| `equivalent_ids` | List of identifiers the source declares equivalent to the disease. | MONDO |
 
 #### `pdb_assembly` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `assembly_details` | The deposited assembly description and oligomeric details. |  | `tile.get(assembly_details=True)` |
-| `assembly_generators` | The deposited generator records with chain lists and operator expressions. |  | `tile.get(assembly_generators=True)` |
-| `assembly_operators` | The deposited assembly operator records in source order. |  | `tile.get(assembly_operators=True)` |
-| `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. |  | `tile.get(interfaces=True)` |
-| `pisa_summary` | The captured PDBePISA assembly summary with computed surface area and interface count. |  | `tile.get(pisa_summary=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `assembly_details` | The deposited assembly description and oligomeric details. | RCSB PDB |
+| `assembly_generators` | The deposited generator records with chain lists and operator expressions. | RCSB PDB |
+| `assembly_operators` | The deposited assembly operator records in source order. | RCSB PDB |
+| `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. | PDBePISA |
+| `pisa_summary` | The captured PDBePISA assembly summary with computed surface area and interface count. | PDBePISA |
 
 #### `interface` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `interface_context` | Source, PISA version, native interface ID and exact assembly capture. |  | `tile.get(interface_context=True)` |
-| `interface_participants` | Both reported participants in source order, with molecule and chain identifiers. |  | `tile.get(interface_participants=True)` |
-| `interface_area` | PDBePISA area for the selected interface as a physical quantity. |  | `tile.get(interface_area=True)` |
-| `contact_counts` | Reported contact counts by PDBePISA category, including zeros. |  | `tile.get(contact_counts=True)` |
-| `contacts` | Atom pairs and distance quantities by PDBePISA contact category. |  | `tile.get(contacts=True)` |
-| `residue_surfaces` | All reported participant residues with accessible and buried surface areas, including zero burial. |  | `tile.get(residue_surfaces=True)` |
-| `buried_residues` | Participant residues with strictly positive reported PDBePISA burial, in source order. |  | `tile.get(buried_residues=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `interface_context` | Source, PISA version, native interface ID and exact assembly capture. | PDBePISA |
+| `interface_participants` | Both reported participants in source order, with molecule and chain identifiers. | PDBePISA |
+| `interface_area` | PDBePISA area for the selected interface as a physical quantity. | PDBePISA |
+| `contact_counts` | Reported contact counts by PDBePISA category, including zeros. | PDBePISA |
+| `contacts` | Atom pairs and distance quantities by PDBePISA contact category. | PDBePISA |
+| `residue_surfaces` | All reported participant residues with accessible and buried surface areas, including zero burial. | PDBePISA |
+| `buried_residues` | Participant residues with strictly positive reported PDBePISA burial, in source order. | PDBePISA |
 
 #### `prediction_confidence` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `global_confidence` | Global model confidence scores declared by the prediction artifacts. |  | `tile.get(global_confidence=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `global_confidence` | Global model confidence scores declared by the prediction artifacts. | AlphaFold DB, AlphaFold 3 |
 
 #### `publication` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `title` | The reported article title or the registry's brief study title as text. |  | `tile.get(title=True)` |
-| `journal` | The reported journal name or abbreviation as text. |  | `tile.get(journal=True)` |
-| `publication_year` | The reported publication year as an integer. |  | `tile.get(publication_year=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `title` | The reported article title or the registry's brief study title as text. | Europe PMC, ChEMBL |
+| `journal` | The reported journal name or abbreviation as text. | Europe PMC, ChEMBL |
+| `publication_year` | The reported publication year as an integer. | Europe PMC, ChEMBL |
 
 #### `assay` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `assay_organism` | The organism named in the assay record. |  | `tile.get(assay_organism=True)` |
-| `assay_confidence_score` | The ChEMBL confidence score for the reported assay-to-target assignment. |  | `tile.get(assay_confidence_score=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `assay_organism` | The organism named in the assay record. | ChEMBL |
+| `assay_confidence_score` | The ChEMBL confidence score for the reported assay-to-target assignment. | ChEMBL |
 
 #### `clinical_study` Tiles
 
-| Property | Default value per subject | Alias | Shortcut |
-| --- | --- | --- | --- |
-| `title` | The reported article title or the registry's brief study title as text. |  | `tile.get(title=True)` |
-| `study_status` | The clinical registry's reported overall study status. |  | `tile.get(study_status=True)` |
-| `study_conditions` | The clinical registry's reported conditions in source order. |  | `tile.get(study_conditions=True)` |
-| `study_phases` | List of clinical study phases as reported by the registry. |  | `tile.get(study_phases=True)` |
-| `study_enrollment` | The reported participant count and enrollment type, such as actual or estimated. |  | `tile.get(study_enrollment=True)` |
+| Property | Default value per subject | Sources |
+| --- | --- | --- |
+| `title` | The reported article title or the registry's brief study title as text. | ClinicalTrials.gov |
+| `study_status` | The clinical registry's reported overall study status. | ClinicalTrials.gov |
+| `study_conditions` | The clinical registry's reported conditions in source order. | ClinicalTrials.gov |
+| `study_phases` | List of clinical study phases as reported by the registry. | ClinicalTrials.gov |
+| `study_enrollment` | The reported participant count and enrollment type, such as actual or estimated. | ClinicalTrials.gov |
 
 <!-- END GENERATED PROPERTY CENSUS -->
 

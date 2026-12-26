@@ -10,12 +10,12 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 ### Consolidation after the December 26 review
 
 Keep the [audit regressions](CHECKPOINT.md#december-26-audit-follow-up)
-as controls. Next, align property discovery with the direct, captured
-and enrichment routes. Distinguish a property already on the Card,
-one requiring an acquisition and one requiring an independent input.
-Show requested coverage and remaining sources for empty ligand answers.
+and [property discovery controls](CHECKPOINT.md#property-discovery-and-incomplete-answers)
+as the baseline. The public catalogue now distinguishes captured and
+direct lookup, enrichment by property and independent inputs. A detailed
+answer explains the checked scope and recorded request gaps.
 
-Extend the recognition controls below across direct queries, native
+Next, extend the recognition controls below across direct queries, native
 Deck construction, captured getters and `find_molecules`. Check the
 same molecular forms and conflicts before widening chemical recognition.
 Use the [TcTIM forms](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)

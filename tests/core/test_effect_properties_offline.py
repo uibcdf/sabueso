@@ -192,6 +192,10 @@ def test_missing_archive_request_cannot_turn_a_partial_reading_into_known():
     )
     answer = c.proteins.inhibitors(output="both")
     assert answer.status == "partial" and len(answer.value) == 4
+    report = answer.explain()
+    assert report["request_gaps"][0]["reason"] == "not_archived"
+    assert report["unchecked_in_enrichment"] == ["ChEMBL"]
+    assert report["unchecked_outside_enrichment"] == ["SABIO-RK"]
     assert c.proteins.activators(output="both").status == "partial"
 
 
@@ -210,6 +214,11 @@ def test_direct_roles_preserve_success_after_source_failure():
             brenda_client=Broken(),
         )
     assert answer.status == "partial" and len(answer.value) == 9
+    report = answer.explain()
+    assert report["cited_sources"] == ["ChEMBL"]
+    assert report["coverage_by_state"]["unavailable"] == ["BRENDA"]
+    assert report["request_gaps"][0]["detail"] == "Example failed source"
+    assert report["separate_options"] == {"SABIO-RK": "sabio_rk"}
     assert all(r["source"] == "ChEMBL" for r in answer.value)
     assert any(
         r["source"] == "BRENDA" and r["state"] == "unavailable" for r in answer.coverage

@@ -57,6 +57,11 @@ Scientific getters use an ArgDigest keyword domain and scoped alias declarations
 derived from the property census. The shared query validates Boolean flags against
 the declared type before evaluation, including when optional digestion is skipped.
 `card_type` and `tile_type` accept their exact type vocabularies.
+`describe_property(property_name)` uses the same subject type checks,
+canonical flags and scoped aliases. The name digester rejects empty and
+non-text inputs before flag validation. The public function accepts one
+optional type selector. A bound query, family, Card or Tile supplies its
+own scope. A Deck accepts an optional `card_type`.
 The scientific `resolution` flag uses the common Boolean check. The
 `ambiguity_deck()` argument of the same name requires an `EntityResolution`.
 Literal Card field paths keep their original dispatch.

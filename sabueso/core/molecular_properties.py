@@ -50,6 +50,14 @@ class PropertyAnswer:
     member_indices: tuple[int, ...] = ()
     reason: str | None = None
     selection_rule: Any = None
+    property_name: str | None = None
+    request_gaps: tuple[dict, ...] = ()
+
+    def explain(self):
+        """Summarize this cell's status, supporting sources and unchecked scope locally."""
+        from .property_explanation import explain
+
+        return explain(self)
 
 
 def _assertions(store, ids):
@@ -1113,7 +1121,7 @@ def solubility(card, pin, *, cite, client=None, conditions=None, molar=False):
     from .quantities import to_quantity
 
     if client is None:
-        return PropertyAnswer(status="not_queried")
+        return PropertyAnswer(status="not_queried", reason="BigSolDB_not_configured")
     path = "identifiers.pubchem"
     node = card.get(path) or {}
     cid = node.get("value")

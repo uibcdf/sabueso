@@ -63,7 +63,7 @@ from sabueso.tools.get import get
 from sabueso.tools.literature import extract_literature_mentions
 from sabueso.tools.navigate import expand, expand_associations
 from sabueso.tools.packet import knowledge_packet
-from sabueso.tools.query import list_properties, query
+from sabueso.tools.query import describe_property, list_properties, query
 from sabueso.tools.resolve import get_card, resolve
 from sabueso.tools.tile import get_tile
 
@@ -95,6 +95,7 @@ __all__ = [
     "get_prediction_confidence",
     "query",
     "list_properties",
+    "describe_property",
     "Tile",
     "KnowledgeQuery",
     "KnowledgePacket",

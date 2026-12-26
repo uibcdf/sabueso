@@ -264,6 +264,13 @@ class Deck:
         return get(self, **options)
 
     @arg_digest()
+    def describe_property(self, property_name, *, card_type=None):
+        """Describe a molecular getter without opening individual Deck members."""
+        from .property_catalog import describe
+
+        return describe(property_name, "cards", card_type)
+
+    @arg_digest()
     def list_properties(self, *, card_type=None, include_aliases=False):
         """Return the molecular getter names for the Deck or specified Card type."""
         from .molecular_properties import property_names

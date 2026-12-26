@@ -114,14 +114,14 @@ def _form(msm, system):
 
 
 def _output(keys, rows, indices, scalar, output, return_indices):
-    def project(answer):
+    def project(key, answer):
         return deepcopy(
             getattr(answer, {"value": "value", "source": "sources"}[output])
             if output != "both"
-            else answer
+            else replace(answer, property_name=key)
         )
 
-    columns = {key: [project(row[key]) for row in rows] for key in keys}
+    columns = {key: [project(key, row[key]) for row in rows] for key in keys}
     if scalar:
         columns = {key: col[0] for key, col in columns.items()}
     payload = columns[keys[0]] if len(keys) == 1 else columns

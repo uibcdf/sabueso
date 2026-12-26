@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Property discovery and request coverage
+
+Run [the catalogue tests](../tests/core/test_property_catalog_offline.py)
+and [effect projections](../tests/core/test_effect_properties_offline.py)
+through the offline receptor. Match every scoped description to its getter
+and each advertised request to the protein or small-molecule planner.
+Check aliases, empty collections, separate client inputs, terms exclusions,
+per-area replay misses, mixed targets and independent repeated cells.
+Compare TcTIM before and after explicit enrichment and with BindingDB alone.
+Keep ligand labels distinct from identities and IC50 distinct from Kd and Ki.
+
+For routing changes include the molecular query, direct lookup, knowledge
+state, enrichment, affected report and property history tests. Regenerate the
+reference with `python -m tools.property_census --write`. Check it with
+`python -m tools.property_census --check` and the strict Sphinx build.
+
 ## December audit regressions
 
 For captured assignments run `test_native_recognition_offline.py`,
