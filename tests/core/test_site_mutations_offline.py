@@ -209,6 +209,9 @@ def test_unverified_changes_cannot_match_an_equal_number_or_reach_a_native_copy(
         valid, mismatch, uncertain = answer.value
         assert valid["binding_sites"] and valid["placements"][0]["status"] == "placed"
         assert valid["placements"][0]["molecule_index"] == i
+        for site in valid["binding_sites"]:
+            matched = [p for p in site["placements"] if p["reference_position"] == 14]
+            assert matched == valid["placements"]
         assert mismatch["site_comparison"]["reason"] == "original_sequence_mismatch"
         assert (
             uncertain["site_comparison"]["reason"] == "change_not_on_verified_reference"

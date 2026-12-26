@@ -113,6 +113,7 @@ def projections(tile, container, atoms, by_id, selected, card_for):
                 "status": "verified",
                 "identifier": target["subject_ref"],
                 "entity_id": chain["entity_id"],
+                "auth_asym_id": chain["auth_asym_ids"][0],
                 "reference_sequence": sequence,
                 "groups": {
                     row["reference_position"]: (row["group_index"], row["chain_index"])

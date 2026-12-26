@@ -784,19 +784,19 @@ class MolecularQuery:
             return deepcopy(answer.sources)
         value = deepcopy(answer.value)
         if value and definition.positional and binding is not None:
-            coordinate = binding["coordinate"]
-            if coordinate is not None:
-                canonical = self._read("canonical_sequence", subject, False).value
-                if canonical != coordinate["reference_sequence"]:
-                    coordinate = None
-            placement_binding = {**binding, "coordinate": coordinate}
-            for item in value:
-                native.place(
-                    item,
-                    placement_binding,
-                    binding["molecule_index"],
-                    self._scope.selected_groups,
-                )
+            canonical = (
+                self._read("canonical_sequence", subject, False).value
+                if binding["coordinate"] is not None
+                else None
+            )
+            native.place_property(
+                definition,
+                value,
+                binding,
+                self._scope.selected_groups,
+                canonical,
+                card=subject.value,
+            )
         if output == "value":
             return value
         if binding is not None and binding["coordinate"] is not None:

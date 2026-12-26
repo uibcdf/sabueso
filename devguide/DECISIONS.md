@@ -1,5 +1,22 @@
 # Sabueso — Decision Log
 
+## Separate sequence positions from deposited contacts (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), declare which
+getter rows and nested binding sites carry positions. Apply the same
+verified coordinate map to detached copies on the direct and captured
+paths. The assay, reaction or role never inherits the site's residue axis.
+An explicit protein assignment alone cannot verify a coordinate map.
+
+Preserve the existing reference projection in `placements`. For an RCSB
+instance, `deposited_ligand_contact_placement@1` also indexes every
+original contact. Require a verified contact statement, identified ligand
+instance, matching deposit and revision, unambiguous author chain and
+matching entity, label chain, accession and construct position. Keep
+unplaced observations and their reasons. The
+[1SUX control](CHECKPOINT.md#binding-sites-on-individual-protein-copies)
+shows why both readings matter for an interchain site.
+
 ## Compare sites per tested chemical record (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), retain the

@@ -169,20 +169,14 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
         )
     if answer.value and PROPERTIES[key].positional:
         value = deepcopy(answer.value)
-        verified = coordinate
-        if (
-            coordinate
-            and protein.assigned("canonical_sequence", accession).value
-            != coordinate["reference_sequence"]
-        ):
-            verified = None
-        for item in value:
-            native.place(
-                item,
-                {**binding, "coordinate": verified},
-                binding["molecule_index"],
-                binding["selected_groups"],
-            )
+        canonical = (
+            protein.assigned("canonical_sequence", accession).value
+            if coordinate is not None
+            else None
+        )
+        native.place_property(
+            PROPERTIES[key], value, binding, binding["selected_groups"], canonical
+        )
         answer = replace(answer, value=value)
     details = {k: v for k, v in binding.items() if k != "selected_groups"}
     if coordinate is not None:

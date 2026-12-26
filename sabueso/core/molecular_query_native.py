@@ -697,6 +697,19 @@ def coordinate_summary(coordinate):
     }
 
 
+def place_property(definition, rows, binding, selected_groups, canonical, *, card=None):
+    """Project detached annotations only against the verified sequence of this copy."""
+    coordinate = binding.get("coordinate")
+    if coordinate is not None and canonical != coordinate["reference_sequence"]:
+        binding = {**binding, "coordinate": None}
+    for item in definition.positional_items(rows):
+        place(item, binding, binding["molecule_index"], selected_groups)
+        if item.get("contact_rule") == "rcsb_ligand_contacts@1":
+            from .ligand_contact_placement import contact_placements
+
+            item["contact_placements"] = contact_placements(item, binding, card)
+
+
 def place(item, binding, molecule, selected_groups):
     coord = binding.get("coordinate")
     positions = item["positions"]

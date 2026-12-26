@@ -21,10 +21,13 @@ now span direct queries, native Deck construction, captured getters and
 incompatible assignments and source disagreements.
 The [TcTIM comparison](CHECKPOINT.md#tested-ligands-and-independent-sites)
 now tracks exact links between measured compounds and site records.
-Next, check how a caller can follow an observed ligand in a molecular
-system to these records and locate the reported residues on each verified
-protein copy. Preserve unmapped positions and distinguish a site link
-from the measured assay's mechanism.
+The [native site controls](CHECKPOINT.md#binding-sites-on-individual-protein-copies)
+locate the reported residues on each verified protein copy and retain the
+deposited contacts on their original chains. The 1SUX component lookup
+finds BTS by code. Keep the incomplete native graph unresolved when
+checking a compound Card. A future comparison can test which deposited
+ligand occurrences have enough source information to verify the chemical
+form without relying on a component name.
 
 ### Protein sites, ligands and functional consequences
 

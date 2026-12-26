@@ -259,6 +259,11 @@ With `output="both"`, inspect
 when available for the per-copy ranges, the Card pin and the supporting
 assertion IDs. The same placement fields are available through `sab.get`.
 
+For [ligand queries](bioactivities.md#where-are-these-sites-in-my-system),
+inspect each record's `binding_sites`. Each site keeps its own `placements`.
+On an RCSB instance, `contact_placements` identifies the individual contacts
+that the original deposit supports on this copy.
+
 For a [partial reference](structures.md#compare-a-deposited-construct-with-a-protein-card),
 inspect `construct["reference_interval"]` before interpreting missing
 positions. In 1MO0, Q10657 position 1 is outside the declared mapping
@@ -479,9 +484,9 @@ archive policy.
 | `ligand_effects` | Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.ligand_effects()` |
 | `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.inhibitors()` |
 | `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.activators()` |
-| `binding_sites` | Source-specific binding annotations, ligand sites and deposit instances with their original residue axes and ligand context. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
+| `binding_sites` | Binding annotations, ligand sites and deposited instances, with separate placements for reference positions and reported contacts. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
 | `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reported_ligands()` |
-| `ligand_site_links` | ChEMBL and BindingDB measurements per tested record, with independent sites verified for the exact chemical form. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.ligand_site_links()` |
+| `ligand_site_links` | ChEMBL and BindingDB measurements per tested record, with sites for the exact chemical form and per-copy residue placements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.ligand_site_links()` |
 | `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.ligand_measurements()` |
 | `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.binding_affinities()` |
 | `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. | UniProt | Core | `deck.proteins.mutation_effects()` |
@@ -489,7 +494,7 @@ archive policy.
 | `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. | UniProt, SKEMPI | SKEMPI | `deck.proteins.interface_mutations()` |
 | `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. | UniProt, SABIO-RK | SABIO-RK | `deck.proteins.kinetic_participants()` |
 | `variant_references` | Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions. | — | — | `deck.proteins.variant_references()` |
-| `site_effects` | Deposited ligand instances, their primary publications and any explicitly curated site effects. | — | — | `deck.proteins.site_effects()` |
+| `site_effects` | Deposited ligand instances, their primary publications, curated effects and copy-specific placements of reported contacts. | — | — | `deck.proteins.site_effects()` |
 | `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. | — | — | `deck.proteins.catalytic_comparisons()` |
 | `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. | UniProt, PDBe-KB, ChEMBL, BindingDB, BRENDA, UniChem | PDBe-KB, ChEMBL, BindingDB, BRENDA | `deck.proteins.functional_effects()` |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. | UniProt | — |  |

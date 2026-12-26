@@ -356,6 +356,8 @@ Read `overlap_status` to distinguish `computed`, `partial` and `not_computed`.
 With a loaded system, `deck.proteins.binding_sites(molecular_system=molsys)`
 returns one list per selected protein copy. A placement locates a reported
 position on the sequence of that copy. It leaves occupancy unresolved.
+For an RCSB instance, [check the contacts on each copy](#where-are-these-sites-in-my-system)
+separately.
 
 To include assay context, request `ligand_measurements=True` alongside
 `binding_sites=True` in a direct query, or use a Card with those assays.
@@ -440,7 +442,8 @@ for row in human.value or []:
   Keep the individual assay and endpoint when reading a value.
 - `card.proteins.site_mutations()` reads the same local rows.
   `deck.proteins.site_mutations(molecular_system=molsys)` adds placements
-  for each change in the selected protein copies.
+  for each change and for its linked binding sites in the selected protein
+  copies. Each site's `matched` positions identify the overlap with the change.
 
 ## Which ligands have a reported site, activity or affinity?
 
@@ -531,6 +534,73 @@ records that need a different input, such as a ChEBI Card. Use
 `card.enrich(ligand_site_links=True)` to request the protein sources
 on a lighter Card. Select individual deposits separately for their
 contact instances.
+
+### Where are these sites in my system?
+
+Pass the ligand Deck from the previous example to a protein query on
+your molecular system. For the original 1TCD model you can start with
+the matching PDB Deck.
+
+```python
+import molsysmt as msm
+
+molsys = msm.convert("pdb_id:1TCD")
+deck = sab.get_deck("1TCD").enrich(card_type="protein", ligand_site_links=True)
+indices, copies = deck.proteins.ligand_site_links(
+    molecular_system=molsys, ligand_deck=chosen, return_indices=True
+)
+for index, records in zip(indices, copies):
+    for record in records or []:
+        for site in record["binding_sites"]:
+            if site["ligand_ref"] == "pdb.ligand:BTS":
+                print(index, record["molecule_ref"], site["placements"])
+```
+
+The same positions are available through `sab.get("1TCD", ligand_site_links=True,
+ligand_deck=chosen, selection=[0, 1])`. In the retained model, the three
+canonical positions reported for BTS give these zero-based MolSysMT groups.
+
+| UniProt position | Construct position | Group on molecule 0 (A) | Group on molecule 1 (B) |
+| --- | --- | --- | --- |
+| 71 | 69 | 67 | 316 |
+| 75 | 73 | 71 | 320 |
+| 102 | 100 | 98 | 347 |
+
+These positions locate a site reported in 1SUX. To inspect the deposited
+contacts themselves, request the original entry on the protein and use
+the matching coordinates. Here `path` points to the local 1SUX BinaryCIF.
+
+```python
+path = "1sux.bcif.gz"
+card = sab.get_card("P52270", structures=["1SUX"])
+query = sab.query(
+    cards=[card],
+    tiles=[sab.get_tile("1SUX")],
+    molecular_system=msm.convert(path, get_missing_bonds=False),
+    coordinate_source=path,
+)
+for sites in query.proteins.binding_sites():
+    for site in sites or []:
+        if site["kind"] == "instance" and site["ligand"]["comp_id"] == "BTS":
+            for item in site["contact_placements"]:
+                if item["status"] == "placed":
+                    contact = site["residues"][item["contact_index"]]
+                    print(contact["chain"], contact["position"], item["group_index"])
+```
+
+For BTS instance J the 1SUX capture reports contacts at A71 and A75
+(groups 69 and 73) and B102 (group 350). `placements` locates all three
+sequence positions on each copy. `contact_placements` follows the individual
+source contacts in `residues` order. Check `status` and `reason` before
+using an index. A different entry, another copy, an unchecked chain or a
+missing source revision leaves the corresponding contact unassigned.
+Neither field measures a distance in your current coordinates.
+
+The same distinction applies to deposited instances within
+`ligand_site_links`, `ligand_effects`, `reaction_ligand_links`,
+`site_mutations` and the verified rows of `site_effects`. A measurement
+keeps its own experimental scope. For selection, fragments and missing
+residues, see [reading native positions](decks.md#reading-native-positions).
 
 ### Build Cards for selected ligands
 

@@ -82,6 +82,29 @@ and Rhea entries. The reader now checks the [retained catalogue](TESTS.md#retain
 against the captured inputs. The SDK227 files, saved results and source
 assertions remain unchanged. Reopening requires no source requests.
 
+## Binding sites on individual protein copies
+
+On 2026-12-26 the [native controls](../tests/core/test_ligand_site_placement_offline.py)
+checked the [site and contact queries](../docs/content/user/bioactivities.md#where-are-these-sites-in-my-system)
+on the archived 1TCD and 1SUX originals. The P52270 reference positions
+71, 75 and 102 map to 1TCD groups 67, 71 and 98 on A and 316, 320 and
+347 on B. A fragment containing B groups 316–320 maps the first two
+to local groups 0 and 4 and marks the last one outside the fragment.
+The original measurements stay on their tested ligand records.
+
+The 1SUX revision 1.4 capture reports BTS instance J contacts A71, A75
+and B102. The native groups for those contacts are 69, 73 and 350.
+The older source capture has no matching revision declaration.
+Its sequence positions remain usable and its contacts stay unassigned.
+1TCD receives no contacts from 1SUX. The
+[copy check](DECISIONS.md#separate-sequence-positions-from-deposited-contacts-2026-12-26)
+uses archived statements and never computes new contacts.
+
+On the 1SUX MolSys loaded with `get_missing_bonds=False`, selecting
+`pdb.ligand:BTS` found molecule 9 by component code. The independent
+compound Card check returned `insufficient_chemical_state` on that native
+graph. The source contact assignment makes no new chemical identity claim.
+
 ## Tested ligands and independent sites
 
 On 2026-12-26 the [TcTIM control](../tests/core/test_ligand_report_offline.py)

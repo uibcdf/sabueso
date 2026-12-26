@@ -1187,7 +1187,8 @@ class Property:
     tile_types: tuple[str, ...] = ()
     aliases: tuple[str, ...] = ()
     shortcut: str = ""
-    positional: bool = False
+    place_row: bool = False
+    place_binding_sites: bool = False
     client_option: str | None = None
     acquire_pdb_entry: bool = False
     local_capture: bool = False
@@ -1196,6 +1197,19 @@ class Property:
 
     def types_for(self, category):
         return self.card_types if category == "cards" else self.tile_types
+
+    @property
+    def positional(self):
+        return self.place_row or self.place_binding_sites
+
+    def positional_items(self, rows):
+        """Only declared annotation rows and binding sites carry a residue axis."""
+        for row in rows:
+            # Unresolved site-effect claims have no residue axis of their own.
+            if self.place_row and "positions" in row:
+                yield row
+            if self.place_binding_sites:
+                yield from row["binding_sites"]
 
 
 PROPERTIES = {
@@ -1217,7 +1231,7 @@ PROPERTIES = {
         "List of source-reported binding sites with native placements when verified.",
         card_types=("protein",),
         shortcut="deck.proteins.annotated_binding_sites()",
-        positional=True,
+        place_row=True,
         direct=True,
     ),
     "annotated_active_sites": Property(
@@ -1225,7 +1239,7 @@ PROPERTIES = {
         "Source-reported catalytic residues and their roles, with native placements when verified.",
         card_types=("protein",),
         shortcut="deck.proteins.annotated_active_sites()",
-        positional=True,
+        place_row=True,
         direct=True,
     ),
     "sequence_changes": Property(
@@ -1233,7 +1247,7 @@ PROPERTIES = {
         "List of reported natural variants and experimental mutagenesis, with native placements when verified.",
         card_types=("protein",),
         shortcut="deck.proteins.sequence_changes()",
-        positional=True,
+        place_row=True,
         direct=True,
     ),
     "resolution": Property(
@@ -1471,6 +1485,7 @@ PROPERTIES = {
         "Reaction participants with independently reported sites and direct measurements linked by exact chemical identity.",
         card_types=("protein",),
         shortcut="deck.proteins.reaction_ligand_links()",
+        place_binding_sites=True,
         direct=True,
         client_option="effect_readings",
     ),
@@ -1507,6 +1522,7 @@ PROPERTIES = {
         "Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites.",
         card_types=("protein",),
         shortcut="deck.proteins.ligand_effects()",
+        place_binding_sites=True,
         direct=True,
         client_option="effect_readings",
     ),
@@ -1528,11 +1544,11 @@ PROPERTIES = {
     ),
     "binding_sites": Property(
         partial(_effect_property, key="binding_sites"),
-        "Source-specific binding annotations, ligand sites and deposit instances with their original residue axes and ligand context.",
+        "Binding annotations, ligand sites and deposited instances, with separate placements for reference positions and reported contacts.",
         card_types=("protein",),
         shortcut="deck.proteins.binding_sites()",
         direct=True,
-        positional=True,
+        place_row=True,
         client_option="effect_readings",
     ),
     "reported_ligands": Property(
@@ -1545,9 +1561,10 @@ PROPERTIES = {
     ),
     "ligand_site_links": Property(
         partial(_effect_property, key="ligand_site_links"),
-        "ChEMBL and BindingDB measurements per tested record, with independent sites verified for the exact chemical form.",
+        "ChEMBL and BindingDB measurements per tested record, with sites for the exact chemical form and per-copy residue placements.",
         card_types=("protein",),
         shortcut="deck.proteins.ligand_site_links()",
+        place_binding_sites=True,
         direct=True,
         client_option="effect_readings",
     ),
@@ -1573,7 +1590,7 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.mutation_effects()",
         direct=True,
-        positional=True,
+        place_row=True,
     ),
     "site_mutations": Property(
         partial(_effect_property, key="site_mutations"),
@@ -1581,7 +1598,8 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.site_mutations()",
         direct=True,
-        positional=True,
+        place_row=True,
+        place_binding_sites=True,
         client_option="effect_readings",
     ),
     "interface_mutations": Property(
@@ -1590,7 +1608,7 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.interface_mutations()",
         direct=True,
-        positional=True,
+        place_row=True,
     ),
     "kinetic_participants": Property(
         partial(_effect_property, key="kinetic_participants"),
@@ -1604,13 +1622,14 @@ PROPERTIES = {
         "Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions.",
         card_types=("protein",),
         shortcut="deck.proteins.variant_references()",
-        positional=True,
+        place_row=True,
     ),
     "site_effects": Property(
         partial(_effect_property, key="site_effects"),
-        "Deposited ligand instances, their primary publications and any explicitly curated site effects.",
+        "Deposited ligand instances, their primary publications, curated effects and copy-specific placements of reported contacts.",
         card_types=("protein",),
         shortcut="deck.proteins.site_effects()",
+        place_row=True,
         client_option="effect_readings",
     ),
     "catalytic_comparisons": Property(

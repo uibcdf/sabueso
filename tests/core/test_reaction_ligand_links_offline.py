@@ -417,8 +417,14 @@ def test_repeated_copies_share_each_requested_read():
         **opts,
     )
     assert indices == [1, 0, 1]
-    for row in answers["reaction_ligand_links"]:
+    for index, row in zip(indices, answers["reaction_ligand_links"], strict=True):
         assert len(row.value[0]["ligand_measurements"]) == 2
+        (site,) = row.value[0]["binding_sites"]
+        (location,) = site["placements"]
+        assert location["molecule_index"] == index
+        assert location["reference_position"] == 19
+        assert location["status"] == "placed"
+        assert "placements" not in row.value[0]
     for row in answers["reaction_participants"]:
         assert "ligand_measurements" not in row.value[0]
     clients.bioactivities.assert_called_once()
@@ -648,7 +654,18 @@ def test_ligand_site_links_enrichment_and_repeated_direct_reads():
     )
     client.bioactivities.assert_called_once()
     expected = enriched.proteins.ligand_site_links(ligand_deck=deck)
-    assert len(answers) == 3 and all(a.value == expected for a in answers)
+    assert len(answers) == 3
+    for index, answer in zip([1, 0, 1], answers, strict=True):
+        original = deepcopy(answer.value)
+        for row in original:
+            (site,) = row["binding_sites"]
+            (location,) = site.pop("placements")
+            assert location["molecule_index"] == location["chain_index"] == index
+            assert location["reference_position"] == 19
+            assert location["status"] == "placed"
+        assert original == expected
+    answers[0].value[0]["binding_sites"][0]["placements"].clear()
+    assert answers[2].value[0]["binding_sites"][0]["placements"]
     assert all(a.binding["missing_ligand_refs"] == [] for a in answers)
 
 

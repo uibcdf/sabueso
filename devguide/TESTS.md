@@ -1106,6 +1106,14 @@ records linked to BTS. Exercise invalid original assertions, conflicting
 keys, parent-only support, unavailable and unqueried sites, selection
 order and explicit enrichment and pruning.
 
+For [native site placement](CHECKPOINT.md#binding-sites-on-individual-protein-copies)
+run `tests/core/test_ligand_site_placement_offline.py` with the molecular
+query, direct lookup, construct comparison, site mutation, reaction link,
+site effect and ligand effect modules. Compare reference projections in
+1TCD and 1SUX with the three individual contacts on 1SUX. Check fragments,
+selection, reopening, repeated copies, absent and mismatched revisions,
+duplicate author chains, label disagreements and conflicting alignments.
+
 For [reaction and ligand links](CHECKPOINT.md#reaction-participants-and-ligand-observations)
 run `tests/core/test_reaction_ligand_links_offline.py` with the participant,
 ChEBI, molecular identity, ligand, direct lookup, property census and
