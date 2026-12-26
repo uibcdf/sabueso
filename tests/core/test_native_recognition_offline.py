@@ -271,6 +271,64 @@ def test_primary_accession_and_coordinate_conflicts_use_the_same_rule(msm):
         )
 
 
+@pytest.mark.parametrize("entity", [1, 0], ids=["water-only", "matching-protein"])
+def test_captured_coordinates_keep_independent_copy_placements(msm, entity):
+    model = msm.convert(str(COORDINATES), get_missing_bonds=False)
+    deck = sab.get_deck(
+        "1TCD",
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+        uniprot_client=uniprot.FixtureUniProtClient(DATA),
+    )
+    declared = assignment("pdb.ligand:HOH" if entity else "uniprot_id:p52270")[0]
+    declared["locator"] = f"entity {entity}"
+    result = deck.get(
+        molecular_system=model,
+        selection=[1, 0, 1],
+        entity_assignments={entity: declared},
+        canonical_sequence=True,
+        annotated_binding_sites=True,
+        output="both",
+    )
+    for answer in result["canonical_sequence"]:
+        assert answer.status == "known" and len(answer.value) == 251
+        assert answer.binding["coordinate"]["identifier"] == "uniprot:P52270"
+        assert answer.binding["assignment"] == (None if entity else declared)
+    assert [
+        [site["placements"][0]["group_index"] for site in answer.value]
+        for answer in result["annotated_binding_sites"]
+    ] == [[257, 259], [8, 10], [257, 259]]
+
+
+def test_captured_coordinates_reject_conflicting_card_even_when_present(msm):
+    from sabueso.resolver import EntityResolver, FixtureUniProtClient
+
+    model = msm.convert(str(COORDINATES), get_missing_bonds=False)
+    deck = sab.get_deck(
+        "1TCD",
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+        uniprot_client=uniprot.FixtureUniProtClient(DATA),
+    )
+    human = sab.get_card("P60174", resolver=EntityResolver(FixtureUniProtClient(DATA)))
+    deck.add(human)
+    options = dict(
+        molecular_system=model,
+        selection=[0, 1],
+        entity_assignments=assignment("uniprot:P60174"),
+    )
+    for answers in (
+        deck.get(**options, canonical_sequence=True, output="both"),
+        deck.proteins.canonical_sequence(**options, output="both"),
+        deck.query(**options).get(canonical_sequence=True, output="both"),
+    ):
+        assert len(answers) == 2
+        for answer in answers:
+            assert answer.status == "ambiguous"
+            assert answer.reason == "conflicting_assignments"
+            assert answer.value is None and not answer.sources
+            assert answer.binding["coordinate"]["identifier"] == "uniprot:P52270"
+            assert answer.binding["assignment"]["identifier"] == "uniprot:P60174"
+
+
 def test_two_copies_of_one_entity_do_not_form_a_new_compound(msm, caffeine):
     model, client, _ = caffeine
     system = msm.merge([model, model, model], keep_ids=False)

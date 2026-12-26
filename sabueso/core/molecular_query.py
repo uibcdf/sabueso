@@ -376,10 +376,10 @@ class MolecularQuery:
             check, source = native.coordinate_bindings, coordinate_source
         else:
             check = native.captured_coordinate_bindings
+            # Keep the independent coordinate check for each copy, including
+            # entities with explicit assignments that may contradict it.
             source = getattr(query_input, "_coordinate_reference", None)
-            if assignments:
-                source = None
-            elif source is None:
+            if source is None:
                 reason = getattr(query_input, "_coordinate_reference_status", None)
         if (
             source is not None

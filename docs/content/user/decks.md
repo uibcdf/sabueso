@@ -274,6 +274,14 @@ molecular identity. If sequence is the available corroboration, the getter
 keeps the slot `unassigned` and detailed output lists compatible Card pins
 under `answer.binding["sequence_candidates"]`.
 
+An assignment in `entity_assignments` applies to the specified entity.
+For example, identifying the water in 1TCD leaves both protein copies
+mapped. Confirming the protein's accession keeps the residue positions
+for each copy. If an explicit accession disagrees with the verified
+coordinate assignment, the getter returns `None`. With `output="both"`
+the answer has status `ambiguous`, reason `conflicting_assignments` and
+both identifiers in `binding["assignment"]` and `binding["coordinate"]`.
+
 A PDB Deck can still be built from captured records when its optional
 coordinate file is unavailable. Check `answer.binding["coordinate_status"]`
 after binding a native system. For example, `coordinate_reference_not_archived`
