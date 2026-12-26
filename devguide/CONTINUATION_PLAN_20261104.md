@@ -2,10 +2,25 @@
 
 ## Current priorities
 
-Updated 2026-12-24. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-26. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
+
+### Consolidation after the December 26 review
+
+Keep the [audit regressions](CHECKPOINT.md#december-26-audit-follow-up)
+as controls. Next, align property discovery with the direct, captured
+and enrichment routes. Distinguish a property already on the Card,
+one requiring an acquisition and one requiring an independent input.
+Show requested coverage and remaining sources for empty ligand answers.
+
+Extend the recognition controls below across direct queries, native
+Deck construction, captured getters and `find_molecules`. Check the
+same molecular forms and conflicts before widening chemical recognition.
+Use the [TcTIM forms](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
+to track exact links between measured compounds and site records.
+Keep site support and the measured assay's mechanism separate.
 
 ### Protein sites, ligands and functional consequences
 

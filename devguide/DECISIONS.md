@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Distinguish editable source from the installed build (2026-12-26)
+
+Keep `sabueso_version` as the original build label in scientific results.
+For [#22](https://git.uibcdf.org/MolI/sabueso/issues/22), attach the
+[checkout observation](../docs/content/user/attribution.md#which-sabueso-revision-ran-the-query)
+to explicit attribution runs and their acquisition, packet and comparison
+producer records. Inspect only the editable root identified by the installed
+distribution and the imported package together. Store the commit, change
+flag and build comparison without local paths or branch names. Never
+inspect Git on package import or infer which bytes an earlier run loaded.
+Reading old scientific results preserves their original labels and pins.
+
 ## One View per molecular session (2026-12-24)
 
 Bind one `molsysviewer.viewer.View` to the channel of each experimental

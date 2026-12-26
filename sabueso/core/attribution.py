@@ -12,6 +12,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 
+from ._producer import producer
+
 _runs: ContextVar[tuple] = ContextVar("sabueso_attribution_runs", default=())
 FORMAT = "sabueso.packet_attribution@1"
 
@@ -29,10 +31,16 @@ class AttributionRun:
     """
 
     def __init__(self):
+        self._producer = producer(inspect_checkout=True)
         self._records = []
         self._acquisitions = []
         self._literature = []
         self._operations = []
+
+    @property
+    def producer(self) -> dict:
+        """Installed version and any editable checkout observed at context entry."""
+        return deepcopy(self._producer)
 
     @property
     def operations(self) -> list[dict]:
@@ -69,6 +77,12 @@ def attribution():
         yield run
     finally:
         _runs.reset(token)
+
+
+def _producer():
+    """Give each execution its own copy of the innermost run's observation."""
+    runs = _runs.get()
+    return runs[-1].producer if runs else producer()
 
 
 def _load_backend():
@@ -262,17 +276,12 @@ def _credit(record):
 
 def _record_packet(packet, roles):
     runs = _runs.get()
-    from sabueso import __version__
 
     record = {
         "format": FORMAT,
         "operation": "compose_packet",
         "packet_snapshot_id": packet.snapshot_id(),
-        "producer": {
-            "name": "sabueso",
-            "version": __version__,
-            "version_basis": "runtime_package_metadata",
-        },
+        "producer": _producer(),
     }
     try:
         record.update(_support(packet, roles))

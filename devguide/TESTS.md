@@ -1,5 +1,29 @@
 # Sabueso — Tests and Quality Gates
 
+## December audit regressions
+
+For captured assignments run `test_native_recognition_offline.py`,
+`test_molecular_system_query_journey_offline.py` and
+`test_molecular_query_offline.py`. Check a water-only assignment, a
+matching accession with copy-specific placements and conflicting
+accessions with both Cards present through all three Deck getters.
+
+For literature run `test_retained_literature_coverage_offline.py` for
+current overview and focused saves, two simulated earlier catalogues
+and refusal of a resealed missing row. Also run the original
+`test_frozen_predicates_match_complete_sdk202_wires_without_current_engines`
+parameter set in `test_card_saved_literature_offline.py`. The complete
+[historical reading profile](#independent-literature-reading-checkpoint)
+includes additional high-volume transport and replay cases.
+
+For editable producer observations run `test_editable_attribution_offline.py`
+with the attribution, acquisition, comparative operation and packet
+modules. Check `run.producer` once from outside the working directory
+in `MolI_dev@3.14` against the expected checkout and Git revision.
+The installed build label may differ from the running checkout.
+
+## Incremental protein requests
+
 For incremental protein requests run
 [the offline controls](../tests/core/test_card_enrichment_offline.py)
 and the affected mapping, acquisition, direct property, refresh, migration,

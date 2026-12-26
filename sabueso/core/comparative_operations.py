@@ -232,18 +232,12 @@ def run(operation, callback, inputs, parameters=None):
     runs = attribution._runs.get()
     if not runs:
         return callback()
-    from sabueso import __version__
-
     record = {
         "format": FORMAT,
         "execution_id": "sabueso:operation:" + uuid4().hex,
         "operation": operation,
         "started_at": _time(),
-        "producer": {
-            "name": "sabueso",
-            "version": __version__,
-            "version_basis": "runtime_package_metadata",
-        },
+        "producer": attribution._producer(),
         "parameters": deepcopy(parameters or {}),
         "acquisition": "not_performed",
         "result_id": None,

@@ -1,5 +1,34 @@
 # Sabueso — Checkpoint
 
+## December 26 audit follow-up
+
+The review of [`c75be3c1`](https://git.uibcdf.org/MolI/sabueso/commit/c75be3c192bcb3e2682813fc16fe95f311549909)
+found two failures beyond the selected passing cases. The
+[offline controls](TESTS.md#december-audit-regressions) now exercise both.
+
+- In a 1TCD Deck any explicit entity assignment suppressed all captured
+  coordinate checks. Assigning only water lost both protein sequences.
+  With an additional human TIM Card, a contradictory assignment could
+  return P60174 as known on both copies. Each copy now checks the
+  independent coordinate assignment and reports conflicts even when
+  the requested Card is present. Matching assignments retain group indices.
+- Saving protein literature failed for P52270 and P60174. The SDK202
+  verifier expected 93 coverage rows for inputs that now produce 99.
+  Recompute the complete retained catalogue from the captured Card
+  before binding the literature result and its publication locations.
+  The historical SDK202 predicates and the file format remain unchanged.
+- The editable installation still labelled new derivations with build
+  `19d9ce72`, 104 commits behind the audited checkout. The
+  [attribution record](DECISIONS.md#distinguish-editable-source-from-the-installed-build-2026-12-26)
+  can now carry both identities.
+
+On Ixtlilton the 20 listed shared bundles (672 payload files) and 186
+reviewed repository inputs verified. The 37 protected originals required
+for [native qualification](sources/FIXTURE_DELIVERY.md#full-local-native-qualification)
+were absent at the recorded paths. [#155](https://git.uibcdf.org/MolI/sabueso/issues/155)
+tracks authorized recovery. Keep this qualification separate from the
+public checks.
+
 ## Molecular View in Explorer
 
 On 2026-12-24 the experimental panel and the standalone probe adopted

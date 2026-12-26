@@ -108,7 +108,6 @@ def capture_acquisitions(function):
 
     @wraps(function)
     def captured(*args, **kwargs):
-        from sabueso import __version__
         from sabueso.tools.db._http import _clock
 
         started = _clock()
@@ -148,11 +147,7 @@ def capture_acquisitions(function):
                             trace["input_card_refs"] = [support["input"]["card_ref"]]
                             trace["operation"] = {
                                 "name": result.meta["kind"],
-                                "producer": {
-                                    "name": "sabueso",
-                                    "version": __version__,
-                                    "version_basis": "runtime_package_metadata",
-                                },
+                                "producer": adapter._producer(),
                                 "started_at": started,
                                 "finished_at": _clock(),
                                 "rule": result.meta["rule"],
@@ -253,7 +248,6 @@ def acquisition(source, operation, *, fixture=False, summarize=None, aggregate=F
         def observed(*args, **kwargs):
             if source in _aggregated_sources.get():
                 return function(*args, **kwargs)
-            from sabueso import __version__
             from sabueso.tools.db import _http
 
             bound = parameters.bind(*args, **kwargs)
@@ -269,11 +263,7 @@ def acquisition(source, operation, *, fixture=False, summarize=None, aggregate=F
                 "source": source,
                 "operation": operation,
                 "query": query,
-                "producer": {
-                    "name": "sabueso",
-                    "version": __version__,
-                    "version_basis": "runtime_package_metadata",
-                },
+                "producer": adapter._producer(),
                 "started_at": _http._clock(),
             }
             with _http.observing_requests() as requests:

@@ -1,5 +1,38 @@
 # Automatic traceability and attribution
 
+## Which Sabueso revision ran the query?
+
+An editable installation can keep its original package version across
+many changes to the source. Save the producer record with your results.
+
+```python
+import sabueso as sab
+
+with sab.attribution() as run:
+    card = sab.get_card("P52270")
+    sequence = card.get(canonical_sequence=True)
+
+print(run.producer)
+```
+
+`version` is the installed build label used in scientific derivations.
+For an editable installation, `editable_at_run_start` describes the
+checkout when the context opened. When its status is `observed`,
+`commit` is the full Git revision. `package_modified` reports Git changes
+under `sabueso/` or to `pyproject.toml`, including untracked, unignored
+files. Preserve any local changes separately for reproducibility.
+`build_commit_matches` compares the commit prefix embedded in the build
+label with the checkout. It is `None` for a label without a comparable
+commit. Restart Python after switching revisions to avoid mixing modules
+loaded at different times.
+
+A mismatched editable path gives `checkout_mismatch`. If Git cannot
+report a revision, the status is `unavailable`. A regular installation
+has no editable observation. The local check runs once at context entry.
+Source acquisitions, packet compositions and comparative operations
+inside the context retain the observation separately from scientific
+values, citations and Card identifiers.
+
 ## Comparative view executions in development
 
 Inside an explicit `sabueso.attribution()` context, three ordinary views retain
