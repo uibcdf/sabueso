@@ -634,8 +634,9 @@ For direct retrieval from a molecular system or SMILES, see
 ## Recognize copies from a captured compound
 
 A native system can label a molecule `unknown` even when its SDF supplies
-an explicit chemical graph. A captured PubChem Card can identify that
-copy by checking its isomeric representation. For example, read a Card
+an explicit chemical graph. Sabueso compares that graph with the isomeric
+SMILES in a captured PubChem record or the stereo descriptor in a PDB
+Chemical Component Dictionary record. For example, read a Card
 once, then query both copies of caffeine locally.
 
 ```python
@@ -654,6 +655,7 @@ indices, answers = card.get(
 )
 assert indices == [0, 1, 0]
 assert [answer.value for answer in answers] == ["2519"] * 3
+assert sab.find_molecules(pair, card) == [0, 1]
 print(answers[0].binding["rule"], answers[0].binding["identity_assertion_ids"])
 ```
 
@@ -663,6 +665,16 @@ pin share a result. Distinct matching pins leave the answer `ambiguous`.
 An incomplete graph without an independent assignment leaves the slot
 unassigned. Use `output="both"` to see the reason. The original molecular
 type remains in `answer.binding["molecule_type"]`.
+
+An explicit `pubchem:` or `pdb.ligand:` assignment checks the named source.
+Automatic matching and an assignment by the Card's exact `inchikey:` anchor
+require agreement among its verified graphs. A contradictory graph blocks
+the match even when the key is an exact match. Inspect
+`answer.binding["chemical_conflicts"]` when the reason is
+`conflicting_source_chemical_representations`. Each entry retains the
+Card pin and the original descriptors with their supporting assertion IDs.
+See [whole-molecule selection](sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
+for the difference between a component label and a verified graph.
 
 The `deck.small_molecules` shortcuts include native small molecules and
 copies of type `unknown` with a supported compound match. Use `deck.get`

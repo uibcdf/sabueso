@@ -7,6 +7,7 @@ import pytest
 import sabueso as sab
 from examples.user_journeys.molecular_system_query import ligand_query_inputs
 from sabueso.core.deck import Deck
+from sabueso.core.errors import ArgumentError
 from sabueso.core.relationship_store import RelationshipStore
 from sabueso.tools.db import bigsoldb, pdb_ccd, pubchem, rcsb, uniprot
 
@@ -245,12 +246,24 @@ def test_primary_accession_and_coordinate_conflicts_use_the_same_rule(msm):
     model = msm.convert(str(COORDINATES), get_missing_bonds=False)
     deck = sab.get_deck("1TCD", **clients)
     card = deck.cards[0]
+    given = assignment("uniprot_id:p52270")
+    native = sab.get_deck(
+        model, entity_assignments=given, uniprot_client=clients["uniprot_client"]
+    )
+    assert native.cards[0].id == card.id
+    copies = sab.find_molecules(
+        model,
+        native.cards[0],
+        structure_ref="pdb_id:1TCD",
+        rcsb_client=clients["rcsb_client"],
+    )
+    assert copies == [0, 1]
     inputs = model, card, deck, clients
     for answers in readings(
         *inputs,
         selection=[1, 0, 1],
         canonical_sequence=True,
-        entity_assignments=assignment("uniprot_id:p52270"),
+        entity_assignments=given,
     ):
         assert [a.value for a in answers] == [card.get(canonical_sequence=True)] * 3
     # The entry Tile supplies a verified coordinate assignment even though
@@ -344,6 +357,14 @@ def test_two_copies_of_one_entity_do_not_form_a_new_compound(msm, caffeine):
     assert [check["molecule_index"] for check in checks] == [0, 1]
     assert checks[0]["normalized_smiles"] == checks[1]["normalized_smiles"]
     assert deck.get(pubchem_cid=True) == ["2519", None, "2519"]
+    vacancy = sab.get_deck(
+        system,
+        pubchem_client=client,
+        entity_assignments={1: assignment("pubchem:2519")[0]},
+    )
+    assert vacancy.get(pubchem_cid=True) == ["2519", None, "2519"]
+    missing = vacancy.meta["entity_inventory"]["rows"][1]["resolution"]
+    assert missing["reason"] == "missing_molecule_membership"
     assert (
         deck.get(pubchem_cid=True, molecular_system=system, selection=[1, 2, 0, 1])
         == ["2519"] * 4
@@ -381,18 +402,133 @@ def test_explicit_ccd_rejects_a_complete_but_different_graph(caffeine):
     )
 
 
-def test_a_failed_assignment_is_not_a_request_for_a_structure_search(caffeine):
+@pytest.mark.parametrize(
+    "identifier", ["pubchem:0", "uniprot:P52270", "chembl:CHEMBL113"]
+)
+def test_a_failed_assignment_is_not_a_request_for_a_structure_search(
+    caffeine, identifier
+):
     model, client, card = caffeine
+    given = assignment(identifier)
+    deck = sab.get_deck(model, pubchem_client=client, entity_assignments=given)
+    resolution = deck.meta["entity_inventory"]["rows"][0]["resolution"]
+    assert resolution["status"] == "local"
+    assert resolution["assignment"] == given[0]
+    assert resolution["reason"] == "unsupported_compound_assignment"
     for (answer,) in readings(
         model,
         card,
         Deck([card]),
         {"pubchem_client": client},
-        entity_assignments=assignment("pubchem:0"),
+        entity_assignments=given,
         pubchem_cid=True,
     ):
         assert answer.value is None and not answer.sources
-        assert answer.binding["assignment"]["identifier"] == "pubchem:0"
+        assert answer.binding["assignment"] == given[0]
+        assert answer.status == "unassigned" and answer.reason == resolution["reason"]
+
+
+def test_protein_cannot_be_assigned_a_compound_even_when_captured(msm, caffeine):
+    _, _, card = caffeine
+    model = msm.convert(str(COORDINATES), get_missing_bonds=False)
+    given = assignment("pubchem:2519")
+    deck = sab.get_deck(model, entity_assignments=given)
+    resolution = deck.meta["entity_inventory"]["rows"][0]["resolution"]
+    assert resolution["status"] == "local"
+    assert resolution["reason"] == "unsupported_protein_assignment"
+    protein = sab.get_card(
+        "P52270",
+        resolver=sab.resolver.EntityResolver(uniprot.FixtureUniProtClient(DATA)),
+    )
+    for (answer,) in readings(
+        model,
+        protein,
+        Deck([protein, card]),
+        {},
+        selection=[0],
+        entity_assignments=given,
+        canonical_sequence=True,
+    ):
+        assert answer.status == "unassigned" and answer.reason == resolution["reason"]
+        assert not answer.binding.get("candidate_refs")
+
+
+def test_ccd_graph_is_checked_even_for_an_exact_card_anchor(msm, caffeine, tmp_path):
+    from sabueso.core.compound_recognition import ccd_representation
+
+    chem = pytest.importorskip("rdkit.Chem")
+    model, _, _ = caffeine
+    bts = sab.get_card(
+        "pdb.ligand:BTS", ccd_client=pdb_ccd.FixtureCCDClient(DATA), unichem=False
+    )
+    reference = ccd_representation(bts, "BTS")
+    path = tmp_path / "bts.sdf"
+    with chem.SDWriter(str(path)) as writer:
+        writer.write(chem.AddHs(chem.MolFromSmiles(reference["source_smiles"])))
+    ligand = msm.convert(str(path), stereo_engine="rdkit")
+    anchor = bts.id.split(":", 2)[2]
+    for given in (assignment(anchor), assignment("pdb.ligand:bts"), None):
+        for system, matches in ((model, False), (ligand, True)):
+            (answer,) = bts.get(
+                molecular_system=system,
+                entity_assignments=given,
+                inchikey=True,
+                output="both",
+            )
+            if matches:
+                assert answer.status == "known" and answer.value == anchor.split(":")[1]
+                assert answer.binding["rule"] == reference["rule"]
+                assert (
+                    answer.binding["source_assertion_ids"]
+                    == reference["source_assertion_ids"]
+                )
+            else:
+                assert answer.status == "unassigned" and not answer.sources
+                assert answer.reason == "source_chemical_representation_not_verified"
+    assert sab.find_molecules(ligand, bts) == [0]
+    assert sab.find_molecules(model, bts, output="both").status == "absent"
+    options = dict(
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+        entity_assignments=assignment("pdb.ligand:bts"),
+    )
+    deck = sab.get_deck(ligand, **options)
+    assert deck.cards[0].id == bts.id
+    (direct,) = sab.get(ligand, inchikey=True, output="both", **options)
+    (captured,) = deck.get(molecular_system=ligand, inchikey=True, output="both")
+    assert direct.value == captured.value == anchor.split(":")[1]
+    assert direct.binding["rule"] == captured.binding["rule"] == reference["rule"]
+
+
+def test_find_compound_uses_the_same_graph_per_copy(msm, caffeine, other):
+    model, client, card = caffeine
+    system = msm.merge([model, other, model], keep_ids=False)
+    result = sab.find_molecules(
+        system, [card, "pubchem:2519"], pubchem_client=client, output="both"
+    )
+    assert result.status == "found" and result.value == [0, 2]
+    reference = card.get(molecular_system=system, pubchem_cid=True, output="both")
+    assert [a.value for a in reference] == ["2519", None, "2519"]
+    for row in result.binding["selectors"]:
+        assert row["basis"] == "small_molecule_card"
+        assert row["molecule_indices"] == [0, 2]
+        assert row["match"]["rule"] == reference[0].binding["rule"]
+        citations = [result.sources[i] for i in row["source_indices"]]
+        assert citations and all(c.capture_ref == row["card_ref"] for c in citations)
+        assert {c.assertion_id for c in citations} == set(
+            row["match"]["source_assertion_ids"]
+            + row["match"]["identity_assertion_ids"]
+        )
+    msm.set(system, element="bond", selection=[0], bond_order=None)
+    partial = sab.find_molecules(system, card, output="both")
+    assert partial.status == "partial" and partial.value == [2]
+    assert partial.reason == "insufficient_chemical_state"
+    assert partial.binding["selectors"][0]["unresolved_indices"] == [0]
+    with pytest.raises(ArgumentError, match="insufficient_chemical_state"):
+        sab.find_molecules(system, card)
+    card.relationship_store = RelationshipStore([])
+    unverified = sab.find_molecules(model, card, output="both")
+    assert unverified.status == "unresolved" and not unverified.sources
+    assert unverified.reason == "source_chemical_representation_not_verified"
 
 
 def test_compound_copies_with_different_graphs_remain_local(msm, caffeine, other):
@@ -406,3 +542,98 @@ def test_compound_copies_with_different_graphs_remain_local(msm, caffeine, other
         and result["reason"] == "conflicting_copy_representations"
     )
     assert card.get(molecular_system=system, pubchem_cid=True) == ["2519", None]
+
+
+def test_find_requires_the_requested_record_and_shares_failures(caffeine):
+    model, _, _ = caffeine
+    calls = []
+
+    class Client(pubchem.FixturePubChemClient):
+        def compound(self, cid):
+            calls.append(cid)
+            return super().compound("2519" if cid == "5978" else cid)
+
+        def structure(self, *args):
+            pytest.fail("An explicit CID prompted a structure search")
+
+    result = sab.find_molecules(
+        model,
+        ["pubchem:5978", "pubchem:5978", "pubchem:111", "pubchem:2519", "pubchem:2519"],
+        pubchem_client=Client(DATA, failing={"111"}),
+        output="both",
+    )
+    assert calls == ["5978", "111", "2519"]
+    assert result.status == "partial" and result.value == [0]
+    wrong, repeated, failed, good, _ = result.binding["selectors"]
+    assert wrong["status"] == repeated["status"] == failed["status"] == "unavailable"
+    assert "requested CID" in wrong["reason"]
+    assert not wrong["source_indices"] and good["source_indices"]
+
+
+def test_find_compound_keeps_the_capture_in_recorda(caffeine, tmp_path, monkeypatch):
+    recorda = pytest.importorskip("recorda")
+    if not hasattr(recorda, "call"):
+        pytest.skip("Recorda per-call API required")
+    model, _, card = caffeine
+    monkeypatch.setenv("RECORDA_JOURNAL_DIR", str(tmp_path))
+    result, view = sab.find_molecules(model, card, output="both", return_recorda=True)
+    reopened = recorda.inspect_operation(view.journal_path, view.operation_id)
+    summary = reopened.operations[0]["outputs"]["molecules"]
+    assert summary["rule"] == result.selection_rule == "whole_molecule_lookup@2"
+    assert summary["selectors"][0]["card_ref"] == card.pinned_ref()
+    assert summary["sources"]["items"][0]["capture_ref"] == card.pinned_ref()
+    assert "match" not in summary["selectors"][0]
+
+
+@pytest.mark.parametrize("agrees", [True, False])
+def test_pinned_descriptors_must_agree_before_automatic_matching(caffeine, agrees):
+    from sabueso.tools.card.small_molecule import single_molecule_card
+
+    model, _, _ = caffeine
+    compound = pubchem.load_json(DATA / "pubchem/2519.json")
+    prop = compound["PropertyTable"]["Properties"][0]
+    # Simulate two records for a shared anchor, with a contradictory control.
+    component = {
+        "chem_comp": {"id": "SYN"},
+        "rcsb_chem_comp_descriptor": {
+            "InChI": prop["InChI"],
+            "InChIKey": prop["InChIKey"],
+            "SMILES_stereo": prop["SMILES"] if agrees else "CCO",
+        },
+    }
+    card = single_molecule_card(
+        pubchem={"compounds": {"2519": compound}, "retrieved_at": "fixture"},
+        ccd={"components": {"SYN": component}, "retrieved_at": "synthetic"},
+    )
+    result = sab.find_molecules(model, card, output="both")
+    row = result.binding["selectors"][0]
+    assert {c.name for c in result.sources} == {"PubChem", "PDB CCD"}
+    assert len(row["match"]["representations"]) == 2
+    for given in (None, assignment(card.id.split(":", 2)[2])):
+        (answer,) = card.get(
+            molecular_system=model,
+            pubchem_cid=True,
+            output="both",
+            entity_assignments=given,
+        )
+        if agrees:
+            assert result.value == [0] and answer.value == "2519"
+            assert (
+                row["match"]["rule"]
+                == answer.binding["rule"]
+                == "agreeing_source_graphs@1"
+            )
+        else:
+            assert result.value == [] and answer.value is None
+            assert result.status == "unresolved" and answer.status == "unassigned"
+            assert (
+                result.reason
+                == answer.reason
+                == "conflicting_source_chemical_representations"
+            )
+            assert card.pinned_ref() in answer.binding["chemical_conflicts"]
+    assert card.get(
+        molecular_system=model,
+        pubchem_cid=True,
+        entity_assignments=assignment("pubchem:2519"),
+    ) == ["2519"]

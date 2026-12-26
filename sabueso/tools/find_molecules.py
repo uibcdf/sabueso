@@ -13,6 +13,16 @@ from sabueso._private.argdigest.argument.selection import digest_selection
 from sabueso._private.argdigest.argument.structure_ref import digest_structure_ref
 from sabueso.core import molecular_query_native as native
 from sabueso.core.card import Card
+from sabueso.core.compound_recognition import (
+    COMPOUND_TYPES,
+    captured_representation,
+    ccd_code,
+    graph_matches,
+    native_graph,
+    pubchem_cid,
+    pubchem_representation,
+)
+from sabueso.core.direct_query_chemistry import compound_reader
 from sabueso.core.errors import ArgumentError
 from sabueso.core.molecular_properties import PropertyAnswer, _citations
 from sabueso.core.recorda_provenance import (
@@ -22,7 +32,6 @@ from sabueso.core.recorda_provenance import (
     recorded_operation,
 )
 from sabueso.core.source_assertion_store import SourceAssertionStore
-from sabueso.resolver.entity_resolver import UNIPROT_ACCESSION
 
 RULE = "whole_molecule_lookup@1"
 
@@ -120,26 +129,74 @@ def _protein(card, system, structure_ref, rcsb_client):
     return row, answer.sources
 
 
-def _lookup(msm, system, item, inventory, structure_ref, rcsb_client, resolver):
+def _compound(card, graphs, *, cid=None):
+    """Compare only whole native copies, retaining uncertainty on either side."""
+    row = dict(
+        basis="small_molecule_card",
+        card_ref=card.pinned_ref(),
+        status="unresolved",
+        molecule_indices=[],
+    )
+    record = pubchem_representation(card) if cid else captured_representation(card)
+    if not record or (cid and record["cid"] != cid):
+        row["reason"] = "source_chemical_representation_not_verified"
+        return row, []
+    row["match"] = record
+    support = dict.fromkeys(
+        record["source_assertion_ids"] + record["identity_assertion_ids"]
+    )
+    sources = _citations(card.source_assertion_store, support, row["card_ref"])
+    if record.get("reason"):
+        row["reason"] = record["reason"]
+        return row, sources
+    unresolved = {}
+    for i, normalized, gap in graphs():
+        if gap:
+            unresolved[i] = gap
+        elif graph_matches(record, normalized, cid=cid):
+            row["molecule_indices"].append(i)
+    if unresolved:
+        row.update(
+            status="partial" if row["molecule_indices"] else "unresolved",
+            reason=next(iter(unresolved.values())),
+            unresolved_indices=list(unresolved),
+            gaps=[
+                {"molecule_index": i, "reason": gap} for i, gap in unresolved.items()
+            ],
+        )
+    else:
+        row["status"] = "found" if row["molecule_indices"] else "absent"
+    return row, sources
+
+
+def _lookup(
+    msm, system, item, inventory, structure_ref, rcsb_client, resolver, compound
+):
     if isinstance(item, Card):
+        if item.meta["entity_type"] == "small_molecule":
+            return compound(item)
         return _protein(item, system, structure_ref, rcsb_client)
     query = int(item) if isinstance(item, Integral) else item
     if isinstance(item, str):
         query = item.strip()
         key = query.casefold()
         prefix, _, value = query.partition(":")
-        if key.startswith("uniprot:"):
+        if key.startswith(("uniprot:", "uniprot_id:")):
             from sabueso import get_card
 
-            if not UNIPROT_ACCESSION.fullmatch(value.upper()):
+            accession = native.primary_accession(query)
+            if not accession:
                 raise ArgumentError("Invalid UniProt accession.", argument="selection")
-            card = get_card("uniprot:" + value.upper(), resolver=resolver)
+            card = get_card("uniprot:" + accession, resolver=resolver)
             return _protein(card, system, structure_ref, rcsb_client)
+        if key.startswith("pubchem:"):
+            cid = pubchem_cid(query)
+            if not cid:
+                raise ArgumentError("Invalid PubChem CID.", argument="selection")
+            return compound(cid=cid)
         if key.startswith(("pdb.ligand:", "name:")):
             mode = "name" if prefix.casefold() == "name" else "ccd"
-            if not value.strip() or (
-                mode == "ccd" and not re.fullmatch("[a-zA-Z0-9]+", value)
-            ):
+            if not value.strip() or (mode == "ccd" and not ccd_code(query)):
                 raise ArgumentError(
                     "Invalid name or CCD component code.", argument="selection"
                 )
@@ -178,7 +235,7 @@ def _lookup(msm, system, item, inventory, structure_ref, rcsb_client, resolver):
 def _summary(answer):
     rows = answer.binding["selectors"]
     return dict(
-        rule=RULE,
+        rule=answer.selection_rule,
         status=answer.status,
         reason=answer.reason,
         n_molecules=len(answer.value),
@@ -207,17 +264,22 @@ def find_molecules(
     output="value",
     resolver=None,
     rcsb_client=None,
+    pubchem_client=None,
     skip_digestion=False,
     return_recorda=False,
 ):
     """Find whole molecules and return unique zero-based indices in source order.
 
     Supply a loaded MolSys and a molecule index, type, name, CCD code,
-    MolSysMT expression, UniProt identifier or protein Card. A flat list or
-    tuple requests their union. None requests nothing. Use name: for a
+    MolSysMT expression, UniProt or PubChem identifier, protein Card or
+    small-molecule Card. A flat list or tuple requests their union.
+    None requests nothing. Use name: for a
     literal name, pdb.ligand: for a single-group component or msm: to force
     a MolSysMT expression. A PDB structure_ref enables deposited names and
     codes. Only the protein Card route verifies deposited correspondence.
+    A compound Card uses a captured PubChem or CCD graph. An explicit
+    pubchem:CID reads that record through pubchem_client. Incomplete native
+    graphs stay unresolved even when the component label matches.
 
     With output="value", an unmatched explicit selector raises ArgumentError.
     Use output="both" to inspect the status and binding of each selector,
@@ -236,6 +298,31 @@ def find_molecules(
         if structure_ref is None:
             return None
         return get_tile(structure_ref, rcsb_client=rcsb_client)
+
+    @cache
+    def graphs():
+        scope = native.NativeScope(molecular_system, "all", capture_groups=False)
+        result = []
+        for i in scope.indices:
+            if scope.types[i] in COMPOUND_TYPES:
+                details, gap = native_graph(scope.msm, molecular_system, i)
+                result.append((i, details.get("normalized_smiles"), gap))
+        return result
+
+    read_compound = compound_reader(pubchem_client)
+
+    def compound(card=None, *, cid=None):
+        if cid:
+            card, _ = read_compound(None, cid)
+            if isinstance(card, PropertyAnswer):
+                return dict(
+                    basis="small_molecule_card",
+                    cid=cid,
+                    molecule_indices=[],
+                    status=card.status,
+                    reason=card.reason,
+                ), []
+        return _compound(card, graphs, cid=cid)
 
     items = [] if selection is None else [selection]
     if isinstance(selection, (tuple, list)):
@@ -257,7 +344,14 @@ def find_molecules(
             )
     for pos, item in enumerate(items):
         row, support = _lookup(
-            msm, molecular_system, item, inventory, structure_ref, rcsb_client, resolver
+            msm,
+            molecular_system,
+            item,
+            inventory,
+            structure_ref,
+            rcsb_client,
+            resolver,
+            compound,
         )
         row["selector_index"] = pos
         row["source_indices"] = list(range(len(sources), len(sources) + len(support)))
@@ -273,7 +367,9 @@ def find_molecules(
         sources=sources,
         status=status,
         reason=failed.get("reason") if failed else None,
-        selection_rule=RULE,
+        selection_rule="whole_molecule_lookup@2"
+        if any(r["basis"] == "small_molecule_card" for r in rows)
+        else RULE,
         binding={"structure_ref": structure_ref, "selectors": rows},
     )
     record_output("molecules", _summary, answer)
@@ -288,8 +384,13 @@ def find_molecules(
         options = ""
         if "available_components" in failed:
             options = f" Deposited components: {failed['available_components']}."
+        message = (
+            "Incomplete selection for"
+            if failed["molecule_indices"]
+            else "No molecules matched"
+        )
         raise ArgumentError(
-            f"No molecules matched {label!r} ({reason}).{options}",
+            f"{message} {label!r} ({reason}).{options}",
             argument="selection",
         )
     return answer.value

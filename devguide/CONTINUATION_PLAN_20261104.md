@@ -15,10 +15,11 @@ as the baseline. The public catalogue now distinguishes captured and
 direct lookup, enrichment by property and independent inputs. A detailed
 answer explains the checked scope and recorded request gaps.
 
-Next, extend the recognition controls below across direct queries, native
-Deck construction, captured getters and `find_molecules`. Check the
-same molecular forms and conflicts before widening chemical recognition.
-Use the [TcTIM forms](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
+The [recognition controls](CHECKPOINT.md#recognition-across-native-getters)
+now span direct queries, native Deck construction, captured getters and
+`find_molecules`. They cover complete graphs, unresolved copies,
+incompatible assignments and source disagreements.
+Next, use the [TcTIM forms](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
 to track exact links between measured compounds and site records.
 Keep site support and the measured assay's mechanism separate.
 

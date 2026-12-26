@@ -237,6 +237,15 @@ A contradictory graph, an invalid bond or a bond across the selected
 molecule boundary prevents the assignment. A CCD code alone supplies no
 PubChem CID for joining solubility measurements.
 
+Native protein assignments take a primary UniProt accession. Native compound
+assignments take a positive `pubchem:` CID or a `pdb.ligand:` code.
+An invalid or incompatible assignment leaves the property `unassigned`.
+Inspect `answer.reason` for `unsupported_protein_assignment` or
+`unsupported_compound_assignment`. The native Deck keeps that entity local
+and records the same reason in its inventory. Neither path starts a fallback
+structure search. An existing Card can also be selected by its exact
+[captured identifier](decks.md#recognize-copies-from-a-captured-compound).
+
 Molecular weight and topological polar surface area (`tpsa`) are PyUnitWizard
 quantities. The hydrogen bond counts (`hydrogen_bond_donors` and
 `hydrogen_bond_acceptors`) are integers. Both `logp` and `rotatable_bonds`

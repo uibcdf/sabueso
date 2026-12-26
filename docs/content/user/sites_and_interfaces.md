@@ -257,7 +257,7 @@ establish independent observations. No score or model decision is implied.
 
 `sab.find_molecules` returns zero-based molecule indices in source order.
 Use it to combine local selections with names from a deposited inventory or
-copies verified against a protein Card. The caller decides which molecules
+copies verified against a protein or small-molecule Card. The caller decides which molecules
 to keep and whether to extract them together.
 
 ```python
@@ -275,14 +275,41 @@ assert indices == [0, 1, 9]
 | `'group_name == "SER"'` | Whole molecules containing a match to the MolSysMT expression |
 | `"pdb.ligand:SER"` | A separate single-group component with code SER |
 | `"BTS"`, `"name:Sulfate Ion"` | A name or code, or a literal name |
-| `"uniprot:P52270"` or a protein Card | Copies verified by `Card.find_in` |
+| `"uniprot:P52270"`, `"uniprot_id:P52270"` or a protein Card | Copies verified by `Card.find_in` |
+| A small-molecule Card | Copies matching a supported chemical graph in that capture |
+| `"pubchem:2519"` | Copies matching the isomeric graph of the requested PubChem record |
 
-Use `msm:` to force expression interpretation. Supplying `structure_ref="pdb:1SUX"`
+Use `msm:` to force expression interpretation. Supplying `structure_ref="pdb_id:1SUX"`
 enables a deposited component inventory for code and name lookup. Citations
 support the inventory declarations. A match by label alone cannot verify
 chemical identity or prove the origin of the coordinates. A UniProt identifier
 requires Card resolution. Provide `resolver` and `rcsb_client` for offline sources.
 Use `Card.find_in` directly when the grouping of copies into assemblies matters.
+The prefixes `pdb:` and `pdbid:` also work for `structure_ref`. Stored references
+retain the spelling `pdb:1SUX`.
+
+Use a captured compound Card for a local check. An explicit `pubchem:`
+selector requests that CID through `pubchem_client` or the default client.
+It sends no molecular coordinates or input descriptors.
+
+```python
+caffeine = msm.convert(msm.systems["caffeine"]["caffeine.sdf"])
+pair = msm.merge([caffeine, caffeine], keep_ids=False)
+card = sab.get_card("pubchem:2519", unichem=False)
+answer = sab.find_molecules(pair, card, output="both")
+assert answer.value == [0, 1]
+selector = answer.binding["selectors"][0]
+print(selector["match"]["rule"], selector["card_ref"])
+```
+
+The chemical check covers whole copies typed as small molecules or of
+unknown type. It requires explicit bond orders, charge and intact connectivity.
+For example, `"pdb.ligand:BTS"` finds the labelled component at index 9
+in the 1SUX input above. Its chemical state is incomplete, so searching with
+the BTS Card leaves that copy `unresolved`. A checked graph that differs
+from the reference is a nonmatch. When some copies match and others cannot
+be checked, the result is `partial`. Inspect the selector's `gaps` for each
+unresolved molecule index and reason.
 
 `None` requests nothing. A failed explicit selector raises `ArgumentError` in
 the default value mode, including when another selector succeeded. Inspect

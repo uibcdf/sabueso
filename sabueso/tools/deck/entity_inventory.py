@@ -9,14 +9,16 @@ from sabueso.core.aggregator import build_card_from_mapping
 from sabueso.core.card import make_card_id
 from sabueso.core.compound_recognition import (
     CHEMICAL_RULE,
+    COMPOUND_TYPES,
     broken_connectivity,
     ccd_code,
     ccd_representation,
-    chemical_input,
+    compound_assignment,
     graph_matches,
     identity_support,
     ligand_chemistry,
     ligand_smiles,
+    native_graph,
     normalized_smiles,
     pubchem_cid,
     pubchem_representation,
@@ -505,27 +507,38 @@ def _native_resolution(
     atom_indices,
     candidate_cards,
 ):
-    from sabueso.core.molecular_query_native import primary_accession
+    from sabueso.core.molecular_query_native import protein_assignment
     from sabueso.resolver import EntityResolver
     from sabueso.tools.sequence import find_protein_candidates
 
     assignment = (entity_assignments or {}).get(row["occurrence"])
     if assignment is not None:
-        query = assignment["identifier"]
-        if row["kind"] in ("protein", "peptide"):
-            accession = primary_accession(query)
+        protein = row["kind"] in ("protein", "peptide")
+        if protein:
+            accession, problem = protein_assignment(assignment, None)
+        else:
+            cid, code, problem = compound_assignment(assignment)
+        if problem or not row["molecule_instances"]:
+            return None, {
+                "status": "local",
+                "reason": problem or "missing_molecule_membership",
+                "query": assignment["identifier"],
+                "assignment": deepcopy(assignment),
+            }
+        if protein:
             card, result = _external_card(
-                f"uniprot:{accession}" if accession else query,
+                f"uniprot:{accession}",
                 resolver=EntityResolver(uniprot_client),
             )
         else:
+            query = f"pdb.ligand:{code}" if code else f"pubchem:{cid}"
             card, result = _external_card(
                 query,
                 pubchem_client=pubchem_client,
                 ccd_client=ccd_client,
                 unichem=False,
             )
-            if card and (ccd_code(query) or pubchem_cid(query)):
+            if card:
                 card, result = _checked_assignment(
                     msm, molsys, row, query, card, result, candidate_cards
                 )
@@ -548,7 +561,7 @@ def _native_resolution(
                 )
         if uniparc_client is not None:
             outcome["sequence_candidates"] = list(reports.values())
-    if row["kind"] in ("small_molecule", "small molecule", "unknown") and atom_indices:
+    if row["kind"] in COMPOUND_TYPES and atom_indices:
         return _native_ligand(
             molsys,
             msm,
@@ -624,17 +637,13 @@ def _copy_checks(msm, system, copies):
     checks = []
     for molecule in copies:
         index = molecule["index"]
-        (atoms,) = msm.get(
-            system, element="molecule", selection=[index], atom_index=True
-        )
-        text, chemistry, gap = chemical_input(msm, system, atoms)
+        details, gap = native_graph(msm, system, index)
         checks.append(
             {
                 "molecule_index": index,
-                "chemistry": chemistry,
                 "chemical_check": gap,
-                "input_smiles": text,
-                "normalized_smiles": normalized_smiles(text) if text else None,
+                "normalized_smiles": None,
+                **details,
             }
         )
     return checks
@@ -648,7 +657,10 @@ def _checked_assignment(msm, system, row, identifier, card, result, candidate_ca
     evidence = None
     reason = None if support else "unsupported_compound_assignment"
     for check in checks:
-        if broken_connectivity(check["chemistry"]):
+        if (
+            broken_connectivity(check["chemistry"])
+            or check["chemical_check"] == "invalid_smiles"
+        ):
             reason = check["chemical_check"]
         elif check["chemical_check"] is None:
             if evidence is None:

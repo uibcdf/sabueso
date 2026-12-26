@@ -7,7 +7,7 @@ import pytest
 
 import sabueso as sab
 from sabueso.core.errors import ArgumentError
-from sabueso.tools.db import rcsb, uniprot
+from sabueso.tools.db import pdb_ccd, rcsb, uniprot
 
 DATA = Path("temp_data")
 ARCHIVE = DATA / "rcsb_structural_context"
@@ -106,7 +106,7 @@ def test_deposited_description_codes_and_sources_share_one_tile(
 
 def test_card_and_identifier_preserve_verified_copy_evidence(system, options):
     card = sab.get_card("uniprot:P52270", resolver=options["resolver"])
-    for selection in (card, "uniprot:p52270"):
+    for selection in (card, "uniprot:p52270", "uniprot_id:P52270"):
         result = sab.find_molecules(system, [9, selection], output="both", **options)
         assert result.value == [0, 1, 9] and result.status == "found"
         row = result.binding["selectors"][1]
@@ -117,6 +117,20 @@ def test_card_and_identifier_preserve_verified_copy_evidence(system, options):
     assert result.status != "found" and result.value == []
     with pytest.raises(ArgumentError):
         sab.find_molecules(system, card, **options)
+
+
+def test_component_label_does_not_verify_an_incomplete_native_graph(system):
+    pytest.importorskip("rdkit")
+    card = sab.get_card(
+        "pdb.ligand:BTS", ccd_client=pdb_ccd.FixtureCCDClient(DATA), unichem=False
+    )
+    answer = sab.find_molecules(system, ["pdb.ligand:BTS", card], output="both")
+    label, graph = answer.binding["selectors"]
+    assert answer.value == [9] and answer.status == "partial"
+    assert label["status"] == "found" and label["source_indices"] == []
+    assert graph["status"] == "unresolved" and graph["molecule_indices"] == []
+    assert graph["unresolved_indices"] == [9]
+    assert graph["reason"] == "insufficient_chemical_state"
 
 
 def test_partial_selection_is_inspectable_but_never_silent(system, options):
@@ -143,6 +157,9 @@ def test_partial_selection_is_inspectable_but_never_silent(system, options):
         "name: ",
         "pdb.ligand:S.O",
         "uniprot:?",
+        "uniprot_id:P52270-1",
+        "pubchem:0",
+        "pubchem:-2519",
     ],
 )
 def test_invalid_selectors(system, invalid):
@@ -157,6 +174,16 @@ def test_invalid_options_and_unloaded_inputs(system):
             sab.find_molecules(system, "all", **bad)
     with pytest.raises(ArgumentError):
         sab.find_molecules("pdb_id:1SUX", "all")
+
+
+@pytest.mark.parametrize("prefix", ["pdb_id", "pdbid", "pdb"])
+def test_structure_query_spellings_preserve_the_reference(system, options, prefix):
+    options["structure_ref"] = f"{prefix}:1sux"
+    result = sab.find_molecules(
+        system, "pdb.ligand:BTS", output="both", skip_digestion=True, **options
+    )
+    assert result.value == [9] and result.binding["structure_ref"] == "pdb:1SUX"
+    assert result.sources[0].record_id == "1SUX"
 
 
 def test_recorda_keeps_bounded_indices_and_pins(system, options, tmp_path, monkeypatch):

@@ -31,10 +31,15 @@ The direct getter uses the existing `skempi_client` digester. Selecting
 [Whole-molecule lookup](../docs/content/user/sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
 accepts a loaded native MolSys and a selector or flat union of selectors.
 The `selection` digester permits nonnegative integer indices, nonempty strings,
-protein Cards, one-dimensional index arrays and `None` for no request. It
+protein and small-molecule Cards, one-dimensional index arrays and `None` for no request. It
 rejects Booleans, nested and empty unions. MolSysMT checks index bounds and
 expression syntax. `structure_ref` supplies a PDB inventory and context for
-deposited protein verification. Selector failures remain visible in
+deposited protein verification. It accepts `pdb_id:`, `pdbid:` and `pdb:`,
+normalizing each to the same `pdb:` reference. Protein selectors use
+`uniprot:` or `uniprot_id:` and a primary accession. A positive
+`pubchem:` CID uses the direct getter's reader and `pubchem_client`.
+A small-molecule Card uses only captured source representations.
+`pdb.ligand:` remains a single-group label selector. Failures remain visible in
 `output="both"` and raise in value mode even with digestion skipped.
 
 WormBase ParaSite accepts a `family_id` of `PF` and five digits or

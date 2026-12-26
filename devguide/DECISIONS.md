@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Share identity checks while preserving the requested scope (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), validate an
+assignment against its molecular family before requesting a source.
+Keep unsupported assignments local with their original claims. A captured
+Card can be named by its own identifier. An exact InChIKey still requires
+checking an available native graph. An explicit source ID checks precisely
+that record's link and descriptor.
+
+For automatic recognition, admit the CCD stereo descriptor on the
+component's own identity assertion alongside the existing PubChem route.
+When several supported descriptors are present, require exact agreement
+under `agreeing_source_graphs@1`. Keep the individual source rules, graphs
+and assertion IDs. Surface a disagreement with its Card pin.
+
+`whole_molecule_lookup@2` applies to a selection containing a compound
+Card or PubChem CID. Retain per-selector citations and expose any unchecked
+copies even when another selector found them by name. Keep
+`whole_molecule_lookup@1` for existing selectors. Molecular getters retain
+the requested positions and multiplicity. Whole-molecule lookup returns
+unique original indices. Normalize the three public PDB prefixes to the
+existing stored reference before deposition checks.
+
 ## Separate property routes from the scope of one answer (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), describe

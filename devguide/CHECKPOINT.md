@@ -722,6 +722,22 @@ tracks explicit functional consequences beyond the available site getters.
 
 ## Recognition across native getters
 
+The 2026-12-26 [recognition controls](../tests/core/test_native_recognition_offline.py)
+cover direct reads, native Deck construction, captured getters and
+`find_molecules`. They verify both copies of 1TCD with P52270 and the
+same CCD rule for a complete BTS input. The original 1SUX label selects
+index 9, while the graph alone leaves that copy unresolved. In a
+caffeine, ethanol, caffeine input both the Card and CID selectors find
+`[0, 2]`. Removing a bond order on the first copy gives a partial result
+with index 2 verified and index 0 unresolved.
+
+An incompatible assignment used to reach the wrong provider. A CCD-only
+Card selected by InChIKey could also accept a different complete graph.
+Both now fail before a value can be returned. A synthetic control covers
+agreeing and conflicting PubChem and CCD descriptors for one anchor.
+The [selection checks](../tests/core/test_find_molecules_offline.py)
+also cover all three PDB prefixes with a stable stored reference.
+
 [Whole-molecule lookup](../docs/content/user/sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
 from [PR #181](https://git.uibcdf.org/MolI/sabueso/pulls/181) passed the
 [17 offline checks](../tests/core/test_find_molecules_offline.py).
@@ -755,8 +771,8 @@ database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 33
-distinct properties, including 14 protein and 20 small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 53
+distinct properties, including 34 protein and 20 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and

@@ -10,10 +10,10 @@ from sabueso._private.argdigest import arg_digest
 from sabueso._private.argdigest.argument.hints import digest_hints
 from sabueso.core import molecular_query_native as native
 from sabueso.core.compound_recognition import (
+    COMPOUND_TYPES,
     broken_connectivity,
-    ccd_code,
+    compound_assignment,
     native_smiles,
-    pubchem_cid,
 )
 from sabueso.core.direct_query_chemistry import (
     CompoundLookup,
@@ -198,17 +198,13 @@ def _compound_cells(compound, scope, system, binding, declaration, read_ccd):
     }
     if not compound.needed:
         return compound.properties(None, details)
-    identifier = (binding["assignment"] or {}).get("identifier")
-    cid = pubchem_cid(identifier)
-    code = ccd_code(identifier)
-    if identifier and not (cid or code):
+    cid, code, problem = compound_assignment(binding["assignment"])
+    if problem:
         return compound.unresolved(
-            PropertyAnswer(
-                status="unassigned", reason="unsupported_compound_assignment"
-            ),
+            PropertyAnswer(status="unassigned", reason=problem),
             details,
         )
-    smiles, chemistry, gap = native_smiles(scope, system, index)
+    smiles, chemistry, gap = native_smiles(scope.msm, system, index)
     details.update(chemistry=chemistry, input_smiles=smiles)
     if gap:
         details["chemical_check"] = gap
@@ -338,7 +334,7 @@ def _native_rows(
                     reason=reason or "explicit_pdb_assembly_context_required",
                 )
             column["biological_assemblies"] = assembly
-        if compound.keys and scope.types[index] in ("small molecule", "unknown", None):
+        if compound.keys and scope.types[index] in COMPOUND_TYPES:
             column.update(
                 _compound_cells(
                     compound, scope, system, binding, components.get(index), read_ccd

@@ -16,7 +16,12 @@ from sabueso._private.argdigest.argument.include_aliases import digest_include_a
 
 from . import molecular_query_native as native
 from .card import Card
-from .compound_recognition import CapturedCompounds, identity_support
+from .compound_recognition import (
+    COMPOUND_TYPES,
+    CapturedCompounds,
+    compound_assignment,
+    identity_support,
+)
 from .deck import Deck, validate_inventory_binding
 from .errors import ArgumentError, ConnectorError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer, property_names
@@ -202,6 +207,49 @@ def _matches_identifier(identifier, subject):
 
 def _matching_subjects(identifier, subjects):
     return [subject for subject in subjects if _matches_identifier(identifier, subject)]
+
+
+def _native_candidates(subjects, kind, assignment, coordinate, observed, resolved):
+    """Intersect independent identity claims, keeping both sides of a conflict."""
+    if coordinate and not coordinate.get("identifier"):
+        coordinate = None
+    if not assignment and not coordinate:
+        return observed, None
+    if coordinate or kind in ("protein", "peptide"):
+        accession, problem = native.protein_assignment(assignment, coordinate)
+        if accession:
+            # Equivalent spellings of a primary accession are one criterion.
+            criteria = [_matching_subjects(f"uniprot:{accession}", subjects)]
+        elif problem == "conflicting_assignments":
+            criteria = [
+                _matching_subjects(b["identifier"], subjects)
+                for b in (assignment, coordinate)
+            ]
+        else:
+            if coordinate:
+                return [], problem or "unsupported_protein_assignment"
+            # RefSeq and supplied proteins can be named by an exact captured
+            # identifier. They cannot replace an independent coordinate claim.
+            exact = [
+                s
+                for s in subjects
+                if s.kind == "protein" and s.identifier == assignment["identifier"]
+            ]
+            if not exact:
+                return [], problem
+            criteria = [exact]
+    else:
+        _, _, problem = compound_assignment(assignment, captured=True)
+        if problem:
+            return [], problem
+        criteria = [_matching_subjects(assignment["identifier"], subjects)]
+    if resolved:
+        criteria.append(resolved)
+    candidates = [s for s in criteria[0] if all(s in group for group in criteria[1:])]
+    if problem == "conflicting_assignments" or (len(criteria) > 1 and not candidates):
+        union = {s.position: s for group in criteria for s in group}
+        return list(union.values()), "conflicting_assignments"
+    return candidates, None
 
 
 def _choose(candidates):
@@ -410,40 +458,24 @@ class MolecularQuery:
             assignment = assignments.get(scope.entities[i])
             coord = coords.get(i)
             observed = native_members.get(i, [])
-            accession, protein_problem = native.protein_assignment(assignment, coord)
-            if accession:
-                # Equivalent spellings identify one criterion, including when
-                # the requested source is outside the capture.
-                criteria = [_matching_subjects(f"uniprot:{accession}", self._subjects)]
-            else:
-                criteria = [
-                    _matching_subjects(basis["identifier"], self._subjects)
-                    for basis in (assignment, coord)
-                    if basis is not None
-                ]
             resolved_native = [
                 s
                 for s in observed
                 if s.occurrence["resolution"]["status"] == "resolved"
             ]
-            if resolved_native and criteria:
-                criteria.append(resolved_native)
-            candidates = (
-                [s for s in criteria[0] if all(s in group for group in criteria[1:])]
-                if criteria
-                else observed
+            candidates, problem = _native_candidates(
+                self._subjects,
+                scope.types[i],
+                assignment,
+                coord,
+                observed,
+                resolved_native,
             )
-            conflicting = protein_problem == "conflicting_assignments" or (
-                len(criteria) > 1 and not candidates
-            )
-            if conflicting:
-                candidates = list(
-                    {s.position: s for group in criteria for s in group}.values()
-                )
+            conflicting = problem == "conflicting_assignments"
             chemistry = {}
             if (
-                scope.types[i] in ("small molecule", "unknown", None)
-                and not conflicting
+                scope.types[i] in COMPOUND_TYPES
+                and not problem
                 and not stale
                 and not coord
                 and (not observed or resolved_native or assignment)
@@ -492,7 +524,7 @@ class MolecularQuery:
                     if conflicting
                     else "stale_topology"
                     if stale
-                    else None,
+                    else problem,
                     "same_native_input": bool(observed),
                     "native_occurrences": tuple(
                         {

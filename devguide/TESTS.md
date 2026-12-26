@@ -23,6 +23,12 @@ For captured assignments run `test_native_recognition_offline.py`,
 `test_molecular_query_offline.py`. Check a water-only assignment, a
 matching accession with copy-specific placements and conflicting
 accessions with both Cards present through all three Deck getters.
+For compound selectors also run `test_find_molecules_offline.py` and
+the direct and native recognition modules below. Check a conflicting
+InChIKey assignment, a partial copy list, agreeing and contradictory
+descriptors on one Card, failed CID reads and a reopened Recorda summary.
+For `structure_ref` include Card lookup, assembly candidates, assembly
+source support, assembly exploration and quaternary property tests.
 
 For literature run `test_retained_literature_coverage_offline.py` for
 current overview and focused saves, two simulated earlier catalogues

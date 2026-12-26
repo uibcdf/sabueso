@@ -5,6 +5,7 @@ import re
 from depdigest import dep_digest
 
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
+COMPOUND_TYPES = ("small molecule", "small_molecule", "unknown", None)
 
 
 @dep_digest("rdkit")
@@ -32,8 +33,7 @@ def normalized_smiles(text):
         return None
 
 
-def native_smiles(scope, system, index):
-    msm = scope.msm
+def native_smiles(msm, system, index):
     (atoms,) = msm.get(system, element="molecule", selection=[index], atom_index=True)
     return chemical_input(msm, system, atoms)
 
@@ -123,6 +123,22 @@ def ccd_code(identifier):
     if prefix.lower() == "pdb.ligand" and code.isascii() and code.isalnum():
         return code.upper()
     return None
+
+
+def compound_assignment(assignment, *, captured=False):
+    """Admit provider identifiers and, within a capture, its exact Card anchor."""
+    from sabueso.mappings.molecule_identity import is_standard_inchikey
+
+    if assignment is None:
+        return None, None, None
+    identifier = assignment["identifier"].strip()
+    cid, code = pubchem_cid(identifier), ccd_code(identifier)
+    if cid or code:
+        return cid, code, None
+    prefix, _, value = identifier.partition(":")
+    if captured and prefix.lower() == "inchikey" and is_standard_inchikey(value):
+        return None, None, None
+    return None, None, "unsupported_compound_assignment"
 
 
 def identity_support(identifier, card):
@@ -224,7 +240,12 @@ def ccd_representation(card, code):
         claim = card.source_assertion_store.get(ref)["asserted_value"]
         descriptor = claim.get("descriptors") or {}
         text = descriptor.get("SMILES_stereo")
-        if not text or (claim.get("chem_comp") or {}).get("id") != code:
+        if (
+            not isinstance(text, str)
+            or not text
+            or (claim.get("chem_comp") or {}).get("id") != code
+            or descriptor.get("InChIKey") != card.id.split(":")[-1]
+        ):
             return None
         texts.add(text)
     if len(texts) != 1:
@@ -252,26 +273,77 @@ def graph_matches(record, normalized, *, cid=None):
     )
 
 
+def captured_representation(card):
+    """Use only agreeing, independently supported graphs from the pinned Card."""
+    if not (card.id or "").startswith("sabueso:small_molecule:inchikey:"):
+        return None
+    anchor = card.id.split(":", 2)[2]
+    codes = {
+        code
+        for link in card.relationships("same_as", object_ref=anchor)
+        if (code := ccd_code(link["subject_ref"]))
+    }
+    records = [pubchem_representation(card)]
+    records.extend(ccd_representation(card, code) for code in sorted(codes))
+    verified = [r for r in records if r]
+    if not verified:
+        return None
+    if len(verified) == 1:
+        return verified[0]
+    graphs = {r["normalized_smiles"] for r in verified}
+    return {
+        "rule": "agreeing_source_graphs@1",
+        "normalized_smiles": verified[0]["normalized_smiles"]
+        if len(graphs) == 1
+        else None,
+        **(
+            {"reason": "conflicting_source_chemical_representations"}
+            if len(graphs) > 1
+            else {}
+        ),
+        "representations": verified,
+        **{
+            field: list(dict.fromkeys(ref for r in verified for ref in r[field]))
+            for field in ("source_assertion_ids", "identity_assertion_ids")
+        },
+    }
+
+
+def native_graph(msm, system, index):
+    """Keep an incomplete input distinct from a comparable, different graph."""
+    text, chemistry, gap = native_smiles(msm, system, index)
+    details = {"chemistry": chemistry, "input_smiles": text}
+    if gap:
+        return details, gap
+    normalized = normalized_smiles(text)
+    details.update(normalized_smiles=normalized)
+    return details, None if normalized else "invalid_smiles"
+
+
 class CapturedCompounds:
-    """Index only supported PubChem representations within this capture."""
+    """Index only supported chemical representations within this capture."""
 
     def __init__(self, subjects):
         self.compounds = [
             s
             for s in subjects
-            if s.kind == "small_molecule" and s.value.get("identifiers.pubchem")
+            if s.kind == "small_molecule"
+            and (s.value.id or "").startswith("sabueso:small_molecule:inchikey:")
         ]
         self._representations = {}
         self._by_graph = None
+        self._conflicts = {}
 
-    def _record(self, subject, code=None):
-        key = subject.ref, code
+    def _record(self, subject, code=None, cid=None):
+        key = subject.ref, code, cid
         if key not in self._representations:
-            self._representations[key] = (
-                ccd_representation(subject.value, code)
-                if code
-                else pubchem_representation(subject.value)
-            )
+            if code:
+                record = ccd_representation(subject.value, code)
+            elif cid:
+                record = pubchem_representation(subject.value)
+            else:
+                record = captured_representation(subject.value)
+            self._representations[key] = record
         return self._representations[key]
 
     def _matching(self, normalized):
@@ -279,54 +351,62 @@ class CapturedCompounds:
             self._by_graph = {}
             for subject in self.compounds:
                 record = self._record(subject)
-                if record:
+                if record and record.get("reason"):
+                    for part in record["representations"]:
+                        pins = self._conflicts.setdefault(part["normalized_smiles"], {})
+                        pins[subject.ref] = record
+                elif record:
                     self._by_graph.setdefault(record["normalized_smiles"], []).append(
                         subject
                     )
-        return self._by_graph.get(normalized, [])
+        return self._by_graph.get(normalized, []), self._conflicts.get(normalized)
 
     def resolve(self, scope, system, index, candidates, *, assignment, retained):
         """Verify each copy against the selected source. Never replace an assignment."""
-        identifier = (assignment or {}).get("identifier")
-        code = ccd_code(identifier)
-        cid = pubchem_cid(identifier)
+        cid, code, problem = compound_assignment(assignment, captured=True)
+        if problem:
+            return [], {"reason": problem}
         constrained = assignment is not None or retained
         if constrained:
             if not candidates or not all(
                 s.kind == "small_molecule" for s in candidates
             ):
                 return candidates, {}
-            if not (code or cid) and not any(
-                s.value.get("identifiers.pubchem") for s in candidates
-            ):
-                return candidates, {}
         elif not self.compounds:
             return [], {}
-        text, chemistry, gap = native_smiles(scope, system, index)
-        details = {"chemistry": chemistry, "input_smiles": text}
+        details, gap = native_graph(scope.msm, system, index)
         if gap:
-            if assignment and not broken_connectivity(chemistry):
+            if (
+                assignment
+                and gap != "invalid_smiles"
+                and not broken_connectivity(details["chemistry"])
+            ):
                 return candidates, {**details, "chemical_check": gap}
             return [], {**details, "reason": gap}
-        normalized = normalized_smiles(text)
-        details.update(normalized_smiles=normalized)
-        if not normalized:
-            return [], {**details, "reason": "invalid_smiles"}
+        normalized = details["normalized_smiles"]
         if constrained:
             if len({s.ref for s in candidates}) > 1:
                 return candidates, details
-            matches = [
-                s
-                for s in candidates
-                if graph_matches(self._record(s, code), normalized, cid=cid)
-            ]
+            record = self._record(candidates[0], code, cid)
+            conflicts = (
+                {candidates[0].ref: record} if record and record.get("reason") else {}
+            )
+            matches = candidates if graph_matches(record, normalized, cid=cid) else []
         else:
-            matches = self._matching(normalized)
+            matches, conflicts = self._matching(normalized)
+        if conflicts:
+            return [], {
+                **details,
+                "reason": "conflicting_source_chemical_representations",
+                "chemical_conflicts": conflicts,
+            }
         if not matches:
             return [], {
                 **details,
                 "reason": "source_chemical_representation_not_verified",
             }
         if len({s.ref for s in matches}) == 1:
-            details.update(self._record(matches[0], code), source_ref=matches[0].ref)
+            details.update(
+                self._record(matches[0], code, cid), source_ref=matches[0].ref
+            )
         return matches, details

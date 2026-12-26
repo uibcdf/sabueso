@@ -110,6 +110,21 @@ def _compound_record(read, normalized, cid):
     return card, binding
 
 
+def compound_reader(pubchem_client):
+    """Share source reads, identity checks and failures within one lookup."""
+
+    @cache
+    def read(method, identifier):
+        return read_source(method, identifier, client=pubchem_client)
+
+    @cache
+    def record(normalized, cid):
+        result = read_source(_compound_record, read, normalized, cid)
+        return (result, {}) if isinstance(result, PropertyAnswer) else result
+
+    return record
+
+
 class CompoundLookup:
     """Verify a chemical form once and share the record across requested fields."""
 
@@ -144,16 +159,7 @@ class CompoundLookup:
                 self.missing = dict.fromkeys(measurements, failure)
         self.client = shared_rows(bigsoldb_client)
 
-        @cache
-        def read(method, identifier):
-            return read_source(method, identifier, client=pubchem_client)
-
-        @cache
-        def record(normalized, cid):
-            result = read_source(_compound_record, read, normalized, cid)
-            return (result, {}) if isinstance(result, PropertyAnswer) else result
-
-        self._record = record
+        self._record = compound_reader(pubchem_client)
         self._answers = {}
 
     @property

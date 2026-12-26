@@ -23,12 +23,15 @@ def digest_selection(selection, caller=None):
             continue
         if isinstance(item, Integral) and not isinstance(item, bool) and item >= 0:
             continue
-        if isinstance(item, Card) and item.meta.get("entity_type") == "protein":
+        if isinstance(item, Card) and item.meta.get("entity_type") in (
+            "protein",
+            "small_molecule",
+        ):
             continue
         raise refuse(
             "selection",
             selection,
             caller,
-            "expected a protein Card, a selector string or a nonnegative molecule index",
+            "expected a protein or small-molecule Card, a selector string or a nonnegative molecule index",
         )
     return selection
