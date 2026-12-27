@@ -703,6 +703,12 @@ coordinate bytes, for example after reopening JSONL, supply
 `coordinate_source=model` to repeat the comparison locally. A captured
 Card by itself needs the corresponding entry Tile for this check.
 
+For [4HHB and 6TIM](sites_and_interfaces.md#how-can-i-check-repeated-ligands-and-missing-stereochemistry),
+request the original CCD definition when building the Deck. For example,
+`sab.get_deck("4HHB", ccd_client=pdb_ccd.OnlineCCDClient(definitions=["HEM"]))`
+uses `pdb_ccd` from `sabueso.tools.db`. A resolved definition allows the Deck
+to retain the coordinate reference even when UniProt is unavailable.
+
 The `deck.small_molecules` shortcuts include native small molecules and
 copies of type `unknown` with a supported compound match. Use `deck.get`
 to retain every selected position, including unresolved copies.

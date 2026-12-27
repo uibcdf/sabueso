@@ -1,5 +1,11 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+The CCD clients accept `definitions=None`, a component code or a nonempty
+iterable of codes. The digester strips whitespace, requires ASCII
+alphanumeric strings and normalizes case before any file or URL is
+selected. Only codes also requested and returned by the component lookup
+trigger a CIF read. See [deposited components](DECISIONS.md#check-the-original-ccd-definition-for-individual-copies-2026-12-26).
+
 `rhea.get_reaction(identifier, client=None)` accepts a numeric string or
 `RHEA:<number>`. The source validates the identifier before constructing
 the SPARQL request or fixture path, including with digestion skipped.

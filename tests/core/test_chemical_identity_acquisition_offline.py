@@ -4,6 +4,8 @@ import io
 import json
 from datetime import timedelta
 from email.message import Message
+from hashlib import sha256
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 import ackredit
@@ -13,7 +15,7 @@ import sabueso
 from sabueso.core import attribution as adapter
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.db import _http, pdb_ccd, unichem
 from sabueso.tools.db.chembl import FixtureChEMBLClient
@@ -95,6 +97,64 @@ def observed_lookup(kind, client=None):
     if kind != "source":
         assert result["acquisition_trace"]["records"] == [observed]
     return result, observed
+
+
+def test_only_requested_and_received_definitions_are_acquired_and_replayed(
+    monkeypatch, tmp_path
+):
+    pytest.importorskip("molsysmt")
+    root = Path("temp_data/pdb_ccd")
+    data = (root / "G3P.cif").read_bytes()
+    records = [
+        json.loads((root / f"{code}.json").read_bytes()) for code in ("G3P", "HEM")
+    ]
+    requests = []
+
+    def response(request, timeout):
+        requests.append(request.full_url)
+        if request.full_url == pdb_ccd.RCSB_GRAPHQL:
+            return Response({"data": {"chem_comps": records}})
+        return Response(data, raw=True)
+
+    monkeypatch.setattr(_http, "_urlopen", response)
+    archive = sabueso.RetrievalArchive(tmp_path / "ccd.db")
+    client = pdb_ccd.OnlineCCDClient(definitions=["g3p", "UNK"])
+    codes = ["HEM", "G3P", "G3P", "UNK"]
+    with archive.recording():
+        first = pdb_ccd.get_components(codes, client=client)
+    with archive.replaying():
+        replay = pdb_ccd.get_components(codes, client=client)
+    assert requests == [
+        pdb_ccd.RCSB_GRAPHQL,
+        "https://files.rcsb.org/ligands/download/G3P.cif",
+    ]
+    assert first["record"] == replay["record"]
+    assert first["record"]["missing"] == ["UNK"]
+    assert "ccd_definition" not in first["record"]["components"]["HEM"]
+    (trace,) = replay["acquisition_trace"]["records"]
+    assert trace["access"] == "replay" and trace["network_attempts"] == 0
+    assert trace["requested_definitions"] == ["G3P", "UNK"]
+    assert trace["entries"][0]["definition_sha256"] == sha256(data).hexdigest()
+    assert len(trace["requests"]) == 2
+
+
+def test_definition_codes_cannot_be_paths_or_foreign_files(tmp_path):
+    pytest.importorskip("molsysmt")
+    for client in (pdb_ccd.OnlineCCDClient, pdb_ccd.FixtureCCDClient):
+        for invalid in (["../G3P"], [None], True, " ", "HÉM"):
+            with pytest.raises(ArgumentError):
+                client(definitions=invalid)
+    directory = tmp_path / "pdb_ccd"
+    directory.mkdir()
+    (directory / "G3P.json").write_bytes(
+        Path("temp_data/pdb_ccd/G3P.json").read_bytes()
+    )
+    client = pdb_ccd.FixtureCCDClient(tmp_path, definitions="G3P")
+    with pytest.raises(ConnectorError, match="Unreadable CCD definition"):
+        client.components(["G3P"])
+    (directory / "G3P.cif").write_bytes(Path("temp_data/pdb_ccd/HEM.cif").read_bytes())
+    with pytest.raises(ConnectorError, match="Invalid CCD definition"):
+        client.components(["G3P"])
 
 
 @pytest.mark.parametrize("kind", KINDS)

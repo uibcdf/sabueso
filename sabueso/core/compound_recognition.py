@@ -369,7 +369,7 @@ class CapturedCompounds:
         return self._by_graph.get(normalized, []), self._conflicts.get(normalized)
 
     def _deposited(self, declaration, candidates, constrained, code, details):
-        from .deposited_compounds import matches_component
+        from .deposited_compounds import match_component
 
         component = declaration["component_id"]
         details.update(
@@ -400,14 +400,16 @@ class CapturedCompounds:
                     "reason": record["reason"],
                     "chemical_conflicts": {subject.ref: record},
                 }
-            if not matches_component(subject.value, record, declaration):
+            match = match_component(subject.value, record, declaration)
+            if not match:
                 return [], {
                     **details,
                     "reason": "deposited_component_structure_unverified",
                 }
         if len({s.ref for s in linked}) == 1:
             details.update(
-                rule=declaration["rule"],
+                rule=match["rule"],
+                deposited_component=match,
                 source_ref=linked[0].ref,
                 source_assertion_ids=self._record(linked[0])["source_assertion_ids"],
             )

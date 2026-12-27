@@ -331,9 +331,10 @@ references. The value `insufficient_chemical_state` still describes the
 native graph. The CCD formula and identifier describe the reference
 component. Protonation in the deposited coordinates remains unknown.
 
-This route requires an intact copy in the original system. An isolated
-fragment, an edited model or a component with alternate positions cannot
-establish this correspondence. See also [reading the component from a
+This route requires an intact copy on the original coordinate axis.
+A local chemistry change disqualifies the affected copy. An isolated
+fragment, changed positions or alternate sites can prevent verification.
+See also [reading the component from a
 Deck](decks.md#recognize-copies-from-a-captured-compound).
 
 `None` requests nothing. A failed explicit selector raises `ArgumentError` in
@@ -350,6 +351,58 @@ An integer vector is one native selector. Each selector records its basis, match
 `answer.sources`. Use `output="source"` for citations alone. Local selections
 have no source assertions. With `return_recorda=True`, the operation keeps
 counts and bounded samples of the result and its sources.
+
+### How can I check repeated ligands and missing stereochemistry?
+
+For a metal complex or a missing stereo assignment, ask the CCD client
+for the original definition of the component you want to check. The
+following example uses the public 4HHB capture from the checkout.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+from sabueso.tools.db import pdb_ccd, rcsb
+
+ccd = pdb_ccd.FixtureCCDClient("temp_data", definitions=["HEM"])
+pdb = rcsb.FixtureRCSBClient("temp_data")
+heme = sab.get_card("pdb.ligand:HEM", ccd_client=ccd, unichem=False)
+hb = msm.convert("temp_data/coordinates/4hhb.bcif.gz")
+found = sab.find_molecules(
+    hb, heme, structure_ref="pdb_id:4HHB", rcsb_client=pdb, output="both"
+)
+assert found.value == [4, 6, 7, 9]
+copies = found.binding["selectors"][0]["deposited_matches"]
+for copy in copies:
+    print(copy["molecule_index"], copy["label_asym_id"], copy["auth_asym_id"])
+```
+
+The four copies map to labels E, G, H and J on author chains A, B, C
+and D. Each match retains its own `external_connections` to the protein.
+`unknown_ccd_charges` includes FE. The two sources flag different atoms
+and bonds as aromatic. Inspect `aromaticity_differences` for their names.
+
+For online use, pass `pdb_ccd.OnlineCCDClient(definitions=["G3P"])` as
+`ccd_client` to `sab.get_card`, `sab.get_deck` or `sab.get`. For example,
+read the deposited G3P reference directly from 6TIM.
+
+```python
+ccd = pdb_ccd.OnlineCCDClient(definitions=["G3P"])
+(answer,) = sab.get("6TIM", ccd_client=ccd, selection=[2], inchikey=True, output="both")
+match = answer.binding["deposited_component"]
+print(answer.value, match["template"]["atom_stereo"])
+# AWUCVROLDVIAJX-GSVOUGTGSA-N {'C2': 'R'}
+```
+
+Both files declare R at C2. The loaded molecular system lacks that
+assignment. The result describes the deposited component and leaves
+the input unchanged. In both examples `projection_agrees` is false and
+`chemical_check` remains `insufficient_chemical_state`. Sabueso requires
+agreement on every named atom, element, bond order and stereo declaration
+and retains the CCD file hash in `ccd_definition_sha256`.
+
+The client requests one additional CIF per requested and returned code
+in `definitions` within a batch. Omitting `definitions` keeps the ordinary
+lookup. A saved Card retains the statements needed for offline checks.
 
 ### Find the represented copies and assemblies in a MolSys
 

@@ -2,6 +2,24 @@
 
 ## Deposited ligand recognition
 
+On 2026-12-26 the [independent component controls](../tests/core/test_deposited_definitions_offline.py)
+checked four HEM copies from 4HHB and one G3P from 6TIM. The RCSB GraphQL
+request and both component files replayed from RetrievalArchive with
+sockets blocked. Their CIF digests matched the independent files in
+[fixture delivery](sources/fixture_delivery.json). The result describes
+the CCD reference and leaves charge and stereo gaps visible on the copy.
+
+| Component | Verified native indices | Scope |
+| --- | --- | --- |
+| 4HHB HEM | 4, 6, 7, 9 | E, G, H, J on A, B, C, D. Each has 43 heavy atoms, 50 internal bonds and one external metal connection. FE charge is unknown. Five atom and five bond aromatic flags differ between sources. |
+| 6TIM G3P | 2 | Label C on author chain B, residue 300. Ten heavy atoms and nine bonds. Both sources declare R at C2. The native field is missing. |
+
+A charge edit at index 6 left 4, 7 and 9 verified and the answer partial.
+With a changed stereo declaration or descriptor the G3P match failed.
+The [definition rule](DECISIONS.md#check-the-original-ccd-definition-for-individual-copies-2026-12-26)
+also applies to direct and reopened reads. A resolved ligand definition
+can retain the Deck's coordinate reference independently of UniProt.
+
 On 2026-12-26 the [offline 1SUX controls](../tests/core/test_deposited_compounds_offline.py)
 located BTS at molecule index 9. The original BinaryCIF declares entity 3,
 instance J, author chain B and residue 401. All 17 heavy atoms and 18

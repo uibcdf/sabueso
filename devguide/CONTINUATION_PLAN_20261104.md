@@ -25,10 +25,12 @@ The [native site controls](CHECKPOINT.md#binding-sites-on-individual-protein-cop
 locate the reported residues on each verified protein copy and retain the
 deposited contacts on their original chains. The [deposited ligand
 controls](CHECKPOINT.md#deposited-ligand-recognition) now verify the
-original 1SUX copy against its CCD Card. Keep the native gap visible.
-Before extending this rule to other coordinate forms, compare independent
-copies of a repeated ligand, mixed or missing observations and a
-stereochemical disagreement. Preserve each source's identity scope.
+original 1SUX copy, all four 4HHB hemes and 6TIM G3P against their CCD
+Cards. One altered copy and a stereo conflict have independent controls.
+Next, compare the reasons, rule and source scope across native inventory,
+selection and property lookup for mixed observations. Keep alternate
+positions, missing heavy atoms and covalent attachments explicit before
+extending recognition to other coordinate forms.
 
 ### Protein sites, ligands and functional consequences
 

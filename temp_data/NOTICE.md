@@ -141,6 +141,14 @@ for P68871 and P69905 under [UniProt's CC BY 4.0 terms](https://www.uniprot.org/
 See the [fixture delivery manifest](../devguide/sources/fixture_delivery.json)
 for original digests and sizes.
 
+The additional 2026-12-27 UTC captures retain the original RCSB PDB
+[4HHB BinaryCIF](https://models.rcsb.org/4hhb.bcif.gz) in
+`coordinates/4hhb.bcif.gz` and the [G3P component](https://data.rcsb.org/rest/v1/core/chemcomp/G3P)
+in `pdb_ccd/G3P.json`. The wwPDB Chemical Component Dictionary definitions
+[HEM](https://files.rcsb.org/ligands/download/HEM.cif) and
+[G3P](https://files.rcsb.org/ligands/download/G3P.cif) retain their original
+CIF bytes in `pdb_ccd/`. All four follow the same RCSB usage policy and CC0-1.0.
+
 ## Bounded public CCD charge context
 
 `pdb_ccd_charge/wire/SO4.graphql.json` and `wire/SO4.request.json` retain the
@@ -162,7 +170,7 @@ and all historical Card/source originals remain unchanged.
 
 The reviewed recovery file inventory is
 [`devguide/sources/fixture_delivery.json`](../devguide/sources/fixture_delivery.json).
-It records 99 repository-delivery inputs and 37 protected local-only originals,
+It records 190 repository-delivery inputs and 37 protected local-only originals,
 with exact byte identities and file-specific decisions. `.gitignore` protects
 the local input directories; `python tools/fixture_delivery.py --check` rejects
 their inclusion in the Git index and checks the reviewed repository inputs.
@@ -373,6 +381,7 @@ do not regenerate it to satisfy a later reader.
 | `rcsb/*.json` | RCSB PDB (wwPDB archive), GraphQL entry data; assemblies added and 3Q37 retrieved 2026-09-24; all refetched with mutations, tags, unobserved residues, refinement and dates, and 2OMA, 2VOM, 4HHP and 4UNK added, 2026-09-25; refetched with author numbering, and 2V5B and 1WYI added, 2026-09-26 (1KLG kept from 2026-09-25: RCSB answered it only partially that day); all refetched with the program that assigned each instance feature (`provenance_source`), 2026-09-27, each answered completely, 1KLG included; 1BRS (barnase–barstar) added 2026-09-29; 2BUJ (STK16) and 6LI0 (GPR52, with OPM's and PDBTM's membrane segments) added 2026-09-30 | — | 2026-09-23 | CC0 1.0 |
 | `pdb_ccd/BTS.json`, `pdb_ccd/PGA.json`, `pdb_ccd/SO4.json` | wwPDB Chemical Component Dictionary, served by RCSB PDB | — | 2026-09-23 | CC0 1.0 |
 | `pdb_ccd/HEM.json` | wwPDB Chemical Component Dictionary, original RCSB chemical component response in the deposited entity inventory control above. | — | 2026-12-06 UTC | CC0 1.0 |
+| `coordinates/4hhb.bcif.gz`, `pdb_ccd/G3P.json`, `pdb_ccd/HEM.cif`, `pdb_ccd/G3P.cif` | Original RCSB PDB coordinates, component response and wwPDB CCD files for the deposited ligand controls above | 4HHB 4.3, HEM 2026-11-20, G3P 2024-09-27 | 2026-12-27 UTC | CC0 1.0 |
 | `pdb_ccd/GOL.json`, `pdb_ccd/HEX.json`, `pdb_ccd/PEG.json`, `pdb_ccd/PGE.json` | wwPDB Chemical Component Dictionary, [RCSB GraphQL](https://data.rcsb.org/graphql) public components decoded and re-encoded by `OnlineCCDClient` for the TcTIM ligand inventory. Hashes in [fixture delivery](../devguide/sources/fixture_delivery.json). | No component version returned | 2026-12-15 UTC | [CC0 1.0](https://www.rcsb.org/pages/usage-policy). Credit wwPDB and RCSB PDB. |
 | `pdbe_pisa/assembly__1TCD__1.json` and `pdbe_pisa/interface__1TCD__1__1.json` | Original [PDBePISA assembly](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/1tcd/1) and [interface](https://www.ebi.ac.uk/pdbe/api/pisa/interface/1tcd/1/1) responses. SHA-256 `eb82c009f47f81f9bf97cdee4a3551918f1596de6cf952e1d690a61c37b95fec` and `d30caa5ecc20ad75c4f5af2d830c2407c685b06f9e0e72b45004bd27eef9d6c5`. | PISA 2.0 in assembly response | 2026-12-08 | [CC BY 4.0, PDBe-KB and CCP4](https://github.com/PDBe-KB/pdbe-pisa-json#license) |
 | `pdbe_pisa/assembly__5ZFX__1.json`, `pdbe_pisa/assembly__5ZFX__2.json`, `pdbe_pisa/interface__5ZFX__1__1.json`, `pdbe_pisa/interface__5ZFX__2__1.json`, `pdbe_pisa/assembly__1TPD__2.json` | Original PDBePISA responses for 5ZFX [assembly 1](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/5zfx/1) and [assembly 2](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/5zfx/2), their individual interfaces [1/1](https://www.ebi.ac.uk/pdbe/api/pisa/interface/5zfx/1/1) and [2/1](https://www.ebi.ac.uk/pdbe/api/pisa/interface/5zfx/2/1), and [1TPD assembly 2](https://www.ebi.ac.uk/pdbe/api/pisa/assembly/1tpd/2). SHA-256 values in the [delivery inventory](../devguide/sources/fixture_delivery.json). | PISA 2.0 in assembly responses | 2026-12-15 UTC | [CC BY 4.0, PDBe-KB and CCP4](https://github.com/PDBe-KB/pdbe-pisa-json#license) |

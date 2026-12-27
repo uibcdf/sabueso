@@ -659,7 +659,7 @@ _DESCRIPTIONS = {
         "type": "article",
         "title": "The chemical component dictionary: complete descriptions of constituent molecules in experimentally determined 3D macromolecules in the Protein Data Bank",
         "authors": [
-            "Westbrook, John D",
+            "Westbrook, John D.",
             "Shao, Chenghua",
             "Feng, Zukang",
             "Zhuravleva, Marina",

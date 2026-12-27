@@ -22,7 +22,7 @@ from sabueso.core.compound_recognition import (
     pubchem_cid,
     pubchem_representation,
 )
-from sabueso.core.deposited_compounds import matches_component
+from sabueso.core.deposited_compounds import match_component
 from sabueso.core.direct_query_chemistry import compound_reader
 from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.molecular_properties import PropertyAnswer, _citations
@@ -163,13 +163,14 @@ def _compound(card, graphs, deposited, *, cid=None):
             row["coordinate_status"] = reason
             declaration = (bindings or {}).get(i)
             if declaration and declaration.get("component_id") in codes:
-                if matches_component(card, record, declaration):
+                match = match_component(card, record, declaration)
+                if match:
                     row["tile_ref"] = declaration["tile_ref"]
                     row.setdefault("deposited_matches", []).append(
                         {
                             "molecule_index": i,
                             "chemical_check": gap,
-                            **declaration,
+                            **match,
                         }
                     )
                     evidence.update(
@@ -290,7 +291,11 @@ def _selector_summary(row):
                     "component_id",
                     "label_asym_id",
                     "chemical_check",
+                    "identity_scope",
+                    "ccd_definition_sha256",
+                    "projection_agrees",
                 )
+                if key in match
             },
         )
     return summary

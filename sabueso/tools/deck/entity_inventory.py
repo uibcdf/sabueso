@@ -278,15 +278,27 @@ def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
             "tiles": {tile_ref: tile.to_dict()},
         },
     )
+
+    # A requested component definition can be checked independently of
+    # UniProt availability. Ordinary component-only reads stay lightweight.
+    def needs_reference(row, card):
+        if row["resolution"]["status"] != "resolved":
+            return False
+        if len(row.get("uniprot_ids", ())) == 1:
+            return True
+        code = row.get("component_id")
+        return bool(code) and any(
+            "ccd_definition" in card.source_assertion_store.get(ref)["asserted_value"]
+            for ref in identity_support(f"pdb.ligand:{code}", card)
+        )
+
     fetch_reference = getattr(client, "fetch_coordinate_reference", None)
     if (
         fetch_reference is not None
         and inventory["status"] == "complete"
         and tile.revision is not None
         and any(
-            len(row.get("uniprot_ids", ())) == 1
-            and row["resolution"]["status"] == "resolved"
-            for row in rows
+            needs_reference(row, card) for row, card in zip(rows, cards, strict=True)
         )
     ):
         try:

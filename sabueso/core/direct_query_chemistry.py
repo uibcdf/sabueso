@@ -15,7 +15,7 @@ from .compound_recognition import (
     normalized_smiles,
     pubchem_representation,
 )
-from .deposited_compounds import matches_component
+from .deposited_compounds import match_component
 from .direct_query_links import LinkedCompounds
 from .direct_query_protein import read_source
 from .errors import ConnectorError, SchemaError, StorageError
@@ -214,7 +214,8 @@ class CompoundLookup:
         binding["source_ref"] = card.pinned_ref()
         if declaration is not None:
             evidence = ccd_representation(card, code)
-            if not matches_component(card, evidence, declaration):
+            match = match_component(card, evidence, declaration)
+            if not match:
                 return self.unresolved(
                     PropertyAnswer(
                         status="unassigned",
@@ -223,7 +224,8 @@ class CompoundLookup:
                     binding,
                 )
             binding.update(
-                rule=declaration["rule"],
+                rule=match["rule"],
+                deposited_component=match,
                 source_assertion_ids=list(support),
                 component_ref=card.pinned_ref(),
                 component_source_assertion_ids=list(support),

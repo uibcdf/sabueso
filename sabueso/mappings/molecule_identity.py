@@ -194,6 +194,11 @@ def map_ccd_identity(
             "object_ref": anchor_ref(key),
             "chem_comp": component,
             "descriptors": descriptors,
+            **(
+                {"ccd_definition": record["ccd_definition"]}
+                if "ccd_definition" in record
+                else {}
+            ),
         },
         "PDB CCD",
         code,

@@ -305,6 +305,18 @@
       "terms_sha256": "bda37efc89aefde292348d8ab5901cf62c7bf741ee163b89d571c00d6b7171dc"
     },
     {
+      "path": "temp_data/coordinates/4hhb.bcif.gz",
+      "source_id": "rcsb_pdb",
+      "sha256": "bc28545a8627da02095a9b4462e5e07e90f23c3e39294e46ab98d7e6c9ce5220",
+      "bytes": 123329,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original 4HHB BinaryCIF for the four deposited HEM copies.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7"
+    },
+    {
       "path": "temp_data/depmap/24Q4__Model.csv",
       "source_id": "depmap",
       "sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa",
@@ -831,6 +843,42 @@
       "statement": "https://omnipathdb.org/info",
       "basis": "Only the qualified SPIKE/SPIKE_LC one-row response, with input-specific CC BY 4.0 declarations; not a grant for arbitrary aggregate responses.",
       "terms_sha256": "99c3e38078667cacb5404f3e3397cfeee4b5b56315c17ad9f3a23433d9bea507"
+    },
+    {
+      "path": "temp_data/pdb_ccd/G3P.cif",
+      "source_id": "pdb_ccd",
+      "sha256": "8ad31b26650b4013a86aafde29da821d5d7dd343aeb7b2c15773d21270d75789",
+      "bytes": 7160,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original G3P CCD definition for the 6TIM stereochemical declaration.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8"
+    },
+    {
+      "path": "temp_data/pdb_ccd/G3P.json",
+      "source_id": "pdb_ccd",
+      "sha256": "cb3ebb874ad08e40eeb6e7687d0a8a3372f5c44a0dfea4a8259b4673a48db2b1",
+      "bytes": 9071,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original RCSB CCD component record supporting the 6TIM G3P Card.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8"
+    },
+    {
+      "path": "temp_data/pdb_ccd/HEM.cif",
+      "source_id": "pdb_ccd",
+      "sha256": "4f9e9172890efd65afce1899e7d90c051c2e70168fddd7286e766bbd0a1bab82",
+      "bytes": 20807,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-11-11",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Original HEM CCD definition for the 4HHB component declaration.",
+      "terms_sha256": "86df0bab5678dbb4fd60e2344c4fdf8c806a85ec988c0283c6a0f6cdfaa18cb8"
     },
     {
       "path": "temp_data/pdb_redo/entry__1cbs.json",

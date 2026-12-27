@@ -100,6 +100,9 @@ def _ccd(result, query, fixture, requests, responses):
         }
         if code in found:
             chem = found[code].get("chem_comp") or {}
+            definition = found[code].get("ccd_definition")
+            if definition:
+                entry["definition_sha256"] = definition["sha256"]
             entry.update(
                 outcome="received",
                 response_identity={
@@ -215,6 +218,10 @@ def summarize(result, query, fixture, requests, responses, source, client):
         if source == "PDB CCD"
         else _unichem(result, fixture, requests, responses)
     )
+    if source == "PDB CCD" and getattr(client, "definitions", None):
+        metadata["requested_definitions"] = sorted(
+            client.definitions.intersection(query["comp_ids"])
+        )
     metadata.update(
         source_version={"value": None, "basis": "not_stated"},
         response_identity={

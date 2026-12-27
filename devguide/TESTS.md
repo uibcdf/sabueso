@@ -2,6 +2,13 @@
 
 ## Deposited component correspondence
 
+Run [the independent definition tests](../tests/core/test_deposited_definitions_offline.py)
+and [CCD acquisition tests](../tests/core/test_chemical_identity_acquisition_offline.py).
+Check four 4HHB hemes, one changed copy, 6TIM G3P stereo, source
+disagreements, saved bindings, optional CIF acquisition and offline replay.
+Include a Deck with no resolved protein. The component definition must
+never fill a native chemical field.
+
 Run [the deposited compound module](../tests/core/test_deposited_compounds_offline.py)
 with the direct and captured recognition checks below. Verify the
 1SUX ligand's exact native index, template, model hash and both source

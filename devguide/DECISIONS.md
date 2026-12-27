@@ -1,5 +1,29 @@
 # Sabueso — Decision Log
 
+## Check the original CCD definition for individual copies (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), make a separate
+component file an explicit client option. Keep its selected columns, URL
+and original byte digest on the CCD identity assertion. A new capture
+changes the Card pin. A reader can still open an earlier Card without
+fetching anything. Ordinary queries retain the original GraphQL request.
+
+Use `deposited_component_definition@1` only after the original copy checks
+below. Require the same released component, revision date, formula,
+compatible charge declarations, InChI, key and OpenEye canonical stereo
+descriptor. Compare named element and stereo assignments and unordered
+bond endpoints with their orders and stereo flags, including template
+hydrogens. Keep aromaticity differences and external coordination explicit.
+Exclude covalent or unclassified external connections. A mismatched
+projection is eligible only when formal charges and both stereo fields
+are missing on the native copy. A missing template or a conflicting
+definition cannot fall back to the projected string.
+
+Keep the result limited to the reference component. The binding cites the
+native gap, PDB and CCD hashes and the source labels. Preserve the
+unresolved state of a modified copy even if other copies match.
+See the [public examples](../docs/content/user/sites_and_interfaces.md#how-can-i-check-repeated-ligands-and-missing-stereochemistry).
+
 ## Identify a deposited component independently of protonation (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), keep native graph

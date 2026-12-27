@@ -9,6 +9,7 @@ from sabueso.tools.db._rcsb_entry import revision
 from . import molecular_query_native as native
 from .compound_recognition import COMPOUND_TYPES, ligand_smiles, normalized_smiles
 from .deposited_alternates import UNLABELLED
+from .deposited_definition import match_definition, template_summary
 from .direct_query_model import coordinate_accession
 from .source_assertion_store import generate_source_assertion_id
 
@@ -38,6 +39,17 @@ def _declarations(container):
         if str(definition.get("type")).lower() == "non-polymer":
             declarations[label] = (entity, code, definition.get("formula"))
     return declarations
+
+
+def _external_connections(container):
+    """Keep inter-instance source links separate from the local bond inventory."""
+    result = defaultdict(list)
+    for row in native._rows(container, "struct_conn"):
+        left, right = (row.get(f"ptnr{i}_label_asym_id") for i in (1, 2))
+        if left != right:
+            result[left].append(row)
+            result[right].append(row)
+    return result
 
 
 def original_components(scope, system, container, checksum):
@@ -135,8 +147,8 @@ def _matches_template(report, sites, atoms, bonds):
 
 @dep_digest("rdkit")
 def _depiction(msm, original, selected):
-    # This conversion may add ordinary hydrogens. Use it only to reject an
-    # incompatible CCD depiction after checking the deposited template.
+    # This projection may add ordinary hydrogens. It cannot determine
+    # unreported charges or replace a source stereo declaration.
     try:
         return normalized_smiles(ligand_smiles(original, msm, selected))
     except (ValueError, TypeError, RuntimeError, NotImplementedError):
@@ -191,6 +203,8 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
         pin, support, instances = inventory
     templates = _by(container, "chem_comp_atom", "comp_id")
     bonds = _by(container, "chem_comp_bond", "comp_id")
+    connections = _external_connections(container)
+    summaries = {}
     members = Counter(site["label_asym_id"] for site in by_id.values())
     positions = defaultdict(list)
     for position, index in enumerate(axis["molecule_index"]):
@@ -205,6 +219,11 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
         if label not in declarations:
             continue
         entity_id, code, formula = declarations[label]
+        if any(
+            row.get("conn_type_id") not in {"metalc", "hydrog", "saltbr"}
+            for row in connections[label]
+        ):
+            continue
         author = sites[0]["auth_asym_id"]
         number = str(sites[0]["auth_seq_id"])
         if (
@@ -240,6 +259,8 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
         depiction = _depiction(scope.msm, original, selected)
         if not depiction:
             continue
+        if code not in summaries:
+            summaries[code] = template_summary(templates[code], bonds[code])
         result[index] = {
             "entry": entry,
             "entry_revision": latest,
@@ -248,7 +269,16 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
             "entity_id": entity_id,
             "label_asym_id": label,
             "formula": formula,
-            "rule": "deposited_component_correspondence@1",
+            "template": summaries[code],
+            "external_connections": connections[label],
+            "projection_incomplete": all(
+                report["fields"][field]["status"] == "missing"
+                for field in (
+                    "formal_charge",
+                    "atom_stereochemistry",
+                    "bond_stereochemistry",
+                )
+            ),
             "tile_ref": pin,
             "tile_source_assertion_ids": list(support[code, label]),
             "template_smiles": depiction,
@@ -260,20 +290,22 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
     return result
 
 
-def matches_component(card, record, declaration):
-    """Check the actual CCD statement on the Card, including its content pin."""
+def match_component(card, record, declaration):
+    """Return independent support for a copy, without modifying shared declarations."""
     code = declaration["component_id"]
     if (
         not record
-        or record.get("normalized_smiles") != declaration["template_smiles"]
+        or not record.get("normalized_smiles")
         or (card.get("identifiers.inchikey") or {}).get("value")
         != card.id.split(":")[-1]
     ):
-        return False
+        return None
     parts = record.get("representations", [record])
     ccd = [part for part in parts if part.get("component_id") == code]
     if len(ccd) != 1:
-        return False
+        return None
+    agrees = record["normalized_smiles"] == declaration["template_smiles"]
+    support = None
     for ref in ccd[0]["identity_assertion_ids"]:
         statement = card.source_assertion_store.get(ref)
         value = statement["asserted_value"]
@@ -289,5 +321,21 @@ def matches_component(card, record, declaration):
             or not formula
             or formula != (declaration["formula"] or "").split()
         ):
-            return False
-    return True
+            return None
+        if "ccd_definition" in value:
+            proof = match_definition(value, declaration, agrees)
+        elif agrees and not (
+            declaration["projection_incomplete"]
+            and declaration["template"]
+            and (
+                declaration["template"]["atom_stereo"]
+                or declaration["template"]["bond_stereo"]
+            )
+        ):
+            proof = {"rule": "deposited_component_correspondence@1"}
+        else:
+            return None
+        if proof is None or (support is not None and support != proof):
+            return None
+        support = proof
+    return {**declaration, **support} if support else None
