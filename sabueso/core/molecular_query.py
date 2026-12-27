@@ -18,8 +18,11 @@ from . import molecular_query_native as native
 from .card import Card
 from .compound_recognition import (
     COMPOUND_TYPES,
+    NAMED_COMPOUND_TYPES,
     CapturedCompounds,
     compound_assignment,
+    compound_requested,
+    definition_codes,
     identity_support,
 )
 from .deck import Deck, validate_inventory_binding
@@ -400,8 +403,13 @@ class MolecularQuery:
         capture_groups,
     ):
         assignments = _query_assignments(assignments, skip_digestion=self._skip) or {}
+        compounds = CapturedCompounds(self._subjects)
         scope = self._scope = native.NativeScope(
-            system, selection, capture_groups=capture_groups
+            system,
+            selection,
+            capture_groups=capture_groups,
+            assigned_entities=assignments,
+            definitions=definition_codes(s.value for s in compounds.compounds),
         )
         if set(assignments) - set(range(scope.n_entities)):
             raise ArgumentError(
@@ -437,9 +445,8 @@ class MolecularQuery:
             return subject.value if subject else None
 
         coords, reason = ({}, None)
-        compounds = CapturedCompounds(self._subjects)
         check_components = bool(compounds.compounds) and any(
-            scope.types[i] in COMPOUND_TYPES for i in scope.indices
+            scope.check_component(i) for i in scope.indices
         )
         if coordinate_source is not None:
             check, source = native.coordinate_bindings, coordinate_source
@@ -498,18 +505,21 @@ class MolecularQuery:
             )
             conflicting = problem == "conflicting_assignments"
             chemistry = {}
+            retained_assignment = (
+                resolved_native[0].occurrence["resolution"].get("assignment")
+                if resolved_native
+                else None
+            )
+            check_copy = compound_requested(
+                scope.types[i], assignment or retained_assignment, component
+            )
             if (
-                scope.types[i] in COMPOUND_TYPES
+                check_copy
                 and not problem
                 and not stale
                 and not coord
                 and (not observed or resolved_native or assignment)
             ):
-                retained_assignment = (
-                    resolved_native[0].occurrence["resolution"].get("assignment")
-                    if resolved_native
-                    else None
-                )
                 candidates, chemistry = compounds.resolve(
                     scope,
                     system,
@@ -523,6 +533,8 @@ class MolecularQuery:
                     assignment = retained_assignment
                 conflicting = chemistry.get("reason") == "conflicting_assignments"
             kind = NATIVE_CARD_TYPES.get(scope.types[i], "molecular_entity")
+            if check_copy and scope.types[i] in NAMED_COMPOUND_TYPES:
+                kind = "small_molecule"
             if (
                 scope.types[i] in ("unknown", None)
                 and candidates

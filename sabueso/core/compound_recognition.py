@@ -8,6 +8,15 @@ from depdigest import dep_digest
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
 COPY_RULE = "compound_copy_recognition@1"
 COMPOUND_TYPES = ("small molecule", "small_molecule", "unknown", None)
+NAMED_COMPOUND_TYPES = ("ion", "lipid")
+
+
+def compound_requested(kind, assignment, declaration):
+    """Ions and lipids need a named source before entering the compound path."""
+    return kind in COMPOUND_TYPES or (
+        kind in NAMED_COMPOUND_TYPES
+        and (assignment is not None or declaration is not None)
+    )
 
 
 @dep_digest("rdkit")
@@ -251,16 +260,37 @@ def graph_matches(record, normalized, *, cid=None):
     )
 
 
-def captured_representation(card):
-    """Use only agreeing, independently supported graphs from the pinned Card."""
+def _card_codes(card):
     if not (card.id or "").startswith("sabueso:small_molecule:inchikey:"):
-        return None
+        return set()
     anchor = card.id.split(":", 2)[2]
-    codes = {
+    return {
         code
         for link in card.relationships("same_as", object_ref=anchor)
         if (code := ccd_code(link["subject_ref"]))
     }
+
+
+def has_definition(card, code):
+    return any(
+        "ccd_definition" in card.source_assertion_store.get(ref)["asserted_value"]
+        for ref in identity_support(f"pdb.ligand:{code}", card)
+    )
+
+
+def definition_codes(cards):
+    """Return only CCD codes with an independent definition in this capture."""
+    for card in cards:
+        for code in _card_codes(card):
+            if has_definition(card, code):
+                yield code
+
+
+def captured_representation(card):
+    """Use only agreeing, independently supported graphs from the pinned Card."""
+    if not (card.id or "").startswith("sabueso:small_molecule:inchikey:"):
+        return None
+    codes = _card_codes(card)
     records = [pubchem_representation(card)]
     records.extend(ccd_representation(card, code) for code in sorted(codes))
     verified = [r for r in records if r]

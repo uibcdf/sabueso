@@ -1,5 +1,26 @@
 # Sabueso — Decision Log
 
+## Use named sources for native ions and lipids (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), extend the
+compound path to native ions and lipids on an explicit assignment or
+a deposited code with an independently requested CCD definition.
+Preserve the native molecule type. Route the resulting Card through
+the small-molecule getters. Keep the original graph-only search scope
+for unnamed ions and lipids. In a union of selectors, a definition
+on one Card cannot enable another Card's search.
+
+The [PDBx formula field](https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_chem_comp.formula.html)
+describes elemental composition. In 1SUX the entry also carries a
+separate signed token on the SO4 formula. Use
+`deposited_component_charged_definition@1` only for a native ion with
+the same ordered formula tokens followed by the exact signed nonzero
+integer. Require agreement with the CCD record, the independent CCD
+file and the sum of all named atomic charges. Apply the full descriptor,
+revision, connectivity, element and stereo checks. Preserve the original
+formula, token and CCD formula in the binding. The result describes the
+deposited component. Never write a charge into the MolSys.
+
 ## Explain compound recognition on each native copy (2026-12-26)
 
 With a verified coordinate reference, explain the first unresolved

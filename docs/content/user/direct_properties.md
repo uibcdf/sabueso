@@ -278,6 +278,71 @@ and records the same reason in its inventory. Neither path starts a fallback
 structure search. An existing Card can also be selected by its exact
 [captured identifier](decks.md#recognize-copies-from-a-captured-compound).
 
+### Read a named ion or lipid
+
+For molecules typed as `ion` or `lipid` by MolSysMT, supply an entity
+assignment or request the independent CCD definition for a deposited
+component. The original type remains in `binding["molecule_type"]`.
+The named copy can then participate in `deck.small_molecules`.
+Unassigned ions and lipids stay outside automatic compound searches.
+
+For example, check the seven deposited sulfate copies in
+[1SUX](https://www.rcsb.org/structure/1SUX) against the
+[SO4 definition](https://www.rcsb.org/ligand/SO4).
+
+```python
+import sabueso as sab
+from sabueso.tools.db import pdb_ccd
+
+ccd = pdb_ccd.OnlineCCDClient(definitions=["SO4"])
+answers = sab.get(
+    "pdb_id:1SUX",
+    selection=list(range(2, 9)),
+    ccd_client=ccd,
+    inchikey=True,
+    output="both",
+)
+for answer in answers:
+    print(
+        answer.binding["molecule_index"], answer.value, answer.binding["chemical_check"]
+    )
+```
+
+The key `QAOWNCQODCNURD-UHFFFAOYSA-L` describes the reference
+component. The local formal charges remain missing. The binding retains
+`insufficient_chemical_state` alongside the successful reference check.
+Pass the same CCD client to `sab.get_deck("1SUX", ccd_client=ccd)` to
+retain the comparison data for queries against the loaded model.
+
+For a standalone topology, an independent assignment can supply an
+identity even when the model lacks bond orders. The example below
+assumes the caller has established that entity 0 represents
+[POV](https://www.rcsb.org/ligand/POV).
+
+```python
+import molsysmt as msm
+
+lipid = msm.convert(msm.systems["POPC"]["popc.psf"])
+given = {
+    0: dict(
+        identifier="pdb.ligand:POV",
+        source="input",
+        record="example",
+        locator="entity 0",
+    )
+}
+deck = sab.get_deck(lipid, entity_assignments=given)
+(answer,) = deck.small_molecules.inchikey(molecular_system=lipid, output="both")
+print(answer.value, answer.binding["recognition_basis"])
+# WTJKGGKOPKCXLL-PFDVCBLKSA-N explicit_assignment
+```
+
+An assignment records the caller's claim. The molecule name alone does
+not establish identity. A contradictory original model or a complete
+but different graph prevents the match.
+
+### Physical properties
+
 Molecular weight and topological polar surface area (`tpsa`) are PyUnitWizard
 quantities. The hydrogen bond counts (`hydrogen_bond_donors` and
 `hydrogen_bond_acceptors`) are integers. Both `logp` and `rotatable_bonds`

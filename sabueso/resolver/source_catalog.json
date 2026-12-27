@@ -6368,7 +6368,10 @@
       "temp_data/rcsb_ligand_limits/pdb_ccd/EPE.json",
       "temp_data/rcsb_ligand_limits/pdb_ccd/PLM.cif",
       "temp_data/rcsb_ligand_limits/pdb_ccd/PLM.json",
-      "temp_data/rcsb_ligand_limits/pdb_ccd/RET.json"
+      "temp_data/rcsb_ligand_limits/pdb_ccd/RET.json",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/POV.json",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/SO4.cif",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/SO4.json"
      ],
      "local_only": []
     },

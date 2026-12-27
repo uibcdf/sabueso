@@ -2,6 +2,13 @@
 
 ## Deposited component correspondence
 
+Run the [named ion and lipid module](../tests/core/test_named_compound_types_offline.py)
+for assigned ions and lipids or CCD formula changes. Check SO4 with
+the original 1SUX model, POPC via MolSysMT's PSF, the incomplete 4HHB
+phosphates and a simultaneous BTS selector. A different signed token,
+missing or inconsistent charge, formula or bond disagreement must
+prevent the sulfate comparison.
+
 Include the [original ligand limits](../tests/core/test_deposited_copy_limits_offline.py).
 Check both alternates in 4W55 and its unaffected EPE. In 1U19 check
 all six external links and both incomplete PLM copies. Verify the

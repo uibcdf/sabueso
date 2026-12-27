@@ -77,6 +77,29 @@ def _same_record(claim, definition):
     return True
 
 
+def _formula_check(record, declaration, atoms):
+    """Accept a separate signed token only with independent, agreeing charge data."""
+    formula = record["formula"].split()
+    deposited = (declaration.get("formula") or "").split()
+    if formula and deposited == formula:
+        return {}
+    charge = record.get("pdbx_formal_charge")
+    if (
+        declaration.get("molecule_type") != "ion"
+        or not formula
+        or type(charge) is not int
+        or not charge
+        or deposited != [*formula, f"{charge:+d}"]
+        or sum(int(a["charge"]) for a in atoms) != charge
+    ):
+        return None
+    return {
+        "rule": "deposited_component_charged_definition@1",
+        "entry_charge_token": deposited[-1],
+        "ccd_formula": record["formula"],
+    }
+
+
 def match_definition(claim, declaration, same_depiction):
     """Retain representational differences but require the same named template."""
     definition = claim["ccd_definition"]
@@ -87,11 +110,15 @@ def match_definition(claim, declaration, same_depiction):
         if not _same_record(claim, definition):
             return None
         atoms = definition["chem_comp_atom"]
+        formula = _formula_check(claim["chem_comp"], declaration, atoms)
+        if formula is None:
+            return None
         ccd = template_summary(atoms, definition["chem_comp_bond"])
         if not ccd or ccd["named_atoms_and_bonds"] != entry["named_atoms_and_bonds"]:
             return None
         return {
             "rule": "deposited_component_definition@1",
+            **formula,
             "identity_scope": "deposited_component",
             "ccd_definition_sha256": definition["sha256"],
             "projection_agrees": same_depiction,
@@ -107,5 +134,5 @@ def match_definition(claim, declaration, same_depiction):
                 if entry[key] != ccd[key]
             },
         }
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError, AttributeError, ValueError):
         return None

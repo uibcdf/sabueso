@@ -165,6 +165,15 @@ from RCSB PDB and the wwPDB Chemical Component Dictionary. The
 | `rcsb/` | `4W55.json` (1.6) and `1U19.json` (2.2), decoded `data.entry` objects from Sabueso's structure query to [RCSB GraphQL](https://data.rcsb.org/graphql), re-encoded as JSON |
 | `pdb_ccd/` | Original RCSB REST responses for [3H0](https://data.rcsb.org/rest/v1/core/chemcomp/3H0), [EPE](https://data.rcsb.org/rest/v1/core/chemcomp/EPE), [RET](https://data.rcsb.org/rest/v1/core/chemcomp/RET) and [PLM](https://data.rcsb.org/rest/v1/core/chemcomp/PLM) in `<code>.json`, and original CCD [3H0.cif](https://files.rcsb.org/ligands/download/3H0.cif) and [PLM.cif](https://files.rcsb.org/ligands/download/PLM.cif) |
 
+On the same date we retained the original RCSB REST responses for
+[SO4](https://data.rcsb.org/rest/v1/core/chemcomp/SO4) and
+[POV](https://data.rcsb.org/rest/v1/core/chemcomp/POV) as
+`rcsb_ligand_limits/pdb_ccd/{SO4,POV}.json`, together with
+[SO4.cif](https://files.rcsb.org/ligands/download/SO4.cif) in that
+directory. They follow the same CC0 1.0 terms. The new SO4 record
+includes the CCD revision date and formal charge. Earlier sulfate
+captures remain unchanged.
+
 The [delivery manifest](../devguide/sources/fixture_delivery.json)
 records each file's size and SHA-256. The controls preserve the alternate
 sites, external covalent links and incomplete atom inventories as deposited.

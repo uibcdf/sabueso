@@ -15,6 +15,7 @@ from sabueso.core.compound_recognition import (
     ccd_representation,
     compound_assignment,
     graph_matches,
+    has_definition,
     identity_support,
     native_graph,
     pubchem_cid,
@@ -284,10 +285,7 @@ def _build_pdb_deck(query, rcsb_client, uniprot_client, ccd_client):
         if len(row.get("uniprot_ids", ())) == 1:
             return True
         code = row.get("component_id")
-        return bool(code) and any(
-            "ccd_definition" in card.source_assertion_store.get(ref)["asserted_value"]
-            for ref in identity_support(f"pdb.ligand:{code}", card)
-        )
+        return bool(code) and has_definition(card, code)
 
     fetch_reference = getattr(client, "fetch_coordinate_reference", None)
     if (

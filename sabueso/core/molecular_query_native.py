@@ -14,6 +14,7 @@ from depdigest import dep_digest
 from sabueso.mappings.uniparc import AMINO_ACIDS, REFERENCE
 from sabueso.tools.db._rcsb_entry import revision
 
+from .compound_recognition import COMPOUND_TYPES, NAMED_COMPOUND_TYPES
 from .errors import ArgumentError
 
 
@@ -59,7 +60,9 @@ def _selected(msm, system, selection, element):
 
 
 class NativeScope:
-    def __init__(self, system, selection, *, capture_groups):
+    def __init__(
+        self, system, selection, *, capture_groups, assigned_entities=(), definitions=()
+    ):
         self.msm = provider()
         from molsysmt.native import MolSys
 
@@ -77,11 +80,27 @@ class NativeScope:
         self.topology = molecule_topology(self.msm, system)
         self.types = self.topology["molecule_type"]
         self.entities = self.topology["entity_index"]
+        self.assigned_entities = frozenset(assigned_entities)
+        self.definitions = (
+            frozenset(definitions)
+            if any(self.types[i] in NAMED_COMPOUND_TYPES for i in self.indices)
+            else frozenset()
+        )
         self.n_entities = self.msm.get(system, n_entities=True)
         self.selected_groups = (
             frozenset(_selected(self.msm, system, selection, "group"))
             if capture_groups and isinstance(selection, str) and selection != "all"
             else None
+        )
+
+    def check_component(self, index, code=None):
+        """Narrow a proposed check once the original model supplies the code."""
+        kind = self.types[index]
+        if kind in COMPOUND_TYPES:
+            return True
+        return kind in NAMED_COMPOUND_TYPES and (
+            self.entities[index] in self.assigned_entities
+            or (bool(self.definitions) if code is None else code in self.definitions)
         )
 
 

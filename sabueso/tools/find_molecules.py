@@ -18,6 +18,7 @@ from sabueso.core.compound_recognition import (
     assess_copy,
     captured_representation,
     ccd_code,
+    definition_codes,
     graph_matches,
     native_graph,
     pubchem_cid,
@@ -161,7 +162,10 @@ def _compound(card, graphs, deposited, *, cid=None):
     component_gap = None
     evidence = {}
     row["chemical_checks"] = []
-    for check in graphs():
+    requested_definitions = (
+        set(definition_codes([card])) if codes and deposited else set()
+    )
+    for check in graphs(requested_definitions):
         i = check["molecule_index"]
         declaration = None
         if (
@@ -416,7 +420,13 @@ def find_molecules(
 
     @cache
     def native_scope():
-        return native.NativeScope(molecular_system, "all", capture_groups=False)
+        cards = (item for item in items if isinstance(item, Card))
+        return native.NativeScope(
+            molecular_system,
+            "all",
+            capture_groups=False,
+            definitions=definition_codes(cards) if structure_ref else (),
+        )
 
     @cache
     def deposited():
@@ -437,18 +447,26 @@ def find_molecules(
         )
 
     @cache
-    def graphs():
+    def graph(i):
+        check = native_graph(native_scope().msm, molecular_system, i)
+        # Reuse each graph across selectors without retaining atom and bond tables.
+        check["chemistry"] = _fields(
+            check["chemistry"], "crossing_bonds", "invalid_bonds"
+        )
+        return check
+
+    def graphs(requested_definitions):
         scope = native_scope()
-        result = []
         for i in scope.indices:
             if scope.types[i] in COMPOUND_TYPES:
-                check = native_graph(scope.msm, molecular_system, i)
-                # Reuse each graph across selectors without retaining atom and bond tables.
-                check["chemistry"] = _fields(
-                    check["chemistry"], "crossing_bonds", "invalid_bonds"
-                )
-                result.append(check)
-        return result
+                yield graph(i)
+            elif requested_definitions and scope.check_component(i):
+                _, bindings, reason = deposited()
+                context = (bindings or {}).get(i)
+                if reason or (
+                    context and context.get("component_id") in requested_definitions
+                ):
+                    yield graph(i)
 
     read_compound = compound_reader(pubchem_client)
 

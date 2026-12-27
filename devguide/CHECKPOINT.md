@@ -1,5 +1,22 @@
 # Sabueso — Checkpoint
 
+## Named ions and lipids
+
+The [native source checks](../tests/core/test_named_compound_types_offline.py)
+cover seven 1SUX sulfates and the MolSysMT POPC PSF. The Deck already
+accepted explicit assignments, but direct and captured getters returned
+`not_applicable`. Both now retain the caller's source and the original
+molecule type. The family getter preserves selection order and repeats.
+
+The [independent SO4 definition](DECISIONS.md#use-named-sources-for-native-ions-and-lipids-2026-12-26)
+verifies copies 2–8 in 1SUX. The neutral projection from missing local
+charges still disagrees. The SO4 selector stays partial because it
+cannot compare the independent BTS copy at 9. A simultaneous BTS selector
+keeps its original match. The two 4HHB phosphates at 5 and 8 lack O1–O4
+and fail before CCD retrieval. Monatomic ions remain outside the
+bonded-template check. The [lipid example](../docs/content/user/direct_properties.md#read-a-named-ion-or-lipid)
+uses the public MolSysMT topology and an explicit POV assignment.
+
 ## Deposited ligand recognition
 
 The [original deposit controls](../tests/core/test_deposited_copy_limits_offline.py)

@@ -34,11 +34,16 @@ exercise alternate sites, missing heavy atoms and covalent attachments
 on unmodified public models. A selector for PLM now explains its own
 copies while retaining gaps for the other molecules in the input.
 
-Next, compare cofactor, lipid and ion inputs across the same paths.
-4HHB HEM and 1U19 PLM exercise the native small-molecule path. Check
-an independently typed lipid and intact ion alongside the two incomplete
-4HHB phosphate copies. Preserve the provider's molecule type and
-distinguish a missing charge from a source-declared charge.
+4HHB HEM and 1U19 PLM exercise the native small-molecule path. The
+[named ion and lipid controls](CHECKPOINT.md#named-ions-and-lipids)
+cover the 1SUX sulfate definition, incomplete 4HHB phosphate and a
+user-assigned POPC topology. Keep monatomic ions and unassigned lipids
+outside automatic identification until their independent controls exist.
+
+Next, join a verified copy to the reported ligand and site rows in the
+protein workflow below. Show which measured forms have a supported site
+link and which have only an activity measurement. Keep identities,
+assay endpoints, units and source references visible on each row.
 
 ### Protein sites, ligands and functional consequences
 

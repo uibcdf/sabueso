@@ -112,7 +112,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [WikiPathways](https://www.wikipathways.org/) | 1 / 1 | none declared | 1 / 0 |
 | [WormBase ParaSite](https://parasite.wormbase.org/) | 2 / 1 | none declared | 0 / 0 |
-| [wwPDB Chemical Component Dictionary](https://www.wwpdb.org/data/ccd) | 1 / 0 | none declared | 18 / 0 |
+| [wwPDB Chemical Component Dictionary](https://www.wwpdb.org/data/ccd) | 1 / 0 | none declared | 21 / 0 |
 
 See [data sources](data_sources.md) for scientific scopes, access requirements
 and recorded terms, and [scientific journeys](journeys.md) for bounded

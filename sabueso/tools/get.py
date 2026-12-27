@@ -10,9 +10,9 @@ from sabueso._private.argdigest import arg_digest
 from sabueso._private.argdigest.argument.hints import digest_hints
 from sabueso.core import molecular_query_native as native
 from sabueso.core.compound_recognition import (
-    COMPOUND_TYPES,
     assess_copy,
     compound_assignment,
+    compound_requested,
     native_graph,
 )
 from sabueso.core.deposited_compounds import original_components
@@ -340,7 +340,9 @@ def _native_rows(
                     reason=reason or "explicit_pdb_assembly_context_required",
                 )
             column["biological_assemblies"] = assembly
-        if compound.keys and scope.types[index] in COMPOUND_TYPES:
+        if compound.keys and compound_requested(
+            scope.types[index], binding["assignment"], components.get(index)
+        ):
             column.update(
                 _compound_cells(
                     compound,
@@ -571,14 +573,23 @@ def get(
         )
         deposit = container, checksum
     positional = any(PROPERTIES[key].positional for key in keys)
-    scope = native.NativeScope(system, select, capture_groups=positional)
+    definitions = getattr(ccd_client, "definitions", ())
+    scope = native.NativeScope(
+        system,
+        select,
+        capture_groups=positional,
+        assigned_entities=assignments or (),
+        definitions=definitions
+        if isinstance(definitions, (set, frozenset, tuple, list))
+        else (),
+    )
     if assignments and any(i >= scope.n_entities for i in assignments):
         raise ArgumentError("Entity index out of range.", argument="entity_assignments")
     coords = {}, {}, None, None
     failure = None
     protein_keys = [key for key in keys if "protein" in PROPERTIES[key].card_types]
     check_components = compound.needed and any(
-        scope.types[i] in COMPOUND_TYPES for i in scope.indices
+        scope.check_component(i) for i in scope.indices
     )
     if (
         (protein_keys and any(scope.types[i] == "protein" for i in scope.indices))

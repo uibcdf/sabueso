@@ -7,7 +7,7 @@ from depdigest import dep_digest
 from sabueso.tools.db._rcsb_entry import revision
 
 from . import molecular_query_native as native
-from .compound_recognition import COMPOUND_TYPES, ligand_smiles, normalized_smiles
+from .compound_recognition import NAMED_COMPOUND_TYPES, ligand_smiles, normalized_smiles
 from .deposited_alternates import UNLABELLED
 from .deposited_definition import match_definition, template_summary
 from .direct_query_model import coordinate_accession
@@ -113,16 +113,17 @@ def _check_chemistry(msm, system, original, indices):
     return current, None
 
 
+def _missing_heavy_atoms(sites, atoms):
+    heavy = {a["atom_id"] for a in atoms if a["type_symbol"] not in {"H", "D", "T"}}
+    return sorted(heavy.difference(site["label_atom_id"] for site in sites))
+
+
 def _template_problem(report, sites, atoms, bonds):
-    """Require every heavy atom and every internal bond in the deposited template."""
+    """Check elements and every internal bond after verifying the heavy atoms."""
     elements = {a["atom_id"]: a["type_symbol"] for a in atoms}
-    heavy = {n for n, element in elements.items() if element not in {"H", "D", "T"}}
     names = [s["label_atom_id"] for s in sites]
-    missing = sorted(heavy.difference(names))
-    if missing:
-        return {"reason": "deposited_component_missing_heavy_atoms", "atoms": missing}
     if (
-        not heavy
+        not set(elements.values()).difference({"H", "D", "T"})
         or len(elements) != len(atoms)
         or len(set(names)) != len(names)
         or any(
@@ -194,7 +195,7 @@ def _inventory(tile):
 
 def component_checks(scope, system, original, container, digest, axis, by_id, tile):
     """Record accepted and rejected copies on a verified coordinate axis."""
-    indices = {i for i in scope.indices if scope.types[i] in COMPOUND_TYPES}
+    indices = {i for i in scope.indices if scope.check_component(i)}
     declarations = _declarations(container)
     history = native._rows(container, "pdbx_audit_revision_history")
     if not indices or not declarations or not history:
@@ -236,6 +237,8 @@ def component_checks(scope, system, original, container, digest, axis, by_id, ti
         if label not in declarations:
             continue
         entity_id, code, formula = declarations[label]
+        if not scope.check_component(index, code):
+            continue
         author = sites[0]["auth_asym_id"]
         number = str(sites[0]["auth_seq_id"])
         if len({axis["group_index"][p] for p in selected}) != 1 or any(
@@ -295,6 +298,15 @@ def component_checks(scope, system, original, container, digest, axis, by_id, ti
                 "external_connections": unsafe,
             }
             continue
+        # A partial observation can have no bonds at all, as in 4HHB PO4.
+        missing = _missing_heavy_atoms(sites, templates[code])
+        if missing:
+            result[index] = {
+                **context,
+                "reason": "deposited_component_missing_heavy_atoms",
+                "atoms": missing,
+            }
+            continue
         report, problem = _check_chemistry(scope.msm, system, original, selected)
         problem = problem or _template_problem(
             report, sites, templates[code], bonds[code]
@@ -313,6 +325,7 @@ def component_checks(scope, system, original, container, digest, axis, by_id, ti
             summaries[code] = template_summary(templates[code], bonds[code])
         result[index] = {
             **context,
+            "molecule_type": scope.types[index],
             "formula": formula,
             "template": summaries[code],
             "external_connections": connections[label],
@@ -352,7 +365,6 @@ def match_component(card, record, declaration):
         statement = card.source_assertion_store.get(ref)
         value = statement["asserted_value"]
         component = value["chem_comp"]
-        formula = (component.get("formula") or "").split()
         if (
             statement.get("id") != ref
             or ref
@@ -360,12 +372,16 @@ def match_component(card, record, declaration):
                 "PDB CCD", code, "relationships.same_as", value
             )
             or (component.get("type") or "").lower() != "non-polymer"
-            or not formula
-            or formula != (declaration["formula"] or "").split()
+            or not component.get("formula")
         ):
             return None
         if "ccd_definition" in value:
             proof = match_definition(value, declaration, agrees)
+        elif (
+            declaration.get("molecule_type") in NAMED_COMPOUND_TYPES
+            or component["formula"].split() != (declaration["formula"] or "").split()
+        ):
+            return None
         elif agrees and not (
             declaration["projection_incomplete"]
             and declaration["template"]
