@@ -37,7 +37,8 @@ def _protein(name, info):
         if name == "ligand_site_links":
             info["requirements"].append(
                 "Supply a ligand_deck with source assertions for both the tested form "
-                "and site ligand. Detailed output lists missing ligand_refs."
+                "and site ligand. Use plan_ligand_deck on detailed output to "
+                "select missing ligand_refs by endpoint."
             )
         # Explicit additions outside this flag's normal acquisition. Captures
         # may contain more sources than a single direct lookup would request.

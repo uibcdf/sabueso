@@ -1,5 +1,18 @@
 # Sabueso — Tests and Quality Gates
 
+## Selective ligand Deck planning
+
+Run [ligand reports](../tests/core/test_ligand_report_offline.py),
+[reaction links](../tests/core/test_reaction_ligand_links_offline.py)
+and [native placement](../tests/core/test_ligand_site_placement_offline.py)
+with the argument, table, ligand Deck, direct lookup and property
+catalogue controls. Check the exact ChEMBL and CCD call arguments for
+the seven-record affinity selection, a single BindingDB supplement,
+repeated copies and separate protein pins. Check empty filters, failed
+and unchecked sites, invalid originals, unavailable providers and
+conflicts. A plan with no actionable records must never suggest the
+default unfiltered acquisition.
+
 ## Ligand measurement tables
 
 Run the [flat table tests](../tests/core/test_tables_offline.py) and

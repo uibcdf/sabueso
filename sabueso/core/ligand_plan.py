@@ -1,0 +1,163 @@
+"""Local planning for exact tested forms and independently reported site ligands."""
+
+from collections import Counter
+from copy import deepcopy
+
+from sabueso._private.argdigest import arg_digest
+
+from .errors import ArgumentError
+from .ligand_table import _scope, _selected, _site_group
+
+RULE = "ligand_deck_plan@1"
+_PROVIDERS = {"chembl": "ChEMBL", "pdb.ligand": "PDB CCD", "bindingdb": "UniChem"}
+
+
+def _plan(answer, endpoint, selected):
+    binding = answer.binding or {}
+    coordinate = binding.get("coordinate") or {}
+    counts = Counter()
+    pending = {}
+    rejected = []
+    measurement_count = 0
+    for form in answer.value or ():
+        ref = form["molecule_ref"]
+        if selected is not None and ref not in selected:
+            continue
+        rejected.extend(form["unverified_relationship_ids"])
+        measurements = [
+            m for m in form["ligand_measurements"] if _selected(m, endpoint)
+        ]
+        if not measurements:
+            continue
+        measurement_count += len(measurements)
+        counts[form["site_status"]] += 1
+        if _site_group(form) == "unresolved":
+            pending[ref] = {
+                "identity_status": form["identity"]["status"],
+                "site_status": form["site_status"],
+                "relationship_ids": [m["relationship_id"] for m in measurements],
+                "source_assertion_ids": sorted(
+                    {key for m in measurements for key in m["source_assertion_ids"]}
+                ),
+            }
+
+    # A chemical lookup is useful only if both sides have a supported
+    # record with an existing or requestable identity. A generic annotation
+    # or a failed site acquisition cannot supply the other side.
+    site_support = binding.get("site_record_assertions", {})
+    sites = set(site_support)
+    missing = set(binding.get("missing_ligand_refs", ()))
+    conflicts = set(binding.get("conflicting_refs", ()))
+    other = set(binding.get("other_unresolved_refs", ()))
+    missing_tested = missing.intersection(pending)
+    missing_sites = missing.intersection(sites) if pending else set()
+    comparable = any(p["identity_status"] == "anchored" for p in pending.values())
+    requested = []
+    if (missing_tested or comparable) and sites - conflicts - other:
+        requested = sorted(missing_tested | missing_sites)
+    if requested:
+        status = "needs_records"
+    elif pending or rejected or counts["partial"]:
+        status = "review"
+    elif measurement_count:
+        status = "compared"
+    else:
+        status = "no_measurements"
+    scope = sites.union(pending)
+    return {
+        "rule": RULE,
+        "protein_ref": answer.subject_ref,
+        "ligand_deck_snapshot": binding.get("ligand_deck_snapshot"),
+        "tile_ref": coordinate.get("tile_ref"),
+        "file_sha256": coordinate.get("file_sha256"),
+        "endpoint": endpoint,
+        "ligand_refs": sorted(selected) if selected is not None else None,
+        "status": status,
+        "reading_status": answer.status,
+        "reading_reason": answer.reason,
+        "measurement_count": measurement_count,
+        "tested_record_count": sum(counts.values()),
+        "site_status_counts": dict(counts),
+        "pending": pending,
+        "missing_tested_refs": sorted(missing_tested),
+        "missing_site_refs": sorted(missing_sites),
+        "records_by_source": dict(
+            Counter(_PROVIDERS[r.split(":", 1)[0]] for r in requested)
+        ),
+        "acquire": {"ligand_refs": requested, "structure_ligands": "all"}
+        if requested
+        else None,
+        "other_unresolved_refs": sorted(other & scope),
+        "conflicting_refs": sorted(conflicts & scope),
+        "unverified_relationship_ids": rejected,
+        "unverified_site_refs": binding.get("unverified_site_refs", []),
+        "unidentified_site_count": binding.get("unidentified_site_count"),
+        "unmatched_site_status": binding.get("unmatched_site_status"),
+        "site_record_assertions": site_support,
+        "coverage": answer.coverage,
+        "request_gaps": list(answer.request_gaps),
+    }
+
+
+@arg_digest()
+def plan_ligand_deck(
+    ligand_reading, *, endpoint=None, ligand_refs=None, skip_digestion=False
+):
+    """Preview chemical records needed to compare tested forms with reported sites.
+
+    Pass a detailed ligand_site_links answer or its column from one reading.
+    Limit the scope to an endpoint or exact tested records. A column returns
+    one plan per distinct capture, including the contributing molecule indices.
+    If ``plan["acquire"]`` contains a request, use
+    ``ligand_deck(card, **plan["acquire"])`` on the same protein Card.
+    Planning leaves the reading unchanged.
+    """
+    scalar = not isinstance(ligand_reading, (list, tuple))
+    answers = [ligand_reading] if scalar else ligand_reading
+    selected = set(ligand_refs) if ligand_refs is not None else None
+    if selected is not None:
+        known = {f["molecule_ref"] for a in answers for f in a.value or ()}
+        if not selected or selected - known:
+            raise ArgumentError(
+                argument="ligand_refs",
+                reason="select exact tested records in this reading",
+            )
+
+    groups = {}
+    for answer in answers:
+        binding = answer.binding or {}
+        key = _scope(answer)
+        if not answer.subject_ref:
+            key += (binding.get("molecule_index"), answer.member_indices)
+        plan = _plan(answer, endpoint, selected)
+        original, members, copies = groups.setdefault(key, (plan, {}, {}))
+        if original != plan:
+            raise ArgumentError(
+                argument="ligand_reading",
+                reason="copies disagree on the ligand plan for one protein capture",
+            )
+        members.update(dict.fromkeys(answer.member_indices))
+        if "molecule_index" in binding:
+            copies[binding["molecule_index"]] = None
+
+    plans = [
+        dict(deepcopy(plan), member_indices=list(members), protein_indices=list(copies))
+        for plan, members, copies in groups.values()
+    ]
+    return plans[0] if scalar else plans
+
+
+def protein_plan(proteins, endpoint, ligand_refs, options):
+    """Validate family shortcut filters before reading the protein."""
+    from sabueso._private.argdigest.argument.endpoint import digest_endpoint
+    from sabueso._private.argdigest.argument.ligand_refs import digest_ligand_refs
+
+    endpoint = digest_endpoint(endpoint)
+    ligand_refs = digest_ligand_refs(ligand_refs)
+    for key in ("output", "return_indices"):
+        if key in options:
+            raise ArgumentError(
+                argument=key, reason="a ligand plan includes its own indices"
+            )
+    reading = proteins.ligand_site_links(output="both", **options)
+    return plan_ligand_deck(reading, endpoint=endpoint, ligand_refs=ligand_refs)

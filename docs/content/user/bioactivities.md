@@ -518,25 +518,73 @@ unresolved. Check `answer.status`, `answer.coverage` and `answer.binding`
 before interpreting a gap. `not_linked` only applies to the comparable
 sites in this reading. Generic annotations remain in `binding_sites`.
 
-To plan the whole comparison, read the protein without a ligand Deck.
-The getter makes no chemical lookups. Requesting the missing records
-explicitly can involve hundreds of lookups.
+### Plan a ligand Deck before fetching records
+
+Start with an enriched protein Card. To check whether the ligands
+with affinity measurements have a reported site, preview the missing
+chemical records locally. Planning uses only the supplied Cards.
 
 ```python
-plan = card.proteins.ligand_site_links(output="both")
-refs = (plan.binding or {}).get("missing_ligand_refs", [])
-if refs:
-    compounds = sab.ligand_deck(card, ligand_refs=refs, structure_ligands="all")
-    checked = card.proteins.ligand_site_links(ligand_deck=compounds, output="both")
-    print(checked.status, checked.binding)
+plan = card.plan_ligand_deck(endpoint="affinity")
+print(plan["records_by_source"])
+print(plan["missing_tested_refs"])
+print(plan["missing_site_refs"])
 ```
 
-For an existing Deck, pass `ligand_deck=chosen` when planning to see
-only the outstanding references. Check `other_unresolved_refs` for
-records that need a different input, such as a ChEBI Card. Use
-`card.enrich(ligand_site_links=True)` to request the protein sources
-on a lighter Card. Select individual deposits separately for their
-contact instances.
+In the saved TcTIM example, the full comparison starts with 278
+references. The affinity question needs just seven. ChEMBL supplies
+the exact tested form CHEMBL567076. PDB CCD supplies the six components
+BTS, GOL, HEX, PEG, PGE and SO4 for the site records. The counts refer
+to records. A provider can retrieve several in one request. Each
+selected BindingDB monomer uses a UniChem lookup.
+
+After inspecting the plan, request its selection explicitly on the
+same Card. The guard prevents a default request when the plan has
+nothing to fetch.
+
+```python
+if plan["acquire"] is not None:
+    ligands = sab.ligand_deck(card, **plan["acquire"])
+    checked = card.proteins.ligand_site_links(ligand_deck=ligands, output="both")
+    print(sab.plan_ligand_deck(checked, endpoint="affinity")["site_status_counts"])
+    for row in sab.ligand_table(checked, endpoint="affinity"):
+        print(row["molecule_ref"], row["type"], row["normalized"], row["site_status"])
+```
+
+The saved Kd of 10.4 µM has no linked site among the six checked
+components. The plan reports `compared` for this question while
+`reading_status` remains `partial` for the protein as a whole.
+
+If you already have the small `chosen` Deck above, supply it when
+planning. BTS already has chemical support, leaving six more records.
+Keep the existing Cards when reading the supplement.
+
+```python
+from sabueso.core.deck import Deck
+
+plan = card.plan_ligand_deck(ligand_deck=chosen, endpoint="affinity")
+if plan["acquire"] is not None:
+    extra = sab.ligand_deck(card, **plan["acquire"])
+    combined = Deck([*chosen.cards, *extra.cards])
+    print(card.plan_ligand_deck(ligand_deck=combined, endpoint="affinity")["status"])
+```
+
+Use `ligand_refs="bindingdb:50597989"` to focus on an exact tested
+record. The planner adds any missing site components needed to compare
+it. Omit both filters to consider all supported measurements. See
+[endpoint choices](#filter-the-ligand-table) for narrower selections.
+
+| Plan status | How to read it |
+| --- | --- |
+| `needs_records` | Inspect `pending` by tested form and `acquire` for the proposed selection. The sources may still fail to establish identity. |
+| `compared` | The selected measurements have a supported link or no link in the comparable set. Check `site_status_counts` for counts by tested record. |
+| `review` | Inspect `unmatched_site_status`, `conflicting_refs`, `unverified_site_refs` and `other_unresolved_refs`. Some records require separate input, such as a ChEBI Card. |
+| `no_measurements` | Check the filters, `reading_status`, `coverage` and `request_gaps`. An unchecked or unavailable source leaves the question open. |
+
+If the protein lacks a usable site record, check
+`card.plan_enrichment(ligand_site_links=True)` before requesting additional
+protein data. Select individual deposits separately for contact instances.
+The detailed answer still lists all `missing_ligand_refs` in its binding.
 
 ### Filter the ligand table
 
@@ -771,7 +819,7 @@ Queries without a molecular system or without a ligand Deck omit this
 comparison.
 
 The three requested identifiers above leave the remaining records
-unresolved. With the [full ligand Deck](#which-tested-ligands-have-a-reported-binding-site),
+unresolved. With the [full ligand Deck](#plan-a-ligand-deck-before-fetching-records),
 the archived comparison covers 272 tested records. The only Kd belongs
 to CHEMBL567076 (10.4 µM) and has no linked site in this reading.
 The two records for BTS report IC50. A chemical match and a deposited

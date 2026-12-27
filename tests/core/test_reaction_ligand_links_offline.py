@@ -11,7 +11,7 @@ import pytest
 import sabueso as sab
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ConnectorError
+from sabueso.core.errors import ArgumentError, ConnectorError
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.card.small_molecule import single_molecule_card
 from sabueso.tools.db import (
@@ -505,6 +505,71 @@ def test_unavailable_assays_do_not_turn_into_empty_results():
     unavailable = c.proteins.ligand_site_links(output="both")
     assert unavailable.status == "unavailable" and unavailable.value is None
     assert sab.ligand_table(unavailable) == []
+    plan = sab.plan_ligand_deck(unavailable)
+    assert plan["reading_status"] == "unavailable" and plan["acquire"] is None
+    assert plan["request_gaps"]
+
+
+def test_plan_scopes_and_arguments_do_not_expand_a_chemical_request(captured):
+    reading = captured.proteins.ligand_site_links(output="both")
+    plan = sab.plan_ligand_deck(reading, endpoint="IC50")
+    assert plan["missing_tested_refs"] == ["chembl:CHEMBL99999001"]
+    assert plan["missing_site_refs"] == ["pdb.ligand:TST"]
+    assert plan["acquire"]["ligand_refs"] == ["chembl:CHEMBL99999001", "pdb.ligand:TST"]
+    assert plan["records_by_source"] == {"ChEMBL": 1, "PDB CCD": 1}
+    plan["site_record_assertions"].clear()
+    plan["coverage"].clear()
+    assert reading.binding["site_record_assertions"] and reading.coverage
+    assert sab.plan_ligand_deck(reading, endpoint="EC50")["acquire"] is None
+    for bad in ([], "pdb.ligand:TST", "chembl:CHEMBL99999002", "bindingdb:123"):
+        with pytest.raises(ArgumentError):
+            sab.plan_ligand_deck(reading, ligand_refs=bad)
+    for invalid in (
+        reading.value,
+        None,
+        captured.get(ligand_measurements=True, output="both"),
+    ):
+        with pytest.raises(ArgumentError):
+            sab.plan_ligand_deck(invalid)
+    for options in (
+        {"output": "both"},
+        {"return_indices": False},
+        {"endpoint": "ld50"},
+    ):
+        with pytest.raises(ArgumentError):
+            captured.proteins.plan_ligand_deck(**options)
+    untouched = protein().plan_ligand_deck()
+    assert untouched["reading_status"] == "not_queried" and untouched["acquire"] is None
+
+
+def test_plan_groups_only_identical_protein_and_ligand_deck_captures(captured):
+    empty = protein()
+    plans = Deck([captured, empty, captured]).proteins.plan_ligand_deck(endpoint="Kd")
+    first, second = plans
+    assert first["member_indices"] == [0, 2] and first["measurement_count"] == 1
+    assert second["member_indices"] == [1] and second["acquire"] is None
+    assert first["protein_ref"] != second["protein_ref"]
+    bound = captured.query(ligand_deck=Deck([bridge()]))
+    base = captured.proteins.ligand_site_links(output="both")
+    checked = bound.proteins.ligand_site_links(output="both")
+    pending, complete = sab.plan_ligand_deck([base, checked])
+    assert pending["status"] == "needs_records" and complete["status"] == "compared"
+    changed = deepcopy(base)
+    changed.binding["site_record_assertions"].clear()
+    with pytest.raises(ArgumentError, match="copies disagree"):
+        sab.plan_ligand_deck([base, changed])
+
+
+def test_plan_requests_only_site_identity_when_the_tested_form_is_known(captured):
+    existing = Deck([bridge(ccd="XYZ")])
+    plan = captured.plan_ligand_deck(ligand_deck=existing, endpoint="IC50")
+    assert plan["missing_tested_refs"] == []
+    assert plan["pending"]["chembl:CHEMBL99999001"]["identity_status"] == "anchored"
+    assert plan["acquire"] == {
+        "ligand_refs": ["pdb.ligand:TST"],
+        "structure_ligands": "all",
+    }
+    assert plan["records_by_source"] == {"PDB CCD": 1}
 
 
 def test_tested_records_keep_separate_measurements_pins_and_limits(captured, tmp_path):
@@ -566,6 +631,9 @@ def test_parent_and_protonation_are_never_identity_bridges(captured):
     )
     assert partial.status == "partial"
     assert partial.binding["missing_ligand_refs"] == ["chembl:CHEMBL99999001"]
+    plan = sab.plan_ligand_deck(partial)
+    assert plan["acquire"]["ligand_refs"] == ["chembl:CHEMBL99999001"]
+    assert not plan["missing_site_refs"]
     monomer, child = partial.value
     assert monomer["site_status"] == "linked"
     assert child["site_status"] == "unresolved_identity"
@@ -575,6 +643,13 @@ def test_parent_and_protonation_are_never_identity_bridges(captured):
     deck = Deck([bridge(), bridge(other)])
     conflict = captured.proteins.ligand_site_links(ligand_deck=deck, output="both")
     assert conflict.status == "conflicting"
+    plan = sab.plan_ligand_deck(conflict)
+    assert plan["status"] == "review" and plan["acquire"] is None
+    assert set(plan["conflicting_refs"]) == {
+        "chembl:CHEMBL99999001",
+        "bindingdb:99999004",
+        "pdb.ligand:TST",
+    }
     for row in conflict.value:
         assert row["site_status"] == "conflicting_identity"
         assert row["binding_sites"] == [] and row["link_scope"] is None
@@ -607,10 +682,15 @@ def test_unverified_observation_cannot_carry_a_ligand_site_link(captured, source
     assert answer.status == "partial"
     assert all(c.assertion_id != fact["id"] for c in answer.sources)
     rows = sab.ligand_table(answer)
+    plan = card.plan_ligand_deck()
     if source == "PDBe-KB":
         assert len(rows) == 2 and rows == sab.ligand_table(answer, site="unresolved")
+        assert plan["unverified_site_refs"] == ["pdb.ligand:TST"]
+        assert not plan["site_record_assertions"] and plan["acquire"] is None
     else:
         assert len(rows) == 1 and rows[0]["source"] != source
+        assert plan["missing_tested_refs"] == [rows[0]["molecule_ref"]]
+        assert plan["unverified_relationship_ids"]
     for row in answer.value:
         assert bool(row["binding_sites"]) == bool(
             row["ligand_measurements"] and source != "PDBe-KB"
@@ -637,6 +717,9 @@ def test_ligand_site_plan_keeps_unsupported_records_out_of_the_request():
         "pdb.ligand:TST",
     ]
     assert answer.binding["other_unresolved_refs"] == ["bindingdb:invalid"]
+    plan = sab.plan_ligand_deck(answer, endpoint="Kd")
+    assert plan["status"] == "review" and plan["acquire"] is None
+    assert plan["other_unresolved_refs"] == ["bindingdb:invalid"]
     assert answer.value[0]["molecule_ref"] == "bindingdb:invalid"
     assert answer.value[0]["ligand_measurements"]
 
@@ -684,6 +767,9 @@ def test_ligand_site_links_enrichment_and_repeated_direct_reads():
     answers[0].value[0]["binding_sites"][0]["placements"].clear()
     assert answers[2].value[0]["binding_sites"][0]["placements"]
     assert all(a.binding["missing_ligand_refs"] == [] for a in answers)
+    (plan,) = sab.plan_ligand_deck(answers)
+    assert plan["protein_indices"] == [1, 0] and plan["measurement_count"] == 2
+    assert plan["acquire"] is None
 
 
 @pytest.mark.parametrize(
@@ -713,6 +799,10 @@ def test_measured_form_does_not_turn_a_site_gap_into_a_negative(site_status, sta
     )
     assert answer.status == status
     assert {r["site_status"] for r in answer.value} == {site_status}
+    plan = card.plan_ligand_deck()
+    assert plan["unmatched_site_status"] == site_status
+    assert plan["status"] == "review" and plan["acquire"] is None
+    assert len(plan["pending"]) == 2 and plan["records_by_source"] == {}
     assert all(
         r["ligand_measurements"] and not r["binding_sites"] for r in answer.value
     )

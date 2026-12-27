@@ -1,5 +1,25 @@
 # Sabueso — Checkpoint
 
+## Selective ligand Deck planning
+
+The [preview](../docs/content/user/bioactivities.md#plan-a-ligand-deck-before-fetching-records)
+uses the [chemical record rule](DECISIONS.md#plan-the-chemical-records-for-one-site-comparison-2026-12-27).
+On the [TcTIM fixtures](../tests/core/test_ligand_report_offline.py)
+the complete comparison starts with 256 ChEMBL forms, 16 BindingDB
+monomers and six CCD components. Selecting affinity requires only
+CHEMBL567076 and the six components. A Deck with BTS reduces the
+request to six records. In both cases the 10.4 µM Kd has no linked
+site among the comparable components. The protein reading remains
+partial for other forms.
+
+The default parent Deck with all structure ligands leaves 17 exact
+forms pending. Selecting BindingDB 50597989 requests just that monomer
+through UniChem and recovers the BTS link. The
+[synthetic controls](../tests/core/test_reaction_ligand_links_offline.py)
+keep unavailable sites, missing observations, conflicts, unsupported
+references and parent-only matches separate. The [1SUX check](../tests/core/test_ligand_site_placement_offline.py)
+retains both selected protein indices in one plan.
+
 ## Ligand measurements across protein copies
 
 The [ligand table](../docs/content/user/bioactivities.md#filter-the-ligand-table)

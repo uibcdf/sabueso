@@ -78,6 +78,82 @@ def find(report, record):
     return item
 
 
+def test_plan_only_the_affinity_comparison_and_recheck_without_other_assays(tc):
+    from unittest.mock import Mock
+
+    cl = chembl.FixtureChEMBLClient(DATA)
+    cc = pdb_ccd.FixtureCCDClient(DATA)
+    cl.molecules = Mock(wraps=cl.molecules)
+    cc.components = Mock(wraps=cc.components)
+    pin = tc.pinned_ref()
+    answer = tc.proteins.ligand_site_links(output="both")
+    all_forms = sab.plan_ligand_deck(answer)
+    assert all_forms["tested_record_count"] == 272
+    assert all_forms["measurement_count"] == 510
+    assert all_forms["records_by_source"] == {
+        "ChEMBL": 256,
+        "UniChem": 16,
+        "PDB CCD": 6,
+    }
+    assert len(all_forms["acquire"]["ligand_refs"]) == 278
+    plan = tc.plan_ligand_deck(endpoint="affinity")
+    assert plan == sab.plan_ligand_deck(answer, endpoint="affinity")
+    assert plan["rule"] == "ligand_deck_plan@1" and plan["protein_ref"] == pin
+    assert plan["status"] == "needs_records"
+    assert plan["measurement_count"] == plan["tested_record_count"] == 1
+    assert plan["missing_tested_refs"] == [MBC]
+    codes = ["BTS", "GOL", "HEX", "PEG", "PGE", "SO4"]
+    assert plan["missing_site_refs"] == ["pdb.ligand:" + code for code in codes]
+    assert plan["records_by_source"] == {"ChEMBL": 1, "PDB CCD": 6}
+    assert plan["unidentified_site_count"] == 2
+    assert set(plan["site_record_assertions"]) == set(plan["missing_site_refs"])
+    assert plan["pending"][MBC]["source_assertion_ids"]
+    assert all(
+        tc.source_assertion_store.get(key)
+        for ids in plan["site_record_assertions"].values()
+        for key in ids
+    )
+    assert plan["acquire"] == {
+        "ligand_refs": [MBC, *plan["missing_site_refs"]],
+        "structure_ligands": "all",
+    }
+    small = sab.ligand_deck(tc, **plan["acquire"], chembl_client=cl, ccd_client=cc)
+    cl.molecules.assert_called_once_with(["CHEMBL567076"])
+    cc.components.assert_called_once_with(codes)
+    checked = tc.get(ligand_site_links=True, ligand_deck=small, output="both")
+    done = sab.plan_ligand_deck(checked, endpoint="affinity")
+    assert done["status"] == "compared" and done["reading_status"] == "partial"
+    assert done["site_status_counts"] == {"not_linked": 1}
+    assert done["acquire"] is None and not done["pending"]
+    (kd,) = sab.ligand_table(checked, endpoint="affinity")
+    assert kd["relationship_id"] in plan["pending"][MBC]["relationship_ids"]
+    assert kd["normalized"].to("micromolar").magnitude == pytest.approx(10.4)
+    assert tc.pinned_ref() == pin
+
+
+def test_plan_supplements_only_outstanding_exact_forms(tc, ligands):
+    plan = tc.proteins.plan_ligand_deck(ligand_deck=ligands)
+    assert plan["ligand_deck_snapshot"] == ligands.snapshot_id()
+    assert plan["records_by_source"] == {"ChEMBL": 1, "UniChem": 16}
+    assert not plan["missing_site_refs"]
+    assert "chembl:CHEMBL5172018" in plan["missing_tested_refs"]
+    one = tc.plan_ligand_deck(ligand_deck=ligands, ligand_refs="bindingdb:50597989")
+    assert one["acquire"]["ligand_refs"] == ["bindingdb:50597989"]
+    assert one["records_by_source"] == {"UniChem": 1}
+    extra = sab.ligand_deck(
+        tc, **one["acquire"], unichem_client=unichem.FixtureUniChemClient(DATA)
+    )
+    combined = Deck([*ligands.cards, *extra.cards])
+    done = tc.plan_ligand_deck(
+        ligand_deck=combined, ligand_refs=["bindingdb:50597989", BTS_CHEMBL]
+    )
+    assert done["site_status_counts"] == {"linked": 2}
+    assert done["acquire"] is None
+    empty = tc.plan_ligand_deck(endpoint="affinity", ligand_refs=BTS_CHEMBL)
+    assert empty["status"] == "no_measurements" and empty["acquire"] is None
+    assert not empty["missing_site_refs"] and empty["ligand_refs"] == [BTS_CHEMBL]
+
+
 def test_select_exact_records_before_acquiring_the_ligand_deck(tc, report):
     calls = []
 

@@ -153,6 +153,13 @@ for row in sab.ligand_table(answers, presence="verified"):
     print(row["molecule_ref"], row["type"], row["normalized"], row["ligand_indices"])
 ```
 
+To [preview missing chemical records](bioactivities.md#plan-a-ligand-deck-before-fetching-records)
+from these same answers, use `sab.plan_ligand_deck(answers, endpoint="affinity")`.
+The result lists one plan per distinct capture with the contributing
+`protein_indices`. A bound query also offers `query.proteins.plan_ligand_deck()`.
+If acquiring a supplement on a separately built Card, plan again on that
+Card to respect its own source coverage.
+
 For per-copy details, inspect `ligand_copies["matches"]` on each
 tested form in an answer's `value`.
 Direct lookup reads PDBe-KB sites. Select `structures=["1SUX"]` on the

@@ -420,6 +420,12 @@ def test_measurement_table_keeps_source_records_once_across_copies(current, chos
     query = _bound(current, chosen, "1SUX", [1, 0, 1])
     reading = query.proteins.ligand_site_links(output="both")
     rows = sab.ligand_table(reading)
+    (plan,) = query.proteins.plan_ligand_deck(endpoint="affinity")
+    assert plan["protein_indices"] == [1, 0] and plan["measurement_count"] == 1
+    assert plan["records_by_source"] == {"ChEMBL": 1, "PDB CCD": 5}
+    assert BTS not in plan["acquire"]["ligand_refs"]
+    assert plan["file_sha256"] == sha256(MODEL.read_bytes()).hexdigest()
+    assert [plan] == sab.plan_ligand_deck(reading, endpoint="affinity")
     assert len(rows) == len({r["relationship_id"] for r in rows}) == 510
     assert len({r["molecule_ref"] for r in rows}) == 272
     assert Counter(r["type"] for r in rows) == {"Kd": 1, "IC50": 38, "Inhibition": 471}

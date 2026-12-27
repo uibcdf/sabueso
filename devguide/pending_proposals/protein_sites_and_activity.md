@@ -33,6 +33,9 @@ Individual compound forms retain their assays, limits and publications.
 The [measurement table](../CHECKPOINT.md#ligand-measurements-across-protein-copies)
 filters those records by endpoint, site support and verified native copies
 while keeping each source measurement once across selected proteins.
+The [ligand Deck preview](../CHECKPOINT.md#selective-ligand-deck-planning)
+identifies the records needed for unresolved comparisons by endpoint
+and tested form before an explicit chemical lookup.
 [Ligand effects](../../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with its own assay or participant constants and
 display independently supported sites at ligand scope. The TcTIM control

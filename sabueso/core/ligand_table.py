@@ -121,19 +121,24 @@ def _copies(cells):
     }
 
 
+def _scope(answer):
+    """Identify the same protein, ligand Deck and native capture across copies."""
+    binding = answer.binding or {}
+    coordinate = binding.get("coordinate") or {}
+    return (
+        answer.subject_ref,
+        binding.get("ligand_deck_snapshot"),
+        "molecule_index" in binding,
+        coordinate.get("tile_ref"),
+        coordinate.get("file_sha256"),
+    )
+
+
 def _forms(answers):
     """Group only copies of the same captured comparison within one reading."""
     groups = {}
     for answer in answers:
-        binding = answer.binding or {}
-        coordinate = binding.get("coordinate") or {}
-        scope = (
-            answer.subject_ref,
-            binding.get("ligand_deck_snapshot"),
-            "molecule_index" in binding,
-            coordinate.get("tile_ref"),
-            coordinate.get("file_sha256"),
-        )
+        scope = _scope(answer)
         for form in answer.value or ():
             if not form["ligand_measurements"]:
                 continue
@@ -152,14 +157,16 @@ def _forms(answers):
     return groups.values()
 
 
+def _site_group(form):
+    if form["binding_sites"]:
+        return "linked"
+    return "not_linked" if form["site_status"] == "not_linked" else "unresolved"
+
+
 def _rows(answers, endpoint, site, presence):
     for cells in _forms(answers):
         answer, form = cells[0]
-        site_group = "unresolved"
-        if form["binding_sites"]:
-            site_group = "linked"
-        elif form["site_status"] == "not_linked":
-            site_group = "not_linked"
+        site_group = _site_group(form)
         if site is not None and site != site_group:
             continue
         measurements = [

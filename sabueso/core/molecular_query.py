@@ -1005,6 +1005,12 @@ class ProteinQueries(_FamilyQueries):
         """Compare each tested chemical record with independently reported sites."""
         return self._get("ligand_site_links", options)
 
+    def plan_ligand_deck(self, *, endpoint=None, ligand_refs=None, **options):
+        """Preview the missing records per protein capture without fetching ligands."""
+        from .ligand_plan import protein_plan
+
+        return protein_plan(self, endpoint, ligand_refs, options)
+
     def ligand_table(self, *, endpoint=None, site=None, presence=None, **options):
         """Tabulate ligand_site_links once per source measurement across selected copies."""
         from .ligand_table import protein_table

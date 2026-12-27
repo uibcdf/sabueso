@@ -20,7 +20,8 @@ _MESSAGES = {
 _REASONS = {
     "missing_ligand_identities": (
         "Some tested forms or site ligands lack a verified chemical identity. "
-        "Inspect missing_ligand_refs and other_unresolved_refs in the binding."
+        "Use sabueso.plan_ligand_deck(answer) to select missing_ligand_refs by endpoint. "
+        "Check other_unresolved_refs for records requiring a separate input."
     ),
     "conflicting_ligand_identities": (
         "Different identities were reported for the same record. Inspect conflicting_refs."

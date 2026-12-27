@@ -1,5 +1,30 @@
 # Sabueso — Decision Log
 
+## Plan the chemical records for one site comparison (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`ligand_deck_plan@1` uses the detailed `ligand_site_links` reading and
+the same endpoint groups and unresolved comparisons as the measurement
+table. Retain the assertion IDs of each verified site record in the
+binding even before the tested form can be linked to it. Keep the
+underlying site's coverage visible when an unknown chemical identity
+would otherwise hide it.
+
+Select exact tested records and their independent site counterparts.
+Request each missing identity once within a capture, only when both
+sides have or could obtain comparable identities. Require supported
+measurements, original sites and references eligible for `ligand_deck`.
+Preserve conflicts and separate inputs for review. A request for a
+BindingDB monomer uses UniChem. Record counts describe intended input
+to providers. Batching, retrieval success and chemical agreement are
+separate concerns.
+
+Keep the status of the filtered question separate from that of the
+whole reading. Repeated protein copies share a plan. Keep distinct
+protein revisions, ligand Deck snapshots and native contexts separate.
+Planning is local. The caller decides whether to fetch records and
+recheck the result. No new stored field or source assertion is created.
+
 ## Count source measurements once across protein copies (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

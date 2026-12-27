@@ -107,6 +107,24 @@ captured references. Nonempty lists of bare values or citations and
 answers for other properties are rejected. Empty and unavailable cells
 contribute no measurement rows.
 
+`Card.plan_ligand_deck()` and `proteins.plan_ligand_deck()` accept
+the same `endpoint` filter and an optional `ligand_refs` selection.
+The latter must identify exact tested forms in the reading. The two
+filters intersect. The planner derives the site-side references from
+the independent site records. Supply `ligand_deck` to credit verified
+identities already captured. Bind this input on the query for repeated
+reads.
+
+`sabueso.plan_ligand_deck(ligand_reading, ...)` accepts the same detailed
+answers as `ligand_table`. One answer yields a plan. An answer column
+yields a list grouped by capture, retaining first-seen molecule and
+member indices. Plans include their indices and output format, so the
+family shortcut refuses `return_indices` and `output`. The
+[preview](../docs/content/user/bioactivities.md#plan-a-ligand-deck-before-fetching-records)
+supplies `acquire=None` when no scoped request is available. Otherwise
+`acquire` holds nonempty exact `ligand_refs` and `structure_ligands="all"`
+for the explicit call on that protein Card.
+
 `Tile.interface(interface_id)` accepts a positive integer or the canonical
 decimal string returned by the assembly report. Booleans, signs, leading
 zeros and fractional values are refused. The shared `interface_id`

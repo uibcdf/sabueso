@@ -45,10 +45,12 @@ now locates the independently verified copies of a tested form and
 the instances with contacts reported on each selected protein chain.
 The [measurement table](CHECKPOINT.md#ligand-measurements-across-protein-copies)
 filters by endpoint, reported site, verified form and deposited contact
-without multiplying source measurements across copies. Keep the 1SUX
-test and the unlinked Kd as controls. Next, make it easier to inspect
-which site comparisons remain unresolved and which additional records
-could resolve them before requesting a larger ligand Deck.
+without multiplying source measurements across copies. The
+[ligand Deck plan](CHECKPOINT.md#selective-ligand-deck-planning) now
+previews the outstanding chemical records for selected endpoints or
+tested forms. Keep the 1SUX test and the unlinked Kd as controls.
+When extending this workflow, keep the original ligand Deck and the
+outcomes of each requested supplement available for review.
 
 ### Protein sites, ligands and functional consequences
 

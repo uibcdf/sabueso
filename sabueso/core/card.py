@@ -1363,6 +1363,24 @@ class Card:
         return functional_effects(self, ligand_deck)
 
     @arg_digest()
+    def plan_ligand_deck(
+        self,
+        *,
+        ligand_deck=None,
+        endpoint=None,
+        ligand_refs=None,
+        skip_digestion=False,
+    ) -> Dict[str, Any]:
+        """Preview the missing chemical records for a protein's site comparisons.
+
+        Optionally select an endpoint or exact tested forms and supply an
+        existing ligand Deck. Only an explicit call to ligand_deck fetches records.
+        """
+        return self.proteins.plan_ligand_deck(
+            ligand_deck=ligand_deck, endpoint=endpoint, ligand_refs=ligand_refs
+        )
+
+    @arg_digest()
     def ligand_table(
         self,
         *,

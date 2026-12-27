@@ -140,6 +140,7 @@ def read(card, pin, readings, *, cite):
 
     links, anchors = _identity_index(card, readings.deck)
     sites_by_anchor = defaultdict(list)
+    site_support = defaultdict(set)
     unsupported = set()
     eligible = set()
     for ref in site_records:
@@ -149,8 +150,10 @@ def read(card, pin, readings, *, cite):
             verified = _verified_site(card, site)
             if not verified:
                 unsupported.add(ref)
-            elif site["source"] in {"PDBe-KB", "RCSB PDB"}:
-                eligible.add(ref)
+            else:
+                site_support[ref].update(site["source_assertion_ids"])
+                if site["source"] in {"PDBe-KB", "RCSB PDB"}:
+                    eligible.add(ref)
             for key in anchors[ref]:
                 sites_by_anchor[key].append((ref, site, verified))
     unmatched = _unmatched_status(coverage, site_records, anchors, unsupported)
@@ -167,6 +170,12 @@ def read(card, pin, readings, *, cite):
     eligible = {ref for ref in eligible if is_ligand_ref(ref)}
     binding = {
         "ligand_deck_snapshot": report["ligand_deck_snapshot"],
+        # A site record can also be a tested form. Keep its independent
+        # support even when no chemical bridge has been established yet.
+        "site_record_assertions": {
+            ref: sorted(ids) for ref, ids in site_support.items()
+        },
+        "unmatched_site_status": unmatched,
         "missing_ligand_refs": [r for r in missing if r in eligible],
         "other_unresolved_refs": [r for r in missing if r not in eligible],
         "conflicting_refs": conflicts,
