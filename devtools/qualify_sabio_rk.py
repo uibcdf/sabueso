@@ -105,6 +105,18 @@ def verify_specific_activity(card):
     ):
         raise ValueError("Review the support for the reopened comparison.")
     (row,) = answer.value
+    (pair,) = Card.from_dict(local.to_dict()).enzyme_activity_table(
+        category="comparison"
+    )
+    if (
+        pair["reference_value"] != row["reference"]["parameter"]["start"]
+        or pair["variant_value"] != row["variant"]["parameter"]["start"]
+        or pair["claim_id"] != claim["source_assertion_id"]
+        or pair["effect_scope"] != "whole_construct"
+    ):
+        raise ValueError(
+            "Review the comparison and citation in the enzyme activity table."
+        )
     # The published activity column concerns recombinant proteins. The adjacent
     # microtubule experiment has its own incubation footnote.
     for role, expected in (("reference", 8000), ("variant", 2400)):
@@ -125,6 +137,42 @@ def verify_specific_activity(card):
         "rule": answer.selection_rule,
         "assertion_ids": row["source_assertion_ids"],
     }
+
+
+def verify_activity(card, experiments, expected_ki):
+    """Compare the combined table with each independently supported constant."""
+    reading = card.proteins.enzyme_activity(output="both")
+    rows = sab.enzyme_activity_table(reading)
+    constants = {
+        (key, p["index"]): p
+        for key, entry in experiments.items()
+        for p in entry["parameters"]
+        if p["role"] == "Constant"
+    }
+    observed = [r for r in rows if r["parameter_index"] is not None]
+    if (
+        any(r["category"] == "comparison" for r in rows)
+        or {r["entry_id"] for r in observed if r["category"] == "inhibitor"}
+        != expected_ki
+        or len(observed) != len(constants)
+        or {(r["entry_id"], r["parameter_index"]) for r in observed} != set(constants)
+    ):
+        raise ValueError(
+            "Review kinetic constants and inhibitor assignments across activity rows."
+        )
+    for row in observed:
+        entry = experiments[row["entry_id"]]
+        parameter = constants[row["entry_id"], row["parameter_index"]]
+        if (
+            row["value"] != parameter["start"]
+            or row["endpoint"] != parameter["type"]
+            or row["temperature"] != entry["conditions"]["temperature"]["start"]
+            or row["composition"] != entry["construct"]["composition"]
+            or row["source_assertion_ids"] != entry["source_assertion_ids"][0]
+        ):
+            raise ValueError(
+                "The activity table changed an original measurement or context."
+            )
 
 
 def verify(archive):
@@ -177,6 +225,7 @@ def verify(archive):
     ):
         report = protein.functional_effects()
         experiments = {e["entry_id"]: e for e in report["enzyme_kinetics"]}
+        verify_activity(protein, experiments, expected_ki)
         states = [
             p["participant_status"]
             for e in experiments.values()

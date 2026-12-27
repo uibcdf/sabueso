@@ -427,7 +427,9 @@ def get(
     against the original model. Request ligand_effects
     for explicit roles with their own measurements from ChEMBL or roles from
     BRENDA and independent site observations from PDBe-KB. The functional_effects
-    report combines ligand and role requests. Request SKEMPI separately.
+    report combines ligand and role requests. Request enzyme_activity
+    for UniProt regulation and activity mentions alongside ligand_effects.
+    Request SKEMPI separately.
     Include kinetic_participants or enzyme_kinetics
     explicitly to include SABIO-RK in a direct lookup.
     Request q_biolip_sites for assembly sites attributed to a single accession.

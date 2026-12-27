@@ -38,6 +38,14 @@ rebuilds from the recorded source requests under the existing
   independently supported sites for the same ligand.
   See the [source schedule](../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession)
   for direct queries.
+- [Enzyme activity](../docs/content/user/bioactivities.md#filter-enzyme-activity-records)
+  combines activity statements, declared roles, experiments and reviewed
+  comparisons through `enzyme_activity=True` and `proteins.enzyme_activity()`.
+  Use `sabueso.enzyme_activity_table` on detailed answers, or call
+  `Card.enzyme_activity_table`, `Card.table("enzyme_activity")` or
+  `proteins.enzyme_activity_table`. The optional `category` filter operates
+  on local observations. The original answers retain section coverage,
+  citations, variables and placements for each selected copy.
 - [Active and binding sites](../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
   are separate positional properties. Use `annotated_active_sites=True`
   or `deck.proteins.annotated_active_sites()` for catalytic annotations.

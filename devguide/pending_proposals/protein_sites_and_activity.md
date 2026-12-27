@@ -30,6 +30,13 @@ exposes individual effect readings and the complete report across Card,
 Deck, native selections and [direct queries](../../docs/content/user/direct_properties.md#ask-for-reported-effects-by-accession).
 Use the same property names as shortcuts under `proteins`.
 
+The [enzyme activity table](../../docs/content/user/bioactivities.md#filter-enzyme-activity-records)
+now selects statements and experiments by category. Verify coverage in
+the detailed reading and keep the [original conditions](../CHECKPOINT.md#enzyme-activity-statements-and-experiments)
+with each construct. Additional structured claims require their own
+source support. Automatic interpretation of prose remains deferred
+under [#15](https://git.uibcdf.org/MolI/sabueso/issues/15).
+
 The [ligand report](../CHECKPOINT.md#tctim-ligands-and-activity)
 delivers the first site inventory and source-stated ChEMBL actions.
 Individual compound forms retain their assays, limits and publications.

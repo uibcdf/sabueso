@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Preserve the scope of each enzyme activity statement (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_enzyme_activity@1` selects from the retained regulation,
+ligand effects, mutation effects, kinetic participants, catalytic
+comparisons and deposited site effects. Keep the original section,
+index, scope and supporting assertions. Remap citations to selected rows
+and expose the status, reason and counts of each section. A literal
+activity mention keeps the whole feature. Direction requires a source
+statement. A binding measurement, contact or positional overlap alone
+cannot supply it. SABIO-RK remains an explicit acquisition.
+
+`protein_enzyme_activity_table@1` projects the [activity reading](../docs/content/user/bioactivities.md#filter-enzyme-activity-records)
+within a captured protein, ligand Deck and coordinate scope. Each
+verified kinetic constant belongs to its original assertion and parameter
+index. Display it once under a uniquely linked inhibitor or activator,
+otherwise under kinetics. Keep concentration variables in the experiment.
+Keep a declaration even when it has no linked result. Preserve each
+curated comparison as a pair of whole constructs and each site passage
+with its own locator and the common site support. Retain unverified
+claims as unresolved and withhold unsupported measurements. Repeated
+copies contribute indices without multiplying source statements.
+
 ## Keep each reported mutation intact in tables (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

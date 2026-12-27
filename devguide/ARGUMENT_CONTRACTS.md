@@ -123,6 +123,17 @@ before querying and reserves `return_indices` and `output` for the getter.
 `protein_site_mutations@1`. Empty cells yield no rows. Use the original
 answers for coverage and placements.
 
+The [enzyme activity table](../docs/content/user/bioactivities.md#filter-enzyme-activity-records)
+accepts `category=None` for all rows, or one of `regulation`, `inhibitor`,
+`activator`, `mutation`, `kinetics`, `comparison` and `site_effect`.
+The protein shortcut checks this filter before reading and reserves
+`output` and `return_indices` for the getter. The Card accepts an optional
+`ligand_deck`. `sabueso.enzyme_activity_table(activity_reading, ...)`
+requires one detailed `enzyme_activity` answer or a column from one query.
+Populated answers carry a protein reference and `protein_enzyme_activity@1`.
+Within one capture and coordinate scope, disagreeing projections fail.
+Use the original answers for per-copy details and empty cells.
+
 `Card.plan_ligand_deck()` and `proteins.plan_ligand_deck()` accept
 the same `endpoint` filter and an optional `ligand_refs` selection.
 The latter must identify exact tested forms in the reading. The two

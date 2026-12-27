@@ -161,6 +161,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "variant_references",
                 "site_effects",
                 "catalytic_comparisons",
+                "enzyme_activity",
                 "functional_effects",
                 "subcellular_locations",
                 "isoforms",

@@ -102,6 +102,10 @@ comparison intact in the absence of a verified variant link.
 [Ligand effects](../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with measurements from its own experiment.
 The TcTIM control also checks independent sites on the same chemical form.
+The [enzyme activity reading](CHECKPOINT.md#enzyme-activity-statements-and-experiments)
+now brings those roles together with UniProt regulation and changes,
+selected kinetic experiments and reviewed comparisons. Preserve the
+source context and the explicit choice of SABIO-RK on further extensions.
 [Site effects](CHECKPOINT.md#deposited-sites-and-primary-publications)
 now expose the primary citation per deposited instance. Explicit curation
 requires a located passage and an exact deposit. For a link to a specific

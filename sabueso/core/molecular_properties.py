@@ -1648,6 +1648,16 @@ PROPERTIES = {
         card_types=("protein",),
         shortcut="deck.proteins.catalytic_comparisons()",
     ),
+    "enzyme_activity": Property(
+        partial(_effect_property, key="enzyme_activity"),
+        "Regulation, explicit ligand roles, mutation mentions, kinetic experiments and curated comparisons with their own scope and support.",
+        card_types=("protein",),
+        shortcut="deck.proteins.enzyme_activity()",
+        place_row=True,
+        place_binding_sites=True,
+        direct=True,
+        client_option="effect_readings",
+    ),
     "functional_effects": Property(
         partial(_effect_property, key="functional_effects"),
         "Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage.",

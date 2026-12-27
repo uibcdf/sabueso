@@ -67,12 +67,35 @@ def test_matching_values_do_not_supply_a_pair_and_curated_pairs_keep_all_three_s
         for s in answer.sources
     )
     assert puw.is_quantity(row["reference"]["parameter"]["start"])
+    combined = again.proteins.enzyme_activity(output="both")
+    (pair,) = sab.enzyme_activity_table(combined, category="comparison")
+    assert pair["status"] == "curated" and pair["effect_scope"] == "whole_construct"
+    assert pair["reference_entry_id"] == 1 and pair["entry_id"] == 2
+    assert pair["reference_value"] == row["reference"]["parameter"]["start"]
+    assert pair["variant_value"] == row["variant"]["parameter"]["start"]
+    assert pair["value"] is None and pair["description"] == row["claim"]["text"]
+    assert pair["locator"] == "Synthetic table, row 2"
+    assert set(row["source_assertion_ids"]) == {
+        s.assertion_id
+        for s in combined.sources
+        if pair["activity_index"] in s.item_indices
+    }
     assert Deck([again]).proteins.catalytic_comparisons() == [answer.value]
     with pytest.raises(StorageError):
         again.prune(sabio_rk=True)
     key = row["variant"]["source_assertion_ids"][0]
     again.source_assertion_store.get(key)["asserted_value"]["id"] = 7
     assert again.get(catalytic_comparisons=True)[0]["status"] == "unresolved"
+    stale = again.proteins.enzyme_activity(output="both")
+    assert stale.status == "partial"
+    (pair,) = sab.enzyme_activity_table(stale, category="comparison")
+    assert pair["effect_scope"] == "unresolved"
+    assert pair["reference_value"] is None and pair["variant_value"] is None
+    unsupported = next(r for r in stale.value if r.get("entry_id") == 2)
+    assert (
+        unsupported["record_status"] == "unsupported_record"
+        and "parameters" not in unsupported
+    )
 
 
 @pytest.mark.parametrize(

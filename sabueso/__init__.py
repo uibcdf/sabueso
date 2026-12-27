@@ -16,6 +16,7 @@ from sabueso.core.attribution import attribution
 from sabueso.core.card_exploration_storage import read_exploration
 from sabueso.core.curation_store import CurationStore
 from sabueso.core.deck_exploration_storage import read_deck_exploration
+from sabueso.core.enzyme_activity_table import enzyme_activity_table
 from sabueso.core.errors import (
     ConnectorError,
     ResolverError,
@@ -119,6 +120,7 @@ __all__ = [
     "enrich_ligand_deck",
     "ligand_table",
     "mutation_table",
+    "enzyme_activity_table",
     "ambiguity_deck",
     "resolve_disease_card",
     "disease_targets",

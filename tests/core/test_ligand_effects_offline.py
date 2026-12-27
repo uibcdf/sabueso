@@ -259,6 +259,7 @@ def test_endpoint_and_zero_do_not_create_a_role():
     )
     (measurement,) = answer["ligand_measurements"].value
     assert measurement["type"] == "Inhibition" and measurement["value"] == 0
+    assert not c.enzyme_activity_table()
     (row,) = c.table("ligand_site_links", endpoint="inhibition_assays")
     assert row["result_status"] == "quantified" and row["reported_action"] is None
     assert row["normalized"].to("percent").magnitude == 0
@@ -287,12 +288,15 @@ def test_bound_keeps_its_relation_and_corrupt_action_is_unavailable():
     c = protein(chembl={}, chembl_client=OneActivity(standard_relation="<"))
     (row,) = c.proteins.ligand_effects()
     assert row["measurements"][0]["relation"] == "<"
+    assert c.enzyme_activity_table()[0]["relation"] == "<"
     fact = c.source_assertion_store.get(row["role_assertion_id"])
     fact["asserted_value"]["activity"]["action_type"] = None
     answer = c.get(ligand_effects=True, output="both")
     assert (
         answer.status == "unavailable" and answer.value is None and not answer.sources
     )
+    missing = c.proteins.enzyme_activity(output="both")
+    assert missing.status == "unavailable" and not missing.value and not missing.sources
 
 
 def test_failed_source_preserves_other_declarations():
@@ -309,6 +313,9 @@ def test_failed_source_preserves_other_declarations():
         )
     answer = c.proteins.ligand_effects(output="both")
     assert answer.status == "partial"
+    combined = c.proteins.enzyme_activity(output="both")
+    assert combined.status == "partial" and len(combined.value) == 9
+    assert all(r["source"] == "ChEMBL" for r in sab.enzyme_activity_table(combined))
     assert len(answer.value) == 9 and all(
         row["source"] == "ChEMBL" for row in answer.value
     )
@@ -364,6 +371,14 @@ def test_kinetic_constants_do_not_absorb_concentrations_or_other_participants(tm
     assert activator["construct"]["description"] == "Combined changes"
     assert not activator["binding_sites"]
     assert activator["source_assertion_ids"] != inhibitor["source_assertion_ids"]
+    table = c.enzyme_activity_table()
+    assert Counter(r["endpoint"] for r in table) == {"Ki": 1, "kcat": 2, None: 1}
+    (linked,) = [r for r in table if r["category"] == "inhibitor"]
+    assert linked["endpoint"] == "Ki" and linked["value"] == constant["value"]
+    assert linked["participant_index"] == 2 and linked["parameter_index"] == 2
+    (empty,) = [r for r in table if r["category"] == "activator"]
+    assert empty["result_status"] == "no_linked_constant" and empty["value"] is None
+    assert empty["construct_description"] == "Combined changes"
 
 
 def test_ambiguous_participant_never_inherits_a_constant(tmp_path):
@@ -374,3 +389,10 @@ def test_ambiguous_participant_never_inherits_a_constant(tmp_path):
     rows = c.proteins.ligand_effects()
     assert len(rows) == 2 and all(not row["measurements"] for row in rows)
     assert all(not row["conditions"]["participant_variables"] for row in rows)
+    table = c.enzyme_activity_table()
+    assert not any(
+        r["value"] is not None for r in table if r["category"] == "inhibitor"
+    )
+    (ki,) = [r for r in table if r["endpoint"] == "Ki"]
+    assert ki["category"] == "kinetics" and ki["participant_status"] == "ambiguous"
+    assert ki["role"] is None and ki["participant_index"] is None

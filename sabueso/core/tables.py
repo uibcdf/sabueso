@@ -393,6 +393,7 @@ TABLES: Dict[str, tuple] = {
     "ligand_sites": ("ligand_sites", _ligand_sites),
     "ligand_site_links": ("ligand_table", list),
     "site_mutations": ("mutation_table", list),
+    "enzyme_activity": ("enzyme_activity_table", list),
     "interfaces": ("oligomer", _interfaces),
     "literature": ("literature", _literature),
     "entities": ("entities", _entities),

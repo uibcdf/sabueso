@@ -36,7 +36,12 @@ LIGANDS = MEASUREMENTS | {
     "ligand_site_links",
 }
 SITES = {"binding_sites", "site_mutations"}
-REPORTS = LIGANDS | ROLES.keys() | SITES | {"functional_effects", "ligand_effects"}
+REPORTS = (
+    LIGANDS
+    | ROLES.keys()
+    | SITES
+    | {"functional_effects", "ligand_effects", "enzyme_activity"}
+)
 
 
 def check_ligand_deck(deck, keys):
@@ -386,6 +391,10 @@ def read_effect(card, pin, key, *, cite, readings=None):
     if key == "interface_mutations":
         return _interface_mutations(card, pin, cite)
     readings = readings or EffectReadings(None, detach=False)
+    if key == "enzyme_activity":
+        from .enzyme_activity import read
+
+        return read(card, pin, readings, cite=cite)
     if key == "ligand_site_links":
         from .ligand_site_links import read
 

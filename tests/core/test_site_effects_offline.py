@@ -98,6 +98,7 @@ def test_curation_attaches_to_only_one_instance_and_survives_reopening(tmp_path)
         about=["pdb:1SUX", "pdb.ligand:BTS"],
     )
     assert not bts(c.proteins.site_effects())["effects"]
+    assert not c.enzyme_activity_table()
     record = curate(c, pdb_id="1sux", ligand_instance=["bts", "J"])
     answer = c.proteins.site_effects(output="both")
     site = bts(answer.value)
@@ -109,6 +110,16 @@ def test_curation_attaches_to_only_one_instance_and_survives_reopening(tmp_path)
     (support,) = [s for s in answer.sources if s.name == "Literature"]
     assert support.item_indices == (answer.value.index(site),)
     assert support.locator == effect["claim"]["locator"] == "Synthetic passage A"
+    combined = c.proteins.enzyme_activity(output="both")
+    (flat,) = sab.enzyme_activity_table(combined)
+    assert flat["category"] == "site_effect" and flat["site_effect"] == "no_effect"
+    assert flat["asym_id"] == "J" and flat["role"] is None and flat["value"] is None
+    assert flat["locator"] == "Synthetic passage A"
+    assert flat["positions"] == "71; 75; 102"
+    assert all(s.item_indices == (0,) for s in combined.sources)
+    assert {s.assertion_id for s in combined.sources} == set(
+        site["source_assertion_ids"]
+    )
     assert support.capture_ref == c.pinned_ref()
     assert set(site["source_assertion_ids"]) == {
         s.assertion_id
@@ -157,6 +168,17 @@ def test_distinct_passages_and_copies_are_not_collapsed():
         "conditional",
         "inactivation",
     }
+    flat = c.enzyme_activity_table(category="site_effect")
+    claims = {r["claim_id"] for r in flat}
+    assert len(flat) == len(claims) == 4
+    shared = set(annotated["source_assertion_ids"]) - claims
+    assert annotated["deposit_assertion_id"] in shared
+    for row in flat:
+        assert row["site_ligand_ref"] == "pdb.ligand:SO4" and row["asym_id"] == "D"
+        assert row["locator"] == "Synthetic " + row["site_effect"]
+        assert set(row["source_assertion_ids"].split("; ")) == shared | {
+            row["claim_id"]
+        }
     assert (
         len(
             [

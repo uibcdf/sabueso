@@ -1413,6 +1413,25 @@ class Card:
         return ligand_table(reading, endpoint=endpoint, site=site, presence=presence)
 
     @arg_digest()
+    def enzyme_activity_table(
+        self,
+        *,
+        category=None,
+        ligand_deck=None,
+        skip_digestion=False,
+    ) -> List[Dict[str, Any]]:
+        """Read retained enzyme activity observations, optionally by category.
+
+        Try ``category="inhibitor"`` for declared roles or ``"mutation"``
+        for whole sequence features mentioning activity. Use
+        ``proteins.enzyme_activity(output="both")`` for full context and coverage.
+        """
+        from .enzyme_activity_table import enzyme_activity_table
+
+        reading = self.proteins.enzyme_activity(ligand_deck=ligand_deck, output="both")
+        return enzyme_activity_table(reading, category=category)
+
+    @arg_digest()
     def mutation_table(
         self,
         *,

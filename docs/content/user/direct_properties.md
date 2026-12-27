@@ -129,6 +129,7 @@ within the query, including repeated copies of that protein.
 | --- | --- |
 | `mutation_effects`, `catalytic_activity`, `activity_regulation` | None |
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
+| [`enzyme_activity`](bioactivities.md#filter-enzyme-activity-records) | ChEMBL, BRENDA and PDBe-KB ligand sites. Add `kinetic_participants=True` explicitly for SABIO-RK. |
 | [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |
 | `ligand_measurements`, `binding_affinities` | ChEMBL and BindingDB, including UniChem lookups for BindingDB identities |
 | `reported_ligands` | The assay sources above and PDBe-KB ligand sites |
@@ -139,6 +140,35 @@ within the query, including repeated copies of that protein.
 | `reaction_participants` | [Rhea reactions and directions](bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein) explicitly linked by UniProt |
 | [`reaction_ligand_links`](bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements) | Rhea, PDBe-KB, ChEMBL and BindingDB. Pass `ligand_deck` for links across databases. |
 | `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
+
+For eligible non-commercial research, request the kinetic experiments
+alongside the activity records in the same lookup. Each matched constant
+appears once in the combined table. The complete experiment remains in
+`columns["kinetic_participants"]`.
+
+```python
+columns = sab.get(
+    "P52270", enzyme_activity=True, kinetic_participants=True, output="both"
+)
+rows = sab.enzyme_activity_table(columns["enzyme_activity"])
+for row in rows:
+    print(row["category"], row["endpoint"], row["value"], row["composition"])
+```
+
+`sab.to_dataframe(rows)` retains the quantities and source references.
+Select a single endpoint before converting a column that mixes turnover
+rates and concentrations.
+
+```python
+rates = [row for row in rows if row["endpoint"] == "kcat"]
+if rates:
+    frame = sab.to_dataframe(
+        rates, units={"value": "1/second", "temperature": "kelvin"}
+    )
+    print(
+        frame[["entry_id", "composition", "value [1/second]", "temperature [kelvin]"]]
+    )
+```
 
 For [verified ligand copies](bioactivities.md#which-ligand-copy-in-my-model-matches-a-tested-compound),
 include CCD Cards in `ligand_deck`. Request detailed answers to

@@ -1059,6 +1059,16 @@ class ProteinQueries(_FamilyQueries):
         """Read explicit literature comparisons of retained kinetic measurements."""
         return self._get("catalytic_comparisons", options)
 
+    def enzyme_activity(self, **options):
+        """Read reported regulation, roles, activity mentions and kinetic contexts."""
+        return self._get("enzyme_activity", options)
+
+    def enzyme_activity_table(self, *, category=None, **options):
+        """Read individual statements and measurements across selected copies."""
+        from .enzyme_activity_table import protein_table
+
+        return protein_table(self, category, options)
+
     def functional_effects(self, **options):
         """Read the full functional report for each protein."""
         return self._get("functional_effects", options)

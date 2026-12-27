@@ -49,9 +49,17 @@ def _protein(name, info):
         if name in SITES:
             for option in ("chembl", "bindingdb"):
                 extra[SOURCES[option]] = option
-        if name in SITES or name in {"functional_effects", "ligand_effects"}:
+        if name in SITES or name in {
+            "functional_effects",
+            "ligand_effects",
+            "enzyme_activity",
+        }:
             extra[SOURCES["family_sites"]] = "family_sites"
-        if name in ROLES or name in {"functional_effects", "ligand_effects"}:
+        if name in ROLES or name in {
+            "functional_effects",
+            "ligand_effects",
+            "enzyme_activity",
+        }:
             extra[SOURCES["sabio_rk"]] = "sabio_rk"
         if (
             name in MEASUREMENTS
@@ -97,6 +105,14 @@ def _protein(name, info):
         info["additional_sources"][SOURCES["sabio_rk"]] = "sabio_rk"
         info["requirements"].append(
             "Retain the kinetic records and a curated comparison."
+        )
+    if name == "enzyme_activity":
+        sources.append("Literature")
+        info["additional_sources"][SOURCES["clinvar_records"]] = "clinvar_records"
+        info["requirements"].append(
+            "Select kinetic_participants or enzyme_kinetics explicitly for SABIO-RK. "
+            "Catalytic comparisons and deposited site claims require local curation. "
+            "A mutation mentioning activity does not specify its direction."
         )
     if name == "site_effects":
         sources.extend((SOURCES["structures"], "Literature"))

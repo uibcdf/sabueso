@@ -795,7 +795,10 @@ def place_property(key, answer, binding, scope, canonical, *, card=None):
     for index, row in enumerate(rows):
         if partners and (
             key == "ligand_site_links"
-            or (key == "ligand_effects" and row["effect_scope"] == "assay_action")
+            or (
+                key in {"ligand_effects", "enzyme_activity"}
+                and row["effect_scope"] == "assay_action"
+            )
         ):
             row["ligand_copies"] = partners.measured(row, binding, conflicts)
             results.append((index, row["ligand_copies"]))

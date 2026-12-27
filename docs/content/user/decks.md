@@ -501,6 +501,7 @@ archive policy.
 | `variant_references` | Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions. | — | — | `deck.proteins.variant_references()` |
 | `site_effects` | Deposited ligand instances, their primary publications, curated effects and copy-specific placements of reported contacts. | — | — | `deck.proteins.site_effects()` |
 | `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. | — | — | `deck.proteins.catalytic_comparisons()` |
+| `enzyme_activity` | Regulation, explicit ligand roles, mutation mentions, kinetic experiments and curated comparisons with their own scope and support. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.enzyme_activity()` |
 | `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. | UniProt, PDBe-KB, ChEMBL, BindingDB, BRENDA, UniChem | PDBe-KB, ChEMBL, BindingDB, BRENDA | `deck.proteins.functional_effects()` |
 | `subcellular_locations` | List of reported subcellular locations with any retained scope or topology. | UniProt | — |  |
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. | UniProt | — |  |

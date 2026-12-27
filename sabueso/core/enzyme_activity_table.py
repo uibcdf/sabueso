@@ -1,0 +1,219 @@
+"""Source statements and measured endpoints from a protein enzyme_activity reading."""
+
+from copy import deepcopy
+
+from sabueso._private.argdigest import arg_digest
+
+from .errors import ArgumentError
+from .tables import _join, _protein_context, _scope, _uncertainty_columns, _unique
+
+RULE = "protein_enzyme_activity_table@1"
+
+
+def _observations(items):
+    """Count a constant assigned to a declared role only on that participant."""
+    assigned = {
+        (item["role_assertion_id"], m["index"])
+        for item in items
+        if item["effect_scope"] == "reaction_participant"
+        for m in item["measurements"]
+    }
+    for index, item in enumerate(items):
+        if item["category"] == "kinetics":
+            constants = [
+                p for p in item.get("parameters", ()) if p["role"] == "Constant"
+            ]
+            for p in constants:
+                if (item["source_assertion_ids"][0], p["index"]) not in assigned:
+                    yield index, p, {}
+            if not constants:
+                yield index, {}, {}
+        elif item.get("effects"):
+            for effect in item["effects"]:
+                yield index, {}, effect
+        else:
+            for m in item.get("measurements") or [{}]:
+                yield index, m, {}
+
+
+def _experiment(item, measurement):
+    # A curated comparison has two recorded constructs and one checked context.
+    reference, variant = item.get("reference"), item.get("variant")
+    if item["category"] != "comparison" or item["effect_scope"] == "unresolved":
+        reference, variant = {}, {}
+    experiment = variant or item
+    conditions = experiment.get("conditions") or {}
+    construct = experiment.get("construct") or {}
+    reaction = experiment.get("reaction") or {}
+    return {
+        "ec_number": experiment.get("ec_number"),
+        "entry_id": experiment.get("entry_id"),
+        "reference_entry_id": reference.get("entry_id"),
+        "reference_value": reference.get("parameter", {}).get("start"),
+        "variant_value": variant.get("parameter", {}).get("start"),
+        "construct": construct.get("variant"),
+        "composition": construct.get("composition"),
+        "construct_description": construct.get("description"),
+        "reaction": reaction.get("equation"),
+        "substrates": _unique(
+            p["name"]
+            for p in reaction.get("participants", ())
+            if p["role"] == "Substrate"
+        ),
+        "temperature": conditions.get("temperature", {}).get("start"),
+        "temperature_end": conditions.get("temperature", {}).get("end"),
+        "ph": conditions.get("ph", {}).get("start"),
+        "ph_end": conditions.get("ph", {}).get("end"),
+        "buffer": conditions.get("buffer"),
+        "conditions_comment": conditions.get("comment"),
+        "assay": item.get("assay"),
+        "assay_description": conditions.get("description"),
+        "assay_variant": conditions.get("variant_mutation"),
+        "activity_id": item.get("activity_id"),
+        "parameter_index": measurement.get("index"),
+        "participant_index": measurement.get(
+            "participant_index", item.get("participant_index")
+        ),
+        "participant_status": measurement.get("participant_status"),
+        "species_key": measurement.get("species_key"),
+        "endpoint": measurement.get("type") or variant.get("parameter", {}).get("type"),
+        "relation": measurement.get("relation"),
+        "value": measurement.get("value", measurement.get("start")),
+        "upper_value": measurement.get("upper_value", measurement.get("end")),
+        "standard_deviation": measurement.get("standard_deviation"),
+        "reported_unit": measurement.get("reported_unit"),
+        "result_status": measurement.get("status") or item.get("measurement_status"),
+        **_uncertainty_columns(measurement.get("uncertainty")),
+    }
+
+
+def _statement(item, effect):
+    annotation = item.get("annotation", {})
+    substitution = annotation.get("substitution") or {}
+    claim = effect.get("claim") or item.get("claim") or {}
+    # The detailed site groups every passage for a single deposited instance.
+    # A flat row cites only its own passage and the shared site support.
+    other_claims = {
+        other["claim"]["source_assertion_id"]
+        for other in item.get("effects", ())
+        if other["claim"]["source_assertion_id"] != claim.get("source_assertion_id")
+    }
+    doc = item.get("document") or {}
+    evidence = [e for s in item.get("support", ()) for e in s["eco"]]
+    return {
+        "category": item["category"],
+        "effect_scope": item["effect_scope"],
+        "source": _join(item["source_names"]),
+        "source_assertion_ids": _unique(
+            k for k in item["source_assertion_ids"] if k not in other_claims
+        ),
+        "relationship_id": item.get("relationship_id"),
+        "role": item.get("role"),
+        "molecule_ref": item.get("molecule_ref"),
+        "compound_id": item.get("compound_id"),
+        "name": item.get("name"),
+        "enzyme_id": item.get("enzyme_id"),
+        "role_id": item.get("role_id"),
+        "description": claim.get("text")
+        or annotation.get("description")
+        or item.get("text"),
+        "molecule": item.get("molecule"),
+        "original": substitution.get("original"),
+        "positions": _join(item.get("positions")) or None,
+        "alternatives": _join(substitution.get("alternatives")),
+        "site_effect": effect.get("effect"),
+        "site_ligand_ref": item.get("ligand_ref")
+        if item["category"] == "site_effect"
+        else None,
+        "structure_ref": item.get("structure_ref"),
+        "asym_id": item.get("asym_id"),
+        "claim_id": claim.get("source_assertion_id"),
+        "publication": claim.get("publication"),
+        "locator": claim.get("locator"),
+        "pubmed": _unique(
+            [
+                doc.get("pubmed"),
+                item.get("pubmed_id"),
+                *(
+                    e.get("id")
+                    for e in [*evidence, *item.get("eco", [])]
+                    if e.get("source") == "PubMed"
+                ),
+            ]
+        ),
+        "shared_pubmed": _unique(
+            r.get("pubmed_id") for r in item.get("shared_references", ())
+        ),
+        "doi": doc.get("doi"),
+        "status": item.get("status")
+        or item.get("record_status")
+        or item.get("effect_status"),
+        "reason": item.get("reason"),
+    }
+
+
+def _project(answer):
+    return [
+        {
+            "activity_index": index,
+            **_statement(answer.value[index], effect),
+            **_experiment(answer.value[index], measurement),
+        }
+        for index, measurement, effect in _observations(answer.value)
+    ]
+
+
+def _rows(answers, category):
+    groups = {}
+    for answer in answers:
+        if answer.value:
+            groups.setdefault(_scope(answer), []).append(answer)
+    for group in groups.values():
+        original = group[0]
+        rows = _project(original)
+        if any(
+            (a.status, a.reason) != (original.status, original.reason)
+            or _project(a) != rows
+            for a in group[1:]
+        ):
+            raise ArgumentError(
+                argument="activity_reading",
+                reason="copies disagree on the source observations",
+            )
+        context = _protein_context(group)
+        for row in rows:
+            if category is None or row["category"] == category:
+                # Conversion of a projected quantity must leave the reading intact.
+                yield {**deepcopy(row), **context, "rule": RULE}
+
+
+@arg_digest()
+def enzyme_activity_table(
+    activity_reading, *, category=None, skip_digestion=False
+) -> list[dict]:
+    """Project one detailed enzyme_activity answer or column into flat rows.
+
+    Select regulation, inhibitor, activator, mutation, kinetics, comparison or
+    site_effect. Each kinetic constant appears once, under its explicit role
+    when assigned, otherwise under kinetics. Variables remain experimental
+    conditions. Use activity_index to recover the complete source context.
+    """
+    answers = (
+        activity_reading
+        if isinstance(activity_reading, (list, tuple))
+        else [activity_reading]
+    )
+    return list(_rows(answers, category))
+
+
+def protein_table(proteins, category, options):
+    from sabueso._private.argdigest.argument.category import digest_category
+
+    for key in ("output", "return_indices"):
+        if key in options:
+            raise ArgumentError(
+                argument=key, reason="an enzyme activity table returns flat rows"
+            )
+    category = digest_category(category)
+    reading = proteins.enzyme_activity(output="both", **options)
+    return enzyme_activity_table(reading, category=category)

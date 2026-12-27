@@ -30,6 +30,7 @@ for reading in columns["binding_affinities"] or []:
 
 | Property | What one row describes |
 | --- | --- |
+| [`enzyme_activity`](#filter-enzyme-activity-records) | One regulatory statement, declared role, activity mention, kinetic experiment, curated comparison or reviewed site record. |
 | `ligand_effects` | One declared role with its own experimental context and any independently linked ligand sites. |
 | `inhibitors`, `activators` | One explicit declaration by ChEMBL, BRENDA or a captured SABIO-RK reaction participant. The count is a count of declarations. |
 | `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
@@ -61,6 +62,69 @@ bind the Deck once with `query = card.query(ligand_deck=molecules)`.
 Then `query.proteins.inhibitors()` and `query.proteins.reported_ligands()`
 share the captured inventory. Citations from a ligand Card retain its
 own capture reference.
+
+## Filter enzyme activity records
+
+To ask how a protein's activity is reported to change, start with the
+source statements. For example, read the inhibitors of TcTIM and follow
+each result back to the experiment or the enzyme record.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270").enrich(enzyme_activity=True)
+answer = card.proteins.enzyme_activity(output="both")
+print(answer.status, answer.binding["activity_sections"])
+
+for row in sab.enzyme_activity_table(answer, category="inhibitor"):
+    print(row["source"], row["molecule_ref"] or row["name"])
+    print(row["endpoint"], row["relation"], row["value"], row["pubmed"])
+    index = row["activity_index"]
+    record = answer.value[index]
+    print(record["effect_scope"], record["conditions"])
+    print([s for s in answer.sources if index in s.item_indices])
+```
+
+For just the rows use `card.enzyme_activity_table()` or
+`card.table("enzyme_activity", category="inhibitor")`. On an existing
+Card, `card.get(enzyme_activity=True)` and `card.proteins.enzyme_activity()`
+read only the captured data. For a [direct query](direct_properties.md#ask-for-reported-effects-by-accession)
+use `sab.get("P52270", enzyme_activity=True, output="both")[0]`.
+
+| `category` | How to interpret a table row |
+| --- | --- |
+| `inhibitor`, `activator` | A declared role. A ChEMBL assay may have a result, a BRENDA enzyme record may have only the role, and a SABIO-RK reaction may name a participant. `shared_pubmed` lists references shared with an enzyme record. |
+| `regulation` | UniProt's complete regulatory statement, including any qualifications. |
+| `mutation` | A complete change annotation that mentions activity. Read `description` for negative and conditional statements. Use the [mutation table](#filter-the-mutation-table) to check positional overlap. |
+| `kinetics` | A constant that has no unique link to a declared inhibitor or activator, or an experiment without constants. Inspect `composition`, `construct`, `substrates`, `temperature`, `ph` and `buffer`. |
+| `comparison` | A [curated pair](#compare-two-source-linked-catalytic-measurements) with separate `reference_value` and `variant_value` for the whole constructs. |
+| `site_effect` | A reviewed passage about one [deposited ligand instance](#which-paper-reports-an-effect-at-a-deposited-site). Each passage retains its locator and the common site references. |
+
+Omit `category` to see all rows. Check `status` and `reason` for
+unresolved claims. A missing value can also mean that a source states
+only a role, or that its unit could not be interpreted. Use `result_status`
+and `reported_unit` to distinguish these cases. Counts describe source
+records and measurements. A compound can have several of each.
+An IC50 remains an IC50. Use `ligand_measurements` for measurements
+without an explicit role, including BindingDB records.
+
+For [SABIO-RK experiments](#which-kinetic-parameters-were-measured-for-each-construct),
+review the [HITS terms](https://sabiork.h-its.org/ui/terms) first. For
+eligible non-commercial use, set `terms="non_commercial"` when calling
+`sab.get_card`. Later, call `card = card.enrich(sabio_rk=True)` and
+repeat the reading. Enrichment respects the original Card's terms profile.
+A constant linked to an inhibitor or activator
+appears once under that role. The full experiment keeps all constants,
+variables and components. Neither a shared paper nor a similar measurement
+creates a comparison.
+
+Use `deck.proteins.enzyme_activity_table(molecular_system=molsys)` to
+retain the selected `protein_indices` without counting a source result
+again for each copy. In a detailed reading, `source_property` and
+`source_index` identify the original observation. Check
+`answer.binding["activity_sections"]` for each section's status and
+counts, and `answer.coverage` for the individual sources. A section that
+was never queried can be empty even when the rest of the answer is known.
 
 ## Why is the ligand list empty?
 

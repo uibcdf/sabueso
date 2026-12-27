@@ -32,6 +32,7 @@ FLAGS = dict.fromkeys(
         "interface_mutations",
         "kinetic_participants",
         "catalytic_activity",
+        "enzyme_activity",
         "functional_effects",
     ),
     True,

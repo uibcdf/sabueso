@@ -1206,6 +1206,16 @@ Use the [TcTIM check](CHECKPOINT.md#tctim-ligands-and-activity) for a fresh
 capture and offline reconstruction. The SABIO-RK check separately verifies
 each paired inhibitor constant under the HITS terms.
 
+For [enzyme activity](CHECKPOINT.md#enzyme-activity-statements-and-experiments)
+run `tests/core/test_enzyme_activity_offline.py` with ligand effects,
+site effects, site placements, catalytic comparisons, direct lookup,
+enrichment, argument, table and property census controls. Verify the
+source schedule, negative and conditional statements, independent
+passages, unsupported and ambiguous measurements, units, repeated copies
+and remapped citations. The optional `devtools/qualify_sabio_rk.py`
+replay checks each original constant exactly once and the reviewed
+specific activity pair. Keep restricted responses outside the repository.
+
 For [tested-form coverage](CHECKPOINT.md#tctim-tested-forms-and-conjugate-acids)
 run `tests/core/test_ligand_report_offline.py`,
 `tests/core/test_chemical_identity_acquisition_offline.py` and

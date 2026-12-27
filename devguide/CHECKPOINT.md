@@ -1,5 +1,36 @@
 # Sabueso — Checkpoint
 
+## Enzyme activity statements and experiments
+
+The [activity reading](../docs/content/user/bioactivities.md#filter-enzyme-activity-records)
+uses the [source scope rule](DECISIONS.md#preserve-the-scope-of-each-enzyme-activity-statement-2026-12-27).
+The [offline tests](../tests/core/test_enzyme_activity_offline.py) recover
+nine ChEMBL declarations and four BRENDA roles for TcTIM, including
+repeated selections of 1TCD. The human TIM annotation at 105 retains both
+the negative statement and the temperature dependence. Synthetic passages
+about one deposited ligand keep independent locators and citations.
+
+On 2026-12-27 the [SABIO-RK check](../devtools/qualify_sabio_rk.py) recorded
+five pages for the three public controls and replayed them with sockets
+blocked. The table reproduced each supported constant once, including
+the four assigned inhibitor constants for human TIM. The
+[specific activity comparison](#verified-catalytic-comparison-in-human-tim)
+retained the original parameter pair and the publication locator.
+Combining the three [TcTIM experiments](../docs/content/user/bioactivities.md#which-kinetic-parameters-were-measured-for-each-construct)
+with the public fixtures gave 13 declarations and six constants.
+The DataFrame retained all 19 source references. Selecting the three
+turnover rates allowed unit conversion. A request to express the mixed
+column as inverse seconds failed as intended.
+Pruning SABIO-RK restored the original observations while preserving
+the retrieval manifest. The temporary archive stays outside the fixtures
+under the [source terms](SOURCE_ACCESS.md#sabio-rk-kinetic-laws).
+
+On Linux with editable Python 3.14, 652 offline cases passed across
+26 selected modules in 385 seconds. The run included eight diagnostics
+from unavailable or incomplete source controls and unanchored records.
+Strict HTML documentation, the property census and the schema, fixture,
+source, dependency, shared data and governance checks passed.
+
 ## Mutation tables and the TcTIM ligand export
 
 The [mutation table](../docs/content/user/bioactivities.md#filter-the-mutation-table)

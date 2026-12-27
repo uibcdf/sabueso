@@ -14,6 +14,7 @@ import pytest
 from sabueso import (
     ambiguity_deck,
     enrich_ligand_deck,
+    enzyme_activity_table,
     extract_literature_mentions,
     get_card,
     ligand_deck,
@@ -159,6 +160,8 @@ PUBLIC_TOOLS = [
     ligand_table,
     Card.mutation_table,
     mutation_table,
+    Card.enzyme_activity_table,
+    enzyme_activity_table,
     Card.plan_ligand_deck,
     plan_ligand_deck,
     to_dataframe,

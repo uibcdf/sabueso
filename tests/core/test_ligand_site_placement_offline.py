@@ -406,6 +406,16 @@ def test_native_records_preserve_assays_and_independent_contact_scope(
     ]
     assert action["role"] == "inhibitor" and action["measurements"][0]["type"] == "IC50"
     assert action["ligand_copies"] == rows[0]["ligand_copies"]
+    activity = query.proteins.enzyme_activity(output="both")
+    (declaration,) = [
+        r for r in activity[0].value if (r.get("ligand_copies") or {}).get("matches")
+    ]
+    assert declaration["ligand_copies"] == action["ligand_copies"]
+    assert declaration["binding_sites"] == action["binding_sites"]
+    table = query.proteins.enzyme_activity_table(category="inhibitor")
+    assert table == sab.enzyme_activity_table(activity, category="inhibitor")
+    assert all(r["ligand_deck_snapshot"] == chosen.snapshot_id() for r in table)
+    assert {r["protein_indices"] for r in table} == {"1; 0"}
     assert query.proteins.ligand_site_links(output="source")[0] == first.sources
     rows[0]["ligand_copies"]["matches"].clear()
     assert rows[1]["ligand_copies"]["matches"]
