@@ -658,6 +658,9 @@ def test_ligand_site_links_enrichment_and_repeated_direct_reads():
     for index, answer in zip([1, 0, 1], answers, strict=True):
         original = deepcopy(answer.value)
         for row in original:
+            comparison = row.pop("ligand_copies")
+            assert comparison["reason"] == "ccd_card_required"
+            assert not comparison["matches"]
             (site,) = row["binding_sites"]
             (location,) = site.pop("placements")
             assert location["molecule_index"] == location["chain_index"] == index

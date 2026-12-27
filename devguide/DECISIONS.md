@@ -1,5 +1,30 @@
 # Sabueso — Decision Log
 
+## Locate tested forms and deposited ligand instances separately (2026-12-26)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`deposited_ligand_copies@1` augments native protein answers at query time
+when the caller supplies a ligand Deck. The protein selection defines
+the output order and residue scope. Check whole ligand partners in the
+same verified model even when the selection contains only protein.
+Keep this inventory separate from the Cards eligible as query subjects.
+Never create a new assertion, edit a Card or request additional molecules.
+
+In `chemical_form` scope require a verified assay record and an explicit
+identity link from the exact tested record to the unique standard
+InChIKey of a supported CCD Card. Apply the existing per-copy chemical
+and deposition checks. Preserve multiple matching instances, failed
+comparisons, contradictions and supporting pins. One experimental
+record can be displayed on several copies without becoming several
+experiments. Keep endpoint, quantity and relation on the measurement.
+
+In `deposited_instance` scope require the matching component, label,
+entry revision and a source contact placed on this protein copy within
+the selection. A PDBe-KB aggregate retains its sequence positions.
+Keep the source contacts available even when independent chemical
+verification fails. Neither scope assigns an assay to a site, identifies
+an inhibitory mechanism or establishes the protonation of the input.
+
 ## Use named sources for native ions and lipids (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), extend the

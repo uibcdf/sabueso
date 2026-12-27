@@ -301,6 +301,11 @@ With detailed output, `answer.binding["assignment_source_assertion_ids"]`
 identifies the statements supporting the code-to-InChIKey match.
 Run it from the development checkout with the public fixtures available.
 
+To compare [tested compounds and their deposited copies](bioactivities.md#which-ligand-copy-in-my-model-matches-a-tested-compound),
+pass a separate ligand Deck to `deck.proteins.ligand_site_links()` with
+the molecular system. A protein-only selection still checks ligand partners
+outside the selection. Their molecule indices refer to the full system.
+
 A PDB Tile has its own properties. For example,
 `deck.tile().get(resolution=True, output="both")` returns the deposited
 resolution quantities and their exact sources. Use
@@ -481,12 +486,12 @@ archive policy.
 | `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. | UniProt, BRENDA | BRENDA | `deck.proteins.enzyme_modulators()` |
 | `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. | UniProt | Core | `deck.proteins.activity_regulation()` |
 | `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. | UniProt | Core | `deck.proteins.catalytic_activity()` |
-| `ligand_effects` | Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.ligand_effects()` |
+| `ligand_effects` | Declared ligand roles, their own measurements and conditions, independent sites and verified copies of tested compounds. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.ligand_effects()` |
 | `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.inhibitors()` |
 | `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.activators()` |
-| `binding_sites` | Binding annotations, ligand sites and deposited instances, with separate placements for reference positions and reported contacts. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
+| `binding_sites` | Binding annotations and sites with separate placements for reference residues, reported contacts and verified ligand copies. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
 | `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reported_ligands()` |
-| `ligand_site_links` | ChEMBL and BindingDB measurements per tested record, with sites for the exact chemical form and per-copy residue placements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.ligand_site_links()` |
+| `ligand_site_links` | ChEMBL and BindingDB measurements per tested record, with sites, residue placements and verified copies of the exact chemical form. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.ligand_site_links()` |
 | `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.ligand_measurements()` |
 | `binding_affinities` | Kd and Ki assay records with distinct endpoint types, limits, quantities and sources. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.binding_affinities()` |
 | `mutation_effects` | Natural variants and experimental changes with full descriptions, clauses and feature-level support. | UniProt | Core | `deck.proteins.mutation_effects()` |

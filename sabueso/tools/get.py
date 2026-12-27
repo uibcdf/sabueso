@@ -153,7 +153,7 @@ def _deposited_accession(accession, coordinate, tile, row):
     )
 
 
-def _assigned_protein(protein, key, accession, binding, tile, row):
+def _assigned_protein(protein, key, accession, binding, tile, row, scope):
     coordinate = binding["coordinate"]
     if coordinate and key == "uniprot_accession" and not protein.hints:
         answer = _deposited_accession(accession, coordinate, tile, row)
@@ -162,17 +162,13 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
             key, accession, structure_ref=tile.subject_ref if coordinate else None
         )
     if answer.value and PROPERTIES[key].positional:
-        value = deepcopy(answer.value)
         canonical = (
             protein.assigned("canonical_sequence", accession).value
             if coordinate is not None
             else None
         )
-        native.place_property(
-            PROPERTIES[key], value, binding, binding["selected_groups"], canonical
-        )
-        answer = replace(answer, value=value)
-    details = {k: v for k, v in binding.items() if k != "selected_groups"}
+        answer = native.place_property(key, answer, binding, scope, canonical)
+    details = dict(binding)
     if coordinate is not None:
         details["coordinate"] = native.coordinate_summary(coordinate)
     return replace(answer, binding={**details, **(answer.binding or {})})
@@ -238,7 +234,7 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
     coordinate = binding["coordinate"]
     assignment = binding["assignment"]
     accession, problem = native.protein_assignment(assignment, coordinate)
-    details = {k: v for k, v in binding.items() if k != "selected_groups"}
+    details = dict(binding)
     if coordinate is not None:
         details["coordinate"] = native.coordinate_summary(coordinate)
     if kind != "protein":
@@ -267,7 +263,7 @@ def _protein_cells(protein, keys, scope, system, binding, tile, row, context_err
         )
     elif accession:
         return {
-            key: _assigned_protein(protein, key, accession, binding, tile, row)
+            key: _assigned_protein(protein, key, accession, binding, tile, row, scope)
             for key in keys
         }
     elif context_error is not None:
@@ -325,7 +321,6 @@ def _native_rows(
             "assignment": (assignments or {}).get(entity),
             "coordinate": bindings.get(index),
             "coordinate_status": reason,
-            "selected_groups": scope.selected_groups,
         }
         column = {}
         if assemblies_requested:
@@ -428,7 +423,8 @@ def get(
     Binding sites request PDBe-KB and the UniProt annotations. Reported
     ligands combine PDBe-KB with the assay sources. Request ligand_site_links
     to compare the exact tested records against independent sites using a
-    supplied ligand_deck. Request ligand_effects
+    supplied ligand_deck. Include CCD Cards in this Deck to check ligand_copies
+    against the original model. Request ligand_effects
     for explicit roles with their own measurements from ChEMBL or roles from
     BRENDA and independent site observations from PDBe-KB. The functional_effects
     report combines ligand and role requests. Request SKEMPI separately.
@@ -579,6 +575,9 @@ def get(
         select,
         capture_groups=positional,
         assigned_entities=assignments or (),
+        ligand_deck=ligand_deck
+        if any(PROPERTIES[k].places_ligands for k in keys)
+        else None,
         definitions=definitions
         if isinstance(definitions, (set, frozenset, tuple, list))
         else (),

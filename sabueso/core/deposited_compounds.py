@@ -193,12 +193,33 @@ def _inventory(tile):
     return pin, support, instances
 
 
-def component_checks(scope, system, original, container, digest, axis, by_id, tile):
+def component_checks(
+    scope,
+    system,
+    original,
+    container,
+    digest,
+    axis,
+    by_id,
+    tile,
+    *,
+    include_selected=True,
+    partners=None,
+):
     """Record accepted and rejected copies on a verified coordinate axis."""
-    indices = {i for i in scope.indices if scope.check_component(i)}
+    indices = (
+        {i for i in scope.indices if scope.check_component(i)}
+        if include_selected
+        else set()
+    )
+    candidates = set(indices)
+    if partners:
+        candidates.update(
+            i for i, kind in enumerate(scope.types) if partners.accepts(kind)
+        )
     declarations = _declarations(container)
     history = native._rows(container, "pdbx_audit_revision_history")
-    if not indices or not declarations or not history:
+    if not candidates or not declarations or not history:
         return {}
     latest = revision(max(history, key=lambda row: int(row["ordinal"])))
     if latest is None:
@@ -226,7 +247,7 @@ def component_checks(scope, system, original, container, digest, axis, by_id, ti
             alternates[site["label_asym_id"]].add(site["label_alt_id"])
     positions = defaultdict(list)
     for position, index in enumerate(axis["molecule_index"]):
-        if index in indices:
+        if index in candidates:
             positions[index].append(position)
     result = {}
     for index, selected in positions.items():
@@ -237,7 +258,9 @@ def component_checks(scope, system, original, container, digest, axis, by_id, ti
         if label not in declarations:
             continue
         entity_id, code, formula = declarations[label]
-        if not scope.check_component(index, code):
+        if not (index in indices and scope.check_component(index, code)) and not (
+            partners and partners.accepts(scope.types[index], code)
+        ):
             continue
         author = sites[0]["auth_asym_id"]
         number = str(sites[0]["auth_seq_id"])

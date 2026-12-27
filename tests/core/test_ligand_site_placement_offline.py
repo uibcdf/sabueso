@@ -1,5 +1,6 @@
 """Canonical placements and deposited contact scope for the two TcTIM copies."""
 
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,8 @@ DATA = Path("temp_data")
 ARCHIVE = DATA / "rcsb_structural_context"
 BTS = "pdb.ligand:BTS"
 BTS_CHEMBL = "chembl:CHEMBL1161789"
+BTS_BINDINGDB = "bindingdb:50597989"
+MODEL = ARCHIVE / "coordinates/1sux.bcif.gz"
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +60,10 @@ def test_property_catalogue_declares_residue_placement_on_linked_sites():
         "site_mutations",
         "site_effects",
     ):
-        assert sab.describe_property(key, card_type="protein")["positional"]
+        description = sab.describe_property(key, card_type="protein")
+        assert description["positional"]
+        assert "ligand_deck" in description["optional_inputs"]
+        assert any("ligand_copies" in s for s in description["requirements"])
     assert not sab.describe_property("ligand_measurements", card_type="protein")[
         "positional"
     ]
@@ -102,6 +108,8 @@ def test_bts_links_follow_each_verified_1tcd_copy_and_keep_1sux_as_source(tc, ch
         assert {r["molecule_ref"] for r in linked} == {BTS_CHEMBL, "bindingdb:50597989"}
         for row in linked:
             assert row["link_scope"] == "ligand_only"
+            assert row["ligand_copies"]["matches"] == []
+            assert row["ligand_copies"]["reason"] == "no_verified_deposited_copy"
             assert "placements" not in row
             (measurement,) = row["ligand_measurements"]
             assert "placements" not in measurement
@@ -121,6 +129,7 @@ def test_bts_links_follow_each_verified_1tcd_copy_and_keep_1sux_as_source(tc, ch
                     assert [p["group_index"] for p in places] == expected[index]
                     assert "contact_placements" not in site
                 else:
+                    assert site["ligand_copies"]["reason"] == "different_entry"
                     assert all(
                         p["reason"] == "different_entry" and p["group_index"] is None
                         for p in site["contact_placements"]
@@ -157,6 +166,10 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
         site = _instance(answers["binding_sites"][i])
         assert site["ligand"]["asym_id"] == "J"
         contacts = site["contact_placements"]
+        copy = site["ligand_copies"]
+        assert copy["scope"] == "deposited_instance"
+        assert copy["status"] == "verified"
+        assert copy["matches"][0]["molecule_index"] == 9
         assert [c["contact_index"] for c in contacts] == [0, 1, 2]
         assert [c["group_index"] for c in contacts] == groups
         for contact, original in zip(contacts, site["residues"], strict=True):
@@ -174,8 +187,10 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
                 if s["kind"] == "instance" and s["ligand"]["comp_id"] == "BTS"
             ]
             assert linked["contact_placements"] == contacts
+            assert linked["ligand_copies"] == copy
         (effect,) = [s for s in answers["site_effects"][i] if s["ligand_ref"] == BTS]
         assert effect["contact_placements"] == contacts
+        assert effect["ligand_copies"] == copy
     (selected,) = _bound(
         card, chosen, "1SUX", "group_index == 69"
     ).proteins.binding_sites()
@@ -184,12 +199,15 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
     assert included["group_index"] == 69
     assert excluded["status"] == "outside_selection" and excluded["group_index"] is None
     assert other["reason"] == "different_copy"
+    assert site["ligand_copies"]["matches"][0]["label_asym_id"] == "J"
 
 
 def test_same_entry_name_without_source_revision_cannot_place_contacts(tc, chosen):
     (sites,) = _bound(tc, chosen, "1SUX", [0]).proteins.binding_sites()
     site = _instance(sites)
     assert [p["group_index"] for p in site["placements"]] == [69, 73, 100]
+    assert not site["ligand_copies"]["matches"]
+    assert site["ligand_copies"]["reason"] == "contact_revision_unavailable"
     assert [p["reason"] for p in site["contact_placements"]] == [
         "contact_revision_unavailable"
     ] * 3
@@ -228,6 +246,7 @@ def test_bts_sites_on_a_reopened_deck_and_a_chain_b_fragment(chosen, tmp_path):
     )
     for reading in [answer, direct]:
         (record,) = [r for r in reading.value if r["molecule_ref"] == BTS_CHEMBL]
+        assert record["ligand_copies"]["reason"] == "protein_fragment"
         (site,) = record["binding_sites"]
         assert [(p["group_index"], p["status"]) for p in site["placements"]] == [
             (0, "placed"),
@@ -249,6 +268,7 @@ def test_bts_sites_on_a_reopened_deck_and_a_chain_b_fragment(chosen, tmp_path):
     )
     (linked,) = [r for r in assigned.value if r["molecule_ref"] == BTS_CHEMBL]
     assert linked["site_status"] == "linked"
+    assert not linked["ligand_copies"]["matches"]
     (site,) = linked["binding_sites"]
     assert [p["status"] for p in site["placements"]] == ["unmapped"] * 3
 
@@ -292,5 +312,339 @@ def test_contact_copy_needs_matching_source_axes(change, reason):
     (sites,) = _bound(card, None, "1SUX", [0]).proteins.binding_sites()
     site = _instance(sites)
     first = site["contact_placements"][0]
+    assert "ligand_copies" not in site
     assert first["status"] == "unmapped" and first["group_index"] is None
     assert first["reason"] == reason
+
+
+@pytest.fixture(scope="module")
+def current():
+    return sab.get_card(
+        "P52270",
+        resolver=EntityResolver(
+            FixtureUniProtClient(DATA), rcsb_client=FixtureRCSBClient(ARCHIVE)
+        ),
+        structures=["1SUX"],
+        chembl={},
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        bindingdb={},
+        bindingdb_client=bindingdb.FixtureBindingDBClient(DATA),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+        ligand_sites=True,
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+    )
+
+
+def _inputs():
+    msm = pytest.importorskip("molsysmt")
+    return dict(
+        molecular_system=msm.convert(str(MODEL), get_missing_bonds=False),
+        coordinate_source=MODEL,
+        tiles=[sab.get_tile("1SUX", rcsb_client=FixtureRCSBClient(ARCHIVE))],
+    )
+
+
+def _bts_matches(answer, chosen):
+    rows = {i: r for i, r in enumerate(answer.value) if r["ligand_copies"]["matches"]}
+    assert {r["molecule_ref"] for r in rows.values()} == {BTS_CHEMBL, BTS_BINDINGDB}
+    assert len(answer.value) == 272 and len(rows) == 2
+    assert sum(len(r["ligand_measurements"]) for r in answer.value) == 510
+    for i, row in rows.items():
+        found = row["ligand_copies"]
+        assert found["scope"] == "chemical_form" and found["status"] == "verified"
+        assert found["rule"] == "deposited_ligand_copies@1" and not found["rejected"]
+        (copy,) = found["matches"]
+        assert copy["rule"] == "deposited_component_correspondence@1"
+        assert copy["anchor"] == row["identity"]["anchors"][0]
+        assert copy["molecule_index"] == 9 and copy["component_id"] == "BTS"
+        assert copy["label_asym_id"] == "J" and copy["auth_seq_id"] == "401"
+        assert copy["file_sha256"] == sha256(MODEL.read_bytes()).hexdigest()
+        assert copy["tile_ref"] == answer.binding["coordinate"]["tile_ref"]
+        assert copy["card_ref"] == chosen.cards[0].pinned_ref()
+        cited = {
+            (s.capture_ref, s.assertion_id)
+            for s in answer.sources
+            if i in s.item_indices
+        }
+        for pin, refs in (
+            ("tile_ref", "tile_source_assertion_ids"),
+            ("card_ref", "source_assertion_ids"),
+        ):
+            assert copy[refs] and all((copy[pin], key) in cited for key in copy[refs])
+        (assay,) = row["ligand_measurements"]
+        assert assay["type"] == "IC50" and row["link_scope"] == "ligand_only"
+        assert assay["normalized"].to("micromolar").magnitude == pytest.approx(33)
+        assert "ligand_copies" not in assay and "placements" not in assay
+        for site in row["binding_sites"]:
+            if site["kind"] == "instance":
+                assert site["ligand_copies"]["scope"] == "deposited_instance"
+                assert site["ligand_copies"]["matches"] == [copy]
+            else:
+                assert "ligand_copies" not in site
+    return list(rows.values())
+
+
+def test_native_records_preserve_assays_and_independent_contact_scope(
+    current, chosen, tmp_path
+):
+    path = tmp_path / "chosen.jsonl"
+    chosen.to_jsonl(path)
+    query = sab.query(
+        cards=[current],
+        selection=[1, 0, 1],
+        ligand_deck=Deck.from_jsonl(path),
+        **_inputs(),
+    )
+    answers = query.get(ligand_site_links=True, ligand_effects=True, output="both")
+    first, second, again = answers["ligand_site_links"]
+    assert first == again
+    rows = _bts_matches(first, chosen)
+    assert _bts_matches(second, chosen)[0]["ligand_copies"] == rows[0]["ligand_copies"]
+    (action,) = [
+        r for r in answers["ligand_effects"][0].value if r["ligand_copies"]["matches"]
+    ]
+    assert action["role"] == "inhibitor" and action["measurements"][0]["type"] == "IC50"
+    assert action["ligand_copies"] == rows[0]["ligand_copies"]
+    assert query.proteins.ligand_site_links(output="source")[0] == first.sources
+    rows[0]["ligand_copies"]["matches"].clear()
+    assert rows[1]["ligand_copies"]["matches"]
+    assert _bts_matches(again, chosen)
+    assert all(
+        "ligand_copies" not in r
+        for r in current.proteins.ligand_site_links(ligand_deck=chosen)
+    )
+
+
+@pytest.mark.parametrize("direct", [True, False])
+def test_direct_get_locates_the_tested_form_without_acquiring_contact_instances(
+    chosen, direct
+):
+    options = dict(molecular_system="1SUX") if direct else _inputs()
+    options.pop("tiles", None)
+    (answer,) = sab.get(
+        **options,
+        selection=[1],
+        ligand_site_links=True,
+        ligand_deck=chosen,
+        output="both",
+        rcsb_client=FixtureRCSBClient(ARCHIVE),
+        uniprot_client=FixtureUniProtClient(DATA),
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        bindingdb_client=bindingdb.FixtureBindingDBClient(DATA),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+    )
+    assert answer.binding["molecule_index"] == 1
+    for row in _bts_matches(answer, chosen):
+        assert [s["kind"] for s in row["binding_sites"]] == ["aggregate"]
+
+
+def test_native_assay_without_any_site_can_still_identify_the_form(chosen):
+    card = sab.get_card(
+        "P52270",
+        resolver=EntityResolver(FixtureUniProtClient(DATA)),
+        chembl={},
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+    )
+    (rows,) = _bound(card, chosen, "1SUX", [0]).proteins.ligand_site_links()
+    (bts,) = [r for r in rows if r["ligand_copies"]["matches"]]
+    assert bts["molecule_ref"] == BTS_CHEMBL
+    assert not bts["binding_sites"] and bts["link_scope"] is None
+    assert bts["site_status"] == "not_queried"
+
+
+def test_repeated_ions_only_match_the_contacting_instance_on_this_chain(
+    current, chosen
+):
+    sulfate = sab.get_card(
+        "pdb.ligand:SO4",
+        unichem=False,
+        ccd_client=pdb_ccd.FixtureCCDClient(
+            DATA / "rcsb_ligand_limits", definitions=["SO4"]
+        ),
+    )
+    query = sab.query(
+        cards=[current],
+        selection=[0, 1, 2],
+        **_inputs(),
+        ligand_deck=Deck([sulfate, *chosen.cards]),
+    )
+    a, b = query.proteins.binding_sites()
+    for sites, expected in [(a, [2, 3, 4, 5, 6]), (b, [7, 8])]:
+        sulfates = [
+            s
+            for s in sites
+            if s["kind"] == "instance" and s["ligand"]["comp_id"] == "SO4"
+        ]
+        assert len(sulfates) == 7
+        for s in sulfates:
+            label = s["ligand"]["asym_id"]
+            index = "ABCDEFGHI".index(label)
+            comparison = s["ligand_copies"]
+            if index in expected:
+                (match,) = comparison["matches"]
+                assert (
+                    match["molecule_index"] == index and match["label_asym_id"] == label
+                )
+                assert match["rule"] == "deposited_component_charged_definition@1"
+            else:
+                assert (
+                    not comparison["matches"]
+                    and comparison["reason"] == "different_copy"
+                )
+    # A ligand Deck is independent of the query's own Cards and selection.
+    assert query.get(inchikey=True) == [None, None, None]
+
+
+@pytest.mark.parametrize(
+    "change,reason",
+    [
+        ("assignment", "conflicting_assignments"),
+        ("charge", "deposited_component_chemistry_mismatch"),
+        ("ambiguous", "ambiguous_ligand_card"),
+        ("glossary", "conflicting_identity"),
+        ("stale", "deposited_component_structure_unverified"),
+    ],
+)
+def test_rejection_never_erases_the_assay_or_the_source_contacts(
+    current, chosen, change, reason
+):
+    from sabueso.core.card import Card
+
+    options = _inputs()
+    if change == "assignment":
+        options["entity_assignments"] = {
+            2: dict(
+                identifier="pdb.ligand:PGA",
+                source="control",
+                record="input",
+                locator="2",
+            )
+        }
+    elif change == "charge":
+        msm = pytest.importorskip("molsysmt")
+        model = options["molecular_system"]
+        (atoms,) = msm.get(model, element="molecule", selection=[9], atom_index=True)
+        msm.set(model, element="atom", selection=atoms[:1], formal_charge=[1])
+    elif change == "ambiguous":
+        second = Card.from_dict(chosen.cards[0].to_dict())
+        second.quality["another_revision"] = True
+        chosen = Deck([*chosen.cards, second])
+    elif change == "stale":
+        edited = Card.from_dict(chosen.cards[0].to_dict())
+        (link,) = [
+            r for r in edited.relationships("same_as") if r["subject_ref"] == BTS
+        ]
+        fact = next(
+            s
+            for key in link["source_assertion_ids"]
+            if (s := edited.source_assertion_store.get(key))["source"]["name"]
+            == "PDB CCD"
+        )
+        fact["asserted_value"]["chem_comp"]["name"] = "edited"
+        chosen = Deck([edited])
+    else:
+        current = Card.from_dict(current.to_dict())
+        current.register_identity(
+            "inchikey:PEDCQBHIVMGVHV-UHFFFAOYSA-N",
+            [BTS],
+            "small_molecule",
+            {"by": "synthetic negative control"},
+        )
+    query = sab.query(cards=[current], selection=[0], ligand_deck=chosen, **options)
+    answers = query.get(ligand_site_links=True, binding_sites=True)
+    site = _instance(answers["binding_sites"][0])
+    assert [c["group_index"] for c in site["contact_placements"]] == [69, 73, None]
+    assert site["ligand_copies"]["reason"] == reason
+    for row in answers["ligand_site_links"][0]:
+        if row["molecule_ref"] not in {BTS_CHEMBL, BTS_BINDINGDB}:
+            continue
+        assert row["ligand_measurements"][0]["type"] == "IC50"
+        result = row["ligand_copies"]
+        assert result["status"] == "unverified" and not result["matches"]
+        assert result["reason"] == reason
+
+
+def test_missing_optional_chemistry_preserves_the_protein_reading(
+    current, chosen, monkeypatch
+):
+    from sabueso.core.errors import LibraryNotFoundError
+
+    def missing(*args):
+        raise LibraryNotFoundError(library="rdkit")
+
+    monkeypatch.setattr("sabueso.core.deposited_compounds._depiction", missing)
+    (sites,) = _bound(current, chosen, "1SUX", [0]).proteins.binding_sites()
+    site = _instance(sites)
+    assert site["ligand_copies"]["status"] == "unavailable"
+    assert site["ligand_copies"]["reason"] == "ligand_chemistry_unavailable"
+    assert site["contact_placements"][0]["group_index"] == 69
+
+
+def test_full_comparison_keeps_the_dissociation_measurement_without_a_link(current):
+    from collections import Counter
+
+    base = sab.ligand_deck(
+        current,
+        structure_ligands="all",
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+    )
+    initial = current.proteins.ligand_site_links(ligand_deck=base, output="both")
+    extra = sab.ligand_deck(
+        current,
+        ligand_refs=initial.binding["missing_ligand_refs"],
+        chembl_client=chembl.FixtureChEMBLClient(DATA / "rhea"),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+    )
+    full = Deck([*base.cards, *extra.cards])
+    (answer,) = _bound(current, full, "1SUX", [0]).proteins.ligand_site_links(
+        output="both"
+    )
+    assert answer.status == "known" and answer.binding["missing_ligand_refs"] == []
+    assert Counter(r["site_status"] for r in answer.value) == {
+        "linked": 2,
+        "not_linked": 270,
+    }
+    assert {
+        r["molecule_ref"] for r in answer.value if r["ligand_copies"]["matches"]
+    } == {BTS_CHEMBL, BTS_BINDINGDB}
+    measurements = [(r, m) for r in answer.value for m in r["ligand_measurements"]]
+    assert Counter(m["type"] for _, m in measurements) == {
+        "Kd": 1,
+        "IC50": 38,
+        "Inhibition": 471,
+    }
+    ((form, kd),) = [(r, m) for r, m in measurements if m["type"] == "Kd"]
+    assert form["site_status"] == "not_linked" and not form["binding_sites"]
+    assert not form["ligand_copies"]["matches"]
+    assert form["molecule_ref"] == "chembl:CHEMBL567076"
+    assert kd["relation"] == "=" and kd["source_assertion_ids"]
+    assert kd["normalized"].to("micromolar").magnitude == pytest.approx(10.4)
+
+
+def test_standalone_site_effects_recheck_the_saved_deck_against_the_file(
+    chosen, tmp_path
+):
+    deck = sab.get_deck(
+        "1SUX",
+        uniprot_client=FixtureUniProtClient(DATA),
+        rcsb_client=FixtureRCSBClient(ARCHIVE),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+    )
+    file = tmp_path / "1sux.jsonl"
+    deck.to_jsonl(file)
+    saved = Deck.from_jsonl(file)
+    msm = pytest.importorskip("molsysmt")
+    options = dict(
+        selection=[1],
+        molecular_system=msm.convert(str(MODEL), get_missing_bonds=False),
+        ligand_deck=chosen,
+    )
+    assert saved.proteins.site_effects(**options) == [None]
+    (original,) = deck.proteins.site_effects(**options)
+    (reopened,) = saved.proteins.site_effects(coordinate_source=MODEL, **options)
+    assert original == reopened
+    (bts,) = [r for r in reopened if r["ligand_ref"] == BTS]
+    assert bts["ligand_copies"]["matches"][0]["molecule_index"] == 9
+    assert bts["effect_status"] == "not_curated"

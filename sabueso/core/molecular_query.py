@@ -410,6 +410,7 @@ class MolecularQuery:
             capture_groups=capture_groups,
             assigned_entities=assignments,
             definitions=definition_codes(s.value for s in compounds.compounds),
+            ligand_deck=self._effect_readings.deck,
         )
         if set(assignments) - set(range(scope.n_entities)):
             raise ArgumentError(
@@ -829,25 +830,33 @@ class MolecularQuery:
             )
         else:
             answer = self._read(key, subject, output != "value", filters)
-        if output == "source":
-            return deepcopy(answer.sources)
-        value = deepcopy(answer.value)
-        if value and definition.positional and binding is not None:
+        placed = (
+            definition.positional
+            and binding is not None
+            and bool(answer.value)
+            and (
+                output != "source"
+                or (definition.places_ligands and self._scope.ligands is not None)
+            )
+        )
+        if placed:
             canonical = (
                 self._read("canonical_sequence", subject, False).value
                 if binding["coordinate"] is not None
                 else None
             )
-            native.place_property(
-                definition,
-                value,
+            answer = native.place_property(
+                key,
+                answer,
                 binding,
-                self._scope.selected_groups,
+                self._scope,
                 canonical,
                 card=subject.value,
             )
+        if output == "source":
+            return deepcopy(answer.sources)
         if output == "value":
-            return value
+            return answer.value if placed else deepcopy(answer.value)
         if binding is not None and binding["coordinate"] is not None:
             binding = {
                 **binding,
@@ -858,7 +867,6 @@ class MolecularQuery:
         return replace(
             deepcopy(answer),
             property_name=key,
-            value=value,
             binding=deepcopy(binding),
             subject_ref=subject.ref if subject else None,
             member_indices=members,

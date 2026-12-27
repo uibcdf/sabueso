@@ -2,6 +2,17 @@
 
 ## Deposited component correspondence
 
+For [ligand copies on protein queries](CHECKPOINT.md#ligand-copies-on-protein-queries)
+run the [native placement tests](../tests/core/test_ligand_site_placement_offline.py)
+with the ligand report, reaction links, effects, property catalogue,
+native query and direct lookup modules. Verify 510 measurements over
+272 tested records, both BTS links, the unlinked Kd and separate SO4
+instances on each chain. Check a reopened ligand Deck, repeated protein
+indices, selected groups, a fragment, an older revision, missing chemistry,
+ambiguous pins, stale CCD assertions, conflicting assignments and an edited
+charge. Confirm the source-only output and per-row citations. A failed
+copy check must preserve independently verified contacts and measurements.
+
 Run the [named ion and lipid module](../tests/core/test_named_compound_types_offline.py)
 for assigned ions and lipids or CCD formula changes. Check SO4 with
 the original 1SUX model, POPC via MolSysMT's PSF, the incomplete 4HHB

@@ -602,6 +602,97 @@ The same distinction applies to deposited instances within
 keeps its own experimental scope. For selection, fragments and missing
 residues, see [reading native positions](decks.md#reading-native-positions).
 
+### Which ligand copy in my model matches a tested compound?
+
+Pass a `ligand_deck` with the exact tested records and independent CCD
+Cards. Keep the protein selection narrow. The getter checks the matching
+components in the whole original model and returns one answer per selected
+protein, in selection order. This comparison uses MolSysMT and RDKit
+locally. It makes no additional ligand requests.
+
+For TcTIM, select 1SUX explicitly on the protein Card to include the
+deposited contacts. Use the original local BinaryCIF for both readings.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+
+path = "1sux.bcif.gz"
+protein = sab.get_card(
+    "P52270", structures=["1SUX"], ligand_sites=True, chembl={}, bindingdb={}
+)
+ligands = sab.ligand_deck(
+    protein,
+    ligand_refs=["chembl:CHEMBL1161789", "bindingdb:50597989", "pdb.ligand:BTS"],
+)
+query = sab.query(
+    cards=[protein],
+    tiles=[sab.get_tile("1SUX")],
+    molecular_system=msm.convert(path, get_missing_bonds=False),
+    coordinate_source=path,
+    selection=[0, 1],
+    ligand_deck=ligands,
+)
+for answer in query.proteins.ligand_site_links(output="both"):
+    for row in answer.value or []:
+        for copy in row["ligand_copies"]["matches"]:
+            print(
+                answer.binding["molecule_index"],
+                row["molecule_ref"],
+                copy["molecule_index"],
+                copy["label_asym_id"],
+                row["site_status"],
+            )
+            for assay in row["ligand_measurements"]:
+                print(
+                    assay["source"],
+                    assay["type"],
+                    assay["relation"],
+                    assay["normalized"],
+                    assay["document"],
+                )
+        for site in row["binding_sites"]:
+            if site["kind"] == "instance" and site["ligand_copies"]["matches"]:
+                print(
+                    [
+                        p["group_index"]
+                        for p in site["contact_placements"]
+                        if p["status"] == "placed"
+                    ]
+                )
+```
+
+In the archived model both records match **molecule 9**, BTS at label
+asym ID J (author B 401). The two protein copies have different contacts.
+Molecule 0 contributes groups 69 and 73, and molecule 1 contributes group 350.
+Count an assay once when displaying it beside several protein copies.
+
+If you already have an enriched 1SUX Deck, you can use
+`deck.proteins.ligand_site_links(molecular_system=molsys, ligand_deck=ligands)`.
+After reopening the Deck from JSONL, pass `coordinate_source=path` again.
+
+| Read | What a match establishes |
+| --- | --- |
+| `row["ligand_copies"]` on a tested form or a ChEMBL action in `ligand_effects` | `scope="chemical_form"` finds copies of that form in the model, even if the protein Card has no site record. |
+| `site["ligand_copies"]` on a deposited contact instance | `scope="deposited_instance"` requires the exact component and label in the same entry revision and a source contact placed on this selected protein copy. |
+| `row["site_status"]` and `row["binding_sites"]` | These describe the sites reported for that form. An aggregate site can supply positions without naming any one copy. |
+
+Use `matches` for verified molecule indices. Inspect `status`, `reason` and
+`rejected` when a check is incomplete. For example, `ccd_card_required`
+means the supplied Cards lack an independently linked CCD record.
+An empty match list leaves the presence of the compound unresolved.
+The file hash, entry revision, Tile and molecular Card references accompany
+each match. The detailed citations identify the corresponding outer rows.
+Queries without a molecular system or without a ligand Deck omit this
+comparison.
+
+The three requested identifiers above leave the remaining records
+unresolved. With the [full ligand Deck](#which-tested-ligands-have-a-reported-binding-site),
+the archived comparison covers 272 tested records. The only Kd belongs
+to CHEMBL567076 (10.4 µM) and has no linked site in this reading.
+The two records for BTS report IC50. A chemical match and a deposited
+contact alone leave the mechanism of inhibition open.
+
 ### Build Cards for selected ligands
 
 When the protein already holds the relevant ChEMBL and PDB records, request

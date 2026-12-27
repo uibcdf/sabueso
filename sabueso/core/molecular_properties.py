@@ -1202,14 +1202,17 @@ class Property:
     def positional(self):
         return self.place_row or self.place_binding_sites
 
-    def positional_items(self, rows):
+    @property
+    def places_ligands(self):
+        return self.positional and self.client_option == "effect_readings"
+
+    def positional_items(self, row):
         """Only declared annotation rows and binding sites carry a residue axis."""
-        for row in rows:
-            # Unresolved site-effect claims have no residue axis of their own.
-            if self.place_row and "positions" in row:
-                yield row
-            if self.place_binding_sites:
-                yield from row["binding_sites"]
+        # Unresolved site-effect claims have no residue axis of their own.
+        if self.place_row and "positions" in row:
+            yield row
+        if self.place_binding_sites:
+            yield from row["binding_sites"]
 
 
 CCD_PROPERTIES = frozenset(
@@ -1526,7 +1529,7 @@ PROPERTIES = {
     ),
     "ligand_effects": Property(
         partial(_effect_property, key="ligand_effects"),
-        "Declared ligand roles with their own assay or kinetic parameters, conditions and independently reported sites.",
+        "Declared ligand roles, their own measurements and conditions, independent sites and verified copies of tested compounds.",
         card_types=("protein",),
         shortcut="deck.proteins.ligand_effects()",
         place_binding_sites=True,
@@ -1551,7 +1554,7 @@ PROPERTIES = {
     ),
     "binding_sites": Property(
         partial(_effect_property, key="binding_sites"),
-        "Binding annotations, ligand sites and deposited instances, with separate placements for reference positions and reported contacts.",
+        "Binding annotations and sites with separate placements for reference residues, reported contacts and verified ligand copies.",
         card_types=("protein",),
         shortcut="deck.proteins.binding_sites()",
         direct=True,
@@ -1568,7 +1571,7 @@ PROPERTIES = {
     ),
     "ligand_site_links": Property(
         partial(_effect_property, key="ligand_site_links"),
-        "ChEMBL and BindingDB measurements per tested record, with sites for the exact chemical form and per-copy residue placements.",
+        "ChEMBL and BindingDB measurements per tested record, with sites, residue placements and verified copies of the exact chemical form.",
         card_types=("protein",),
         shortcut="deck.proteins.ligand_site_links()",
         place_binding_sites=True,

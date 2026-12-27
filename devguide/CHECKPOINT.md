@@ -1,5 +1,25 @@
 # Sabueso — Checkpoint
 
+## Ligand copies on protein queries
+
+The [native controls](../tests/core/test_ligand_site_placement_offline.py)
+join [assays and deposited copies](../docs/content/user/bioactivities.md#which-ligand-copy-in-my-model-matches-a-tested-compound)
+on the original 1SUX revision 1.4 model. The complete P52270 comparison
+returns 272 tested records with 471 inhibition readings, 38 IC50 and
+one Kd. CHEMBL1161789 and BindingDB 50597989 both match molecule 9,
+BTS J (author B 401). Both cite PMID 35189560 and report IC50 of 33 µM.
+The other 270 have no linked site in the checked records. This includes
+CHEMBL567076, which retains the Kd of 10.4 µM. Repeated display on A
+and B leaves the measurement count unchanged per reading.
+
+On the protein Card with 1SUX selected, J contacts groups 69 and 73
+on molecule 0 and group 350 on molecule 1. SO4 instances C–G match
+indices 2–6 on the A contact rows and H–I match 7–8 on B. Direct lookup
+finds the tested BTS form using either the PDB ID or a supplied system
+and original file. Its PDBe-KB aggregates have no instance placement.
+The [two scopes](DECISIONS.md#locate-tested-forms-and-deposited-ligand-instances-separately-2026-12-26)
+also keep a chemical match available when sites were never requested.
+
 ## Named ions and lipids
 
 The [native source checks](../tests/core/test_named_compound_types_offline.py)
@@ -185,10 +205,11 @@ Its sequence positions remain usable and its contacts stay unassigned.
 [copy check](DECISIONS.md#separate-sequence-positions-from-deposited-contacts-2026-12-26)
 uses archived statements and never computes new contacts.
 
-On the 1SUX MolSys loaded with `get_missing_bonds=False`, selecting
+In the initial 1SUX check with `get_missing_bonds=False`, selecting
 `pdb.ligand:BTS` found molecule 9 by component code. The independent
 compound Card check returned `insufficient_chemical_state` on that native
-graph. The source contact assignment makes no new chemical identity claim.
+graph. The [deposition check](#deposited-ligand-recognition) now supports
+the copy separately when the original coordinates and CCD Card are available.
 
 ## Tested ligands and independent sites
 

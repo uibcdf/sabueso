@@ -40,10 +40,13 @@ cover the 1SUX sulfate definition, incomplete 4HHB phosphate and a
 user-assigned POPC topology. Keep monatomic ions and unassigned lipids
 outside automatic identification until their independent controls exist.
 
-Next, join a verified copy to the reported ligand and site rows in the
-protein workflow below. Show which measured forms have a supported site
-link and which have only an activity measurement. Keep identities,
-assay endpoints, units and source references visible on each row.
+The [native ligand comparison](CHECKPOINT.md#ligand-copies-on-protein-queries)
+now locates the independently verified copies of a tested form and
+the instances with contacts reported on each selected protein chain.
+Keep the 1SUX test and the unlinked Kd as controls. Next, make it easier
+to read the complete comparison by endpoint and site coverage without
+counting the same source measurement once per protein copy. Preserve
+the individual tested forms, original records and unresolved comparisons.
 
 ### Protein sites, ligands and functional consequences
 

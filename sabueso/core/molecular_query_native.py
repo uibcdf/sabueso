@@ -15,7 +15,7 @@ from sabueso.mappings.uniparc import AMINO_ACIDS, REFERENCE
 from sabueso.tools.db._rcsb_entry import revision
 
 from .compound_recognition import COMPOUND_TYPES, NAMED_COMPOUND_TYPES
-from .errors import ArgumentError
+from .errors import ArgumentError, LibraryNotFoundError
 
 
 @dep_digest("molsysmt")
@@ -61,7 +61,14 @@ def _selected(msm, system, selection, element):
 
 class NativeScope:
     def __init__(
-        self, system, selection, *, capture_groups, assigned_entities=(), definitions=()
+        self,
+        system,
+        selection,
+        *,
+        capture_groups,
+        assigned_entities=(),
+        definitions=(),
+        ligand_deck=None,
     ):
         self.msm = provider()
         from molsysmt.native import MolSys
@@ -92,6 +99,15 @@ class NativeScope:
             if capture_groups and isinstance(selection, str) and selection != "all"
             else None
         )
+        self.ligands = None
+        if (
+            ligand_deck is not None
+            and capture_groups
+            and any(self.types[i] == "protein" for i in self.indices)
+        ):
+            from .ligand_copy_placement import LigandCopies
+
+            self.ligands = LigandCopies(ligand_deck, assigned_entities)
 
     def check_component(self, index, code=None):
         """Narrow a proposed check once the original model supplies the code."""
@@ -647,14 +663,38 @@ def _archive_bindings(
                 bindings[parent_molecule], parent_molecule, groups
             )
         }, None
-    if check_positions and include_components:
+    if check_positions and (
+        include_components or (scope.ligands and scope.ligands.has_cards)
+    ):
         from .deposited_compounds import component_checks
 
-        bindings.update(
-            component_checks(
-                scope, system, original, container, digest, native, by_id, tile
+        args = scope, system, original, container, digest, native, by_id, tile
+        try:
+            components = component_checks(
+                *args,
+                include_selected=include_components,
+                partners=scope.ligands,
             )
-        )
+            if scope.ligands:
+                scope.ligands.capture(scope, system, tile, components)
+        except LibraryNotFoundError:
+            if not scope.ligands:
+                raise
+            # Preserve the protein reading if only the optional partner check
+            # needs RDKit. Independently requested compounds keep their own gate.
+            scope.ligands.unavailable = "ligand_chemistry_unavailable"
+            components = component_checks(*args) if include_components else {}
+        # The partner search must never widen the subject selection or enable
+        # an unnamed ion or lipid in an unrelated compound query.
+        if include_components:
+            bindings.update(
+                {
+                    i: components[i]
+                    for i in scope.indices
+                    if i in components
+                    and scope.check_component(i, components[i]["component_id"])
+                }
+            )
     return bindings, None
 
 
@@ -737,17 +777,43 @@ def coordinate_summary(coordinate):
     }
 
 
-def place_property(definition, rows, binding, selected_groups, canonical, *, card=None):
+def place_property(key, answer, binding, scope, canonical, *, card=None):
     """Project detached annotations only against the verified sequence of this copy."""
+    from copy import deepcopy
+    from dataclasses import replace
+
+    from .molecular_properties import PROPERTIES
+
     coordinate = binding.get("coordinate")
     if coordinate is not None and canonical != coordinate["reference_sequence"]:
         binding = {**binding, "coordinate": None}
-    for item in definition.positional_items(rows):
-        place(item, binding, binding["molecule_index"], selected_groups)
-        if item.get("contact_rule") == "rcsb_ligand_contacts@1":
-            from .ligand_contact_placement import contact_placements
+    definition = PROPERTIES[key]
+    rows = deepcopy(answer.value)
+    partners = scope.ligands if definition.places_ligands else None
+    conflicts = partners.conflicts(card) if partners else ()
+    results = []
+    for index, row in enumerate(rows):
+        if partners and (
+            key == "ligand_site_links"
+            or (key == "ligand_effects" and row["effect_scope"] == "assay_action")
+        ):
+            row["ligand_copies"] = partners.measured(row, binding, conflicts)
+            results.append((index, row["ligand_copies"]))
+        for item in definition.positional_items(row):
+            place(item, binding, binding["molecule_index"], scope.selected_groups)
+            if item.get("contact_rule") == "rcsb_ligand_contacts@1":
+                from .ligand_contact_placement import contact_placements
 
-            item["contact_placements"] = contact_placements(item, binding, card)
+                item["contact_placements"] = contact_placements(item, binding, card)
+                if partners:
+                    item["ligand_copies"] = partners.instance(item, binding, conflicts)
+                    results.append((index, item["ligand_copies"]))
+    sources = (
+        partners.citations(answer.sources, results)
+        if results and answer.sources
+        else answer.sources
+    )
+    return replace(answer, value=rows, sources=sources)
 
 
 def place(item, binding, molecule, selected_groups):

@@ -26,8 +26,14 @@ def _protein(name, info):
         info["enrichment"] = {name: True}
         info["enrichment_sources"] = [SOURCES[key] for key in providers]
         info["enrichment_anchor"] = "UniProt"
-    if name in REPORTS:
+    if name in REPORTS or name == "site_effects":
         info["optional_inputs"].append("ligand_deck")
+    if PROPERTIES[name].places_ligands:
+        info["requirements"].append(
+            "For ligand_copies supply a ligand_deck with CCD Cards and the original model. "
+            "A contact instance also requires the matching deposit on the protein Card."
+        )
+    if name in REPORTS:
         if name == "ligand_site_links":
             info["requirements"].append(
                 "Supply a ligand_deck with source assertions for both the tested form "

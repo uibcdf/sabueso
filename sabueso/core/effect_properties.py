@@ -42,7 +42,7 @@ REPORTS = LIGANDS | ROLES.keys() | SITES | {"functional_effects", "ligand_effect
 def check_ligand_deck(deck, keys):
     from .errors import ArgumentError
 
-    if deck is not None and REPORTS.isdisjoint(keys):
+    if deck is not None and REPORTS.isdisjoint(keys) and "site_effects" not in keys:
         raise ArgumentError(
             "A ligand Deck requires a ligand or activity report property.",
             argument="ligand_deck",

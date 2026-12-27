@@ -140,6 +140,13 @@ within the query, including repeated copies of that protein.
 | [`reaction_ligand_links`](bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements) | Rhea, PDBe-KB, ChEMBL and BindingDB. Pass `ligand_deck` for links across databases. |
 | `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
 
+For [verified ligand copies](bioactivities.md#which-ligand-copy-in-my-model-matches-a-tested-compound),
+include CCD Cards in `ligand_deck`. For example, use
+`sab.get("1SUX", selection=[0, 1], ligand_site_links=True, ligand_deck=ligands)`.
+Inspect each row's `ligand_copies["matches"]` for native molecule indices.
+Direct lookup reads PDBe-KB sites. Select `structures=["1SUX"]` on the
+protein Card to inspect the individual RCSB contacts in a bound query.
+
 Read [site observations](bioactivities.md#read-binding-sites-by-source) and
 [mutation comparisons](bioactivities.md#read-the-context-of-reported-mutations)
 separately when you need these additional views.
