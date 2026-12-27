@@ -27,10 +27,17 @@ deposited contacts on their original chains. The [deposited ligand
 controls](CHECKPOINT.md#deposited-ligand-recognition) now verify the
 original 1SUX copy, all four 4HHB hemes and 6TIM G3P against their CCD
 Cards. One altered copy and a stereo conflict have independent controls.
-Next, compare the reasons, rule and source scope across native inventory,
-selection and property lookup for mixed observations. Keep alternate
-positions, missing heavy atoms and covalent attachments explicit before
-extending recognition to other coordinate forms.
+Native inventory, selection and property lookup now share the
+[per-copy decision](DECISIONS.md#explain-compound-recognition-on-each-native-copy-2026-12-26).
+The mixed-copy checks distinguish assignments, conflicts and gaps on
+the original model. Simulated alternate positions, missing heavy atoms
+and external covalent attachments have separate rejection reasons.
+
+Next, check those limits on unmodified public deposits. Include a
+cofactor, a lipid and an ion to identify which molecule types, component
+definitions and chemical fields the current paths can verify. Keep
+unresolved copies and source-specific gaps visible before extending
+recognition to other coordinate forms.
 
 ### Protein sites, ligands and functional consequences
 

@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Explain compound recognition on each native copy (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), use
+`compound_copy_recognition@1` in direct queries, native Deck inventory,
+captured getters and whole-molecule selection. Keep the native chemistry
+check separate from the basis for testing identity. Compare a complete
+graph first. With insufficient chemistry and an independently supplied
+deposition, check the individual component. Preserve a rejected copy's
+source, reason and affected fields. A user assignment cannot override
+that rejection. Without contradictory evidence an explicit assignment
+can identify a copy through the named source while leaving the graph
+incomplete. Never infer a deposition from that assignment.
+
+Keep the decision in the binding or inventory. The comparison rule and
+the supporting source assertions remain specific to the graph or
+deposited component. A selection distinguishes a different graph from
+an unresolved comparison. A native Deck keeps one identity per entity
+and explains which copy prevented a common identification.
+
 ## Check the original CCD definition for individual copies (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), make a separate

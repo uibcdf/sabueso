@@ -629,10 +629,10 @@ def _archive_bindings(
             )
         }, None
     if check_positions and include_components:
-        from .deposited_compounds import verified_components
+        from .deposited_compounds import component_checks
 
         bindings.update(
-            verified_components(
+            component_checks(
                 scope, system, original, container, digest, native, by_id, tile
             )
         )

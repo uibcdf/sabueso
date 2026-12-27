@@ -672,6 +672,15 @@ An incomplete graph without an independent identity source leaves the slot
 unassigned. Use `output="both"` to see the reason. The original molecular
 type remains in `answer.binding["molecule_type"]`.
 
+When you build a Deck from a MolSys, copies of one entity must support
+a common identity. Query the same system with `output="both"` to see
+why an entity stayed local. For example, if one copy has incomplete
+chemistry, that copy reports `insufficient_chemical_state`. An intact
+copy checked against the same source can report `other_copy_unverified`.
+Read `answer.binding["inventory_reason"]` for the entity-level decision
+and `answer.binding["chemical_check"]` for the individual copy. A MolSys
+alone supplies no PDB origin for this check.
+
 An explicit `pubchem:` or `pdb.ligand:` assignment checks the named source.
 Automatic matching and an assignment by the Card's exact `inchikey:` anchor
 require agreement among its verified graphs. A contradictory graph blocks

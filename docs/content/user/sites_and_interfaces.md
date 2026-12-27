@@ -381,6 +381,25 @@ and D. Each match retains its own `external_connections` to the protein.
 `unknown_ccd_charges` includes FE. The two sources flag different atoms
 and bonds as aromatic. Inspect `aromaticity_differences` for their names.
 
+To distinguish a different graph from an incomplete comparison, inspect
+the selector for the compound Card.
+
+```python
+selector = found.binding["selectors"][0]
+for check in selector["chemical_checks"]:
+    print(check["molecule_index"], check["matched"], check["recognition_basis"])
+for gap in selector.get("gaps", []):
+    print(gap["molecule_index"], gap["reason"], gap.get("component_rejection"))
+```
+
+`matched` is `True` for a match, `False` for a different verified graph
+and `None` when the comparison could not decide. For example, if you
+change a formal charge on copy 6 and repeat the search against 4HHB,
+the other three copies still match. The result is `partial` and the gap
+for label G names `formal_charge` in `component_rejection["fields"]`.
+Alternate sites, missing heavy atoms and unsupported external bonds
+have separate reasons.
+
 For online use, pass `pdb_ccd.OnlineCCDClient(definitions=["G3P"])` as
 `ccd_client` to `sab.get_card`, `sab.get_deck` or `sab.get`. For example,
 read the deposited G3P reference directly from 6TIM.

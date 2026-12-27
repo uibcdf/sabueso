@@ -2,6 +2,16 @@
 
 ## Deposited component correspondence
 
+Run the [native recognition tests](../tests/core/test_native_recognition_offline.py)
+with the deposited component controls. Compare the recognition rule,
+chosen basis, local chemistry and source scope across direct reads,
+native Deck inventory, captured getters and selection. Check a mixed
+entity, a repeated index, an explicit assignment with and without an
+original model, a rejected charge edit and the reopened Recorda summary.
+Keep a different graph distinct from a missing comparison. Simulated
+atom-site, template and connection changes must identify the affected
+copy without excluding its intact neighbours.
+
 Run [the independent definition tests](../tests/core/test_deposited_definitions_offline.py)
 and [CCD acquisition tests](../tests/core/test_chemical_identity_acquisition_offline.py).
 Check four 4HHB hemes, one changed copy, 6TIM G3P stereo, source

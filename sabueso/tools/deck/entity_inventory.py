@@ -10,16 +10,13 @@ from sabueso.core.card import make_card_id
 from sabueso.core.compound_recognition import (
     CHEMICAL_RULE,
     COMPOUND_TYPES,
-    broken_connectivity,
+    assess_copy,
     ccd_code,
     ccd_representation,
     compound_assignment,
     graph_matches,
     identity_support,
-    ligand_chemistry,
-    ligand_smiles,
     native_graph,
-    normalized_smiles,
     pubchem_cid,
     pubchem_representation,
 )
@@ -446,12 +443,6 @@ def _build_molsys_deck(
 
     msm = provider()
     rows = _native_inventory(molsys, msm)
-    atom_groups = {}
-    for atom_index, entity_index in enumerate(
-        msm.get(molsys, element="atom", entity_index=True)
-    ):
-        if isinstance(entity_index, Integral):
-            atom_groups.setdefault(entity_index, []).append(atom_index)
     if set(entity_assignments or {}) - set(range(len(rows))):
         from sabueso.core.errors import ArgumentError
 
@@ -473,7 +464,6 @@ def _build_molsys_deck(
             ccd_client,
             entity_assignments,
             sequence_references,
-            atom_groups.get(row["occurrence"], []),
             candidate_cards,
         )
         if card is None:
@@ -516,7 +506,6 @@ def _native_resolution(
     ccd_client,
     entity_assignments,
     sequence_references,
-    atom_indices,
     candidate_cards,
 ):
     from sabueso.core.molecular_query_native import protein_assignment
@@ -573,12 +562,11 @@ def _native_resolution(
                 )
         if uniparc_client is not None:
             outcome["sequence_candidates"] = list(reports.values())
-    if row["kind"] in COMPOUND_TYPES and atom_indices:
+    if row["kind"] in COMPOUND_TYPES and row["molecule_instances"]:
         return _native_ligand(
             molsys,
             msm,
             row["molecule_instances"],
-            atom_indices,
             pubchem_client,
             outcome,
             candidate_cards,
@@ -645,35 +633,32 @@ def _alignment_candidates(msm, row, references):
     return comparisons
 
 
-def _copy_checks(msm, system, copies):
-    checks = []
-    for molecule in copies:
-        index = molecule["index"]
-        details, gap = native_graph(msm, system, index)
-        checks.append(
-            {
-                "molecule_index": index,
-                "chemical_check": gap,
-                "normalized_smiles": None,
-                **details,
-            }
+def _copy_checks(msm, system, copies, *, assigned=False, render=True):
+    return [
+        assess_copy(
+            native_graph(
+                msm,
+                system,
+                molecule["index"],
+                render=render,
+                candidate=not assigned and len(copies) == 1,
+            ),
+            assigned=assigned,
         )
-    return checks
+        for molecule in copies
+    ]
 
 
 def _checked_assignment(msm, system, row, identifier, card, result, candidate_cards):
     """An explicit assignment can bridge missing orders, never a contradictory copy."""
     support = identity_support(identifier, card)
     code = ccd_code(identifier)
-    checks = _copy_checks(msm, system, row["molecule_instances"])
+    checks = _copy_checks(msm, system, row["molecule_instances"], assigned=True)
     evidence = None
     reason = None if support else "unsupported_compound_assignment"
     for check in checks:
-        if (
-            broken_connectivity(check["chemistry"])
-            or check["chemical_check"] == "invalid_smiles"
-        ):
-            reason = check["chemical_check"]
+        if check.get("reason"):
+            reason = check["reason"]
         elif check["chemical_check"] is None:
             if evidence is None:
                 evidence = (
@@ -684,7 +669,9 @@ def _checked_assignment(msm, system, row, identifier, card, result, candidate_ca
             if not graph_matches(
                 evidence, check["normalized_smiles"], cid=pubchem_cid(identifier)
             ):
-                reason = "source_chemical_representation_not_verified"
+                reason = check["reason"] = "source_chemical_representation_not_verified"
+            else:
+                check["rule"] = evidence["rule"]
     result.update(assignment_source_assertion_ids=list(support), chemical_checks=checks)
     if evidence:
         result["chemical_reference"] = evidence
@@ -700,38 +687,23 @@ def _checked_assignment(msm, system, row, identifier, card, result, candidate_ca
     return card, result
 
 
-def _native_ligand(
-    molsys, msm, copies, selection, pubchem_client, outcome, candidate_cards
-):
-    if len(copies) > 1 and pubchem_client is not None:
-        # A repeated molecule is not a disconnected multicomponent compound.
-        checks = _copy_checks(msm, molsys, copies)
-        outcome["chemical_checks"] = checks
-        graphs = {check["normalized_smiles"] for check in checks}
-        if None in graphs:
-            return None, {**outcome, "reason": "insufficient_chemical_state"}
-        if len(graphs) != 1:
-            return None, {**outcome, "reason": "conflicting_copy_representations"}
-        normalized = graphs.pop()
-        chemistry = checks[0]["chemistry"]
-    else:
-        chemistry, incomplete = ligand_chemistry(molsys, msm, selection)
+def _native_ligand(molsys, msm, copies, pubchem_client, outcome, candidate_cards):
+    # A repeated molecule is not a disconnected multicomponent compound.
+    checks = _copy_checks(msm, molsys, copies, render=pubchem_client is not None)
+    outcome["chemical_checks"] = checks
+    chemistry = checks[0]["chemistry"]
+    if len(checks) == 1:
         outcome["chemistry"] = chemistry
-        if incomplete:
-            return None, {**outcome, "reason": "insufficient_chemical_state"}
-        if pubchem_client is None:
-            return None, {**outcome, "reason": "compound_lookup_not_requested"}
-        try:
-            descriptor = ligand_smiles(molsys, msm, selection)
-        except (ValueError, TypeError, RuntimeError, NotImplementedError) as exc:
-            return None, {
-                **outcome,
-                "reason": "chemical_representation_unavailable",
-                "detail": type(exc).__name__,
-            }
-        normalized = normalized_smiles(descriptor)
-    if not normalized:
-        return None, {**outcome, "reason": "chemical_representation_unavailable"}
+    if pubchem_client is None:
+        gap = next((c["chemical_check"] for c in checks if c["chemical_check"]), None)
+        return None, {**outcome, "reason": gap or "compound_lookup_not_requested"}
+    graphs = {c["normalized_smiles"] or c.get("candidate_smiles") for c in checks}
+    if None in graphs:
+        reason = next(c["reason"] for c in checks if c.get("reason"))
+        return None, {**outcome, "reason": reason}
+    if len(graphs) != 1:
+        return None, {**outcome, "reason": "conflicting_copy_representations"}
+    normalized = graphs.pop()
     card, candidate = _external_card(
         "smiles:" + normalized, pubchem_client=pubchem_client, unichem=False
     )
@@ -767,6 +739,8 @@ def _native_ligand(
     elif comparison["status"] != "equal" or not comparison["source_assertions"]:
         reason = "source_chemical_representation_not_verified"
     else:
+        for check in checks:
+            check["rule"] = evidence["rule"]
         return card, {
             **outcome,
             "status": "resolved",

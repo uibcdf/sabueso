@@ -256,6 +256,19 @@ A contradictory graph, an invalid bond or a bond across the selected
 molecule boundary prevents the assignment. A CCD code alone supplies no
 PubChem CID for joining solubility measurements.
 
+With `output="both"`, check the answer's status and value first. For a
+native compound, `binding["recognition_basis"]` tells you which check
+was possible under `compound_copy_recognition@1` (`recognition_rule`).
+The choices are `native_graph`, `deposited_component`,
+`explicit_assignment` and `unresolved`. A separate `rule` identifies
+the graph or deposited component comparison when available.
+
+If the local chemistry is incomplete and the original model reveals a
+discrepancy, inspect `answer.reason` and
+`answer.binding["component_rejection"]`. The supplied assignment stays
+visible in `answer.binding["assignment"]` and the rejected copy stays
+unassigned. See the [4HHB example](sites_and_interfaces.md#how-can-i-check-repeated-ligands-and-missing-stereochemistry).
+
 Native protein assignments take a primary UniProt accession. Native compound
 assignments take a positive `pubchem:` CID or a `pdb.ligand:` code.
 An invalid or incompatible assignment leaves the property `unassigned`.

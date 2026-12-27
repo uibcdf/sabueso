@@ -126,6 +126,7 @@ def test_unknown_copies_use_the_same_source_graph_and_keep_order(
             assert binding["assignment"] == given.get(i)
             assert binding["molecule_index"] == i
             assert binding["rule"] == "pubchem_isomeric_graph_ordinary_hydrogen@1"
+            assert binding["recognition_basis"] == "native_graph"
             for key in (
                 "normalized_smiles",
                 "identity_assertion_ids",
@@ -164,6 +165,7 @@ def test_incomplete_copy_requires_an_independent_assignment(msm, caffeine):
             and answer.binding["chemical_check"] == "insufficient_chemical_state"
         )
         assert answer.binding["assignment_source_assertion_ids"]
+        assert answer.binding["recognition_basis"] == "explicit_assignment"
         assert "rule" not in answer.binding
 
 
@@ -380,6 +382,17 @@ def test_two_copies_of_one_entity_do_not_form_a_new_compound(msm, caffeine):
         == "insufficient_chemical_state"
     )
     assert incomplete.get(pubchem_cid=True) == [None, None, "2519"]
+    bad, intact, separate = incomplete.get(
+        molecular_system=system, pubchem_cid=True, output="both"
+    )
+    assert bad.reason == bad.binding["chemical_check"] == "insufficient_chemical_state"
+    assert intact.reason == "other_copy_unverified"
+    assert intact.binding["chemical_check"] is None
+    assert intact.binding["inventory_reason"] == bad.reason
+    assert (
+        separate.value == "2519"
+        and separate.binding["recognition_basis"] == "native_graph"
+    )
 
 
 def test_explicit_ccd_rejects_a_complete_but_different_graph(caffeine):
@@ -515,6 +528,19 @@ def test_find_compound_uses_the_same_graph_per_copy(msm, caffeine, other):
     for row in result.binding["selectors"]:
         assert row["basis"] == "small_molecule_card"
         assert row["molecule_indices"] == [0, 2]
+        checks = row["chemical_checks"]
+        assert [c["matched"] for c in checks] == [True, False, True]
+        for c, answer in zip(checks, reference, strict=True):
+            assert (
+                c["recognition_basis"]
+                == answer.binding["recognition_basis"]
+                == "native_graph"
+            )
+            assert (
+                c["recognition_rule"]
+                == answer.binding["recognition_rule"]
+                == "compound_copy_recognition@1"
+            )
         assert row["match"]["rule"] == reference[0].binding["rule"]
         citations = [result.sources[i] for i in row["source_indices"]]
         assert citations and all(c.capture_ref == row["card_ref"] for c in citations)
@@ -527,6 +553,9 @@ def test_find_compound_uses_the_same_graph_per_copy(msm, caffeine, other):
     assert partial.status == "partial" and partial.value == [2]
     assert partial.reason == "insufficient_chemical_state"
     assert partial.binding["selectors"][0]["unresolved_indices"] == [0]
+    assert [
+        c["matched"] for c in partial.binding["selectors"][0]["chemical_checks"]
+    ] == [None, False, True]
     with pytest.raises(ArgumentError, match="insufficient_chemical_state"):
         sab.find_molecules(system, card)
     card.relationship_store = RelationshipStore([])

@@ -15,6 +15,7 @@ from sabueso.core import molecular_query_native as native
 from sabueso.core.card import Card
 from sabueso.core.compound_recognition import (
     COMPOUND_TYPES,
+    assess_copy,
     captured_representation,
     ccd_code,
     graph_matches,
@@ -28,6 +29,7 @@ from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundErr
 from sabueso.core.molecular_properties import PropertyAnswer, _citations
 from sabueso.core.recorda_provenance import (
     _citation,
+    _fields,
     _sample,
     record_output,
     recorded_operation,
@@ -157,32 +159,53 @@ def _compound(card, graphs, deposited, *, cid=None):
     }
     unresolved = {}
     evidence = {}
-    for i, normalized, gap in graphs():
-        if gap == "insufficient_chemical_state" and codes and deposited is not None:
+    row["chemical_checks"] = []
+    for check in graphs():
+        i = check["molecule_index"]
+        declaration = None
+        if (
+            check["chemical_check"] == "insufficient_chemical_state"
+            and codes
+            and deposited is not None
+        ):
             tile, bindings, reason = deposited()
             row["coordinate_status"] = reason
-            declaration = (bindings or {}).get(i)
-            if declaration and declaration.get("component_id") in codes:
-                match = match_component(card, record, declaration)
-                if match:
-                    row["tile_ref"] = declaration["tile_ref"]
-                    row.setdefault("deposited_matches", []).append(
-                        {
-                            "molecule_index": i,
-                            "chemical_check": gap,
-                            **match,
-                        }
-                    )
-                    evidence.update(
-                        dict.fromkeys(declaration["tile_source_assertion_ids"])
-                    )
-                    row["molecule_indices"].append(i)
-                    continue
-                gap = "deposited_component_structure_unverified"
+            context = (bindings or {}).get(i)
+            if context and context.get("component_id") in codes:
+                declaration = context
+        assessment = assess_copy(check, declaration=declaration)
+        summary = {
+            key: assessment[key]
+            for key in (
+                "molecule_index",
+                "chemical_check",
+                "recognition_basis",
+                "recognition_rule",
+            )
+        }
+        row["chemical_checks"].append(summary)
+        gap = assessment.get("reason")
+        if declaration:
+            row["tile_ref"] = declaration["tile_ref"]
+            evidence.update(dict.fromkeys(declaration["tile_source_assertion_ids"]))
+        if "deposited_component" in assessment:
+            match = match_component(card, record, declaration)
+            if match:
+                summary.update(matched=True, rule=match["rule"])
+                row.setdefault("deposited_matches", []).append({**summary, **match})
+                row["molecule_indices"].append(i)
+                continue
+            gap = "deposited_component_structure_unverified"
         if gap:
-            unresolved[i] = gap
-        elif graph_matches(record, normalized, cid=cid):
-            row["molecule_indices"].append(i)
+            summary.update(matched=None, reason=gap)
+            unresolved[i] = dict(summary)
+            if "component_rejection" in assessment:
+                unresolved[i]["component_rejection"] = assessment["component_rejection"]
+        else:
+            matched = graph_matches(record, check["normalized_smiles"], cid=cid)
+            summary.update(matched=matched, rule=record["rule"])
+            if matched:
+                row["molecule_indices"].append(i)
     if evidence:
         sources.extend(
             _citations(
@@ -192,11 +215,9 @@ def _compound(card, graphs, deposited, *, cid=None):
     if unresolved:
         row.update(
             status="partial" if row["molecule_indices"] else "unresolved",
-            reason=next(iter(unresolved.values())),
+            reason=next(iter(unresolved.values()))["reason"],
             unresolved_indices=list(unresolved),
-            gaps=[
-                {"molecule_index": i, "reason": gap} for i, gap in unresolved.items()
-            ],
+            gaps=list(unresolved.values()),
         )
     else:
         row["status"] = "found" if row["molecule_indices"] else "absent"
@@ -266,6 +287,14 @@ def _lookup(
     ), []
 
 
+def _gap_summary(gap):
+    rejection = gap.get("component_rejection", {})
+    return {
+        **_fields(gap, "molecule_index", "reason", "recognition_basis"),
+        **_fields(rejection, "component_id", "label_asym_id", "file_sha256", "fields"),
+    }
+
+
 def _selector_summary(row):
     summary = {
         key: row[key]
@@ -298,6 +327,10 @@ def _selector_summary(row):
                 if key in match
             },
         )
+    if "chemical_checks" in row:
+        summary["chemical_checks"] = _sample(row["chemical_checks"])
+    if "gaps" in row:
+        summary["gaps"] = _sample(row["gaps"], _gap_summary)
     return summary
 
 
@@ -390,8 +423,12 @@ def find_molecules(
         result = []
         for i in scope.indices:
             if scope.types[i] in COMPOUND_TYPES:
-                details, gap = native_graph(scope.msm, molecular_system, i)
-                result.append((i, details.get("normalized_smiles"), gap))
+                check = native_graph(scope.msm, molecular_system, i)
+                # Reuse each graph across selectors without retaining atom and bond tables.
+                check["chemistry"] = _fields(
+                    check["chemistry"], "crossing_bonds", "invalid_bonds"
+                )
+                result.append(check)
         return result
 
     read_compound = compound_reader(pubchem_client)

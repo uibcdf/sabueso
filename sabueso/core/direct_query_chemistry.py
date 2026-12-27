@@ -155,7 +155,9 @@ class CompoundLookup:
                 key: replace(answer, binding=details)
                 for key, answer in self.missing.items()
             }
-        normalized = normalized_smiles(text) if text is not None else None
+        normalized = details.get("normalized_smiles")
+        if normalized is None and text is not None:
+            normalized = normalized_smiles(text)
         if normalized is None and (text is not None or cid is None):
             reason = (
                 "invalid_smiles"
@@ -247,7 +249,9 @@ class CompoundLookup:
         binding["assignment_source_assertion_ids"] = support
         if text is not None:
             evidence = ccd_representation(card, code)
-            if not graph_matches(evidence, normalized_smiles(text)):
+            if not graph_matches(
+                evidence, details.get("normalized_smiles") or normalized_smiles(text)
+            ):
                 return self.unresolved(
                     PropertyAnswer(
                         status="unassigned",

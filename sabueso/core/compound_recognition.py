@@ -6,6 +6,7 @@ from inspect import signature
 from depdigest import dep_digest
 
 CHEMICAL_RULE = "pubchem_isomeric_graph_ordinary_hydrogen@1"
+COPY_RULE = "compound_copy_recognition@1"
 COMPOUND_TYPES = ("small molecule", "small_molecule", "unknown", None)
 
 
@@ -38,36 +39,6 @@ def normalized_smiles(text):
         return (canonical(unlabelled) if unlabelled != encoded else encoded) or None
     except FormatError:
         return None
-
-
-def native_smiles(msm, system, index):
-    (atoms,) = msm.get(system, element="molecule", selection=[index], atom_index=True)
-    return chemical_input(msm, system, atoms)
-
-
-def chemical_input(msm, system, atoms):
-    """Report both the graph and the limits of the selected atom set."""
-    if not atoms:
-        return None, {}, "missing_atom_membership"
-    structures = [0] if msm.get(system, n_structures=True) else "all"
-    chemistry, incomplete = ligand_chemistry(
-        system, msm, atoms, structure_indices=structures
-    )
-    if (
-        incomplete
-        or set(chemistry["bond_order_origins"]) - {"explicit"}
-        or chemistry["field_status"]["formal_charge"] != "present"
-    ):
-        return None, chemistry, "insufficient_chemical_state"
-    try:
-        smiles = ligand_smiles(system, msm, atoms)
-    except (ValueError, TypeError, RuntimeError, NotImplementedError) as exc:
-        return (
-            None,
-            chemistry,
-            f"chemical_representation_unavailable:{type(exc).__name__}",
-        )
-    return smiles, chemistry, None
 
 
 def ligand_smiles(system, msm, atoms):
@@ -316,15 +287,81 @@ def captured_representation(card):
     }
 
 
-def native_graph(msm, system, index):
-    """Keep an incomplete input distinct from a comparable, different graph."""
-    text, chemistry, gap = native_smiles(msm, system, index)
-    details = {"chemistry": chemistry, "input_smiles": text}
-    if gap:
-        return details, gap
+def native_graph(msm, system, index, *, render=True, candidate=False):
+    """Inspect one copy. Only an inventory can request a tentative projection."""
+    check = {
+        "molecule_index": index,
+        "input_smiles": None,
+        "normalized_smiles": None,
+        "chemistry": {},
+        "chemical_check": None,
+    }
+    (atoms,) = msm.get(system, element="molecule", selection=[index], atom_index=True)
+    if not atoms:
+        return {**check, "chemical_check": "missing_atom_membership"}
+    structures = [0] if msm.get(system, n_structures=True) else "all"
+    chemistry, incomplete = ligand_chemistry(
+        system, msm, atoms, structure_indices=structures
+    )
+    check["chemistry"] = chemistry
+    if (
+        incomplete
+        or set(chemistry["bond_order_origins"]) - {"explicit"}
+        or chemistry["field_status"]["formal_charge"] != "present"
+    ):
+        check["chemical_check"] = "insufficient_chemical_state"
+        if incomplete or not candidate:
+            return check
+    if not render:
+        return check
+    try:
+        text = ligand_smiles(system, msm, atoms)
+    except (ValueError, TypeError, RuntimeError, NotImplementedError) as exc:
+        return {
+            **check,
+            "chemical_check": f"chemical_representation_unavailable:{type(exc).__name__}",
+        }
     normalized = normalized_smiles(text)
-    details.update(normalized_smiles=normalized)
-    return details, None if normalized else "invalid_smiles"
+    if not normalized:
+        return {**check, "chemical_check": "invalid_smiles"}
+    if check["chemical_check"]:
+        check["candidate_smiles"] = normalized
+    else:
+        check.update(input_smiles=text, normalized_smiles=normalized)
+    return check
+
+
+def assess_copy(check, *, declaration=None, assigned=False):
+    """Choose the available identity check before consulting any compound source."""
+    check = {**check, "recognition_rule": COPY_RULE}
+    gap = check["chemical_check"]
+    if not gap and check["normalized_smiles"]:
+        return {**check, "recognition_basis": "native_graph"}
+    if gap == "insufficient_chemical_state" and declaration:
+        if declaration.get("reason"):
+            return {
+                **check,
+                "recognition_basis": "unresolved",
+                "reason": declaration["reason"],
+                "component_rejection": declaration,
+            }
+        if not broken_connectivity(check["chemistry"]):
+            return {
+                **check,
+                "recognition_basis": "deposited_component",
+                "deposited_component": declaration,
+            }
+    if (
+        assigned
+        and gap not in ("invalid_smiles", "missing_atom_membership")
+        and not broken_connectivity(check["chemistry"])
+    ):
+        return {**check, "recognition_basis": "explicit_assignment"}
+    return {
+        **check,
+        "recognition_basis": "unresolved",
+        "reason": gap or "compound_lookup_not_requested",
+    }
 
 
 class CapturedCompounds:
@@ -372,10 +409,6 @@ class CapturedCompounds:
         from .deposited_compounds import match_component
 
         component = declaration["component_id"]
-        details.update(
-            deposited_component=declaration,
-            chemical_check="insufficient_chemical_state",
-        )
         linked = [
             subject
             for subject in self.compounds
@@ -438,23 +471,17 @@ class CapturedCompounds:
                 return candidates, {}
         elif not self.compounds:
             return [], {}
-        details, gap = native_graph(scope.msm, system, index)
-        if gap:
-            if (
-                declaration
-                and gap == "insufficient_chemical_state"
-                and not broken_connectivity(details["chemistry"])
-            ):
-                return self._deposited(
-                    declaration, candidates, constrained, code, details
-                )
-            if (
-                assignment
-                and gap != "invalid_smiles"
-                and not broken_connectivity(details["chemistry"])
-            ):
-                return candidates, {**details, "chemical_check": gap}
-            return [], {**details, "reason": gap}
+        details = assess_copy(
+            native_graph(scope.msm, system, index),
+            declaration=declaration,
+            assigned=assignment is not None,
+        )
+        if details.get("reason"):
+            return [], details
+        if "deposited_component" in details:
+            return self._deposited(declaration, candidates, constrained, code, details)
+        if details["recognition_basis"] == "explicit_assignment":
+            return candidates, details
         normalized = details["normalized_smiles"]
         if constrained:
             if not candidates:

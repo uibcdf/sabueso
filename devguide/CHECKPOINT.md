@@ -2,6 +2,20 @@
 
 ## Deposited ligand recognition
 
+The [per-copy decision](DECISIONS.md#explain-compound-recognition-on-each-native-copy-2026-12-26)
+now covers native inventory, direct and captured getters and
+`find_molecules`. In the 4HHB control, changing one charge leaves HEM
+copies 4, 7 and 9 matched. With the original model, copy 6 retains
+label G, the model digest and the changed field `formal_charge` even
+when the caller also assigns HEM. The selection and its Recorda summary
+distinguish this gap from a negative graph comparison. A native Deck
+alone reports insufficient chemistry. An independent user assignment
+without the model remains visible as such.
+
+Simulated changes to the captured 4HHB and 6TIM tables cover alternate
+locations, an external covalent connection and a missing heavy atom.
+These controls test rejection and attribution to the affected copy.
+
 On 2026-12-26 the [independent component controls](../tests/core/test_deposited_definitions_offline.py)
 checked four HEM copies from 4HHB and one G3P from 6TIM. The RCSB GraphQL
 request and both component files replayed from RetrievalArchive with

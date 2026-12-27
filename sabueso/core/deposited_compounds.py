@@ -60,7 +60,7 @@ def original_components(scope, system, container, checksum):
         str(s.get("pdbx_PDB_model_num")) for s in sites
     } != {"1"}:
         return {}
-    return verified_components(
+    return component_checks(
         scope,
         system,
         system,
@@ -72,7 +72,7 @@ def original_components(scope, system, container, checksum):
     )
 
 
-def _same_chemistry(msm, system, original, indices):
+def _check_chemistry(msm, system, original, indices):
     """Compare local chemical fields, allowing global bond numbering to change."""
 
     def state(model):
@@ -89,30 +89,42 @@ def _same_chemistry(msm, system, original, indices):
         )
         or current["fields"]["bond_order"]["status"] != "present"
     ):
-        return None
+        return None, {"reason": "deposited_component_connectivity_unverified"}
     if original is system:
-        return current
+        return current, None
     deposited = state(original)
-    for key in ("atom_indices", "bonded_atom_pairs"):
-        if current[key].tolist() != deposited[key].tolist():
-            return None
-    for name, field in current["fields"].items():
-        other = deposited["fields"][name]
-        if any(field[k].tolist() != other[k].tolist() for k in ("values", "origin")):
-            return None
-    return current
+    changed = [
+        key
+        for key in ("atom_indices", "bonded_atom_pairs")
+        if current[key].tolist() != deposited[key].tolist()
+    ]
+    if not changed:
+        for name, field in current["fields"].items():
+            other = deposited["fields"][name]
+            if any(
+                field[k].tolist() != other[k].tolist() for k in ("values", "origin")
+            ):
+                changed.append(name)
+    if changed:
+        return None, {
+            "reason": "deposited_component_chemistry_mismatch",
+            "fields": sorted(changed),
+        }
+    return current, None
 
 
-def _matches_template(report, sites, atoms, bonds):
+def _template_problem(report, sites, atoms, bonds):
     """Require every heavy atom and every internal bond in the deposited template."""
     elements = {a["atom_id"]: a["type_symbol"] for a in atoms}
     heavy = {n for n, element in elements.items() if element not in {"H", "D", "T"}}
     names = [s["label_atom_id"] for s in sites]
+    missing = sorted(heavy.difference(names))
+    if missing:
+        return {"reason": "deposited_component_missing_heavy_atoms", "atoms": missing}
     if (
         not heavy
         or len(elements) != len(atoms)
         or len(set(names)) != len(names)
-        or not heavy.issubset(names)
         or any(
             elements.get(name) != site["type_symbol"] or site["type_symbol"] != symbol
             for name, site, symbol in zip(
@@ -120,29 +132,30 @@ def _matches_template(report, sites, atoms, bonds):
             )
         )
     ):
-        return False
+        return {"reason": "deposited_component_atom_mismatch"}
+    mismatch = {"reason": "deposited_component_bond_mismatch"}
     expected = {}
     present = set(names)
     for row in bonds:
         pair = frozenset((row["atom_id_1"], row["atom_id_2"]))
         if len(pair) != 2 or not pair.issubset(elements):
-            return False
+            return mismatch
         if not pair.issubset(present):
             continue
         order = {"sing": 1, "doub": 2, "trip": 3}.get(str(row["value_order"]).lower())
         if order is None or pair in expected:
-            return False
+            return mismatch
         expected[pair] = order
     actual = report["bonded_atom_pairs"]
     if not expected or len(expected) != len(actual):
-        return False
+        return mismatch
     by_index = dict(zip(report["atom_indices"], names, strict=True))
     for (a, b), order in zip(
         actual, report["fields"]["bond_order"]["values"], strict=True
     ):
         if expected.pop(frozenset((by_index[a], by_index[b])), None) != order:
-            return False
-    return not expected
+            return mismatch
+    return mismatch if expected else None
 
 
 @dep_digest("rdkit")
@@ -179,8 +192,8 @@ def _inventory(tile):
     return pin, support, instances
 
 
-def verified_components(scope, system, original, container, digest, axis, by_id, tile):
-    """Extend a verified coordinate axis only for intact, singly owned components."""
+def component_checks(scope, system, original, container, digest, axis, by_id, tile):
+    """Record accepted and rejected copies on a verified coordinate axis."""
     indices = {i for i in scope.indices if scope.types[i] in COMPOUND_TYPES}
     declarations = _declarations(container)
     history = native._rows(container, "pdbx_audit_revision_history")
@@ -206,6 +219,10 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
     connections = _external_connections(container)
     summaries = {}
     members = Counter(site["label_asym_id"] for site in by_id.values())
+    alternates = defaultdict(set)
+    for site in by_id.values():
+        if site["label_alt_id"] not in UNLABELLED:
+            alternates[site["label_asym_id"]].add(site["label_alt_id"])
     positions = defaultdict(list)
     for position, index in enumerate(axis["molecule_index"]):
         if index in indices:
@@ -219,25 +236,15 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
         if label not in declarations:
             continue
         entity_id, code, formula = declarations[label]
-        if any(
-            row.get("conn_type_id") not in {"metalc", "hydrog", "saltbr"}
-            for row in connections[label]
-        ):
-            continue
         author = sites[0]["auth_asym_id"]
         number = str(sites[0]["auth_seq_id"])
-        if (
-            len(sites) != members[label]
-            or len({axis["group_index"][p] for p in selected}) != 1
-            or any(
-                s["label_alt_id"] not in UNLABELLED
-                or s["label_asym_id"] != label
-                or str(s["label_entity_id"]) != entity_id
-                or s["label_comp_id"] != code
-                or s["auth_asym_id"] != author
-                or str(s["auth_seq_id"]) != number
-                for s in sites
-            )
+        if len({axis["group_index"][p] for p in selected}) != 1 or any(
+            s["label_asym_id"] != label
+            or str(s["label_entity_id"]) != entity_id
+            or s["label_comp_id"] != code
+            or s["auth_asym_id"] != author
+            or str(s["auth_seq_id"]) != number
+            for s in sites
         ):
             continue
         if instances is not None:
@@ -251,23 +258,60 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
                 or instance["auth_asym_ids"] != [author]
             ):
                 continue
-        report = _same_chemistry(scope.msm, system, original, selected)
-        if report is None or not _matches_template(
-            report, sites, templates[code], bonds[code]
-        ):
-            continue
-        depiction = _depiction(scope.msm, original, selected)
-        if not depiction:
-            continue
-        if code not in summaries:
-            summaries[code] = template_summary(templates[code], bonds[code])
-        result[index] = {
+        context = {
             "entry": entry,
             "entry_revision": latest,
             "file_sha256": digest,
             "component_id": code,
             "entity_id": entity_id,
             "label_asym_id": label,
+            "auth_asym_id": author,
+            "auth_seq_id": number,
+            "tile_ref": pin,
+            "tile_source_assertion_ids": list(support[code, label]),
+        }
+        if alternates[label]:
+            result[index] = {
+                **context,
+                "reason": "deposited_component_alternate_locations",
+                "alternate_ids": sorted(alternates[label]),
+            }
+            continue
+        if len(sites) != members[label]:
+            result[index] = {**context, "reason": "deposited_component_incomplete_copy"}
+            continue
+        unsafe = sorted(
+            {
+                str(row.get("conn_type_id"))
+                for row in connections[label]
+                if row.get("conn_type_id") not in {"metalc", "hydrog", "saltbr"}
+            }
+        )
+        if unsafe:
+            result[index] = {
+                **context,
+                "reason": "deposited_component_external_connection",
+                "connection_types": unsafe,
+            }
+            continue
+        report, problem = _check_chemistry(scope.msm, system, original, selected)
+        problem = problem or _template_problem(
+            report, sites, templates[code], bonds[code]
+        )
+        if problem:
+            result[index] = {**context, **problem}
+            continue
+        depiction = _depiction(scope.msm, original, selected)
+        if not depiction:
+            result[index] = {
+                **context,
+                "reason": "deposited_component_projection_unavailable",
+            }
+            continue
+        if code not in summaries:
+            summaries[code] = template_summary(templates[code], bonds[code])
+        result[index] = {
+            **context,
             "formula": formula,
             "template": summaries[code],
             "external_connections": connections[label],
@@ -279,11 +323,7 @@ def verified_components(scope, system, original, container, digest, axis, by_id,
                     "bond_stereochemistry",
                 )
             ),
-            "tile_ref": pin,
-            "tile_source_assertion_ids": list(support[code, label]),
             "template_smiles": depiction,
-            "auth_asym_id": author,
-            "auth_seq_id": number,
             "atom_ids": [str(s["id"]) for s in sites],
             "bond_count": len(report["bonded_atom_pairs"]),
         }
@@ -294,7 +334,8 @@ def match_component(card, record, declaration):
     """Return independent support for a copy, without modifying shared declarations."""
     code = declaration["component_id"]
     if (
-        not record
+        declaration.get("reason")
+        or not record
         or not record.get("normalized_smiles")
         or (card.get("identifiers.inchikey") or {}).get("value")
         != card.id.split(":")[-1]

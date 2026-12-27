@@ -260,6 +260,23 @@ def _choose(candidates):
     return candidates[0], "matched"
 
 
+def _local_compound_gap(subject, index):
+    """Explain a local entity without claiming another copy's chemical gap."""
+    resolution = subject.occurrence["resolution"]
+    checks = resolution.get("chemical_checks", ())
+    check = next((c for c in checks if c["molecule_index"] == index), {})
+    reason = resolution.get("reason")
+    if check and not check.get("reason") and any(c.get("reason") for c in checks):
+        reason = "other_copy_unverified"
+    return {
+        "inventory_reason": resolution.get("reason"),
+        "reason": check.get("reason", reason),
+        "chemical_check": check.get("chemical_check"),
+        "recognition_rule": check.get("recognition_rule"),
+        "recognition_basis": check.get("recognition_basis", "unresolved"),
+    }
+
+
 class MolecularQuery:
     """Evaluate several properties against the same captured inputs."""
 
@@ -502,6 +519,8 @@ class MolecularQuery:
                     retained=bool(resolved_native),
                     declaration=component,
                 )
+                if retained_assignment and assignment is None:
+                    assignment = retained_assignment
                 conflicting = chemistry.get("reason") == "conflicting_assignments"
             kind = NATIVE_CARD_TYPES.get(scope.types[i], "molecular_entity")
             if (
@@ -772,6 +791,14 @@ class MolecularQuery:
             and str(subject.value.id).split(":", 2)[-1].startswith("local:")
             and not (definition.local_capture and binding["same_native_input"])
         ):
+            if (
+                binding["molecule_type"] in COMPOUND_TYPES
+                and binding["same_native_input"]
+            ):
+                binding = {
+                    **binding,
+                    **_local_compound_gap(subject, binding["molecule_index"]),
+                }
             subject, status = None, "unassigned"
             binding = {**binding, "status": status}
         if (

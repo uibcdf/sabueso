@@ -149,9 +149,30 @@ def test_one_changed_heme_preserves_the_other_three_and_recorda(
         output="both",
     )
     assert answer.status == "partial" and answer.value == [4, 7, 9]
-    assert answer.binding["selectors"][0]["unresolved_indices"] == [6]
+    (selector,) = answer.binding["selectors"]
+    assert selector["unresolved_indices"] == [6]
+    checks = selector["chemical_checks"]
+    assert [c["molecule_index"] for c in checks] == [4, 6, 7, 9]
+    assert [c["matched"] for c in checks] == [True, None, True, True]
+    assert {c["recognition_rule"] for c in checks} == {"compound_copy_recognition@1"}
+    (gap,) = selector["gaps"]
+    assert gap["reason"] == answer.reason == "deposited_component_chemistry_mismatch"
+    assert gap["chemical_check"] == "insufficient_chemical_state"
+    assert gap["component_rejection"]["fields"] == ["formal_charge"]
+    assert gap["component_rejection"]["label_asym_id"] == "G"
     reopened = recorda.inspect_operation(view.journal_path, view.operation_id)
     (row,) = reopened.operations[0]["outputs"]["molecules"]["selectors"]
+    assert row["chemical_checks"]["items"] == checks
+    (saved_gap,) = row["gaps"]["items"]
+    assert saved_gap == {
+        "molecule_index": 6,
+        "reason": gap["reason"],
+        "recognition_basis": "unresolved",
+        "component_id": "HEM",
+        "label_asym_id": "G",
+        "fields": ["formal_charge"],
+        "file_sha256": sha256(model("4HHB").read_bytes()).hexdigest(),
+    }
     matches = row["deposited_matches"]["items"]
     assert [m["molecule_index"] for m in matches] == [4, 7, 9]
     for match in matches:
@@ -163,29 +184,155 @@ def test_one_changed_heme_preserves_the_other_three_and_recorda(
         assert match["projection_agrees"] is False
 
 
-def test_external_covalent_declaration_excludes_only_the_linked_copy(msm, monkeypatch):
+@pytest.mark.parametrize(
+    "category,reason,field,values",
+    [
+        (
+            "struct_conn",
+            "deposited_component_external_connection",
+            "connection_types",
+            ["covale"],
+        ),
+        (
+            "atom_site",
+            "deposited_component_alternate_locations",
+            "alternate_ids",
+            ["A", "B"],
+        ),
+    ],
+)
+def test_disallowed_observation_excludes_only_the_affected_copy(
+    msm, monkeypatch, category, reason, field, values
+):
     from sabueso.core import molecular_query_native as native
 
     original = native._rows
 
-    def linked(container, category):
-        rows = original(container, category)
-        if category == "struct_conn":
-            for row in rows:
-                if row["ptnr2_label_asym_id"] == "G":
+    def linked(container, table):
+        rows = original(container, table)
+        if table == category:
+            for row in list(rows):
+                if table == "struct_conn" and row["ptnr2_label_asym_id"] == "G":
                     row["conn_type_id"] = "covale"
+                if table == "atom_site" and row["label_asym_id"] == "G":
+                    row["label_alt_id"] = "A"
+                    rows.append({**row, "id": "999999", "label_alt_id": "B"})
+                    break
         return rows
 
     monkeypatch.setattr(native, "_rows", linked)
-    values = sab.get(
+    answers = sab.get(
         "4HHB",
         selection=[4, 6, 7, 9],
         inchikey=True,
+        output="both",
         ccd_client=pdb_ccd.FixtureCCDClient(DATA, definitions="HEM"),
         rcsb_client=rcsb.FixtureRCSBClient(DATA),
     )
     key = CASES["4HHB"][2]
-    assert values == [key, None, key, key]
+    assert [a.value for a in answers] == [key, None, key, key]
+    assert answers[1].reason == reason
+    assert answers[1].binding["component_rejection"][field] == values
+
+
+def test_edited_copy_distinguishes_source_rejection_from_assignment_and_local_gap(
+    msm, tmp_path
+):
+    path = model("4HHB")
+    system = msm.convert(str(path), get_missing_bonds=False)
+    (atoms,) = msm.get(system, element="molecule", selection=[6], atom_index=True)
+    msm.set(system, element="atom", selection=atoms[:1], formal_charge=[1])
+    clients = dict(
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA, definitions="HEM"),
+        rcsb_client=rcsb.FixtureRCSBClient(DATA),
+    )
+    assignment = {
+        2: dict(
+            identifier="pdb.ligand:HEM",
+            source="input",
+            record="test",
+            locator="entity 2",
+        )
+    }
+    query = dict(
+        molecular_system=system, selection=[6, 4, 6], inchikey=True, output="both"
+    )
+    local = sab.get_deck(system)
+    for answer in local.get(**query):
+        assert (
+            answer.status == "unassigned"
+            and answer.reason == "insufficient_chemical_state"
+        )
+        assert answer.binding["inventory_reason"] == answer.reason
+        assert answer.binding["recognition_rule"] == "compound_copy_recognition@1"
+        assert answer.binding["recognition_basis"] == "unresolved"
+        assert "component_rejection" not in answer.binding
+    declared = sab.get_deck(system, entity_assignments=assignment, **clients)
+    for answer in declared.get(**query):
+        assert answer.value == CASES["4HHB"][2]
+        assert answer.binding["recognition_basis"] == "explicit_assignment"
+        assert answer.binding["assignment"] == assignment[2]
+        assert answer.binding["assignment_source_assertion_ids"]
+        assert "rule" not in answer.binding
+
+    deck = sab.get_deck(
+        "4HHB", **clients, uniprot_client=uniprot.FixtureUniProtClient(tmp_path)
+    )
+    rejection = None
+    for given in (None, assignment):
+        options = dict(**query, entity_assignments=given)
+        for answers in (
+            deck.get(**options),
+            sab.get(**options, **clients, coordinate_source=path),
+        ):
+            first, intact, repeated = answers
+            assert intact.value == CASES["4HHB"][2]
+            assert intact.binding["recognition_basis"] == "deposited_component"
+            assert intact.binding["rule"] == RULE
+            for answer in (first, repeated):
+                assert answer.value is None and answer.status == "unassigned"
+                assert answer.reason == "deposited_component_chemistry_mismatch"
+                assert (
+                    answer.binding["recognition_rule"] == "compound_copy_recognition@1"
+                )
+                assert answer.binding["chemical_check"] == "insufficient_chemical_state"
+                assert answer.binding["recognition_basis"] == "unresolved"
+                assert answer.binding["assignment"] == (
+                    assignment[2] if given else None
+                )
+                assert "deposited_component" not in answer.binding
+                current = answer.binding["component_rejection"]
+                assert current["fields"] == ["formal_charge"]
+                assert (
+                    current["tile_source_assertion_ids"]
+                    and current["label_asym_id"] == "G"
+                )
+                assert rejection is None or current == rejection
+                rejection = current
+
+
+def test_missing_heavy_atom_is_named_before_any_ccd_read(msm, monkeypatch):
+    from sabueso.core import molecular_query_native as native
+
+    original = native._rows
+
+    def incomplete(container, category):
+        rows = original(container, category)
+        if category == "chem_comp_atom":
+            rows.append(dict(comp_id="G3P", atom_id="O_EXTRA", type_symbol="O"))
+        return rows
+
+    monkeypatch.setattr(native, "_rows", incomplete)
+    (answer,) = sab.get(
+        "6TIM",
+        selection=[2],
+        inchikey=True,
+        output="both",
+        rcsb_client=rcsb.FixtureRCSBClient(ARCHIVE),
+    )
+    assert answer.status == "unassigned" and answer.value is None
+    assert answer.reason == "deposited_component_missing_heavy_atoms"
+    assert answer.binding["component_rejection"]["atoms"] == ["O_EXTRA"]
 
 
 @pytest.mark.parametrize(

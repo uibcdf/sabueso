@@ -11,9 +11,9 @@ from sabueso._private.argdigest.argument.hints import digest_hints
 from sabueso.core import molecular_query_native as native
 from sabueso.core.compound_recognition import (
     COMPOUND_TYPES,
-    broken_connectivity,
+    assess_copy,
     compound_assignment,
-    native_smiles,
+    native_graph,
 )
 from sabueso.core.deposited_compounds import original_components
 from sabueso.core.direct_query_chemistry import CompoundLookup
@@ -200,16 +200,20 @@ def _compound_cells(
             PropertyAnswer(status="unassigned", reason=problem),
             details,
         )
-    smiles, chemistry, gap = native_smiles(scope.msm, system, index)
-    details.update(chemistry=chemistry, input_smiles=smiles)
-    if gap:
-        details["chemical_check"] = gap
-        if broken_connectivity(chemistry):
-            return compound.unresolved(
-                PropertyAnswer(status="unassigned", reason=gap), details
-            )
-    if gap == "insufficient_chemical_state" and declaration:
-        details["deposited_component"] = declaration
+    details.update(
+        assess_copy(
+            native_graph(scope.msm, system, index),
+            declaration=declaration,
+            assigned=binding["assignment"] is not None,
+        )
+    )
+    if details.get("reason"):
+        return compound.unresolved(
+            context_error
+            or PropertyAnswer(status="unassigned", reason=details["reason"]),
+            details,
+        )
+    if "deposited_component" in details:
         if code and code != declaration["component_id"]:
             return compound.unresolved(
                 PropertyAnswer(status="ambiguous", reason="conflicting_assignments"),
@@ -223,12 +227,9 @@ def _compound_cells(
             declaration=declaration,
             cid=cid,
         )
+    smiles = details["input_smiles"]
     if code:
         return compound.assigned_component(code, smiles, details, read_ccd)
-    if gap and cid is None:
-        return compound.unresolved(
-            context_error or PropertyAnswer(status="unassigned", reason=gap), details
-        )
     return compound.properties(smiles, details, cid)
 
 
