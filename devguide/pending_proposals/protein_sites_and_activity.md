@@ -15,6 +15,9 @@ separate lifecycle. [Mutation readings](../../docs/content/user/bioactivities.md
 index literal topics and preserve complete SKEMPI comparisons.
 [Site mutations](../CHECKPOINT.md#protein-changes-and-reported-sites)
 identify positions shared by changes and binding, active or family sites.
+The [mutation table](../../docs/content/user/bioactivities.md#filter-the-mutation-table)
+filters the captured changes by either positional overlap or topic, or
+by both. Use the detailed feature for each ligand and site assignment.
 Keep the effect description on its complete feature and each assay on its
 tested ligand. The [human TIM control](../CHECKPOINT.md#verified-catalytic-comparison-in-human-tim)
 reopens a published comparison of recombinant specific activities.
@@ -39,6 +42,8 @@ and tested form before an explicit chemical lookup.
 [Incremental acquisition](../../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck)
 updates the corresponding molecular Cards in a new Deck and preserves
 each attempted supplement across reopening.
+The [offline TcTIM export](../../examples/user_journeys/README.md#tctim-ligand-report)
+keeps each tested ligand's identity and site status separate across both readings.
 [Ligand effects](../../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with its own assay or participant constants and
 display independently supported sites at ligand scope. The TcTIM control

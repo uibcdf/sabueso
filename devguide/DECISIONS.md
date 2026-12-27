@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Keep each reported mutation intact in tables (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_mutation_table@1` projects one [site comparison](../docs/content/user/bioactivities.md#filter-the-mutation-table).
+Identify each retained feature by its index within the captured protein,
+ligand Deck and coordinate scope. Keep alternatives and joint statements
+together. Repeated protein copies contribute indices and placement status.
+Separate features can describe the same substitution. Refuse disagreement
+on the projected source columns within a capture.
+
+Use `protein_site_mutations@1` for verified positional overlaps and
+`mutation_description_topics@1` for literal mentions. Keep the entire
+description and its references in either selection. A mention conveys
+no polarity. A shared position carries no assay assignment. Keep the
+original bounds when a change cannot be placed, and track the supporting
+assertions for the change, sequence, sites and chemical links separately.
+
+In the [TcTIM export](../examples/user_journeys/README.md#tctim-ligand-report),
+use `protein_ligand_site_links@1` for each tested record. The molecular
+inventory can group several records before every tested form has its
+own chemical support. Preserve independent action labels and distinguish
+an unresolved comparison from a completed comparison with no match.
+
 ## Enrich a ligand Deck by exact molecular identity (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

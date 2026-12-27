@@ -762,8 +762,9 @@ class Card:
     ) -> List[Dict[str, Any]]:
         """Read a view as flat rows with its original quantities.
 
-        Options go to the view, e.g. ``card.table("ligands", deck=deck)``
-        or ``card.table("ligand_site_links", endpoint="affinity")``.
+        Options go to the view, e.g. ``card.table("ligands", deck=deck)``,
+        ``card.table("ligand_site_links", endpoint="affinity")`` or
+        ``card.table("site_mutations", effect="activity")``.
         Convert the rows to a DataFrame with ``sabueso.to_dataframe``.
         """
         from .tables import card_table
@@ -1410,6 +1411,25 @@ class Card:
             ligand_deck=ligand_deck, output="both"
         )
         return ligand_table(reading, endpoint=endpoint, site=site, presence=presence)
+
+    @arg_digest()
+    def mutation_table(
+        self,
+        *,
+        site=None,
+        effect=None,
+        ligand_deck=None,
+        skip_digestion=False,
+    ) -> List[Dict[str, Any]]:
+        """Tabulate changes by site overlap and literal topics such as activity.
+
+        Each row preserves the full description, including conditions and negations.
+        Use ``proteins.site_mutations(output="both")`` for details and coverage.
+        """
+        from .mutation_table import mutation_table
+
+        reading = self.proteins.site_mutations(ligand_deck=ligand_deck, output="both")
+        return mutation_table(reading, site=site, effect=effect)
 
     @arg_digest()
     def ligand_report(

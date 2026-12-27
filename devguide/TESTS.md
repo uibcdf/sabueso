@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Mutation tables and tested form exports
+
+Run the [mutation comparisons](../tests/core/test_site_mutations_offline.py),
+functional effects, flat table and argument controls. Check the two
+hexokinase sites, the conditional human TIM statement, conflicting
+descriptions, joint alternatives and independent protein and ligand pins.
+Two verified copies and a repeated selection must retain one feature.
+Check unavailable positions, invalid filters, empty answers and shared
+capture handling with the ligand measurement tests below.
+
+Run the [TcTIM example tests](../tests/core/test_ligand_report_offline.py)
+with sockets blocked. Compare the initial and supplemented HTML and TSV
+exports. The 17 unresolved forms represent 18 measurements. Check the
+independent BindingDB and ChEMBL links, explicit action, 185 undetermined
+measurements, five site-only observations and four separate BRENDA roles.
+
 ## Incremental ligand Decks
 
 Run the [supplement tests](../tests/core/test_ligand_enrichment_offline.py)

@@ -32,6 +32,56 @@ def _join(values: Any) -> str:
     return str(values)
 
 
+def _unique(values):
+    """Keep selection order, including index zero."""
+    return _join(list(dict.fromkeys(v for v in values if v is not None)))
+
+
+def _identity_assertions(identities):
+    """Retain Deck support separately from the assay, change and site sources."""
+    return _unique(
+        key
+        for identity in identities
+        if identity
+        for support in identity["support"]
+        for link in support["deck_links"]
+        for key in link["source_assertion_ids"]
+    )
+
+
+def _scope(answer):
+    """Identify the same protein, ligand Deck and native capture across copies."""
+    binding = answer.binding or {}
+    coordinate = binding.get("coordinate") or {}
+    return (
+        answer.subject_ref,
+        binding.get("ligand_deck_snapshot"),
+        "molecule_index" in binding,
+        coordinate.get("tile_ref"),
+        coordinate.get("file_sha256"),
+    )
+
+
+def _protein_context(answers):
+    """Retain the references and selected indices for one capture."""
+    answer = answers[0]
+    binding = answer.binding or {}
+    coordinate = binding.get("coordinate") or {}
+    return {
+        "reading_status": answer.status,
+        "reading_reason": answer.reason,
+        "protein_indices": _unique(
+            (a.binding or {}).get("molecule_index") for a in answers
+        ),
+        "member_indices": _unique(i for a in answers for i in a.member_indices),
+        "entry": coordinate.get("entry"),
+        "file_sha256": coordinate.get("file_sha256"),
+        "tile_ref": coordinate.get("tile_ref"),
+        "protein_ref": answer.subject_ref,
+        "ligand_deck_snapshot": binding.get("ligand_deck_snapshot"),
+    }
+
+
 def _structures(view: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [
         {
@@ -342,6 +392,7 @@ TABLES: Dict[str, tuple] = {
     "ligands": ("ligands", _ligands),
     "ligand_sites": ("ligand_sites", _ligand_sites),
     "ligand_site_links": ("ligand_table", list),
+    "site_mutations": ("mutation_table", list),
     "interfaces": ("oligomer", _interfaces),
     "literature": ("literature", _literature),
     "entities": ("entities", _entities),

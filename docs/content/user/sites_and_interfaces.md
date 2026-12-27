@@ -52,6 +52,8 @@ experimental mutagenesis. Use `item["kind"]` to distinguish them, and
 `answer.sources` with `item_indices` for the supporting records. A
 `not_stated` result for TcTIM only describes the consulted annotations.
 There is no automatic classification of the effect on enzyme activity.
+Use the [mutation table](bioactivities.md#filter-the-mutation-table) to
+select reported changes by overlapping site or by a mention of activity.
 
 ## Ligand binding sites (PDBe-KB)
 

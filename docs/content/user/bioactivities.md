@@ -386,6 +386,71 @@ the remaining indices. Read the complete description for negations,
 conditions and combined changes. For example, the activity index for
 P60174 position 105 includes a statement of no effect.
 
+### Filter the mutation table
+
+Use a protein Card to get one row per reported change. Start with the
+captured statements and add sources only when you need more site data.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52789")
+all_changes = card.mutation_table()
+at_binding_sites = card.mutation_table(site="binding")
+activity_mentions = card.mutation_table(effect="activity")
+
+for row in card.mutation_table(site="binding", effect="activity"):
+    print(row["original"], row["positions"], row["alternatives"])
+    print(row["ligand_names"], row["description"], row["pubmed"])
+```
+
+In the retained human hexokinase 2 entry, 16 changes give three mentions
+of activity. Two of these overlap binding sites, at positions 209 and 657.
+Each overlaps two ligand annotations. The table keeps each change once,
+including all its alternatives, conditions and references.
+
+| Filter | Meaning |
+| --- | --- |
+| `site="binding"` | Shares a verified position with a reported binding site. A source can use a generic ligand name. |
+| `site="active"` | Shares a verified position with an active site. |
+| `site="family"` | Shares a verified position with a family annotation. |
+| `effect` | Selects a literal mention of `activity`, `binding`, `expression`, `oligomerization` or `stability` in the description. |
+
+Use `site="binding"` for location and `effect="binding"` for wording.
+Combining filters requires both. Always read `description` for the full
+statement. A mention may describe a null effect or depend on conditions.
+The human TIM entry illustrates this distinction.
+
+```python
+human = sab.get("P60174", site_mutations=True, output="both")[0]
+for row in sab.mutation_table(human, effect="activity"):
+    print(row["description"], row["pubmed"])
+    change = human.value[row["change_index"]]
+    print(change["support"])
+```
+
+The direct getter can acquire site records. Filtering the same answer
+again makes no requests. `sab.mutation_table` also accepts the full
+answer column from one query. With a captured Card, use
+`card.table("site_mutations", site="active")` or
+`card.proteins.mutation_table(site="active")` for the same selection.
+Pass an existing `ligand_deck` to include its chemical identities.
+
+- `positions` gives verified canonical positions as text. A missing
+  value leaves the original bounds and modifiers in the source columns.
+  Check `comparison_status` and `comparison_reason` before interpreting
+  empty site columns. An empty table may reflect incomplete coverage.
+- `change_index` is the zero-based index within that protein's detailed
+  reading. Use it to recover the individual sites and their ligands.
+  Each summary column lists distinct values independently. Keep the
+  source assertions for the change, sites and identities separate.
+- `deck.proteins.mutation_table(molecular_system=molsys)` keeps selected
+  copies in `protein_indices`. Only copies with every position placed
+  appear in `placed_protein_indices`. Inspect the detailed
+  [site comparison](#which-reported-changes-overlap-a-site) for each copy.
+
+### Read interface measurements
+
 `interface_mutations` returns SKEMPI comparisons for the complete mutation
 set and complex partners. Each row keeps `publication_ref`, the affinities,
 temperature and any bounds. `ddg_rule` identifies a derived ΔΔG, and
@@ -662,6 +727,13 @@ CHEMBL567076 has both a Kd of 10.4 µM and an IC50 of 6.5 µM. Only its
 Kd enters the affinity filter. With the small Deck above its site
 comparison is unresolved. With the complete saved set of chemical
 records its status is `not_linked`.
+
+The [offline TcTIM example](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/tctim_ligands.py)
+exports the comparison to HTML and TSV. The initial ligand Deck leaves
+17 tested forms unresolved. The supplemented Deck verifies both BTS
+records independently. Only ChEMBL labels its record as an inhibitor.
+The grouped `ligand_report` retains the molecular inventory. Use
+`ligand_site_links` for the status of an individual tested record.
 
 Combine any of these filters. Omit a filter to keep all its outcomes.
 

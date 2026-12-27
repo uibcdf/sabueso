@@ -108,6 +108,16 @@ def test_disagreement_stays_visible_with_separate_support():
     ]
     assert len(by_source["UniProt"]["description_parts"]) == 5
     assert by_source["Literature"]["description_topics"]["part_indices"] == {}
+    conflicting = [r for r in c.mutation_table() if r["source_start"] == 105]
+    assert len(conflicting) == 2
+    assert all(
+        r["positions"] is None and r["reading_status"] == "conflicting"
+        for r in conflicting
+    )
+    assert {r["source"]: r["source_locators"] for r in conflicting} == {
+        "UniProt": "",
+        "Literature": "Example table",
+    }
 
 
 def test_topics_keep_null_conditional_and_unrecognized_wording():
@@ -206,6 +216,10 @@ def test_equal_text_separate_isoforms_and_experimental_feature():
     assert change["kind"] == "mutagenesis"
     assert change["annotation"]["substitution"]["alternatives"] == ["A", "G"]
     assert change["description_parts"] == [record["features"][0]["description"]]
+    (feature,) = c.mutation_table()
+    assert feature["alternatives"] == "A; G"
+    assert feature["description"] == change["description_parts"][0]
+    assert not feature["effect_topics"]
     c.set(
         "annotations.activity_regulation",
         ["unbacked", text],

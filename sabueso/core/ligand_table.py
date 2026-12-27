@@ -8,14 +8,16 @@ from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
 from .ligand_report import ENDPOINT_GROUPS
-from .tables import _join, _uncertainty_columns
+from .tables import (
+    _identity_assertions,
+    _join,
+    _protein_context,
+    _scope,
+    _uncertainty_columns,
+    _unique,
+)
 
 RULE = "ligand_measurement_table@1"
-
-
-def _unique(values):
-    """Keep selection order, including index zero."""
-    return _join(list(dict.fromkeys(v for v in values if v is not None)))
 
 
 def _selected(measurement, endpoint):
@@ -64,12 +66,7 @@ def _comparison(form):
         "unverified_relationship_ids": _join(form["unverified_relationship_ids"]),
         "identity_status": identity["status"],
         "anchors": _join(identity["anchors"]),
-        "identity_assertion_ids": _unique(
-            key
-            for support in identity["support"]
-            for link in support["deck_links"]
-            for key in link["source_assertion_ids"]
-        ),
+        "identity_assertion_ids": _identity_assertions([identity]),
         "site_status": form["site_status"],
         "link_scope": form["link_scope"],
         "site_sources": _unique(s["source"] for s in sites),
@@ -121,19 +118,6 @@ def _copies(cells):
     }
 
 
-def _scope(answer):
-    """Identify the same protein, ligand Deck and native capture across copies."""
-    binding = answer.binding or {}
-    coordinate = binding.get("coordinate") or {}
-    return (
-        answer.subject_ref,
-        binding.get("ligand_deck_snapshot"),
-        "molecule_index" in binding,
-        coordinate.get("tile_ref"),
-        coordinate.get("file_sha256"),
-    )
-
-
 def _forms(answers):
     """Group only copies of the same captured comparison within one reading."""
     groups = {}
@@ -165,7 +149,7 @@ def _site_group(form):
 
 def _rows(answers, endpoint, site, presence):
     for cells in _forms(answers):
-        answer, form = cells[0]
+        _, form = cells[0]
         site_group = _site_group(form)
         if site is not None and site != site_group:
             continue
@@ -180,22 +164,10 @@ def _rows(answers, endpoint, site, presence):
                 continue
         elif presence is not None and copies["presence"] != presence:
             continue
-        binding = answer.binding or {}
-        coordinate = binding.get("coordinate") or {}
         context = {
             **_comparison(form),
             **copies,
-            "reading_status": answer.status,
-            "reading_reason": answer.reason,
-            "protein_indices": _unique(
-                (a.binding or {}).get("molecule_index") for a, _ in cells
-            ),
-            "member_indices": _unique(i for a, _ in cells for i in a.member_indices),
-            "entry": coordinate.get("entry"),
-            "file_sha256": coordinate.get("file_sha256"),
-            "tile_ref": coordinate.get("tile_ref"),
-            "protein_ref": answer.subject_ref,
-            "ligand_deck_snapshot": binding.get("ligand_deck_snapshot"),
+            **_protein_context([a for a, _ in cells]),
             "rule": RULE,
         }
         for m in measurements:

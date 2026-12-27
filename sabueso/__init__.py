@@ -29,6 +29,7 @@ from sabueso.core.ligand_enrichment import enrich_ligand_deck
 from sabueso.core.ligand_plan import plan_ligand_deck
 from sabueso.core.ligand_table import ligand_table
 from sabueso.core.migration import migrate_card, refresh_card
+from sabueso.core.mutation_table import mutation_table
 from sabueso.core.packets import KnowledgePacket, KnowledgeQuery, compose_packet
 from sabueso.core.prediction_confidence import get_prediction_confidence
 from sabueso.core.tables import to_dataframe
@@ -117,6 +118,7 @@ __all__ = [
     "plan_ligand_deck",
     "enrich_ligand_deck",
     "ligand_table",
+    "mutation_table",
     "ambiguity_deck",
     "resolve_disease_card",
     "disease_targets",

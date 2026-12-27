@@ -6,7 +6,8 @@ from copy import deepcopy
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
-from .ligand_table import _scope, _selected, _site_group
+from .ligand_table import _selected, _site_group
+from .tables import _scope
 
 RULE = "ligand_deck_plan@1"
 _PROVIDERS = {"chembl": "ChEMBL", "pdb.ligand": "PDB CCD", "bindingdb": "UniChem"}

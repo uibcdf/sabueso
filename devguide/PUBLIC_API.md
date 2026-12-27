@@ -17,6 +17,10 @@ rebuilds from the recorded source requests under the existing
   [Site mutations](../docs/content/user/bioactivities.md#which-reported-changes-overlap-a-site)
   associate a reported change with overlapping observations through
   `site_mutations`. All three use the protein property API.
+  [Mutation tables](../docs/content/user/bioactivities.md#filter-the-mutation-table)
+  project the detailed reading through `sabueso.mutation_table`,
+  `Card.mutation_table`, `Card.table("site_mutations")` or
+  `proteins.mutation_table` on a Card, Deck or bound query.
 
 - [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
   use `card.get(site_effects=True)` and the corresponding protein shortcuts

@@ -1,5 +1,7 @@
 """Overlap is a statement about positions, independent of assay interpretation."""
 
+from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -8,6 +10,7 @@ import pytest
 import sabueso as sab
 from sabueso._private.smonitor.warnings import EnrichmentFailedWarning
 from sabueso.core.card import Card
+from sabueso.core.errors import ArgumentError
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import (
     bindingdb,
@@ -34,6 +37,140 @@ def protein(accession, client=None):
     return sab.get_card(
         accession, resolver=EntityResolver(client or FixtureUniProtClient())
     )
+
+
+def test_table_has_one_row_per_feature_across_sites_and_public_entry_points():
+    card = protein("P52789")
+    reading = card.proteins.site_mutations(output="both")
+    original = deepcopy(reading)
+    rows = sab.mutation_table(reading)
+    assert len(rows) == 16
+    assert rows == card.mutation_table() == card.to_deck().proteins.mutation_table()
+    assert all(row["change_index"] == i for i, row in enumerate(rows))
+    assert all(row["rule"] == "protein_mutation_table@1" for row in rows)
+    assert all(
+        not isinstance(v, (dict, list, tuple)) for row in rows for v in row.values()
+    )
+    selected = card.mutation_table(site="binding", effect="activity")
+    assert selected == card.table("site_mutations", site="binding", effect="activity")
+    assert selected == card.proteins.mutation_table(site="binding")
+    assert selected == sab.mutation_table([reading, reading], site="binding")
+    assert [r["positions"] for r in selected] == ["209", "657"]
+    assert len(card.mutation_table(effect="activity")) == 3
+    for row in selected:
+        change = reading.value[row["change_index"]]
+        assert row["binding_positions"] == row["positions"]
+        assert row["matched_site_count"] == 2
+        assert set(row["ligand_refs"].split("; ")) == {"chebi:4167", "chebi:61548"}
+        assert row["description"] == "Decreased hexokinase activity."
+        assert row["comparison_status"] == "computed"
+        assert row["protein_ref"] == card.pinned_ref()
+        assert row["source_assertion_ids"] == change["source_assertion_ids"][0]
+        assert set(row["site_assertion_ids"].split("; ")) == {
+            key for s in change["binding_sites"] for key in s["source_assertion_ids"]
+        }
+    assert reading == original
+    assert Card.from_dict(card.to_dict()).mutation_table() == rows
+
+
+def test_activity_filter_keeps_negation_temperature_and_feature_level_references():
+    card = protein("P60174")
+    (row,) = card.mutation_table(effect="activity")
+    assert row["feature_id"] == "VAR_007536"
+    assert row["cross_references"] == "dbSNP:rs121964845"
+    assert (row["original"], row["positions"], row["alternatives"]) == ("E", "105", "D")
+    assert row["topic_rule"] == "mutation_description_topics@1"
+    assert "no effect on triose-phosphate isomerase activity" in row["description"]
+    assert "temperature-dependent" in row["description"]
+    assert (
+        row["description"]
+        == card.proteins.mutation_effects()[row["change_index"]]["annotation"][
+            "description"
+        ]
+    )
+    assert "18562316" in row["pubmed"] and row["eco_codes"] == "ECO:0000269"
+    assert row in card.mutation_table(effect="oligomerization")
+    assert row in card.mutation_table(effect="stability")
+    assert not card.mutation_table(site="binding", effect="activity")
+    assert not protein("P52270").mutation_table()
+
+
+def test_table_requires_detailed_consistent_readings_and_keeps_different_snapshots():
+    card = protein("P60174")
+    reading = card.proteins.site_mutations(output="both")
+    enriched = card.enrich(
+        site_mutations=True, pdbe_kb_client=pdbe_kb.FixturePDBeKBClient()
+    )
+    updated = enriched.proteins.site_mutations(output="both")
+    assert len(sab.mutation_table((reading, updated))) == 16
+    direct = sab.get(
+        "P60174",
+        site_mutations=True,
+        output="both",
+        uniprot_client=FixtureUniProtClient(),
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(),
+    )
+    rows = sab.mutation_table(direct, site="binding")
+    assert [r["positions"] for r in rows] == ["171", "232"]
+    assert [r["matched_site_count"] for r in rows] == [4, 1]
+    assert all(r["site_sources"] == "PDBe-KB" for r in rows)
+    assert not sab.mutation_table([])
+    for invalid in (
+        None,
+        reading.value,
+        card.proteins.mutation_effects(output="both"),
+        replace(reading, selection_rule="unknown"),
+        replace(reading, subject_ref=None),
+    ):
+        with pytest.raises(ArgumentError, match="site_mutations"):
+            sab.mutation_table(invalid)
+    edited = deepcopy(reading)
+    edited.value[0]["annotation"]["description"] = "Different source statement"
+    with pytest.raises(ArgumentError, match="copies disagree"):
+        sab.mutation_table([reading, edited])
+    with pytest.raises(ArgumentError, match="copies disagree"):
+        sab.mutation_table([reading, replace(reading, status="conflicting")])
+    with pytest.raises(ArgumentError, match="copies disagree"):
+        sab.mutation_table([reading, replace(reading, value=reading.value[1:])])
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"site": "linked"},
+        {"site": "binidng"},
+        {"site": False},
+        {"effect": "inhibition"},
+        {"effect": "increased"},
+        {"effect": ["activity"]},
+    ],
+)
+def test_mutation_table_filters_are_scoped_and_checked_before_reading(bad, monkeypatch):
+    card = protein("P52270")
+    family = card.proteins
+    monkeypatch.setattr(family, "site_mutations", lambda **kw: pytest.fail("queried"))
+    with pytest.raises(ArgumentError):
+        family.mutation_table(**bad)
+    with pytest.raises(ArgumentError):
+        card.table("site_mutations", **bad)
+    with pytest.raises(ArgumentError):
+        card.mutation_table(**bad)
+    with pytest.raises(ArgumentError):
+        sab.mutation_table([], **bad)
+
+
+def test_table_options_do_not_change_the_ligand_or_curation_vocabularies():
+    from sabueso._private.argdigest.argument.effect import digest_effect
+
+    card = protein("P52270")
+    for option in ({"output": "both"}, {"return_indices": True}):
+        with pytest.raises(ArgumentError):
+            card.proteins.mutation_table(**option)
+    with pytest.raises(ArgumentError):
+        card.table("ligand_site_links", site="binding")
+    with pytest.raises(ArgumentError):
+        digest_effect("activity")
+    assert digest_effect("inhibition") == "inhibition"
 
 
 def test_two_ligands_per_position_preserve_the_original_effect_and_its_scope():
@@ -204,6 +341,19 @@ def test_unverified_changes_cannot_match_an_equal_number_or_reach_a_native_copy(
         output="both",
     )
     assert indices == [1, 0, 1]
+    valid_row, wrong_row, uncertain_row = sab.mutation_table(copies)
+    assert valid_row["protein_indices"] == valid_row["placed_protein_indices"] == "1; 0"
+    assert valid_row["placement_status"] == "placed"
+    assert valid_row["binding_positions"] == "14"
+    assert valid_row["reading_status"] == "partial"
+    assert sab.mutation_table(copies, site="binding") == [valid_row]
+    for row in (wrong_row, uncertain_row):
+        assert row["comparison_status"] == "not_computed"
+        assert row["positions"] is None and row["source_start"] == 14
+        assert not row["binding_positions"] and not row["placed_protein_indices"]
+        assert row["placement_status"] == "unmapped"
+    assert wrong_row["comparison_reason"] == "original_sequence_mismatch"
+    assert uncertain_row["start_modifier"] == "UNCERTAIN"
     for i, answer in zip(indices, copies, strict=True):
         assert answer.status == "partial"
         valid, mismatch, uncertain = answer.value
@@ -248,6 +398,17 @@ def test_independent_functional_sites_and_ligand_measurements_with_distinct_pins
     )
     answer = card.proteins.site_mutations(ligand_deck=ligands, output="both")
     active, span = answer.value
+    active_row, span_row = sab.mutation_table(answer)
+    assert active_row["active_positions"] == active_row["family_positions"] == "96"
+    assert [active_row] == card.mutation_table(site="active", ligand_deck=ligands)
+    assert active_row in card.proteins.mutation_table(
+        site="family", ligand_deck=ligands
+    )
+    assert span_row["positions"] == "71; 72; 73; 74; 75"
+    assert "CHEMBL5138431" not in str(span_row)
+    assert span_row["ligand_deck_snapshot"] == ligands.snapshot_id()
+    raw = card.proteins.site_mutations(output="both")
+    assert len(sab.mutation_table([answer, raw])) == 4
     assert {"ChEMBL", "BindingDB"} <= {
         c["source"]
         for c in answer.coverage
@@ -280,3 +441,7 @@ def test_independent_functional_sites_and_ligand_measurements_with_distinct_pins
     external = [s for s in answer.sources if s.capture_ref != card.pinned_ref()]
     assert {s.capture_ref for s in external} == {c.pinned_ref() for c in ligands.cards}
     assert all(s.item_indices == (1,) for s in external)
+    assert set(span_row["identity_assertion_ids"].split("; ")) == {
+        s.assertion_id for s in external
+    }
+    assert not active_row["identity_assertion_ids"]

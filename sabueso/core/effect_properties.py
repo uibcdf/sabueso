@@ -336,6 +336,10 @@ def _state(card, report, key, rows, coverage):
 def _site_mutations(card, pin, readings, cite):
     changes = _mutations(card, pin, cite)
     report = readings.report(card, pin, "site_mutations")
+    if report["ligand_deck_snapshot"] is not None:
+        changes = replace(
+            changes, binding={"ligand_deck_snapshot": report["ligand_deck_snapshot"]}
+        )
     coverage = changes.coverage + _coverage(report, "site_mutations")
     if not changes.value:
         return replace(changes, coverage=coverage, selection_rule=site_mutations.RULE)
@@ -362,6 +366,7 @@ def _site_mutations(card, pin, readings, cite):
         status=status,
         coverage=coverage,
         selection_rule=site_mutations.RULE,
+        binding=changes.binding,
     )
 
 

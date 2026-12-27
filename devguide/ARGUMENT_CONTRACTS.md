@@ -107,6 +107,22 @@ captured references. Nonempty lists of bare values or citations and
 answers for other properties are rejected. Empty and unavailable cells
 contribute no measurement rows.
 
+The [mutation table](../docs/content/user/bioactivities.md#filter-the-mutation-table)
+uses `site` for a verified overlap (`binding`, `active`, `family`) and
+`effect` for an indexed description topic (`activity`, `binding`,
+`expression`, `oligomerization`, `stability`). Both default to `None`.
+The caller and the digested `view` on `Card.table("site_mutations")`
+scope these choices. The tested ligand and literature curation
+vocabularies remain separate. `Card.mutation_table` accepts an optional
+`ligand_deck`. The `proteins.mutation_table` shortcut validates filters
+before querying and reserves `return_indices` and `output` for the getter.
+
+`sabueso.mutation_table(mutation_reading, ...)` accepts one detailed
+`site_mutations` answer or the column of answers from one read with
+`output="both"`. A populated answer requires a protein reference and
+`protein_site_mutations@1`. Empty cells yield no rows. Use the original
+answers for coverage and placements.
+
 `Card.plan_ligand_deck()` and `proteins.plan_ligand_deck()` accept
 the same `endpoint` filter and an optional `ligand_refs` selection.
 The latter must identify exact tested forms in the reading. The two

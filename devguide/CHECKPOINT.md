@@ -1,5 +1,40 @@
 # Sabueso — Checkpoint
 
+## Mutation tables and the TcTIM ligand export
+
+The [mutation table](../docs/content/user/bioactivities.md#filter-the-mutation-table)
+applies the [feature rule](DECISIONS.md#keep-each-reported-mutation-intact-in-tables-2026-12-27)
+to a captured Card, a protein query or the detailed answers from one read.
+The [comparisons](../tests/core/test_site_mutations_offline.py) retain
+16 human hexokinase 2 changes. Three descriptions mention activity. Two
+of those features share binding positions, 209 and 657, each with two
+ligands. The human TIM change at 105 retains its statement of no effect,
+temperature dependence and references. The retained TcTIM entry states
+no changes. Synthetic features on two TcTIM copies test the positional
+checks independently of that result.
+
+The [offline example](../examples/user_journeys/README.md#tctim-ligand-report)
+previously displayed the group's site on a BindingDB measurement before
+its tested form had independent chemical support. Both HTML and TSV now
+follow each tested record. In the initial Deck, 17 forms covering 18
+measurements remain unresolved. After supplementation, BindingDB 50597989
+and CHEMBL1161789 each link to BTS. Only the ChEMBL measurement declares
+inhibition. The other 270 tested records have no match among the compared
+sites. The two exports retain the same 510 source measurements, five
+site-only components and four independent BRENDA roles.
+
+Both pages passed an offscreen Qt WebEngine 6.11.2 check of filtering,
+search and expansion to the publication link. The saved data support a
+chemical link to BTS. Assigning an assay result to a particular binding
+site still requires an explicit source.
+
+On 2026-12-27 the Linux Python 3.14 editable run passed 434 offline
+tests in 21 selected modules, strict HTML documentation and the
+repository checks. A separate offline query over TcTIM, human TIM and
+human hexokinase 2 produced 24 features and four binding overlaps. Two
+of the four descriptions mention activity. The DataFrame kept both
+original references and the detailed answers retained the source text.
+
 ## Incremental ligand Decks
 
 The [protein Card and public tool](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck)

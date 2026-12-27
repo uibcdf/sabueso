@@ -52,6 +52,8 @@ tested forms. [Incremental acquisition](CHECKPOINT.md#incremental-ligand-decks)
 retains the original selection and each supplement's outcome. Keep
 the 1SUX placement, the unlinked Kd and the retry of a single missing
 form as controls when extending the comparison.
+The [TcTIM example](../examples/user_journeys/README.md#tctim-ligand-report)
+now shows the initial and supplemented comparisons by exact tested form.
 
 ### Protein sites, ligands and functional consequences
 
@@ -59,6 +61,9 @@ The [site property](../docs/content/user/bioactivities.md#read-binding-sites-by-
 now distinguishes deposited instances, provider records and annotations.
 [Site mutations](CHECKPOINT.md#protein-changes-and-reported-sites)
 connect each retained change to sites on the same canonical reference.
+The [mutation table](../docs/content/user/bioactivities.md#filter-the-mutation-table)
+selects changes by overlapping site and literal description topic.
+Keep conditions, null effects and combinations intact across copies.
 `mutation_effects` indexes mentions and `interface_mutations` exposes
 paired SKEMPI binding data. The local catalytic comparison reader verifies
 a curated pair and its original parameter support. The

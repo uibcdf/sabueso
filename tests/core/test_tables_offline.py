@@ -63,7 +63,14 @@ def _flat(rows):
 
 @pytest.mark.parametrize("view", sorted(v for v in TABLES if v != "ligands"))
 def test_every_view_has_flat_rows(tctim, view):
-    rows = tctim.table(view)
+    card = tctim
+    if view == "site_mutations":
+        # TcTIM has no change declarations in the retained UniProt entry.
+        assert not tctim.table(view)
+        card = sabueso.get_card(
+            "P60174", resolver=EntityResolver(FixtureUniProtClient())
+        )
+    rows = card.table(view)
     assert rows
     assert len({tuple(r) for r in rows}) == 1  # the same columns in every row
     _flat(rows)
