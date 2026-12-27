@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from collections import Counter
 from html import escape
 from pathlib import Path
 
@@ -18,7 +19,8 @@ from sabueso.tools.db import (
 )
 
 
-def read(fixtures):
+def read(fixtures, *, complete=True):
+    fixtures = Path(fixtures)
     molecules = chembl.FixtureChEMBLClient(fixtures)
     card = sab.get_card(
         "P52270",
@@ -44,25 +46,80 @@ def read(fixtures):
         chembl_client=molecules,
         ccd_client=pdb_ccd.FixtureCCDClient(fixtures),
     )
-    return card.ligand_report(deck)
+    reading = card.proteins.ligand_site_links(ligand_deck=deck, output="both")
+    if complete:
+        deck = card.enrich_ligand_deck(
+            deck,
+            plan=sab.plan_ligand_deck(reading),
+            chembl_client=chembl.FixtureChEMBLClient(fixtures / "rhea"),
+            unichem_client=unichem.FixtureUniChemClient(fixtures),
+            ccd_client=pdb_ccd.FixtureCCDClient(fixtures),
+        )
+        reading = card.proteins.ligand_site_links(ligand_deck=deck, output="both")
+    return card.ligand_report(deck), reading
 
 
-def rows(report):
-    """One line per source record, keeping structural-only observations visible."""
+def entries(report, reading):
+    """Show each tested record separately, even when the report groups a molecule."""
+    if (
+        report["card_ref"] != reading.subject_ref
+        or report["ligand_deck_snapshot"] != reading.binding["ligand_deck_snapshot"]
+    ):
+        raise ValueError("The report and comparison must use the same Card and Deck.")
+    names = {i["ligand_ref"]: i["names"] for i in report["items"]}
+    comparisons = {r["molecule_ref"]: r for r in sab.ligand_table(reading)}
+    for form in reading.value:
+        ref = form["molecule_ref"]
+        row = comparisons[ref]
+        key = row["anchors"] if row["identity_status"] == "anchored" else ref
+        sites = form["binding_sites"]
+        status = row["site_status"]
+        yield {
+            "ligand_ref": key,
+            "records": [ref],
+            "names": names.get(key, []),
+            "identity_status": row["identity_status"],
+            "identity_assertions": row["identity_assertion_ids"],
+            "site_status": status,
+            "site_filter": "linked"
+            if sites
+            else "not_linked"
+            if status == "not_linked"
+            else "unresolved",
+            "sites": sites,
+            "measurements": form["ligand_measurements"],
+            "reported_actions": sorted(
+                {
+                    m["reported_action"]["action_type"]
+                    for m in form["ligand_measurements"]
+                    if m["reported_action"]
+                }
+            ),
+        }
     for item in report["items"]:
-        contacts = [
-            f"{s['ligand_ref']} ({', '.join(s['structures'])}) "
-            + ", ".join(map(str, s["positions"] or []))
-            for s in item["sites"]
-        ]
+        if not item["measurements"]:
+            yield {**item, "site_filter": "site_only"}
+
+
+def _contact(site):
+    positions = ", ".join(map(str, site["positions"] or []))
+    label = " · ".join(filter(None, (site["ligand_ref"], site.get("source"))))
+    return f"{label} ({', '.join(site['structures'])}) {positions}"
+
+
+def rows(items):
+    """One line per source record, keeping structural-only observations visible."""
+    for item in items:
         for m in item["measurements"] or [{}]:
             assay, doc = m.get("assay_record") or {}, m.get("document_record") or {}
             yield {
                 "ligand": item["ligand_ref"],
                 "records": " | ".join(item["records"]),
                 "names": " | ".join(item["names"]),
+                "identity_status": item.get("identity_status"),
+                "identity_assertions": item.get("identity_assertions"),
                 "site_status": item["site_status"],
-                "contacts": " | ".join(contacts),
+                "contacts": " | ".join(map(_contact, item["sites"])),
                 "action": (m.get("reported_action") or {}).get("action_type"),
                 "tested_form": m.get("molecule_ref"),
                 "parent": m.get("parent_ref"),
@@ -97,12 +154,16 @@ def _entry(item):
         return "<br>".join(escape(str(v)) for v in values)
 
     records = text(item["records"])
-    sites = text(
-        f"{', '.join(s['structures'])} · {', '.join(map(str, s['positions'] or []))}"
-        for s in item["sites"]
-    )
+    sites = text(map(_contact, item["sites"]))
+    group = item["site_filter"]
+    label = {
+        "linked": "Site linked",
+        "not_linked": "No match in compared sites",
+        "unresolved": item["site_status"].replace("_", " ").capitalize(),
+        "site_only": "Site only",
+    }[group]
     details = []
-    tags = {item["site_status"], *item["reported_actions"]}
+    tags = {group, *item["reported_actions"]}
     for m in item["measurements"]:
         if m["result_status"] == "quantified":
             tags.add(m["type"])
@@ -121,7 +182,8 @@ def _entry(item):
     return (
         f'<tr data-tags="{escape(" ".join(sorted(tags)))}">'
         f"<td><strong>{records}</strong><small>{text(item['names'])}</small></td>"
-        f"<td>{sites or 'No site linked'}</td><td>{text(item['reported_actions']) or '—'}</td>"
+        f'<td><strong class="{group}">{escape(label)}</strong><small>{sites}</small></td>'
+        f"<td>{text(item['reported_actions']) or '—'}</td>"
         f"<td>{''.join(details) or 'No assay linked'}</td></tr>"
     )
 
@@ -175,17 +237,23 @@ def _modulators(report, directory):
     )
 
 
-def export(report, directory):
+def export(report, reading, directory):
     directory.mkdir(parents=True, exist_ok=True)
-    data = list(rows(report))
+    items = sorted(
+        entries(report, reading),
+        key=lambda i: (not i["sites"], not i["reported_actions"], i["records"]),
+    )
+    data = list(rows(items))
     with (directory / "tctim.tsv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=data[0], delimiter="\t")
         writer.writeheader()
         writer.writerows(data)
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    items = sorted(
-        report["items"],
-        key=lambda i: (not i["sites"], not i["reported_actions"], i["records"]),
+    counts = Counter(i["site_filter"] for i in items)
+    summary = (
+        f"{len(reading.value)} tested forms · {sum(bool(r['tested_form']) for r in data)} measurements"
+        f" · {counts['linked']} linked · {counts['unresolved']} unresolved"
+        f" · {counts['site_only']} site only"
     )
     annotations = "".join(
         "<li>"
@@ -198,7 +266,10 @@ def export(report, directory):
         for a in report["annotated_sites"]
     )
     page = (
-        template.replace("<!-- rule -->", escape(report["rule"]))
+        template.replace(
+            "<!-- rule -->", escape(f"{report['rule']} · {reading.selection_rule}")
+        )
+        .replace("<!-- counts -->", summary)
         .replace("<!-- annotations -->", annotations)
         .replace("<!-- modulators -->", _modulators(report, directory))
         .replace("<!-- entries -->", "\n".join(map(_entry, items)))
@@ -211,16 +282,21 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output", type=Path, help="Write HTML and TSV files in this directory."
     )
+    parser.add_argument(
+        "--initial",
+        action="store_true",
+        help="Keep the initial ligand Deck before adding missing records.",
+    )
     args = parser.parse_args()
-    report = read(Path("temp_data"))
-    for item in report["items"]:
+    report, reading = read("temp_data", complete=not args.initial)
+    for item in entries(report, reading):
         if (
             item["sites"]
             or item["reported_actions"]
-            or item["ligand_ref"] in report["by_endpoint"]["Kd"]
+            or any(m["type"] == "Kd" for m in item["measurements"])
         ):
             print(item["records"], item["site_status"], item["reported_actions"])
             for m in item["measurements"]:
                 print(" ", _result(m), m["source"], m["assay"] or m["activity_id"])
     if args.output:
-        export(report, args.output)
+        export(report, reading, args.output)

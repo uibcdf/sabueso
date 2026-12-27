@@ -7,11 +7,26 @@ checkout; its local validation is separate from published-package qualification.
 
 ## TcTIM ligand report
 
-Run `python examples/user_journeys/tctim_ligands.py --output <directory>`
-from the checkout root. Open `tctim.html` to filter sites, actions, measured
-endpoints, assays and publications. The companion `tctim.tsv` retains all
-510 source activity records and five chemical components with only site
-data. Expand **BRENDA enzyme modulators** to inspect four separate
+Run the example twice from the checkout root to compare the initial Deck
+with the same Deck after a supplement from frozen records.
+
+```bash
+results=$(mktemp -d)
+python examples/user_journeys/tctim_ligands.py --initial --output "$results/initial"
+python examples/user_journeys/tctim_ligands.py --output "$results/complete"
+printf '%s\n' "$results"
+```
+
+Open each `tctim.html` and search for `bindingdb:50597989`. Its identity
+is unresolved in the initial Deck. The second run adds the missing
+ChEMBL record and 16 UniChem records. The BindingDB and ChEMBL records
+now both link to BTS. Only the ChEMBL record carries the stated action.
+The two runs preserve all 272 tested records, 510 source measurements
+and five components with site data only. The companion `tctim.tsv`
+retains one line per measurement or site-only component, including
+separate chemical identity, site and activity assertion IDs.
+
+Expand **BRENDA enzyme modulators** to inspect four separate
 inhibitor records. The `tctim_modulators.tsv` export retains the role IDs,
 shared references and source assertion IDs independently of the assays.
 Keep the provider credits in the HTML and the [source notice](../../temp_data/NOTICE.md)

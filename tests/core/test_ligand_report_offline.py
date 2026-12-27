@@ -627,12 +627,15 @@ def test_competing_identifiers_never_transfer_a_site(tc, ligands):
     assert not find(report, BTS_CHEMBL)["sites"]
 
 
-def test_offline_example_exports_both_numeric_and_missing_records(report, tmp_path):
+def test_offline_example_exports_both_numeric_and_missing_records(
+    tc, ligands, report, tmp_path
+):
     import csv
     import runpy
 
     example = runpy.run_path("examples/user_journeys/tctim_ligands.py")
-    example["export"](report, tmp_path)
+    reading = tc.proteins.ligand_site_links(ligand_deck=ligands, output="both")
+    example["export"](report, reading, tmp_path)
     with (tmp_path / "tctim.tsv").open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     assert len(rows) == 515
@@ -640,7 +643,19 @@ def test_offline_example_exports_both_numeric_and_missing_records(report, tmp_pa
     assert {r["endpoint"] for r in rows if r["tested_form"] == MBC} == {"IC50", "Kd"}
     assert all(r["activity_assertions"] for r in rows if r["provider"])
     page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
-    assert page.count("<tr data-tags=") == len(report["items"])
+    assert page.count("<tr data-tags=") == 277
+    assert "1 linked · 17 unresolved" in page
+    pending = [r for r in rows if r["site_status"] == "unresolved_identity"]
+    assert len(pending) == 18 and len({r["tested_form"] for r in pending}) == 17
+    assert all(not r["contacts"] and not r["site_assertions"] for r in pending)
+    (bdb,) = [r for r in pending if r["tested_form"] == "bindingdb:50597989"]
+    assert bdb["records"] == bdb["ligand"] == bdb["tested_form"]
+    assert not bdb["action"] and not bdb["names"] and not bdb["identity_assertions"]
+    assert [r["tested_form"] for r in rows if r["site_status"] == "linked"] == [
+        BTS_CHEMBL
+    ]
+    with pytest.raises(ValueError, match="same Card and Deck"):
+        list(example["entries"]({**report, "ligand_deck_snapshot": None}, reading))
     assert "CHEMBL5138431" in page and "19733070" in page
     assert "protein_ligand_report@1" in page and "BRENDA enzyme modulators" not in page
 
@@ -653,7 +668,7 @@ def test_example_keeps_brenda_roles_separate_from_assay_and_site_indices(
     from copy import deepcopy
 
     example = runpy.run_path("examples/user_journeys/tctim_ligands.py")
-    enriched = example["read"](DATA)
+    enriched, reading = example["read"](DATA, complete=False)
     # A new Card must pin site declarations to its own snapshot.
     assert enriched["card_ref"] != report["card_ref"]
     expected = deepcopy(report["items"])
@@ -668,7 +683,7 @@ def test_example_keeps_brenda_roles_separate_from_assay_and_site_indices(
     assert enriched["items"] == expected
     for key in ("by_action", "by_endpoint"):
         assert enriched[key] == report[key]
-    example["export"](enriched, tmp_path)
+    example["export"](enriched, reading, tmp_path)
     with (tmp_path / "tctim_modulators.tsv").open(
         encoding="utf-8", newline=""
     ) as stream:
@@ -680,6 +695,38 @@ def test_example_keeps_brenda_roles_separate_from_assay_and_site_indices(
     page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
     assert "protein_ligand_report@2" in page and "BRENDA enzyme modulators (4)" in page
     assert "https://pubmed.ncbi.nlm.nih.gov/15321726/" in page
+
+
+def test_example_completes_exact_records_and_separates_actions(tmp_path):
+    import csv
+    import runpy
+
+    example = runpy.run_path("examples/user_journeys/tctim_ligands.py")
+    report, reading = example["read"](DATA)
+    example["export"](report, reading, tmp_path)
+    with (tmp_path / "tctim.tsv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    assert len(rows) == 515
+    assays = [r for r in rows if r["tested_form"]]
+    assert len({r["relationship"] for r in assays}) == 510
+    assert Counter(r["site_status"] for r in assays) == {"linked": 2, "not_linked": 508}
+    assert sum(r["result"] == "not_determined" for r in assays) == 185
+    assert all(r["identity_assertions"] for r in assays)
+    linked = [r for r in assays if r["site_status"] == "linked"]
+    assert {r["tested_form"]: r["action"] for r in linked} == {
+        "bindingdb:50597989": "",
+        BTS_CHEMBL: "INHIBITOR",
+    }
+    assert all(BTS in r["contacts"] and "71, 75, 102" in r["contacts"] for r in linked)
+    assert all(r["site_assertions"] and r["activity_assertions"] for r in linked)
+    assert all(not r["contacts"] for r in assays if r["site_status"] == "not_linked")
+    page = (tmp_path / "tctim.html").read_text(encoding="utf-8")
+    assert (
+        "272 tested forms · 510 measurements · 2 linked · 0 unresolved · 5 site only"
+        in page
+    )
+    assert "protein_ligand_site_links@1" in page
+    assert page.count("<tr data-tags=") == 277
 
 
 def test_binding_sites_keep_instance_contacts_and_assay_support_separate(tc, ligands):
