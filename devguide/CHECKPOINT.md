@@ -1,5 +1,34 @@
 # Sabueso — Checkpoint
 
+## Incremental ligand Decks
+
+The [protein Card and public tool](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck)
+now acquire a scoped supplement under the [identity and history rule](DECISIONS.md#enrich-a-ligand-deck-by-exact-molecular-identity-2026-12-27).
+The saved TcTIM example starts with one BTS Card. Asking for affinity
+adds six Cards. Repeating the request keeps the same snapshot. The
+[acquisition controls](../tests/core/test_ligand_enrichment_offline.py)
+verify two successive additions of support to BTS, retention of the
+mass disagreement, a failed request followed by a selective retry and
+reopening in JSONL, SQLite and KnowledgeStore. Synthetic substitutions
+of ChEMBL and CCD records fail before they can enter the Deck.
+
+The [larger control](../tests/core/test_ligand_report_offline.py) starts
+with 261 Cards. Sixteen BindingDB lookups support 15 existing molecules.
+The first ChEMBL capture lacks CHEMBL5172018. Only that exact form
+is requested from the second capture. The [1SUX control](../tests/core/test_ligand_site_placement_offline.py)
+also acquires the 17 records in one supplement. Both paths keep 262
+distinct molecular Cards, 272 tested records and 510 measurements.
+Only two tested records link to a reported site in this comparison.
+
+On 2026-12-27 the Linux Python 3.14 editable run passed 432 offline
+tests in 21 selected modules, strict HTML documentation, schema,
+property census, sources, dependency and shared data checks.
+An independent replay outside the checkout reproduced the same Deck
+from the direct call and a JSON plan. The comparison remains scoped
+to captured responses. For another protein revision or a native
+coordinate reading, review a new plan on its own Card before acquiring
+records. Keep original runtime traces separately.
+
 ## Selective ligand Deck planning
 
 The [preview](../docs/content/user/bioactivities.md#plan-a-ligand-deck-before-fetching-records)

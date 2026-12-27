@@ -86,6 +86,7 @@ class Deck:
         self.meta = meta or {}
         self.cards = cards or []
         self._acquisition_trace = None
+        self._prior_acquisition_traces = []
         self._native_query_input = None
         self._coordinate_reference = None
         self._coordinate_reference_status = None
@@ -220,6 +221,18 @@ class Deck:
         from copy import deepcopy
 
         return deepcopy(self._acquisition_trace)
+
+    @property
+    def acquisition_traces(self) -> List[Dict[str, Any]]:
+        """Available runtime traces in order, including earlier ligand acquisitions.
+
+        Save these separately. Reopening a Deck restores its scientific
+        history but cannot recreate observations of runtime source access.
+        """
+        traces = deepcopy(self._prior_acquisition_traces)
+        if self._acquisition_trace is not None:
+            traces.append(self.acquisition_trace)
+        return traces
 
     @arg_digest()
     def explore(self, skip_digestion=False):

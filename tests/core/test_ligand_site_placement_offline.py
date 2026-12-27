@@ -654,13 +654,14 @@ def test_full_comparison_keeps_the_dissociation_measurement_without_a_link(curre
         ccd_client=pdb_ccd.FixtureCCDClient(DATA),
     )
     initial = current.proteins.ligand_site_links(ligand_deck=base, output="both")
-    extra = sab.ligand_deck(
+    full = sab.enrich_ligand_deck(
         current,
-        ligand_refs=initial.binding["missing_ligand_refs"],
+        base,
+        plan=sab.plan_ligand_deck(initial),
         chembl_client=chembl.FixtureChEMBLClient(DATA / "rhea"),
         unichem_client=unichem.FixtureUniChemClient(DATA),
     )
-    full = Deck([*base.cards, *extra.cards])
+    assert len(full.cards) == len(set(full.ids())) == 262
     (answer,) = _bound(current, full, "1SUX", [0]).proteins.ligand_site_links(
         output="both"
     )

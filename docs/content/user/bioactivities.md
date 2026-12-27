@@ -555,20 +555,6 @@ The saved Kd of 10.4 µM has no linked site among the six checked
 components. The plan reports `compared` for this question while
 `reading_status` remains `partial` for the protein as a whole.
 
-If you already have the small `chosen` Deck above, supply it when
-planning. BTS already has chemical support, leaving six more records.
-Keep the existing Cards when reading the supplement.
-
-```python
-from sabueso.core.deck import Deck
-
-plan = card.plan_ligand_deck(ligand_deck=chosen, endpoint="affinity")
-if plan["acquire"] is not None:
-    extra = sab.ligand_deck(card, **plan["acquire"])
-    combined = Deck([*chosen.cards, *extra.cards])
-    print(card.plan_ligand_deck(ligand_deck=combined, endpoint="affinity")["status"])
-```
-
 Use `ligand_refs="bindingdb:50597989"` to focus on an exact tested
 record. The planner adds any missing site components needed to compare
 it. Omit both filters to consider all supported measurements. See
@@ -585,6 +571,64 @@ If the protein lacks a usable site record, check
 `card.plan_enrichment(ligand_site_links=True)` before requesting additional
 protein data. Select individual deposits separately for contact instances.
 The detailed answer still lists all `missing_ligand_refs` in its binding.
+
+### Enrich an existing ligand Deck
+
+Start with the small `chosen` Deck [built for this protein](#which-tested-ligands-have-a-reported-binding-site).
+To check affinity, keep its chemical identities and request only the
+missing records. The original protein Card and ligand Deck stay unchanged.
+
+```python
+combined = card.enrich_ligand_deck(chosen, endpoint="affinity")
+for row in card.ligand_table(ligand_deck=combined, endpoint="affinity"):
+    print(row["molecule_ref"], row["normalized"], row["site_status"])
+```
+
+In the saved TcTIM example BTS already has chemical support. Sabueso
+requests one ChEMBL record and five CCD components. The resulting Deck
+has seven Cards. Repeating the same call on `combined` makes no requests
+and keeps its snapshot ID.
+
+To review the cost first, use this equivalent workflow on `chosen`.
+
+```python
+plan = card.plan_ligand_deck(ligand_deck=chosen, endpoint="affinity")
+print(plan["records_by_source"])
+combined = sab.enrich_ligand_deck(card, chosen, plan=plan)
+remaining = card.plan_ligand_deck(ligand_deck=combined, endpoint="affinity")
+print(remaining["status"], remaining["acquire"])
+```
+
+Pass an endpoint, exact tested `ligand_refs`, or both. To consider
+**all** measurements, first review a plan made without filters, then
+pass that plan alone. Sabueso checks the plan against the current
+protein and Deck before consulting a source. After changing either
+input, plan again. Keep the protein revision used for any explicit
+ligand selection.
+
+When a new record supports the same standard InChIKey, its assertions
+join the existing Card at the same index. Distinct molecules append
+to the Deck. Individual assay records remain separate. A missing
+record, a failed request or an unresolved identity can leave a gap.
+Retry on the returned Deck to reuse successful lookups.
+
+Inspect the initial selection and source outcomes in `chosen.meta`.
+Each attempted supplement adds an operation, even if it returned no
+usable records. Its `changes` list gives the member index and the
+previous, acquired and resulting Card references.
+
+```python
+for step in combined.meta.get("operations", []):
+    if step["operation"] == "enrich_ligand_deck":
+        details = step["parameters"]
+        print(details["selection"]["records"], details["sources"])
+        print(details["unanchored"], details["changes"])
+```
+
+The operations survive saving and reopening. To retain the actual
+source accesses, save `combined.acquisition_traces` separately as JSON.
+It includes only the runtime traces available in memory. Reopening a
+saved Deck starts with an empty trace list.
 
 ### Filter the ligand table
 

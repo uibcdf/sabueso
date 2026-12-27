@@ -48,9 +48,10 @@ filters by endpoint, reported site, verified form and deposited contact
 without multiplying source measurements across copies. The
 [ligand Deck plan](CHECKPOINT.md#selective-ligand-deck-planning) now
 previews the outstanding chemical records for selected endpoints or
-tested forms. Keep the 1SUX test and the unlinked Kd as controls.
-When extending this workflow, keep the original ligand Deck and the
-outcomes of each requested supplement available for review.
+tested forms. [Incremental acquisition](CHECKPOINT.md#incremental-ligand-decks)
+retains the original selection and each supplement's outcome. Keep
+the 1SUX placement, the unlinked Kd and the retry of a single missing
+form as controls when extending the comparison.
 
 ### Protein sites, ligands and functional consequences
 

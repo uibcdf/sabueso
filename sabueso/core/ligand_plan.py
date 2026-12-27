@@ -108,8 +108,9 @@ def plan_ligand_deck(
     Pass a detailed ligand_site_links answer or its column from one reading.
     Limit the scope to an endpoint or exact tested records. A column returns
     one plan per distinct capture, including the contributing molecule indices.
-    If ``plan["acquire"]`` contains a request, use
-    ``ligand_deck(card, **plan["acquire"])`` on the same protein Card.
+    For an existing Deck use ``enrich_ligand_deck(card, deck, plan=plan)``.
+    For a first acquisition use ``ligand_deck(card, **plan["acquire"])``
+    only when the plan contains a request.
     Planning leaves the reading unchanged.
     """
     scalar = not isinstance(ligand_reading, (list, tuple))

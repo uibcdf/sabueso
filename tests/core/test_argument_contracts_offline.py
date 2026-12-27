@@ -13,6 +13,7 @@ import pytest
 
 from sabueso import (
     ambiguity_deck,
+    enrich_ligand_deck,
     extract_literature_mentions,
     get_card,
     ligand_deck,
@@ -146,6 +147,7 @@ PUBLIC_TOOLS = [
     resolve_protein_card,
     resolve_molecule_card,
     ligand_deck,
+    enrich_ligand_deck,
     ambiguity_deck,
     Card.bioactivities,
     Card.add_literature_assertion,

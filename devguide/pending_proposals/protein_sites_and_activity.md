@@ -36,6 +36,9 @@ while keeping each source measurement once across selected proteins.
 The [ligand Deck preview](../CHECKPOINT.md#selective-ligand-deck-planning)
 identifies the records needed for unresolved comparisons by endpoint
 and tested form before an explicit chemical lookup.
+[Incremental acquisition](../../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck)
+updates the corresponding molecular Cards in a new Deck and preserves
+each attempted supplement across reopening.
 [Ligand effects](../../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with its own assay or participant constants and
 display independently supported sites at ligand scope. The TcTIM control

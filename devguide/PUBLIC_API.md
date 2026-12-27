@@ -601,6 +601,11 @@ not promise card enrichment, live availability or public-package delivery.
   ligands and measured molecules. Use [`ligand_refs`](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
   for exact tested ChEMBL forms, BindingDB monomers and eligible CCD
   components. Each selected monomer requests a UniChem source lookup.
+- `sabueso.enrich_ligand_deck(protein_card, ligand_deck, ...)` and
+  `protein_card.enrich_ligand_deck(ligand_deck, ...)` return a new Deck
+  with the [selected missing identities](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck).
+  Inspect the source outcomes of each supplement in `meta["operations"]`.
+  `Deck.acquisition_traces` gives the available runtime sidecars in order.
 - `sabueso.expand(card, predicate, limit=50, options=None, terms=None)`: a deck of the
   cards of the entities a card relates to by a predicate, or several
   (`relationship_expansion@1`, #91). Also `Card.expand` and `Deck.expand`.

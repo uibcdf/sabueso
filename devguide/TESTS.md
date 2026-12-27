@@ -1,5 +1,19 @@
 # Sabueso — Tests and Quality Gates
 
+## Incremental ligand Decks
+
+Run the [supplement tests](../tests/core/test_ligand_enrichment_offline.py)
+with the selective planning controls below, molecular identity,
+enrichment, acquisition, Deck metadata and membership tests. Verify
+exact requests and the absence of calls on a repeat, a stale plan
+or damaged support. Check the original pins, independent runtime
+traces, a shared BTS anchor, conflicting field values, missing records,
+partial batches, substituted native IDs, retry after reopening and
+JSONL, SQLite and KnowledgeStore persistence. The full TcTIM comparison
+must keep 262 Cards for 278 references, two linked tested records and
+510 measurements. Check both the two-step supplement and the single
+supplement with 1SUX placement.
+
 ## Selective ligand Deck planning
 
 Run [ligand reports](../tests/core/test_ligand_report_offline.py),

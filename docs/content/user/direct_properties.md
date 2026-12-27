@@ -157,8 +157,9 @@ To [preview missing chemical records](bioactivities.md#plan-a-ligand-deck-before
 from these same answers, use `sab.plan_ligand_deck(answers, endpoint="affinity")`.
 The result lists one plan per distinct capture with the contributing
 `protein_indices`. A bound query also offers `query.proteins.plan_ligand_deck()`.
-If acquiring a supplement on a separately built Card, plan again on that
-Card to respect its own source coverage.
+To [enrich an existing ligand Deck](bioactivities.md#enrich-an-existing-ligand-deck),
+plan on the protein Card that supplies its chemical references. A native
+reading may have a different capture or file scope.
 
 For per-copy details, inspect `ligand_copies["matches"]` on each
 tested form in an answer's `value`.

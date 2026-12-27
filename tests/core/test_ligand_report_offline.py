@@ -140,10 +140,14 @@ def test_plan_supplements_only_outstanding_exact_forms(tc, ligands):
     one = tc.plan_ligand_deck(ligand_deck=ligands, ligand_refs="bindingdb:50597989")
     assert one["acquire"]["ligand_refs"] == ["bindingdb:50597989"]
     assert one["records_by_source"] == {"UniChem": 1}
-    extra = sab.ligand_deck(
-        tc, **one["acquire"], unichem_client=unichem.FixtureUniChemClient(DATA)
+    combined = sab.enrich_ligand_deck(
+        tc, ligands, plan=one, unichem_client=unichem.FixtureUniChemClient(DATA)
     )
-    combined = Deck([*ligands.cards, *extra.cards])
+    assert combined.ids() == ligands.ids()
+    assert ligands.snapshot_id() == plan["ligand_deck_snapshot"]
+    assert combined.meta["operations"][-1]["parameters"]["selection"]["records"] == [
+        "bindingdb:50597989"
+    ]
     done = tc.plan_ligand_deck(
         ligand_deck=combined, ligand_refs=["bindingdb:50597989", BTS_CHEMBL]
     )
@@ -320,13 +324,24 @@ def test_tctim_links_the_exact_tested_form_before_reporting_sites(tc, ligands):
     assert (
         not partial["binding_sites"] and partial["site_status"] == "unresolved_identity"
     )
-    extra = sab.ligand_deck(
+    reviewed = sab.plan_ligand_deck(answer)
+    partial = sab.enrich_ligand_deck(
         tc,
-        ligand_refs=missing,
-        chembl_client=chembl.FixtureChEMBLClient(DATA / "rhea"),
+        ligands,
+        plan=reviewed,
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
         unichem_client=unichem.FixtureUniChemClient(DATA),
     )
-    complete = Deck([*ligands.cards, *extra.cards])
+    step = partial.meta["operations"][-1]["parameters"]
+    assert len(step["changes"]) == 15
+    assert step["sources"][0]["status"] == "not_found"
+    assert step["sources"][1]["found"] == 16
+    remaining = tc.plan_ligand_deck(ligand_deck=partial)
+    assert remaining["acquire"]["ligand_refs"] == ["chembl:CHEMBL5172018"]
+    complete = tc.enrich_ligand_deck(
+        partial, plan=remaining, chembl_client=chembl.FixtureChEMBLClient(DATA / "rhea")
+    )
+    assert len(complete.cards) == len(set(complete.ids())) == 262
     result = tc.proteins.ligand_site_links(ligand_deck=complete, output="both")
     assert result.status == "known" and result.binding["missing_ligand_refs"] == []
     assert len(result.value) == 272

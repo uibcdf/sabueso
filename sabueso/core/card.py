@@ -1374,11 +1374,21 @@ class Card:
         """Preview the missing chemical records for a protein's site comparisons.
 
         Optionally select an endpoint or exact tested forms and supply an
-        existing ligand Deck. Only an explicit call to ligand_deck fetches records.
+        existing ligand Deck. Fetch records explicitly with ligand_deck or
+        enrich_ligand_deck.
         """
         return self.proteins.plan_ligand_deck(
             ligand_deck=ligand_deck, endpoint=endpoint, ligand_refs=ligand_refs
         )
+
+    def enrich_ligand_deck(self, ligand_deck, **options):
+        """Return a new ligand Deck for a plan, endpoint or exact tested records.
+
+        See `sabueso.enrich_ligand_deck` for source clients and request scope.
+        """
+        from .ligand_enrichment import enrich_ligand_deck
+
+        return enrich_ligand_deck(self, ligand_deck, **options)
 
     @arg_digest()
     def ligand_table(

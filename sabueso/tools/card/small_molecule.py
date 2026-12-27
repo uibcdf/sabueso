@@ -717,6 +717,34 @@ def _notes(structure_ligands: str | None) -> List[str]:
     return []
 
 
+def _record_outcome(name, requested, field, response):
+    """Check both the batch keys and the native record IDs before mapping."""
+    found = response.get(field)
+    if not isinstance(found, dict) or not set(found) <= set(requested):
+        raise SchemaError(f"{name} returned an invalid ligand selection.")
+    key = "molecule_chembl_id" if name == "ChEMBL" else "id"
+    for code, identity in found.items():
+        if name == "PDB CCD" and isinstance(identity, dict):
+            identity = identity.get("chem_comp")
+        if not isinstance(identity, dict) or identity.get(key) != code:
+            raise SchemaError(f"{name} ligand record disagrees with its requested ID.")
+    missing = sorted(set(requested) - found.keys())
+    declared = response.get("missing", missing)
+    if (
+        not isinstance(declared, (tuple, list))
+        or not all(isinstance(code, str) for code in declared)
+        or sorted(declared) != missing
+    ):
+        raise SchemaError(f"{name} returned inconsistent missing ligand IDs.")
+    return {
+        "source": name,
+        "status": "not_found" if not found else "partial" if missing else "added",
+        "requested": len(requested),
+        "found": len(found),
+        "missing": missing,
+    }
+
+
 def _selected_monomers(client, monomers):
     """Request exactly the selected monomers, retaining direct UniChem support."""
     from sabueso.mappings.bindingdb import monomer_identity_problem
@@ -857,21 +885,7 @@ def ligand_deck(
                  "detail": str(exc)}
             )  # fmt: skip
             continue
-        if ligand_refs is not None and not set(response.get(field) or {}) <= set(
-            requested
-        ):
-            raise SchemaError(
-                "Ligand response includes records outside the requested selection."
-            )
-        sources.append(
-            {
-                "source": name,
-                "status": "added",
-                "requested": len(requested),
-                "found": len(response.get(field) or {}),
-                "missing": response.get("missing", []),
-            }
-        )
+        sources.append(_record_outcome(name, requested, field, response))
         if name == "ChEMBL":
             chembl = response
         else:

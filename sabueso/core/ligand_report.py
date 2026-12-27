@@ -12,6 +12,7 @@ from sabueso.mappings.molecule_identity import (
 )
 
 from .errors import ArgumentError
+from .ligand_enrichment import acquisitions
 from .ligand_sites import _structure_statements
 from .source_assertion_store import generate_source_assertion_id
 
@@ -61,13 +62,14 @@ def _identity_links(deck, *, include_bindingdb=False):
     links = defaultdict(list)
     if deck is None:
         return links
-    selection = deck.meta.get("selection")
     selected = set()
-    if (
-        isinstance(selection, dict)
-        and selection.get("rule") == "selected_ligand_records@2"
-    ):
-        selected.update(selection["records"])
+    for intake in acquisitions(deck):
+        selection = intake.get("selection")
+        if (
+            isinstance(selection, dict)
+            and selection.get("rule") == "selected_ligand_records@2"
+        ):
+            selected.update(selection["records"])
     for member, molecule in enumerate(deck.cards):
         anchor = (molecule.id or "").removeprefix("sabueso:small_molecule:")
         if not anchor.startswith("inchikey:") or not is_standard_inchikey(anchor[9:]):
@@ -387,7 +389,11 @@ def ligand_report(card, deck):
             **extra,
             "card_ref": card.pinned_ref(),
             "ligand_deck_snapshot": deck.snapshot_id() if deck is not None else None,
-            "identity_sources": deck.meta.get("sources", [])
+            "identity_sources": [
+                outcome
+                for intake in acquisitions(deck)
+                for outcome in intake.get("sources", [])
+            ]
             if deck is not None
             else [],
             "canonical_reference": sites["canonical_reference"],

@@ -125,6 +125,19 @@ supplies `acquire=None` when no scoped request is available. Otherwise
 `acquire` holds nonempty exact `ligand_refs` and `structure_ligands="all"`
 for the explicit call on that protein Card.
 
+`sabueso.enrich_ligand_deck(protein_card, ligand_deck, ...)` accepts a
+Deck from `ligand_deck` with one Card per anchor. The Card method delegates
+to the same checked function. Select an `endpoint`, tested `ligand_refs`
+or their intersection. Alternatively supply a single `plan` from the
+same Card and Deck, including for a selection without filters. The
+preview is recomputed locally. Reject changed requests, stale inputs
+and a plan mixed with filters before any chemical lookup. Ignore only
+the member and molecule display indices when matching the preview.
+Prior explicit selections must belong to this protein revision.
+Each of `chembl_client`, `ccd_client` and `unichem_client` is optional.
+No lookup by full key is added. An empty request produces a detached
+Deck with its original snapshot, without an additional operation.
+
 `Tile.interface(interface_id)` accepts a positive integer or the canonical
 decimal string returned by the assembly report. Booleans, signs, leading
 zeros and fractional values are refused. The shared `interface_id`

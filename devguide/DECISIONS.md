@@ -1,5 +1,31 @@
 # Sabueso — Decision Log
 
+## Enrich a ligand Deck by exact molecular identity (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`ligand_deck_enrichment@1` applies the [local comparison plan](#plan-the-chemical-records-for-one-site-comparison-2026-12-27)
+to a retained protein ligand Deck. Require a scoped request or an
+explicit plan. Recompute the selection on the Card and Deck that will
+receive the result. A general Deck assembled by concatenation lacks
+the acquisition context needed for this operation.
+
+Keep existing positions and append new molecules. When both Cards
+have independent support for the same full standard InChIKey, retain
+all their assertions and relationship support. Resolve the affected
+fields again under the member's selection rules. Conflicting source
+values remain visible. Different observations that cannot coexist
+under a single assertion ID fail the operation without changing the
+input. Never merge assay rows by chemical identity.
+
+Keep the initial acquisition metadata, including its selection policy
+and exclusions, in place. Record each supplement in the Deck operation
+history with its protein pin, input and supplement snapshots, filters,
+records, provider outcomes, unresolved identities and member revisions.
+Preserve historical Decks that identify the original protein only by
+stable ID. Require an exact match for every recorded selection pin.
+Keep runtime traces outside this scientific history. An unsuccessful
+attempt and an empty plan must stay distinguishable after reopening.
+
 ## Plan the chemical records for one site comparison (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

@@ -263,6 +263,19 @@ def _resolve(card, changed):
             card.quality.pop(kind, None)
 
 
+def add_ligand_support(card, piece):
+    """Add a ligand supplement to a detached member with the same verified key."""
+    anchor, _, _ = _context(card)
+    if card.id != piece.id or _context(piece)[0] != anchor:
+        raise StorageError("A ligand supplement cannot change molecular identity.")
+    facts = piece.source_assertion_store.to_list()
+    for fact in facts:
+        card.source_assertion_store.add(fact)
+    for relation in piece.relationships("same_as"):
+        card.relationship_store.add(relation)
+    _resolve(card, facts)
+
+
 def _read(key, anchor, links, clients):
     from sabueso.tools.card.small_molecule import (
         _clients,

@@ -97,6 +97,24 @@ assertion pins. Supply a ligand Deck explicitly. The getter only plans
 missing identity lookups. Its enrichment flag requests PDBe-KB, ChEMBL
 and BindingDB on the protein. Request RCSB entries separately.
 
+### Supplement a ligand Deck
+
+The [incremental operation](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck)
+uses the ordinary selective ligand acquisition with the current
+comparison plan. Check the returned batch keys and each native ChEMBL
+`molecule_chembl_id` or CCD `chem_comp.id` against the requested IDs.
+Compute missing records from the batch and verify any supplied missing
+list. Report empty batches as `not_found`, incomplete batches as
+`partial` and connector failures as `error`. A retrieved record can
+still lack a standard InChIKey. Keep that outcome in `unanchored`.
+
+Read the original `sources` and each supplement's outcomes in order
+for the ligand report. Preserve explicit BindingDB selections from
+every step when checking their UniChem support. Only a new acquisition
+produces a runtime `Deck.acquisition_trace` for its result. In memory,
+`Deck.acquisition_traces` carries the available earlier traces and the
+new one. Save the sidecars separately. Loading a Deck starts with none.
+
 ### Select a BindingDB monomer
 
 In `sabueso.ligand_deck`, preflight the entire `ligand_refs` selection
