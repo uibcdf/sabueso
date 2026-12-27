@@ -2,6 +2,16 @@
 
 ## Explain compound recognition on each native copy (2026-12-26)
 
+With a verified coordinate reference, explain the first unresolved
+copy of the requested CCD component before a generic gap on another
+compound. Otherwise report the first gap in molecule order. Preserve
+that order in the results and identify the explanatory copy with
+`reason_molecule_index`. This affects the diagnostic only. A different
+deposited code alone cannot prove that an unverified graph differs.
+Keep the original blocking `struct_conn` rows on the rejection. Recorda
+retains bounded samples of connection IDs, types, alternate IDs and
+missing atom names. See the [original cases](CHECKPOINT.md#deposited-ligand-recognition).
+
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), use
 `compound_copy_recognition@1` in direct queries, native Deck inventory,
 captured getters and whole-molecule selection. Keep the native chemistry

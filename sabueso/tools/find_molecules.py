@@ -158,6 +158,7 @@ def _compound(card, graphs, deposited, *, cid=None):
         if "component_id" in part
     }
     unresolved = {}
+    component_gap = None
     evidence = {}
     row["chemical_checks"] = []
     for check in graphs():
@@ -199,6 +200,8 @@ def _compound(card, graphs, deposited, *, cid=None):
         if gap:
             summary.update(matched=None, reason=gap)
             unresolved[i] = dict(summary)
+            if declaration and component_gap is None:
+                component_gap = i
             if "component_rejection" in assessment:
                 unresolved[i]["component_rejection"] = assessment["component_rejection"]
         else:
@@ -213,9 +216,13 @@ def _compound(card, graphs, deposited, *, cid=None):
             )
         )
     if unresolved:
+        # Explain the requested CCD component first. Keep all gaps on the
+        # native axis, including earlier copies that could not be compared.
+        first = component_gap if component_gap is not None else next(iter(unresolved))
         row.update(
             status="partial" if row["molecule_indices"] else "unresolved",
-            reason=next(iter(unresolved.values()))["reason"],
+            reason=unresolved[first]["reason"],
+            reason_molecule_index=first,
             unresolved_indices=list(unresolved),
             gaps=list(unresolved.values()),
         )
@@ -289,10 +296,18 @@ def _lookup(
 
 def _gap_summary(gap):
     rejection = gap.get("component_rejection", {})
-    return {
+    summary = {
         **_fields(gap, "molecule_index", "reason", "recognition_basis"),
         **_fields(rejection, "component_id", "label_asym_id", "file_sha256", "fields"),
     }
+    for key in ("alternate_ids", "atoms", "connection_types"):
+        if key in rejection:
+            summary[key] = _sample(rejection[key])
+    if "external_connections" in rejection:
+        summary["connection_ids"] = _sample(
+            rejection["external_connections"], lambda connection: connection.get("id")
+        )
+    return summary
 
 
 def _selector_summary(row):
@@ -302,6 +317,7 @@ def _selector_summary(row):
             "basis",
             "status",
             "reason",
+            "reason_molecule_index",
             "tile_ref",
             "card_ref",
             "coordinate_status",
@@ -380,6 +396,9 @@ def find_molecules(
     With output="value", an unmatched explicit selector raises ArgumentError.
     Use output="both" to inspect the status and binding of each selector,
     including partial unions, or output="source" for supporting citations.
+    For a compound gap, reason_molecule_index identifies the copy behind
+    the selector's reason. A gap in the requested CCD component takes
+    priority over an unrelated incomplete graph.
     Selection on local attributes alone has no source citations.
     Set return_recorda=True to also return the operation record.
     """

@@ -92,7 +92,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 2 / 0 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | 1 / 1 | none declared | 0 / 0 |
 | [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/) | 1 / 1 | `q_biolip` | 0 / 0 |
-| [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 61 / 0 |
+| [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 67 / 0 |
 | [Reactome](https://reactome.org/) | 1 / 1 | `reactome` | 0 / 0 |
 | [Repository for Orthosteric and Allosteric Design (ROAD)](https://github.com/WeiVen-Tee/ROAD-database) | 1 / 1 | `road` | 0 / 0 |
 | [Rhea](https://www.rhea-db.org/) | 1 / 2 | `rhea` | 7 / 0 |
@@ -112,7 +112,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [WikiPathways](https://www.wikipathways.org/) | 1 / 1 | none declared | 1 / 0 |
 | [WormBase ParaSite](https://parasite.wormbase.org/) | 2 / 1 | none declared | 0 / 0 |
-| [wwPDB Chemical Component Dictionary](https://www.wwpdb.org/data/ccd) | 1 / 0 | none declared | 12 / 0 |
+| [wwPDB Chemical Component Dictionary](https://www.wwpdb.org/data/ccd) | 1 / 0 | none declared | 18 / 0 |
 
 See [data sources](data_sources.md) for scientific scopes, access requirements
 and recorded terms, and [scientific journeys](journeys.md) for bounded

@@ -2,6 +2,13 @@
 
 ## Deposited component correspondence
 
+Include the [original ligand limits](../tests/core/test_deposited_copy_limits_offline.py).
+Check both alternates in 4W55 and its unaffected EPE. In 1U19 check
+all six external links and both incomplete PLM copies. Verify the
+explanatory index in the PLM selector, the value-only diagnostic and
+the bounded details after reopening Recorda. MolSysMT's cross-chain
+covalent bond warnings are expected for the original 1U19 model.
+
 Run the [native recognition tests](../tests/core/test_native_recognition_offline.py)
 with the deposited component controls. Compare the recognition rule,
 chosen basis, local chemistry and source scope across direct reads,

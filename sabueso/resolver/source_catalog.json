@@ -6362,7 +6362,13 @@
       "temp_data/pdb_ccd/GOL.json",
       "temp_data/pdb_ccd/HEX.json",
       "temp_data/pdb_ccd/PEG.json",
-      "temp_data/pdb_ccd/PGE.json"
+      "temp_data/pdb_ccd/PGE.json",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/3H0.cif",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/3H0.json",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/EPE.json",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/PLM.cif",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/PLM.json",
+      "temp_data/rcsb_ligand_limits/pdb_ccd/RET.json"
      ],
      "local_only": []
     },
@@ -6916,7 +6922,13 @@
       "temp_data/rcsb_structural_context/coordinates/5zfx.bcif.gz",
       "temp_data/rcsb_structural_context/rcsb/1MO0.json",
       "temp_data/rcsb_structural_context/rcsb_headers/1MO0.xml.gz",
-      "temp_data/rcsb_structural_context/rcsb_headers/5ZFX.xml.gz"
+      "temp_data/rcsb_structural_context/rcsb_headers/5ZFX.xml.gz",
+      "temp_data/rcsb_ligand_limits/coordinates/1u19.bcif.gz",
+      "temp_data/rcsb_ligand_limits/coordinates/4w55.bcif.gz",
+      "temp_data/rcsb_ligand_limits/rcsb/1U19.json",
+      "temp_data/rcsb_ligand_limits/rcsb/4W55.json",
+      "temp_data/rcsb_ligand_limits/rcsb_headers/1U19.xml.gz",
+      "temp_data/rcsb_ligand_limits/rcsb_headers/4W55.xml.gz"
      ],
      "local_only": []
     },

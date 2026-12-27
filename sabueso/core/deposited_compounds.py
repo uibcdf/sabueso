@@ -280,18 +280,19 @@ def component_checks(scope, system, original, container, digest, axis, by_id, ti
         if len(sites) != members[label]:
             result[index] = {**context, "reason": "deposited_component_incomplete_copy"}
             continue
-        unsafe = sorted(
-            {
-                str(row.get("conn_type_id"))
-                for row in connections[label]
-                if row.get("conn_type_id") not in {"metalc", "hydrog", "saltbr"}
-            }
-        )
+        unsafe = [
+            row
+            for row in connections[label]
+            if row.get("conn_type_id") not in {"metalc", "hydrog", "saltbr"}
+        ]
         if unsafe:
             result[index] = {
                 **context,
                 "reason": "deposited_component_external_connection",
-                "connection_types": unsafe,
+                "connection_types": sorted(
+                    {str(row.get("conn_type_id")) for row in unsafe}
+                ),
+                "external_connections": unsafe,
             }
             continue
         report, problem = _check_chemistry(scope.msm, system, original, selected)

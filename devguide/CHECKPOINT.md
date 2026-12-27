@@ -2,6 +2,24 @@
 
 ## Deposited ligand recognition
 
+The [original deposit controls](../tests/core/test_deposited_copy_limits_offline.py)
+exercise [4W55 and 1U19](../temp_data/NOTICE.md#deposited-ligand-limits)
+through direct PDB input, a native system with its file, the captured
+Deck and a reopened Deck supplied with the same file. A reopened Deck
+alone cannot establish this correspondence. The tests keep the original
+MolSysMT warning for covalent bonds across chains.
+
+| Entry | Native indices and label asym IDs | Observation |
+| --- | --- | --- |
+| 4W55 1.6 | 1 B, 2 C | 3H0 has alternate sites A and B. EPE retains its own CCD identity. |
+| 1U19 2.2 | 13 N, 24 Y | RET has external links covale4 and covale10. |
+| 1U19 2.2 | 14 O, 15 P, 25 Z, 26 AA | PLM has external links covale5, covale6, covale11 and covale12. |
+| 1U19 2.2 | 16 Q, 28 CA | PLM lacks O1 and O2 relative to its heavy-atom template. |
+
+For PLM the selector explains the rejection at 14 while retaining the
+earlier unrelated gap at 13. The [user example](../docs/content/user/sites_and_interfaces.md#why-did-a-particular-copy-stay-unassigned)
+shows where to read both the original connection and the missing atoms.
+
 The [per-copy decision](DECISIONS.md#explain-compound-recognition-on-each-native-copy-2026-12-26)
 now covers native inventory, direct and captured getters and
 `find_molecules`. In the 4HHB control, changing one charge leaves HEM

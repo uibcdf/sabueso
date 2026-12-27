@@ -29,15 +29,16 @@ original 1SUX copy, all four 4HHB hemes and 6TIM G3P against their CCD
 Cards. One altered copy and a stereo conflict have independent controls.
 Native inventory, selection and property lookup now share the
 [per-copy decision](DECISIONS.md#explain-compound-recognition-on-each-native-copy-2026-12-26).
-The mixed-copy checks distinguish assignments, conflicts and gaps on
-the original model. Simulated alternate positions, missing heavy atoms
-and external covalent attachments have separate rejection reasons.
+The [4W55 and 1U19 controls](CHECKPOINT.md#deposited-ligand-recognition)
+exercise alternate sites, missing heavy atoms and covalent attachments
+on unmodified public models. A selector for PLM now explains its own
+copies while retaining gaps for the other molecules in the input.
 
-Next, check those limits on unmodified public deposits. Include a
-cofactor, a lipid and an ion to identify which molecule types, component
-definitions and chemical fields the current paths can verify. Keep
-unresolved copies and source-specific gaps visible before extending
-recognition to other coordinate forms.
+Next, compare cofactor, lipid and ion inputs across the same paths.
+4HHB HEM and 1U19 PLM exercise the native small-molecule path. Check
+an independently typed lipid and intact ion alongside the two incomplete
+4HHB phosphate copies. Preserve the provider's molecule type and
+distinguish a missing charge from a source-declared charge.
 
 ### Protein sites, ligands and functional consequences
 

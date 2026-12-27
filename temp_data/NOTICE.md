@@ -149,6 +149,26 @@ in `pdb_ccd/G3P.json`. The wwPDB Chemical Component Dictionary definitions
 [G3P](https://files.rcsb.org/ligands/download/G3P.cif) retain their original
 CIF bytes in `pdb_ccd/`. All four follow the same RCSB usage policy and CC0-1.0.
 
+## Deposited ligand limits
+
+The public captures in `rcsb_ligand_limits/` were read on 2026-12-27 UTC
+from RCSB PDB and the wwPDB Chemical Component Dictionary. The
+[RCSB usage policy](https://www.rcsb.org/pages/usage-policy) applies
+(CC0 1.0). Credit RCSB PDB, wwPDB and the depositors of
+[4W55](https://doi.org/10.2210/pdb4W55/pdb) and
+[1U19](https://doi.org/10.2210/pdb1U19/pdb).
+
+| Directory | Public inputs and representation |
+| --- | --- |
+| `coordinates/` | Original [4w55.bcif.gz](https://models.rcsb.org/4w55.bcif.gz) and [1u19.bcif.gz](https://models.rcsb.org/1u19.bcif.gz) models |
+| `rcsb_headers/` | Original [4W55](https://files.rcsb.org/download/4w55-noatom.xml.gz) and [1U19](https://files.rcsb.org/download/1u19-noatom.xml.gz) coordinate-free PDBML files, named by accession with suffix `.xml.gz` |
+| `rcsb/` | `4W55.json` (1.6) and `1U19.json` (2.2), decoded `data.entry` objects from Sabueso's structure query to [RCSB GraphQL](https://data.rcsb.org/graphql), re-encoded as JSON |
+| `pdb_ccd/` | Original RCSB REST responses for [3H0](https://data.rcsb.org/rest/v1/core/chemcomp/3H0), [EPE](https://data.rcsb.org/rest/v1/core/chemcomp/EPE), [RET](https://data.rcsb.org/rest/v1/core/chemcomp/RET) and [PLM](https://data.rcsb.org/rest/v1/core/chemcomp/PLM) in `<code>.json`, and original CCD [3H0.cif](https://files.rcsb.org/ligands/download/3H0.cif) and [PLM.cif](https://files.rcsb.org/ligands/download/PLM.cif) |
+
+The [delivery manifest](../devguide/sources/fixture_delivery.json)
+records each file's size and SHA-256. The controls preserve the alternate
+sites, external covalent links and incomplete atom inventories as deposited.
+
 ## Bounded public CCD charge context
 
 `pdb_ccd_charge/wire/SO4.graphql.json` and `wire/SO4.request.json` retain the

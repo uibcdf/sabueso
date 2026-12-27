@@ -1,0 +1,5577 @@
+{
+  "rcsb_id": "1U19",
+  "exptl": [
+    {
+      "method": "X-RAY DIFFRACTION"
+    }
+  ],
+  "rcsb_primary_citation": {
+    "pdbx_database_id_PubMed": 15327956,
+    "pdbx_database_id_DOI": "10.1016/j.jmb.2004.07.044",
+    "title": "The retinal conformation and its environment in rhodopsin in light of a new 2.2 A crystal structure",
+    "journal_abbrev": "J.Mol.Biol.",
+    "year": 2004,
+    "rcsb_authors": [
+      "Okada, T.",
+      "Sugihara, M.",
+      "Bondar, A.N.",
+      "Elstner, M.",
+      "Entel, P.",
+      "Buss, V."
+    ]
+  },
+  "rcsb_entry_info": {
+    "resolution_combined": [
+      2.2
+    ],
+    "polymer_entity_count_protein": 1
+  },
+  "rcsb_accession_info": {
+    "deposit_date": "2004-07-15T00:00:00Z",
+    "initial_release_date": "2004-10-12T00:00:00Z",
+    "major_revision": 2,
+    "minor_revision": 2,
+    "revision_date": "2024-10-09T00:00:00Z"
+  },
+  "refine": [
+    {
+      "pdbx_refine_id": "X-RAY DIFFRACTION",
+      "ls_R_factor_R_free": 0.222,
+      "ls_R_factor_R_work": 0.2
+    }
+  ],
+  "assemblies": [
+    {
+      "rcsb_assembly_container_identifiers": {
+        "assembly_id": "2"
+      },
+      "pdbx_struct_assembly": {
+        "oligomeric_details": "monomeric",
+        "oligomeric_count": 1,
+        "details": "author_defined_assembly",
+        "method_details": null
+      },
+      "rcsb_struct_symmetry": [
+        {
+          "kind": "Global Symmetry",
+          "type": "Asymmetric",
+          "oligomeric_state": "Monomer",
+          "stoichiometry": [
+            "A1"
+          ]
+        }
+      ],
+      "pdbx_struct_assembly_gen": [
+        {
+          "assembly_id": "2",
+          "ordinal": 2,
+          "asym_id_list": [
+            "B",
+            "E",
+            "F",
+            "S",
+            "T",
+            "U",
+            "V",
+            "W",
+            "X",
+            "Y",
+            "Z",
+            "AA",
+            "BA",
+            "CA",
+            "DA",
+            "EA",
+            "FA",
+            "HA"
+          ],
+          "oper_expression": "1"
+        }
+      ],
+      "pdbx_struct_oper_list": [
+        {
+          "id": "1",
+          "name": "1_555",
+          "type": "identity operation",
+          "symmetry_operation": "x,y,z"
+        }
+      ]
+    },
+    {
+      "rcsb_assembly_container_identifiers": {
+        "assembly_id": "1"
+      },
+      "pdbx_struct_assembly": {
+        "oligomeric_details": "monomeric",
+        "oligomeric_count": 1,
+        "details": "author_defined_assembly",
+        "method_details": null
+      },
+      "rcsb_struct_symmetry": [
+        {
+          "kind": "Global Symmetry",
+          "type": "Asymmetric",
+          "oligomeric_state": "Monomer",
+          "stoichiometry": [
+            "A1"
+          ]
+        }
+      ],
+      "pdbx_struct_assembly_gen": [
+        {
+          "assembly_id": "1",
+          "ordinal": 1,
+          "asym_id_list": [
+            "A",
+            "C",
+            "D",
+            "G",
+            "H",
+            "I",
+            "J",
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R",
+            "GA"
+          ],
+          "oper_expression": "1"
+        }
+      ],
+      "pdbx_struct_oper_list": [
+        {
+          "id": "1",
+          "name": "1_555",
+          "type": "identity operation",
+          "symmetry_operation": "x,y,z"
+        }
+      ]
+    }
+  ],
+  "polymer_entities": [
+    {
+      "rcsb_id": "1U19_1",
+      "rcsb_polymer_entity": {
+        "pdbx_description": "Rhodopsin",
+        "pdbx_mutation": null
+      },
+      "entity_poly": {
+        "rcsb_sample_sequence_length": 349,
+        "rcsb_mutation_count": 0,
+        "pdbx_seq_one_letter_code_can": "XMNGTEGPNFYVPFSNKTGVVRSPFEAPQYYLAEPWQFSMLAAYMFLLIMLGFPINFLTLYVTVQHKKLRTPLNYILLNLAVADLFMVFGGFTTTLYTSLHGYFVFGPTGCNLEGFFATLGGEIALWSLVVLAIERYVVVCKPMSNFRFGENHAIMGVAFTWVMALACAAPPLVGWSRYIPEGMQCSCGIDYYTPHEETNNESFVIYMFVVHFIIPLIVIFFCYGQLVFTVKEAAAQQQESATTQKAEKEVTRMVIIMVIAFLICWLPYAGVAFYIFTHQGSDFGPIFMTIPAFFAKTSAVYNPVIYIMMNKQFRNCMVTTLCCGKNPLGDDEASTTVSKTETSQVAPA"
+      },
+      "rcsb_entity_host_organism": null,
+      "rcsb_polymer_entity_feature": [
+        {
+          "type": "Pfam",
+          "name": "Amino terminal of the G-protein receptor rhodopsin (Rhodopsin_N)",
+          "feature_positions": [
+            {
+              "beg_seq_id": 3,
+              "end_seq_id": 38
+            }
+          ]
+        },
+        {
+          "type": "Pfam",
+          "name": "7 transmembrane receptor (rhodopsin family) (7tm_1)",
+          "feature_positions": [
+            {
+              "beg_seq_id": 55,
+              "end_seq_id": 307
+            }
+          ]
+        },
+        {
+          "type": "non_standard_monomer",
+          "name": null,
+          "feature_positions": [
+            {
+              "beg_seq_id": 1,
+              "end_seq_id": null
+            }
+          ]
+        },
+        {
+          "type": "hydropathy",
+          "name": "Hydropathy values",
+          "feature_positions": [
+            {
+              "beg_seq_id": 5,
+              "end_seq_id": null
+            }
+          ]
+        },
+        {
+          "type": "disorder",
+          "name": "Disordered regions",
+          "feature_positions": [
+            {
+              "beg_seq_id": 1,
+              "end_seq_id": null
+            }
+          ]
+        },
+        {
+          "type": "disorder_binding",
+          "name": "Disordered binding sites",
+          "feature_positions": [
+            {
+              "beg_seq_id": 1,
+              "end_seq_id": null
+            }
+          ]
+        }
+      ],
+      "rcsb_polymer_entity_container_identifiers": {
+        "entity_id": "1",
+        "auth_asym_ids": [
+          "A",
+          "B"
+        ],
+        "uniprot_ids": [
+          "P02699"
+        ]
+      },
+      "uniprots": [
+        {
+          "rcsb_uniprot_container_identifiers": {
+            "uniprot_id": "P02699"
+          },
+          "rcsb_uniprot_protein": {
+            "name": {
+              "value": "Rhodopsin",
+              "provenance_code": "up:Protein.up:recommendedName.up:fullName"
+            }
+          }
+        }
+      ],
+      "rcsb_polymer_entity_align": [
+        {
+          "reference_database_name": "UniProt",
+          "reference_database_accession": "P02699",
+          "aligned_regions": [
+            {
+              "entity_beg_seq_id": 2,
+              "ref_beg_seq_id": 1,
+              "length": 348
+            }
+          ]
+        }
+      ],
+      "polymer_entity_instances": [
+        {
+          "rcsb_polymer_entity_instance_container_identifiers": {
+            "asym_id": "B",
+            "auth_asym_id": "B",
+            "auth_to_entity_poly_seq_mapping": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45",
+              "46",
+              "47",
+              "48",
+              "49",
+              "50",
+              "51",
+              "52",
+              "53",
+              "54",
+              "55",
+              "56",
+              "57",
+              "58",
+              "59",
+              "60",
+              "61",
+              "62",
+              "63",
+              "64",
+              "65",
+              "66",
+              "67",
+              "68",
+              "69",
+              "70",
+              "71",
+              "72",
+              "73",
+              "74",
+              "75",
+              "76",
+              "77",
+              "78",
+              "79",
+              "80",
+              "81",
+              "82",
+              "83",
+              "84",
+              "85",
+              "86",
+              "87",
+              "88",
+              "89",
+              "90",
+              "91",
+              "92",
+              "93",
+              "94",
+              "95",
+              "96",
+              "97",
+              "98",
+              "99",
+              "100",
+              "101",
+              "102",
+              "103",
+              "104",
+              "105",
+              "106",
+              "107",
+              "108",
+              "109",
+              "110",
+              "111",
+              "112",
+              "113",
+              "114",
+              "115",
+              "116",
+              "117",
+              "118",
+              "119",
+              "120",
+              "121",
+              "122",
+              "123",
+              "124",
+              "125",
+              "126",
+              "127",
+              "128",
+              "129",
+              "130",
+              "131",
+              "132",
+              "133",
+              "134",
+              "135",
+              "136",
+              "137",
+              "138",
+              "139",
+              "140",
+              "141",
+              "142",
+              "143",
+              "144",
+              "145",
+              "146",
+              "147",
+              "148",
+              "149",
+              "150",
+              "151",
+              "152",
+              "153",
+              "154",
+              "155",
+              "156",
+              "157",
+              "158",
+              "159",
+              "160",
+              "161",
+              "162",
+              "163",
+              "164",
+              "165",
+              "166",
+              "167",
+              "168",
+              "169",
+              "170",
+              "171",
+              "172",
+              "173",
+              "174",
+              "175",
+              "176",
+              "177",
+              "178",
+              "179",
+              "180",
+              "181",
+              "182",
+              "183",
+              "184",
+              "185",
+              "186",
+              "187",
+              "188",
+              "189",
+              "190",
+              "191",
+              "192",
+              "193",
+              "194",
+              "195",
+              "196",
+              "197",
+              "198",
+              "199",
+              "200",
+              "201",
+              "202",
+              "203",
+              "204",
+              "205",
+              "206",
+              "207",
+              "208",
+              "209",
+              "210",
+              "211",
+              "212",
+              "213",
+              "214",
+              "215",
+              "216",
+              "217",
+              "218",
+              "219",
+              "220",
+              "221",
+              "222",
+              "223",
+              "224",
+              "225",
+              "226",
+              "227",
+              "228",
+              "229",
+              "230",
+              "231",
+              "232",
+              "233",
+              "234",
+              "235",
+              "236",
+              "237",
+              "238",
+              "239",
+              "240",
+              "241",
+              "242",
+              "243",
+              "244",
+              "245",
+              "246",
+              "247",
+              "248",
+              "249",
+              "250",
+              "251",
+              "252",
+              "253",
+              "254",
+              "255",
+              "256",
+              "257",
+              "258",
+              "259",
+              "260",
+              "261",
+              "262",
+              "263",
+              "264",
+              "265",
+              "266",
+              "267",
+              "268",
+              "269",
+              "270",
+              "271",
+              "272",
+              "273",
+              "274",
+              "275",
+              "276",
+              "277",
+              "278",
+              "279",
+              "280",
+              "281",
+              "282",
+              "283",
+              "284",
+              "285",
+              "286",
+              "287",
+              "288",
+              "289",
+              "290",
+              "291",
+              "292",
+              "293",
+              "294",
+              "295",
+              "296",
+              "297",
+              "298",
+              "299",
+              "300",
+              "301",
+              "302",
+              "303",
+              "304",
+              "305",
+              "306",
+              "307",
+              "308",
+              "309",
+              "310",
+              "311",
+              "312",
+              "313",
+              "314",
+              "315",
+              "316",
+              "317",
+              "318",
+              "319",
+              "320",
+              "321",
+              "322",
+              "323",
+              "324",
+              "325",
+              "326",
+              "327",
+              "328",
+              "329",
+              "330",
+              "331",
+              "332",
+              "333",
+              "334",
+              "335",
+              "336",
+              "337",
+              "338",
+              "339",
+              "340",
+              "341",
+              "342",
+              "343",
+              "344",
+              "345",
+              "346",
+              "347",
+              "348"
+            ]
+          },
+          "rcsb_polymer_instance_feature": [
+            {
+              "type": "CATH",
+              "provenance_source": "CATH",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 2,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "SCOP",
+              "provenance_source": "SCOPe",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "SCOP2B_SUPERFAMILY",
+              "provenance_source": "SCOP2B",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 2,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "ECOD",
+              "provenance_source": "ECOD",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 348
+                }
+              ]
+            },
+            {
+              "type": "SHEET",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 5,
+                  "end_seq_id": 6
+                },
+                {
+                  "beg_seq_id": 11,
+                  "end_seq_id": 12
+                }
+              ]
+            },
+            {
+              "type": "SHEET",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 179,
+                  "end_seq_id": 182
+                },
+                {
+                  "beg_seq_id": 187,
+                  "end_seq_id": 190
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 34,
+                  "end_seq_id": 66
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 71,
+                  "end_seq_id": 91
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 91,
+                  "end_seq_id": 102
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 106,
+                  "end_seq_id": 141
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 150,
+                  "end_seq_id": 170
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 171,
+                  "end_seq_id": 174
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 196,
+                  "end_seq_id": 199
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 200,
+                  "end_seq_id": 211
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 213,
+                  "end_seq_id": 227
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 242,
+                  "end_seq_id": 247
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 248,
+                  "end_seq_id": 278
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 285,
+                  "end_seq_id": 297
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": 300
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 301,
+                  "end_seq_id": 311
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 311,
+                  "end_seq_id": 323
+                }
+              ]
+            },
+            {
+              "type": "UNASSIGNED_SEC_STRUCT",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 4
+                },
+                {
+                  "beg_seq_id": 7,
+                  "end_seq_id": 10
+                },
+                {
+                  "beg_seq_id": 13,
+                  "end_seq_id": 33
+                },
+                {
+                  "beg_seq_id": 67,
+                  "end_seq_id": 70
+                },
+                {
+                  "beg_seq_id": 103,
+                  "end_seq_id": 105
+                },
+                {
+                  "beg_seq_id": 142,
+                  "end_seq_id": 149
+                },
+                {
+                  "beg_seq_id": 175,
+                  "end_seq_id": 178
+                },
+                {
+                  "beg_seq_id": 183,
+                  "end_seq_id": 186
+                },
+                {
+                  "beg_seq_id": 191,
+                  "end_seq_id": 195
+                },
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": 212
+                },
+                {
+                  "beg_seq_id": 228,
+                  "end_seq_id": 241
+                },
+                {
+                  "beg_seq_id": 279,
+                  "end_seq_id": 284
+                },
+                {
+                  "beg_seq_id": 324,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 101,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 53,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 50,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 89,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 49,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 89,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 85,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 82,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 86,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 47,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 40,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 265,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 261,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 302,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 265,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 223,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 133,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 224,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 338,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 337,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 317,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 66,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 338,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 337,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 66,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 196,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 198,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 196,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 198,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 280,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 202,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 280,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 202,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 127,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 123,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 164,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 127,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 297,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 188,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 119,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 192,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 213,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 118,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 270,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 208,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 266,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 190,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 269,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 262,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 122,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 114,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 123,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 293,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_COVALENT_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 297,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 323,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 322,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 58,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 54,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_COVALENT_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 323,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 324,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 323,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 322,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_COVALENT_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 324,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 309,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 315,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 308,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 302,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 47,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 40,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 301,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 44,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 43,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 51,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 306,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 305,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 48,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 284,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 275,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 283,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 288,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 268,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 271,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 267,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 272,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 36,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 39,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 43,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 35,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 40,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 315,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 312,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 316,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 331,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 322,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 330,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 318,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 319,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "CLASHES",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 7,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 10,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 12,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 14,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 23,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 33,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 37,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 39,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 42,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 45,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 47,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 52,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 58,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 60,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 65,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 80,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 86,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 88,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 90,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 92,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 95,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 97,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 100,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 103,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 105,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 108,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 112,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 116,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 120,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 127,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 135,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 144,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 147,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 155,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 159,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 166,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 168,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 171,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 176,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 180,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 184,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 190,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 195,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 199,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 201,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 205,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 208,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 214,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 221,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 225,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 231,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 234,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 249,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 259,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 263,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 267,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 272,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 277,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 279,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 287,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 290,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 299,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 301,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 306,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 309,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 313,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 317,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 320,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 328,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 346,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "ANGLE_OUTLIERS",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 27,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 78,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 115,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 171,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 283,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 347,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "BOND_OUTLIERS",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 200,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "ASA",
+              "provenance_source": "biojava-7.2.2",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 349
+                }
+              ]
+            }
+          ],
+          "rcsb_ligand_neighbors": [
+            {
+              "ligand_asym_id": "K",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 101,
+              "comp_id": "HIS",
+              "distance": 2.351
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 53,
+              "comp_id": "PHE",
+              "distance": 3.536
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 50,
+              "comp_id": "MET",
+              "distance": 3.625
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 89,
+              "comp_id": "PHE",
+              "distance": 3.816
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 89,
+              "comp_id": "PHE",
+              "distance": 3.55
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 49,
+              "comp_id": "ILE",
+              "distance": 4.272
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 85,
+              "comp_id": "LEU",
+              "distance": 3.867
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 82,
+              "comp_id": "VAL",
+              "distance": 4.054
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 86,
+              "comp_id": "PHE",
+              "distance": 4.142
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 47,
+              "comp_id": "LEU",
+              "distance": 3.697
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 47,
+              "comp_id": "LEU",
+              "distance": 3.448
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 40,
+              "comp_id": "MET",
+              "distance": 4.419
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 40,
+              "comp_id": "MET",
+              "distance": 3.581
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 40,
+              "comp_id": "MET",
+              "distance": 4.141
+            },
+            {
+              "ligand_asym_id": "S",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 265,
+              "comp_id": "CYS",
+              "distance": 2.681
+            },
+            {
+              "ligand_asym_id": "S",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 298,
+              "comp_id": "THR",
+              "distance": 3.518
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 298,
+              "comp_id": "THR",
+              "distance": 4.772
+            },
+            {
+              "ligand_asym_id": "S",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 261,
+              "comp_id": "ALA",
+              "distance": 3.551
+            },
+            {
+              "ligand_asym_id": "S",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 302,
+              "comp_id": "TYR",
+              "distance": 3.66
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 302,
+              "comp_id": "TYR",
+              "distance": 3.436
+            },
+            {
+              "ligand_asym_id": "T",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 223,
+              "comp_id": "CYS",
+              "distance": 2.268
+            },
+            {
+              "ligand_asym_id": "T",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 133,
+              "comp_id": "ALA",
+              "distance": 3.346
+            },
+            {
+              "ligand_asym_id": "T",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 224,
+              "comp_id": "TYR",
+              "distance": 3.636
+            },
+            {
+              "ligand_asym_id": "U",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 338,
+              "comp_id": "VAL",
+              "distance": 1.993
+            },
+            {
+              "ligand_asym_id": "U",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 337,
+              "comp_id": "THR",
+              "distance": 2.046
+            },
+            {
+              "ligand_asym_id": "U",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 317,
+              "comp_id": "CYS",
+              "distance": 2.296
+            },
+            {
+              "ligand_asym_id": "U",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 66,
+              "comp_id": "HIS",
+              "distance": 2.719
+            },
+            {
+              "ligand_asym_id": "V",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 196,
+              "comp_id": "HIS",
+              "distance": 2.056
+            },
+            {
+              "ligand_asym_id": "V",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 198,
+              "comp_id": "GLU",
+              "distance": 2.093
+            },
+            {
+              "ligand_asym_id": "W",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 280,
+              "comp_id": "GLN",
+              "distance": 1.846
+            },
+            {
+              "ligand_asym_id": "W",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 202,
+              "comp_id": "GLU",
+              "distance": 2.151
+            },
+            {
+              "ligand_asym_id": "X",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 212,
+              "comp_id": "HIS",
+              "distance": 2.436
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 212,
+              "comp_id": "HIS",
+              "distance": 4.133
+            },
+            {
+              "ligand_asym_id": "X",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 127,
+              "comp_id": "TRP",
+              "distance": 2.47
+            },
+            {
+              "ligand_asym_id": "X",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 123,
+              "comp_id": "GLU",
+              "distance": 2.741
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 123,
+              "comp_id": "GLU",
+              "distance": 3.845
+            },
+            {
+              "ligand_asym_id": "X",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 164,
+              "comp_id": "MET",
+              "distance": 2.744
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 297,
+              "comp_id": "LYS",
+              "distance": 1.344
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 188,
+              "comp_id": "CYS",
+              "distance": 3.2
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 119,
+              "comp_id": "THR",
+              "distance": 3.396
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 192,
+              "comp_id": "TYR",
+              "distance": 3.428
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 213,
+              "comp_id": "PHE",
+              "distance": 3.464
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 118,
+              "comp_id": "ALA",
+              "distance": 3.494
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 270,
+              "comp_id": "ALA",
+              "distance": 3.495
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 208,
+              "comp_id": "MET",
+              "distance": 3.499
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 266,
+              "comp_id": "TRP",
+              "distance": 3.563
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 190,
+              "comp_id": "ILE",
+              "distance": 3.621
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 269,
+              "comp_id": "TYR",
+              "distance": 3.633
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 262,
+              "comp_id": "PHE",
+              "distance": 3.707
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 122,
+              "comp_id": "GLY",
+              "distance": 3.789
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 114,
+              "comp_id": "GLU",
+              "distance": 3.811
+            },
+            {
+              "ligand_asym_id": "Y",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 293,
+              "comp_id": "ALA",
+              "distance": 3.985
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 323,
+              "comp_id": "CYS",
+              "distance": 1.888
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 323,
+              "comp_id": "CYS",
+              "distance": 3.171
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 322,
+              "comp_id": "LEU",
+              "distance": 3.721
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 322,
+              "comp_id": "LEU",
+              "distance": 3.492
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 322,
+              "comp_id": "LEU",
+              "distance": 3.751
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 58,
+              "comp_id": "LEU",
+              "distance": 3.892
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 54,
+              "comp_id": "PRO",
+              "distance": 4.012
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 324,
+              "comp_id": "CYS",
+              "distance": 1.899
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 309,
+              "comp_id": "MET",
+              "distance": 3.399
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 315,
+              "comp_id": "ARG",
+              "distance": 3.488
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 315,
+              "comp_id": "ARG",
+              "distance": 2.9
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 308,
+              "comp_id": "ILE",
+              "distance": 4.181
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 301,
+              "comp_id": "VAL",
+              "distance": 3.85
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 44,
+              "comp_id": "TYR",
+              "distance": 4.086
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 43,
+              "comp_id": "ALA",
+              "distance": 4.185
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 43,
+              "comp_id": "ALA",
+              "distance": 3.591
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 51,
+              "comp_id": "LEU",
+              "distance": 4.32
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 306,
+              "comp_id": "ILE",
+              "distance": 4.521
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 305,
+              "comp_id": "VAL",
+              "distance": 4.661
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 48,
+              "comp_id": "LEU",
+              "distance": 4.794
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 284,
+              "comp_id": "PHE",
+              "distance": 3.559
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 275,
+              "comp_id": "TYR",
+              "distance": 3.597
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 283,
+              "comp_id": "ASP",
+              "distance": 3.604
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 288,
+              "comp_id": "PHE",
+              "distance": 3.812
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 268,
+              "comp_id": "PRO",
+              "distance": 3.826
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 271,
+              "comp_id": "GLY",
+              "distance": 4.261
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 267,
+              "comp_id": "LEU",
+              "distance": 4.296
+            },
+            {
+              "ligand_asym_id": "DA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 272,
+              "comp_id": "VAL",
+              "distance": 4.369
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 36,
+              "comp_id": "TRP",
+              "distance": 3.432
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 39,
+              "comp_id": "SER",
+              "distance": 3.52
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 35,
+              "comp_id": "PRO",
+              "distance": 3.723
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 312,
+              "comp_id": "LYS",
+              "distance": 3.003
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 316,
+              "comp_id": "ASN",
+              "distance": 3.04
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 331,
+              "comp_id": "ASP",
+              "distance": 3.384
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 330,
+              "comp_id": "GLY",
+              "distance": 3.907
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 318,
+              "comp_id": "MET",
+              "distance": 4.007
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 319,
+              "comp_id": "VAL",
+              "distance": 4.244
+            }
+          ]
+        },
+        {
+          "rcsb_polymer_entity_instance_container_identifiers": {
+            "asym_id": "A",
+            "auth_asym_id": "A",
+            "auth_to_entity_poly_seq_mapping": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45",
+              "46",
+              "47",
+              "48",
+              "49",
+              "50",
+              "51",
+              "52",
+              "53",
+              "54",
+              "55",
+              "56",
+              "57",
+              "58",
+              "59",
+              "60",
+              "61",
+              "62",
+              "63",
+              "64",
+              "65",
+              "66",
+              "67",
+              "68",
+              "69",
+              "70",
+              "71",
+              "72",
+              "73",
+              "74",
+              "75",
+              "76",
+              "77",
+              "78",
+              "79",
+              "80",
+              "81",
+              "82",
+              "83",
+              "84",
+              "85",
+              "86",
+              "87",
+              "88",
+              "89",
+              "90",
+              "91",
+              "92",
+              "93",
+              "94",
+              "95",
+              "96",
+              "97",
+              "98",
+              "99",
+              "100",
+              "101",
+              "102",
+              "103",
+              "104",
+              "105",
+              "106",
+              "107",
+              "108",
+              "109",
+              "110",
+              "111",
+              "112",
+              "113",
+              "114",
+              "115",
+              "116",
+              "117",
+              "118",
+              "119",
+              "120",
+              "121",
+              "122",
+              "123",
+              "124",
+              "125",
+              "126",
+              "127",
+              "128",
+              "129",
+              "130",
+              "131",
+              "132",
+              "133",
+              "134",
+              "135",
+              "136",
+              "137",
+              "138",
+              "139",
+              "140",
+              "141",
+              "142",
+              "143",
+              "144",
+              "145",
+              "146",
+              "147",
+              "148",
+              "149",
+              "150",
+              "151",
+              "152",
+              "153",
+              "154",
+              "155",
+              "156",
+              "157",
+              "158",
+              "159",
+              "160",
+              "161",
+              "162",
+              "163",
+              "164",
+              "165",
+              "166",
+              "167",
+              "168",
+              "169",
+              "170",
+              "171",
+              "172",
+              "173",
+              "174",
+              "175",
+              "176",
+              "177",
+              "178",
+              "179",
+              "180",
+              "181",
+              "182",
+              "183",
+              "184",
+              "185",
+              "186",
+              "187",
+              "188",
+              "189",
+              "190",
+              "191",
+              "192",
+              "193",
+              "194",
+              "195",
+              "196",
+              "197",
+              "198",
+              "199",
+              "200",
+              "201",
+              "202",
+              "203",
+              "204",
+              "205",
+              "206",
+              "207",
+              "208",
+              "209",
+              "210",
+              "211",
+              "212",
+              "213",
+              "214",
+              "215",
+              "216",
+              "217",
+              "218",
+              "219",
+              "220",
+              "221",
+              "222",
+              "223",
+              "224",
+              "225",
+              "226",
+              "227",
+              "228",
+              "229",
+              "230",
+              "231",
+              "232",
+              "233",
+              "234",
+              "235",
+              "236",
+              "237",
+              "238",
+              "239",
+              "240",
+              "241",
+              "242",
+              "243",
+              "244",
+              "245",
+              "246",
+              "247",
+              "248",
+              "249",
+              "250",
+              "251",
+              "252",
+              "253",
+              "254",
+              "255",
+              "256",
+              "257",
+              "258",
+              "259",
+              "260",
+              "261",
+              "262",
+              "263",
+              "264",
+              "265",
+              "266",
+              "267",
+              "268",
+              "269",
+              "270",
+              "271",
+              "272",
+              "273",
+              "274",
+              "275",
+              "276",
+              "277",
+              "278",
+              "279",
+              "280",
+              "281",
+              "282",
+              "283",
+              "284",
+              "285",
+              "286",
+              "287",
+              "288",
+              "289",
+              "290",
+              "291",
+              "292",
+              "293",
+              "294",
+              "295",
+              "296",
+              "297",
+              "298",
+              "299",
+              "300",
+              "301",
+              "302",
+              "303",
+              "304",
+              "305",
+              "306",
+              "307",
+              "308",
+              "309",
+              "310",
+              "311",
+              "312",
+              "313",
+              "314",
+              "315",
+              "316",
+              "317",
+              "318",
+              "319",
+              "320",
+              "321",
+              "322",
+              "323",
+              "324",
+              "325",
+              "326",
+              "327",
+              "328",
+              "329",
+              "330",
+              "331",
+              "332",
+              "333",
+              "334",
+              "335",
+              "336",
+              "337",
+              "338",
+              "339",
+              "340",
+              "341",
+              "342",
+              "343",
+              "344",
+              "345",
+              "346",
+              "347",
+              "348"
+            ]
+          },
+          "rcsb_polymer_instance_feature": [
+            {
+              "type": "CATH",
+              "provenance_source": "CATH",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 2,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "SCOP",
+              "provenance_source": "SCOPe",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "SCOP2_FAMILY",
+              "provenance_source": "SCOP2",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 2,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "SCOP2_SUPERFAMILY",
+              "provenance_source": "SCOP2",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 2,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "ECOD",
+              "provenance_source": "ECOD",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "SHEET",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 5,
+                  "end_seq_id": 6
+                },
+                {
+                  "beg_seq_id": 11,
+                  "end_seq_id": 12
+                }
+              ]
+            },
+            {
+              "type": "SHEET",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 180,
+                  "end_seq_id": 182
+                },
+                {
+                  "beg_seq_id": 187,
+                  "end_seq_id": 189
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 34,
+                  "end_seq_id": 66
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 71,
+                  "end_seq_id": 91
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 91,
+                  "end_seq_id": 102
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 106,
+                  "end_seq_id": 141
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 150,
+                  "end_seq_id": 170
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 171,
+                  "end_seq_id": 174
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 196,
+                  "end_seq_id": 199
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 200,
+                  "end_seq_id": 212
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 213,
+                  "end_seq_id": 225
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 242,
+                  "end_seq_id": 279
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 285,
+                  "end_seq_id": 296
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 297,
+                  "end_seq_id": 300
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 301,
+                  "end_seq_id": 310
+                }
+              ]
+            },
+            {
+              "type": "HELIX_P",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 311,
+                  "end_seq_id": 323
+                }
+              ]
+            },
+            {
+              "type": "UNASSIGNED_SEC_STRUCT",
+              "provenance_source": "PROMOTIF",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 4
+                },
+                {
+                  "beg_seq_id": 7,
+                  "end_seq_id": 10
+                },
+                {
+                  "beg_seq_id": 13,
+                  "end_seq_id": 33
+                },
+                {
+                  "beg_seq_id": 67,
+                  "end_seq_id": 70
+                },
+                {
+                  "beg_seq_id": 103,
+                  "end_seq_id": 105
+                },
+                {
+                  "beg_seq_id": 142,
+                  "end_seq_id": 149
+                },
+                {
+                  "beg_seq_id": 175,
+                  "end_seq_id": 179
+                },
+                {
+                  "beg_seq_id": 183,
+                  "end_seq_id": 186
+                },
+                {
+                  "beg_seq_id": 190,
+                  "end_seq_id": 195
+                },
+                {
+                  "beg_seq_id": 226,
+                  "end_seq_id": 241
+                },
+                {
+                  "beg_seq_id": 280,
+                  "end_seq_id": 284
+                },
+                {
+                  "beg_seq_id": 324,
+                  "end_seq_id": 349
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 265,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 302,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 295,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 265,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 223,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 133,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 224,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 223,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 317,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 313,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 338,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 317,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 313,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 280,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 202,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 280,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 202,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 312,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 331,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 330,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 312,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 331,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 123,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 127,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 164,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 123,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 127,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 164,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 196,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 198,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_METAL_COORDINATION_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 196,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 198,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 297,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 188,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 293,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 192,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 270,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 119,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 118,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 269,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 190,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 213,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 262,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 266,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 122,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 208,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 123,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_COVALENT_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 297,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 323,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 322,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 54,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 58,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 57,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 53,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 319,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_COVALENT_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 323,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 324,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 323,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 322,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_COVALENT_LINKAGE",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 324,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 301,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 306,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 305,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 302,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 261,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 257,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 51,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 47,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 260,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 48,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 44,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 288,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 268,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 284,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 272,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 271,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 275,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 267,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 283,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 50,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 49,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 46,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 53,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 89,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 86,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 93,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 85,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 100,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 42,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 43,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 39,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 47,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 306,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 310,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 305,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 257,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 309,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 253,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 250,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "LIGAND_INTERACTION",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 101,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 100,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 46,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "CLASHES",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 7,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 10,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 12,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 23,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 29,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 32,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 37,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 40,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 43,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 46,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 60,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 65,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 71,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 74,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 82,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 86,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 95,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 97,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 103,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 105,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 107,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 114,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 120,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 127,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 130,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 132,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 134,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 142,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 147,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 149,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 151,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 155,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 159,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 162,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 166,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 170,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 176,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 183,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 187,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 189,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 195,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 199,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 201,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 204,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 209,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 212,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 221,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 224,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 234,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 236,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 248,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 252,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 255,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 259,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 263,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 267,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 286,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 290,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 298,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 301,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 307,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 309,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 312,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 315,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 317,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 319,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 333,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 338,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 342,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 345,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "BOND_OUTLIERS",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 40,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 318,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 340,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "ANGLE_OUTLIERS",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 78,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 142,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 175,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 228,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 240,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 331,
+                  "end_seq_id": null
+                },
+                {
+                  "beg_seq_id": 344,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "SYMM_CLASHES",
+              "provenance_source": "PDB",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 345,
+                  "end_seq_id": null
+                }
+              ]
+            },
+            {
+              "type": "MEMBRANE_SEGMENT",
+              "provenance_source": "OPM",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 35,
+                  "end_seq_id": 60
+                },
+                {
+                  "beg_seq_id": 72,
+                  "end_seq_id": 99
+                },
+                {
+                  "beg_seq_id": 109,
+                  "end_seq_id": 133
+                },
+                {
+                  "beg_seq_id": 151,
+                  "end_seq_id": 173
+                },
+                {
+                  "beg_seq_id": 202,
+                  "end_seq_id": 224
+                },
+                {
+                  "beg_seq_id": 253,
+                  "end_seq_id": 277
+                },
+                {
+                  "beg_seq_id": 286,
+                  "end_seq_id": 308
+                }
+              ]
+            },
+            {
+              "type": "MEMBRANE_SEGMENT",
+              "provenance_source": "PDBTM",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 44,
+                  "end_seq_id": 65
+                },
+                {
+                  "beg_seq_id": 69,
+                  "end_seq_id": 92
+                },
+                {
+                  "beg_seq_id": 113,
+                  "end_seq_id": 136
+                },
+                {
+                  "beg_seq_id": 151,
+                  "end_seq_id": 173
+                },
+                {
+                  "beg_seq_id": 203,
+                  "end_seq_id": 227
+                },
+                {
+                  "beg_seq_id": 250,
+                  "end_seq_id": 273
+                },
+                {
+                  "beg_seq_id": 292,
+                  "end_seq_id": 312
+                }
+              ]
+            },
+            {
+              "type": "ASA",
+              "provenance_source": "biojava-7.2.2",
+              "feature_positions": [
+                {
+                  "beg_seq_id": 1,
+                  "end_seq_id": 349
+                }
+              ]
+            }
+          ],
+          "rcsb_ligand_neighbors": [
+            {
+              "ligand_asym_id": "G",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 265,
+              "comp_id": "CYS",
+              "distance": 2.82
+            },
+            {
+              "ligand_asym_id": "G",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 298,
+              "comp_id": "THR",
+              "distance": 3.076
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 298,
+              "comp_id": "THR",
+              "distance": 4.006
+            },
+            {
+              "ligand_asym_id": "G",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 302,
+              "comp_id": "TYR",
+              "distance": 3.578
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 302,
+              "comp_id": "TYR",
+              "distance": 3.784
+            },
+            {
+              "ligand_asym_id": "G",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 295,
+              "comp_id": "PHE",
+              "distance": 3.893
+            },
+            {
+              "ligand_asym_id": "H",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 223,
+              "comp_id": "CYS",
+              "distance": 2.35
+            },
+            {
+              "ligand_asym_id": "H",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 133,
+              "comp_id": "ALA",
+              "distance": 3.411
+            },
+            {
+              "ligand_asym_id": "H",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 224,
+              "comp_id": "TYR",
+              "distance": 3.748
+            },
+            {
+              "ligand_asym_id": "I",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 317,
+              "comp_id": "CYS",
+              "distance": 2.468
+            },
+            {
+              "ligand_asym_id": "I",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 313,
+              "comp_id": "GLN",
+              "distance": 3.172
+            },
+            {
+              "ligand_asym_id": "I",
+              "ligand_comp_id": "HG",
+              "ligand_is_bound": null,
+              "seq_id": 338,
+              "comp_id": "VAL",
+              "distance": 3.317
+            },
+            {
+              "ligand_asym_id": "J",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 280,
+              "comp_id": "GLN",
+              "distance": 1.718
+            },
+            {
+              "ligand_asym_id": "J",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 202,
+              "comp_id": "GLU",
+              "distance": 1.996
+            },
+            {
+              "ligand_asym_id": "K",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 312,
+              "comp_id": "LYS",
+              "distance": 1.828
+            },
+            {
+              "ligand_asym_id": "K",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 331,
+              "comp_id": "ASP",
+              "distance": 2.427
+            },
+            {
+              "ligand_asym_id": "K",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 330,
+              "comp_id": "GLY",
+              "distance": 3.148
+            },
+            {
+              "ligand_asym_id": "L",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 212,
+              "comp_id": "HIS",
+              "distance": 2.427
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 212,
+              "comp_id": "HIS",
+              "distance": 3.75
+            },
+            {
+              "ligand_asym_id": "L",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 123,
+              "comp_id": "GLU",
+              "distance": 2.613
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 123,
+              "comp_id": "GLU",
+              "distance": 3.89
+            },
+            {
+              "ligand_asym_id": "L",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 127,
+              "comp_id": "TRP",
+              "distance": 2.665
+            },
+            {
+              "ligand_asym_id": "L",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 164,
+              "comp_id": "MET",
+              "distance": 2.673
+            },
+            {
+              "ligand_asym_id": "M",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 196,
+              "comp_id": "HIS",
+              "distance": 2.201
+            },
+            {
+              "ligand_asym_id": "M",
+              "ligand_comp_id": "ZN",
+              "ligand_is_bound": null,
+              "seq_id": 198,
+              "comp_id": "GLU",
+              "distance": 2.409
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 297,
+              "comp_id": "LYS",
+              "distance": 1.326
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 188,
+              "comp_id": "CYS",
+              "distance": 3.201
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 293,
+              "comp_id": "ALA",
+              "distance": 3.311
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 192,
+              "comp_id": "TYR",
+              "distance": 3.383
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 270,
+              "comp_id": "ALA",
+              "distance": 3.403
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 119,
+              "comp_id": "THR",
+              "distance": 3.534
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 118,
+              "comp_id": "ALA",
+              "distance": 3.534
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 269,
+              "comp_id": "TYR",
+              "distance": 3.537
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 190,
+              "comp_id": "ILE",
+              "distance": 3.555
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 213,
+              "comp_id": "PHE",
+              "distance": 3.574
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 262,
+              "comp_id": "PHE",
+              "distance": 3.643
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 266,
+              "comp_id": "TRP",
+              "distance": 3.652
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 122,
+              "comp_id": "GLY",
+              "distance": 3.712
+            },
+            {
+              "ligand_asym_id": "N",
+              "ligand_comp_id": "RET",
+              "ligand_is_bound": null,
+              "seq_id": 208,
+              "comp_id": "MET",
+              "distance": 3.76
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 323,
+              "comp_id": "CYS",
+              "distance": 1.862
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 323,
+              "comp_id": "CYS",
+              "distance": 3.137
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 322,
+              "comp_id": "LEU",
+              "distance": 3.555
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 322,
+              "comp_id": "LEU",
+              "distance": 3.526
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 54,
+              "comp_id": "PRO",
+              "distance": 3.615
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 58,
+              "comp_id": "LEU",
+              "distance": 3.78
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 57,
+              "comp_id": "PHE",
+              "distance": 3.922
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 53,
+              "comp_id": "PHE",
+              "distance": 4.142
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 53,
+              "comp_id": "PHE",
+              "distance": 4.409
+            },
+            {
+              "ligand_asym_id": "O",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 319,
+              "comp_id": "VAL",
+              "distance": 4.292
+            },
+            {
+              "ligand_asym_id": "P",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 324,
+              "comp_id": "CYS",
+              "distance": 1.89
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 301,
+              "comp_id": "VAL",
+              "distance": 3.453
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 306,
+              "comp_id": "ILE",
+              "distance": 3.503
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 306,
+              "comp_id": "ILE",
+              "distance": 3.571
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 305,
+              "comp_id": "VAL",
+              "distance": 3.715
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 305,
+              "comp_id": "VAL",
+              "distance": 3.695
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 261,
+              "comp_id": "ALA",
+              "distance": 3.881
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 257,
+              "comp_id": "ILE",
+              "distance": 3.985
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 257,
+              "comp_id": "ILE",
+              "distance": 3.696
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 51,
+              "comp_id": "LEU",
+              "distance": 4.025
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 47,
+              "comp_id": "LEU",
+              "distance": 4.104
+            },
+            {
+              "ligand_asym_id": "CA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 47,
+              "comp_id": "LEU",
+              "distance": 4.523
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 260,
+              "comp_id": "ILE",
+              "distance": 4.155
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 48,
+              "comp_id": "LEU",
+              "distance": 4.463
+            },
+            {
+              "ligand_asym_id": "Q",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 44,
+              "comp_id": "TYR",
+              "distance": 4.617
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 288,
+              "comp_id": "PHE",
+              "distance": 3.297
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 268,
+              "comp_id": "PRO",
+              "distance": 3.512
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 284,
+              "comp_id": "PHE",
+              "distance": 3.562
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 272,
+              "comp_id": "VAL",
+              "distance": 3.574
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 271,
+              "comp_id": "GLY",
+              "distance": 3.597
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 275,
+              "comp_id": "TYR",
+              "distance": 3.639
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 267,
+              "comp_id": "LEU",
+              "distance": 3.661
+            },
+            {
+              "ligand_asym_id": "R",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 283,
+              "comp_id": "ASP",
+              "distance": 3.952
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 50,
+              "comp_id": "MET",
+              "distance": 3.613
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 49,
+              "comp_id": "ILE",
+              "distance": 3.67
+            },
+            {
+              "ligand_asym_id": "Z",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 46,
+              "comp_id": "PHE",
+              "distance": 3.759
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 46,
+              "comp_id": "PHE",
+              "distance": 4.194
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 89,
+              "comp_id": "PHE",
+              "distance": 3.392
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 86,
+              "comp_id": "PHE",
+              "distance": 3.641
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 93,
+              "comp_id": "THR",
+              "distance": 4.023
+            },
+            {
+              "ligand_asym_id": "AA",
+              "ligand_comp_id": "PLM",
+              "ligand_is_bound": null,
+              "seq_id": 85,
+              "comp_id": "LEU",
+              "distance": 4.047
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 100,
+              "comp_id": "LEU",
+              "distance": 3.617
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 100,
+              "comp_id": "LEU",
+              "distance": 3.503
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 42,
+              "comp_id": "ALA",
+              "distance": 3.675
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 43,
+              "comp_id": "ALA",
+              "distance": 3.981
+            },
+            {
+              "ligand_asym_id": "BA",
+              "ligand_comp_id": "HTO",
+              "ligand_is_bound": null,
+              "seq_id": 39,
+              "comp_id": "SER",
+              "distance": 4.022
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 310,
+              "comp_id": "MET",
+              "distance": 3.615
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 309,
+              "comp_id": "MET",
+              "distance": 3.935
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 253,
+              "comp_id": "ARG",
+              "distance": 4.063
+            },
+            {
+              "ligand_asym_id": "EA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 250,
+              "comp_id": "GLU",
+              "distance": 4.245
+            },
+            {
+              "ligand_asym_id": "FA",
+              "ligand_comp_id": "HTG",
+              "ligand_is_bound": null,
+              "seq_id": 101,
+              "comp_id": "HIS",
+              "distance": 2.989
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nonpolymer_entities": [
+    {
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "nonpolymer_comp_id": "HTG"
+      },
+      "rcsb_nonpolymer_entity": {
+        "pdbx_description": "heptyl 1-thio-beta-D-glucopyranoside"
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "nonpolymer_comp_id": "PLM"
+      },
+      "rcsb_nonpolymer_entity": {
+        "pdbx_description": "PALMITIC ACID"
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "nonpolymer_comp_id": "RET"
+      },
+      "rcsb_nonpolymer_entity": {
+        "pdbx_description": "RETINAL"
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "Y",
+              "is_subject_of_investigation_provenance": "RCSB"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "nonpolymer_comp_id": "ZN"
+      },
+      "rcsb_nonpolymer_entity": {
+        "pdbx_description": "ZINC ION"
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "nonpolymer_comp_id": "HG"
+      },
+      "rcsb_nonpolymer_entity": {
+        "pdbx_description": "MERCURY (II) ION"
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        },
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "nonpolymer_comp_id": "HTO"
+      },
+      "rcsb_nonpolymer_entity": {
+        "pdbx_description": "HEPTANE-1,2,3-TRIOL"
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_nonpolymer_instance_validation_score": [
+            {
+              "is_subject_of_investigation": "N",
+              "is_subject_of_investigation_provenance": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assembly_nonpolymer_entities": [
+    {
+      "rcsb_id": "1U19_5",
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "entry_id": "1U19",
+        "entity_id": "5",
+        "nonpolymer_comp_id": "HG",
+        "asym_ids": [
+          "G",
+          "H",
+          "I",
+          "S",
+          "T",
+          "U"
+        ],
+        "auth_asym_ids": [
+          "A",
+          "B"
+        ]
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_id": "1U19.G",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "5",
+            "asym_id": "G",
+            "auth_asym_id": "A",
+            "comp_id": "HG",
+            "auth_seq_id": "901"
+          }
+        },
+        {
+          "rcsb_id": "1U19.H",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "5",
+            "asym_id": "H",
+            "auth_asym_id": "A",
+            "comp_id": "HG",
+            "auth_seq_id": "903"
+          }
+        },
+        {
+          "rcsb_id": "1U19.I",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "5",
+            "asym_id": "I",
+            "auth_asym_id": "A",
+            "comp_id": "HG",
+            "auth_seq_id": "905"
+          }
+        },
+        {
+          "rcsb_id": "1U19.S",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "5",
+            "asym_id": "S",
+            "auth_asym_id": "B",
+            "comp_id": "HG",
+            "auth_seq_id": "902"
+          }
+        },
+        {
+          "rcsb_id": "1U19.T",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "5",
+            "asym_id": "T",
+            "auth_asym_id": "B",
+            "comp_id": "HG",
+            "auth_seq_id": "904"
+          }
+        },
+        {
+          "rcsb_id": "1U19.U",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "5",
+            "asym_id": "U",
+            "auth_asym_id": "B",
+            "comp_id": "HG",
+            "auth_seq_id": "906"
+          }
+        }
+      ]
+    },
+    {
+      "rcsb_id": "1U19_6",
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "entry_id": "1U19",
+        "entity_id": "6",
+        "nonpolymer_comp_id": "ZN",
+        "asym_ids": [
+          "J",
+          "K",
+          "L",
+          "M",
+          "V",
+          "W",
+          "X"
+        ],
+        "auth_asym_ids": [
+          "A",
+          "B"
+        ]
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_id": "1U19.J",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "J",
+            "auth_asym_id": "A",
+            "comp_id": "ZN",
+            "auth_seq_id": "957"
+          }
+        },
+        {
+          "rcsb_id": "1U19.K",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "K",
+            "auth_asym_id": "A",
+            "comp_id": "ZN",
+            "auth_seq_id": "959"
+          }
+        },
+        {
+          "rcsb_id": "1U19.L",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "L",
+            "auth_asym_id": "A",
+            "comp_id": "ZN",
+            "auth_seq_id": "962"
+          }
+        },
+        {
+          "rcsb_id": "1U19.M",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "M",
+            "auth_asym_id": "A",
+            "comp_id": "ZN",
+            "auth_seq_id": "2011"
+          }
+        },
+        {
+          "rcsb_id": "1U19.V",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "V",
+            "auth_asym_id": "B",
+            "comp_id": "ZN",
+            "auth_seq_id": "956"
+          }
+        },
+        {
+          "rcsb_id": "1U19.W",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "W",
+            "auth_asym_id": "B",
+            "comp_id": "ZN",
+            "auth_seq_id": "958"
+          }
+        },
+        {
+          "rcsb_id": "1U19.X",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "6",
+            "asym_id": "X",
+            "auth_asym_id": "B",
+            "comp_id": "ZN",
+            "auth_seq_id": "963"
+          }
+        }
+      ]
+    },
+    {
+      "rcsb_id": "1U19_7",
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "entry_id": "1U19",
+        "entity_id": "7",
+        "nonpolymer_comp_id": "RET",
+        "asym_ids": [
+          "N",
+          "Y"
+        ],
+        "auth_asym_ids": [
+          "A",
+          "B"
+        ]
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_id": "1U19.N",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "7",
+            "asym_id": "N",
+            "auth_asym_id": "A",
+            "comp_id": "RET",
+            "auth_seq_id": "1296"
+          }
+        },
+        {
+          "rcsb_id": "1U19.Y",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "7",
+            "asym_id": "Y",
+            "auth_asym_id": "B",
+            "comp_id": "RET",
+            "auth_seq_id": "1296"
+          }
+        }
+      ]
+    },
+    {
+      "rcsb_id": "1U19_8",
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "entry_id": "1U19",
+        "entity_id": "8",
+        "nonpolymer_comp_id": "PLM",
+        "asym_ids": [
+          "AA",
+          "CA",
+          "O",
+          "P",
+          "Q",
+          "Z"
+        ],
+        "auth_asym_ids": [
+          "A",
+          "B"
+        ]
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_id": "1U19.AA",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "8",
+            "asym_id": "AA",
+            "auth_asym_id": "B",
+            "comp_id": "PLM",
+            "auth_seq_id": "1323"
+          }
+        },
+        {
+          "rcsb_id": "1U19.CA",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "8",
+            "asym_id": "CA",
+            "auth_asym_id": "B",
+            "comp_id": "PLM",
+            "auth_seq_id": "1407"
+          }
+        },
+        {
+          "rcsb_id": "1U19.O",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "8",
+            "asym_id": "O",
+            "auth_asym_id": "A",
+            "comp_id": "PLM",
+            "auth_seq_id": "1322"
+          }
+        },
+        {
+          "rcsb_id": "1U19.P",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "8",
+            "asym_id": "P",
+            "auth_asym_id": "A",
+            "comp_id": "PLM",
+            "auth_seq_id": "1323"
+          }
+        },
+        {
+          "rcsb_id": "1U19.Q",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "8",
+            "asym_id": "Q",
+            "auth_asym_id": "A",
+            "comp_id": "PLM",
+            "auth_seq_id": "1410"
+          }
+        },
+        {
+          "rcsb_id": "1U19.Z",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "8",
+            "asym_id": "Z",
+            "auth_asym_id": "B",
+            "comp_id": "PLM",
+            "auth_seq_id": "1322"
+          }
+        }
+      ]
+    },
+    {
+      "rcsb_id": "1U19_9",
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "entry_id": "1U19",
+        "entity_id": "9",
+        "nonpolymer_comp_id": "HTG",
+        "asym_ids": [
+          "DA",
+          "EA",
+          "FA",
+          "R"
+        ],
+        "auth_asym_ids": [
+          "A",
+          "B"
+        ]
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_id": "1U19.DA",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "9",
+            "asym_id": "DA",
+            "auth_asym_id": "B",
+            "comp_id": "HTG",
+            "auth_seq_id": "1506"
+          }
+        },
+        {
+          "rcsb_id": "1U19.EA",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "9",
+            "asym_id": "EA",
+            "auth_asym_id": "B",
+            "comp_id": "HTG",
+            "auth_seq_id": "1508"
+          }
+        },
+        {
+          "rcsb_id": "1U19.FA",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "9",
+            "asym_id": "FA",
+            "auth_asym_id": "B",
+            "comp_id": "HTG",
+            "auth_seq_id": "1509"
+          }
+        },
+        {
+          "rcsb_id": "1U19.R",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "9",
+            "asym_id": "R",
+            "auth_asym_id": "A",
+            "comp_id": "HTG",
+            "auth_seq_id": "1507"
+          }
+        }
+      ]
+    },
+    {
+      "rcsb_id": "1U19_10",
+      "rcsb_nonpolymer_entity_container_identifiers": {
+        "entry_id": "1U19",
+        "entity_id": "10",
+        "nonpolymer_comp_id": "HTO",
+        "asym_ids": [
+          "BA"
+        ],
+        "auth_asym_ids": [
+          "B"
+        ]
+      },
+      "nonpolymer_entity_instances": [
+        {
+          "rcsb_id": "1U19.BA",
+          "rcsb_nonpolymer_entity_instance_container_identifiers": {
+            "entry_id": "1U19",
+            "entity_id": "10",
+            "asym_id": "BA",
+            "auth_asym_id": "B",
+            "comp_id": "HTO",
+            "auth_seq_id": "1401"
+          }
+        }
+      ]
+    }
+  ]
+}

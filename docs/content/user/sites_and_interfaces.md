@@ -423,6 +423,46 @@ The client requests one additional CIF per requested and returned code
 in `definitions` within a batch. Omitting `definitions` keeps the ordinary
 lookup. A saved Card retains the statements needed for offline checks.
 
+### Why did a particular copy stay unassigned?
+
+The same CCD code can occur in different contexts. For example, in
+[1U19](https://www.rcsb.org/structure/1U19) four PLM copies have a
+covalent link to the protein. Two others lack the oxygen atoms O1 and O2
+in the deposited coordinates. You can inspect these observations directly
+using the original files in the checkout.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import rcsb
+
+archive = "temp_data/rcsb_ligand_limits"
+linked, incomplete = sab.get(
+    "pdb_id:1U19",
+    rcsb_client=rcsb.FixtureRCSBClient(archive),
+    selection=[14, 16],
+    inchikey=True,
+    output="both",
+)
+link = linked.binding["component_rejection"]["external_connections"][0]
+print(link["id"], link["conn_type_id"])  # covale5 covale
+print(incomplete.binding["component_rejection"]["atoms"])  # ['O1', 'O2']
+```
+
+Both values are `None`. The original `struct_conn` row names the linked
+atoms. The missing-atom list describes the difference from the template.
+Neither observation establishes the identity of an intact free compound.
+
+For a compound Card passed to `sab.find_molecules` with `structure_ref`
+and `output="both"`, read the selector's `reason_molecule_index` to
+locate the copy behind a reported gap. The first gap for the requested
+CCD component takes priority. The `gaps` list still follows molecule
+order. In the PLM example the summary refers to index 14 even though
+an unrelated copy at index 13 also has incomplete chemistry.
+
+In [4W55](https://www.rcsb.org/structure/4W55), the corresponding
+`component_rejection["alternate_ids"]` for 3H0 lists both A and B.
+The independent EPE copy remains identifiable.
+
 ### Find the represented copies and assemblies in a MolSys
 
 ```python
