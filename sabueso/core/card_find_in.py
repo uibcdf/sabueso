@@ -31,28 +31,35 @@ def _references(card, subject):
     )
 
 
-def _prove_reference(scope, system, structure_ref, client):
+def _prove_reference(
+    scope, system, structure_ref, client, *, tile=None, include_components=False
+):
     from sabueso.tools.db import rcsb
     from sabueso.tools.tile import pdb_tile
 
     try:
-        entry = rcsb.explore_entry(structure_ref, scope="deposited", client=client)
-        if entry.inventory["status"] != "complete":
+        if tile is None:
+            entry = rcsb.explore_entry(structure_ref, scope="deposited", client=client)
+            tile = pdb_tile(entry)
+        if tile.inventory["status"] != "complete":
             return None, None, "entry_inventory_incomplete"
-        reference = client.fetch_coordinate_reference(entry.accession)
+        fetch = getattr(client, "fetch_coordinate_reference", None)
+        if not callable(fetch):
+            return None, None, "coordinate_reference_unavailable"
+        reference = fetch(tile.subject_ref.split(":")[1])
         if (
             not isinstance(reference, bytes)
             or not 0 < len(reference) <= rcsb.COORDINATE_REFERENCE_BYTES
         ):
             return None, None, "coordinate_reference_unavailable"
-        tile = pdb_tile(entry)
         bound, reason = native.captured_coordinate_bindings(
             scope,
             system,
             reference,
             (tile,),
             capture_groups=False,
-            include_deposited=True,
+            include_deposited=not include_components,
+            include_components=include_components,
         )
     except (ConnectorError, RecordNotFoundError, OSError, ValueError, KeyError):
         return None, None, "reference_unavailable"

@@ -198,6 +198,24 @@ against a single PubChem record, allowing equivalent ordinary hydrogen
 notation. A [captured Card or Deck](decks.md#recognize-copies-from-a-captured-compound)
 can perform the same check offline.
 
+For a deposited ligand, Sabueso can check the [original component
+declaration](sites_and_interfaces.md#which-copy-corresponds-to-a-deposited-ligand).
+Use the PDB identifier directly or pass the original coordinate file with
+your native system.
+
+```python
+model = "temp_data/rcsb_structural_context/coordinates/1sux.bcif.gz"
+system = msm.convert(model)
+(key,) = sab.get(system, coordinate_source=model, selection=[9], inchikey=True)
+assert [key] == sab.get("pdb_id:1SUX", selection=[9], inchikey=True)
+assert key == "XBNHRNFODJOFRU-UHFFFAOYSA-N"
+```
+
+For an intact component identified this way, the CCD can supply
+`inchikey`, `inchi`, `molecular_formula` and `molecular_weight` directly.
+Asking for `pubchem_cid` as well requires a separate verified PubChem
+record. Use `output="both"` to inspect each answer if that lookup fails.
+
 If a preparation record already identifies a molecule, supply its
 entity index and the exact source reference. For example, the deposited
 HET record in 1SUX identifies BTS in chain B at position 401.

@@ -302,14 +302,39 @@ selector = answer.binding["selectors"][0]
 print(selector["match"]["rule"], selector["card_ref"])
 ```
 
-The chemical check covers whole copies typed as small molecules or of
-unknown type. It requires explicit bond orders, charge and intact connectivity.
-For example, `"pdb.ligand:BTS"` finds the labelled component at index 9
-in the 1SUX input above. Its chemical state is incomplete, so searching with
-the BTS Card leaves that copy `unresolved`. A checked graph that differs
-from the reference is a nonmatch. When some copies match and others cannot
-be checked, the result is `partial`. Inspect the selector's `gaps` for each
-unresolved molecule index and reason.
+The chemical check covers whole small molecules and copies of unknown
+type. It needs explicit bond orders, formal charges and intact connectivity.
+A checked graph that differs from the reference is a nonmatch. When some
+copies match and others cannot be checked, the result is `partial`. Inspect
+the selector's `gaps` for each unresolved molecule index and reason.
+
+### Which copy corresponds to a deposited ligand?
+
+In the original 1SUX model above, the code `"pdb.ligand:BTS"` selects
+molecule 9. The native graph alone leaves the BTS Card `unresolved`.
+Supply the PDB entry explicitly to check its declaration for this copy.
+
+```python
+bts = sab.get_card("pdb.ligand:BTS", unichem=False)
+answer = sab.find_molecules(system, bts, structure_ref="pdb_id:1SUX", output="both")
+assert answer.value == [9]
+match = answer.binding["selectors"][0]["deposited_matches"][0]
+print(match["label_asym_id"], match["auth_asym_id"], match["auth_seq_id"])
+print(match["chemical_check"])
+```
+
+The entry assigns BTS to instance J, chain B in the author's numbering,
+residue 401. Sabueso verifies the original single model and revision,
+then checks the whole component against its atom and bond tables and
+the Card's CCD record. The match retains the model hash and both source
+references. The value `insufficient_chemical_state` still describes the
+native graph. The CCD formula and identifier describe the reference
+component. Protonation in the deposited coordinates remains unknown.
+
+This route requires an intact copy in the original system. An isolated
+fragment, an edited model or a component with alternate positions cannot
+establish this correspondence. See also [reading the component from a
+Deck](decks.md#recognize-copies-from-a-captured-compound).
 
 `None` requests nothing. A failed explicit selector raises `ArgumentError` in
 the default value mode, including when another selector succeeded. Inspect

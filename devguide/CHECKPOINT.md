@@ -1,5 +1,23 @@
 # Sabueso — Checkpoint
 
+## Deposited ligand recognition
+
+On 2026-12-26 the [offline 1SUX controls](../tests/core/test_deposited_compounds_offline.py)
+located BTS at molecule index 9. The original BinaryCIF declares entity 3,
+instance J, author chain B and residue 401. All 17 heavy atoms and 18
+internal bonds matched. The direct getter, a fresh Deck, a reopened Deck
+with the original file and a separate CCD Card with its PDB entry Tile
+returned `XBNHRNFODJOFRU-UHFFFAOYSA-N`. The native graph remains
+insufficient on its own. The [selection example](../docs/content/user/sites_and_interfaces.md#which-copy-corresponds-to-a-deposited-ligand)
+shows how to inspect the distinction.
+
+The acceptance scope is the original single model and an intact component
+without alternate sites. Repeated selectors share a coordinate fetch.
+The Recorda summary retains both pins and the model hash. A missing
+PubChem response leaves the CCD properties readable. Edited copies,
+conflicting declarations, changed assertions and distinct matching pins
+cannot silently produce a unique identification.
+
 ## Property discovery and incomplete answers
 
 On 2026-12-26 the [public catalogue](../docs/content/user/decks.md#how-can-i-get-a-property)

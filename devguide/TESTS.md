@@ -1,5 +1,22 @@
 # Sabueso — Tests and Quality Gates
 
+## Deposited component correspondence
+
+Run [the deposited compound module](../tests/core/test_deposited_compounds_offline.py)
+with the direct and captured recognition checks below. Verify the
+1SUX ligand's exact native index, template, model hash and both source
+pins. Compare the direct PDB input, a supplied model with its file, the
+Deck, the family shortcuts, JSONL reopening and Recorda. Check label-only
+selection, damaged local chemistry, changed coordinates, fragments,
+competing assignments, missing references and a failed PubChem request.
+Include the property census and strict documentation build when changing
+the supported fields.
+
+For changes to the MolSysMT SMILES reader, rerun the native recognition
+and direct property modules. In particular compare ordinary and mapped
+hydrogen in methanol, isotope labels, hydride, hydrogen gas, stereo
+references and the original caffeine SDF and PubChem SMILES.
+
 ## Property discovery and request coverage
 
 Run [the catalogue tests](../tests/core/test_property_catalog_offline.py)

@@ -1212,6 +1212,10 @@ class Property:
                 yield from row["binding_sites"]
 
 
+CCD_PROPERTIES = frozenset(
+    {"inchikey", "inchi", "molecular_formula", "molecular_weight"}
+)
+
 PROPERTIES = {
     "canonical_sequence": Property(
         canonical_sequence,
@@ -1405,12 +1409,14 @@ PROPERTIES = {
         partial(_card_field, path="properties.physchem.formula", project=_card_text),
         "The reported molecular formula as text.",
         card_types=("small_molecule",),
+        shortcut="deck.small_molecules.molecular_formula()",
         direct=True,
     ),
     "inchikey": Property(
         partial(_card_field, path="identifiers.inchikey", project=_card_text),
         "The reported InChIKey.",
         card_types=("small_molecule",),
+        shortcut="deck.small_molecules.inchikey()",
         direct=True,
     ),
     "isomeric_smiles": Property(
@@ -1427,6 +1433,7 @@ PROPERTIES = {
         ),
         "The reported molecular weight as a quantity in daltons.",
         card_types=("small_molecule",),
+        shortcut="deck.small_molecules.molecular_weight()",
         direct=True,
     ),
     "deposition_date": Property(
@@ -1696,6 +1703,7 @@ PROPERTIES = {
         partial(_card_field, path="identifiers.inchi", project=_card_text),
         "The source-reported InChI representation.",
         card_types=("small_molecule",),
+        shortcut="deck.small_molecules.inchi()",
         direct=True,
     ),
     "connectivity_smiles": Property(

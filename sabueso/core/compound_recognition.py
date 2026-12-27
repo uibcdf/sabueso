@@ -1,6 +1,7 @@
 """Source-bound recognition shared by direct, captured and inventory reads."""
 
 import re
+from inspect import signature
 
 from depdigest import dep_digest
 
@@ -18,9 +19,15 @@ def normalized_smiles(text):
     if not isinstance(text, str) or not text.strip():
         return None
     msm = provider()
+    from molsysmt.form import string_smiles
+
+    # Older readers folded ordinary H when parsing. Atom-preserving readers
+    # expose that projection explicitly. Never strip hydrogen from the text.
+    reader = msm.form.load_converter(string_smiles, "to_rdkit_Mol")
+    options = {"remove_hs": True} if "remove_hs" in signature(reader).parameters else {}
 
     def canonical(value):
-        molecule = msm.convert("smiles:" + value, to_form="rdkit.Mol")
+        molecule = msm.convert("smiles:" + value, to_form="rdkit.Mol", **options)
         return msm.convert(molecule, to_form="string:smiles").removeprefix("smiles:")
 
     try:
@@ -361,13 +368,68 @@ class CapturedCompounds:
                     )
         return self._by_graph.get(normalized, []), self._conflicts.get(normalized)
 
-    def resolve(self, scope, system, index, candidates, *, assignment, retained):
+    def _deposited(self, declaration, candidates, constrained, code, details):
+        from .deposited_compounds import matches_component
+
+        component = declaration["component_id"]
+        details.update(
+            deposited_component=declaration,
+            chemical_check="insufficient_chemical_state",
+        )
+        linked = [
+            subject
+            for subject in self.compounds
+            if identity_support(f"pdb.ligand:{component}", subject.value)
+        ]
+        if constrained:
+            common = [subject for subject in linked if subject in candidates]
+            if (code and code != component) or (linked and not common):
+                union = {s.position: s for s in (*candidates, *linked)}
+                return list(union.values()), {
+                    **details,
+                    "reason": "conflicting_assignments",
+                }
+            linked = common
+        if not linked:
+            return [], {**details, "reason": "deposited_component_not_captured"}
+        for subject in linked:
+            record = self._record(subject)
+            if record and record.get("reason"):
+                return [], {
+                    **details,
+                    "reason": record["reason"],
+                    "chemical_conflicts": {subject.ref: record},
+                }
+            if not matches_component(subject.value, record, declaration):
+                return [], {
+                    **details,
+                    "reason": "deposited_component_structure_unverified",
+                }
+        if len({s.ref for s in linked}) == 1:
+            details.update(
+                rule=declaration["rule"],
+                source_ref=linked[0].ref,
+                source_assertion_ids=self._record(linked[0])["source_assertion_ids"],
+            )
+        return linked, details
+
+    def resolve(
+        self,
+        scope,
+        system,
+        index,
+        candidates,
+        *,
+        assignment,
+        retained,
+        declaration=None,
+    ):
         """Verify each copy against the selected source. Never replace an assignment."""
         cid, code, problem = compound_assignment(assignment, captured=True)
         if problem:
             return [], {"reason": problem}
         constrained = assignment is not None or retained
-        if constrained:
+        if constrained and declaration is None:
             if not candidates or not all(
                 s.kind == "small_molecule" for s in candidates
             ):
@@ -377,6 +439,14 @@ class CapturedCompounds:
         details, gap = native_graph(scope.msm, system, index)
         if gap:
             if (
+                declaration
+                and gap == "insufficient_chemical_state"
+                and not broken_connectivity(details["chemistry"])
+            ):
+                return self._deposited(
+                    declaration, candidates, constrained, code, details
+                )
+            if (
                 assignment
                 and gap != "invalid_smiles"
                 and not broken_connectivity(details["chemistry"])
@@ -385,6 +455,8 @@ class CapturedCompounds:
             return [], {**details, "reason": gap}
         normalized = details["normalized_smiles"]
         if constrained:
+            if not candidates:
+                return [], details
             if len({s.ref for s in candidates}) > 1:
                 return candidates, details
             record = self._record(candidates[0], code, cid)

@@ -15,15 +15,9 @@ from sabueso.core.compound_recognition import (
     compound_assignment,
     native_smiles,
 )
-from sabueso.core.direct_query_chemistry import (
-    CompoundLookup,
-    ccd_structure,
-)
-from sabueso.core.direct_query_model import (
-    deposited_components,
-    deposited_model,
-    model_context,
-)
+from sabueso.core.deposited_compounds import original_components
+from sabueso.core.direct_query_chemistry import CompoundLookup
+from sabueso.core.direct_query_model import deposited_model, model_context
 from sabueso.core.direct_query_protein import (
     ProteinLookup,
     read_source,
@@ -184,11 +178,19 @@ def _assigned_protein(protein, key, accession, binding, tile, row):
     return replace(answer, binding={**details, **(answer.binding or {})})
 
 
-def _compound_cells(compound, scope, system, binding, declaration, read_ccd):
+def _compound_cells(
+    compound, scope, system, binding, declaration, read_ccd, context_error
+):
     index = binding["molecule_index"]
     details = {
         key: binding[key]
-        for key in ("molecule_index", "entity_index", "molecule_type", "assignment")
+        for key in (
+            "molecule_index",
+            "entity_index",
+            "molecule_type",
+            "assignment",
+            "coordinate_status",
+        )
     }
     if not compound.needed:
         return compound.properties(None, details)
@@ -206,17 +208,26 @@ def _compound_cells(compound, scope, system, binding, declaration, read_ccd):
             return compound.unresolved(
                 PropertyAnswer(status="unassigned", reason=gap), details
             )
+    if gap == "insufficient_chemical_state" and declaration:
+        details["deposited_component"] = declaration
+        if code and code != declaration["component_id"]:
+            return compound.unresolved(
+                PropertyAnswer(status="ambiguous", reason="conflicting_assignments"),
+                details,
+            )
+        return compound.assigned_component(
+            declaration["component_id"],
+            None,
+            details,
+            read_ccd,
+            declaration=declaration,
+            cid=cid,
+        )
     if code:
         return compound.assigned_component(code, smiles, details, read_ccd)
-    if gap and declaration:
-        smiles, capture = ccd_structure(read_ccd, declaration)
-        details.update(deposited_component=declaration, **capture)
-        if isinstance(smiles, PropertyAnswer):
-            return compound.unresolved(smiles, details)
-        details["input_smiles"] = smiles
-    elif gap and cid is None:
+    if gap and cid is None:
         return compound.unresolved(
-            PropertyAnswer(status="unassigned", reason=gap), details
+            context_error or PropertyAnswer(status="unassigned", reason=gap), details
         )
     return compound.properties(smiles, details, cid)
 
@@ -331,7 +342,13 @@ def _native_rows(
         if compound.keys and scope.types[index] in COMPOUND_TYPES:
             column.update(
                 _compound_cells(
-                    compound, scope, system, binding, components.get(index), read_ccd
+                    compound,
+                    scope,
+                    system,
+                    binding,
+                    components.get(index),
+                    read_ccd,
+                    context_error,
                 )
             )
         remaining = [key for key in proteins if key not in column]
@@ -398,6 +415,9 @@ def get(
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
+    A PDB input or a native system with coordinate_source can identify a
+    deposited ligand through its CCD record. Inspect deposited_component
+    and chemical_check in the detailed binding for the scope of that link.
     Request interface_mutations for paired SKEMPI interface measurements.
     Request enzyme_modulators to read BRENDA roles after protein identification.
     Inhibitors and activators request BRENDA and ChEMBL. Ligand measurements
@@ -556,12 +576,13 @@ def get(
     coords = {}, {}, None, None
     failure = None
     protein_keys = [key for key in keys if "protein" in PROPERTIES[key].card_types]
+    check_components = compound.needed and any(
+        scope.types[i] in COMPOUND_TYPES for i in scope.indices
+    )
     if (
-        scope.indices
-        and protein_keys
-        and any(scope.types[i] == "protein" for i in scope.indices)
-        and (deposit is not None or coordinate_source is not None)
-    ):
+        (protein_keys and any(scope.types[i] == "protein" for i in scope.indices))
+        or (check_components and coordinate_source is not None)
+    ) and (deposit is not None or coordinate_source is not None):
         try:
             coords = model_context(
                 scope,
@@ -570,6 +591,7 @@ def get(
                 deposit=deposit,
                 coordinate_source=coordinate_source,
                 positional=positional,
+                include_components=check_components and coordinate_source is not None,
                 card_for=protein.card_for
                 if protein_keys != ["biological_assemblies"]
                 else None,
@@ -577,9 +599,9 @@ def get(
         except (ConnectorError, RecordNotFoundError, OSError) as exc:
             failure = source_failure(exc)
     components = (
-        deposited_components(scope, system, *deposit)
-        if deposit is not None and compound.needed and scope.indices
-        else {}
+        original_components(scope, system, *deposit)
+        if deposit is not None and check_components
+        else {i: row for i, row in coords[0].items() if "component_id" in row}
     )
 
     @cache

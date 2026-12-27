@@ -1,6 +1,6 @@
 """Public descriptions assembled from the getter and source planning contracts."""
 
-from .molecular_properties import PROPERTIES, property_names
+from .molecular_properties import CCD_PROPERTIES, PROPERTIES, property_names
 
 # These are the origins of retained subjects. A particular answer cites its
 # actual records, including any supplied identity links or curations.
@@ -124,7 +124,7 @@ def _molecule(name, definition, info):
         return [SOURCES[provider]]
     sources = ["PubChem", "ChEMBL"]
     info["additional_sources"]["PubChem"] = "pubchem"
-    if name in {"inchikey", "inchi", "molecular_formula", "molecular_weight"}:
+    if name in CCD_PROPERTIES:
         info["direct_sources"].append("PDB CCD")
         sources.append("PDB CCD")
     if name in {"name", "inchikey", "molecular_formula"}:

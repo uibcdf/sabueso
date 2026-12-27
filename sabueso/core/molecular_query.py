@@ -420,6 +420,10 @@ class MolecularQuery:
             return subject.value if subject else None
 
         coords, reason = ({}, None)
+        compounds = CapturedCompounds(self._subjects)
+        check_components = bool(compounds.compounds) and any(
+            scope.types[i] in COMPOUND_TYPES for i in scope.indices
+        )
         if coordinate_source is not None:
             check, source = native.coordinate_bindings, coordinate_source
         else:
@@ -434,6 +438,7 @@ class MolecularQuery:
             and scope.indices
             and (
                 coordinate_source is not None
+                or check_components
                 or any(scope.types[i] == "protein" for i in scope.indices)
             )
         ):
@@ -445,6 +450,7 @@ class MolecularQuery:
                     tiles,
                     capture_groups=capture_groups,
                     card_for=card_for,
+                    include_components=check_components,
                 )
             except (OSError, EOFError, KeyError, TypeError, ValueError) as exc:
                 coords, reason = (
@@ -453,10 +459,12 @@ class MolecularQuery:
                 )
 
         protein_cards = any(subject.kind == "protein" for subject in self._subjects)
-        compounds = CapturedCompounds(self._subjects)
         for i in dict.fromkeys(scope.indices):
             assignment = assignments.get(scope.entities[i])
             coord = coords.get(i)
+            component = None
+            if coord and "component_id" in coord:
+                component, coord = coord, None
             observed = native_members.get(i, [])
             resolved_native = [
                 s
@@ -492,7 +500,9 @@ class MolecularQuery:
                     candidates,
                     assignment=assignment or retained_assignment,
                     retained=bool(resolved_native),
+                    declaration=component,
                 )
+                conflicting = chemistry.get("reason") == "conflicting_assignments"
             kind = NATIVE_CARD_TYPES.get(scope.types[i], "molecular_entity")
             if (
                 scope.types[i] in ("unknown", None)
@@ -1017,6 +1027,22 @@ class SmallMoleculeQueries(_FamilyQueries):
     """Discoverable small-molecule properties on a Deck or a bound query."""
 
     family = "small_molecule"
+
+    def inchikey(self, **options):
+        """Read the reported InChIKey of each compound."""
+        return self._get("inchikey", options)
+
+    def inchi(self, **options):
+        """Read the reported InChI representation of each compound."""
+        return self._get("inchi", options)
+
+    def molecular_formula(self, **options):
+        """Read each reported molecular formula."""
+        return self._get("molecular_formula", options)
+
+    def molecular_weight(self, **options):
+        """Read the reported molecular weight of each compound as a quantity."""
+        return self._get("molecular_weight", options)
 
     def solubility(self, **options):
         """Read the separate measurements and conditions for each compound."""

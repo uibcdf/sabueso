@@ -238,7 +238,16 @@ def _axes(container, tile, *, allow_accession_only=False):
     return axes, accession_coverage
 
 
-def coordinate_bindings(scope, system, source, tiles, *, capture_groups, card_for=None):
+def coordinate_bindings(
+    scope,
+    system,
+    source,
+    tiles,
+    *,
+    capture_groups,
+    card_for=None,
+    include_components=False,
+):
     """Bind the original single-model input to a matching captured PDB entry."""
     if not any(t.kind == "pdb_entry" for t in tiles):
         return {}, "missing_entry_tile"
@@ -260,6 +269,7 @@ def coordinate_bindings(scope, system, source, tiles, *, capture_groups, card_fo
         allow_fragment=True,
         check_positions=True,
         card_for=card_for,
+        include_components=include_components,
     )
 
 
@@ -271,6 +281,7 @@ def captured_coordinate_bindings(
     *,
     capture_groups,
     include_deposited=False,
+    include_components=False,
     construct_axis=False,
     card_for=None,
 ):
@@ -299,6 +310,7 @@ def captured_coordinate_bindings(
         capture_groups=capture_groups,
         check_positions=True,
         include_deposited=include_deposited,
+        include_components=include_components,
         construct_axis=construct_axis,
         card_for=card_for,
     )
@@ -388,6 +400,7 @@ def _archive_bindings(
     check_positions=False,
     original=None,
     include_deposited=False,
+    include_components=False,
     allow_fragment=False,
     construct_axis=False,
     card_for=None,
@@ -615,6 +628,14 @@ def _archive_bindings(
                 bindings[parent_molecule], parent_molecule, groups
             )
         }, None
+    if check_positions and include_components:
+        from .deposited_compounds import verified_components
+
+        bindings.update(
+            verified_components(
+                scope, system, original, container, digest, native, by_id, tile
+            )
+        )
     return bindings, None
 
 

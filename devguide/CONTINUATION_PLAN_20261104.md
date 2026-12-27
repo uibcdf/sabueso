@@ -23,11 +23,12 @@ The [TcTIM comparison](CHECKPOINT.md#tested-ligands-and-independent-sites)
 now tracks exact links between measured compounds and site records.
 The [native site controls](CHECKPOINT.md#binding-sites-on-individual-protein-copies)
 locate the reported residues on each verified protein copy and retain the
-deposited contacts on their original chains. The 1SUX component lookup
-finds BTS by code. Keep the incomplete native graph unresolved when
-checking a compound Card. A future comparison can test which deposited
-ligand occurrences have enough source information to verify the chemical
-form without relying on a component name.
+deposited contacts on their original chains. The [deposited ligand
+controls](CHECKPOINT.md#deposited-ligand-recognition) now verify the
+original 1SUX copy against its CCD Card. Keep the native gap visible.
+Before extending this rule to other coordinate forms, compare independent
+copies of a repeated ligand, mixed or missing observations and a
+stereochemical disagreement. Preserve each source's identity scope.
 
 ### Protein sites, ligands and functional consequences
 

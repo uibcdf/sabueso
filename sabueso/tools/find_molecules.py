@@ -22,8 +22,9 @@ from sabueso.core.compound_recognition import (
     pubchem_cid,
     pubchem_representation,
 )
+from sabueso.core.deposited_compounds import matches_component
 from sabueso.core.direct_query_chemistry import compound_reader
-from sabueso.core.errors import ArgumentError
+from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.molecular_properties import PropertyAnswer, _citations
 from sabueso.core.recorda_provenance import (
     _citation,
@@ -129,7 +130,7 @@ def _protein(card, system, structure_ref, rcsb_client):
     return row, answer.sources
 
 
-def _compound(card, graphs, *, cid=None):
+def _compound(card, graphs, deposited, *, cid=None):
     """Compare only whole native copies, retaining uncertainty on either side."""
     row = dict(
         basis="small_molecule_card",
@@ -149,12 +150,44 @@ def _compound(card, graphs, *, cid=None):
     if record.get("reason"):
         row["reason"] = record["reason"]
         return row, sources
+    codes = {
+        part["component_id"]
+        for part in record.get("representations", [record])
+        if "component_id" in part
+    }
     unresolved = {}
+    evidence = {}
     for i, normalized, gap in graphs():
+        if gap == "insufficient_chemical_state" and codes and deposited is not None:
+            tile, bindings, reason = deposited()
+            row["coordinate_status"] = reason
+            declaration = (bindings or {}).get(i)
+            if declaration and declaration.get("component_id") in codes:
+                if matches_component(card, record, declaration):
+                    row["tile_ref"] = declaration["tile_ref"]
+                    row.setdefault("deposited_matches", []).append(
+                        {
+                            "molecule_index": i,
+                            "chemical_check": gap,
+                            **declaration,
+                        }
+                    )
+                    evidence.update(
+                        dict.fromkeys(declaration["tile_source_assertion_ids"])
+                    )
+                    row["molecule_indices"].append(i)
+                    continue
+                gap = "deposited_component_structure_unverified"
         if gap:
             unresolved[i] = gap
         elif graph_matches(record, normalized, cid=cid):
             row["molecule_indices"].append(i)
+    if evidence:
+        sources.extend(
+            _citations(
+                SourceAssertionStore(tile.source_assertions), evidence, row["tile_ref"]
+            )
+        )
     if unresolved:
         row.update(
             status="partial" if row["molecule_indices"] else "unresolved",
@@ -232,6 +265,37 @@ def _lookup(
     ), []
 
 
+def _selector_summary(row):
+    summary = {
+        key: row[key]
+        for key in (
+            "basis",
+            "status",
+            "reason",
+            "tile_ref",
+            "card_ref",
+            "coordinate_status",
+        )
+        if key in row
+    }
+    if "deposited_matches" in row:
+        summary["deposited_matches"] = _sample(
+            row["deposited_matches"],
+            lambda match: {
+                key: match[key]
+                for key in (
+                    "molecule_index",
+                    "rule",
+                    "file_sha256",
+                    "component_id",
+                    "label_asym_id",
+                    "chemical_check",
+                )
+            },
+        )
+    return summary
+
+
 def _summary(answer):
     rows = answer.binding["selectors"]
     return dict(
@@ -242,14 +306,7 @@ def _summary(answer):
         molecule_indices=answer.value[:32],
         n_selectors=len(rows),
         sources=_sample(answer.sources, _citation),
-        selectors=[
-            {
-                k: r[k]
-                for k in ("basis", "status", "reason", "tile_ref", "card_ref")
-                if k in r
-            }
-            for r in rows[:16]
-        ],
+        selectors=[_selector_summary(row) for row in rows[:16]],
     )
 
 
@@ -276,10 +333,11 @@ def find_molecules(
     None requests nothing. Use name: for a
     literal name, pdb.ligand: for a single-group component or msm: to force
     a MolSysMT expression. A PDB structure_ref enables deposited names and
-    codes. Only the protein Card route verifies deposited correspondence.
+    codes. It also enables verification against the original PDB model.
     A compound Card uses a captured PubChem or CCD graph. An explicit
-    pubchem:CID reads that record through pubchem_client. Incomplete native
-    graphs stay unresolved even when the component label matches.
+    pubchem:CID reads that record through pubchem_client. With an incomplete
+    graph, a CCD Card can identify an intact deposited component by its
+    verified source declaration. A matching label alone is insufficient.
 
     With output="value", an unmatched explicit selector raises ArgumentError.
     Use output="both" to inspect the status and binding of each selector,
@@ -300,8 +358,30 @@ def find_molecules(
         return get_tile(structure_ref, rcsb_client=rcsb_client)
 
     @cache
+    def native_scope():
+        return native.NativeScope(molecular_system, "all", capture_groups=False)
+
+    @cache
+    def deposited():
+        from sabueso.core.card_find_in import _prove_reference
+        from sabueso.tools.db import rcsb
+
+        try:
+            tile = inventory()
+        except (ConnectorError, RecordNotFoundError, OSError):
+            return None, None, "reference_unavailable"
+        return _prove_reference(
+            native_scope(),
+            molecular_system,
+            structure_ref,
+            rcsb_client if rcsb_client is not None else rcsb.OnlineRCSBClient(),
+            tile=tile,
+            include_components=True,
+        )
+
+    @cache
     def graphs():
-        scope = native.NativeScope(molecular_system, "all", capture_groups=False)
+        scope = native_scope()
         result = []
         for i in scope.indices:
             if scope.types[i] in COMPOUND_TYPES:
@@ -322,7 +402,7 @@ def find_molecules(
                     status=card.status,
                     reason=card.reason,
                 ), []
-        return _compound(card, graphs, cid=cid)
+        return _compound(card, graphs, deposited if structure_ref else None, cid=cid)
 
     items = [] if selection is None else [selection]
     if isinstance(selection, (tuple, list)):
@@ -367,7 +447,9 @@ def find_molecules(
         sources=sources,
         status=status,
         reason=failed.get("reason") if failed else None,
-        selection_rule="whole_molecule_lookup@2"
+        selection_rule="whole_molecule_lookup@3"
+        if any("coordinate_status" in r for r in rows)
+        else "whole_molecule_lookup@2"
         if any(r["basis"] == "small_molecule_card" for r in rows)
         else RULE,
         binding={"structure_ref": structure_ref, "selectors": rows},

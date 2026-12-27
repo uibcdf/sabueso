@@ -509,16 +509,16 @@ archive policy.
 | --- | --- | --- | --- | --- |
 | `solubility` | List of experimental solute mole fractions with solvent, temperature and publication from a supplied BigSolDB 2.0 snapshot. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.solubility(bigsoldb_client=client)` |
 | `name` | The preferred name of the molecular entity or disease in the capture. | PubChem | — |  |
-| `molecular_formula` | The reported molecular formula as text. | PubChem, PDB CCD | — |  |
-| `inchikey` | The reported InChIKey. | PubChem, PDB CCD | — |  |
+| `molecular_formula` | The reported molecular formula as text. | PubChem, PDB CCD | — | `deck.small_molecules.molecular_formula()` |
+| `inchikey` | The reported InChIKey. | PubChem, PDB CCD | — | `deck.small_molecules.inchikey()` |
 | `isomeric_smiles` | The SMILES from the stored isomeric representation field. | PubChem | — |  |
-| `molecular_weight` | The reported molecular weight as a quantity in daltons. | PubChem, PDB CCD | — |  |
+| `molecular_weight` | The reported molecular weight as a quantity in daltons. | PubChem, PDB CCD | — | `deck.small_molecules.molecular_weight()` |
 | `tpsa` | The reported topological polar surface area as a quantity in square angstroms. | PubChem | — |  |
 | `hydrogen_bond_donors` | The reported number of hydrogen-bond donors as an integer. | PubChem | — |  |
 | `hydrogen_bond_acceptors` | The reported number of hydrogen-bond acceptors as an integer. | PubChem | — |  |
 | `logp` | List of reported dimensionless logP values and their methods, with separate source support. | PubChem | — |  |
 | `pubchem_cid` | The retained PubChem compound identifier as text. | PubChem | PubChem |  |
-| `inchi` | The source-reported InChI representation. | PubChem, PDB CCD | — |  |
+| `inchi` | The source-reported InChI representation. | PubChem, PDB CCD | — | `deck.small_molecules.inchi()` |
 | `connectivity_smiles` | The source's connectivity SMILES, without stereochemical assignment. | PubChem | PubChem |  |
 | `rotatable_bonds` | List of rotatable bond counts with the method for each count. | PubChem | — |  |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
@@ -668,7 +668,7 @@ print(answers[0].binding["rule"], answers[0].binding["identity_assertion_ids"])
 Use the same arguments with `deck.get` after saving and reopening a Deck.
 The getter searches only the available Cards. Repetitions of one Card
 pin share a result. Distinct matching pins leave the answer `ambiguous`.
-An incomplete graph without an independent assignment leaves the slot
+An incomplete graph without an independent identity source leaves the slot
 unassigned. Use `output="both"` to see the reason. The original molecular
 type remains in `answer.binding["molecule_type"]`.
 
@@ -681,6 +681,27 @@ the match even when the key is an exact match. Inspect
 Card pin and the original descriptors with their supporting assertion IDs.
 See [whole-molecule selection](sites_and_interfaces.md#find-whole-molecules-on-the-loaded-system)
 for the difference between a component label and a verified graph.
+
+The PDB Deck can also check a [deposited component](sites_and_interfaces.md#which-copy-corresponds-to-a-deposited-ligand)
+on its original coordinate axis. In the public 1SUX example, BTS is the
+small molecule at index 9.
+
+```python
+model = "temp_data/rcsb_structural_context/coordinates/1sux.bcif.gz"
+system = msm.convert(model)
+deck = sab.get_deck("pdb_id:1SUX")
+indices, keys = deck.small_molecules.inchikey(
+    molecular_system=system, return_indices=True
+)
+assert indices == [9] and keys == ["XBNHRNFODJOFRU-UHFFFAOYSA-N"]
+```
+
+Use `deck.get(molecular_system=system, selection=[9], inchikey=True,
+output="both")` to inspect `binding["deposited_component"]` and the
+separate native `chemical_check`. When the Deck no longer holds the
+coordinate bytes, for example after reopening JSONL, supply
+`coordinate_source=model` to repeat the comparison locally. A captured
+Card by itself needs the corresponding entry Tile for this check.
 
 The `deck.small_molecules` shortcuts include native small molecules and
 copies of type `unknown` with a supported compound match. Use `deck.get`

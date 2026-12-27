@@ -1,5 +1,38 @@
 # Sabueso — Decision Log
 
+## Identify a deposited component independently of protonation (2026-12-26)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), keep native graph
+recognition strict. When the chemical state is insufficient, permit a
+second, source-backed result under `deposited_component_correspondence@1`.
+A direct PDB input supplies the original model. An independent MolSys
+also requires a matching entry Tile and a check of the original model,
+including revision, native topology, positions and local chemical fields.
+Never infer the PDB accession from a molecule name.
+
+Require one nonpolymer entity, label instance and whole native group,
+all template heavy atoms, matching elements and internal bond orders,
+and agreement with the CCD identity statement, formula and stereo
+descriptor. The provider's rendering of the template can disqualify a
+match. It cannot establish a charge, protonation state or stereochemistry
+absent from the input. Keep the native gap visible with the result.
+
+`whole_molecule_lookup@3` records this check when requested for an
+incomplete copy. Preserve the previous rules for graph-only and label
+selection. A compound getter can read the four CCD fields independently
+of a further PubChem lookup. Require the full Card identity and graph to
+agree before adding PubChem properties. See the
+[1SUX controls](CHECKPOINT.md#deposited-ligand-recognition).
+
+For graph comparisons request `remove_hs=True` on the MolSysMT
+SMILES reader when available. Earlier readers already folded ordinary
+hydrogens. The [provider work](https://git.uibcdf.org/MolI/molsysmt/issues/29)
+preserves written atoms by default. The comparison still ignores atom
+maps on a serialized copy and lets MolSysMT handle mapped ordinary
+hydrogens on the second pass. Preserve isotopes, hydrides, molecular
+hydrogen and stereo-defining hydrogens. This maintains the existing
+identity rules and leaves the original atom axis intact.
+
 ## Separate sequence positions from deposited contacts (2026-12-26)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), declare which
@@ -48,7 +81,7 @@ When several supported descriptors are present, require exact agreement
 under `agreeing_source_graphs@1`. Keep the individual source rules, graphs
 and assertion IDs. Surface a disagreement with its Card pin.
 
-`whole_molecule_lookup@2` applies to a selection containing a compound
+`whole_molecule_lookup@2` applies to graph-only selection with a compound
 Card or PubChem CID. Retain per-selector citations and expose any unchecked
 copies even when another selector found them by name. Keep
 `whole_molecule_lookup@1` for existing selectors. Molecular getters retain

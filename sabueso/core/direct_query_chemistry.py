@@ -15,35 +15,12 @@ from .compound_recognition import (
     normalized_smiles,
     pubchem_representation,
 )
+from .deposited_compounds import matches_component
 from .direct_query_links import LinkedCompounds
 from .direct_query_protein import read_source
 from .errors import ConnectorError, SchemaError, StorageError
-from .molecular_properties import PROPERTIES, PropertyAnswer
+from .molecular_properties import CCD_PROPERTIES, PROPERTIES, PropertyAnswer
 from .solubility import SOLUBILITY_FIELDS, shared_rows
-
-
-def ccd_structure(read, declaration):
-    """Read the Chemical Component Dictionary's depiction of a deposited code."""
-    code = declaration["component_id"]
-    record = read(pdb_ccd.get_components, (code,))
-    if isinstance(record, PropertyAnswer):
-        return record, {}
-    component = (record["record"]["components"] or {}).get(code) or {}
-    metadata = component.get("chem_comp") or {}
-    recorded_formula = " ".join((metadata.get("formula") or "").split())
-    deposit_formula = " ".join((declaration["formula"] or "").split())
-    text = (component.get("rcsb_chem_comp_descriptor") or {}).get("SMILES_stereo")
-    if (
-        metadata.get("id") != code
-        or not text
-        or (
-            recorded_formula and deposit_formula and recorded_formula != deposit_formula
-        )
-    ):
-        return PropertyAnswer(
-            status="unassigned", reason="deposited_component_structure_unverified"
-        ), {"ccd": record}
-    return text, {"ccd": record}
 
 
 def _compound_record(read, normalized, cid):
@@ -172,7 +149,7 @@ class CompoundLookup:
             for key in self.keys
         }
 
-    def properties(self, text, details, cid=None):
+    def properties(self, text, details, cid=None, *, expected_id=None):
         if not self.needed:
             return {
                 key: replace(answer, binding=details)
@@ -192,13 +169,22 @@ class CompoundLookup:
         binding = {**details, **verified}
         if isinstance(card, PropertyAnswer):
             return self.unresolved(card, binding)
+        if expected_id and expected_id != card.id:
+            return self.unresolved(
+                PropertyAnswer(
+                    status="ambiguous", reason="conflicting_compound_identities"
+                ),
+                binding,
+            )
         if cid is not None:
             binding["assignment_source_assertion_ids"] = identity_support(
                 f"pubchem:{cid}", card
             )
         return self._read_card(card, binding)
 
-    def assigned_component(self, code, text, details, read):
+    def assigned_component(
+        self, code, text, details, read, *, declaration=None, cid=None
+    ):
         """Read a declared CCD component without a second identity search."""
         from sabueso.tools.card.small_molecule import build_molecule_cards
 
@@ -225,9 +211,38 @@ class CompoundLookup:
                 PropertyAnswer(status="unassigned", reason="ccd_identity_unverified"),
                 binding,
             )
-        binding.update(
-            assignment_source_assertion_ids=support, source_ref=card.pinned_ref()
-        )
+        binding["source_ref"] = card.pinned_ref()
+        if declaration is not None:
+            evidence = ccd_representation(card, code)
+            if not matches_component(card, evidence, declaration):
+                return self.unresolved(
+                    PropertyAnswer(
+                        status="unassigned",
+                        reason="deposited_component_structure_unverified",
+                    ),
+                    binding,
+                )
+            binding.update(
+                rule=declaration["rule"],
+                source_assertion_ids=list(support),
+                component_ref=card.pinned_ref(),
+                component_source_assertion_ids=list(support),
+            )
+            if cid:
+                return self.properties(
+                    evidence["source_smiles"], binding, cid, expected_id=card.id
+                )
+            if not details["assignment"]:
+                # A separate lookup may fail. Preserve every requested field
+                # supported by the deposited component itself.
+                if set(self.keys).difference(CCD_PROPERTIES, self.missing):
+                    extra = self.properties(
+                        evidence["source_smiles"], binding, expected_id=card.id
+                    )
+                    local = self._read_card(card, binding, keys=CCD_PROPERTIES)
+                    return {**extra, **local}
+                return self._read_card(card, binding)
+        binding["assignment_source_assertion_ids"] = support
         if text is not None:
             evidence = ccd_representation(card, code)
             if not graph_matches(evidence, normalized_smiles(text)):
@@ -241,10 +256,12 @@ class CompoundLookup:
             binding.update(evidence)
         return self._read_card(card, binding)
 
-    def _read_card(self, card, binding):
+    def _read_card(self, card, binding, *, keys=None):
         pin = binding["source_ref"]
         column = {}
         for key in self.keys:
+            if keys is not None and key not in keys:
+                continue
             if key in self.missing:
                 column[key] = replace(self.missing[key], binding=binding)
                 continue

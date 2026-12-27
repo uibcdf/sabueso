@@ -44,6 +44,10 @@ def test_provider_normalization_preserves_nonordinary_hydrogen_and_ignores_atom_
     assert normalized_smiles("[H-][Li+]") == "[H-][Li+]"
     assert normalized_smiles("[H][H]") == "[H][H]"
     assert normalized_smiles("[2H]OC") == "[2H]OC"
+    assert normalized_smiles("[2H:9]OC") == "[2H]OC"
+    assert normalized_smiles(r"[H:4]/N=C(/N)c1ccccc1") == normalized_smiles(
+        r"[H]/N=C(/N)c1ccccc1"
+    )
     assert normalized_smiles("CC(") is None
     assert normalized_smiles("") is None
 
