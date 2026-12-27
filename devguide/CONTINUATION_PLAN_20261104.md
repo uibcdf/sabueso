@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-Updated 2026-12-26. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-27. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
@@ -43,10 +43,12 @@ outside automatic identification until their independent controls exist.
 The [native ligand comparison](CHECKPOINT.md#ligand-copies-on-protein-queries)
 now locates the independently verified copies of a tested form and
 the instances with contacts reported on each selected protein chain.
-Keep the 1SUX test and the unlinked Kd as controls. Next, make it easier
-to read the complete comparison by endpoint and site coverage without
-counting the same source measurement once per protein copy. Preserve
-the individual tested forms, original records and unresolved comparisons.
+The [measurement table](CHECKPOINT.md#ligand-measurements-across-protein-copies)
+filters by endpoint, reported site, verified form and deposited contact
+without multiplying source measurements across copies. Keep the 1SUX
+test and the unlinked Kd as controls. Next, make it easier to inspect
+which site comparisons remain unresolved and which additional records
+could resolve them before requesting a larger ligand Deck.
 
 ### Protein sites, ligands and functional consequences
 

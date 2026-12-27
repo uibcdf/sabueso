@@ -760,11 +760,12 @@ class Card:
     def table(
         self, view: str, skip_digestion: bool = False, **options: Any
     ) -> List[Dict[str, Any]]:
-        """A view as flat rows (#46): ``structures``, ``bioactivities``, ``ligands``,
-        ``ligand_sites``, ``interfaces``, ``literature`` or ``entities``. ``options`` go
-        to the view, e.g. ``card.table("bioactivities", include_indirect=True)`` or
-        ``card.table("ligands", deck=deck)``. Quantities stay quantities;
-        ``sabueso.to_dataframe`` makes a DataFrame."""
+        """Read a view as flat rows with its original quantities.
+
+        Options go to the view, e.g. ``card.table("ligands", deck=deck)``
+        or ``card.table("ligand_site_links", endpoint="affinity")``.
+        Convert the rows to a DataFrame with ``sabueso.to_dataframe``.
+        """
         from .tables import card_table
 
         return card_table(self, view, **options)
@@ -1360,6 +1361,27 @@ class Card:
         from .functional_effects import functional_effects
 
         return functional_effects(self, ligand_deck)
+
+    @arg_digest()
+    def ligand_table(
+        self,
+        *,
+        ligand_deck=None,
+        endpoint=None,
+        site=None,
+        presence=None,
+        skip_digestion=False,
+    ) -> List[Dict[str, Any]]:
+        """Read direct measurements and independent sites as flat rows.
+
+        Use a bound query's ``proteins.ligand_table()`` for native copy checks.
+        """
+        from .ligand_table import ligand_table
+
+        reading = self.proteins.ligand_site_links(
+            ligand_deck=ligand_deck, output="both"
+        )
+        return ligand_table(reading, endpoint=endpoint, site=site, presence=presence)
 
     @arg_digest()
     def ligand_report(

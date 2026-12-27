@@ -504,6 +504,7 @@ def test_unavailable_assays_do_not_turn_into_empty_results():
     assert result.value[0]["measurement_status"] == "unavailable"
     unavailable = c.proteins.ligand_site_links(output="both")
     assert unavailable.status == "unavailable" and unavailable.value is None
+    assert sab.ligand_table(unavailable) == []
 
 
 def test_tested_records_keep_separate_measurements_pins_and_limits(captured, tmp_path):
@@ -511,6 +512,14 @@ def test_tested_records_keep_separate_measurements_pins_and_limits(captured, tmp
     answer = captured.get(ligand_site_links=True, ligand_deck=deck, output="both")
     assert answer.status == "known"
     assert answer.selection_rule == "protein_ligand_site_links@1"
+    (kd, ic50) = sab.ligand_table(answer, site="linked")
+    assert kd["type"] == "Kd" and kd["stated_value"] == "7"
+    assert ic50["type"] == "IC50" and ic50["relation"] == "<"
+    assert kd["molecule_ref"] != ic50["molecule_ref"]
+    assert kd["anchors"] == ic50["anchors"] == "inchikey:" + KEY
+    kd["normalized"].ito("micromolar")
+    (fresh,) = sab.ligand_table(answer, endpoint="Kd")
+    assert fresh["normalized"].magnitude == 7
     assert answer.binding["missing_ligand_refs"] == []
     assert answer.binding["ligand_deck_snapshot"] == deck.snapshot_id()
     assert [row["molecule_ref"] for row in answer.value] == [
@@ -597,6 +606,11 @@ def test_unverified_observation_cannot_carry_a_ligand_site_link(captured, source
     )
     assert answer.status == "partial"
     assert all(c.assertion_id != fact["id"] for c in answer.sources)
+    rows = sab.ligand_table(answer)
+    if source == "PDBe-KB":
+        assert len(rows) == 2 and rows == sab.ligand_table(answer, site="unresolved")
+    else:
+        assert len(rows) == 1 and rows[0]["source"] != source
     for row in answer.value:
         assert bool(row["binding_sites"]) == bool(
             row["ligand_measurements"] and source != "PDBe-KB"

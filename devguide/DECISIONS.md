@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Count source measurements once across protein copies (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`ligand_measurement_table@1` projects one detailed `ligand_site_links`
+reading. Keep each verified direct measurement on its exact tested
+record. Use the protein pin, ligand Deck snapshot, native scope, entry
+Tile pin and coordinate hash to identify repeated displays of a form.
+Retain the first-seen order of distinct member and molecule indices.
+Refuse inconsistent measurements or site summaries on repeated copies.
+Equal quantities, parent molecules, chemical identities, assay groups
+and publications never justify merging records.
+
+Site coverage, verified chemical copies and deposited contacts have
+independent support. Require the same verified ligand copy in the
+form and the placed instance for a contact pair. Endpoint groups
+describe the measurement types. Only the explicit action field
+describes a reported action. Keep the detailed answers available to
+inspect unchecked scope, rejected observations and individual sites.
+The table creates no new property, assertion or stored Card field.
+
 ## Locate tested forms and deposited ligand instances separately (2026-12-26)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

@@ -259,6 +259,28 @@ def test_endpoint_and_zero_do_not_create_a_role():
     )
     (measurement,) = answer["ligand_measurements"].value
     assert measurement["type"] == "Inhibition" and measurement["value"] == 0
+    (row,) = c.table("ligand_site_links", endpoint="inhibition_assays")
+    assert row["result_status"] == "quantified" and row["reported_action"] is None
+    assert row["normalized"].to("percent").magnitude == 0
+
+
+def test_ligand_table_separates_protein_pins_and_keeps_each_endpoint():
+    ki, ec, other = [
+        protein(
+            chembl={}, chembl_client=OneActivity(action_type=None, standard_type=kind)
+        )
+        for kind in ("Ki", "EC50", "Potency")
+    ]
+    reading = Deck([ki, ec, ki, other]).proteins.ligand_site_links(output="both")
+    rows = sab.ligand_table(reading)
+    assert [r["type"] for r in rows] == ["Ki", "EC50", "Potency"]
+    assert [r["member_indices"] for r in rows] == ["0; 2", "1", "3"]
+    assert len({r["protein_ref"] for r in rows}) == 3
+    assert sab.ligand_table(reading, endpoint="affinity") == [rows[0]]
+    assert sab.ligand_table(reading, endpoint="EC50") == [rows[1]]
+    assert sab.ligand_table(reading, endpoint="other") == [rows[2]]
+    assert sab.ligand_table(reading, endpoint="inhibition_assays") == []
+    assert all(row["reported_action"] is None for row in rows)
 
 
 def test_bound_keeps_its_relation_and_corrupt_action_is_unavailable():

@@ -481,6 +481,9 @@ for ref in report["by_endpoint"].get("Kd", []):
 
 ### Which tested ligands have a reported binding site?
 
+For one row per measurement, [filter the ligand table](#filter-the-ligand-table).
+To see each site's own residues and sources, use the detailed reading below.
+
 Start with an enriched protein and choose the chemical records to compare.
 For example, check the two assay records and the deposited component BTS
 in the TcTIM example.
@@ -534,6 +537,72 @@ records that need a different input, such as a ChEBI Card. Use
 `card.enrich(ligand_site_links=True)` to request the protein sources
 on a lighter Card. Select individual deposits separately for their
 contact instances.
+
+### Filter the ligand table
+
+Use the protein Card and ligand Deck above to ask which measurements
+have a site for the tested form. For affinity constants alone, start
+with the protein Card. This makes no requests for chemical records.
+
+```python
+for row in card.table("ligand_site_links", endpoint="affinity"):
+    print(row["molecule_ref"], row["type"], row["relation"], row["normalized"])
+
+rows = card.proteins.ligand_table(ligand_deck=chosen, endpoint="IC50", site="linked")
+if rows:
+    df = sab.to_dataframe(rows, units={"normalized": "micromolar"})
+    print(
+        df[
+            [
+                "molecule_ref",
+                "relation",
+                "normalized [micromolar]",
+                "site_ligand_refs",
+                "site_positions",
+                "pubmed",
+            ]
+        ]
+    )
+```
+
+The saved TcTIM example gives two IC50 records of 33 µM linked to BTS.
+CHEMBL567076 has both a Kd of 10.4 µM and an IC50 of 6.5 µM. Only its
+Kd enters the affinity filter. With the small Deck above its site
+comparison is unresolved. With the complete saved set of chemical
+records its status is `not_linked`.
+
+Combine any of these filters. Omit a filter to keep all its outcomes.
+
+| Argument | Selection |
+| --- | --- |
+| `endpoint` | `"Kd"`, `"Ki"`, `"IC50"`, `"EC50"` or `"Inhibition"` selects the exact type. `"other"` retains other types with their original name. |
+| `endpoint="affinity"` | Kd and Ki, as in `binding_affinities`. |
+| `endpoint="inhibition_assays"` | IC50 and single-point Inhibition, including undetermined results. Only `reported_action` conveys an explicit assay action. |
+| `site` | `"linked"` requires at least one supported site. `"not_linked"` requires a comparable set with no link. `"unresolved"` keeps the remaining cases. See `site_status` for the specific outcome. |
+| `presence` | With a [molecular system](#which-ligand-copy-in-my-model-matches-a-tested-compound), `"verified"` requires a matching ligand copy and `"contact"` also requires a deposited contact to a selected protein copy. `"unverified"` means the check yielded no verified copy. `"not_checked"` includes Card-only readings. Neither establishes absence. |
+
+Reuse one detailed reading to compare several selections locally.
+The same function accepts the `ligand_site_links` answer from
+`sab.get(..., output="both")` or a column of such answers.
+
+```python
+reading = card.proteins.ligand_site_links(ligand_deck=chosen, output="both")
+affinities = sab.ligand_table(reading, endpoint="affinity")
+pending = sab.ligand_table(reading, site="unresolved")
+print(reading.status, reading.reason)
+```
+
+Each row represents a supported source measurement. Check `result_status`
+before counting quantified results. An undetermined result has no numeric
+value. A measured zero retains its quantity. Keep `relation`,
+`normalized_upper`, uncertainty and `test_concentration` with the reading.
+Convert concentrations and percentages separately.
+
+`site_positions` lists the distinct reference positions across linked
+sites. The detailed answer keeps the individual sites and their citations.
+Use `reading.coverage` and `reading.binding` to investigate a gap. An
+empty table can also mean that a source failed, was never requested or
+supplied no verifiable measurements.
 
 ### Where are these sites in my system?
 
@@ -666,6 +735,21 @@ In the archived model both records match **molecule 9**, BTS at label
 asym ID J (author B 401). The two protein copies have different contacts.
 Molecule 0 contributes groups 69 and 73, and molecule 1 contributes group 350.
 Count an assay once when displaying it beside several protein copies.
+
+For a compact view of the same query, use the [ligand table](#filter-the-ligand-table).
+
+```python
+for row in query.proteins.ligand_table(endpoint="IC50", presence="contact"):
+    print(row["molecule_ref"], row["normalized"], row["contact_pairs"])
+```
+
+The two database records each appear once. `contact_pairs` gives
+`0:9; 1:9` in this selection. Each pair names the protein and ligand
+molecule indices in MolSysMT. Repeating a protein index leaves one pair
+in first-seen order. `protein_indices` lists the selected protein copies
+and `ligand_indices` lists verified chemical matches in the model. Only
+`contact_pairs` requires a contact. For a Deck, pass `molecular_system`
+and `ligand_deck` to `deck.proteins.ligand_table()`.
 
 If you already have an enriched 1SUX Deck, you can use
 `deck.proteins.ligand_site_links(molecular_system=molsys, ligand_deck=ligands)`.

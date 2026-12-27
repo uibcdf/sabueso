@@ -1,5 +1,17 @@
 # Sabueso — Tests and Quality Gates
 
+## Ligand measurement tables
+
+Run the [flat table tests](../tests/core/test_tables_offline.py) and
+argument contracts with the [native placement controls](../tests/core/test_ligand_site_placement_offline.py),
+reaction links, ligand effects and range tests. Check separate Card pins,
+repeated molecules, unchanged source rows, partial and complete ligand Decks,
+unsupported assertions, an unavailable source, zero and undetermined
+values. Verify that converting a filtered IC50 column retains the requested
+unit and that in-place conversion leaves the input answer intact. Check
+both direct and captured answers for chemical matches with
+and without a placed contact.
+
 ## Deposited component correspondence
 
 For [ligand copies on protein queries](CHECKPOINT.md#ligand-copies-on-protein-queries)

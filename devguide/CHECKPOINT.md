@@ -1,5 +1,24 @@
 # Sabueso — Checkpoint
 
+## Ligand measurements across protein copies
+
+The [ligand table](../docs/content/user/bioactivities.md#filter-the-ligand-table)
+reads one comparison on a Card, Deck, bound query or detailed getter result.
+The [1SUX controls](../tests/core/test_ligand_site_placement_offline.py)
+select molecules 1, 0 and 1. The [counting rule](DECISIONS.md#count-source-measurements-once-across-protein-copies-2026-12-27)
+keeps 510 measurements on 272 tested records. Both BTS records retain
+contact pairs `1:9; 0:9` and the same PubMed reference. Only the ChEMBL
+row carries an explicit inhibitor action. Direct lookup verifies the
+chemical form without a deposited contact when only aggregates are available.
+
+The small Deck leaves 508 measurements with unresolved site comparisons.
+With the complete chemical input, the same 508 have no link among
+comparable sites. The 471 single-point readings include 185 undetermined
+results. [Endpoint controls](../tests/core/test_ligand_effects_offline.py)
+cover a measured zero and different protein pins. The
+[range test](../tests/core/test_ranges_uncertainty_offline.py) checks
+both limits on the constructed ChEMBL example.
+
 ## Ligand copies on protein queries
 
 The [native controls](../tests/core/test_ligand_site_placement_offline.py)

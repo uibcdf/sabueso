@@ -90,6 +90,23 @@ a Deck of small-molecule Cards. The receiver checks the Deck type and
 members even when automatic digestion is skipped. Neither reading makes
 source requests. See the [ligand report](../docs/content/user/bioactivities.md).
 
+The [ligand table](../docs/content/user/bioactivities.md#filter-the-ligand-table)
+accepts an exact `endpoint` type, `other`, `affinity` or `inhibition_assays`.
+`site` accepts `linked`, `not_linked` or `unresolved`. `presence` accepts
+`verified`, `contact`, `unverified` or `not_checked`. Each defaults to
+`None`. `Card.table("ligand_site_links")` forwards the filters and
+`ligand_deck` to `Card.ligand_table`. The `proteins.ligand_table` shortcut
+validates filters before the property query and reserves `output` and
+`return_indices` for the underlying getter. A bound query already holds
+its ligand Deck and molecule selection.
+
+`sabueso.ligand_table(ligand_reading, ...)` accepts a single detailed
+`ligand_site_links` answer or the answer column of one read. Supply
+`output="both"` on the getter. The table needs the property name and
+captured references. Nonempty lists of bare values or citations and
+answers for other properties are rejected. Empty and unavailable cells
+contribute no measurement rows.
+
 `Tile.interface(interface_id)` accepts a positive integer or the canonical
 decimal string returned by the assembly report. Booleans, signs, leading
 zeros and fractional values are refused. The shared `interface_id`

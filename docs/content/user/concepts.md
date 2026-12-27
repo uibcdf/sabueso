@@ -229,7 +229,9 @@ df = sabueso.to_dataframe(potencies, units={"normalized": "micromolar"})
 ```
 
 The views with a table form are `structures`, `predicted_structures`, `bioactivities`,
-`ligands` (pass `deck=`), `ligand_sites`, `interfaces`, `literature`, `claims`,
+`ligands` (pass `deck=`), `ligand_sites`,
+[`ligand_site_links`](bioactivities.md#filter-the-ligand-table)
+(optionally pass `ligand_deck=`), `interfaces`, `literature`, `claims`,
 `entities` and `knowledge_state`. Asking for numbers
 in a unit a column cannot take is refused. For example, bioactivities mix
 concentrations and single-point percentages, so select the rows first.

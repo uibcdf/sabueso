@@ -29,7 +29,11 @@ _AREAS = {
     "relationships.has_bioactivity",
     "relationships.engages",
 }
-_ENDPOINTS = {
+ENDPOINT_GROUPS = {
+    "affinity": ("Kd", "Ki"),
+    "inhibition_assays": ("IC50", "Inhibition"),
+}
+ENDPOINT_KINDS = {
     "Kd": "dissociation_constant",
     "Ki": "inhibition_constant",
     "IC50": "half_maximal_inhibition",
@@ -183,7 +187,7 @@ def _measurements(card, view, relationships):
             q = rel["qualifiers"]
             yield {
                 **reading,
-                "endpoint_kind": _ENDPOINTS.get(reading["type"], "other"),
+                "endpoint_kind": ENDPOINT_KINDS.get(reading["type"], "other"),
                 "result_status": "quantified"
                 if reading["value"] is not None
                 else "not_determined"

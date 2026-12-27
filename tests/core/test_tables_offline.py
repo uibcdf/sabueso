@@ -82,6 +82,62 @@ def test_one_row_per_measurement_with_its_quantity(tctim):
     assert puw.is_quantity(potency["normalized"])
 
 
+def test_ligand_table_card_deck_and_reusable_reading_agree(tctim, deck):
+    answer = tctim.proteins.ligand_site_links(ligand_deck=deck, output="both")
+    rows = sabueso.ligand_table(answer, endpoint="IC50", presence="not_checked")
+    assert rows and all(r["type"] == "IC50" and not r["protein_indices"] for r in rows)
+    assert rows == tctim.table("ligand_site_links", endpoint="IC50", ligand_deck=deck)
+    assert rows == tctim.to_deck().proteins.ligand_table(
+        endpoint="IC50", ligand_deck=deck
+    )
+    assert not sabueso.ligand_table(answer, presence="verified")
+    assert sabueso.ligand_table([]) == []
+    if HAS_PANDAS:
+        df = sabueso.to_dataframe(rows, units={"normalized": "micromolar"})
+        assert df.attrs["units"] == {"normalized [micromolar]": "micromolar"}
+        assert len(df) == len(rows)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"endpoint": "IC-50"},
+        {"site": "unknown"},
+        {"presence": False},
+        {"presence": "absent"},
+        {"endpoint": ["Kd", "Ki"]},
+    ],
+)
+def test_ligand_filters_refuse_mistakes_before_lookup(tctim, bad, monkeypatch):
+    family = tctim.proteins
+    monkeypatch.setattr(
+        family, "ligand_site_links", lambda **kw: pytest.fail("queried")
+    )
+    with pytest.raises(ArgumentError):
+        family.ligand_table(**bad)
+    with pytest.raises(ArgumentError):
+        tctim.table("ligand_site_links", **bad)
+    with pytest.raises(ArgumentError):
+        sabueso.ligand_table([], **bad)
+
+
+def test_ligand_table_requires_detailed_answers_with_the_same_support(tctim):
+    from copy import deepcopy
+
+    family = tctim.proteins
+    for option in ({"output": "both"}, {"return_indices": True}):
+        with pytest.raises(ArgumentError):
+            family.ligand_table(**option)
+    detailed = family.ligand_site_links(output="both")
+    for invalid in (detailed.value, None, family.canonical_sequence(output="both")):
+        with pytest.raises(ArgumentError, match="ligand_site_links"):
+            sabueso.ligand_table(invalid)
+    edited = deepcopy(detailed)
+    edited.value[0]["ligand_measurements"][0]["relation"] = "changed"
+    with pytest.raises(ArgumentError, match="copies disagree"):
+        sabueso.ligand_table([detailed, edited])
+
+
 def test_view_options_are_passed_and_checked(tctim):
     with pytest.raises(ArgumentError):
         tctim.table("nonexistent")

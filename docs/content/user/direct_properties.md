@@ -141,9 +141,20 @@ within the query, including repeated copies of that protein.
 | `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
 
 For [verified ligand copies](bioactivities.md#which-ligand-copy-in-my-model-matches-a-tested-compound),
-include CCD Cards in `ligand_deck`. For example, use
-`sab.get("1SUX", selection=[0, 1], ligand_site_links=True, ligand_deck=ligands)`.
-Inspect each row's `ligand_copies["matches"]` for native molecule indices.
+include CCD Cards in `ligand_deck`. Request detailed answers to
+[filter the ligand table](bioactivities.md#filter-the-ligand-table)
+without repeating a measurement for each selected molecule.
+
+```python
+answers = sab.get(
+    "1SUX", selection=[0, 1], ligand_site_links=True, ligand_deck=ligands, output="both"
+)
+for row in sab.ligand_table(answers, presence="verified"):
+    print(row["molecule_ref"], row["type"], row["normalized"], row["ligand_indices"])
+```
+
+For per-copy details, inspect `ligand_copies["matches"]` on each
+tested form in an answer's `value`.
 Direct lookup reads PDBe-KB sites. Select `structures=["1SUX"]` on the
 protein Card to inspect the individual RCSB contacts in a bound query.
 

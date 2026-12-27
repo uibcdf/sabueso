@@ -17,7 +17,7 @@ from .functional_effects import (
     _verified_status,
     functional_effects,
 )
-from .ligand_report import ligand_report
+from .ligand_report import ENDPOINT_GROUPS, ligand_report
 from .molecular_properties import (
     PropertyAnswer,
     _add_support,
@@ -413,7 +413,8 @@ def read_effect(card, pin, key, *, cite, readings=None):
             }
             for ligand in report["items"]
             for measurement in ligand["measurements"]
-            if key == "ligand_measurements" or measurement["type"] in {"Kd", "Ki"}
+            if key == "ligand_measurements"
+            or measurement["type"] in ENDPOINT_GROUPS["affinity"]
         ]
     else:
         rows = report["items"]

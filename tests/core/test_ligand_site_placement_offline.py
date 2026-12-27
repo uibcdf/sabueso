@@ -1,5 +1,6 @@
 """Canonical placements and deposited contact scope for the two TcTIM copies."""
 
+from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
@@ -415,6 +416,57 @@ def test_native_records_preserve_assays_and_independent_contact_scope(
     )
 
 
+def test_measurement_table_keeps_source_records_once_across_copies(current, chosen):
+    query = _bound(current, chosen, "1SUX", [1, 0, 1])
+    reading = query.proteins.ligand_site_links(output="both")
+    rows = sab.ligand_table(reading)
+    assert len(rows) == len({r["relationship_id"] for r in rows}) == 510
+    assert len({r["molecule_ref"] for r in rows}) == 272
+    assert Counter(r["type"] for r in rows) == {"Kd": 1, "IC50": 38, "Inhibition": 471}
+    assert all(r["rule"] == "ligand_measurement_table@1" for r in rows)
+    assert len(sab.ligand_table(reading, endpoint="inhibition_assays")) == 509
+    assert len(sab.ligand_table(reading, endpoint="Inhibition")) == 471
+    assert (
+        len(sab.ligand_table(reading, site="unresolved", presence="unverified")) == 508
+    )
+    assert not sab.ligand_table(reading, site="not_linked")
+    undetermined = [r for r in rows if r["result_status"] == "not_determined"]
+    assert len(undetermined) == 185
+    assert all(
+        r["type"] == "Inhibition" and r["normalized"] is None for r in undetermined
+    )
+    assert Counter(r["type"] for r in rows if r["relation"] == ">") == {
+        "IC50": 1,
+        "Inhibition": 1,
+    }
+    selected = query.proteins.ligand_table(
+        endpoint="IC50", site="linked", presence="contact"
+    )
+    assert selected == sab.ligand_table(reading, presence="verified")
+    assert len(selected) == 2
+    assert {r["source"]: r["reported_action"] for r in selected} == {
+        "ChEMBL": "INHIBITOR",
+        "BindingDB": None,
+    }
+    cited = {s.assertion_id for s in reading[0].sources}
+    for row in selected:
+        assert row["target_ref"] == "uniprot:P52270"
+        assert row["protein_ref"] == current.pinned_ref()
+        assert row["ligand_deck_snapshot"] == chosen.snapshot_id()
+        assert row["protein_indices"] == "1; 0"
+        assert row["ligand_indices"] == "9" and row["ligand_labels"] == "J"
+        assert row["contact_pairs"] == "1:9; 0:9"
+        assert row["site_ligand_refs"] == BTS and row["link_scope"] == "ligand_only"
+        assert row["site_positions"] == "71; 75; 102"
+        assert row["site_structures"] == row["entry"] == "pdb:1SUX"
+        assert row["site_kinds"] == "aggregate; instance"
+        assert row["file_sha256"] == sha256(MODEL.read_bytes()).hexdigest()
+        assert row["pubmed"] == "35189560"
+        assert row["normalized"].to("micromolar").magnitude == pytest.approx(33)
+        for name in ("source", "identity", "site", "reference", "copy"):
+            assert set(row[name + "_assertion_ids"].split("; ")) <= cited
+
+
 @pytest.mark.parametrize("direct", [True, False])
 def test_direct_get_locates_the_tested_form_without_acquiring_contact_instances(
     chosen, direct
@@ -435,6 +487,9 @@ def test_direct_get_locates_the_tested_form_without_acquiring_contact_instances(
         pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
     )
     assert answer.binding["molecule_index"] == 1
+    table = sab.ligand_table(answer, presence="verified", site="linked")
+    assert len(table) == 2 and all(r["protein_indices"] == "1" for r in table)
+    assert not sab.ligand_table(answer, presence="contact")
     for row in _bts_matches(answer, chosen):
         assert [s["kind"] for s in row["binding_sites"]] == ["aggregate"]
 
@@ -446,11 +501,15 @@ def test_native_assay_without_any_site_can_still_identify_the_form(chosen):
         chembl={},
         chembl_client=chembl.FixtureChEMBLClient(DATA),
     )
-    (rows,) = _bound(card, chosen, "1SUX", [0]).proteins.ligand_site_links()
+    query = _bound(card, chosen, "1SUX", [0])
+    (rows,) = query.proteins.ligand_site_links()
     (bts,) = [r for r in rows if r["ligand_copies"]["matches"]]
     assert bts["molecule_ref"] == BTS_CHEMBL
     assert not bts["binding_sites"] and bts["link_scope"] is None
     assert bts["site_status"] == "not_queried"
+    (row,) = query.proteins.ligand_table(presence="verified", site="unresolved")
+    assert row["site_status"] == "not_queried" and row["site_positions"] is None
+    assert row["ligand_indices"] == "9" and not row["contact_pairs"]
 
 
 def test_repeated_ions_only_match_the_contacting_instance_on_this_chain(
@@ -582,8 +641,6 @@ def test_missing_optional_chemistry_preserves_the_protein_reading(
 
 
 def test_full_comparison_keeps_the_dissociation_measurement_without_a_link(current):
-    from collections import Counter
-
     base = sab.ligand_deck(
         current,
         structure_ligands="all",
@@ -621,6 +678,16 @@ def test_full_comparison_keeps_the_dissociation_measurement_without_a_link(curre
     assert form["molecule_ref"] == "chembl:CHEMBL567076"
     assert kd["relation"] == "=" and kd["source_assertion_ids"]
     assert kd["normalized"].to("micromolar").magnitude == pytest.approx(10.4)
+    assert not sab.ligand_table(answer, site="unresolved")
+    assert len(sab.ligand_table(answer, site="not_linked")) == 508
+    (row,) = sab.ligand_table(answer, endpoint="affinity", site="not_linked")
+    assert row["type"] == "Kd" and row["normalized"] == kd["normalized"]
+    assert row["presence"] == "unverified" and row["site_positions"] is None
+    assert {
+        r["type"]
+        for r in sab.ligand_table(answer)
+        if r["molecule_ref"] == row["molecule_ref"]
+    } == {"IC50", "Kd"}
 
 
 def test_standalone_site_effects_recheck_the_saved_deck_against_the_file(

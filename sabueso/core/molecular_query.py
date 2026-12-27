@@ -1005,6 +1005,12 @@ class ProteinQueries(_FamilyQueries):
         """Compare each tested chemical record with independently reported sites."""
         return self._get("ligand_site_links", options)
 
+    def ligand_table(self, *, endpoint=None, site=None, presence=None, **options):
+        """Tabulate ligand_site_links once per source measurement across selected copies."""
+        from .ligand_table import protein_table
+
+        return protein_table(self, endpoint, site, presence, options)
+
     def ligand_measurements(self, **options):
         """Read all retained direct-target ligand measurements."""
         return self._get("ligand_measurements", options)

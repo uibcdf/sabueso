@@ -30,6 +30,9 @@ Use the same property names as shortcuts under `proteins`.
 The [ligand report](../CHECKPOINT.md#tctim-ligands-and-activity)
 delivers the first site inventory and source-stated ChEMBL actions.
 Individual compound forms retain their assays, limits and publications.
+The [measurement table](../CHECKPOINT.md#ligand-measurements-across-protein-copies)
+filters those records by endpoint, site support and verified native copies
+while keeping each source measurement once across selected proteins.
 [Ligand effects](../../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with its own assay or participant constants and
 display independently supported sites at ligand scope. The TcTIM control

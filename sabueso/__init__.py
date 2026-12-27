@@ -25,6 +25,7 @@ from sabueso.core.errors import (
 )
 from sabueso.core.extraction_store import ExtractionStore
 from sabueso.core.knowledge_store import KnowledgeStore
+from sabueso.core.ligand_table import ligand_table
 from sabueso.core.migration import migrate_card, refresh_card
 from sabueso.core.packets import KnowledgePacket, KnowledgeQuery, compose_packet
 from sabueso.core.prediction_confidence import get_prediction_confidence
@@ -111,6 +112,7 @@ __all__ = [
     "resolve_protein_card",
     "resolve_molecule_card",
     "ligand_deck",
+    "ligand_table",
     "ambiguity_deck",
     "resolve_disease_card",
     "disease_targets",
