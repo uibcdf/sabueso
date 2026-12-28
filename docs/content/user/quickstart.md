@@ -31,7 +31,7 @@ See {doc}`direct_properties` for additional inputs and
 For ligands, sites, mutations and enzyme activity,
 [choose a protein table](bioactivities.md#choose-a-protein-table).
 Print the table for a preview, open a full row by index and use
-`rows.explain()` to check the scope of a selection.
+`rows.explain()` to check its scope and [find missing records](bioactivities.md#what-would-complete-this-comparison).
 
 ## Install
 

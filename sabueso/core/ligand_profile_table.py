@@ -9,8 +9,8 @@ from .enzyme_activity_table import _conditions, _readout
 from .errors import ArgumentError
 from .ligand_profiles import ASSAYS, CLAIMS, DEPOSITS, KINETICS, ROLES, SITES
 from .ligand_report import ENDPOINT_GROUPS
-from .ligand_table import _site_availability, _site_columns
-from .protein_table import ProteinTable, project_table, unchecked_section
+from .ligand_table import _project_ligands, _site_availability, _site_columns
+from .protein_table import ProteinTable, unchecked_section
 from .tables import (
     _identity_assertions,
     _join,
@@ -204,7 +204,30 @@ def _section(filters):
     return {"kinetics": KINETICS, "assay": ASSAYS, "deposit": DEPOSITS}.get(category)
 
 
+def _filter_conflict(filters):
+    category, endpoint = filters.get("category"), filters.get("endpoint")
+    kinetic = "construct" in filters or "composition" in filters
+    if kinetic and category not in (None, "kinetics"):
+        return "Construct and composition filters apply only to kinetic observations."
+    if (endpoint in ENDPOINT_GROUPS or endpoint == "other") and (
+        kinetic or category not in (None, "assay")
+    ):
+        return "Endpoint groups apply only to direct assays. Use an exact endpoint for other measurements."
+    if endpoint and category in {"site_only", "role"}:
+        return "Site-only records and standalone roles have no measurement endpoint."
+    return None
+
+
 def _explain_empty(answers, filters):
+    result = _profile_scope(answers, filters)
+    if conflict := _filter_conflict(filters):
+        result.update(
+            reason="no_match", summary=conflict, suggestions={}, filter_conflict=True
+        )
+    return result
+
+
+def _profile_scope(answers, filters):
     """Use the requested ligand's own section states and observed labels."""
     section = _section(filters)
     area = {
@@ -293,7 +316,7 @@ def _explain_empty(answers, filters):
     return result
 
 
-def _rows(answers, ligand_ref, endpoint, **filters):
+def _rows(answers, ligand_ref, endpoint, site, *, excluded, **filters):
     for group in _protein_groups(answers):
         original = group[0]
         if any(
@@ -320,6 +343,9 @@ def _rows(answers, ligand_ref, endpoint, **filters):
             if not _matches(row, endpoint) or any(
                 v is not None and row[k] != v for k, v in filters.items()
             ):
+                continue
+            if site is not None and row["site"] != site:
+                excluded[row["site_status"]] += 1
                 continue
             yield {
                 **deepcopy(row),
@@ -349,7 +375,7 @@ def ligand_profile_table(
     Site availability (linked, not_linked or unresolved) describes the ligand.
     Use profile_index to recover the separate sites and complete provenance.
     """
-    return project_table(
+    return _project_ligands(
         "ligand_profiles",
         profile_reading,
         _rows,

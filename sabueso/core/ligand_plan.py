@@ -13,6 +13,22 @@ RULE = "ligand_deck_plan@1"
 _PROVIDERS = {"chembl": "ChEMBL", "pdb.ligand": "PDB CCD", "bindingdb": "UniChem"}
 
 
+def _requests(pending, sites, missing, conflicts, other):
+    # A chemical lookup is useful only when both sides have a supported
+    # record with an existing or requestable identity.
+    tested = missing.intersection(pending)
+    components = missing.intersection(sites) if pending else set()
+    comparable = any(p["identity_status"] == "anchored" for p in pending.values())
+    requested = []
+    if (tested or comparable) and sites - conflicts - other:
+        requested = sorted(tested | components)
+    return tested, components, requested
+
+
+def _provider(ref):
+    return _PROVIDERS[ref.split(":", 1)[0]]
+
+
 def _plan(answer, endpoint, selected):
     binding = answer.binding or {}
     coordinate = binding.get("coordinate") or {}
@@ -42,20 +58,14 @@ def _plan(answer, endpoint, selected):
                 ),
             }
 
-    # A chemical lookup is useful only if both sides have a supported
-    # record with an existing or requestable identity. A generic annotation
-    # or a failed site acquisition cannot supply the other side.
     site_support = binding.get("site_record_assertions", {})
     sites = set(site_support)
     missing = set(binding.get("missing_ligand_refs", ()))
     conflicts = set(binding.get("conflicting_refs", ()))
     other = set(binding.get("other_unresolved_refs", ()))
-    missing_tested = missing.intersection(pending)
-    missing_sites = missing.intersection(sites) if pending else set()
-    comparable = any(p["identity_status"] == "anchored" for p in pending.values())
-    requested = []
-    if (missing_tested or comparable) and sites - conflicts - other:
-        requested = sorted(missing_tested | missing_sites)
+    missing_tested, missing_sites, requested = _requests(
+        pending, sites, missing, conflicts, other
+    )
     if requested:
         status = "needs_records"
     elif pending or rejected or counts["partial"]:
@@ -82,9 +92,7 @@ def _plan(answer, endpoint, selected):
         "pending": pending,
         "missing_tested_refs": sorted(missing_tested),
         "missing_site_refs": sorted(missing_sites),
-        "records_by_source": dict(
-            Counter(_PROVIDERS[r.split(":", 1)[0]] for r in requested)
-        ),
+        "records_by_source": dict(Counter(_provider(r) for r in requested)),
         "acquire": {"ligand_refs": requested, "structure_ligands": "all"}
         if requested
         else None,
@@ -147,6 +155,78 @@ def plan_ligand_deck(
         for plan, members, copies in groups.values()
     ]
     return plans[0] if scalar else plans
+
+
+def _profile_requests(answer, endpoint, ligand_ref):
+    """Use only the direct assays and independent sites in a profile reading."""
+    from sabueso._private.argdigest.argument.ligand_refs import is_ligand_ref
+
+    from .ligand_profile_table import _member
+    from .ligand_site_links import _requestable_site
+
+    pending, sites, eligible, missing = {}, set(), set(), set()
+    for profile in answer.value:
+        identity = profile["identity"]["status"]
+        if identity == "source_record":
+            missing.update(profile["records"])
+        for site in profile["binding_sites"]:
+            ref = site["ligand_ref"]
+            sites.add(ref)
+            if _requestable_site(site):
+                eligible.add(ref)
+        if not _member(profile, ligand_ref) or profile["binding_sites"]:
+            continue
+        for assay in profile["ligand_measurements"]:
+            if _selected(assay, endpoint):
+                ref = assay["molecule_ref"]
+                eligible.add(ref)
+                pending[ref] = {"identity_status": identity}
+    supported = {r for r in eligible if is_ligand_ref(r)}
+    _, _, requested = _requests(
+        pending, sites, missing & supported, set(), missing - supported
+    )
+    return sorted(pending), requested
+
+
+def identity_step(answer, filters):
+    """Describe a bounded comparison. The Card planner validates it on current inputs."""
+    from .ligand_report import ENDPOINT_GROUPS, ENDPOINT_KINDS
+
+    if (
+        not answer.value
+        or filters.get("category") not in (None, "assay")
+        or any(key in filters for key in ("construct", "composition", "presence"))
+    ):
+        return None
+    endpoint = filters.get("endpoint")
+    if endpoint not in (None, "other", *ENDPOINT_GROUPS, *ENDPOINT_KINDS):
+        return None
+    if answer.property_name == "ligand_site_links":
+        plan = _plan(answer, endpoint, None)
+        if not plan["acquire"]:
+            return None
+        tested = sorted(plan["pending"])
+        requested = plan["acquire"]["ligand_refs"]
+    else:
+        tested, requested = _profile_requests(
+            answer, endpoint, filters.get("ligand_ref")
+        )
+    if not requested:
+        return None
+    records = {}
+    for ref in requested:
+        records.setdefault(_provider(ref), []).append(ref)
+    options = {"ligand_refs": tested}
+    if endpoint is not None:
+        options["endpoint"] = endpoint
+    noun = "record" if len(requested) == 1 else "records"
+    return {
+        "method": "plan_ligand_deck",
+        "options": options,
+        "sources": list(records),
+        "records": records,
+        "summary": f"Use card.plan_ligand_deck to check {len(requested)} missing {noun} from {', '.join(records)}.",
+    }
 
 
 def protein_plan(proteins, endpoint, ligand_refs, options):

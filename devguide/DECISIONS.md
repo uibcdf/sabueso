@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Guide protein queries to existing plans (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_query_guidance@1` adds [planning options](../docs/content/user/bioactivities.md#what-would-complete-this-comparison)
+to explanations. Use the captured UniProt protein, checked source scope
+and the original selection. Keep the options outside the recorded answer,
+source assertions, Card schema and Deck metadata. An explanation invokes
+no clients and grants no acquisition authority.
+
+Prefer a bounded identity check when verified direct assays and site
+records can be compared. A profile may include a relay, a role or a
+kinetic constant. Only the tested forms of the selected direct assays
+can enter this comparison. Both table routes use the existing record
+eligibility and request calculation. The Card planner checks the current
+inputs. A supplement still requires the matching Deck and a fresh plan.
+
+For unchecked protein sources use the corresponding Card options.
+Keep recorded gaps available for review and never infer a retry from
+a source exclusion. A linked-site filter can hide a measurement.
+Count those exclusions after the other filters so a completed comparison
+can be distinguished from a missing chemical identity. Neither result
+establishes the physical absence of a binding site.
+
 ## Separate table display from scientific scope (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

@@ -4,6 +4,7 @@ from copy import deepcopy
 from html import escape
 
 from .property_explanation import _by_state
+from .property_guidance import next_steps
 
 RULE = "protein_table_selection@1"
 
@@ -166,8 +167,18 @@ class ProteinTable(list[dict]):
         return [{k: deepcopy(row.get(k)) for k in fields} for row in self]
 
     def explain(self):
-        """Explain the original selection, independently of later edits to the list."""
+        """Explain the original selection and list local planning options in next_steps."""
         return deepcopy(self._selection)
+
+    def _hint(self):
+        steps = self._selection["next_steps"]
+        if not steps:
+            return ""
+        if len(steps) > 1:
+            return (
+                f"\nSee rows.explain()['next_steps'] for {len(steps)} separate plans."
+            )
+        return "\n" + steps[0]["summary"] + " See rows.explain()['next_steps']."
 
     def _preview(self, *, html=False):
         name = self._selection["property"]
@@ -183,18 +194,19 @@ class ProteinTable(list[dict]):
         help_text = f"Use rows[i] for all {len(self[0])} fields, .summary() for all rows and .explain() for scope."
         if len(self) > len(preview):
             help_text = f"{len(self) - len(preview)} more rows. " + help_text
-        return title, ["i", *columns], cells, help_text
+        return title, ["i", *columns], cells, help_text + self._hint()
 
     def __repr__(self):
         if not self:
             name = self._selection["property"]
             if self._selection["matched"]:
                 return f"{name} (list cleared)"
-            return (
+            message = (
                 f"{name} (0 rows)  "
                 + self._selection["summary"]
                 + " Use .explain() for scope."
             )
+            return message + self._hint()
         title, header, cells, help_text = self._preview()
         return "\n".join([title, *_text_lines(header, cells), help_text])
 
@@ -298,4 +310,9 @@ def project_table(
     rows._selection = _selection(name, answers, selected, len(rows))
     if explain_empty and answers and not rows:
         rows._selection.update(explain_empty(answers, selected))
+    rows._selection["next_steps"] = (
+        []
+        if rows._selection.get("filter_conflict")
+        else next_steps(answers, selected, rows._selection["reason"])
+    )
     return rows

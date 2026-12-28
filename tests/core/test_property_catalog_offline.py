@@ -181,6 +181,10 @@ def test_tctim_unchecked_scope_and_actual_enrichment_are_distinct():
         "PubChem BioAssay": "pubchem_bioassay",
     }
     assert report["request_gaps"] == report["cited_sources"] == []
+    (step,) = report["next_steps"]
+    assert step["method"] == "plan_enrichment"
+    assert step["options"] == {"ligand_sites": True, "chembl": {}, "bindingdb": {}}
+    assert c.plan_enrichment(**step["options"])["acquire"] == step["options"]
     assert "BindingDB" in report["summary"]
     report["coverage_by_state"].clear()
     assert bare.coverage == before
@@ -203,6 +207,7 @@ def test_tctim_unchecked_scope_and_actual_enrichment_are_distinct():
     fresh = enriched.get(reported_ligands=True, output="both")
     assert len(fresh.value) == 263 and fresh.status == "known"
     assert fresh.explain()["unchecked_in_enrichment"] == []
+    assert fresh.explain()["next_steps"] == []
     assert fresh.explain()["unchecked_outside_enrichment"] == [
         "RCSB PDB",
         "PubChem BioAssay",
@@ -238,6 +243,7 @@ def test_bindingdb_measurements_explain_empty_affinities_without_promoting_ic50(
     assert report["reason"] == "no_kd_or_ki_in_retained_measurements"
     assert report["coverage_by_state"]["known"] == ["BindingDB"]
     assert report["unchecked_in_enrichment"] == ["ChEMBL"]
+    assert report["next_steps"][0]["options"] == {"chembl": {}}
     assert report["unchecked_outside_enrichment"] == ["PubChem BioAssay"]
 
 
@@ -279,12 +285,22 @@ def test_gaps_follow_the_actual_pdbe_request_and_terms():
 def test_empty_tables_distinguish_omitted_and_blocked_kinetics():
     bare = protein()
     denied = protein(terms="commercial").enrich(enzyme_kinetics=True)
+    assert bare.site_table(site="active").explain()["next_steps"] == []
+    assert bare.enzyme_activity_table(category="mutation").explain()["next_steps"] == []
+    (first,) = bare.ligand_profile_table(endpoint="affinity", site="linked").explain()[
+        "next_steps"
+    ]
+    assert first["method"] == "plan_enrichment"
+    assert first["sources"] == ["PDBe-KB", "ChEMBL", "BindingDB"]
+    assert bare.plan_enrichment(**first["options"])["acquire"] == first["options"]
     for view in ("ligand_profiles", "enzyme_activity"):
         omitted = bare.table(view, category="kinetics").explain()
+        assert omitted["next_steps"][0]["options"] == {"sabio_rk": True}
         assert (
             omitted["reason"] == "not_queried" and "sabio_rk=True" in omitted["summary"]
         )
         gap = denied.table(view, category="kinetics").explain()
+        assert gap["next_steps"] == []
         assert gap["reason"] == "request_gap" and "sabio_rk=True" not in gap["summary"]
         assert "commercial" in gap["inputs"][0]["request_gaps"][0]["detail"]
         assert gap["inputs"][0]["coverage_by_state"]["not_queried"]
@@ -293,6 +309,24 @@ def test_empty_tables_distinguish_omitted_and_blocked_kinetics():
         == "not_queried"
     )
     assert bare.ligand_profile_table().explain()["reason"] == "not_stated"
+
+
+@pytest.mark.parametrize(
+    "filters",
+    [
+        {"endpoint": "affinity", "category": "kinetics"},
+        {"endpoint": "IC50", "category": "role"},
+        {"endpoint": "Kd", "category": "site_only"},
+        {"construct": "Wildtype", "category": "assay"},
+        {"composition": "single_accession", "endpoint": "inhibition_assays"},
+    ],
+)
+def test_incompatible_filters_do_not_recommend_source_requests(filters):
+    rows = protein().ligand_profile_table(**filters)
+    why = rows.explain()
+    assert not rows and why["filter_conflict"]
+    assert why["reason"] == "no_match" and why["filters"] == filters
+    assert why["next_steps"] == [] and why["suggestions"] == {}
 
 
 def test_one_retained_target_cannot_hide_another_missing_from_replay():
@@ -330,4 +364,5 @@ def test_explanations_preserve_repeated_cells_and_unavailable_inputs():
     assert a.explain()["cited_sources"] == ["UniProt"]
     assert other.explain()["status"] == "not_applicable"
     assert other.explain()["coverage_by_state"] == {}
+    assert other.explain()["next_steps"] == []
     assert a.member_indices == (0,) and b.member_indices == (2,)

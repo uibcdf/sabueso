@@ -105,6 +105,11 @@ def test_plan_only_the_affinity_comparison_and_recheck_without_other_assays(tc):
     codes = ["BTS", "GOL", "HEX", "PEG", "PGE", "SO4"]
     assert plan["missing_site_refs"] == ["pdb.ligand:" + code for code in codes]
     assert plan["records_by_source"] == {"ChEMBL": 1, "PDB CCD": 6}
+    rows = sab.ligand_table(answer, endpoint="affinity", site="linked")
+    (step,) = rows.explain()["next_steps"]
+    assert step["ligand_deck_snapshot"] is None
+    assert step["records"] == {"ChEMBL": [MBC], "PDB CCD": plan["missing_site_refs"]}
+    assert tc.plan_ligand_deck(**step["options"])["acquire"] == plan["acquire"]
     assert plan["unidentified_site_count"] == 2
     assert set(plan["site_record_assertions"]) == set(plan["missing_site_refs"])
     assert plan["pending"][MBC]["source_assertion_ids"]
@@ -625,6 +630,9 @@ def test_competing_identifiers_never_transfer_a_site(tc, ligands):
     assert find(report, BTS)["identity"]["status"] == "conflicting"
     assert not find(report, BTS)["measurements"]
     assert not find(report, BTS_CHEMBL)["sites"]
+    for key in ("ligand_site_links", "ligand_profiles"):
+        answer = changed.get(**{key: True}, ligand_deck=ligands, output="both")
+        assert answer.status == "conflicting" and answer.explain()["next_steps"] == []
 
 
 def test_offline_example_exports_both_numeric_and_missing_records(

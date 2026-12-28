@@ -506,6 +506,13 @@ def test_measurement_table_keeps_source_records_once_across_copies(current, chos
     assert BTS not in plan["acquire"]["ligand_refs"]
     assert plan["file_sha256"] == sha256(MODEL.read_bytes()).hexdigest()
     assert [plan] == sab.plan_ligand_deck(reading, endpoint="affinity")
+    focus = sab.ligand_table(reading, endpoint="affinity", site="linked")
+    (step,) = focus.explain()["next_steps"]
+    assert step["input_indices"] == [0, 1, 2]
+    assert step["ligand_deck_snapshot"] == chosen.snapshot_id()
+    assert [plan["acquire"]] == [
+        p["acquire"] for p in sab.plan_ligand_deck(reading, **step["options"])
+    ]
     assert len(rows) == len({r["relationship_id"] for r in rows}) == 510
     assert len({r["molecule_ref"] for r in rows}) == 272
     assert Counter(r["type"] for r in rows) == {"Kd": 1, "IC50": 38, "Inhibition": 471}

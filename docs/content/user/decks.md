@@ -454,7 +454,10 @@ in that field.
 1. **Read a capture.** Use `card.get(..., output="both")` and
    [`answer.explain()`](bioactivities.md#why-is-the-ligand-list-empty)
    to check what is present. The descriptor's `sources` field names typical
-   providers. The actual citations are in `answer.sources`.
+   providers. The actual citations are in `answer.sources`. On a protein
+   answer, [`next_steps`](bioactivities.md#what-would-complete-this-comparison)
+   offers local previews for the unchecked scope. The same field on a
+   table takes its filters into account.
 2. **Plan an extension.** If `info["enrichment"]` is a dictionary,
    pass it to `card.plan_enrichment(**info["enrichment"])` on the matching
    `enrichment_anchor`. Check `retained`, `acquire`, `sources` and `blocked`.

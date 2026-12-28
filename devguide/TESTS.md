@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## Follow-up options on protein readings
+
+Use the [selective](#selective-ligand-deck-planning) and
+[incremental](#incremental-ligand-decks) controls with the catalogue
+and both ligand tables. Run the [affinity example](../examples/user_journeys/affinity_sites.py)
+with sockets blocked. Test the same filtered question before source
+acquisition, with BTS retained, after a failed batch and on reopening.
+Require the exact record lists, no repeat of checked components and
+unchanged Card and Deck pins. Include excluded sources, label mismatches,
+competing identities and repeated native copies.
+
 ## Compact protein tables
 
 Use the ligand profile gates below and the [flat table tests](../tests/core/test_tables_offline.py),

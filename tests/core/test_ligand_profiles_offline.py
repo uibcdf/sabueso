@@ -275,6 +275,7 @@ def test_profile_empty_selection_reports_the_checked_section_without_guessing(re
 
     typo = explain(endpoint="IC-50")
     assert typo["reason"] == "label_mismatch"
+    assert typo["next_steps"] == []
     assert typo["suggestions"] == {"endpoint": "IC50"}
     assert typo["filters"]["endpoint"] == "IC-50"
     assert typo["available"]["endpoint"] == ["IC50"]
@@ -292,6 +293,7 @@ def test_profile_empty_selection_reports_the_checked_section_without_guessing(re
     unknown = sab.ligand_profile_table(reading, ligand_ref="pdb.ligand:ZZZ")
     assert not unknown and unknown.explain()["reason"] == "ligand_not_in_reading"
     assert unknown.explain()["suggestions"] == {}
+    assert unknown.explain()["next_steps"] == []
 
 
 def test_profile_filters_follow_exact_members_and_preserve_measurement_scope(reading):

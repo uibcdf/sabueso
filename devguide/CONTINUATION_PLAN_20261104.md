@@ -13,9 +13,11 @@ The [API review](GLOBAL_AUDIT_20261228.md) covers five protein tables.
 Keep acquisition, stored statements, qualifiers and retrieval records
 independent of display. Start new use cases with a question and identify
 the exact missing observation or decision before adding another method.
-Next, check whether a researcher can follow an unlinked site to the
-specific missing identity record and plan a supplement using the existing
-Deck tools. Use the partial and complete Kd controls below.
+The [guided comparison](CHECKPOINT.md#guidance-for-an-incomplete-answer)
+now takes a missing site link through the existing Card and Deck planners.
+Keep the partial and complete Kd controls below. Independent usability
+review remains open. Check whether a researcher can explain the outcome
+without assistance, including why the measurement remains visible.
 
 ### Consolidation after the December 26 review
 

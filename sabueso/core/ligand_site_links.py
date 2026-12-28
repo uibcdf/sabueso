@@ -127,6 +127,11 @@ def _match_sites(ref, links, anchors, sites_by_anchor, unmatched, *, verified):
     }
 
 
+def _requestable_site(site):
+    """Only supported component sources can supply a ligand Deck selection."""
+    return site["source"] in {"PDBe-KB", "RCSB PDB"}
+
+
 def _index_sites(card, observations, anchors, site_records):
     sites_by_anchor = defaultdict(list)
     site_support = defaultdict(set)
@@ -141,7 +146,7 @@ def _index_sites(card, observations, anchors, site_records):
                 unsupported.add(ref)
             else:
                 site_support[ref].update(site["source_assertion_ids"])
-                if site["source"] in {"PDBe-KB", "RCSB PDB"}:
+                if _requestable_site(site):
                     eligible.add(ref)
             for key in anchors[ref]:
                 sites_by_anchor[key].append((ref, site, verified))

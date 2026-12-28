@@ -36,7 +36,9 @@ For observations spread across several databases, pass a
 [ligand Deck](#plan-a-ligand-deck-before-fetching-records) to
 `card.get` to check chemical identity. The same tables are available
 through `deck.proteins`. To choose what to collect next, inspect
-[`sab.describe_property("ligand_profiles")`](decks.md#how-can-i-get-a-property).
+[`rows.explain()["next_steps"]`](#what-would-complete-this-comparison).
+Use [`describe_property`](decks.md#how-can-i-get-a-property) for the
+general source catalogue.
 
 ## Ask for one property or several
 
@@ -1076,6 +1078,46 @@ InChIKey cannot supply the link. A small selection leaves other rows
 unresolved. Check `answer.status`, `answer.coverage` and `answer.binding`
 before interpreting a gap. `not_linked` only applies to the comparable
 sites in this reading. Generic annotations remain in `binding_sites`.
+
+### What would complete this comparison?
+
+Suppose you want the ligands with a Kd or Ki and a reported binding
+site. Ask the same question at each stage. Here `ligands` is your
+current ligand Deck, or `None` if you have none yet.
+
+```python
+rows = card.ligand_profile_table(
+    ligand_deck=ligands, endpoint="affinity", site="linked"
+)
+why = rows.explain()
+print(why["summary"])
+for step in why["next_steps"]:
+    print(step["method"], step["sources"], step["options"])
+    if step["method"] == "plan_enrichment":
+        plan = card.plan_enrichment(**step["options"])
+        print(plan["acquire"], plan["blocked"])
+    elif step["method"] == "plan_ligand_deck":
+        print(step["records"])
+        plan = card.plan_ligand_deck(ligand_deck=ligands, **step["options"])
+        print(plan["missing_tested_refs"], plan["missing_site_refs"])
+```
+
+These previews read local data. The [offline TcTIM example](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/affinity_sites.py)
+shows three empty selections with different explanations.
+
+| Current capture | Explanation | Next action after reviewing the plan |
+| --- | --- | --- |
+| UniProt only | The relevant sources are unchecked. | Use `card = card.enrich(**step["options"])`. Repeat the question on the new Card. |
+| Assays and sites, only BTS identified | `unresolved_identity` for the single Kd. ChEMBL can identify CHEMBL567076. PDB CCD can identify GOL, HEX, PEG, PGE and SO4. | Use `ligands = card.enrich_ligand_deck(ligands, plan=plan)` on the matching Deck. |
+| The seven comparison records checked | `not_linked` within the retained site inventory. | Omit `site="linked"` to inspect the 10.4 µM Kd, its conditions and citation. |
+
+For a first Deck, review [the acquisition below](#plan-a-ligand-deck-before-fetching-records).
+For a column of answers, use `input_indices`, `subject_ref` and
+`ligand_deck_snapshot` to match each step to its own inputs. Replan
+after any change. An empty `next_steps` means there is no automatic
+suggestion. Check request gaps, conflicting identities and source limits
+before interpreting an empty table. If `why.get("filter_conflict")` is
+true, read `why["summary"]` and revise the incompatible filters first.
 
 ### Plan a ligand Deck before fetching records
 

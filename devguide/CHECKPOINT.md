@@ -1,5 +1,26 @@
 # Sabueso — Checkpoint
 
+## Guidance for an incomplete answer
+
+On 2026-12-28 the [TcTIM example](../examples/user_journeys/affinity_sites.py)
+ran with sockets blocked. Starting with the P52270 UniProt Card, the
+[filtered question](../docs/content/user/bioactivities.md#what-would-complete-this-comparison)
+identified the unchecked assay and site sources. With BTS already
+checked, the next plan requested ChEMBL CHEMBL567076 and the five
+CCD components GOL, HEX, PEG, PGE and SO4. The same endpoint without
+a ligand Deck also requires BTS.
+
+The linked-site selection stayed empty throughout. Its explanation
+changed from unchecked sources through `unresolved_identity` to
+`not_linked` in the compared site inventory. The reopened Card and
+Deck retained the 10.4 µM Kd. Repeating the question offered no further
+chemical lookup. See the [guidance rule](DECISIONS.md#guide-protein-queries-to-existing-plans-2026-12-28).
+
+The same minimal Card returned local planning options on 23 of 46
+protein properties. All 23 passed the Card planner without acquiring
+data. Incompatible filters, such as a direct assay group restricted
+to kinetic participants, describe the conflict and offer no source request.
+
 ## Compact protein tables
 
 On 2026-12-28 the [API review](GLOBAL_AUDIT_20261228.md) compared

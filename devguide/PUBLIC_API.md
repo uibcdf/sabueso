@@ -12,6 +12,25 @@ filters, match count, gaps and any supported reason for an empty result.
 Keep the original detailed answer for nested records and source locators.
 Consumers requiring an exact built-in list can call `list(rows)`.
 
+### Planning from a result
+
+See [the affinity example](../examples/user_journeys/affinity_sites.py).
+`PropertyAnswer.explain()` and `ProteinTable.explain()` return a
+`next_steps` list. The former describes one cell. The latter considers
+its original filters. Each suggestion identifies the protein pin, ligand
+Deck snapshot if present, zero-based input positions and a local Card
+planning method with its keyword options. Repeated copies of one capture
+share a suggestion. Inspect the record IDs grouped by provider in
+`records` for a chemical comparison.
+
+Use `plan_enrichment(**step["options"])` to check applicable protein
+sources and term restrictions. Use
+`plan_ligand_deck(ligand_deck=ligands, **step["options"])` for the
+current tested forms and site inventory. The suggestion itself cannot
+be passed as the reviewed plan. A direct endpoint, an exact member
+reference or a site filter can narrow guidance. Native presence filters
+and individual kinetic and role rows do not trigger chemical plans.
+
 ## Change the source scope of one Card
 
 [Enrich and prune a protein Card](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)

@@ -120,6 +120,10 @@ def _validated(
     return locals()
 
 
+def _default_option(key):
+    return {} if key in ("chembl", "bindingdb") else True
+
+
 def _request(options, *, removing=False):
     from sabueso.resolver.loader import load_enrichment_profiles
 
@@ -152,7 +156,7 @@ def _request(options, *, removing=False):
             owners[key].add(profile)
     for flag in flags:
         for key in CONCEPTS[flag]:
-            requested.setdefault(key, {} if key in ("chembl", "bindingdb") else True)
+            requested.setdefault(key, _default_option(key))
             owners[key].add(flag)
     for key in SOURCES:
         if key not in args:

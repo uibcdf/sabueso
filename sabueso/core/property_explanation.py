@@ -115,6 +115,7 @@ def _by_state(answer):
 def explain(answer):
     """Keep the reader's decision separate from coverage of individual areas."""
     from .property_catalog import describe
+    from .property_guidance import next_steps
 
     groups = _by_state(answer)
     unchecked = groups.get("not_queried", [])
@@ -148,4 +149,5 @@ def explain(answer):
         "unchecked_in_enrichment": [s for s in unchecked if s in scope],
         "unchecked_outside_enrichment": [s for s in unchecked if s not in scope],
         "separate_options": {s: extra[s] for s in unchecked if s in extra},
+        "next_steps": next_steps([answer], {}, answer.reason),
     }

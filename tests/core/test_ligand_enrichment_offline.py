@@ -66,6 +66,75 @@ def clients():
     return dict(chembl_client=ch, ccd_client=cc, unichem_client=uc)
 
 
+def test_filtered_site_guidance_uses_only_missing_records(
+    protein, chosen, clients, tmp_path
+):
+    pins = protein.pinned_ref(), chosen.snapshot_id()
+    conditions = dict(endpoint="affinity", site="linked")
+    readings = protein.get(
+        ligand_profiles=True, ligand_site_links=True, ligand_deck=chosen, output="both"
+    )
+    views = (
+        (sab.ligand_profile_table, "ligand_profiles"),
+        (sab.ligand_table, "ligand_site_links"),
+    )
+    expected = {
+        "ChEMBL": [KD],
+        "PDB CCD": [
+            "pdb.ligand:" + code for code in ("GOL", "HEX", "PEG", "PGE", "SO4")
+        ],
+    }
+    for table, key in views:
+        rows = table(readings[key], **conditions)
+        why = rows.explain()
+        assert not rows and why["reason"] == "unresolved_identity"
+        assert why["site_status_counts"] == {"unresolved_identity": 1}
+        if key == "ligand_profiles":
+            assert "Kd" in why["available"]["endpoint"]
+            assert "binding_sites" in why["section_statuses"]
+        (step,) = why["next_steps"]
+        assert (
+            step["subject_ref"] == pins[0] and step["ligand_deck_snapshot"] == pins[1]
+        )
+        assert step["records"] == expected
+        assert step["options"] == {"endpoint": "affinity", "ligand_refs": [KD]}
+        assert step["rule"] == "protein_query_guidance@1"
+        assert step["method"] == "plan_ligand_deck" and step["method"] in repr(rows)
+        step["records"].clear()
+        assert rows.explain()["next_steps"][0]["records"] == expected
+        assert (
+            table(readings[key], endpoint="affinity").explain()["next_steps"]
+            == rows.explain()["next_steps"]
+        )
+
+    plan = protein.plan_ligand_deck(ligand_deck=chosen, **step["options"])
+    assert plan["acquire"]["ligand_refs"] == [KD, *expected["PDB CCD"]]
+    clients["chembl_client"].molecules.assert_not_called()
+    clients["ccd_client"].components.assert_not_called()
+    resolved = protein.enrich_ligand_deck(chosen, plan=plan, **clients)
+    clients["chembl_client"].molecules.assert_called_once_with(["CHEMBL567076"])
+    clients["ccd_client"].components.assert_called_once_with(
+        ["GOL", "HEX", "PEG", "PGE", "SO4"]
+    )
+    clients["unichem_client"].compound_by_source.assert_not_called()
+    store = sab.KnowledgeStore(tmp_path / "guided.sqlite")
+    reopened = store.load_deck(store.save_deck(resolved, "resolved"))
+    assert pins == (protein.pinned_ref(), chosen.snapshot_id())
+    for table, key in views:
+        answer = protein.get(**{key: True}, ligand_deck=reopened, output="both")
+        checked = table(answer, **conditions)
+        assert not checked and checked.explain()["reason"] == "not_linked"
+        assert checked.explain()["next_steps"] == []
+        (kd,) = table(answer, endpoint="affinity")
+        assert kd["molecule_ref"] == KD
+        value = kd.get("normalized", kd.get("value"))
+        assert value.to("micromolar").magnitude == pytest.approx(10.4)
+        assert (
+            kd["source_assertion_ids"]
+            == table(readings[key], endpoint="affinity")[0]["source_assertion_ids"]
+        )
+
+
 def test_affinity_supplement_and_no_repeat(protein, chosen, clients):
     first = chosen.snapshot_id()
     plan = protein.plan_ligand_deck(ligand_deck=chosen, endpoint="affinity")
@@ -169,6 +238,10 @@ def test_keep_failed_intake_and_retry_only_the_gap(protein, chosen, clients, tmp
     assert [s["status"] for s in step["sources"]] == ["error", "added"]
     partial.to_jsonl(tmp_path / "partial.jsonl")
     reopened = Deck.from_jsonl(tmp_path / "partial.jsonl")
+    (retry,) = protein.ligand_profile_table(
+        endpoint="Kd", ligand_deck=reopened
+    ).explain()["next_steps"]
+    assert retry["records"] == {"ChEMBL": [KD]}
     clients["chembl_client"].failing.clear()
     result = protein.enrich_ligand_deck(reopened, endpoint="Kd", **clients)
     assert len(result.acquisition_traces) == 1

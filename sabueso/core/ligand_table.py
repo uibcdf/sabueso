@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from copy import deepcopy
+from functools import partial
 
 from sabueso._private.argdigest import arg_digest
 
@@ -158,12 +160,40 @@ def _site_group(form):
     return _site_availability(form["binding_sites"], form["site_status"])
 
 
-def _rows(answers, endpoint, site, presence):
+def _project_ligands(name, reading, project, *, explain_empty=None, **filters):
+    """Explain the site filter only on observations meeting all other criteria."""
+    excluded = Counter()
+
+    def explain(answers, selected):
+        result = explain_empty(answers, selected) if explain_empty else {}
+        if selected.get("site") == "linked" and excluded:
+            status = next(iter(excluded)) if len(excluded) == 1 else "mixed_coverage"
+            summary = {
+                "not_linked": "No identity link was found among the compared site records.",
+                "unresolved_identity": "The selected observations lack a complete chemical identity comparison.",
+                "mixed_coverage": "Site support differs across the selected observations.",
+            }.get(status, f"The captured site status is {status}.")
+            result.update(
+                reason=status,
+                summary=summary,
+                site_status_counts=dict(excluded),
+                suggestions={},
+            )
+        return result
+
+    return project_table(
+        name,
+        reading,
+        partial(project, excluded=excluded),
+        explain_empty=explain,
+        **filters,
+    )
+
+
+def _rows(answers, endpoint, site, presence, *, excluded):
     for cells in _forms(answers):
         _, form = cells[0]
         site_group = _site_group(form)
-        if site is not None and site != site_group:
-            continue
         measurements = [
             m for m in form["ligand_measurements"] if _selected(m, endpoint)
         ]
@@ -174,6 +204,9 @@ def _rows(answers, endpoint, site, presence):
             if not copies["contact_pairs"]:
                 continue
         elif presence is not None and copies["presence"] != presence:
+            continue
+        if site is not None and site != site_group:
+            excluded[form["site_status"]] += len(measurements)
             continue
         context = {
             **_comparison(form),
@@ -199,7 +232,7 @@ def ligand_table(
     Inspect the detailed answers for coverage, rejected records and per-site
     positions. This projection makes no requests.
     """
-    return project_table(
+    return _project_ligands(
         "ligand_site_links",
         ligand_reading,
         _rows,

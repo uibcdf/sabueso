@@ -5,6 +5,15 @@ Sabueso APIs, public test systems and frozen responses declared in
 `temp_data/NOTICE.md`. These examples are development work in this
 checkout; its local validation is separate from published-package qualification.
 
+## Find the missing records for a TcTIM affinity
+
+Run `python examples/user_journeys/affinity_sites.py` from the checkout
+root. The [walkthrough](affinity_sites.py) starts with a UniProt Card
+and follows [local planning suggestions](../../docs/content/user/bioactivities.md#what-would-complete-this-comparison)
+to obtain the retained direct assays and sites. Having already checked BTS,
+it requests just six more chemical records. It reopens the Card and Deck
+and recovers the 10.4 µM Kd with its site comparison complete.
+
 ## From a TcTIM site to a tested ligand
 
 Run `python examples/user_journeys/reported_sites.py` from the checkout
