@@ -141,6 +141,19 @@ def verified_brenda_compounds(card):
     }
 
 
+def verified_sabio_compounds(card):
+    """Accept only chemical participants of verified entries on this protein."""
+    from sabueso.mappings.sabio_compounds import participant_ref
+
+    return {
+        ref
+        for item in card.get(kinetic_participants=True) or ()
+        if item["record_status"] == "verified"
+        for participant in item["reaction"]["participants"]
+        if (ref := participant_ref(participant))
+    }
+
+
 def _link_parameters(entry, native):
     """Join within one native entry using its literal three-part species key."""
     participants = entry["reaction"]["participants"]

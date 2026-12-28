@@ -1,6 +1,9 @@
 """Check SABIO-RK under the HITS terms for internal non-commercial research.
 
 Use an existing local archive for replay. --record creates a new one.
+--compounds checks the six reviewed participant IDs and four cited PubChem CIDs.
+It also reviews the nine ChEBI references for 20046 in a separate batch.
+Participant controls include PMID 12641463 and PMID 1128275.
 Review https://sabiork.h-its.org/ui/terms before use. Cite SABIO-RK and
 the original publications. The repository contains no provider responses.
 Specific activity control: Orosz et al., Blood 98 (2001), Table 1, p. 3108.
@@ -10,13 +13,16 @@ https://doi.org/10.1182/blood.V98.10.3106 and https://doi.org/10.1093/nar/gkag11
 import argparse
 import json
 import socket
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
 import sabueso as sab
 from sabueso.core.card import Card
+from sabueso.core.deck import Deck
+from sabueso.mappings.chebi import matches_accession
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
-from sabueso.tools.db import clinvar, rcsb, sabio_rk
+from sabueso.tools.db import chebi, clinvar, rcsb, sabio_rk
 
 
 def collect():
@@ -175,21 +181,156 @@ def verify_activity(card, experiments, expected_ki):
             )
 
 
-def verify(archive):
+def _protein(accession):
+    return sab.get_card(
+        accession,
+        sabio_rk=True,
+        terms="non_commercial",
+        resolver=EntityResolver(FixtureUniProtClient()),
+    )
+
+
+def _compounds(card, *, human):
+    numbers = (27, 28, 34, 1296, 1350, 20046) if human else (27, 28)
+    return sab.ligand_deck(
+        card, ligand_refs=[f"sabio_rk.compound:{n}" for n in numbers], pubchem=True
+    )
+
+
+def review_chebi(archive, *, record):
+    """Compare the depicted structure only. Do not assign the assay's charge state."""
+    with archive.replaying():
+        compound = sabio_rk.get_compound("20046")["record"]
+    ids = sorted(
+        {
+            "CHEBI:" + item["ext_id"]
+            for item in compound["external_links"]
+            if item["ext_name"] == "chebi"
+        }
+    )
+    if ids != sorted(
+        "CHEBI:" + str(n)
+        for n in (22629, 18231, 29125, 48600, 48597, 2844, 2843, 22631, 13856)
+    ):
+        raise ValueError("Review changed ChEBI accessions before querying.")
+    with archive.recording() if record else archive.replaying():
+        data = chebi.get_compounds(ids)["record"]
+    if data["missing"] or sorted(data["compounds"]) != ids:
+        raise ValueError("Incomplete ChEBI response.")
+    (inchi,) = compound["inchi"]
+    primary = {}
+    for asked, entry in data["compounds"].items():
+        if not matches_accession(asked, entry):
+            raise ValueError("Unconfirmed ChEBI primary or secondary ID.")
+        row = entry["data"]
+        key = row["chebi_accession"]
+        structure = row["default_structure"] or {}
+        descriptors = (
+            structure.get("standard_inchi"),
+            structure.get("standard_inchi_key"),
+        )
+        if primary.setdefault(key, descriptors) != descriptors:
+            raise ValueError("Inconsistent ChEBI descriptors through a secondary ID.")
+    comparison = {
+        key: "missing" if not value else "same" if value == inchi else "different"
+        for key, (value, _) in primary.items()
+    }
+    if comparison != {
+        "CHEBI:18231": "same",
+        "CHEBI:22629": "missing",
+        "CHEBI:29125": "different",
+        "CHEBI:48597": "different",
+        "CHEBI:48600": "different",
+    }:
+        raise ValueError(
+            "Review the source descriptors before interpreting the comparison."
+        )
+    return comparison
+
+
+def verify_compounds(card, *, human):
+    """Check source scope, assignments, citations and reopened molecular support."""
+    deck = _compounds(card, human=human)
+    replay = Deck([Card.from_dict(row) for row in deck.to_list()], meta=deck.meta)
+    answer = card.proteins.ligand_profiles(ligand_deck=deck, output="both")
+    if (
+        deck.snapshot_id() != replay.snapshot_id()
+        or answer != card.get(ligand_profiles=True, ligand_deck=replay, output="both")
+        or answer.selection_rule != "protein_ligand_profiles@2"
+        or any(r["network_attempts"] for r in deck.acquisition_trace["records"])
+        or {s.name for s in answer.sources} != {"PubChem", "SABIO-RK"}
+        or any(
+            "SABIO-RK" not in m.terms("redistribution")["restricted"]
+            for m in deck.cards
+        )
+    ):
+        raise ValueError("Review compound replay, terms and source citations.")
+    unresolved = [
+        r["records"] for r in answer.value if r["identity"]["status"] != "anchored"
+    ]
+    expected = [["sabio_rk.compound:20046"]] if human else []
+    if (
+        len(deck.cards) != (5 if human else 2)
+        or unresolved != expected
+        or [[r["ref"]] for r in deck.meta["unanchored"]] != expected
+    ):
+        raise ValueError(
+            "Review chemical identity support for each kinetic participant."
+        )
+    experiments = {e["entry_id"]: e for e in card.proteins.kinetic_participants()}
+    counts = Counter()
+    occurrences = set()
+    for profile in answer.value:
+        if profile["binding_affinities"] or profile["ligand_measurements"]:
+            raise ValueError("A kinetic constant entered the direct assay list.")
+        for row in profile["kinetic_participants"]:
+            entry = experiments[row["entry_id"]]
+            index = row["participant_index"]
+            occurrence = (row["entry_id"], index)
+            participant = entry["reaction"]["participants"][index]
+            expected_values = {
+                p["index"]: p["start"]
+                for p in entry["parameters"]
+                if p["participant_index"] == index and p["role"] == "Constant"
+            }
+            if (
+                occurrence in occurrences
+                or row["construct"] != entry["construct"]
+                or row["source_assertion_ids"] != entry["source_assertion_ids"]
+                or row["role"] != participant["role"]
+                or row["ligand_ref"]
+                != f"sabio_rk.compound:{participant['compound_id']}"
+                or row["ligand_ref"] not in profile["records"]
+                or {m["index"]: m["value"] for m in row["measurements"]}
+                != expected_values
+            ):
+                raise ValueError("Review the native experiment for a linked constant.")
+            occurrences.add(occurrence)
+            counts.update(m["type"] for m in row["measurements"])
+    if len(occurrences) != (60 if human else 6) or counts != (
+        {"Km": 22, "kcat/Km": 2, "Ki": 4} if human else {"Km": 3}
+    ):
+        raise ValueError("Review participant and kinetic constant coverage.")
+    return {
+        "snapshot": deck.snapshot_id(),
+        "anchored": len(deck.cards),
+        "unresolved": unresolved,
+        "occurrences": len(occurrences),
+        "constants": counts,
+    }
+
+
+def verify(archive, compounds=False):
     with archive.replaying():
         results = collect()
-        card = sab.get_card(
-            "P52270",
-            sabio_rk=True,
-            terms="non_commercial",
-            resolver=EntityResolver(FixtureUniProtClient()),
-        )
-        human = sab.get_card(
-            "P60174",
-            sabio_rk=True,
-            terms="non_commercial",
-            resolver=EntityResolver(FixtureUniProtClient()),
-        )
+        card = _protein("P52270")
+        human = _protein("P60174")
+        checks = {}
+        if compounds:
+            checks = {
+                "P52270": verify_compounds(card, human=False),
+                "P60174": verify_compounds(human, human=True),
+            }
         repeated = sab.get(
             "1TCD",
             selection=[0, 1],
@@ -271,22 +412,36 @@ def verify(archive):
         for data in results.values()
     ):
         raise ValueError("Incomplete or connected replay.")
-    return results, verify_specific_activity(human)
+    return results, verify_specific_activity(human), checks
 
 
-def qualify(path, record):
+def qualify(path, record, compounds=False):
     if (record and path.exists()) or (not record and not path.is_file()):
         raise ValueError("Supply a new file to record or an existing file for replay.")
     archive = sab.RetrievalArchive(path)
     if record:
         with archive.recording():
             original = collect()
+        if compounds:
+            # P60174 covers the full union. Reuse the two shared IDs for P52270.
+            with archive.replaying():
+                human = _protein("P60174")
+            with archive.recording():
+                snapshot = _compounds(human, human=True).snapshot_id()
+            original_review = review_chebi(archive, record=True)
     with patch.object(
         socket.socket,
         "connect",
         side_effect=AssertionError("Unexpected network access"),
     ):
-        results, comparison = verify(archive)
+        results, comparison, checks = verify(archive, compounds)
+        if compounds:
+            review = review_chebi(archive, record=False)
+            if record and original_review != review:
+                raise ValueError("ChEBI comparison changed on replay.")
+            checks["P60174"]["compound_20046_inchi_review"] = review
+    if record and compounds and snapshot != checks["P60174"]["snapshot"]:
+        raise ValueError("Live and replayed compound Decks differ.")
     if record and any(
         original[k]["response_hash"] != v["response_hash"] for k, v in results.items()
     ):
@@ -296,6 +451,8 @@ def qualify(path, record):
         for k, v in results.items()
     }
     summary["P60174"]["specific_activity_comparison"] = comparison
+    for accession, check in checks.items():
+        summary[accession]["compounds"] = check
     return summary
 
 
@@ -303,5 +460,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--compounds", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(qualify(args.path, args.record), indent=2, sort_keys=True))
+    print(
+        json.dumps(
+            qualify(args.path, args.record, args.compounds), indent=2, sort_keys=True
+        )
+    )

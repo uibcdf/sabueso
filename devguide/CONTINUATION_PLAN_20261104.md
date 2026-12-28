@@ -114,6 +114,9 @@ The TcTIM control also checks independent sites on the same chemical form.
 [BRENDA compound selection](CHECKPOINT.md#brenda-compound-identities)
 now links one role to BTS through a verified structure. Retain the
 other three at compound scope while their structure sets stay ambiguous.
+[Selected SABIO-RK participants](CHECKPOINT.md#sabio-rk-participant-identities)
+now have explicit structure support, including an optional comparison
+with a cited PubChem CID. Keep unresolved participants at native scope.
 Apply the same requirement for explicit provider links to future sources.
 The [enzyme activity reading](CHECKPOINT.md#enzyme-activity-statements-and-experiments)
 now brings those roles together with UniProt regulation and changes,

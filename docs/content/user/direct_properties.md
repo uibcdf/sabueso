@@ -223,10 +223,12 @@ Read [site observations](bioactivities.md#read-binding-sites-by-source) and
 [mutation comparisons](bioactivities.md#read-the-context-of-reported-mutations)
 separately when you need these additional views.
 
-To include SABIO-RK participant roles in a direct inhibitor query, explicitly
+To include [SABIO-RK participants](bioactivities.md#identify-the-participant-behind-a-kinetic-constant)
+in a direct ligand profile or inhibitor query, explicitly
 request `kinetic_participants=True` or `enzyme_kinetics=True` in the same
 call. Check the terms first. A captured Card already containing kinetic
-entries uses them locally. For a narrower source selection, build the Card
+entries uses them locally. Compound lookups require separate selection
+through `sab.ligand_deck`. For a narrower source selection, build the Card
 with the desired sources and use its [property getters](bioactivities.md#ask-for-one-property-or-several).
 
 ## Protein names and annotations

@@ -429,11 +429,11 @@ def read_effect(card, pin, key, *, cite, readings=None):
         if key == "reported_sites":
             rows = binding_sites.reported_sites(card, report, rows)
     elif key == "ligand_effects":
-        from .ligand_site_links import link_brenda_sites
+        from .ligand_site_links import link_compound_sites
 
         sites = readings.sites(card, pin, report)
         rows = ligand_effects.read(card, report, sites)
-        linked_roles = link_brenda_sites(card, readings.deck, report, sites, rows)
+        linked_roles = link_compound_sites(card, readings.deck, report, sites, rows)
     elif key in ROLES:
         rows = report["by_role"][ROLES[key]]
     elif key in MEASUREMENTS:
@@ -483,7 +483,13 @@ def read_effect(card, pin, key, *, cite, readings=None):
     elif key == "reported_sites":
         rule = binding_sites.REPORTED_RULE
     elif key == "ligand_effects":
-        rule = ligand_effects.COMPOUND_RULE if linked_roles else ligand_effects.RULE
+        rule = (
+            ligand_effects.PARTICIPANT_RULE
+            if "SABIO-RK" in linked_roles
+            else ligand_effects.COMPOUND_RULE
+            if linked_roles
+            else ligand_effects.RULE
+        )
     elif key in MEASUREMENTS:
         rule = f"protein_{key}@1"
     elif key in ROLES:

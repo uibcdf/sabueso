@@ -1398,7 +1398,7 @@ class Card:
         )
 
     def enrich_ligand_deck(self, ligand_deck, **options):
-        """Supplement tested forms or explicitly selected BRENDA compounds.
+        """Supplement tested forms, BRENDA compounds or SABIO-RK participants.
 
         See `sabueso.enrich_ligand_deck` for source clients and request scope.
         """

@@ -178,7 +178,8 @@ preview is recomputed locally. Reject changed requests, stale inputs
 and a plan mixed with filters before any chemical lookup. Ignore only
 the member and molecule display indices when matching the preview.
 Prior explicit selections must belong to this protein revision.
-Each of `chembl_client`, `ccd_client`, `unichem_client` and `brenda_client` is optional.
+Each of `chembl_client`, `ccd_client`, `unichem_client`, `brenda_client`,
+`sabio_rk_client` and `pubchem_client` is optional.
 No lookup by full key is added. An empty request produces a detached
 Deck with its original snapshot, without an additional operation.
 
@@ -187,6 +188,15 @@ the original modulator assertions on this protein. `ligand_deck` accepts
 mixed selections. A supplement takes these compound references alone,
 without a tested-form plan or endpoint. The planner remains scoped to
 direct measurements. Resolve the whole selection before the first lookup.
+
+For SABIO-RK, `ligand_refs` accepts `sabio_rk.compound:<id>` from a verified
+chemical participant on that Card. The compound method takes the decimal
+ID as `identifier`. Require a positive signed 64-bit value written in ASCII
+without signs or leading zeros. Supplements for this provider take its
+references alone. In both Deck operations the Boolean `pubchem` defaults
+to false. True requires an explicit SABIO-RK selection and allows a lookup
+of one cited CID when the provider supplies no key. Injecting a client
+alone never enables this request.
 
 `Tile.interface(interface_id)` accepts a positive integer or the canonical
 decimal string returned by the assembly report. Booleans, signs, leading

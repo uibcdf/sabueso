@@ -25,6 +25,13 @@ terms and archive retention. Original contributing source/publication pointers
 remain independent rights context. Native provider scores are preserved without
 recalculation or Sabueso experimental confirmation.
 
+The [HITS terms](https://sabiork.h-its.org/ui/terms) apply to SABIO-RK
+kinetic entries and compound records. Keep originals and Cards carrying
+those statements internal for non-commercial research and academic use.
+Cite [SABIO-RK](https://doi.org/10.1093/nar/gkag1118) and each underlying
+study. A public CID alongside a restricted record leaves the restriction
+in place. Ship only synthetic SABIO-RK tests.
+
 Development BRENDA EC-class descriptions use the provider's explicitly licensed
 online data under [CC BY 4.0](https://brenda-enzymes.org/license.php), with BRENDA,
 DSMZ and the current publication attribution. SOAP registration and active bulk

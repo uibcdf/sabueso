@@ -57,6 +57,41 @@ def _original(card, key, path):
     return fact
 
 
+def _identity_support(molecule, rel, anchor, *, allow_bindingdb):
+    """A derived participant link needs all inputs, a native link one intact statement."""
+    record = rel["subject_ref"]
+    if record.startswith("sabio_rk.compound:"):
+        from sabueso.mappings.sabio_compounds import supports_compound_identity
+
+        if supports_compound_identity(molecule, rel, anchor):
+            return list(rel["source_assertion_ids"])
+        return []
+    support = []
+    for key in rel["source_assertion_ids"]:
+        fact = _original(molecule, key, "relationships.same_as")
+        if not fact:
+            continue
+        value = fact["asserted_value"]
+        if value.get("object_ref") != anchor:
+            continue
+        if record.startswith("brenda.compound:") or fact["source"]["name"] == "BRENDA":
+            from sabueso.mappings.brenda import supports_compound_identity
+
+            if not supports_compound_identity(fact, record, anchor):
+                continue
+        elif fact["source"]["name"] == "UniChem":
+            namespace, _, code = record.partition(":")
+            if namespace == "bindingdb" and allow_bindingdb:
+                if record not in unichem_records(value):
+                    continue
+            elif code not in linked_records(value).get(namespace, ()):
+                continue
+        elif fact["subject_ref"] != record:
+            continue
+        support.append(key)
+    return support
+
+
 def _identity_links(deck, *, include_bindingdb=False):
     """Check that each bridge between records refers to the same exact anchor."""
     links = defaultdict(list)
@@ -68,6 +103,7 @@ def _identity_links(deck, *, include_bindingdb=False):
         if isinstance(selection, dict) and selection.get("rule") in {
             "selected_ligand_records@2",
             "selected_ligand_records@3",
+            "selected_ligand_records@4",
         }:
             selected.update(selection["records"])
     for member, molecule in enumerate(deck.cards):
@@ -76,34 +112,12 @@ def _identity_links(deck, *, include_bindingdb=False):
             continue
         for rel in molecule.relationships("same_as", object_ref=anchor):
             record = rel["subject_ref"]
-            support = []
-            for key in rel["source_assertion_ids"]:
-                fact = _original(molecule, key, "relationships.same_as")
-                if not fact:
-                    continue
-                value = fact["asserted_value"]
-                if value.get("object_ref") != anchor:
-                    continue
-                if (
-                    record.startswith("brenda.compound:")
-                    or fact["source"]["name"] == "BRENDA"
-                ):
-                    from sabueso.mappings.brenda import supports_compound_identity
-
-                    if not supports_compound_identity(fact, record, anchor):
-                        continue
-                elif fact["source"]["name"] == "UniChem":
-                    namespace, _, code = record.partition(":")
-                    if namespace == "bindingdb" and (
-                        include_bindingdb or record in selected
-                    ):
-                        if record not in unichem_records(value):
-                            continue
-                    elif code not in linked_records(value).get(namespace, ()):
-                        continue
-                elif fact["subject_ref"] != record:
-                    continue
-                support.append(key)
+            support = _identity_support(
+                molecule,
+                rel,
+                anchor,
+                allow_bindingdb=include_bindingdb or record in selected,
+            )
             if support:
                 links[record].append(
                     {

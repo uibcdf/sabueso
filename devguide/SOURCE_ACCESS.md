@@ -213,7 +213,8 @@ In `sabueso.ligand_deck`, preflight the entire `ligand_refs` selection
 against the protein Card. For each distinct `bindingdb:<id>` call
 `compound_by_source(31, id)` with UniChem's client pacing. Keep
 `unichem=True` for additional lookups by full key on the remaining
-ChEMBL, CCD and explicitly selected BRENDA records. Only a unique projected compound that explicitly
+ChEMBL, CCD and explicitly selected BRENDA and SABIO-RK records.
+Only a unique projected compound that explicitly
 lists the same monomer under source 31 and provides a valid standard
 InChIKey can support a selected Card. The same check applies when
 building the protein Card. Retain an unanchored measurement under its
@@ -271,6 +272,34 @@ membership. A malformed or missing page invalidates the read. A deliberate
 cut retains the first 100 entries and marks coverage partial. Record each
 page's original hash and retrieval time. Schema version identifies the
 wire format. The source gives no dataset release.
+
+### Select a SABIO-RK compound
+
+Use [the compound endpoint](sources/NATIVE_ACCESS_REFERENCE.md#sabio-rk-compounds)
+only for explicitly selected IDs. The public reader returns the original
+record and its SHA-256. It follows no links. The ligand Deck first verifies
+every requested ID against the retained protein entries. Exclude catalysts,
+placeholders and unsupported roles. Supplements take just the selected
+IDs from this provider and skip verified members.
+
+The [identity mapping](../sabueso/mappings/sabio_compounds.py) requires
+a single full standard InChI. Reject competing descriptors or an invalid
+key. When the key list is empty and `pubchem=True`, check a single
+`pubchem_compound` link by CID through the PubChem property reader.
+Require one response row for this exact CID, character-for-character
+agreement of the complete standard InChI and a standard InChIKey.
+Only the numeric CID leaves the client. Do not search by name or send a
+structure. Competing links, a different form, missing data and request
+errors have distinct outcomes. An unresolved molecule keeps its native
+protein observations. Only a hash and reason enter unanchored metadata.
+
+For an admitted compound retain the native record with its InChI
+assertion. Verify both descriptor assertions for a native link or all
+three for a cited link, including their IDs, subjects and derivation
+inputs, before using it again. Keep restricted source records and
+archives under the [HITS terms](https://sabiork.h-its.org/ui/terms).
+
+### Preserve the experimental context
 
 The [mapping](../sabueso/mappings/sabio_rk.py) keeps one full native
 experiment per assertion. Aggregate expressions and individual components

@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 from smonitor import signal
 
 from sabueso._private.argdigest import arg_digest
-from sabueso.core.errors import ConnectorError
+from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import (
     acquisition,
@@ -22,15 +22,18 @@ from sabueso.mappings.sabio_rk import (
     MAX_PAGES,
     PAGE_SIZE,
     SOURCE,
+    compound_query,
     page_total,
     project,
     query_for,
+    validate_compound,
 )
 from sabueso.tools.db import _archive
 from sabueso.tools.db._http import Pace, request, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 
 URL = "https://sabiork.h-its.org/export-api/sabio/kinlaw-entry/json"
+COMPOUND_URL = "https://sabiork.h-its.org/export-api/sabio/compound/"
 MAX_BYTES = 4 * 1024**2
 _PACE = Pace(1.0)
 
@@ -65,7 +68,14 @@ class OnlineSabioRKClient:
 
     @acquisition(SOURCE, "kinetics_page", summarize=_summarize)
     def fetch_page(self, accession, page):
-        url = URL + "?" + urlencode(_page_query(accession, page))
+        return self._fetch(URL + "?" + urlencode(_page_query(accession, page)))
+
+    @acquisition(SOURCE, "compound", summarize=_summarize)
+    def fetch_compound(self, identifier):
+        compound_query(identifier)
+        return self._fetch(COMPOUND_URL + identifier, compound=True)
+
+    def _fetch(self, url, *, compound=False):
         mode = _archive.active()
         if mode is None or mode.name != "replay":
             _PACE.wait()
@@ -89,13 +99,15 @@ class OnlineSabioRKClient:
                 return response.read(), retrieval.value
         except HTTPError as error:
             error.close()
+            if compound and error.code == 404:
+                raise RecordNotFoundError("SABIO-RK has no such compound.") from error
             raise ConnectorError(f"SABIO-RK returned HTTP {error.code}.") from error
         except (HTTPException, OSError) as error:
             raise ConnectorError(f"SABIO-RK retrieval failed: {error}") from error
 
 
 class FixtureSabioRKClient:
-    """Read a supplied <accession>.json, then <accession>.2.json and later pages."""
+    """Read supplied <accession>.json pages and compound-<id>.json records."""
 
     def __init__(self, directory, *, retrieved_at=None):
         self.directory = Path(directory)
@@ -107,11 +119,19 @@ class FixtureSabioRKClient:
         path = self.directory / (
             f"{accession}.json" if page == 1 else f"{accession}.{page}.json"
         )
+        return self._read(path)
+
+    @acquisition(SOURCE, "compound", fixture=True, summarize=_summarize)
+    def fetch_compound(self, identifier):
+        compound_query(identifier)
+        return self._read(self.directory / f"compound-{identifier}.json")
+
+    def _read(self, path):
         try:
             with path.open("rb") as stream:
                 return stream.read(MAX_BYTES + 1), self.retrieved_at
         except OSError as error:
-            raise missing_fixture(f"SABIO-RK page unavailable at {path}.") from error
+            raise missing_fixture(f"SABIO-RK record unavailable at {path}.") from error
 
 
 def _object(pairs):
@@ -142,6 +162,39 @@ def _decode(body):
         raise ConnectorError("Unreadable SABIO-RK JSON.") from exc
 
 
+def _received(result):
+    if not isinstance(result, tuple) or len(result) != 2:
+        raise ConnectorError("Expected SABIO-RK bytes and retrieval time.")
+    body, retrieved = result
+    if retrieved is not None and not isinstance(retrieved, str):
+        raise ConnectorError("Invalid SABIO-RK retrieval time.")
+    return _decode(body), retrieved, sha256(body).hexdigest()
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_compound(identifier, client=None, skip_digestion=False):
+    """Read one exact SABIO-RK compound ID as a string, subject to the HITS terms.
+
+    The native descriptors and external links remain separate. This operation
+    never follows the links. Cite SABIO-RK and the underlying publications.
+    """
+    query = compound_query(identifier)
+    fetch = getattr(online(client, OnlineSabioRKClient), "fetch_compound", None)
+    if not callable(fetch):
+        raise ConnectorError(
+            "A SABIO-RK compound client must implement fetch_compound()."
+        )
+    record, retrieved, checksum = _received(fetch(identifier))
+    validate_compound(record, identifier)
+    return {
+        **source_record(SOURCE, "compound", query, retrieved, None, record),
+        "sha256": checksum,
+        "response_hash": digest(canonical_json([query, checksum, record])),
+    }
+
+
 @signal(tags=["api", "source"])
 @arg_digest()
 @capture_acquisitions
@@ -162,17 +215,11 @@ def get_kinetics(accession, client=None, skip_digestion=False):
     timestamps = []
     total = None
     for index in range(1, MAX_PAGES + 1):
-        result = fetch(accession, index)
-        if not isinstance(result, tuple) or len(result) != 2:
-            raise ConnectorError("Expected SABIO-RK bytes and retrieval time.")
-        body, retrieved = result
-        if retrieved is not None and not isinstance(retrieved, str):
-            raise ConnectorError("Invalid SABIO-RK retrieval time.")
+        page, retrieved, checksum = _received(fetch(accession, index))
         timestamps.append(retrieved)
-        page = _decode(body)
         total = page_total(page, index, total)
         pages.append(page)
-        hashes.append(sha256(body).hexdigest())
+        hashes.append(checksum)
         if index * PAGE_SIZE >= total:
             break
     entries, total = project(pages, accession)

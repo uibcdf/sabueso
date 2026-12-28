@@ -854,6 +854,7 @@ that role have `site_scope="ligand_only"`.
 | `binding_affinities` | Which of those records report a Kd or Ki endpoint? Read the relation and result status before using a quantity. This subset repeats records from the preceding section. |
 | `deposited_ligand_measurements` | What did an entry relay for this component? The provider, quantity and contacts retain entry scope. |
 | `ligand_effects` | Which sources explicitly identify an inhibitor or activator? BRENDA roles and optional SABIO-RK roles keep their own compound IDs. Kinetic constants stay with their reaction participant. |
+| [`kinetic_participants`](#identify-the-participant-behind-a-kinetic-constant) | With SABIO-RK selected, which experiments name this compound and which constants refer to this occurrence? Check the construct, direction and experimental conditions. |
 | `site_effects` | Which reviewed passages identify a specific deposited instance? Inspect each passage's claim and any linked measurement or change. |
 
 `row["status"]` describes each section. A value of `reported` means
@@ -1035,8 +1036,9 @@ protein and Deck before consulting a source. After changing either
 input, plan again. Keep the protein revision used for any explicit
 ligand selection.
 
-For [BRENDA compounds](#check-the-chemical-identity-of-a-brenda-role),
-pass only their exact references in a separate supplement. An endpoint
+For [BRENDA compounds](#check-the-chemical-identity-of-a-brenda-role)
+or [SABIO-RK participants](#identify-the-participant-behind-a-kinetic-constant),
+pass exact references from one provider per supplement. An endpoint
 filter or a tested-form plan would require an assay. The supplement
 skips compound records that already have verified identity support.
 
@@ -1852,6 +1854,67 @@ filtering, set `terms` when building the Card. The reader takes up to
 100 entries per accession and marks a larger response as `partial`.
 In `card.ligand_report()`, `enzyme_kinetics` retains these experiments
 separately from compound activity and affinity indexes.
+
+### Identify the participant behind a kinetic constant
+
+Start with the [SABIO-RK experiments](#which-kinetic-parameters-were-measured-for-each-construct)
+on the protein Card. The [HITS terms](https://sabiork.h-its.org/ui/terms)
+also apply to the compound records. For internal non-commercial research,
+the first read below gives the reported names, roles and constants without
+looking up any compound structures.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270", sabio_rk=True, terms="non_commercial")
+for profile in card.proteins.ligand_profiles() or []:
+    for participant in profile.get("kinetic_participants", []):
+        print(participant["ligand_ref"], participant["name"], participant["role"])
+        for result in participant["measurements"]:
+            print(
+                participant["entry_id"],
+                participant["construct"]["composition"],
+                result["type"],
+                result["value"],
+            )
+```
+
+In the TcTIM capture, [SABIO-RK](https://doi.org/10.1093/nar/gkag1118)
+reports three Km observations on compound 27 in
+[one study](https://pubmed.ncbi.nlm.nih.gov/12641463/). Inspect
+`construct` and `conditions` before comparing them. The three entries
+describe different constructs. Compound 28 appears as the product.
+The unassigned turnover rates remain on the full experiments in
+`card.proteins.kinetic_participants()`.
+
+To compare these participants with other ligand records, select the
+IDs found above. Each selection requests the exact SABIO-RK compound.
+Set `pubchem=True` to allow a second lookup by the single compound ID
+that SABIO-RK cites when its own InChIKey is missing.
+
+```python
+refs = ["sabio_rk.compound:27", "sabio_rk.compound:28"]
+ligands = sab.ligand_deck(card, ligand_refs=refs, pubchem=True)
+answer = card.get(ligand_profiles=True, ligand_deck=ligands, output="both")
+for profile in answer.value or []:
+    print(profile["records"], profile["ligand_ref"], profile["identity"]["status"])
+print(ligands.meta["unanchored"])
+```
+
+PubChem [CID 439168](https://pubchem.ncbi.nlm.nih.gov/compound/439168)
+and [CID 668](https://pubchem.ncbi.nlm.nih.gov/compound/668)
+each give the identical full standard InChI of their corresponding
+participant in this example. The key comes from PubChem. A different
+charge or stereochemical layer prevents the link. An unresolved participant
+keeps its measurements under the original source ID. For an existing Deck
+use `card.enrich_ligand_deck(ligands, ligand_refs=refs, pubchem=True)`.
+This skips identities already verified on that Deck.
+
+A reaction inhibitor can appear in both `ligand_effects` and
+`kinetic_participants`. Count a parameter once by `entry_id` and
+measurement `index`. These measurements keep their reaction context.
+The `binding_affinities` section covers direct ChEMBL and BindingDB
+assays. A matching molecule alone cannot locate the effect at a site.
 
 ## Which assembly sites does Q-BioLiP report?
 

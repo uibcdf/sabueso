@@ -3,6 +3,8 @@
 from collections import defaultdict
 from dataclasses import replace
 
+from sabueso.mappings.sabio_compounds import participant_ref
+
 from . import binding_sites, deposited_measurements, ligand_effects
 from .effect_properties import (
     _citations_for,
@@ -22,12 +24,44 @@ from .molecular_properties import PropertyAnswer
 
 KEY = "ligand_profiles"
 RULE = "protein_ligand_profiles@1"
+PARTICIPANT_RULE = "protein_ligand_profiles@2"
+KINETICS = "kinetic_participants"
 ASSAYS = "ligand_measurements"
 SITES = "binding_sites"
 ROLES = "ligand_effects"
 DEPOSITS = "deposited_ligand_measurements"
 CLAIMS = "site_effects"
 FIELDS = (SITES, ASSAYS, ROLES, DEPOSITS, CLAIMS)
+
+
+def _kinetics(records, report, gaps):
+    """One occurrence per native participant, including those without constants."""
+    gaps["unidentified_participants"] = 0
+    for entry in report["enzyme_kinetics"]:
+        if entry["record_status"] != "verified":
+            continue
+        for index, item in enumerate(entry["reaction"]["participants"]):
+            if item["role"] == "Catalyst":
+                continue
+            ref = participant_ref(item)
+            if not ref:
+                gaps["unidentified_participants"] += 1
+                continue
+            context = ligand_effects.participant_context(entry, index)
+            records[ref][KINETICS].append(
+                dict(
+                    **context,
+                    **item,
+                    source="SABIO-RK",
+                    ligand_ref=ref,
+                    entry_id=entry["entry_id"],
+                    participant_index=index,
+                    measurement_status="linked"
+                    if context["measurements"]
+                    else "no_linked_constant",
+                    source_assertion_ids=entry["source_assertion_ids"],
+                )
+            )
 
 
 def _observations(card, report, sites, gaps):
@@ -110,7 +144,7 @@ def _deposited(records, deposits, claims, gaps):
     return accepted
 
 
-def _groups(card, deck, records):
+def _groups(card, deck, records, fields):
     """One group per unique source-backed anchor, otherwise one per source record."""
     links, anchors = _identity_index(card, deck)
     groups = defaultdict(list)
@@ -138,7 +172,7 @@ def _groups(card, deck, records):
             identity=identity,
             **{
                 field: [v for ref in refs for v in records[ref][field]]
-                for field in FIELDS
+                for field in fields
             },
         )
 
@@ -146,6 +180,7 @@ def _groups(card, deck, records):
 def _names(card, row):
     names = [(s["ligand"] or {}).get("name") for s in row[SITES]]
     names.extend(e.get("name") for e in row[ROLES])
+    names.extend(e.get("name") for e in row.get(KINETICS, ()))
     for item in row[ASSAYS]:
         rel = card.relationship_store.get(item["relationship_id"])
         names.append(rel["qualifiers"].get("molecule_name"))
@@ -203,6 +238,10 @@ def _summarize(card, rows, records, report, deposits, claims, gaps):
     }
     if gaps["unverified_sites"]:
         states[SITES].add("unverified")
+    if "unidentified_participants" in gaps:
+        states[KINETICS] = {report["status"]["enzyme_kinetics"]}
+        if gaps["unidentified_participants"]:
+            states[KINETICS].add("partial")
     if gaps["unverified_relationship_ids"]:
         states[ASSAYS].add("unverified")
     if ligand_effects.has_unsupported_action(report):
@@ -248,7 +287,7 @@ def _sources(card, pin, deck, rows, report, deposits, claims, accepted):
     base = []
     for row in rows:
         ids = [k for site in row[SITES] for k in _site_support(site)]
-        for item in row[ASSAYS] + row[ROLES]:
+        for item in row[ASSAYS] + row[ROLES] + row.get(KINETICS, []):
             ids.extend(item["source_assertion_ids"])
         base.append(
             dict(
@@ -289,8 +328,15 @@ def read(card, pin, readings, *, cite):
         unresolved_claims=0,
     )
     records = _observations(card, report, sites, gaps)
+    kinetics = report["status"]["enzyme_kinetics"] != "not_queried"
+    if kinetics:
+        _kinetics(records, report, gaps)
     accepted = _deposited(records, deposits, claims, gaps)
-    rows = list(_groups(card, readings.deck, records))
+    rows = list(
+        _groups(
+            card, readings.deck, records, (*FIELDS, KINETICS) if kinetics else FIELDS
+        )
+    )
     coverage = [
         c
         for c in report["coverage"]
@@ -326,6 +372,8 @@ def read(card, pin, readings, *, cite):
         status = "partial" if rows else "unavailable"
     elif any("unresolved_identity" in row["status"].values() for row in rows):
         status, reason = "partial", "unresolved_ligand_profiles"
+    elif gaps.get("unidentified_participants"):
+        status = "partial" if rows else "unavailable"
     elif rows and (gaps["unidentified_sites"] or gaps["unidentified_roles"]):
         status = "partial"
     elif not rows and gaps["unidentified_sites"]:
@@ -337,7 +385,7 @@ def read(card, pin, readings, *, cite):
         else [],
         status=status,
         reason=reason,
-        selection_rule=RULE,
+        selection_rule=PARTICIPANT_RULE if kinetics else RULE,
         coverage=coverage + deposits.coverage,
         binding={
             "ligand_deck_snapshot": report["ligand_deck_snapshot"],

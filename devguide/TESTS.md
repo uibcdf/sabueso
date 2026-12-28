@@ -1,5 +1,25 @@
 # Sabueso — Tests and Quality Gates
 
+## SABIO-RK compound identities
+
+Run the [synthetic checks](../tests/tools/test_sabio_compounds_offline.py)
+with the kinetic reader, ligand profiles, ligand effects and supplement
+tests. Include the molecular identity, direct getter, archive, terms,
+argument, schema and source registry checks. Cover native and cited keys,
+changed charge, competing and foreign IDs, transport failures, missing
+replay, empty keys, catalysts and changed assertions. Check shared CIDs once
+per request. Reopen the supplemented Deck and verify each role, assigned
+constant, site scope and source pin.
+
+For an authorized internal check after reviewing the
+[HITS terms](https://sabiork.h-its.org/ui/terms), use
+`python devtools/qualify_sabio_rk.py --record --compounds <new.sqlite>`.
+The compound check also reads the nine cited ChEBI IDs of 20046 in one
+batch to compare full InChIs. The production Deck skips that diagnostic.
+Repeat without `--record` to block sockets. Original page-only archives
+remain usable without `--compounds`. See the [controls](CHECKPOINT.md#sabio-rk-participant-identities).
+Keep the temporary archive outside Git and remove it after validation.
+
 ## BRENDA compound identities
 
 Run the [compound tests](../tests/tools/test_brenda_compounds_offline.py)

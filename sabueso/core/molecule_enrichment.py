@@ -99,6 +99,13 @@ def _context(card):
         raise ArgumentError("A standard InChIKey molecule Card is required.")
     native = set()
     links = None
+    for rel in card.relationships("same_as"):
+        if rel["subject_ref"].startswith("sabio_rk.compound:"):
+            from sabueso.mappings.sabio_compounds import supports_compound_identity
+
+            if not supports_compound_identity(card, rel, anchor):
+                raise StorageError("Unverified SABIO-RK compound identity.")
+            native.add("SABIO-RK")
     for fact in card.source_assertion_store.to_list():
         if fact["field_path"] != "relationships.same_as":
             continue

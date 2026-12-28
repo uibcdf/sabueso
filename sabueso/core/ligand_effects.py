@@ -11,6 +11,7 @@ from .ligand_site_scope import equal
 
 RULE = "protein_ligand_effects@1"
 COMPOUND_RULE = "protein_ligand_effects@2"
+PARTICIPANT_RULE = "protein_ligand_effects@3"
 
 
 def has_unsupported_action(report):
@@ -141,7 +142,8 @@ def _chembl_context(card, measurement):
     }
 
 
-def _participant(entry, index):
+def participant_context(entry, index):
+    """Collect the constants and variables assigned to one reaction occurrence."""
     # A concentration variable belongs to the experimental context. Never
     # assign an unscoped kcat or a different participant's Ki to this role.
     linked = [p for p in entry["parameters"] if p["participant_index"] == index]
@@ -299,7 +301,7 @@ def read(card, report, sites):
                 )
             elif declaration["source"] == "SABIO-RK":
                 row.update(
-                    _participant(kinetics[key], declaration["participant_index"])
+                    participant_context(kinetics[key], declaration["participant_index"])
                 )
                 row["measurement_status"] = (
                     "linked" if row["measurements"] else "no_linked_constant"

@@ -26,7 +26,7 @@ def acquisitions(deck):
         yield params
 
 
-def _preview(protein, deck, plan, endpoint, ligand_refs):
+def _preview(protein, deck, plan, endpoint, ligand_refs, pubchem):
     from sabueso.tools.card.small_molecule import IDENTITY_RULE
 
     if (
@@ -48,6 +48,11 @@ def _preview(protein, deck, plan, endpoint, ligand_refs):
     if len(set(deck.ids())) != len(deck.cards):
         raise ArgumentError("The ligand Deck has multiple Cards for the same anchor.")
 
+    sabio = any(ref.startswith("sabio_rk.compound:") for ref in ligand_refs or ())
+    if pubchem and not sabio:
+        raise ArgumentError(
+            "PubChem verification requires explicit SABIO-RK participants."
+        )
     if plan is not None:
         digest_plan(plan)
         if endpoint is not None or ligand_refs is not None:
@@ -57,23 +62,30 @@ def _preview(protein, deck, plan, endpoint, ligand_refs):
         raise ArgumentError(
             "Specify an endpoint, tested ligand_refs or a reviewed plan."
         )
-    elif ligand_refs and any(ref.startswith("brenda.compound:") for ref in ligand_refs):
-        # A BRENDA role need not have a measurement. Only an explicit request
-        # can supplement these identities outside the tested-form planner.
-        from .functional_effects import verified_brenda_compounds
+    elif sabio or any(ref.startswith("brenda.compound:") for ref in ligand_refs or ()):
+        # Enzyme records need not have a measurement. Keep these supplements
+        # outside the tested-form planner.
+        from .functional_effects import (
+            verified_brenda_compounds,
+            verified_sabio_compounds,
+        )
         from .ligand_observations import _identity_index
 
-        if endpoint is not None or not set(ligand_refs) <= verified_brenda_compounds(
-            protein
-        ):
+        allowed = (
+            verified_sabio_compounds(protein)
+            if sabio
+            else verified_brenda_compounds(protein)
+        )
+        provider = "SABIO-RK" if sabio else "BRENDA"
+        if endpoint is not None or not set(ligand_refs) <= allowed:
             raise ArgumentError(
-                "Request verified BRENDA compounds separately from tested forms and endpoints.",
+                f"Request verified {provider} compounds separately from tested forms and endpoints.",
                 argument="ligand_refs",
             )
         links, anchors = _identity_index(protein, deck)
         if any(len(anchors[ref]) > 1 for ref in ligand_refs):
             raise ArgumentError(
-                "Review conflicting BRENDA identities before enrichment."
+                f"Review conflicting {provider} identities before enrichment."
             )
         missing = [ref for ref in ligand_refs if not links.get(ref)]
         return {
@@ -165,21 +177,25 @@ def enrich_ligand_deck(
     ccd_client=None,
     unichem_client=None,
     brenda_client=None,
+    sabio_rk_client=None,
+    pubchem=False,
+    pubchem_client=None,
     skip_digestion=False,
 ) -> Deck:
     """Return an independent ligand Deck with missing site comparison records.
 
     Choose an endpoint, exact tested records, or both. Alternatively pass
     one reviewed plan for these exact inputs, including for a broad request.
-    To supplement BRENDA roles, pass only explicit brenda.compound references
-    in a separate call without an endpoint or a tested-form plan.
+    Supplement BRENDA roles or SABIO-RK participants in a separate call per
+    provider, with explicit compound references and no endpoint or plan.
+    Set pubchem=True to check a single cited CID for a missing SABIO-RK key.
     Source clients receive only the missing selection. An empty selection
     retains the snapshot without acquisition. Replan to see remaining gaps.
 
     Original intake metadata stays on the Deck. Each supplement appears
     in ``meta["operations"]``. Save runtime ``acquisition_traces`` separately.
     """
-    preview = _preview(protein_card, ligand_deck, plan, endpoint, ligand_refs)
+    preview = _preview(protein_card, ligand_deck, plan, endpoint, ligand_refs, pubchem)
     result = Deck(
         [card._detached_copy() for card in ligand_deck.cards],
         meta=deepcopy(ligand_deck.meta),
@@ -198,5 +214,8 @@ def enrich_ligand_deck(
         ccd_client=ccd_client,
         unichem_client=unichem_client,
         brenda_client=brenda_client,
+        sabio_rk_client=sabio_rk_client,
+        pubchem=pubchem,
+        pubchem_client=pubchem_client,
     )
     return _acquire(protein_card, result, preview, clients)

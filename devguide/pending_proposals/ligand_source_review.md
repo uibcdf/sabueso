@@ -238,7 +238,9 @@ P52270 measurements were established from this group.
    status, definition, assertion IDs and release. Keep measured effects
    independently addressable.
 3. Validated the [restricted SABIO-RK reader](../SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
-   against all three construct scopes. Linking kinetic measurements to
+   against all three construct scopes. [Compound checks](../CHECKPOINT.md#sabio-rk-participant-identities)
+   link each selected participant by native key or a cited CID with the
+   identical standard InChI. Linking kinetic measurements to
    individual sequence changes still needs direct support. Keep failure,
    unqueried source, partial results, unlinked site and explicitly measured
    absence of an effect distinct. Require fixture and disconnected replay

@@ -30,6 +30,8 @@ from sabueso.core.deck import Deck
 from sabueso.core.errors import (
     ArgumentError,
     ConnectorError,
+    NotArchivedError,
+    OfflineError,
     RecordNotFoundError,
     SchemaError,
 )
@@ -62,6 +64,8 @@ def build_molecule_cards(
     pubchem: Dict[str, Any] | None = None,
     chebi: Dict[str, Any] | None = None,
     brenda: Iterable[Dict[str, Any]] = (),
+    *,
+    _participant_mappings=(),
 ) -> Tuple[Dict[str, Card], List[Dict[str, Any]]]:
     """One SmallMoleculeCard per standard InChIKey, from retrieved records.
 
@@ -72,6 +76,8 @@ def build_molecule_cards(
     cards keyed by InChIKey, and the records that have no standard InChIKey.
     """
     groups: Dict[str, List[Dict[str, Any]]] = {}
+    for key, mapping in _participant_mappings:
+        groups.setdefault(key, []).append(mapping)
     unanchored: List[Dict[str, Any]] = []
     for cid, record in sorted(((chembl or {}).get("molecules") or {}).items()):
         mapping, key = map_chembl_identity(
@@ -842,6 +848,82 @@ def _selected_brenda(client, compounds, sources):
     return responses
 
 
+def _fetch_compound(provider, identifier, client):
+    """Distinguish missing records, skipped lookups and failed requests."""
+    try:
+        response = provider.get_compound(identifier, client=client)
+    except RecordNotFoundError:
+        return None, {"status": "not_found"}
+    except (NotArchivedError, OfflineError) as error:
+        return None, {"status": "not_queried", "detail": str(error)}
+    except ConnectorError as error:
+        return None, {"status": "error", "detail": str(error)}
+    return response, {"retrieved_at": response["retrieved_at"]}
+
+
+def _selected_sabio(client, participants, sources, verify_pubchem, pubchem_client):
+    """Read exactly the requested native records and at most one CID per record."""
+    from sabueso.mappings import sabio_compounds as compounds
+    from sabueso.tools.db import pubchem, sabio_rk
+
+    mappings, unresolved, cache = [], [], {}
+    for identifier in participants:
+        ref = compounds.PREFIX + identifier
+        response, result = _fetch_compound(sabio_rk, identifier, client)
+        origin = {
+            "source": sabio_rk.SOURCE,
+            "record": ref,
+            "rule": compounds.RULE,
+            **result,
+        }
+        sources.append(origin)
+        if response is None:
+            continue
+        origin["sha256"] = response["sha256"]
+        cid = compounds.linked_cid(response) if verify_pubchem else None
+        if cid is None:
+            mapping, key, reason = compounds.map_compound_identity(response)
+        else:
+            if cid not in cache:
+                cache[cid] = _fetch_compound(pubchem, cid, pubchem_client)
+            cited, outcome = cache[cid]
+            target = {
+                "source": "PubChem",
+                "record": f"pubchem:{cid}",
+                "via": ref,
+                **outcome,
+            }
+            sources.append(target)
+            if cited is None:
+                reason = "pubchem_" + outcome["status"]
+            else:
+                try:
+                    mapping, key, reason = compounds.map_compound_identity(
+                        response, cited
+                    )
+                except (ConnectorError, SchemaError) as error:
+                    target.update(status="error", detail=str(error))
+                    reason = "pubchem_error"
+                else:
+                    target.update(status="added" if key else "unanchored")
+                    if reason:
+                        target.update(reason=reason)
+        if reason:
+            origin.update(status="unanchored", reason=reason)
+            unresolved.append(
+                {
+                    "ref": ref,
+                    "reason": reason,
+                    "rule": compounds.RULE,
+                    "sha256": response["sha256"],
+                }
+            )
+        else:
+            origin.update(status="added")
+            mappings.append((key, mapping))
+    return mappings, unresolved
+
+
 @signal(tags=["api", "small_molecule", "deck"])
 @arg_digest()
 @capture_acquisitions
@@ -856,6 +938,9 @@ def ligand_deck(
     *,
     ligand_refs: str | list[str] | None = None,
     brenda_client: Any | None = None,
+    sabio_rk_client: Any | None = None,
+    pubchem: bool = False,
+    pubchem_client: Any | None = None,
 ) -> Deck:
     """Deck of the small molecules a protein card refers to, anchored at the InChIKey.
 
@@ -873,7 +958,11 @@ def ligand_deck(
     ``deck.meta``. By default the Deck uses only ChEMBL and PDB CCD.
 
     Supply exact ``ligand_refs`` to request selected ChEMBL forms, CCD components,
-    BindingDB monomers or BRENDA compounds. Each ``brenda.compound:<id>``
+    BindingDB monomers, BRENDA compounds or SABIO-RK participants.
+    Each ``sabio_rk.compound:<id>`` requires a verified kinetic entry and
+    one native compound lookup under the HITS terms. With ``pubchem=True``,
+    a missing key can be checked against a single cited CID by exact InChI.
+    Each ``brenda.compound:<id>``
     must occur in a verified modulator record and requires one BRENDA
     structure lookup. Each explicit ``bindingdb:<id>`` requires one
     UniChem source lookup. The ``unichem`` option controls additional lookups
@@ -887,6 +976,15 @@ def ligand_deck(
     selection = {}
     monomers = []
     compounds = []
+    participants = [
+        ref.split(":", 1)[1]
+        for ref in ligand_refs or ()
+        if ref.startswith("sabio_rk.compound:")
+    ]
+    if pubchem and not participants:
+        raise ArgumentError(
+            "PubChem verification requires explicit SABIO-RK participants."
+        )
     if ligand_refs is not None:
         allowed = {f"chembl:{code}" for code in chembl_ids}
         allowed.update(f"pdb.ligand:{code}" for code in codes)
@@ -904,9 +1002,13 @@ def ligand_deck(
             from sabueso.core.functional_effects import verified_brenda_compounds
 
             allowed.update(verified_brenda_compounds(protein_card))
+        if participants:
+            from sabueso.core.functional_effects import verified_sabio_compounds
+
+            allowed.update(verified_sabio_compounds(protein_card))
         if not set(ligand_refs) <= allowed:
             raise ArgumentError(
-                "Select ChEMBL records, BindingDB monomers, verified BRENDA compounds or eligible CCD components on this protein Card.",
+                "Select ChEMBL records, BindingDB monomers, verified BRENDA compounds, SABIO-RK participants or eligible CCD components on this protein Card.",
                 argument="ligand_refs",
             )
         chembl_ids = [
@@ -920,13 +1022,16 @@ def ligand_deck(
         ]
         selection = {
             "selection": {
-                "rule": "selected_ligand_records@3"
+                "rule": "selected_ligand_records@4"
+                if participants
+                else "selected_ligand_records@3"
                 if compounds
                 else "selected_ligand_records@2"
                 if monomers
                 else "selected_ligand_records@1",
                 "protein_ref": protein_card.pinned_ref(),
                 "records": list(ligand_refs),
+                **({"pubchem": pubchem} if participants else {}),
             }
         }
     chembl_client, ccd_client, unichem_client = _clients(
@@ -960,7 +1065,18 @@ def ligand_deck(
         sources.append(outcome)
 
     brenda = _selected_brenda(brenda_client, compounds, sources) if compounds else []
-    cards, unanchored = build_molecule_cards(chembl, ccd, responses, brenda=brenda)
+    participant_mappings, unmatched = (
+        _selected_sabio(sabio_rk_client, participants, sources, pubchem, pubchem_client)
+        if participants
+        else ([], [])
+    )
+    cards, unanchored = build_molecule_cards(
+        chembl,
+        ccd,
+        responses,
+        brenda=brenda,
+        _participant_mappings=participant_mappings,
+    )
     if compounds:
         rejected = {item["ref"]: item["reason"] for item in unanchored}
         for outcome in sources:
@@ -988,9 +1104,14 @@ def ligand_deck(
             }
         )
         cards, unanchored = build_molecule_cards(
-            chembl, ccd, [*responses, *expanded], brenda=brenda
+            chembl,
+            ccd,
+            [*responses, *expanded],
+            brenda=brenda,
+            _participant_mappings=participant_mappings,
         )
     unanchored.extend(unresolved)
+    unanchored.extend(unmatched)
 
     report_outcomes(sources, subject=protein_card.id or "the protein card")
     report_unanchored(unanchored, subject=protein_card.id or "the protein card")

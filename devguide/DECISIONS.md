@@ -1,5 +1,31 @@
 # Sabueso — Decision Log
 
+## Identify chemical participants of an enzyme experiment (2026-12-27)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), apply
+`protein_ligand_profiles@2` when the protein reading includes SABIO-RK.
+Start from verified experiments. Preserve each chemical participant's
+index, role, construct, conditions, publication and originally assigned
+constants, including empty lists. A role and a kinetic occurrence can
+refer to the same parameter. Count it once by entry and parameter index.
+Keep unassigned parameters on the experiment and direct assays in their
+own section. Keep @1 when SABIO-RK was never requested.
+
+`selected_ligand_records@4` includes explicit `sabio_rk.compound:<id>`
+selections and records the PubChem choice. Keep @1 through @3 for the
+previous selection scopes. Under `sabio_rk_compound_identity@1`, accept
+one standard InChI with a native standard key, or verify an
+[explicitly cited CID](SOURCE_ACCESS.md#select-a-sabio-rk-compound)
+when the native key is absent and the user enables PubChem. Record
+`same_as` as a derivation from the actual descriptor assertions. A key
+read at PubChem stays attributed to PubChem. Conflicts prevent transfer.
+
+`protein_ligand_effects@3` can display independent sites beside a
+chemically linked SABIO-RK inhibitor or activator. The scope remains
+`ligand_only`. Other readings keep @1 or @2. The
+[controls](CHECKPOINT.md#sabio-rk-participant-identities) check these
+boundaries with the optional provider and with disconnected replay.
+
 ## Identify a BRENDA role through its stated structure (2026-12-27)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), use

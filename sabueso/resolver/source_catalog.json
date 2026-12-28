@@ -3433,7 +3433,7 @@
    "since": "2026-09-25",
    "proposed_by": "Diego Prada, inventory of open resources for drug design (2026-09-25)",
    "reason": "Preserve construct, composition, parameter and reaction scope on individual experiments.",
-   "access": "Explicit UniProt accession query via JSON export or supplied pages. Optional protein enrichment with sabio_rk=True.",
+   "access": "Explicit UniProt accession query via JSON export or supplied pages. Select sabio_rk=True for protein enrichment. Request individual compound IDs separately.",
    "licence": "HITS terms for internal non-commercial research and academic purposes. Cite SABIO-RK.",
    "requires": [
     "academic_licence"
@@ -3441,14 +3441,15 @@
    "requires_note": "Review the HITS terms before use. Contact HITS for commercial licensing.",
    "module": [
     "sabueso.tools.db.sabio_rk",
-    "sabueso.mappings.sabio_rk"
+    "sabueso.mappings.sabio_rk",
+    "sabueso.mappings.sabio_compounds"
    ],
    "limit": {
     "constant": "sabueso.mappings.sabio_rk.ENTRY_LIMIT",
     "of": "kinetic law entries per UniProt accession",
     "value": 100
    },
-   "note": "Keep measurements on the entire construct, including mixed complexes and mutants.",
+   "note": "Keep the entire construct for each measurement. Participant identity requires a standard InChI and key. With explicit permission to check PubChem, a missing key can come from a single cited CID with the identical full standard InChI.",
    "terms": {
     "source_names": [
      "SABIO-RK"
@@ -3462,6 +3463,7 @@
     ]
    },
    "links": [
+    "#23",
     "#83",
     "#94",
     "https://sabiork.h-its.org/openapi/export-api.json",
@@ -7091,9 +7093,11 @@
     "adoption_status": "in_use",
     "via": null,
     "get_functions": [
+     "sabueso.tools.db.sabio_rk.get_compound",
      "sabueso.tools.db.sabio_rk.get_kinetics"
     ],
     "mapping_functions": [
+     "sabueso.mappings.sabio_compounds.map_compound_identity",
      "sabueso.mappings.sabio_rk.map_kinetics"
     ],
     "client_classes": [

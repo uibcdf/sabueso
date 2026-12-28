@@ -372,7 +372,19 @@ def test_kinetic_constants_do_not_absorb_concentrations_or_other_participants(tm
     assert not activator["binding_sites"]
     assert activator["source_assertion_ids"] != inhibitor["source_assertion_ids"]
     # A shared compound ID keeps the two experiments on their own constructs.
-    (profile,) = c.proteins.ligand_profiles()
+    profile, product = c.proteins.ligand_profiles()
+    assert product["records"] == ["sabio_rk.compound:11"]
+    assert not product["ligand_effects"]
+    assert [p["role"] for p in profile["kinetic_participants"]] == [
+        "Substrate",
+        "Inhibitor",
+        "Activator",
+    ]
+    assert [p["measurements"] for p in profile["kinetic_participants"]] == [
+        [],
+        [constant],
+        [],
+    ]
     assert profile["records"] == ["sabio_rk.compound:10"]
     assert not profile["binding_affinities"] and not profile["ligand_measurements"]
     roles = profile["ligand_effects"]

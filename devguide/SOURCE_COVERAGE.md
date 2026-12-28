@@ -264,7 +264,7 @@ That is not a data licence, and is recorded as "no data licence found".
 
 | Source | Terms |
 |---|---|
-| SABIO-RK | Non-commercial use only (HITS terms, CC BY-NC) |
+| SABIO-RK | [HITS terms](https://sabiork.h-its.org/ui/terms) for internal non-commercial research and academic use. Keep kinetic and compound originals internal. |
 | ZINC | Free to use, but no redistribution of major portions without permission |
 | Enamine REAL, eMolecules | Commercial catalogues |
 | ChemSpider | API key and usage conditions (already known) |
@@ -334,7 +334,7 @@ profile, and one that needs a key can take the user's own. Checked live on 2026-
 | DrugBank (Open Data) | CC0 (vocabulary, structures) | download, also behind a login (403) | every profile | Low: drug names and synonyms; identity already comes from UniChem |
 | **BioGRID** | MIT | REST, personal key | every profile | Medium: genetic interactions IntAct does not hold |
 | Guide to PHARMACOLOGY | database ODbL 1.0, contents CC BY-SA 4.0 | REST, personal key (401) | every profile, with share-alike | Medium: curated ligand-target pharmacology; no test target is linked yet |
-| SABIO-RK | CC BY-NC (earlier review) | REST; did not answer | `non_commercial` | Kinetics need independent qualification; BRENDA descriptive reader does not cover them |
+| SABIO-RK | [HITS terms](https://sabiork.h-its.org/ui/terms) | The earlier REST attempt failed. The [JSON export](SOURCE_ACCESS.md#sabio-rk-kinetic-laws) now covers kinetics and selected compounds. | `non_commercial` | Retain complete constructs and verify the identity of individual chemical participants separately. |
 | KEGG | academic website use only; services need a licence, academic ones too | licence | none without a licence | stays out; Reactome covers pathways |
 | ZINC | major portions may not be redistributed | downloads | none | stays out |
 | PhosphoSitePlus | internal research use only: no downloads, no commercial use, no sharing, no automated access (terms read on 2026-09-29, beta site) | login | none | stays retired; querying it would need a written agreement with Cell Signaling Technology |

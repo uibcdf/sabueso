@@ -99,7 +99,10 @@ for source-defined residue sets on each ligand instance. The 1SUX control
 checks differences against PDBe and [Q-BioLiP](../../docs/content/user/bioactivities.md#which-assembly-sites-does-q-biolip-report).
 Use `q_biolip_sites` for reported assembly sites and the source reader
 for unassigned interactions. [SABIO-RK kinetics](../SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
-are available as `enzyme_kinetics` at construct scope. The optional
+are available as `enzyme_kinetics` at construct scope. The
+[participant profiles](../../docs/content/user/bioactivities.md#identify-the-participant-behind-a-kinetic-constant)
+retain constants at occurrence scope and let users request chemical
+support separately. The optional
 [Rhea reader](../SOURCE_ACCESS.md#rhea-reactions) returns `reaction_participants`
 with support from the protein annotation and the exact reaction.
 [`reaction_ligand_links`](../SOURCE_ACCESS.md#reaction-participants-and-ligands)

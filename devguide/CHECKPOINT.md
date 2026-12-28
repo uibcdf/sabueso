@@ -1,5 +1,48 @@
 # Sabueso — Checkpoint
 
+## SABIO-RK participant identities
+
+On 2026-12-28 UTC the [qualification script](../devtools/qualify_sabio_rk.py)
+checked five SABIO-RK pages, six compound responses and four cited PubChem
+records. Replaying the acquisition with sockets blocked reproduced the
+six-compound selection snapshot. The [identity rule](DECISIONS.md#identify-chemical-participants-of-an-enzyme-experiment-2026-12-27)
+checks one native key and four exact full standard InChI comparisons
+with PubChem. The [user example](../docs/content/user/bioactivities.md#identify-the-participant-behind-a-kinetic-constant)
+shows the two distinct opt-ins.
+
+| Protein | Verified experiments | Participant occurrences | Assigned constants | Chemical identities |
+| --- | ---: | ---: | --- | --- |
+| P52270 | 3 | 6 | 3 Km | 2 of 2 |
+| P60174 | 28 | 60 | 22 Km, 2 kcat/Km and 4 Ki | 5 of 6 |
+| P00001 | 0 | 0 | None | No selection |
+
+The [TcTIM study](https://pubmed.ncbi.nlm.nih.gov/12641463/) spans
+three constructs. Their unassigned turnover rates remain on the
+experiments. All four human TIM inhibitor constants from
+[PMID 1128275](https://pubmed.ncbi.nlm.nih.gov/1128275/) retain their
+participants. Compound 20046 lacks a native key and a PubChem compound
+link. A separate ChEBI comparison resolved nine cited IDs to five
+primaries. The [acid](https://www.ebi.ac.uk/chebi/CHEBI:18231) matches
+the recorded InChI. Three charged forms differ and the
+[ion class](https://www.ebi.ac.uk/chebi/CHEBI:22629) has no single structure.
+This diagnostic comparison leaves the original Ki on the SABIO-RK record.
+Assigning a charge state to the experimental species would need independent
+support. Review [the source terms](SOURCE_ACCESS.md#sabio-rk-kinetic-laws)
+before repeating this check. Only synthetic SABIO-RK cases ship in Git.
+
+Combining the TcTIM replay with the [1SUX example](../examples/user_journeys/reported_sites.py)
+gave 281 profiles, 493 ChEMBL and 17 BindingDB measurements and 13
+inhibitor declarations. The two additional profiles retained all six
+participant occurrences after reopening in KnowledgeStore. A direct
+accession query reproduced those counts. The ordinary example still
+works without selecting SABIO-RK.
+
+The targeted Linux Python 3.14 checks passed 800 distinct offline cases
+across 35 modules. Two initial registry checks saw an outdated generated
+catalogue. Regeneration and the 229-case repeat passed. The schema,
+fixture, governance, dependency, property census and shared data checks
+passed. Card shape stays at 0.3.15.
+
 ## BRENDA compound identities
 
 The [TcTIM walkthrough](../examples/user_journeys/reported_sites.py)

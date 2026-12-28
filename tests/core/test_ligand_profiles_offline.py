@@ -698,3 +698,36 @@ def test_direct_read_reuses_selected_compound_without_reacquisition():
     (role,) = [r for r in effects.value if r.get("compound_id") == "80996"]
     assert role["site_scope"] == "ligand_only"
     assert [s["kind"] for s in role["binding_sites"]] == ["aggregate"]
+
+
+def test_direct_profiles_read_kinetics_only_on_request(tmp_path):
+    from tools.sabio_rk_example import entry, write
+
+    client = write(tmp_path, entry())
+    client.fetch_page = Mock(wraps=client.fetch_page)
+    client.fetch_compound = Mock(side_effect=AssertionError("No chemical lookup"))
+    options = dict(
+        ligand_profiles=True,
+        output="both",
+        uniprot_client=FixtureUniProtClient(DATA),
+        sabio_rk_client=client,
+        **clients(),
+    )
+    (initial,) = sab.get("P52270", **options)
+    assert initial.selection_rule == "protein_ligand_profiles@1"
+    assert all("kinetic_participants" not in row for row in initial.value)
+    client.fetch_page.assert_not_called()
+    result = sab.get("P52270", kinetic_participants=True, **options)
+    (expanded,) = result[KEY]
+    assert expanded.selection_rule == "protein_ligand_profiles@2"
+    (entry_reading,) = result["kinetic_participants"][0].value
+    for number, role in ((10, "Substrate"), (11, "Product")):
+        profile = select(expanded.value, f"sabio_rk.compound:{number}")
+        (participant,) = profile["kinetic_participants"]
+        assert participant["role"] == role
+        assert (
+            participant["source_assertion_ids"] == entry_reading["source_assertion_ids"]
+        )
+        assert not participant["measurements"] and not profile["ligand_effects"]
+    client.fetch_page.assert_called_once_with("P52270", 1)
+    client.fetch_compound.assert_not_called()

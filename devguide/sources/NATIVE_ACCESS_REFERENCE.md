@@ -134,6 +134,22 @@ acquired. Online/fixture/bound HTML/gzip/hash/time clients and exact replay reta
 full-response identity/time. A changing form nonce outside mapped panels changes
 the original response hash; it is never erased or replaced by a scientific revision.
 
+### SABIO-RK compounds
+
+The [export contract](https://sabiork.h-its.org/openapi/export-api.json)
+defines `GET /export-api/sabio/compound/{id}`. Request JSON and share the
+kinetic reader's pace and 4 MiB per-response limit. Bind the positive
+native integer ID to the requested decimal string and check the text,
+descriptor arrays, external reference objects and dates. The modification
+date belongs to the compound. Leave the database release unknown.
+
+`sabueso.tools.db.sabio_rk.get_compound("27")` returns a source envelope.
+The fixture client reads `compound-27.json` from its supplied directory.
+Use [synthetic records](../../tests/tools/test_sabio_compounds_offline.py)
+for distribution. The [identity checks](../SOURCE_ACCESS.md#select-a-sabio-rk-compound)
+keep `pubchem_compound` separate from `pubchem_substance`. The PubChem
+leg uses one CID in the existing property table request.
+
 ### BRENDA compound structures
 
 The [public SPARQL prototype](https://sparql.dsmz.de/brenda) exposes

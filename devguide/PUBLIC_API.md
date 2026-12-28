@@ -34,6 +34,8 @@ rebuilds from the recorded source requests under the existing
   Inspect each section's status and the detailed answer's
   `binding["gaps"]`. Direct PDB input reuses the identified entry.
   The optional `ligand_deck` supports cross-record comparisons.
+  Selected SABIO-RK experiments add [kinetic occurrences](../docs/content/user/bioactivities.md#identify-the-participant-behind-a-kinetic-constant)
+  to profiles, including chemical participants with no assigned constant.
   A reviewed site claim remains local to its capture.
 - [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
   use `card.get(site_effects=True)` and the corresponding protein shortcuts
@@ -636,10 +638,13 @@ not promise card enrichment, live availability or public-package delivery.
   from verified protein roles. Each selected monomer requests a UniChem
   source lookup. Each selected BRENDA ID uses the same structure lookup as
   `sabueso.tools.db.brenda.get_compound("80996")`.
+  A verified participant such as `sabio_rk.compound:27` requests
+  `sabueso.tools.db.sabio_rk.get_compound("27")`. Explicit `pubchem=True`
+  enables the [cited CID check](SOURCE_ACCESS.md#select-a-sabio-rk-compound).
 - `sabueso.enrich_ligand_deck(protein_card, ligand_deck, ...)` and
   `protein_card.enrich_ligand_deck(ligand_deck, ...)` return a new Deck
   with the [selected missing identities](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck).
-  Supply BRENDA references in their own supplement without a tested-form
+  Supply BRENDA or SABIO-RK references in a separate supplement per provider without a tested-form
   plan or endpoint. Inspect the outcomes of each supplement in `meta["operations"]`.
   `Deck.acquisition_traces` gives the available runtime sidecars in order.
 - `sabueso.expand(card, predicate, limit=50, options=None, terms=None)`: a deck of the

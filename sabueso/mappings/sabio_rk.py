@@ -50,6 +50,45 @@ def _id(value):
     return value
 
 
+def compound_query(identifier):
+    """Only a positive native compound ID can identify a chemical participant."""
+    if (
+        not isinstance(identifier, str)
+        or not re.fullmatch(r"[1-9][0-9]{0,18}", identifier)
+        or int(identifier) >= 2**63
+    ):
+        raise ConnectorError("Expected a positive SABIO-RK compound ID.")
+    return {"compound_id": identifier}
+
+
+def validate_compound(record, identifier):
+    compound_query(identifier)
+    _object(
+        record,
+        "id",
+        "name",
+        "synonyms",
+        "inchi",
+        "inchi_key",
+        "smiles",
+        "external_links",
+        "date_created",
+        "date_modified",
+    )
+    if _id(record["id"]) != int(identifier):
+        raise ConnectorError("SABIO-RK compound differs from the requested ID.")
+    for field in ("name", "date_created", "date_modified"):
+        if not (_text(record[field]) or "").strip():
+            raise ConnectorError(f"Missing SABIO-RK compound {field}.")
+    for field in ("synonyms", "inchi", "inchi_key", "smiles"):
+        if any(not isinstance(item, str) for item in _array(record[field])):
+            raise ConnectorError(f"Invalid SABIO-RK compound {field}.")
+    for link in _array(record["external_links"]):
+        _object(link, "ext_name", "ext_id")
+        if not all(isinstance(link[k], str) for k in ("ext_name", "ext_id")):
+            raise ConnectorError("Invalid SABIO-RK external compound link.")
+
+
 def _interval(node, unit, *, parameter=False):
     _object(node, "start_value", "end_value")
     numbers = [node["start_value"], node["end_value"]]

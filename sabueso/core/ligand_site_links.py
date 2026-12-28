@@ -148,19 +148,20 @@ def _index_sites(card, observations, anchors, site_records):
     return sites_by_anchor, site_support, unsupported, eligible
 
 
-def link_brenda_sites(card, deck, report, sites, rows):
-    """Add only the independent sites of a verified BRENDA compound."""
+def link_compound_sites(card, deck, report, sites, rows):
+    """Add independent sites of chemically identified enzyme participants."""
+    namespaces = {"BRENDA": "brenda", "SABIO-RK": "sabio_rk"}
     roles = [
-        (row, f"brenda.compound:{row['compound_id']}")
+        (row, f"{namespaces[row['source']]}.compound:{row['compound_id']}")
         for row in rows
-        if row["source"] == "BRENDA" and row.get("compound_id")
+        if row["source"] in namespaces and row.get("compound_id")
     ]
     if deck is None or not roles:
-        return False
+        return set()
     links, anchors = _identity_index(card, deck)
     identified = [(row, ref) for row, ref in roles if links.get(ref)]
     if not identified:
-        return False
+        return set()
     observations = _site_observations(sites)
     records = sorted(observations)
     index, _, unsupported, _ = _index_sites(card, observations, anchors, records)
@@ -172,7 +173,7 @@ def link_brenda_sites(card, deck, report, sites, rows):
         row["site_scope"] = match.pop("link_scope")
         row["ligand_ref"] = next(iter(anchors[ref])) if len(anchors[ref]) == 1 else ref
         row.update(match)
-    return True
+    return {row["source"] for row, _ in identified}
 
 
 def read(card, pin, readings, *, cite):
