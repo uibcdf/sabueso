@@ -875,6 +875,73 @@ components without a site or measurement. Use
 for a comparison starting at each tested record. A Deck returns one
 list per selected protein via `deck.proteins.ligand_profiles()`.
 
+### Filter the ligand profile table
+
+Start with the enriched Card and ligand Deck above. To see what each
+source says about BTS, use its exact PDB component reference. The
+table reads the retained profiles locally.
+
+```python
+rows = rich.ligand_profile_table(
+    ligand_deck=linked, ligand_ref="pdb.ligand:BTS", site="linked"
+)
+for r in rows:
+    print(
+        r["category"],
+        r["source"],
+        r["molecule_ref"],
+        r["role"],
+        r["endpoint"],
+        r["relation"],
+        r["value"],
+        r["site_residues"],
+    )
+```
+
+The [offline example](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/reported_sites.py)
+returns four rows. ChEMBL and BindingDB each supply an assay. RCSB PDB
+relays the BindingDB result. BRENDA declares inhibition and supplies
+no measurement. To export only the two assay values, filter the same
+reading by category and endpoint.
+
+```python
+answer = rich.get(ligand_profiles=True, ligand_deck=linked, output="both")
+assays = sab.ligand_profile_table(
+    answer, ligand_ref="pdb.ligand:BTS", category="assay", endpoint="IC50"
+)
+if assays:
+    print(sab.to_dataframe(assays, units={"value": "micromolar"}))
+    profile = answer.value[assays[0]["profile_index"]]
+    for site in profile["binding_sites"]:
+        print(site["source"], site["kind"], site["residue_labels"])
+```
+
+The filters combine by intersection. Omit any filter to keep all its values.
+
+| Filter | What it selects |
+| --- | --- |
+| `ligand_ref` | One profile by its full `inchikey:` reference or an exact member such as `bindingdb:50597989`. Each observation keeps its own `molecule_ref`. Names and conflicting keys cannot join records. |
+| `category` | `assay` for direct ChEMBL or BindingDB observations, `deposit` for entry annotations, `kinetics` for SABIO-RK participants, `role` for BRENDA declarations or `site_only` for a profile containing only site information. |
+| `endpoint` | An exact, case-sensitive label such as `IC50`, `Kd`, `Ki`, `Km` or `kcat/Km` across sources. The groups `affinity` (Kd and Ki), `inhibition_assays` (IC50 and Inhibition) and `other` (unclassified endpoints) apply only to direct assays. |
+| `construct` | The exact SABIO-RK construct label, for example `Wildtype` or `Mutant`. Check `construct_description`, `entry_id` and conditions before comparing experiments. |
+| `composition` | `single_accession`, `mixed_complex` or `unresolved` for the experimental enzyme. A single accession can occur in multiple copies. |
+| `site` | `linked` if there is a supported site for the ligand, `not_linked` if comparable records yielded no match, or `unresolved` otherwise. Check `site_status` for the reason. |
+
+Read `site_count` as the number of source descriptions, which can cover
+the same residues. The site columns summarize a ligand's independent
+observations. Assigning an effect to a particular site requires a
+[reviewed passage](#which-paper-reports-an-effect-at-a-deposited-site).
+The observation, chemical match and site each have their own support in
+`source_assertion_ids`, `identity_assertion_ids` and `site_assertion_ids`.
+An empty selection can reflect an unchecked source. Inspect
+`answer.explain()` and `answer.binding["gaps"]` for coverage.
+
+Use `rich.table("ligand_profiles", ...)` or
+`deck.proteins.ligand_profile_table(...)` for the same filters. Repeated
+protein copies share the observation rows and appear in `protein_indices`.
+Use the [direct assay table](#filter-the-ligand-table) to select verified
+ligand copies or atom contacts in a molecular system.
+
 ### Read the broader ligand inventory
 
 Choose the sources when building the protein Card. The optional ligand
@@ -1886,6 +1953,25 @@ reports three Km observations on compound 27 in
 describe different constructs. Compound 28 appears as the product.
 The unassigned turnover rates remain on the full experiments in
 `card.proteins.kinetic_participants()`.
+
+Use the [profile table](#filter-the-ligand-profile-table) to select the
+substrate measurement before requesting any compound structures.
+
+```python
+for row in card.ligand_profile_table(
+    ligand_ref="sabio_rk.compound:27",
+    endpoint="Km",
+    construct="Wildtype",
+    composition="single_accession",
+):
+    print(row["entry_id"], row["value"], row["ph"], row["temperature"])
+```
+
+In this capture the selection gives entry 3497. Omitting `composition`
+also admits the mixed complex in 3499. Entry 3500 carries the label
+`Mutant`. Each assigned constant appears once. A participant without
+one keeps a row with `result_status="no_linked_constant"` when the
+endpoint filter is omitted.
 
 To compare these participants with other ligand records, select the
 IDs found above. Each selection requests the exact SABIO-RK compound.

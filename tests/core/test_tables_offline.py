@@ -105,6 +105,21 @@ def test_ligand_table_card_deck_and_reusable_reading_agree(tctim, deck):
         assert len(df) == len(rows)
 
 
+@pytest.mark.skipif(not HAS_PANDAS, reason="DataFrame export requires pandas")
+def test_profile_table_unit_conversion_requires_compatible_endpoints(tctim):
+    from sabueso.core.errors import SchemaError
+
+    profiles = tctim.proteins.ligand_profiles(output="both")
+    rows = sabueso.ligand_profile_table(profiles, endpoint="IC50")
+    assert rows
+    df = sabueso.to_dataframe(rows, units={"value": "micromolar"})
+    assert df.attrs["units"] == {"value [micromolar]": "micromolar"}
+    assert len(df) == len(rows)
+    mixed = sabueso.ligand_profile_table(profiles, endpoint="inhibition_assays")
+    with pytest.raises(SchemaError, match="percent"):
+        sabueso.to_dataframe(mixed, units={"value": "micromolar"})
+
+
 @pytest.mark.parametrize(
     "bad",
     [

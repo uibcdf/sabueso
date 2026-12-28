@@ -208,6 +208,133 @@ def test_affinity_subset_retains_its_exact_assay_and_no_inferred_role(reading):
     assert row["status"]["binding_sites"] == "unresolved_identity"
 
 
+def test_profile_table_keeps_all_observations_and_site_only_ligands(reading):
+    rows = sab.ligand_profile_table(reading)
+    assert {r["profile_index"] for r in rows} == set(range(len(reading.value)))
+    assert len({tuple(r) for r in rows}) == 1
+    assert all(r["profile_rule"] == reading.selection_rule for r in rows)
+    assert all(r["rule"] == "protein_ligand_profile_table@1" for r in rows)
+    assert all(r["kinetics_status"] == "not_queried" for r in rows)
+    assays = [r for r in rows if r["category"] == "assay"]
+    assert len(assays) == len({r["relationship_id"] for r in assays}) == 510
+    (sulfate,) = sab.ligand_profile_table(reading, ligand_ref="pdb.ligand:SO4")
+    assert sulfate["category"] == "site_only" and sulfate["site_count"] > 0
+    assert sulfate["source_assertion_ids"] == sulfate["site_assertion_ids"]
+    assert sulfate["value"] is sulfate["endpoint"] is None
+    (kd,) = sab.ligand_profile_table(reading, endpoint="affinity", site="unresolved")
+    assert kd["endpoint"] == "Kd" and kd["site_status"] == "unresolved_identity"
+    assert not sab.ligand_profile_table(reading, endpoint="Kd", site="not_linked")
+    assert kd["value"].to("micromolar").magnitude == pytest.approx(10.4)
+    original = reading.value[kd["profile_index"]]["binding_affinities"][0]["normalized"]
+    units = original.units
+    kd["value"].ito("molar")
+    assert original.units == units
+
+
+def test_profile_filters_follow_exact_members_and_preserve_measurement_scope(reading):
+    ligand = select(reading.value)
+    rows = sab.ligand_profile_table(reading, ligand_ref=CCD)
+    assert len(rows) == 3
+    assert all(r["site_count"] == 2 and r["link_scope"] == "ligand_only" for r in rows)
+    assert all(r["site_residues"] == "R71; F75; Y102" for r in rows)
+    for ref in (ligand["ligand_ref"], CHEMBL, BDB):
+        assert (
+            sab.ligand_profile_table(
+                reading, ligand_ref=ref, endpoint="IC50", site="linked"
+            )
+            == rows
+        )
+    direct = sab.ligand_profile_table(
+        reading, ligand_ref=CCD, endpoint="inhibition_assays"
+    )
+    assert direct == rows[:2] and {r["source"] for r in direct} == {
+        "BindingDB",
+        "ChEMBL",
+    }
+    assert {r["molecule_ref"] for r in direct} == {CHEMBL, BDB}
+    assert all(
+        r["pubmed"] == "35189560" and r["identity_assertion_ids"] for r in direct
+    )
+    assert all(r["site_assertion_ids"] != r["source_assertion_ids"] for r in direct)
+    (relay,) = sab.ligand_profile_table(reading, ligand_ref=CCD, category="deposit")
+    assert relay == rows[-1] and relay["measurement_scope"] == "entry_component"
+    assert relay["source"] == "RCSB PDB" and relay["provider"] == "BindingDB"
+    assert relay["molecule_ref"] == CCD and relay["structure_ref"] == "pdb:1SUX"
+    assert (
+        relay["source_index"]
+        == ligand["deposited_ligand_measurements"][0]["source_index"]
+    )
+    assert relay["role"] is relay["pubmed"] is None
+    assert all(r["value"].to("micromolar").magnitude == pytest.approx(33) for r in rows)
+    assert not sab.ligand_profile_table(reading, ligand_ref=CCD, construct="Wildtype")
+
+
+def test_profile_table_routes_and_reading_checks(modulated, chosen):
+    options = dict(ligand_ref=CHEMBL, endpoint="IC50", category="assay", site="linked")
+    result = modulated.table(KEY, ligand_deck=chosen, **options)
+    assert len(result) == 2
+    assert result == modulated.proteins.ligand_profile_table(
+        ligand_deck=chosen, **options
+    )
+    assert result == modulated.ligand_profile_table(ligand_deck=chosen, **options)
+    deck = Deck([modulated, modulated])
+    query = deck.query(ligand_deck=chosen)
+    rows = query.proteins.ligand_profile_table(**options)
+    assert len(rows) == 2
+    assert rows == deck.proteins.ligand_profile_table(ligand_deck=chosen, **options)
+    column = query.proteins.ligand_profiles(output="both")
+    assert rows == sab.ligand_profile_table(column, **options)
+    assert not sab.ligand_profile_table([])
+    assert not sab.ligand_profile_table(
+        protein().get(ligand_profiles=True, output="both")
+    )
+    for wrong in (
+        None,
+        column[0].value,
+        query.proteins.ligand_site_links(output="both"),
+    ):
+        with pytest.raises(ArgumentError, match="ligand_profiles"):
+            sab.ligand_profile_table(wrong)
+    select(column[0].value)["deposited_ligand_measurements"][0]["relation"] = "changed"
+    with pytest.raises(ArgumentError, match="copies disagree"):
+        sab.ligand_profile_table(column, **options)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"category": "inhibitor"},
+        {"site": "absent"},
+        {"ligand_ref": "BTS"},
+        {"ligand_ref": "inchikey:XBNHRNFODJOFRU"},
+        {"endpoint": ["IC50"]},
+        {"construct": "  "},
+        {"composition": "homodimer"},
+    ],
+)
+def test_profile_filter_contracts_before_lookup(modulated, bad, monkeypatch):
+    family = modulated.proteins
+    monkeypatch.setattr(family, "ligand_profiles", lambda **kw: pytest.fail("queried"))
+    with pytest.raises(ArgumentError):
+        family.ligand_profile_table(**bad)
+    with pytest.raises(ArgumentError):
+        modulated.table(KEY, **bad)
+    with pytest.raises(ArgumentError):
+        sab.ligand_profile_table([], **bad)
+
+
+def test_profile_filters_do_not_extend_other_views(modulated):
+    for kwargs in ({"output": "both"}, {"return_indices": True}):
+        with pytest.raises(ArgumentError):
+            modulated.proteins.ligand_profile_table(**kwargs)
+    with pytest.raises(ArgumentError):
+        modulated.table("reported_sites", ligand_ref=CHEMBL)
+    with pytest.raises(ArgumentError):
+        modulated.table("enzyme_activity", category="assay")
+    with pytest.raises(ArgumentError):
+        modulated.table("ligand_site_links", endpoint="Km")
+
+
 @pytest.fixture(scope="module")
 def modulated():
     return protein(
@@ -343,6 +470,19 @@ def test_verified_structure_joins_bts_but_does_not_transfer_assays(modulated, tm
     assert roles["BRENDA"]["shared_references"][0]["pubmed_id"] == "15321726"
     assert roles["BRENDA"]["measurements"] == []
     assert roles["BRENDA"]["ligand_ref"] == BRENDA
+    table = sab.ligand_profile_table(answer, ligand_ref=BRENDA)
+    assert Counter(r["category"] for r in table) == {
+        "assay": 2,
+        "deposit": 1,
+        "role": 1,
+    }
+    (declaration,) = [r for r in table if r["category"] == "role"]
+    assert declaration["shared_pubmed"] == "15321726" and declaration["pubmed"] is None
+    assert declaration["role"] == "inhibitor" and declaration["molecule_ref"] == BRENDA
+    assert declaration["endpoint"] is declaration["value"] is None
+    assert declaration["role_assertion_id"] == roles["BRENDA"]["role_assertion_id"]
+    (action,) = [r for r in table if r["molecule_ref"] == CHEMBL]
+    assert action["role"] == "inhibitor" and action["effect_scope"] == "assay_action"
     effects = answers["ligand_effects"]
     assert effects.selection_rule == "protein_ligand_effects@2"
     (enzyme,) = [r for r in effects.value if r.get("compound_id") == "80996"]
@@ -456,6 +596,14 @@ def test_damaged_and_conflicting_anchors_never_transfer_a_site(modulated):
         ligand_profiles=True, ligand_effects=True, ligand_deck=conflict, output="both"
     )
     assert answers[KEY].binding["conflicting_refs"] == [BRENDA]
+    (unresolved,) = sab.ligand_profile_table(
+        answers[KEY], ligand_ref=BRENDA, site="unresolved"
+    )
+    assert unresolved["identity_status"] == "conflicting"
+    assert unresolved["site_status"] == "conflicting_identity"
+    assert not sab.ligand_profile_table(
+        answers[KEY], ligand_ref=unresolved["anchors"].split("; ")[0], category="role"
+    )
     assert not select(answers[KEY].value, BRENDA)["binding_sites"]
     role = next(
         r for r in answers["ligand_effects"].value if r.get("compound_id") == "80996"
@@ -584,6 +732,9 @@ def test_direct_profiles_reuse_the_entry_without_widening_other_columns(chosen):
     assert client.fetch_structure.call_count == cl.bioactivities.call_count == 1
     first, second, third, other = result[KEY]
     assert first == third and other.status == "not_applicable"
+    table = sab.ligand_profile_table(result[KEY], ligand_ref=CCD)
+    assert len(table) == 3 and all(r["protein_indices"] == "1; 0" for r in table)
+    assert all(r["protein_ref"] == first.subject_ref for r in table)
     for answer, expected in ((first, [350]), (second, [69, 73])):
         row = select(answer.value)
         # The profile cites the protein's has_structure assertion. The
@@ -645,6 +796,10 @@ def test_entry_without_assays_and_a_reviewed_statement_are_independent():
     assert citation.locator == "Synthetic paragraph A"
     assert citation.item_indices == (answer.value.index(row),)
     assert not select(answer.value, "pdb.ligand:SO4")["site_effects"]
+    (relay,) = sab.ligand_profile_table(answer, ligand_ref=CCD)
+    assert relay["site_effect_status"] == "curated"
+    assert relay["site_effect_assertion_ids"] == key
+    assert key not in relay["source_assertion_ids"]
 
 
 def test_accession_uses_no_deposit_and_separate_roles(chosen):

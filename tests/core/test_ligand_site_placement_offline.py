@@ -770,6 +770,14 @@ def test_full_comparison_keeps_the_dissociation_measurement_without_a_link(curre
     (row,) = sab.ligand_table(answer, endpoint="affinity", site="not_linked")
     assert row["type"] == "Kd" and row["normalized"] == kd["normalized"]
     assert row["presence"] == "unverified" and row["site_positions"] is None
+    profiles = current.proteins.ligand_profiles(ligand_deck=full, output="both")
+    (profile,) = sab.ligand_profile_table(
+        profiles, endpoint="affinity", site="not_linked"
+    )
+    assert profile["site_status"] == "not_linked" and profile["site_count"] == 0
+    assert profile["molecule_ref"] == row["molecule_ref"]
+    assert profile["value"] == row["normalized"]
+    assert not sab.ligand_profile_table(profiles, category="assay", site="unresolved")
     assert {
         r["type"]
         for r in sab.ligand_table(answer)

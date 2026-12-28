@@ -164,6 +164,20 @@ alone leaves deposits unchecked. If you also ask for
 entry Tile. The profile cites the protein Card's statement about the
 same entry. Their assertion identifiers belong to different captures.
 
+For a [filtered profile table](bioactivities.md#filter-the-ligand-profile-table),
+keep the detailed answers from a single read. This projects a deposited
+measurement once across both selected copies. The row keeps the indices
+of the selected proteins and the name of the provider cited by the entry.
+
+```python
+profiles = sab.get("1SUX", selection=[0, 1], ligand_profiles=True, output="both")
+rows = sab.ligand_profile_table(
+    profiles, ligand_ref="pdb.ligand:BTS", category="deposit"
+)
+for row in rows:
+    print(row["protein_indices"], row["provider"], row["endpoint"], row["value"])
+```
+
 For eligible non-commercial research, request the kinetic experiments
 alongside the activity records in the same lookup. Each matched constant
 appears once in the combined table. The complete experiment remains in

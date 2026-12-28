@@ -28,6 +28,7 @@ from sabueso.core.extraction_store import ExtractionStore
 from sabueso.core.knowledge_store import KnowledgeStore
 from sabueso.core.ligand_enrichment import enrich_ligand_deck
 from sabueso.core.ligand_plan import plan_ligand_deck
+from sabueso.core.ligand_profile_table import ligand_profile_table
 from sabueso.core.ligand_table import ligand_table
 from sabueso.core.migration import migrate_card, refresh_card
 from sabueso.core.mutation_table import mutation_table
@@ -119,6 +120,7 @@ __all__ = [
     "ligand_deck",
     "plan_ligand_deck",
     "enrich_ligand_deck",
+    "ligand_profile_table",
     "ligand_table",
     "mutation_table",
     "site_table",

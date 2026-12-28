@@ -1,14 +1,19 @@
 from re import fullmatch
 
-from sabueso._private.argdigest._shared import refuse
+from sabueso._private.argdigest._shared import is_profile_table, refuse
+
+from .ligand_refs import is_ligand_ref
 
 
-def digest_ligand_ref(ligand_ref, caller=None):
-    """One exact site ligand in the source namespace."""
+def digest_ligand_ref(ligand_ref, caller=None, view=None):
+    """One exact ligand record or standard InChIKey reference."""
     from sabueso.mappings.molecule_identity import is_standard_inchikey
 
     if ligand_ref is None:
         return None
+    profile = is_profile_table(caller, view)
+    if profile and is_ligand_ref(ligand_ref):
+        return ligand_ref
     if isinstance(ligand_ref, str) and (
         fullmatch(r"pdb\.ligand:[A-Z0-9]{1,5}|chebi:[1-9][0-9]*", ligand_ref)
         or (ligand_ref.startswith("inchikey:") and is_standard_inchikey(ligand_ref[9:]))
@@ -18,5 +23,7 @@ def digest_ligand_ref(ligand_ref, caller=None):
         "ligand_ref",
         ligand_ref,
         caller,
-        "expected a site ligand reference such as pdb.ligand:BTS, chebi:30616 or inchikey:<standard key>",
+        "expected a profile reference such as chembl:CHEMBL1161789, sabio_rk.compound:27 or inchikey:<standard key>"
+        if profile
+        else "expected a site ligand reference such as pdb.ligand:BTS, chebi:30616 or inchikey:<standard key>",
     )

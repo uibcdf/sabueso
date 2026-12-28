@@ -14,8 +14,9 @@ instance. It selects three ligand records, then adds BRENDA compound
 80996. Of the two IC50 records, only the ChEMBL assay declares
 inhibition. Check their printed relationship IDs and shared PMID
 35189560. The separate BRENDA inhibitor role cites PMID 15321726.
-The [BTS profile](../../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
-keeps the BindingDB value relayed by 1SUX separate from the assays.
+The [profile table](../../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+uses `ligand_ref="pdb.ligand:BTS"` to read four rows. The two assays,
+the 1SUX relay and the BRENDA role keep their own citations.
 It also shows that the retained records supply neither a Kd or Ki nor
 a reviewed site effect. A temporary KnowledgeStore reopens the original
 protein Card and ligand Deck and checks the profile and tables again.

@@ -100,6 +100,14 @@ def test_a_chembl_range_keeps_both_ends_normalized_and_sealed(ranged_client):
     ]
     assert row["normalized"].to("micromolar").magnitude == pytest.approx(33)
     assert row["normalized_upper"].to("micromolar").magnitude == pytest.approx(45)
+    (projected,) = [
+        r
+        for r in card.ligand_profile_table(endpoint="IC50")
+        if r["activity_id"] == BTS_ACTIVITY
+    ]
+    assert projected["value"] == row["normalized"]
+    assert projected["upper_value"] == row["normalized_upper"]
+    assert projected["relation"] == row["relation"]
     assert m["normalized_upper"] == {"value": 45000.0, "unit": "nanomolar"}
     # Every other measurement is unchanged: the key exists only for ranges.
     others = [

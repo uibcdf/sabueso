@@ -59,7 +59,6 @@ def _measurement(m):
 
 
 def _comparison(form):
-    sites = form["binding_sites"]
     identity = form["identity"]
     return {
         "measurement_status": form["measurement_status"],
@@ -69,6 +68,13 @@ def _comparison(form):
         "identity_assertion_ids": _identity_assertions([identity]),
         "site_status": form["site_status"],
         "link_scope": form["link_scope"],
+        **_site_columns(form["binding_sites"]),
+    }
+
+
+def _site_columns(sites):
+    """Summarize independent site support without multiplying the observations."""
+    return {
         "site_sources": _unique(s["source"] for s in sites),
         "site_kinds": _unique(s["kind"] for s in sites),
         "site_ligand_refs": _unique(s["ligand_ref"] for s in sites),
@@ -141,10 +147,14 @@ def _forms(answers):
     return groups.values()
 
 
-def _site_group(form):
-    if form["binding_sites"]:
+def _site_availability(sites, status):
+    if sites:
         return "linked"
-    return "not_linked" if form["site_status"] == "not_linked" else "unresolved"
+    return "not_linked" if status == "not_linked" else "unresolved"
+
+
+def _site_group(form):
+    return _site_availability(form["binding_sites"], form["site_status"])
 
 
 def _rows(answers, endpoint, site, presence):

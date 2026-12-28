@@ -151,6 +151,12 @@ assertion pins. Supply a ligand Deck explicitly. The getter only plans
 missing identity lookups. Its enrichment flag requests PDBe-KB, ChEMBL
 and BindingDB on the protein. Request RCSB entries separately.
 
+The [ligand profile table](../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+reads the current `ligand_profiles` result. Filters operate on captured
+observations. Selecting `Km` or `kinetics` cannot enable SABIO-RK,
+and filtering by a ligand reference never requests a compound.
+Choose the protein sources and chemical identity lookups explicitly.
+
 ### Site effect passages
 
 `Card.add_site_effect` and `site_effects` use retained records only.

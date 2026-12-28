@@ -248,6 +248,67 @@ def review_chebi(archive, *, record):
     return comparison
 
 
+def _check_profile_table(answer, experiments, human):
+    """Check native indices and scopes, including occurrences without a constant."""
+    rows = sab.ligand_profile_table(answer, category="kinetics")
+    expected = {}
+    for entry_id, entry in experiments.items():
+        for i, participant in enumerate(entry["reaction"]["participants"]):
+            if participant["role"] == "Catalyst":
+                continue
+            constants = [
+                p
+                for p in entry["parameters"]
+                if p["participant_index"] == i and p["role"] == "Constant"
+            ]
+            for p in constants or [{}]:
+                expected[entry_id, i, p.get("index")] = (
+                    participant["role"],
+                    p.get("type"),
+                    p.get("start"),
+                    entry["source_assertion_ids"][0],
+                )
+    actual = {
+        (r["entry_id"], r["participant_index"], r["parameter_index"]): (
+            r["role"],
+            r["endpoint"],
+            r["value"],
+            r["source_assertion_ids"],
+        )
+        for r in rows
+    }
+    if (
+        len(actual) != len(rows)
+        or actual != expected
+        or sab.ligand_profile_table(answer, endpoint="affinity")
+    ):
+        raise ValueError("Review profile table assignments and observation counts.")
+    if human:
+        unresolved = sab.ligand_profile_table(
+            answer, ligand_ref="sabio_rk.compound:20046", endpoint="Ki"
+        )
+        if not unresolved or any(
+            r["identity_status"] != "source_record" for r in unresolved
+        ):
+            raise ValueError("Review the native scope of the unresolved inhibitor.")
+    else:
+        for construct, composition, entry_id in (
+            ("Wildtype", "single_accession", 3497),
+            ("Wildtype", "mixed_complex", 3499),
+            ("Mutant", "single_accession", 3500),
+        ):
+            selected = sab.ligand_profile_table(
+                answer,
+                ligand_ref="sabio_rk.compound:27",
+                endpoint="Km",
+                construct=construct,
+                composition=composition,
+            )
+            if [r["entry_id"] for r in selected] != [entry_id]:
+                raise ValueError("Review construct and composition selection.")
+    return len(rows)
+
+
 def verify_compounds(card, *, human):
     """Check source scope, assignments, citations and reopened molecular support."""
     deck = _compounds(card, human=human)
@@ -317,6 +378,7 @@ def verify_compounds(card, *, human):
         "unresolved": unresolved,
         "occurrences": len(occurrences),
         "constants": counts,
+        "kinetic_rows": _check_profile_table(answer, experiments, human),
     }
 
 

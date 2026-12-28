@@ -1,5 +1,30 @@
 # Sabueso — Decision Log
 
+## Filter ligand profiles without assigning an effect to a site (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_ligand_profile_table@1` projects a detailed
+`protein_ligand_profiles@1` or `@2` reading. The [profile table](../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+accepts the profile's reference or any of its exact member records.
+Membership comes from the captured reading. Names, candidate anchors
+and matching numeric values cannot extend it.
+
+Retain one row per direct assay, entry annotation, BRENDA role or
+assigned kinetic constant. Keep participants without constants and
+ligands with only sites. A ChEMBL action stays with its assay. A
+SABIO-RK role stays with its participant. Independent sites and reviewed
+claims remain profile context with separate assertion IDs. Repeated
+protein copies must agree on the projection before filtering. Recover
+the native placements and individual definitions via `profile_index`.
+
+An exact endpoint can span multiple sources. Preserve the direct assay
+scope of the named endpoint groups. Filter a kinetic entry by the
+provider's construct label and checked composition independently. The
+same label occurs on both single-accession and mixed complexes. Keep
+the existing [measurement table](../docs/content/user/bioactivities.md#filter-the-ligand-table)
+for tested-form and atom-contact questions. This projection adds no
+source requests, stored fields or new property.
+
 ## Identify chemical participants of an enzyme experiment (2026-12-27)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), apply

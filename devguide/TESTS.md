@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Ligand profile table
+
+Run the [profile tests](../tests/core/test_ligand_profiles_offline.py)
+with table, argument, site, assay, activity, kinetic, direct lookup,
+placement, query and quantity controls. Check the
+[BTS walkthrough](../examples/user_journeys/reported_sites.py) after
+reopening. The four rows share a profile with two sites. Only two rows
+are direct assays. Compare the partial and complete ligand Decks on
+the lone Kd. Check conflicting keys, repeated copies, unavailable
+sources and quantities in incompatible units. Include
+[synthetic kinetic experiments](../tests/core/test_ligand_effects_offline.py)
+with multiple constants on a participant, an ambiguous assignment,
+a mixed complex and an unassigned turnover rate. For an authorized
+SABIO-RK replay, the compound check below compares the projected rows
+with each original entry, participant and parameter index.
+
 ## SABIO-RK compound identities
 
 Run the [synthetic checks](../tests/tools/test_sabio_compounds_offline.py)

@@ -17,6 +17,12 @@ BTS. Three other compounds have multiple structure links and retain their
 separate roles. Keep requiring an explicit chemical assertion for the
 provider's exact compound record.
 
+The [profile table](../../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+now selects observations by chemical reference, endpoint, category,
+construct, composition and site availability. A site is an independent
+description of the ligand. Use the profile index to inspect the
+individual contacts and any reviewed statement about a specific effect.
+
 The [entry measurement reader](../CHECKPOINT.md#tctim-entry-measurements)
 connects a provider-attributed RCSB annotation to the independent contacts
 of the deposited component. It can answer this narrower question before

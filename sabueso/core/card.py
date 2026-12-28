@@ -778,6 +778,7 @@ class Card:
         """Read a view as flat rows with its original quantities.
 
         Options go to the view, e.g. ``card.table("ligands", deck=deck)``,
+        ``card.table("ligand_profiles", endpoint="Km", construct="Wildtype")``,
         ``card.table("ligand_site_links", endpoint="affinity")`` or
         ``card.table("site_mutations", effect="activity")``.
         Convert the rows to a DataFrame with ``sabueso.to_dataframe``.
@@ -1405,6 +1406,33 @@ class Card:
         from .ligand_enrichment import enrich_ligand_deck
 
         return enrich_ligand_deck(self, ligand_deck, **options)
+
+    @arg_digest()
+    def ligand_profile_table(
+        self,
+        *,
+        ligand_deck=None,
+        ligand_ref=None,
+        endpoint=None,
+        construct=None,
+        composition=None,
+        site=None,
+        category=None,
+        skip_digestion=False,
+    ) -> List[Dict[str, Any]]:
+        """Filter ligand profiles by identity, observation, construct and site availability."""
+        from .ligand_profile_table import ligand_profile_table
+
+        reading = self.proteins.ligand_profiles(ligand_deck=ligand_deck, output="both")
+        return ligand_profile_table(
+            reading,
+            ligand_ref=ligand_ref,
+            endpoint=endpoint,
+            construct=construct,
+            composition=composition,
+            site=site,
+            category=category,
+        )
 
     @arg_digest()
     def ligand_table(

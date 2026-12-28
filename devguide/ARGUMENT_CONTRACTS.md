@@ -112,6 +112,25 @@ captured references. Nonempty lists of bare values or citations and
 answers for other properties are rejected. Empty and unavailable cells
 contribute no measurement rows.
 
+The [profile table](../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+accepts a detailed `ligand_profiles` answer or column as `profile_reading`.
+The Card, `Card.table("ligand_profiles")` and protein shortcuts accept
+the same filters and optional ligand Deck as the underlying read. Bound
+queries reuse the captured Deck and selection. The shortcut reserves
+`output` and `return_indices`. All six filters default to `None`.
+
+- `ligand_ref` accepts a selective Deck record, `chebi:<id>` or a
+  full `inchikey:<key>`. Only a profile or member reference matches.
+- `endpoint` and `construct` accept nonempty, case-sensitive labels.
+  SABIO-RK supplies an open vocabulary. Named endpoint groups stay
+  restricted to assays and a missing construct cannot match a label.
+- `composition` accepts `single_accession`, `mixed_complex` or `unresolved`.
+- `site` accepts `linked`, `not_linked` or `unresolved`.
+- `category` accepts `assay`, `deposit`, `kinetics`, `role` or `site_only`.
+
+The site table, ligand Deck planner, direct assay and enzyme activity
+tables retain their own vocabularies.
+
 The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)
 combines optional filters by intersection. `site` selects `binding`,
 `active` or `family`. `position` selects a positive one-based canonical

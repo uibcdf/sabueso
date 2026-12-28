@@ -21,7 +21,6 @@ BTS = "pdb.ligand:BTS"
 def read(protein, ligands):
     answers = protein.get(
         reported_sites=True,
-        ligand_site_links=True,
         ligand_profiles=True,
         ligand_deck=ligands,
         output="both",
@@ -29,22 +28,11 @@ def read(protein, ligands):
     sites = answers["reported_sites"]
     active = sab.site_table(sites, site="active")
     bts = sab.site_table(sites, ligand_ref=BTS)
-    # Find the profile by the source record even after chemical identification.
-    (profile,) = [p for p in answers["ligand_profiles"].value if BTS in p["records"]]
-    assert profile["status"]["binding_affinities"] == "not_stated"
-    assert profile["status"]["site_effects"] == "not_curated"
-    # Keep the separate table for exporting one row per direct measurement.
-    measurements = [
-        row
-        for row in sab.ligand_table(answers["ligand_site_links"], site="linked")
-        if row["molecule_ref"] in profile["records"]
-    ]
-    roles = {
-        row["relationship_id"]: row["role"]
-        for row in profile["ligand_effects"]
-        if row["effect_scope"] == "assay_action"
-    }
-    return active, bts, measurements, roles, profile
+    # An exact component selects the whole verified profile, including its assays.
+    rows = sab.ligand_profile_table(
+        answers["ligand_profiles"], ligand_ref=BTS, site="linked"
+    )
+    return active, bts, rows
 
 
 def walkthrough(fixtures, directory):
@@ -89,37 +77,38 @@ def walkthrough(fixtures, directory):
     deck_pin = store.save_deck(ligands, "selected")
     reopened = read(store.load(protein_pin), store.load_deck(deck_pin))
     assert reopened == original
-    active, bts, measurements, roles, profile = reopened
-    (role,) = [r for r in profile["ligand_effects"] if r["source"] == "BRENDA"]
-    assert role["compound_id"] == "80996" and not role["measurements"]
-    print("BRENDA", role["compound_id"], role["role"], role["shared_references"])
+    active, bts, rows = reopened
+    (role,) = [r for r in rows if r["source"] == "BRENDA"]
+    assert role["compound_id"] == "80996" and role["value"] is None
+    print("BRENDA", role["compound_id"], role["role"], role["shared_pubmed"])
     for row in active:
         print("Catalytic annotation", row["residue_labels"], row["description"])
     for row in bts:
         print(row["source"], row["kind"], row["ligand_ref"], row["residue_labels"])
-    for row in profile["deposited_ligand_measurements"]:
-        print(
-            "Entry annotation",
-            row["structure_ref"],
-            row["provider"],
-            row["endpoint"],
-            row["quantity"],
-        )
-    print("Kd or Ki", profile["status"]["binding_affinities"])
-    print("Site effects", profile["status"]["site_effects"])
-    for row in measurements:
+    print("Kd or Ki", rows[0]["affinity_status"])
+    print("Site effects", rows[0]["site_effect_status"])
+    for row in rows:
         assert row["link_scope"] == "ligand_only"
-        print(
-            "Tested form",
-            row["molecule_ref"],
-            row["relationship_id"],
-            row["pubmed"],
-            row["type"],
-            row["relation"],
-            row["normalized"],
-            roles.get(row["relationship_id"], "no declared action"),
-        )
-    return active, bts, measurements, roles
+        if row["category"] == "deposit":
+            print(
+                "Entry annotation",
+                row["structure_ref"],
+                row["provider"],
+                row["endpoint"],
+                row["value"],
+            )
+        elif row["category"] == "assay":
+            print(
+                "Tested form",
+                row["molecule_ref"],
+                row["relationship_id"],
+                row["pubmed"],
+                row["endpoint"],
+                row["relation"],
+                row["value"],
+                row["role"] or "no declared action",
+            )
+    return active, bts, rows
 
 
 if __name__ == "__main__":

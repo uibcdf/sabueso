@@ -27,6 +27,22 @@ def refuse(argument: str, value: Any, caller: str | None, reason: str) -> Argume
     return ArgumentError(argument=argument, value=value, caller=caller, reason=reason)
 
 
+def is_profile_table(caller, view):
+    """Scope the broader ligand vocabulary to projections of ligand_profiles."""
+    return (caller and caller.endswith(".ligand_profile_table")) or (
+        caller == "sabueso.core.card.table" and view == "ligand_profiles"
+    )
+
+
+def optional_label(argument, value, caller):
+    """An exact label in an open source vocabulary."""
+    if value is None:
+        return None
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    raise refuse(argument, value, caller, "expected a nonempty source label or None")
+
+
 def boolean(argument: str, value: Any, caller: str | None) -> bool:
     if isinstance(value, bool):
         return value

@@ -404,6 +404,7 @@ TABLES: Dict[str, tuple] = {
     "bioactivities": ("bioactivities", _bioactivities),
     "ligands": ("ligands", _ligands),
     "ligand_sites": ("ligand_sites", _ligand_sites),
+    "ligand_profiles": ("ligand_profile_table", list),
     "ligand_site_links": ("ligand_table", list),
     "reported_sites": ("site_table", list),
     "site_mutations": ("mutation_table", list),

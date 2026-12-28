@@ -306,6 +306,13 @@ pass a separate ligand Deck to `deck.proteins.ligand_site_links()` with
 the molecular system. A protein-only selection still checks ligand partners
 outside the selection. Their molecule indices refer to the full system.
 
+Use `deck.proteins.ligand_profile_table(ligand_deck=ligands, site="linked")`
+to [filter reported observations](bioactivities.md#filter-the-ligand-profile-table)
+by ligand identity, measurement, construct and availability of a site.
+On a query bound to a molecular system, use
+`query.proteins.ligand_profile_table(endpoint="Kd")` to keep a single
+observation for repeated copies of the same captured protein.
+
 A PDB Tile has its own properties. For example,
 `deck.tile().get(resolution=True, output="both")` returns the deposited
 resolution quantities and their exact sources. Use

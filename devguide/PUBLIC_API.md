@@ -37,6 +37,11 @@ rebuilds from the recorded source requests under the existing
   Selected SABIO-RK experiments add [kinetic occurrences](../docs/content/user/bioactivities.md#identify-the-participant-behind-a-kinetic-constant)
   to profiles, including chemical participants with no assigned constant.
   A reviewed site claim remains local to its capture.
+- [Ligand profile tables](../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+  use `Card.ligand_profile_table`, `Card.table("ligand_profiles")` or
+  `proteins.ligand_profile_table`. Use `sabueso.ligand_profile_table`
+  on a detailed reading to filter it repeatedly. Each row retains the
+  original observation and the index of its complete profile.
 - [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
   use `card.get(site_effects=True)` and the corresponding protein shortcuts
   on captured Cards and Decks. `Card.add_site_effect` records a located

@@ -40,28 +40,25 @@ def protein(accession="P52270", **options):
 
 def test_reopen_public_site_to_assay_walkthrough(tmp_path):
     journey = run_path("examples/user_journeys/reported_sites.py")
-    active, sites, measurements, roles = journey["walkthrough"](DATA, tmp_path)
+    active, sites, rows = journey["walkthrough"](DATA, tmp_path)
+    assert len(rows) == 4
+    assert {r["affinity_status"] for r in rows} == {"not_stated"}
+    assert {r["site_effect_status"] for r in rows} == {"not_curated"}
+    assert {r["category"] for r in rows} == {"assay", "deposit", "role"}
+    measurements = [r for r in rows if r["category"] == "assay"]
     assert [r["residue_labels"] for r in active] == ["H96", "E168"]
     assert [r["source"] for r in sites] == ["PDBe-KB", "RCSB PDB"]
     assert {r["residue_labels"] for r in sites} == {"R71; F75; Y102"}
     assert len(measurements) == 2
-    assert {
-        r["molecule_ref"]: roles.get(r["relationship_id"]) for r in measurements
-    } == {
+    assert {r["molecule_ref"]: r["role"] for r in measurements} == {
         "chembl:CHEMBL1161789": "inhibitor",
         "bindingdb:50597989": None,
     }
     assert (
-        len(
-            {
-                (r["protein_ref"], r["ligand_deck_snapshot"])
-                for r in sites + measurements
-            }
-        )
-        == 1
+        len({(r["protein_ref"], r["ligand_deck_snapshot"]) for r in sites + rows}) == 1
     )
     for row in measurements:
-        assert row["type"] == "IC50" and row["normalized"].to(
+        assert row["endpoint"] == "IC50" and row["value"].to(
             "micromolar"
         ).magnitude == pytest.approx(33)
         assert row["source_assertion_ids"] and row["identity_assertion_ids"]

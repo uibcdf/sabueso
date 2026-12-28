@@ -1,5 +1,37 @@
 # Sabueso — Checkpoint
 
+## Ligand profile table
+
+On 2026-12-28 UTC a [filtered reading](../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)
+of P52270 reproduced all 526 rows after reopening the protein Card
+and its selected ligand Deck with sockets blocked. The 281 profiles
+combined the [BTS example](../examples/user_journeys/reported_sites.py)
+with the [kinetic control](#sabio-rk-participant-identities) and
+selected SABIO-RK compounds 27 and 28 with PubChem enabled.
+
+| Category | Rows | Scope |
+| --- | ---: | --- |
+| `assay` | 510 | 493 ChEMBL and 17 BindingDB observations |
+| `deposit` | 1 | BindingDB value relayed by 1SUX |
+| `role` | 4 | BRENDA declarations |
+| `kinetics` | 6 | Three substrate constants and three product occurrences |
+| `site_only` | 5 | Ligands with sites and no other observation |
+
+Selecting `pdb.ligand:BTS` gives two assays, one relay and one role.
+The two source definitions of its site leave the row count unchanged.
+With the separate [complete Deck control](../tests/core/test_ligand_site_placement_offline.py),
+the single Kd for CHEMBL567076 has `site="not_linked"`. With only
+the selected records that comparison stays `unresolved`.
+
+The [kinetic replay](../devtools/qualify_sabio_rk.py) checked every
+entry, participant and parameter index. Filtering Km by `Wildtype`
+and `single_accession` selects 3497 alone. The mixed complex in 3499
+has the same label. The other single-accession entry, 3500, is a
+mutant. Human TIM kept 60 participant rows, including all 28 assigned
+constants and the inhibitor with unresolved chemical identity. The
+[projection rule](DECISIONS.md#filter-ligand-profiles-without-assigning-an-effect-to-a-site-2026-12-28)
+keeps these observations separate from the direct assay groups.
+
 ## SABIO-RK participant identities
 
 On 2026-12-28 UTC the [qualification script](../devtools/qualify_sabio_rk.py)

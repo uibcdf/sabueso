@@ -263,6 +263,9 @@ def test_endpoint_and_zero_do_not_create_a_role():
     (row,) = c.table("ligand_site_links", endpoint="inhibition_assays")
     assert row["result_status"] == "quantified" and row["reported_action"] is None
     assert row["normalized"].to("percent").magnitude == 0
+    (flat,) = c.ligand_profile_table(endpoint="Inhibition")
+    assert flat["value"].to("percent").magnitude == 0
+    assert flat["result_status"] == "quantified" and flat["role"] is None
 
 
 def test_ligand_table_separates_protein_pins_and_keeps_each_endpoint():
@@ -282,6 +285,14 @@ def test_ligand_table_separates_protein_pins_and_keeps_each_endpoint():
     assert sab.ligand_table(reading, endpoint="other") == [rows[2]]
     assert sab.ligand_table(reading, endpoint="inhibition_assays") == []
     assert all(row["reported_action"] is None for row in rows)
+    profiles = Deck([ki, ec, ki, other]).proteins.ligand_profiles(output="both")
+    flat = sab.ligand_profile_table(profiles)
+    assert [(r["protein_ref"], r["member_indices"]) for r in flat] == [
+        (r["protein_ref"], r["member_indices"]) for r in rows
+    ]
+    assert sab.ligand_profile_table(profiles, endpoint="other") == [flat[2]]
+    assert sab.ligand_profile_table(profiles, endpoint="Potency") == [flat[2]]
+    assert sab.ligand_profile_table(profiles, endpoint="Ki") == [flat[0]]
 
 
 def test_bound_keeps_its_relation_and_corrupt_action_is_unavailable():
@@ -415,3 +426,63 @@ def test_ambiguous_participant_never_inherits_a_constant(tmp_path):
     (ki,) = [r for r in table if r["endpoint"] == "Ki"]
     assert ki["category"] == "kinetics" and ki["participant_status"] == "ambiguous"
     assert ki["role"] is None and ki["participant_index"] is None
+    assert not c.ligand_profile_table(endpoint="Ki")
+
+
+def test_profile_table_keeps_constants_on_their_participant_and_construct(tmp_path):
+    single = kinetic_entry()
+    params = single["kineticlaw"]["parameter"]
+    params[-1]["standard_deviation"] = 0.2
+    mixed = deepcopy(single)
+    mixed["id"] = 2
+    mixed["enzyme_description"]["proteins"] = [
+        {"uniprot_id": "((P52270)(P60174))", "stoch_value": None},
+        {"uniprot_id": "P60174", "stoch_value": "1"},
+        {"uniprot_id": "P52270", "stoch_value": "1"},
+    ]
+    mutant = deepcopy(single)
+    mutant["id"] = 3
+    mutant["enzyme_description"].update(
+        wildtype="Mutant", mutant_spec="Combined changes"
+    )
+    params.append(dict(deepcopy(params[-1]), name="second", start_value=6, end_value=8))
+    card = protein(
+        sabio_rk=True, sabio_rk_client=write(tmp_path, single, mixed, mutant)
+    )
+    answer = card.proteins.ligand_profiles(output="both")
+    rows = sab.ligand_profile_table(answer)
+    assert len({tuple(r) for r in rows}) == 1
+    assert Counter(r["endpoint"] for r in rows) == {"Ki": 4, None: 6}
+    assert all(r["category"] == "kinetics" for r in rows)
+    assert all(r["role"] == "Inhibitor" for r in rows if r["endpoint"])
+    assert all(
+        r["result_status"] == "no_linked_constant" for r in rows if not r["endpoint"]
+    )
+    assert not sab.ligand_profile_table(answer, endpoint="affinity")
+    assert not sab.ligand_profile_table(answer, endpoint="kcat")
+    options = dict(
+        endpoint="Ki",
+        construct="Wildtype",
+        composition="single_accession",
+        ligand_ref="sabio_rk.compound:10",
+    )
+    selected = sab.ligand_profile_table(answer, **options)
+    assert selected == card.table("ligand_profiles", **options)
+    assert selected == card.to_deck().proteins.ligand_profile_table(**options)
+    first, second = selected
+    assert first["parameter_index"] == 2 and second["parameter_index"] == 3
+    assert first["entry_id"] == 1 and first["participant_index"] == 2
+    assert first["site"] == "unresolved" and first["identity_status"] == "source_record"
+    assert first["pubmed"] == "123" and first["buffer"] == "Example buffer"
+    assert first["standard_deviation"].to("micromolar").magnitude == pytest.approx(0.2)
+    assert second["upper_value"].to("micromolar").magnitude == pytest.approx(8)
+    (other,) = sab.ligand_profile_table(
+        answer, endpoint="Ki", composition="mixed_complex"
+    )
+    assert other["entry_id"] == 2 and other["construct"] == "Wildtype"
+    assert other["source_assertion_ids"] != first["source_assertion_ids"]
+    (variant,) = sab.ligand_profile_table(answer, endpoint="Ki", construct="Mutant")
+    assert (
+        variant["entry_id"] == 3
+        and variant["construct_description"] == "Combined changes"
+    )

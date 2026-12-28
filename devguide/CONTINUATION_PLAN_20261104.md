@@ -118,6 +118,9 @@ other three at compound scope while their structure sets stay ambiguous.
 now have explicit structure support, including an optional comparison
 with a cited PubChem CID. Keep unresolved participants at native scope.
 Apply the same requirement for explicit provider links to future sources.
+The [profile table](CHECKPOINT.md#ligand-profile-table) now filters the
+combined observations. Preserve the scope of each assay, role and
+participant, including the construct and composition of each kinetic entry.
 The [enzyme activity reading](CHECKPOINT.md#enzyme-activity-statements-and-experiments)
 now brings those roles together with UniProt regulation and changes,
 selected kinetic experiments and reviewed comparisons. Preserve the

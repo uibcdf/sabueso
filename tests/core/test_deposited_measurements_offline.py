@@ -235,6 +235,8 @@ def test_component_cannot_borrow_contacts_from_another_deposit():
     assert profiles.status == "partial"
     relays = [d for r in profiles.value for d in r["deposited_ligand_measurements"]]
     assert relays == [rows["pdb:1SUX"]]
+    (flat,) = sab.ligand_profile_table(profiles, category="deposit")
+    assert flat["structure_ref"] == "pdb:1SUX" and flat["reading_status"] == "partial"
     assert all(s.record_id != "1TCD" for s in profiles.sources if s.item_indices)
     for source in answer.sources:
         (index,) = source.item_indices

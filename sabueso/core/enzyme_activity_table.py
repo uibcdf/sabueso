@@ -49,15 +49,24 @@ def _experiment(item, measurement):
     if item["category"] != "comparison" or item["effect_scope"] == "unresolved":
         reference, variant = {}, {}
     experiment = variant or item
-    conditions = experiment.get("conditions") or {}
-    construct = experiment.get("construct") or {}
-    reaction = experiment.get("reaction") or {}
     return {
         "ec_number": experiment.get("ec_number"),
         "entry_id": experiment.get("entry_id"),
         "reference_entry_id": reference.get("entry_id"),
         "reference_value": reference.get("parameter", {}).get("start"),
         "variant_value": variant.get("parameter", {}).get("start"),
+        **_conditions(experiment, item.get("assay")),
+        "activity_id": item.get("activity_id"),
+        **_readout(item, measurement, variant.get("parameter", {}).get("type")),
+    }
+
+
+def _conditions(experiment, assay):
+    """Keep construct and reaction context beside each measured value."""
+    conditions = experiment.get("conditions") or {}
+    construct = experiment.get("construct") or {}
+    reaction = experiment.get("reaction") or {}
+    return {
         "construct": construct.get("variant"),
         "composition": construct.get("composition"),
         "construct_description": construct.get("description"),
@@ -73,17 +82,22 @@ def _experiment(item, measurement):
         "ph_end": conditions.get("ph", {}).get("end"),
         "buffer": conditions.get("buffer"),
         "conditions_comment": conditions.get("comment"),
-        "assay": item.get("assay"),
+        "assay": assay,
         "assay_description": conditions.get("description"),
         "assay_variant": conditions.get("variant_mutation"),
-        "activity_id": item.get("activity_id"),
+    }
+
+
+def _readout(item, measurement, fallback_endpoint=None):
+    """Flatten a quantity or interval and retain the native parameter index."""
+    return {
         "parameter_index": measurement.get("index"),
         "participant_index": measurement.get(
             "participant_index", item.get("participant_index")
         ),
         "participant_status": measurement.get("participant_status"),
         "species_key": measurement.get("species_key"),
-        "endpoint": measurement.get("type") or variant.get("parameter", {}).get("type"),
+        "endpoint": measurement.get("type") or fallback_endpoint,
         "relation": measurement.get("relation"),
         "value": measurement.get("value", measurement.get("start")),
         "upper_value": measurement.get("upper_value", measurement.get("end")),
