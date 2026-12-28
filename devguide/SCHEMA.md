@@ -1,5 +1,18 @@
 # Sabueso — Card Schema Notes
 
+## Measurement article identifiers
+
+Unpublished 0.3.15 adds optional `source_metadata.chembl_document` to
+ChEMBL activity assertions. When the document lookup returns the
+activity's document ID, keep `document_chembl_id`, `src_id`, `pubmed_id`
+and `doi` with the native activity. Missing fields are null. The
+relationship still carries its original bibliographic projection.
+Previous captures remain readable. Migration cannot create this
+support from the projection. Rebuild from a response containing the
+document to cite a measurement in a [site effect](SOURCE_ACCESS.md#site-effect-passages).
+This leaves the native activity ID and assertion ID unchanged. A Card
+containing the additional source metadata has a new snapshot.
+
 ## Linked Rhea reactions
 
 Unpublished 0.3.15 allows the optional Rhea source on protein Cards.

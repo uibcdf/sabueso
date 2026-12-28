@@ -109,6 +109,7 @@ def _protein(name, info):
     if name == "enzyme_activity":
         sources.append("Literature")
         info["additional_sources"][SOURCES["clinvar_records"]] = "clinvar_records"
+        info["additional_sources"][SOURCES["bindingdb"]] = "bindingdb"
         info["requirements"].append(
             "Select kinetic_participants or enzyme_kinetics explicitly for SABIO-RK. "
             "Catalytic comparisons and deposited site claims require local curation. "
@@ -121,10 +122,13 @@ def _protein(name, info):
             "Literature engagements require a retained curation."
         )
     if name == "site_effects":
-        sources.extend((SOURCES["structures"], "Literature"))
-        info["additional_sources"][SOURCES["structures"]] = "structures"
+        sources.append("Literature")
+        for option in ("structures", "chembl", "bindingdb"):
+            sources.append(SOURCES[option])
+            info["additional_sources"][SOURCES[option]] = option
         info["requirements"].append(
-            "Select structures with deposited ligand instances. Effect claims require curation."
+            "Select structures with deposited ligand instances. Effect claims require curation. "
+            "For a linked measurement supply a ligand_deck supporting the tested and deposited forms."
         )
     return sources
 

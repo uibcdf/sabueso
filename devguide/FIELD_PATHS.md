@@ -1,5 +1,11 @@
 # Sabueso — Canonical Field Paths
 
+On ChEMBL activity assertions, the optional
+`source_assertion_store[].source_metadata.chembl_document` keeps the
+[article identifiers](SCHEMA.md#measurement-article-identifiers) for
+reviewed passages. A passage uses `literature.claims` with exact
+references in `about`. Its linked measurement and change are read on demand.
+
 For [molecular increments](SCHEMA.md#optional-small-molecule-records),
 `quality.enrichments[].source_assertion_ids` identifies added assertions.
 `quality.enrichments[].requested_for` records their request scope. Both

@@ -97,6 +97,24 @@ assertion pins. Supply a ligand Deck explicitly. The getter only plans
 missing identity lookups. Its enrichment flag requests PDBe-KB, ChEMBL
 and BindingDB on the protein. Request RCSB entries separately.
 
+### Site effect passages
+
+`Card.add_site_effect` and `site_effects` use retained records only.
+For a ChEMBL measurement, the native activity identifies its document.
+The original [document identifiers](SCHEMA.md#measurement-article-identifiers)
+must agree with the relationship. Use the PMID or DOI of a literature
+record with `src_id=1`. A BindingDB entry must state the PMID, since a
+BindingDB DOI can identify the dataset. For a change, check the cited
+PMID on the original UniProt feature and reproduce its annotation
+and evidence qualifiers. Keep the whole feature including alternative
+substitutions. A joint selection requires the article on both records.
+
+The [site rule](DECISIONS.md#link-a-reviewed-site-claim-to-exact-source-records-2026-12-27)
+uses the same direct measurement and chemical identity checks as
+`ligand_site_links`. The site is one component and label asym ID in
+one verified deposit. A curator interprets the passage. The source
+records establish the citation path and observation scope.
+
 ### Supplement a ligand Deck
 
 The [incremental operation](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck)

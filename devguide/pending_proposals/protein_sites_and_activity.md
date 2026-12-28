@@ -62,9 +62,11 @@ display independently supported sites at ligand scope. The TcTIM control
 checks exact reopening and reconstruction from captured responses.
 [Site effects](../CHECKPOINT.md#deposited-sites-and-primary-publications)
 identify the primary paper per deposited occurrence. A curated passage
-can link a reported effect to the site. Statements from secondary papers
-and assignments to particular assay readouts still need separate support.
-Keep the automated report separate from independent reading of articles.
+can link a reported effect to the site. The [record selectors](../../docs/content/user/bioactivities.md#link-a-passage-to-a-measurement-or-change)
+also admit a secondary paper cited for an exact direct measurement or
+UniProt change. They require a located human reading and recheck the
+support after reopening. A paper outside these citation paths still
+needs independent support. Automated interpretation remains deferred.
 
 The [ligand source review](ligand_source_review.md) compares live
 BindingDB, ChEMBL and PubChem records. [BRENDA roles](../../docs/content/user/bioactivities.md#which-inhibitors-or-activators-does-brenda-report)

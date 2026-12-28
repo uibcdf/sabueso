@@ -408,7 +408,15 @@ def read_effect(card, pin, key, *, cite, readings=None):
 
         report = readings.report(card, pin, "binding_sites")
         sites = readings.sites(card, pin, report)
-        return read(card, pin, sites, report, readings._deposits[pin], cite=cite)
+        return read(
+            card,
+            pin,
+            sites,
+            report,
+            readings._deposits[pin],
+            deck=readings.deck,
+            cite=cite,
+        )
     if key == "site_mutations":
         return _site_mutations(card, pin, readings, cite)
     report = readings.report(card, pin, key)

@@ -12,8 +12,9 @@ root. The [walkthrough](reported_sites.py) reads the two UniProt
 catalytic annotations, the PDBe-KB aggregate and the deposited BTS
 instance. It uses a small, explicit selection of three ligand records.
 The chemical links lead to two IC50 records. Only the ChEMBL assay
-declares inhibition. Neither record assigns the effect to a specific
-site. A temporary KnowledgeStore reopens the original protein Card
+declares inhibition. Check the two printed relationship IDs and their
+common PMID. The example verifies that the reviewed site-effect table
+is empty. A temporary KnowledgeStore reopens the original protein Card
 and ligand Deck and checks the rows again.
 
 ## TcTIM ligand report

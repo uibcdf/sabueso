@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## Reviewed site links
+
+Run [the passage tests](../tests/core/test_site_effect_links_offline.py)
+with the site effects, enzyme activity, mutation, ligand, argument,
+catalogue and molecular query modules. Include ChEMBL mapping, schema,
+pruning, curation and storage tests when changing the retained support.
+Check both BTS records independently, a missing ligand Deck, damaged
+source records, a conditional change outside the contacts and multiple
+passages at one site. Reopen both captures and apply the claims on a
+fresh build. All example passages in these tests are synthetic.
+
 ## Reported sites and ligand context
 
 Run the [site table checks](../tests/core/test_reported_sites_offline.py)

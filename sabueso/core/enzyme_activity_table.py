@@ -5,7 +5,14 @@ from copy import deepcopy
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
-from .tables import _join, _protein_context, _scope, _uncertainty_columns, _unique
+from .tables import (
+    _identity_assertions,
+    _join,
+    _protein_context,
+    _scope,
+    _uncertainty_columns,
+    _unique,
+)
 
 RULE = "protein_enzyme_activity_table@1"
 
@@ -98,14 +105,18 @@ def _statement(item, effect):
         for other in item.get("effects", ())
         if other["claim"]["source_assertion_id"] != claim.get("source_assertion_id")
     }
+    linked = effect.get("measurement") or {}
+    change = effect.get("mutation") or {}
     doc = item.get("document") or {}
     evidence = [e for s in item.get("support", ()) for e in s["eco"]]
     return {
         "category": item["category"],
         "effect_scope": item["effect_scope"],
-        "source": _join(item["source_names"]),
+        "source": _join(effect.get("source_names", item["source_names"])),
         "source_assertion_ids": _unique(
-            k for k in item["source_assertion_ids"] if k not in other_claims
+            k
+            for k in effect.get("source_assertion_ids", item["source_assertion_ids"])
+            if k not in other_claims
         ),
         "relationship_id": item.get("relationship_id"),
         "role": item.get("role"),
@@ -122,6 +133,19 @@ def _statement(item, effect):
         "positions": _join(item.get("positions")) or None,
         "alternatives": _join(substitution.get("alternatives")),
         "site_effect": effect.get("effect"),
+        "deposit_publication": item.get("publication_ref"),
+        "measurement_ref": linked.get("relationship_id"),
+        "measurement_source": linked.get("source"),
+        "tested_form": linked.get("molecule_ref"),
+        "linked_assay": linked.get("assay"),
+        "linked_endpoint": linked.get("type"),
+        "linked_relation": linked.get("relation"),
+        "linked_value": linked.get("normalized"),
+        "linked_upper_value": linked.get("normalized_upper"),
+        "linked_result_status": linked.get("result_status"),
+        "identity_assertion_ids": _identity_assertions([effect.get("identity")]),
+        "mutation_ref": _join(change.get("source_assertion_ids")) or None,
+        "mutation_positions": _join(change.get("positions")) or None,
         "site_ligand_ref": item.get("ligand_ref")
         if item["category"] == "site_effect"
         else None,

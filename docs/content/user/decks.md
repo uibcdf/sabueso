@@ -500,7 +500,7 @@ archive policy.
 | `interface_mutations` | Paired SKEMPI binding measurements with the full mutation set, partner chains, conditions and supported positions. | UniProt, SKEMPI | SKEMPI | `deck.proteins.interface_mutations()` |
 | `kinetic_participants` | Kinetic entries with links from parameters to reaction participants within each experimental construct. | UniProt, SABIO-RK | SABIO-RK | `deck.proteins.kinetic_participants()` |
 | `variant_references` | Selected ClinVar VCV aliases, cited observations and verified UniProt feature positions. | — | — | `deck.proteins.variant_references()` |
-| `site_effects` | Deposited ligand instances, their primary publications, curated effects and copy-specific placements of reported contacts. | — | — | `deck.proteins.site_effects()` |
+| `site_effects` | Deposited ligand instances, their primary publications, reviewed effects with exact assay or change references and copy-specific contacts. | — | — | `deck.proteins.site_effects()` |
 | `catalytic_comparisons` | Curated pairs of kinetic parameters with verified source support and matched reported contexts. | — | — | `deck.proteins.catalytic_comparisons()` |
 | `enzyme_activity` | Regulation, explicit ligand roles, mutation mentions, kinetic experiments and curated comparisons with their own scope and support. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.enzyme_activity()` |
 | `functional_effects` | Complete local effects report with scoped changes, roles, ligands, experiments, conflicts and coverage. | UniProt, PDBe-KB, ChEMBL, BindingDB, BRENDA, UniChem | PDBe-KB, ChEMBL, BindingDB, BRENDA | `deck.proteins.functional_effects()` |

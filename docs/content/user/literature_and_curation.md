@@ -442,6 +442,9 @@ inferred it from orthology.
 - **A reviewed effect at a deposited ligand site.** [Record the passage](bioactivities.md#record-a-reviewed-site-effect)
   with `card.add_site_effect(...)`. Read the statements and the primary
   citation of each captured instance with `card.proteins.site_effects()`.
+  A paper cited by an [individual measurement or sequence change](bioactivities.md#link-a-passage-to-a-measurement-or-change)
+  can support its own passage. Supply the same ligand Deck again to
+  check a measurement link after reopening.
 - **How a compound acts on residues.** `card.add_literature_engagement(molecule,
   [{"position": 15, "residue": "Cys"}], "covalent", publication=..., curator=...,
   covalent_residue=15, method="mass spectrometry")`.

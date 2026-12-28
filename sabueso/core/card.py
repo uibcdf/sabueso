@@ -637,20 +637,35 @@ class Card:
         publication,
         curator,
         locator,
+        measurement_ref=None,
+        mutation_ref=None,
+        ligand_deck=None,
         skip_digestion=False,
     ):
         """Record a reviewed effect statement about a deposited ligand site.
 
-        Select (CCD code, label asym ID) in a retained PDB entry. The
-        publication must be its primary citation. The curator supplies
-        the effect, the complete statement and its location. The selection
-        identifies the site and makes no claim about individual contacts.
+        Select (CCD code, label asym ID) in a retained PDB entry. Cite its
+        primary paper or a paper attached to every specified record.
+        For a measurement, pass its relationship_id and a ligand_deck
+        supporting both chemical records. For a change, pass its single
+        UniProt assertion ID. The curator verifies the passage explicitly
+        relates the complete selected observations to this instance.
         Like add_literature_claim, this changes the current Card.
         """
         from .site_effects import add
 
         return add(
-            self, pdb_id, ligand_instance, effect, text, publication, curator, locator
+            self,
+            pdb_id,
+            ligand_instance,
+            effect,
+            text,
+            publication,
+            curator,
+            locator,
+            measurement_ref=measurement_ref,
+            mutation_ref=mutation_ref,
+            ligand_deck=ligand_deck,
         )
 
     @arg_digest()

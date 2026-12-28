@@ -1,5 +1,30 @@
 # Sabueso — Checkpoint
 
+## Reviewed site effects and exact records
+
+The [record selectors](../docs/content/user/bioactivities.md#link-a-passage-to-a-measurement-or-change)
+use the [reviewed site rule](DECISIONS.md#link-a-reviewed-site-claim-to-exact-source-records-2026-12-27).
+The [TcTIM walkthrough](../examples/user_journeys/reported_sites.py)
+reopened two IC50 records of 33 micromolar with PMID 35189560.
+ChEMBL 24815542 and BindingDB 50597989 retain separate relationship
+IDs. The primary paper of 1SUX is PMID 15321726. The retained records
+supply no reviewed assignment of either measurement to BTS instance J.
+
+All passages in the [link tests](../tests/core/test_site_effect_links_offline.py)
+are synthetic. They exercise claim replay, independent rejection of a
+changed input, the original human TIM feature at 105 outside the 1HTI
+contacts and a joint selection with two alternative residues. The
+[native control](../tests/core/test_ligand_site_placement_offline.py)
+retains ligand copy 9 and contact groups 69 and 73 on chain A and
+350 on chain B. Selecting protein copies 1, 0 and 1 returns one passage.
+
+On 2026-12-27 the targeted Linux Python 3.14 runs covered 573 distinct
+offline tests in 31 modules. The final focused run passed 120 cases.
+The strict HTML build and repository checks passed. The public input
+check verified 205 files. The separate full local input audit found
+all 37 protected originals absent on this checkout. These inputs are
+outside the selected tests.
+
 ## Reported sites across protein copies
 
 The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)

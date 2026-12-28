@@ -92,9 +92,23 @@ def read(card, pin, readings, *, cite):
                 }
                 scope = "unresolved"
             indices[index] = len(rows)
-            ids = item.get("source_assertion_ids") or [
-                c.assertion_id for c in answer.sources if index in c.item_indices
-            ]
+            citations = {
+                c.assertion_id: c.name
+                for c in answer.sources
+                if index in c.item_indices
+            }
+            ids = item.get("source_assertion_ids") or list(citations)
+            # Multiple passages at one site can concern distinct experiments.
+            # Keep their sources separate when projecting individual passages.
+            for effect in item.get("effects", ()):
+                if "source_assertion_ids" in effect:
+                    effect["source_names"] = list(
+                        dict.fromkeys(
+                            name
+                            for ref, name in citations.items()
+                            if ref in effect["source_assertion_ids"]
+                        )
+                    )
             rows.append(
                 {
                     "binding_sites": [],
@@ -106,9 +120,7 @@ def read(card, pin, readings, *, cite):
                     "source_assertion_ids": ids,
                     "source_names": list(
                         dict.fromkeys(
-                            c.name
-                            for c in answer.sources
-                            if index in c.item_indices and c.assertion_id in ids
+                            name for ref, name in citations.items() if ref in ids
                         )
                     ),
                 }

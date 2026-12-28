@@ -1645,7 +1645,7 @@ PROPERTIES = {
     ),
     "site_effects": Property(
         partial(_effect_property, key="site_effects"),
-        "Deposited ligand instances, their primary publications, curated effects and copy-specific placements of reported contacts.",
+        "Deposited ligand instances, their primary publications, reviewed effects with exact assay or change references and copy-specific contacts.",
         card_types=("protein",),
         shortcut="deck.proteins.site_effects()",
         place_row=True,

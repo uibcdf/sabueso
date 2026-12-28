@@ -22,7 +22,14 @@ def _referenced(value, removed):
     if isinstance(value, (tuple, list)):
         return any(_referenced(v, removed) for v in value)
     if isinstance(value, str) and value.startswith(
-        ("sabio-rk:comparison@1:", "site-effect@1:")
+        (
+            "sabio-rk:comparison@1:",
+            "site-effect@1:",
+            "site-effect@2:",
+            "site-measurement@1:",
+            "site-mutation@1:",
+            "site-input@1:",
+        )
     ):
         return value.rsplit(":", 1)[-1] in removed
     return isinstance(value, str) and value in removed

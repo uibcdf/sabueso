@@ -39,7 +39,7 @@ for reading in columns["binding_affinities"] or []:
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
 | [`reported_sites`](#filter-the-site-table) | One binding, active or family site observation with its original record and verified canonical residue labels when available. |
-| `site_effects` | One deposited ligand instance with its primary citation and any explicitly curated site effects. Unresolved claims remain separate. |
+| `site_effects` | One deposited ligand instance with its primary citation and reviewed effects. A passage can also link an [exact measurement or change](#link-a-passage-to-a-measurement-or-change). Unresolved claims remain separate. |
 | `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `variant_references` | One selected ClinVar allele with its aliases, cited observations and any verified canonical UniProt feature. |
@@ -99,7 +99,7 @@ use `sab.get("P52270", enzyme_activity=True, output="both")[0]`.
 | `mutation` | A complete change annotation that mentions activity. Read `description` for negative and conditional statements. Use the [mutation table](#filter-the-mutation-table) to check positional overlap. |
 | `kinetics` | A constant that has no unique link to a declared inhibitor or activator, or an experiment without constants. Inspect `composition`, `construct`, `substrates`, `temperature`, `ph` and `buffer`. |
 | `comparison` | A [curated pair](#compare-two-source-linked-catalytic-measurements) with separate `reference_value` and `variant_value` for the whole constructs. |
-| `site_effect` | A reviewed passage about one [deposited ligand instance](#which-paper-reports-an-effect-at-a-deposited-site). Each passage retains its locator and the common site references. |
+| `site_effect` | A reviewed passage about one [deposited ligand instance](#which-paper-reports-an-effect-at-a-deposited-site). Check `measurement_ref`, `mutation_ref` and `publication` for the individual passage. `deposit_publication` identifies the structure paper. |
 
 Omit `category` to see all rows. Check `status` and `reason` for
 unresolved claims. A missing value can also mean that a source states
@@ -1341,6 +1341,74 @@ for that reading. Sabueso verifies the deposited instance, primary
 citation and retained references. A [curation store](literature_and_curation.md#keep-curations-across-rebuilds)
 can carry the statement to a rebuild. A change in the original deposit
 requires review, even if the publication and positions still agree.
+
+### Link a passage to a measurement or change
+
+Start by checking the papers behind individual measurements. The two
+TcTIM records below have the same PMID and IC50. They have distinct
+`relationship_id` values. An exact match between chemical records still
+leaves the site of action open.
+
+```python
+card = sab.get_card("P52270", structures=["1SUX"], chembl={}, bindingdb={})
+ligands = sab.ligand_deck(
+    card,
+    ligand_refs=["pdb.ligand:BTS", "chembl:CHEMBL1161789", "bindingdb:50597989"],
+)
+for row in card.ligand_table(ligand_deck=ligands, site="linked"):
+    print(row["relationship_id"], row["source"], row["pubmed"], row["normalized"])
+
+review = card.get(site_effects=True, ligand_deck=ligands, output="both")
+for site in review.value or []:
+    if site.get("ligand_ref") == "pdb.ligand:BTS":
+        print(site["publication_ref"], site["effect_status"], site["effects"])
+```
+
+The captured BTS case has no reviewed passage assigning either measurement
+to the deposited site. To see a reviewed association on a Card, use
+`card.enzyme_activity_table(category="site_effect", ligand_deck=ligands)`.
+The table keeps `linked_value` separate from the assay's own `value` so a
+citation never counts as another measurement. Use `claim_id` to find the
+passage in the detailed reading.
+
+Only record a link after reading a passage that explicitly ties the
+selected observation to this ligand instance. The helper below leaves
+the choice of paper, effect and exact record to the reader.
+
+```python
+def record_measurement_link(
+    card, ligands, site, assay, *, effect, text, curator, locator
+):
+    return card.add_site_effect(
+        pdb_id=site["structure_ref"].split(":", 1)[1],
+        ligand_instance=(site["ligand_ref"].split(":", 1)[1], site["asym_id"]),
+        measurement_ref=assay["relationship_id"],
+        ligand_deck=ligands,
+        publication="pubmed:" + assay["pubmed"],
+        effect=effect,
+        text=text,
+        curator=curator,
+        locator=locator,
+    )
+```
+
+- For a measurement, select one original direct ChEMBL or BindingDB row.
+  A ligand Deck must support both chemical records with a unique shared
+  standard InChIKey. Use the paper's PMID or, for ChEMBL literature
+  documents, the stated DOI. Older Cards without the original ChEMBL
+  document identifiers need a fresh capture for this operation.
+- For a mutation, pass `mutation_ref` with the single UniProt
+  `source_assertion_ids` value from a row of `card.mutation_table()`.
+  Supply a PMID cited for that feature. For a change alone, omit
+  `measurement_ref` and `ligand_deck`. If you select both records, each
+  must cite the same paper and the passage must relate them. Read
+  `mutation_positions` separately from the contact `positions`.
+- Reopen the same ligand Deck when reading a measurement link. In
+  `site_effects`, each reviewed effect keeps its complete `claim` and the
+  selected `measurement` or `mutation` when supplied. A missing Deck yields
+  `ligand_deck_required`. If the source records or chemical support change,
+  the unresolved passage stays separate for review. Check the answer's
+  status before interpreting an empty list of effects.
 
 ## Compare two source-linked catalytic measurements
 

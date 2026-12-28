@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Link a reviewed site claim to exact source records (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`deposited_site_effects@2` reads a located passage when its
+`site-effect@2` reference identifies the exact deposit, ligand and
+effect and the paper is cited by every selected measurement or
+UniProt change. Capture the supporting IDs and fingerprints of
+the document, chemical correspondence and canonical revision as
+applicable. Recheck them on each read. A claim missing support
+remains available for review without attaching to a site.
+
+Keep primary-only readings on [the original rule](#cite-effects-at-one-deposited-ligand-site-2026-12-15).
+Neither a chemical correspondence nor a shared position establishes
+an effect. The passage supplies the association. Keep measurements,
+mutation descriptions and the deposit citation independent, including
+when several passages concern one site. A joint passage does not
+establish the exact sequence of an assay construct. Automatic reading
+of prose remains deferred under [#15](https://git.uibcdf.org/MolI/sabueso/issues/15).
+
 ## Keep reported site definitions on their original axes (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

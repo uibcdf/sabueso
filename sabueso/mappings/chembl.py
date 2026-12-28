@@ -163,13 +163,23 @@ def map_bioactivities(
         object_ref = f"chembl:{molecule}"
         assay_id = activity.get("assay_chembl_id")
         assay = assays.get(assay_id) or {}
-        support = [
-            assertion(
-                "relationships.has_bioactivity",
-                {"object_ref": object_ref, "activity": activity},
-                activity.get("target_chembl_id") or "",
-            )["id"]
-        ]
+        original = assertion(
+            "relationships.has_bioactivity",
+            {"object_ref": object_ref, "activity": activity},
+            activity.get("target_chembl_id") or "",
+        )
+        # The activity cites a document ID. Its PMID and DOI come from
+        # the separate document response. Keep that link for later review.
+        doc_id = activity.get("document_chembl_id")
+        document = documents.get(doc_id)
+        if doc_id and document and document.get("document_chembl_id") == doc_id:
+            original["source_metadata"] = {
+                "chembl_document": {
+                    key: document.get(key)
+                    for key in ("document_chembl_id", "src_id", "pubmed_id", "doi")
+                }
+            }
+        support = [original["id"]]
         if assay:
             if assay_id not in assay_assertions:
                 assay_assertions[assay_id] = assertion(

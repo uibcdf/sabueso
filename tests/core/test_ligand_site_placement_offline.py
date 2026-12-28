@@ -226,6 +226,53 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
     assert site["ligand_copies"]["matches"][0]["label_asym_id"] == "J"
 
 
+def test_synthetic_review_preserves_contacts_and_counts_the_passage_once(chosen):
+    card = sab.get_card(
+        "P52270",
+        resolver=EntityResolver(
+            FixtureUniProtClient(DATA), rcsb_client=FixtureRCSBClient(ARCHIVE)
+        ),
+        structures=["1SUX"],
+        chembl={},
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+    )
+    (assay,) = card.ligand_table(ligand_deck=chosen, site="linked")
+    assert assay["molecule_ref"] == BTS_CHEMBL
+    card.add_site_effect(
+        pdb_id="1SUX",
+        ligand_instance=("BTS", "J"),
+        effect="conditional",
+        text="Synthetic placement control only.",
+        publication="pubmed:" + assay["pubmed"],
+        curator="Synthetic test",
+        locator="Synthetic A",
+        measurement_ref=assay["relationship_id"],
+        ligand_deck=chosen,
+    )
+    bound = _bound(card, chosen, "1SUX", [1, 0, 1])
+    answers = bound.get(site_effects=True, enzyme_activity=True, output="both")
+    for reading, expected in zip(
+        answers["site_effects"], ([350], [69, 73], [350]), strict=True
+    ):
+        (site,) = [r for r in reading.value if r["effects"]]
+        assert site["asym_id"] == "J"
+        assert [
+            p["group_index"]
+            for p in site["contact_placements"]
+            if p["status"] == "placed"
+        ] == expected
+        assert site["ligand_copies"]["matches"][0]["molecule_index"] == 9
+        assert (
+            site["effects"][0]["measurement"]["relationship_id"]
+            == assay["relationship_id"]
+        )
+    (row,) = sab.enzyme_activity_table(
+        answers["enzyme_activity"], category="site_effect"
+    )
+    assert row["protein_indices"] == "1; 0" and row["linked_assay"] == "CHEMBL5138431"
+    assert row["linked_value"].to("micromolar").magnitude == pytest.approx(33)
+
+
 def test_same_entry_name_without_source_revision_cannot_place_contacts(tc, chosen):
     (sites,) = _bound(tc, chosen, "1SUX", [0]).proteins.binding_sites()
     site = _instance(sites)

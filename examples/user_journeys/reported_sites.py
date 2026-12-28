@@ -42,6 +42,10 @@ def read(protein, ligands):
         if row["molecule_ref"] in forms
     ]
     activity = sab.enzyme_activity_table(answers["enzyme_activity"])
+    # Neither measurement has a reviewed passage assigning it to the site.
+    assert not sab.enzyme_activity_table(
+        answers["enzyme_activity"], category="site_effect"
+    )
     roles = {
         row["relationship_id"]: row["role"]
         for row in activity
@@ -95,6 +99,8 @@ def walkthrough(fixtures, directory):
         print(
             "Tested form",
             row["molecule_ref"],
+            row["relationship_id"],
+            row["pubmed"],
             row["type"],
             row["relation"],
             row["normalized"],

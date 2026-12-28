@@ -24,9 +24,14 @@ existing rebuild overrides and returns the Card alone.
 `Card.add_site_effect` takes a classic `pdb_id`, a `ligand_instance`
 pair (CCD code, case-sensitive label asym ID), an `effect` from the
 [controlled list](../docs/content/user/bioactivities.md#record-a-reviewed-site-effect),
-`text`, `publication`, `curator` and a required `locator`. The Card
-must retain the primary citation and the source-supported ligand instance.
-The `site_effects` getter uses the protein property census.
+`text`, `publication`, `curator` and a required `locator`. The Card must
+retain the source-supported ligand instance. Without further selectors,
+the deposit must cite the paper as its primary publication. The optional
+`measurement_ref` accepts one native REL_ ID for this operation. A group
+ID is valid only for the independent measurement explanation. Supply
+`ligand_deck` exactly when recording a measurement. The optional
+`mutation_ref` accepts one UniProt change assertion ID. All selected
+records must cite the paper. Read with `site_effects` in the protein census.
 
 `binding_sites` and `interface_mutations` use the protein property census
 and its Boolean flag validation. A `ligand_deck` can supply identity links
