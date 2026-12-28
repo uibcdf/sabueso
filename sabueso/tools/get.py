@@ -161,7 +161,10 @@ def _assigned_protein(protein, key, accession, binding, tile, row, scope):
         answer = _deposited_accession(accession, coordinate, tile, row)
     else:
         answer = protein.assigned(
-            key, accession, structure_ref=tile.subject_ref if coordinate else None
+            key,
+            accession,
+            structure_ref=tile.subject_ref if coordinate else None,
+            entry_tile=tile if coordinate else None,
         )
     if answer.value and PROPERTIES[key].positional:
         canonical = (
@@ -169,7 +172,14 @@ def _assigned_protein(protein, key, accession, binding, tile, row, scope):
             if coordinate is not None
             else None
         )
-        answer = native.place_property(key, answer, binding, scope, canonical)
+        card = (
+            protein.profile_card(accession, tile)
+            if key == "ligand_profiles" and coordinate
+            else None
+        )
+        answer = native.place_property(
+            key, answer, binding, scope, canonical, card=card
+        )
     details = dict(binding)
     if coordinate is not None:
         details["coordinate"] = native.coordinate_summary(coordinate)
@@ -436,7 +446,10 @@ def get(
     and affinities request ChEMBL and BindingDB with identity lookups.
     Binding sites request PDBe-KB and the UniProt annotations. Use reported_sites
     for the same lookup with catalytic annotations and residue labels. Reported
-    ligands combine PDBe-KB with the assay sources. Request ligand_site_links
+    ligands combine PDBe-KB with the assay sources. Request ligand_profiles
+    to include BRENDA roles and read sites, assays and explicit effects by
+    exact ligand, including measurements from a verified input entry.
+    Request ligand_site_links
     to compare the exact tested records against independent sites using a
     supplied ligand_deck. Include CCD Cards in this Deck to check ligand_copies
     against the original model. Request ligand_effects

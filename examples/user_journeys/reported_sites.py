@@ -22,36 +22,29 @@ def read(protein, ligands):
     answers = protein.get(
         reported_sites=True,
         ligand_site_links=True,
-        enzyme_activity=True,
+        ligand_profiles=True,
         ligand_deck=ligands,
         output="both",
     )
     sites = answers["reported_sites"]
     active = sab.site_table(sites, site="active")
     bts = sab.site_table(sites, ligand_ref=BTS)
-    # Keep only explicit chemical correspondences to the selected record.
-    links = answers["ligand_site_links"]
-    forms = {
-        form["molecule_ref"]
-        for form in links.value
-        if any(site["ligand_ref"] == BTS for site in form["binding_sites"])
-    }
+    # Find the profile by the source record even after chemical identification.
+    (profile,) = [p for p in answers["ligand_profiles"].value if BTS in p["records"]]
+    assert profile["status"]["binding_affinities"] == "not_stated"
+    assert profile["status"]["site_effects"] == "not_curated"
+    # Keep the separate table for exporting one row per direct measurement.
     measurements = [
         row
-        for row in sab.ligand_table(links, site="linked")
-        if row["molecule_ref"] in forms
+        for row in sab.ligand_table(answers["ligand_site_links"], site="linked")
+        if row["molecule_ref"] in profile["records"]
     ]
-    activity = sab.enzyme_activity_table(answers["enzyme_activity"])
-    # Neither measurement has a reviewed passage assigning it to the site.
-    assert not sab.enzyme_activity_table(
-        answers["enzyme_activity"], category="site_effect"
-    )
     roles = {
         row["relationship_id"]: row["role"]
-        for row in activity
+        for row in profile["ligand_effects"]
         if row["effect_scope"] == "assay_action"
     }
-    return active, bts, measurements, roles
+    return active, bts, measurements, roles, profile
 
 
 def walkthrough(fixtures, directory):
@@ -60,7 +53,8 @@ def walkthrough(fixtures, directory):
     protein = sab.get_card(
         "P52270",
         resolver=EntityResolver(
-            FixtureUniProtClient(fixtures), rcsb_client=FixtureRCSBClient(fixtures)
+            FixtureUniProtClient(fixtures),
+            rcsb_client=FixtureRCSBClient(fixtures / "rcsb_affinity"),
         ),
         structures=["1SUX"],
         family_sites=True,
@@ -89,11 +83,21 @@ def walkthrough(fixtures, directory):
     deck_pin = store.save_deck(ligands, "selected")
     reopened = read(store.load(protein_pin), store.load_deck(deck_pin))
     assert reopened == original
-    active, bts, measurements, roles = reopened
+    active, bts, measurements, roles, profile = reopened
     for row in active:
         print("Catalytic annotation", row["residue_labels"], row["description"])
     for row in bts:
         print(row["source"], row["kind"], row["ligand_ref"], row["residue_labels"])
+    for row in profile["deposited_ligand_measurements"]:
+        print(
+            "Entry annotation",
+            row["structure_ref"],
+            row["provider"],
+            row["endpoint"],
+            row["quantity"],
+        )
+    print("Kd or Ki", profile["status"]["binding_affinities"])
+    print("Site effects", profile["status"]["site_effects"])
     for row in measurements:
         assert row["link_scope"] == "ligand_only"
         print(
@@ -106,7 +110,7 @@ def walkthrough(fixtures, directory):
             row["normalized"],
             roles.get(row["relationship_id"], "no declared action"),
         )
-    return reopened
+    return active, bts, measurements, roles
 
 
 if __name__ == "__main__":

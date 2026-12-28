@@ -57,6 +57,10 @@ now shows the initial and supplemented comparisons by exact tested form.
 
 ### Protein sites, ligands and functional consequences
 
+The [integrated profile](CHECKPOINT.md#tctim-ligand-profiles) now joins
+independent sections on a verified chemical identity. Keep the exact
+source records and each section's gaps visible when adding providers.
+
 The [site property](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
 now distinguishes deposited instances, provider records and annotations.
 The [site table](CHECKPOINT.md#reported-sites-across-protein-copies)

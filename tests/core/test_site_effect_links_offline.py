@@ -109,6 +109,19 @@ def test_reopened_exact_assay_does_not_transfer_to_matching_measurement(
     assert {c["source"] for c in reading.coverage} == {"RCSB PDB", "ChEMBL"}
     (site,) = [s for s in reading.value if s["effects"]]
     assert site["publication_ref"] == "pubmed:15321726"
+    profiles = card.proteins.ligand_profiles(ligand_deck=deck, output="both")
+    (index,) = [i for i, r in enumerate(profiles.value) if r["site_effects"]]
+    assert profiles.value[index]["site_effects"] == [site]
+    (claim,) = [s for s in profiles.sources if s.assertion_id == key]
+    assert claim.item_indices == (index,) and claim.locator == "Synthetic passage A"
+    unlinked = card.proteins.ligand_profiles(output="both")
+    assert unlinked.status == "partial"
+    assert unlinked.binding["gaps"]["unresolved_claims"] == 1
+    assert not any(r["site_effects"] for r in unlinked.value)
+    statuses = {r["ligand_ref"]: r["status"]["site_effects"] for r in unlinked.value}
+    assert statuses[CCD] == "unresolved"
+    assert statuses["pdb.ligand:SO4"] == "not_curated"
+    assert all(s.assertion_id != key for s in unlinked.sources)
     (effect,) = selected(reading)
     assert effect["claim"]["publication"] == PAPER
     assert effect["claim"]["source_assertion_id"] == key

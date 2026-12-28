@@ -13,9 +13,11 @@ catalytic annotations, the PDBe-KB aggregate and the deposited BTS
 instance. It uses a small, explicit selection of three ligand records.
 The chemical links lead to two IC50 records. Only the ChEMBL assay
 declares inhibition. Check the two printed relationship IDs and their
-common PMID. The example verifies that the reviewed site-effect table
-is empty. A temporary KnowledgeStore reopens the original protein Card
-and ligand Deck and checks the rows again.
+common PMID. The [BTS profile](../../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
+keeps the BindingDB value relayed by 1SUX separate from the assays.
+It also shows that the retained records supply neither a Kd or Ki nor
+a reviewed site effect. A temporary KnowledgeStore reopens the original
+protein Card and ligand Deck and checks the profile and tables again.
 
 ## TcTIM ligand report
 

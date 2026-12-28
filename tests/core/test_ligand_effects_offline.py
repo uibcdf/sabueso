@@ -371,6 +371,13 @@ def test_kinetic_constants_do_not_absorb_concentrations_or_other_participants(tm
     assert activator["construct"]["description"] == "Combined changes"
     assert not activator["binding_sites"]
     assert activator["source_assertion_ids"] != inhibitor["source_assertion_ids"]
+    # A shared compound ID keeps the two experiments on their own constructs.
+    (profile,) = c.proteins.ligand_profiles()
+    assert profile["records"] == ["sabio_rk.compound:10"]
+    assert not profile["binding_affinities"] and not profile["ligand_measurements"]
+    roles = profile["ligand_effects"]
+    assert [r["entry_id"] for r in roles] == [1, 2]
+    assert roles[0]["measurements"] == [constant] and not roles[1]["measurements"]
     table = c.enzyme_activity_table()
     assert Counter(r["endpoint"] for r in table) == {"Ki": 1, "kcat": 2, None: 1}
     (linked,) = [r for r in table if r["category"] == "inhibitor"]

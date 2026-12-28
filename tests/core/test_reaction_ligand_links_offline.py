@@ -625,6 +625,30 @@ def test_tested_records_keep_separate_measurements_pins_and_limits(captured, tmp
     ] == [19]
 
 
+def test_ligand_profiles_retain_exact_forms_even_when_bridges_disagree(captured):
+    checked = captured.proteins.ligand_profiles(ligand_deck=Deck([bridge()]))
+    (group,) = checked
+    assert group["ligand_ref"] == "inchikey:" + KEY
+    assert len(group["binding_sites"]) == 1
+    assert len(group["ligand_measurements"]) == 2
+    (kd,) = group["binding_affinities"]
+    assert kd["source"] == "BindingDB" and kd["normalized"].to("nM").magnitude == 7
+    assert not group["ligand_effects"]
+    parent = captured.proteins.ligand_profiles(ligand_deck=Deck([bridge(parent=True)]))
+    child = next(r for r in parent if r["records"] == ["chembl:CHEMBL99999001"])
+    assert child["ligand_measurements"][0]["relation"] == "<"
+    assert not child["binding_sites"] and not child["binding_affinities"]
+    other = KEY[:-1] + "N"
+    answer = captured.proteins.ligand_profiles(
+        ligand_deck=Deck([bridge(), bridge(other)]), output="both"
+    )
+    assert answer.status == "conflicting"
+    assert len(answer.value) == 3
+    assert all(r["identity"]["status"] == "conflicting" for r in answer.value)
+    assert all(len(r["records"]) == 1 for r in answer.value)
+    assert all(not r["binding_sites"] for r in answer.value if r["ligand_measurements"])
+
+
 def test_parent_and_protonation_are_never_identity_bridges(captured):
     partial = captured.proteins.ligand_site_links(
         ligand_deck=Deck([bridge(parent=True)]), output="both"

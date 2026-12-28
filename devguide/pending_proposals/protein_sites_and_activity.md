@@ -8,6 +8,13 @@ and source that support each statement. Keep all unlinked observations visible.
 
 ## Available now
 
+Use [ligand profiles](../../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
+for a single reading of sites, direct assays, entry measurements, roles
+and reviewed effects per ligand. The [TcTIM example](../CHECKPOINT.md#tctim-ligand-profiles)
+keeps a BRENDA role separate even when the name and publication agree
+with a deposited component. Future identity links need an explicit
+chemical assertion for the provider's exact compound record.
+
 The [entry measurement reader](../CHECKPOINT.md#tctim-entry-measurements)
 connects a provider-attributed RCSB annotation to the independent contacts
 of the deposited component. It can answer this narrower question before

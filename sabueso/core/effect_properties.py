@@ -40,7 +40,7 @@ REPORTS = (
     LIGANDS
     | ROLES.keys()
     | SITES
-    | {"functional_effects", "ligand_effects", "enzyme_activity"}
+    | {"functional_effects", "ligand_effects", "ligand_profiles", "enzyme_activity"}
 )
 
 
@@ -319,7 +319,7 @@ def _state(card, report, key, rows, coverage):
     )
     if key == "functional_effects":
         states.update(report["status"].values())
-    if key in ROLES or key == "ligand_effects":
+    if key in ROLES or key in {"ligand_effects", "ligand_profiles"}:
         states.update(
             report["status"][name] for name in ("enzyme_kinetics", "enzyme_modulators")
         )
@@ -397,6 +397,10 @@ def read_effect(card, pin, key, *, cite, readings=None):
         return read(card, pin, readings, cite=cite)
     if key == "ligand_site_links":
         from .ligand_site_links import read
+
+        return read(card, pin, readings, cite=cite)
+    if key == "ligand_profiles":
+        from .ligand_profiles import read
 
         return read(card, pin, readings, cite=cite)
     if key == "reaction_ligand_links":

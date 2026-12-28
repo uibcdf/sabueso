@@ -1,5 +1,31 @@
 # Sabueso — Decision Log
 
+## Group observations by supported ligand identity (2026-12-27)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_ligand_profiles@1` starts from verified binding observations,
+direct ChEMBL and BindingDB measurements, explicit roles, reviewed
+site effects and verified entry component measurements. Each source
+record stands on its own until a supplied ligand Deck supports one
+full standard InChIKey on both sides. A curated engagement can already
+state that key. Keep conflicting records separate. The protein
+glossary can veto a link. Labels, parent compounds, matching values
+and papers cannot establish it. Preserve BRENDA and SABIO-RK compound
+IDs in separate namespaces. Record gaps for unassigned observations.
+
+The [profile](../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
+is a local projection of the capture. The Kd and Ki subset retains the
+original assays. A kinetic parameter stays with its reaction participant.
+An entry relay stays with its component. Only an explicit passage can
+connect an effect to a deposited instance. A common ligand alone
+establishes neither site causality nor independent replication.
+
+For direct PDB lookup, project the already verified entry onto the
+temporary protein Card for this property. Keep other columns at their
+requested scope. An independently selected entry column retains its
+Tile assertion. The [TcTIM controls](CHECKPOINT.md#tctim-ligand-profiles)
+check their separate pins and agreement on the native annotation.
+
 ## Read RCSB measurements at entry and component scope (2026-12-27)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

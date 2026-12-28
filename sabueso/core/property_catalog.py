@@ -52,12 +52,14 @@ def _protein(name, info):
         if name in SITES or name in {
             "functional_effects",
             "ligand_effects",
+            "ligand_profiles",
             "enzyme_activity",
         }:
             extra[SOURCES["family_sites"]] = "family_sites"
         if name in ROLES or name in {
             "functional_effects",
             "ligand_effects",
+            "ligand_profiles",
             "enzyme_activity",
         }:
             extra[SOURCES["sabio_rk"]] = "sabio_rk"
@@ -125,6 +127,14 @@ def _protein(name, info):
             "Select activity_regulators or regulatory_relations for SIGNOR. "
             "Catalytic comparisons and deposited site claims require local curation. "
             "A mutation mentioning activity does not specify its direction."
+        )
+    if name == "ligand_profiles":
+        sources.extend(("Literature", "RCSB PDB"))
+        info["direct_sources"].append("RCSB PDB")
+        info["requirements"].append(
+            "Supply a ligand_deck to link different chemical records by exact identity. "
+            "Select structures on a Card or use a verified PDB context for entry measurements. "
+            "Site effects require reviewed passages. Select enzyme_kinetics for SABIO-RK."
         )
     if name == "reported_sites":
         sources.append("Literature")

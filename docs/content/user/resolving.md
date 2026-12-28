@@ -302,6 +302,7 @@ These are source observations and can describe overlapping sites.
 | `binding_sites`, `site_mutations` | PDBe-KB ligand sites |
 | `binding_affinities`, `ligand_measurements` | ChEMBL and BindingDB with molecule links |
 | `reported_ligands` | PDBe-KB and both assay sources |
+| [`ligand_profiles`](bioactivities.md#read-one-profile-per-ligand) | PDBe-KB, both assay sources and BRENDA. Add selected `structures` for entry measurements and `enzyme_kinetics` for SABIO-RK. |
 | [`ligand_site_links`](bioactivities.md#which-tested-ligands-have-a-reported-binding-site) | PDBe-KB and both assay sources. Supply chemical identity Cards separately when reading the result. |
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
 | [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |

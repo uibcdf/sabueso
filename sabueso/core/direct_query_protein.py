@@ -5,7 +5,7 @@ from functools import cache
 
 from sabueso.tools.db import pdbe_kb, uniprot
 from sabueso.tools.db._record import source_record
-from sabueso.tools.deck.entity_inventory import _alignment_candidates
+from sabueso.tools.deck.entity_inventory import _alignment_candidates, _CapturedRCSB
 from sabueso.tools.sequence import find_protein_candidates
 
 from .effect_properties import REPORTS
@@ -139,6 +139,8 @@ class ProteinLookup:
         self._cards = {}
         self._values = {}
         self._interface_cards = {}
+        self._effect_card = cache(self._capture_effects)
+        self.profile_card = cache(self._profile_card)
         self._effects = cache(self._effect_answers)
         self.skempi_client = skempi_client
         self.signor_client = signor_client
@@ -244,7 +246,7 @@ class ProteinLookup:
             )
         return self._values[accession, key]
 
-    def _effect_answers(self, accession):
+    def _capture_effects(self, accession):
         """Build one explicitly scoped capture after an exact accession is admitted."""
         from sabueso.resolver import EntityResolver
         from sabueso.tools.resolve import resolve
@@ -268,18 +270,44 @@ class ProteinLookup:
                 "uniprot:" + accession, resolver=EntityResolver(self.entries), **options
             )
         except (ConnectorError, RecordNotFoundError) as exc:
-            return dict.fromkeys(keys, source_failure(exc))
+            return source_failure(exc)
         if card is None or card.id != "sabueso:protein:uniprot:" + accession:
-            return dict.fromkeys(
-                keys,
-                PropertyAnswer(
-                    status="unassigned", reason="primary_accession_unverified"
-                ),
+            return PropertyAnswer(
+                status="unassigned", reason="primary_accession_unverified"
             )
-        answer = card.get(
-            **dict.fromkeys(keys, True), output="both", ligand_deck=self._ligand_deck
+        return card
+
+    def _profile_card(self, accession, tile):
+        """Reuse the validated entry for this protein without a second retrieval."""
+        card = self._effect_card(accession)
+        if isinstance(card, PropertyAnswer):
+            return card
+        graph = tile.source_entry().sources[0]
+        return card.enrich(
+            structures=[graph["query"]["pdb_id"]], rcsb_client=_CapturedRCSB(graph)
         )
-        return {next(iter(keys)): answer} if len(keys) == 1 else answer
+
+    def _effect_answers(self, accession, tile=None):
+        keys = self._effect_keys
+        card = self._effect_card(accession)
+        if isinstance(card, PropertyAnswer):
+            return dict.fromkeys(keys, card)
+        answers = {}
+        if tile is not None and "ligand_profiles" in keys:
+            # Other columns keep their own acquisition and placement scopes.
+            answers["ligand_profiles"] = self.profile_card(accession, tile).get(
+                ligand_profiles=True, output="both", ligand_deck=self._ligand_deck
+            )
+            keys = keys - answers.keys()
+            if not keys:
+                return answers
+        answer = card.get(
+            **dict.fromkeys(keys, True),
+            output="both",
+            ligand_deck=self._ligand_deck if keys & REPORTS else None,
+        )
+        answers.update({next(iter(keys)): answer} if len(keys) == 1 else answer)
+        return answers
 
     def _linked_annotation(self, key, accession, envelope):
         from sabueso.mappings.uniprot import map_protein
@@ -361,12 +389,18 @@ class ProteinLookup:
             card, card.pinned_ref(), cite=True, structure_ref=structure_ref
         )
 
-    def assigned(self, key, accession, *, structure_ref=None):
+    def assigned(self, key, accession, *, structure_ref=None, entry_tile=None):
         envelope = self.entry(accession)
         if not isinstance(envelope, PropertyAnswer):
             reason = _check_hints(envelope, self.hints)
             if reason:
                 return PropertyAnswer(status="unassigned", reason=reason)
+            if (
+                entry_tile is not None
+                and key in self._effect_keys
+                and "ligand_profiles" in self._effect_keys
+            ):
+                return self._effects(accession, entry_tile)[key]
         return self.property(
             key, envelope, acquire_linked=True, structure_ref=structure_ref
         )

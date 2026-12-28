@@ -1,5 +1,17 @@
 # Sabueso — Tests and Quality Gates
 
+## Ligand profiles
+
+Run the [profile tests](../tests/core/test_ligand_profiles_offline.py)
+and the [offline example](../examples/user_journeys/reported_sites.py).
+Include the reaction links, site effects, reviewed passages, deposited
+measurements, ligand effects, placement, enrichment, direct lookup and
+property modules. Check record separation without a chemical bridge,
+conflicting anchors, unverified observations, per-item citations and
+reopening. Test both the single-accession scope and repeated selections
+of the verified deposit. Verify that the entry is read once and that a
+companion column keeps its requested scope.
+
 ## RCSB entry measurements
 
 Run [the entry measurement tests](../tests/core/test_deposited_measurements_offline.py)

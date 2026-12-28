@@ -1604,6 +1604,15 @@ PROPERTIES = {
         direct=True,
         client_option="effect_readings",
     ),
+    "ligand_profiles": Property(
+        partial(_effect_property, key="ligand_profiles"),
+        "Sites, direct assays, Kd and Ki, entry measurements, declared roles and reviewed site effects by exact ligand, with coverage gaps.",
+        card_types=("protein",),
+        shortcut="deck.proteins.ligand_profiles()",
+        place_binding_sites=True,
+        direct=True,
+        client_option="effect_readings",
+    ),
     "ligand_site_links": Property(
         partial(_effect_property, key="ligand_site_links"),
         "ChEMBL and BindingDB measurements per tested record, with sites, residue placements and verified copies of the exact chemical form.",

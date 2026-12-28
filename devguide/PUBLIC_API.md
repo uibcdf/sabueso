@@ -28,6 +28,13 @@ rebuilds from the recorded source requests under the existing
   Project a detailed reading with `sabueso.site_table` or use
   `Card.site_table`, `Card.table("reported_sites")` or `proteins.site_table`.
   The existing `binding_sites` property retains its binding-only scope.
+- [Ligand profiles](../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
+  use `ligand_profiles=True` and `proteins.ligand_profiles()` on captured
+  subjects. `sabueso.get` supports the same flag on identified proteins.
+  Inspect each section's status and the detailed answer's
+  `binding["gaps"]`. Direct PDB input reuses the identified entry.
+  The optional `ligand_deck` supports cross-record comparisons.
+  A reviewed site claim remains local to its capture.
 - [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
   use `card.get(site_effects=True)` and the corresponding protein shortcuts
   on captured Cards and Decks. `Card.add_site_effect` records a located

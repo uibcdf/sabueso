@@ -1,5 +1,36 @@
 # Sabueso — Checkpoint
 
+## TcTIM ligand profiles
+
+The [profile reader](../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
+implements the [identity and scope rule](DECISIONS.md#group-observations-by-supported-ligand-identity-2026-12-27).
+The [offline example](../examples/user_journeys/reported_sites.py)
+reopens BTS from a protein Card and three selected chemical records.
+The PDBe-KB aggregate and RCSB instance J both report R71, F75 and
+Y102. Two direct IC50 records and the BindingDB annotation relayed
+by 1SUX stay separate. Only ChEMBL declares inhibition on the joined
+records. No retained Kd, Ki or reviewed site assignment accompanies BTS.
+
+The [P52270 controls](../tests/core/test_ligand_profiles_offline.py)
+with 1SUX and 1TCD give 276 profiles, 14 identified site observations,
+493 ChEMBL and 17 BindingDB assays, nine explicit ChEMBL roles and one
+Kd of 10.4 µM for CHEMBL567076. Adding BRENDA in the 1SUX walkthrough
+gives four more inhibitor records. Compound 80996 keeps its own
+identity. These counts describe records under a limited ligand Deck.
+Two UniProt substrate labels have no compound identifier. Direct
+1SUX lookup with selection 1, 0, 1, 9 reuses one entry response,
+places contacts at groups 350 and 69/73 on the respective protein
+copies and marks the ligand itself inapplicable as a protein.
+
+The P52789 control retains eight ATP features with two labels under
+one ChEBI record. The 2026-12-27 Linux Python 3.14 selections passed
+809 distinct cases across 35 modules. The direct 1SUX check exposed
+an incorrect test assumption about shared assertion IDs. It now
+compares the values and revision and verifies each capture separately.
+Strict HTML, formatting, lint, property census, schema, shape, fixture,
+source registry, governance and dependency checks passed. Shared data
+verification covered 20 bundles and 672 payload files.
+
 ## TcTIM entry measurements
 
 [The new property](../docs/content/user/bioactivities.md#measurements-relayed-by-a-pdb-entry)

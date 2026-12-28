@@ -1011,6 +1011,10 @@ class ProteinQueries(_FamilyQueries):
 
         return protein_table(self, site, position, ligand_ref, options)
 
+    def ligand_profiles(self, **options):
+        """Read sites, assays, roles and gaps together for each supported ligand."""
+        return self._get("ligand_profiles", options)
+
     def ligand_site_links(self, **options):
         """Compare each tested chemical record with independently reported sites."""
         return self._get("ligand_site_links", options)

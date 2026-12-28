@@ -18,6 +18,10 @@ _MESSAGES = {
 }
 
 _REASONS = {
+    "unresolved_ligand_profiles": (
+        "Some observations cannot be compared across records. Inspect each profile's "
+        "identity and status. Use card.plan_ligand_deck() for missing assay and site records."
+    ),
     "missing_ligand_identities": (
         "Some tested forms or site ligands lack a verified chemical identity. "
         "Use sabueso.plan_ligand_deck(answer) to select missing_ligand_refs by endpoint. "

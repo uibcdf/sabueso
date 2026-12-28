@@ -36,6 +36,7 @@ for reading in columns["binding_affinities"] or []:
 | `ligand_effects` | One declared role with its own experimental context and any independently linked ligand sites. |
 | `inhibitors`, `activators` | One explicit declaration by ChEMBL, BRENDA or a captured SABIO-RK reaction participant. The count is a count of declarations. |
 | `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
+| [`ligand_profiles`](#read-one-profile-per-ligand) | One supported chemical identity or separate source record, with sites, assays, roles, entry measurements, reviewed site effects and the status of each section. |
 | `ligand_measurements` | One direct-target assay record, including unquantified results, the tested form and the publication when available. |
 | `ligand_site_links` | One tested ChEMBL or BindingDB record with its measurements and independently reported sites for the same chemical form. |
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
@@ -770,6 +771,87 @@ for row in human.value or []:
   copies. Each site's `matched` positions identify the overlap with the change.
 
 ## Which ligands have a reported site, activity or affinity?
+
+### Read one profile per ligand
+
+Start with the protein Card. The first call reads its retained data.
+Use `enrich` if you want to add the assay sources, PDBe-KB, BRENDA and
+one selected deposit. The original Card stays unchanged.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270")
+initial = card.proteins.ligand_profiles(output="both")
+print(initial.explain())
+
+rich = card.enrich(ligand_profiles=True, structures=["1SUX"])
+for row in rich.get(ligand_profiles=True) or []:
+    print(row["records"], row["names"], row["status"])
+    for m in row["binding_affinities"]:
+        print(m["type"], m["relation"], m["normalized"], m["assay"])
+```
+
+Different identifiers stay separate until a ligand Deck supports the
+same full standard InChIKey for each record. Select just the records
+you need. For example, the [offline TcTIM walkthrough](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/reported_sites.py)
+uses these three identifiers.
+
+```python
+chosen = sab.ligand_deck(
+    rich, ligand_refs=["pdb.ligand:BTS", "chembl:CHEMBL1161789", "bindingdb:50597989"]
+)
+answer = rich.proteins.ligand_profiles(ligand_deck=chosen, output="both")
+for i, row in enumerate(answer.value or []):
+    if "pdb.ligand:BTS" not in row["records"]:
+        continue
+    for site in row["binding_sites"]:
+        print(site["source"], site["kind"], site["residue_labels"])
+    for m in row["ligand_measurements"]:
+        print(m["source"], m["type"], m["relation"], m["normalized"])
+    for m in row["deposited_ligand_measurements"]:
+        print(m["structure_ref"], m["provider"], m["endpoint"], m["quantity"])
+    for effect in row["ligand_effects"]:
+        print(effect["role"], effect["source"], effect["effect_scope"])
+    print(row["status"], [s for s in answer.sources if i in s.item_indices])
+```
+
+In the saved example, PDBe-KB and 1SUX both report R71, F75 and Y102
+for BTS. ChEMBL and BindingDB each report an IC50 of 33 µM. Only the
+ChEMBL assay declares inhibition. The 1SUX entry also relays the
+BindingDB value. Counting that relay as another direct assay would
+overstate the result. The BTS profile has no Kd or Ki and no reviewed
+assignment of inhibition to the contact instance. BRENDA compound
+80996 retains its own row despite its matching name and publication.
+
+| Section | What it answers |
+| --- | --- |
+| `binding_sites` | Which independent annotations, aggregates, contacts or provider sites identify this record? Check the original residues when canonical labels are missing. |
+| `ligand_measurements` | What did each direct ChEMBL or BindingDB assay report? Each record retains its tested form, endpoint, limits, result status and source. |
+| `binding_affinities` | Which of those records report a Kd or Ki endpoint? Read the relation and result status before using a quantity. This subset repeats records from the preceding section. |
+| `deposited_ligand_measurements` | What did an entry relay for this component? The provider, quantity and contacts retain entry scope. |
+| `ligand_effects` | Which sources explicitly identify an inhibitor or activator? BRENDA roles and optional SABIO-RK roles keep their own compound IDs. Kinetic constants stay with their reaction participant. |
+| `site_effects` | Which reviewed passages identify a specific deposited instance? Inspect each passage's claim and any linked measurement or change. |
+
+`row["status"]` describes each section. A value of `reported` means
+there is a supported record. `not_queried`, `unavailable` and `partial`
+describe coverage. `not_stated` refers to the checked records.
+`unresolved_identity`, `conflicting_identity` and `unverified` leave
+the comparison open. `not_linked` means no match among comparable
+records. A verified instance can be `not_curated`. None of these
+gaps establishes absence of binding or an effect.
+
+Check `answer.binding["gaps"]` for omitted observations and
+`answer.explain()` for provider coverage. For example, the two TcTIM
+UniProt annotations labelled “substrate” remain accessible through
+`reported_sites` without assigning a molecular identity. Use
+`reported_ligands` for the broader inventory, including deposited
+components without a site or measurement. Use
+[`ligand_site_links`](#which-tested-ligands-have-a-reported-binding-site)
+for a comparison starting at each tested record. A Deck returns one
+list per selected protein via `deck.proteins.ligand_profiles()`.
+
+### Read the broader ligand inventory
 
 Choose the sources when building the protein Card. The optional ligand
 Deck supplies additional chemical identities. Building it can request many

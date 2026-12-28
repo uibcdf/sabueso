@@ -230,6 +230,12 @@ def test_component_cannot_borrow_contacts_from_another_deposit():
     assert len(rows["pdb:1SUX"]["contact_instances"]) == 1
     assert rows["pdb:1TCD"]["contact_instances"] == []
     assert rows["pdb:1TCD"]["contact_status"] == "unverified_component"
+    profiles = card.proteins.ligand_profiles(output="both")
+    assert profiles.binding["gaps"]["unverified_components"] == [("pdb:1TCD", 0)]
+    assert profiles.status == "partial"
+    relays = [d for r in profiles.value for d in r["deposited_ligand_measurements"]]
+    assert relays == [rows["pdb:1SUX"]]
+    assert all(s.record_id != "1TCD" for s in profiles.sources if s.item_indices)
     for source in answer.sources:
         (index,) = source.item_indices
         assert answer.value[index]["structure_ref"] == "pdb:" + source.record_id

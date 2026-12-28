@@ -146,6 +146,7 @@ within the query, including repeated copies of that protein.
 | [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |
 | `ligand_measurements`, `binding_affinities` | ChEMBL and BindingDB, including UniChem lookups for BindingDB identities |
 | `reported_ligands` | The assay sources above and PDBe-KB ligand sites |
+| [`ligand_profiles`](bioactivities.md#read-one-profile-per-ligand) | PDBe-KB, ChEMBL, BindingDB, UniChem and BRENDA. A verified PDB input also supplies that entry's contacts and component measurements. |
 | [`ligand_site_links`](bioactivities.md#which-tested-ligands-have-a-reported-binding-site) | ChEMBL, BindingDB, UniChem and PDBe-KB. Supply `ligand_deck` to compare exact tested forms with site records. |
 | `functional_effects` | ChEMBL, BindingDB, UniChem, PDBe-KB and BRENDA |
 | `binding_sites`, [`site_mutations`](bioactivities.md#which-reported-changes-overlap-a-site) | PDBe-KB. Add `road_sites` or `q_biolip_sites` for the corresponding provider rows and `ligand_measurements` for assay context. |
@@ -154,6 +155,14 @@ within the query, including repeated copies of that protein.
 | `reaction_participants` | [Rhea reactions and directions](bioactivities.md#which-compounds-participate-in-the-reactions-of-this-protein) explicitly linked by UniProt |
 | [`reaction_ligand_links`](bioactivities.md#which-reaction-participants-have-reported-sites-or-measurements) | Rhea, PDBe-KB, ChEMBL and BindingDB. Pass `ligand_deck` for links across databases. |
 | `kinetic_participants`, `enzyme_kinetics` | SABIO-RK, subject to the [HITS terms](https://sabiork.h-its.org/ui/terms) |
+
+For example, `sab.get("1SUX", selection=[0, 1], ligand_profiles=True)`
+reads the protein sources once and places contacts on each selected
+copy. Pass `ligand_deck=` for exact links between records. An accession
+alone leaves deposits unchecked. If you also ask for
+`deposited_ligand_measurements`, the independent column cites the
+entry Tile. The profile cites the protein Card's statement about the
+same entry. Their assertion identifiers belong to different captures.
 
 For eligible non-commercial research, request the kinetic experiments
 alongside the activity records in the same lookup. Each matched constant
