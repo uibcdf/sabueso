@@ -43,6 +43,14 @@ available, a `get` step requests the explicit `bigsoldb_client` through
 `required_inputs`. Pass that client alongside the returned `options`.
 No step retains clients, starts requests or promises coverage.
 
+For [experimental octanol/water readings](../docs/content/user/decks.md#compare-logd-at-a-given-ph)
+the required input is `partition_client`. The `logd` follow-up preserves
+`ph`. The `partition_coefficients` follow-up covers both species across
+all source rows. `Card.small_molecules` shares the Deck and bound query
+shortcuts, returning a single cell like `Card.get`. The
+[direct lookup](../docs/content/user/direct_properties.md#experimental-distribution-and-partition)
+retains the molecular input axis.
+
 ## Change the source scope of one Card
 
 [Enrich and prune a protein Card](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)

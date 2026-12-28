@@ -1781,6 +1781,13 @@ class Card:
 
         return ProteinQueries(self)
 
+    @property
+    def small_molecules(self):
+        """Read small-molecule properties with the same scalar shape as Card.get."""
+        from .molecular_query import SmallMoleculeQueries
+
+        return SmallMoleculeQueries(self)
+
     def query(self, **options):
         """Capture this Card for repeated scientific property reads."""
         from .molecular_query import MolecularQuery

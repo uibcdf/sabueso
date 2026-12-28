@@ -1,5 +1,12 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+The experimental distribution getter accepts a finite numeric or
+dimensionless `ph` and an inclusive ordered pair of such bounds.
+It requires `logd=True` and applies the bounds only to that column.
+The same validation runs before direct, captured and shortcut reads.
+`partition_client` must support `fetch_release()` and any supplied
+PubChem client on it must support `structure(notation, structure)`.
+
 The CCD clients accept `definitions=None`, a component code or a nonempty
 iterable of codes. The digester strips whitespace, requires ASCII
 alphanumeric strings and normalizes case before any file or URL is

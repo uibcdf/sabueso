@@ -1,5 +1,12 @@
 # Data Sources Status (Implemented)
 
+[Bertsch and colleagues' August 2024 deposit](SOURCE_ACCESS.md#experimental-octanolwater-readings)
+provides optional experimental `logd` and `partition_coefficients`
+readings. PubChem supports identity. The deposited pKa and reference
+columns remain available in the native response. Five other
+[physicochemical sources](pending_proposals/compound_properties.md)
+remain under review.
+
 Development FDA OOPD now reads original public detailed-page artifacts on
 requested page subjects. Designation and approval tables, procedural dates, blank
 exclusivity fields, N/A and sponsor qualifiers stay independent. The HTML does not

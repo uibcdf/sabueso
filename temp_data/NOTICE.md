@@ -1,5 +1,29 @@
 # Test fixtures: sources, versions and licences
 
+## Experimental octanol/water readings and compound identities
+
+Esteban Bertsch, Sebastian Suñer, Silvana Pinheiro and William J. Zamora,
+[Experimental n-octanol/water Partition/Distribution Coefficients Database for Small Molecules](https://doi.org/10.5281/zenodo.13208946),
+Zenodo, 2024-08-04. The CSV is unchanged and distributed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The deposit requests
+citation of [Bertsch et al., ChemPhysChem 24, e202300548 (2023)](https://doi.org/10.1002/cphc.202300548).
+All files here were retrieved on 2026-12-28 UTC.
+
+[PubChem](https://pubchem.ncbi.nlm.nih.gov/), National Library of Medicine,
+provided the PUG REST compound property responses for CIDs 243 and 3672 and
+the SMILES identifier lists. The two property responses retain their original
+bytes. `structures.json` packages four decoded identifier lists, keyed by the
+original and normalized SMILES of each compound. These computed properties
+and identifier lists follow the [NLM policy](https://www.ncbi.nlm.nih.gov/home/about/policies/).
+Other depositors' terms can apply to other records.
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `partition_distribution/LOGD_DATABASE_AUG24.csv` | 38074 | `59a59269a4c4fd525525bbe2b8026e6d61abad894fcb6ed1b581e98189c2d0b7` |
+| `partition_distribution/pubchem/243.json` | 554 | `f8d8dc980936191f205a015178290fe4db9712e2395ecc48fc88eb7f990b8a81` |
+| `partition_distribution/pubchem/3672.json` | 619 | `fc9ed5fe9cd6bcfc47d1ed7b96feb70e9f96b939ac3d4114ebf8c05cd9801dad` |
+| `partition_distribution/pubchem/structures.json` | 725 | `6ad858ee40626d78fd4711a46ac142c5d9fbfbbc7ebff66d5e499d2b018ba00d` |
+
 ## RCSB entry measurements
 
 The [RCSB GraphQL API](https://data.rcsb.org/graphql) returned the two
@@ -286,6 +310,8 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `partition_distribution/LOGD_DATABASE_AUG24.csv` | [Experimental octanol/water readings](#experimental-octanolwater-readings-and-compound-identities) | 2024-08-04 | 2026-12-28 UTC | CC BY 4.0, Bertsch and colleagues |
+| `partition_distribution/pubchem/243.json`, `partition_distribution/pubchem/3672.json`, `partition_distribution/pubchem/structures.json` | [Compound identities](#experimental-octanolwater-readings-and-compound-identities) | PubChem PUG REST | 2026-12-28 UTC | NLM public domain policy for identifiers and calculated properties |
 | `rcsb_affinity/rcsb/1SUX.json`, `rcsb_affinity/rcsb/1TCD.json` | [RCSB entry measurements](#rcsb-entry-measurements) | 1.4 for both | 2026-12-28 UTC | CC0 1.0 for RCSB API data, credit RCSB PDB, wwPDB, depositors and BindingDB for the BTS annotation |
 | `signor/uniprot/P31749.json` | [UniProt reference for SIGNOR activity statements](#uniprot-reference-for-signor-activity-statements) | Entry 275, sequence 2 | 2026-12-28 UTC | CC BY 4.0, UniProt Consortium |
 | `rcsb_ligand_limits/rcsb/4W55.json`, `rcsb_ligand_limits/rcsb/1U19.json` | [Deposited ligand limits](#deposited-ligand-limits), RCSB GraphQL entries | 4W55 1.6, 1U19 2.2 | 2026-12-27 UTC | CC0 1.0, RCSB PDB, wwPDB and depositors |

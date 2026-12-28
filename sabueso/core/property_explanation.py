@@ -42,6 +42,13 @@ _REASONS = {
         "Read ligand_measurements for the reported endpoints."
     ),
     "BigSolDB_not_configured": "This read requires a supported PubChem CID and a BigSolDB snapshot supplied with bigsoldb_client.",
+    "partition_not_configured": "Supply partition_client and its PubChem structure client to check the experimental octanol/water table.",
+    "partition_card_identity_missing": "The Card lacks consistent PubChem support for the CID, standard InChIKey and isomeric SMILES.",
+    "partition_identity_unchecked": "The deposited SMILES still needs a successful PubChem lookup. Candidate rows remain unassigned.",
+    "partition_identity_unconfirmed": "PubChem did not confirm the Card CID alone for the deposited SMILES. Candidate rows remain unassigned.",
+    "partition_release_unavailable": "The pinned octanol/water release could not be read and verified.",
+    "partition_release_not_queried": "This offline reading has no available capture of the required octanol/water release.",
+    "partition_no_matching_graph": "No deposited SMILES matched this isomeric graph in the checked release.",
     "pubchem_cid_not_recorded": "The Card lacks a PubChem CID for the solubility lookup.",
     "pubchem_cid_conflicting": "Inspect the conflicting pubchem_cid alternatives before reading solubility.",
     "pubchem_cid_support_not_recorded": "The retained PubChem CID lacks supporting statements.",
@@ -137,7 +144,7 @@ def explain(answer):
         if ("PubChem", "XLogP3") in methods:
             summary.append("PubChem XLogP3 is a calculated estimate.")
     if (
-        answer.reason == "BigSolDB_not_configured"
+        answer.reason in ("BigSolDB_not_configured", "partition_not_configured")
         and answer._guidance
         and "read_options" in answer._guidance
     ):

@@ -1,0 +1,50 @@
+{
+ "retrieved": "2026-12-28",
+ "source": "PubChem PUG REST, GET compound/smiles/<smiles>/cids/JSON",
+ "lookups": [
+  {
+   "kind": "smiles",
+   "query": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      3672
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      3672
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "C1=CC=C(C=C1)C(=O)O",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      243
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "O=C(O)c1ccccc1",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      243
+     ]
+    }
+   }
+  }
+ ]
+}

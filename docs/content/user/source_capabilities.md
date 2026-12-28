@@ -48,6 +48,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [EMA Orphan Designations](https://www.ema.europa.eu/en/scientific-guidelines/download-website-data-json-data-format) | 1 / 1 | none declared | 1 / 0 |
 | [EPPIC](https://www.eppic-web.org/) | 3 / 4 | none declared | 0 / 4 |
 | [Europe PMC](https://europepmc.org/) | 4 / 2 | `europepmc` | 1 / 0 |
+| [Experimental n-octanol/water partition and distribution coefficients](https://zenodo.org/records/13208946) | 1 / 1 | none declared | 1 / 0 |
 | [FDA Orphan Drug Designations and Approvals](https://www.accessdata.fda.gov/scripts/opdlisting/oopd/index.cfm) | 1 / 1 | none declared | 3 / 0 |
 | [Foldseek-Interface](https://search.foldseek.com/interface) | 2 / 2 | none declared | 0 / 0 |
 | [Gene Ontology annotations](https://geneontology.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
@@ -89,7 +90,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [PHI-base](https://phi-base.org/) | 1 / 1 | `phi_base` | 0 / 0 |
 | [PRIDE Archive](https://www.ebi.ac.uk/pride/archive/) | 1 / 1 | none declared | 1 / 0 |
 | [ProBiS-Database](http://probis.cmm.ki.si/?what=database) | 1 / 1 | none declared | 0 / 1 |
-| [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 2 / 0 |
+| [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 5 / 0 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | 1 / 1 | none declared | 0 / 0 |
 | [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/) | 1 / 1 | `q_biolip` | 0 / 0 |
 | [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 69 / 0 |

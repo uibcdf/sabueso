@@ -213,6 +213,15 @@ The [search service](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/Search/)
 and the databases cited in its affinity columns may have different
 terms. Check permissions before sharing source responses.
 
+For [experimental octanol/water readings](decks.md#compare-logd-at-a-given-ph),
+credit Esteban Bertsch, Sebastian Suñer, Silvana Pinheiro and William J.
+Zamora, [Zenodo 13208946](https://doi.org/10.5281/zenodo.13208946)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The deposit
+requests citation of [Bertsch et al., ChemPhysChem (2023)](https://doi.org/10.1002/cphc.202300548).
+The reader credits both works using [DataCite](https://api.datacite.org/dois/10.5281/zenodo.13208946)
+and [PubMed](https://pubmed.ncbi.nlm.nih.gov/37788220/) metadata checked
+on 2026-12-28. Original per-measurement reference codes remain separate.
+
 ROAD site records credit Wei-Ven Tee and colleagues,
 [Protein Science (2026)](https://doi.org/10.1002/pro.70845). The
 [repository](https://github.com/WeiVen-Tee/ROAD-database) declares GPL-3.0.

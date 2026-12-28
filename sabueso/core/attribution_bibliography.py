@@ -7,6 +7,20 @@ Metadata sources are recorded in docs/content/user/attribution.md.
 from copy import deepcopy
 
 _DESCRIPTIONS = {
+    "Zenodo 13208946": {
+        "id": "doi:10.5281/zenodo.13208946",
+        "type": "dataset",
+        "title": "Experimental n-octanol/water Partition/Distribution Coefficients Database for Small Molecules",
+        "authors": [
+            "Bertsch, Esteban",
+            "Suñer, Sebastian",
+            "Pinheiro, Silvana",
+            "Zamora, William J.",
+        ],
+        "year": 2024,
+        "doi": "10.5281/zenodo.13208946",
+        "url": "https://doi.org/10.5281/zenodo.13208946",
+    },
     "gnomAD": {
         "id": "url:https://gnomad.broadinstitute.org/api",
         "type": "dataset",
@@ -1034,6 +1048,27 @@ def descriptions(source):
         return deepcopy(_ALPHAFOLD_DESCRIPTIONS)
     item = _DESCRIPTIONS.get("PubChem" if source == "PubChem BioAssay" else source)
     items = [item] if item else []
+    if source == "Zenodo 13208946":
+        items.append(
+            {
+                "id": "doi:10.1002/cphc.202300548",
+                "type": "article-journal",
+                "title": "Critical Assessment of pH-Dependent Lipophilicity Profiles of Small Molecules: Which One Should We Use and In Which Cases?",
+                "authors": [
+                    "Bertsch, Esteban",
+                    "Suñer, Sebastián",
+                    "Pinheiro, Silvana",
+                    "Zamora, William J.",
+                ],
+                "year": 2023,
+                "journal": "ChemPhysChem",
+                "volume": "24",
+                "number": "24",
+                "pages": "e202300548",
+                "doi": "10.1002/cphc.202300548",
+                "url": "https://doi.org/10.1002/cphc.202300548",
+            }
+        )
     if source in {"gnomAD", "GTEx"}:
         from .comparative_bibliography import resource_descriptions
 

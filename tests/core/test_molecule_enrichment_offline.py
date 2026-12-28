@@ -23,6 +23,7 @@ from sabueso.tools.db import (
     bigsoldb,
     chebi,
     chembl,
+    partition_distribution,
     pdb_ccd,
     pdbe_kb,
     pubchem,
@@ -63,6 +64,13 @@ def minimal():
 def test_compound_census_suggestions_survive_reopening_and_run_on_the_pinned_card():
     seed = minimal()
     snapshot = bigsoldb.FixtureBigSolDBClient(DATA / "bigsoldb/caffeine_2_0.json")
+    readers = {
+        "bigsoldb_client": snapshot,
+        "partition_client": partition_distribution.SnapshotPartitionClient(
+            DATA / "partition_distribution" / partition_distribution.FILENAME,
+            pubchem_client=pubchem.FixturePubChemClient(DATA),
+        ),
+    }
     for card in (
         seed,
         seed.enrich(chemical_roles=True, pubchem_cid=True, **clients()),
@@ -84,7 +92,10 @@ def test_compound_census_suggestions_survive_reopening_and_run_on_the_pinned_car
                     assert not preview["blocked"]
                 else:
                     assert step["method"] == "get"
-                    result = reopened.get(**step["options"], bigsoldb_client=snapshot)
+                    (option,) = step["required_inputs"]
+                    result = reopened.get(
+                        **step["options"], **{option: readers[option]}
+                    )
                     assert not result.explain()["next_steps"]
         assert card.pinned_ref() == reopened.pinned_ref() == pin
 
@@ -214,10 +225,16 @@ def test_ambiguous_or_unsupported_cids_never_read_measurements(problem):
         def fetch_solubility(self, cid):
             pytest.fail("A unique supported CID is required")
 
+        def fetch_release(self):
+            pytest.fail("A unique supported CID is required")
+
     for client in (None, Forbidden(DATA / "bigsoldb/caffeine_2_0.json")):
         results = card.get(
             solubility=True,
             molar_solubility=True,
+            logd=True,
+            partition_coefficients=True,
+            partition_client=client,
             output="both",
             bigsoldb_client=client,
         )

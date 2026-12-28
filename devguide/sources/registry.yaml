@@ -2599,13 +2599,22 @@ resources:
     name: Experimental n-octanol/water partition and distribution coefficients
     url: https://zenodo.org/records/13208946
     category: chemistry_admet
-    status: evaluating
+    status: in_use
     since: 2026-12-28
     description: Neutral and ionized logP, pKa and logD with pH, methods and references.
-    access: LOGD_DATABASE_AUG24.csv from Zenodo.
+    reason: Retrieve reported logD by pH and keep logPN and logPI separate from computed descriptors.
+    access: Pinned LOGD_DATABASE_AUG24.csv from Zenodo or identical local bytes. Compound reads require an explicit partition_client and a PubChem structure check.
     licence: CC BY 4.0 for this release.
-    note: Checked 297 rows. Separate repeated pH observations and references for each endpoint. Validate exact compound and form before joining.
-    links: [https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/compound_properties.md]
+    module: [sabueso.tools.db.partition_distribution, sabueso.mappings.partition_distribution]
+    note: Keep all 297 original rows and separate reference codes. The pKa column remains available in the source record. The deposited graph cannot establish an unreported sample form.
+    terms:
+      source_names: ["Zenodo 13208946"]
+      licence: CC-BY-4.0
+      attribution: "Esteban Bertsch, Sebastian Suñer, Silvana Pinheiro and William J. Zamora, Zenodo (2024), doi:10.5281/zenodo.13208946. Cite Bertsch et al., ChemPhysChem (2023), doi:10.1002/cphc.202300548."
+      statement: https://zenodo.org/records/13208946
+      reviewed: 2026-12-28
+      caveats: ["Credit the deposit and indicate changes. The authors request citation of the associated paper."]
+    links: ["#23", "https://doi.org/10.1002/cphc.202300548"]
   - id: iupac_pka
     name: IUPAC Digitized pKa Dataset
     url: https://github.com/IUPAC/Dissociation-Constants

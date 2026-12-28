@@ -448,7 +448,7 @@ for both solubility properties and preserves verified PubChem answers.
 
 ## Linked chemical records
 
-All 20 small-molecule properties in the [census](decks.md#queryable-properties)
+All 22 small-molecule properties in the [census](decks.md#queryable-properties)
 also work directly with a SMILES or a molecular system. Ask for the fields
 you need. To inspect the ChEBI roles and the ChEMBL record of the compound
 in the preceding example, use the same molecular input.
@@ -490,6 +490,37 @@ When ChEBI omits the relations needed for role assignment,
 `assignment` is `not_stated`. Missing category flags return `None`.
 [Reading a captured compound](decks.md#inspect-a-small-molecule) uses
 only the records already on the Card.
+
+## Experimental distribution and partition
+
+Use the same [logD reader as a Card](decks.md#compare-logd-at-a-given-ph)
+directly on a public SMILES. This example uses online PubChem identification
+and the pinned experimental n-octanol/water table.
+
+```python
+import sabueso as sab
+from sabueso.tools.db.partition_distribution import OnlinePartitionClient
+
+result = sab.get(
+    "smiles:CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+    logd=True,
+    ph=7.4,
+    partition_coefficients=True,
+    partition_client=OnlinePartitionClient(),
+    output="both",
+)
+observations = result["logd"][0]
+print(observations.status, observations.value)
+```
+
+The first molecule retains both measurements at the chosen pH. The
+`partition_coefficients` column keeps the neutral and ionized readings
+across all rows. For offline inputs, provide a local `pubchem_client`
+to `sab.get` for the input and to `SnapshotPartitionClient` for the source
+SMILES. These can be two different strings for the same compound. To
+repeat an online reading offline, capture both operations with
+`RetrievalArchive`. Without a partition client these two properties
+remain unqueried.
 
 ## Solubility measurements
 

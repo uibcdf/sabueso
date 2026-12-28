@@ -1,5 +1,11 @@
 # Sabueso — Licensing and Compliance
 
+The [octanol/water notice](../temp_data/NOTICE.md#experimental-octanolwater-readings-and-compound-identities)
+credits the unchanged CC BY 4.0 CSV, its authors and the requested
+ChemPhysChem article. The acquisition bibliography includes both DOIs.
+The PubChem controls cover computed properties and identifier lists
+under the NLM policy. Retain the distinct terms when sharing a reading.
+
 Development FDA OOPD original page artifacts carry the explicitly linked
 [FDA website public-domain policy](https://www.fda.gov/about-fda/about-website/website-policies),
 reviewed 2026-10-07 local (2026-10-08 UTC). Reuse is stated unless otherwise noted;

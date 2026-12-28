@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+from sabueso.mappings.partition_distribution import ENDPOINTS, SOURCE
+
 from .card_enrichment import plan
 from .errors import ArgumentError, StorageError
 from .molecule_enrichment import RULE as ENRICHMENT_RULE
@@ -14,8 +16,12 @@ RULE = "molecule_query_guidance@1"
 
 
 def _read_options(key, filters):
-    solvent, bounds = filters or (None, None)
     options = {key: True, "output": "both"}
+    if key in ENDPOINTS:
+        if filters:
+            options["ph"] = [quantity_node(x, "dimensionless") for x in filters]
+        return options
+    solvent, bounds = filters or (None, None)
     if solvent:
         options["solvent"] = solvent
     if bounds:
@@ -55,17 +61,26 @@ def capture(subject, key, answer, filters, cache):
     if answer.reason not in (
         None,
         "BigSolDB_not_configured",
+        "partition_not_configured",
         "pubchem_cid_not_recorded",
     ):
         return answer
     step = {"rule": RULE, "subject_ref": subject.ref, "input_indices": [0]}
     target = key
-    if key in SOLUBILITY_FIELDS:
+    if key in SOLUBILITY_FIELDS or key in ENDPOINTS:
+        source, option = (
+            (SOURCE, "partition_client")
+            if key in ENDPOINTS
+            else ("BigSolDB", "bigsoldb_client")
+        )
         options = _read_options(key, filters)
         # The reader already checked support and withheld contradictory CIDs.
         cid = (subject.value.get("identifiers.pubchem") or {}).get("value")
         if cid:
-            if answer.reason != "BigSolDB_not_configured":
+            if answer.reason not in (
+                "BigSolDB_not_configured",
+                "partition_not_configured",
+            ):
                 return answer
             return replace(
                 answer,
@@ -73,9 +88,9 @@ def capture(subject, key, answer, filters, cache):
                     **step,
                     "method": "get",
                     "options": options,
-                    "required_inputs": ["bigsoldb_client"],
-                    "sources": ["BigSolDB"],
-                    "summary": f"Supply the BigSolDB snapshot to card.get for PubChem CID {cid}.",
+                    "required_inputs": [option],
+                    "sources": [source],
+                    "summary": f"Supply {option} to card.get for PubChem CID {cid}.",
                 },
             )
         target = "pubchem_cid"
@@ -104,7 +119,7 @@ def capture(subject, key, answer, filters, cache):
         return answer
     summary = f"Use card.plan_enrichment to check {', '.join(sources)}."
     if target != key:
-        summary += " Verify pubchem_cid before repeating the BigSolDB read."
+        summary += f" Verify pubchem_cid before repeating the {source} read."
     return replace(
         answer,
         _guidance={

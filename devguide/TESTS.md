@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## Experimental partition and distribution
+
+Run the [partition controls](../tests/core/test_partition_distribution_offline.py)
+with the [compound checks](#follow-up-options-on-compound-readings), direct
+chemical links, argument contracts, source acquisition, attribution,
+fixture licensing and delivery. Exercise the exact release and a changed
+byte, public CIDs 3672 and 243, missing and conflicting matches, a stereo
+control and archive replay. Require both pH 7.40 rows, the complete four
+rows before filtering and eight logPN/logPI readings on ibuprofen.
+Recheck the generated census, source catalogue and strict documentation.
+
 ## Follow-up options on compound readings
 
 Run [molecular enrichment](../tests/core/test_molecule_enrichment_offline.py)

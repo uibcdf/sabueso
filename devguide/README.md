@@ -5,8 +5,9 @@ GitHub issue mappings and recovery status.
 The [December 28 API review](GLOBAL_AUDIT_20261228.md) covers property
 discovery, compact protein tables and the checks for retained observations.
 The [small-molecule review](pending_proposals/compound_properties.md)
-compares measured and calculated properties and documents six candidate
-sources, with file checks and proposed acceptance controls.
+compares measured and calculated properties. Of six reviewed sources,
+[one supplies experimental partition and distribution data](SOURCE_ACCESS.md#experimental-octanolwater-readings)
+and five remain under evaluation.
 The [December 11 audit](GLOBAL_AUDIT_20261211.md) records the earlier baseline.
 
 Work on Forgejo `main` in `MolI_dev@3.14`. Start with the

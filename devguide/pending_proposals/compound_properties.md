@@ -1,11 +1,12 @@
 # Physicochemical properties of a small molecule
 
 Review on 2026-12-28 for [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23).
-The [registry](../sources/registry.yaml) records the six candidates under
-evaluation. The [working example](../../examples/user_journeys/molecule_properties.py)
-uses only existing readers and frozen public responses. The checks below
-used public GET requests. They sent no molecular inputs, retained no
-downloaded datasets and enabled no new services.
+The [registry](../sources/registry.yaml) now records one of the six
+candidates in use and five under evaluation. The
+[working example](../../examples/user_journeys/molecule_properties.py)
+uses frozen public responses. The original review used public GET
+requests. The subsequent implementation retained the August CSV and
+checked public SMILES against PubChem.
 
 ## What a Card can answer today
 
@@ -15,7 +16,8 @@ downloaded datasets and enabled no new services.
 | What descriptors are reported? | `molecular_formula`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `rotatable_bonds` and `aromatic_rings` depend on the retained providers. Keep method-specific counts. Mass and area use PyUnitWizard. |
 | How lipophilic? | `logp` preserves each reported method and its citations. [ChEMBL](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions) calculates ALogP for the parent. [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/glossary) calculates XLogP. The vincristine example retains 3.52 and 2.8 separately. Neither supplies measured logD at a specified pH. |
 | How soluble? | `solubility` reads measured solute mole fractions. `molar_solubility` reads the concentration derived by [BigSolDB 2.0](https://zenodo.org/records/15094979) with solvent densities. Both need a supported CID and a snapshot. The original `LogS(mol/L)` is available through the [source reader](../../sabueso/tools/db/bigsoldb.py). Specify the basis before comparing logarithms. |
-| What remains open? | There is currently no general getter for measured logP, pH-dependent logD, pKa, intrinsic or kinetic solubility, or compound stability. The protein stability sources address a different subject. |
+| Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH and logPN and logPI by species. It retains reference codes and blank fields. |
+| What remains open? | A general getter for pKa, intrinsic or kinetic solubility and compound stability remains open. The protein stability sources address a different subject. |
 
 The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
 103 rows, 14 distinct solvent labels and nine publication identifiers.
@@ -32,7 +34,7 @@ An aqueous observation alone cannot establish intrinsic solubility.
 
 ### First control for partition and distribution
 
-Start with the [experimental octanol/water collection](https://zenodo.org/records/13208946).
+The first reader uses the [experimental octanol/water collection](https://zenodo.org/records/13208946).
 The deposit describes 225 entries. Its [August CSV](https://zenodo.org/records/13208946/files/LOGD_DATABASE_AUG24.csv?download=1)
 contains 297 rows, 114 distinct name strings and 112 distinct literal
 SMILES. Thirty-six SMILES have multiple pH strings. Even `7.4` and
@@ -47,6 +49,11 @@ method for each endpoint. One logD method and three pKa references are
 blank. A pKa beside a logD cannot stand in for the pH of the experiment.
 A SMILES match is a candidate for review. Establish the chemical form
 and its source relationship before including a row on a Card.
+
+Two items need source review before further interpretation. Row 1 gives
+both pH and logD as `7.40`. Row 51 gives `1,13.26` for the logD reference.
+Retain both exactly as published. Their intended interpretation has not
+been independently established.
 
 ### Existing providers
 
@@ -115,13 +122,13 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
 
 ## Acceptance order
 
-1. Exercise an explicit local octanol/water snapshot. Check row numbers,
-   repeated entries, unknown methods, exact form mismatches and changed
-   file hashes. Expose original provider rows before projecting them.
-2. Admit a scoped logD reading only after a verified identity link.
-   Filtering on pH must keep all matching observations and report
-   separately the number excluded for missing pH. Preserve original
-   comparator, units, temperature, method and per-item citation.
+1. Implemented the pinned local and online octanol/water readers.
+   [Regression controls](../../tests/core/test_partition_distribution_offline.py)
+   cover native row identity, matching graph and CID, ambiguous replies,
+   unknown methods, file integrity and original rows.
+2. Implemented logD selection and separate logPN and logPI readings.
+   Next assess pKa with explicit species, dissociation step, method,
+   temperature, original reference and bounds. Preserve unknowns.
 3. Check the same measurement contract with SAMPL7 errors and OpenADMET
    bounds. Use distinct readers for ionization and stability. Add the
    optional IUPAC source only after the use profile and attribution checks.

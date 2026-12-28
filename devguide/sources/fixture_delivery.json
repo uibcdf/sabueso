@@ -5,6 +5,54 @@
   "scope": "Reviewed recovery inputs, release compatibility artifacts and bounded public RCSB assembly-generation/nonpolymer-instance captures; earlier fixtures retain their notices. Public 1TCD source/coordinate correspondence inputs (#173) are separately declared. Public AlphaFold Q8WZ42-F2 archive-native control and its UniProt reference (#148) are separately declared. Public SO4 CCD formal-charge context is separately declared.",
   "files": [
     {
+      "path": "temp_data/partition_distribution/LOGD_DATABASE_AUG24.csv",
+      "source_id": "partition_distribution",
+      "sha256": "59a59269a4c4fd525525bbe2b8026e6d61abad894fcb6ed1b581e98189c2d0b7",
+      "bytes": 38074,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-28",
+      "statement": "https://zenodo.org/records/13208946",
+      "basis": "Unchanged public Zenodo CSV with CC BY 4.0 credit and associated paper in the notice.",
+      "terms_sha256": "fef01b38de52f66a930ed01f7e75693bfdb561c586dca63cc7d63e723ae9cca5"
+    },
+    {
+      "path": "temp_data/partition_distribution/pubchem/243.json",
+      "source_id": "pubchem",
+      "sha256": "f8d8dc980936191f205a015178290fe4db9712e2395ecc48fc88eb7f990b8a81",
+      "bytes": 554,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Public PubChem computed compound properties and CID responses for two deposited structures. NLM credit and packaging recorded in the notice.",
+      "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
+      "path": "temp_data/partition_distribution/pubchem/3672.json",
+      "source_id": "pubchem",
+      "sha256": "fc9ed5fe9cd6bcfc47d1ed7b96feb70e9f96b939ac3d4114ebf8c05cd9801dad",
+      "bytes": 619,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Public PubChem computed compound properties and CID responses for two deposited structures. NLM credit and packaging recorded in the notice.",
+      "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
+      "path": "temp_data/partition_distribution/pubchem/structures.json",
+      "source_id": "pubchem",
+      "sha256": "6ad858ee40626d78fd4711a46ac142c5d9fbfbbc7ebff66d5e499d2b018ba00d",
+      "bytes": 725,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Public PubChem computed compound properties and CID responses for two deposited structures. NLM credit and packaging recorded in the notice.",
+      "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
       "path": "temp_data/3did/3did_dmi_flat.gz",
       "source_id": "3did",
       "sha256": "ef3d339e7643efb3ae2ed1857ecbbc3c350d3cf08ff9ef79daea4c667907bdfb",

@@ -1,5 +1,30 @@
 # Source access (uibcdf/sabueso#49)
 
+## Experimental octanol/water readings
+
+The [source reader](../sabueso/tools/db/partition_distribution.py) exposes
+`get_records(client=...)`. Its default online reader fetches the single
+public CSV from [Zenodo 13208946](https://zenodo.org/records/13208946)
+through the shared HTTP and retrieval archive layer. The snapshot reader
+accepts the original file. Both require 38,074 bytes, the reviewed
+SHA-256, all 15 headers and 297 data rows. This operation never requests
+compound matches. The [fixture notice](../temp_data/NOTICE.md#experimental-octanolwater-readings-and-compound-identities)
+records terms and file identities.
+
+The [measurement reader](../sabueso/core/partition.py) loads a release
+once per query and asks the supplied PubChem client only about matching
+original SMILES. The online measurement client provides an online PubChem
+client by default. The snapshot client defaults to no structure lookup.
+Direct retrieval checks the input separately. Keep both SMILES queries
+in an archive when they differ. Inspect the detailed answer's
+`binding["partition_identity"]` and `coverage` for the admission check,
+candidate row numbers, original columns and selection. Each citation
+locates one endpoint by filename, one-based data row and literal column.
+The publication reference strings belong to the source. See the
+[admission decision](DECISIONS.md#read-experimental-partition-and-distribution-on-demand-2026-12-28).
+
+## Native AlphaFold metadata
+
 The [native AlphaFold continuation](pending_proposals/alphafold_archive_fragment_control.md#native-metadata-intake-continuation--2026-11-05)
 adds explicit single-file ModelCIF metadata access and Card contribution under
 separate contracts. It requires a supplied file client, checks source binding

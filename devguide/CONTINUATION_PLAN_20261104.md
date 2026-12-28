@@ -22,7 +22,9 @@ without assistance, including why the measurement remains visible.
 The [compound controls](CHECKPOINT.md#compound-readings-and-missing-inputs)
 extend this approach to molecular identity, descriptors and explicit
 measurement inputs. The [source review](pending_proposals/compound_properties.md#acceptance-order)
-proposes a pH-dependent logD comparison first. Keep source development
+now includes a working pH-dependent logD comparison. Next qualify pKa
+by species, step, conditions and reference before extending solubility.
+Keep source development
 separate from presentation. For Tiles, examine the existing entry,
 assembly, interface and assay routes before suggesting follow-ups.
 Check that a complete protein-to-ligand reading can still recover the

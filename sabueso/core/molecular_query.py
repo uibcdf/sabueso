@@ -87,6 +87,19 @@ def _properties(category, names, flags):
     return keys
 
 
+def _conditions(keys, solvent, temperature, ph):
+    """Route each condition to just the properties it qualifies."""
+    from sabueso._private.argdigest.argument.ph import digest_ph
+
+    solubility = solubility_conditions(keys, solvent, temperature)
+    filters = dict.fromkeys(SOLUBILITY_FIELDS.intersection(keys), solubility)
+    if ph is not None:
+        if "logd" not in keys:
+            raise ArgumentError("A pH filter requires logd.", argument="ph")
+        filters["logd"] = digest_ph(ph)
+    return filters
+
+
 def _query_kind(query_input, card_type, family, category):
     if category == "tiles" and (card_type is not None or family is not None):
         raise ArgumentError("A Tile query takes Tile properties on its own subject.")
@@ -298,6 +311,7 @@ class MolecularQuery:
         source_policy="captured",
         rcsb_client=None,
         bigsoldb_client=None,
+        partition_client=None,
         ligand_deck=None,
         skip_digestion=False,
         _detach=True,
@@ -321,8 +335,16 @@ class MolecularQuery:
         from sabueso._private.argdigest.argument.bigsoldb_client import (
             digest_bigsoldb_client,
         )
+        from sabueso._private.argdigest.argument.partition_client import (
+            digest_partition_client,
+        )
+
+        from .partition import shared_readings
 
         self._bigsoldb_client = shared_rows(digest_bigsoldb_client(bigsoldb_client))
+        self._partition_client = shared_readings(
+            digest_partition_client(partition_client)
+        )
         from .effect_properties import EffectReadings
 
         self._effect_readings = EffectReadings(ligand_deck, detach=_detach)
@@ -590,6 +612,7 @@ class MolecularQuery:
         return_indices=False,
         solvent=None,
         temperature=None,
+        ph=None,
         **flags,
     ):
         """Get named properties, optionally with their supporting citations.
@@ -600,6 +623,7 @@ class MolecularQuery:
         native system, return_indices provides the indices beside the payload.
         For either solubility property, supply an optional solvent name or
         a temperature with units (one value or an inclusive pair of bounds).
+        For logd, ph accepts one value or an inclusive pair of bounds.
         """
         keys = _properties(self._category, self.list_properties(), flags)
         return self._evaluate(
@@ -607,7 +631,7 @@ class MolecularQuery:
             output,
             return_indices,
             keys,
-            solubility_conditions(keys, solvent, temperature),
+            _conditions(keys, solvent, temperature, ph),
         )
 
     @arg_digest()
@@ -666,7 +690,7 @@ class MolecularQuery:
             ]
         result = {}
         for key in keys:
-            criteria = filters if key in SOLUBILITY_FIELDS else None
+            criteria = filters.get(key)
             column = [self._cell(key, row, output, criteria) for row in rows]
             result[key] = column[0] if self._scalar else column
         payload = result[keys[0]] if len(keys) == 1 else result
@@ -920,13 +944,18 @@ class _FamilyQueries:
         if isinstance(self._parent, MolecularQuery):
             output = options.pop("output", "value")
             return_indices = options.pop("return_indices", False)
-            filters = solubility_conditions(
-                (key,), options.pop("solvent", None), options.pop("temperature", None)
+            filters = _conditions(
+                (key,),
+                options.pop("solvent", None),
+                options.pop("temperature", None),
+                options.pop("ph", None),
             )
             if options:
                 allowed = "output and return_indices"
                 if key in SOLUBILITY_FIELDS:
                     allowed = "output, return_indices, solvent and temperature"
+                elif key == "logd":
+                    allowed = "output, return_indices and ph"
                 raise ArgumentError(
                     argument=next(iter(options)),
                     reason=f"a bound property shortcut accepts {allowed}",
@@ -1183,6 +1212,14 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read the separate measurements and conditions for each compound."""
         return self._get("solubility", options)
 
+    def logd(self, **options):
+        """Read experimental n-octanol/water logD, optionally filtered by pH."""
+        return self._get("logd", options)
+
+    def partition_coefficients(self, **options):
+        """Read the reported logPN and logPI values with separate support."""
+        return self._get("partition_coefficients", options)
+
     def molar_solubility(self, **options):
         """Read the concentrations derived by BigSolDB, preserving the row conditions."""
         return self._get("molar_solubility", options)
@@ -1202,9 +1239,11 @@ def get(
     source_policy="captured",
     rcsb_client=None,
     bigsoldb_client=None,
+    partition_client=None,
     ligand_deck=None,
     solvent=None,
     temperature=None,
+    ph=None,
     skip_digestion=False,
     **flags,
 ):
@@ -1212,7 +1251,7 @@ def get(
     kind = _query_kind(query_input, digest_card_type(card_type), _family, category)
     keys = _properties(category, property_names(category, kind), flags)
     _query_options(output, return_indices, skip_digestion=skip_digestion)
-    filters = solubility_conditions(keys, solvent, temperature)
+    filters = _conditions(keys, solvent, temperature, ph)
     from .effect_properties import check_ligand_deck
 
     check_ligand_deck(ligand_deck, keys)
@@ -1226,6 +1265,7 @@ def get(
         source_policy=source_policy,
         rcsb_client=rcsb_client,
         bigsoldb_client=bigsoldb_client,
+        partition_client=partition_client,
         ligand_deck=ligand_deck,
         skip_digestion=skip_digestion,
         _detach=False,

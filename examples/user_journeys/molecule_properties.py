@@ -1,10 +1,17 @@
-"""Follow two small-molecule questions using the public fixtures from the checkout."""
+"""Follow small-molecule questions using the public fixtures from the checkout."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import sabueso as sab
-from sabueso.tools.db import bigsoldb, chebi, chembl, pubchem, unichem
+from sabueso.tools.db import (
+    bigsoldb,
+    chebi,
+    chembl,
+    partition_distribution,
+    pubchem,
+    unichem,
+)
 
 
 def walkthrough(fixtures, directory):
@@ -62,6 +69,22 @@ def walkthrough(fixtures, directory):
         )
     assert [s.locator[-1] for s in measured.sources] == [26581, 30310]
     assert len(query.get(solubility=True)) == 103
+
+    # Two independent reports at the same pH. Keep each row and its own support.
+    folder = fixtures / "partition_distribution"
+    identities = pubchem.FixturePubChemClient(folder, retrieved_at="2026-12-28")
+    ibuprofen = sab.get_card("pubchem:3672", pubchem_client=identities, unichem=False)
+    reader = partition_distribution.SnapshotPartitionClient(
+        folder / partition_distribution.FILENAME, pubchem_client=identities
+    )
+    query = ibuprofen.query(partition_client=reader)
+    logd = query.small_molecules.logd(ph=7.4, output="both")
+    for source in logd.sources:
+        row = logd.value[source.item_indices[0]]
+        print(source.record_id, row["value"], row["method"], row["reference_codes"])
+    assert [r["row"] for r in logd.value] == [30, 141]
+    assert len(query.get(logd=True)) == 4
+    assert len(query.get(partition_coefficients=True)) == 8
 
 
 if __name__ == "__main__":

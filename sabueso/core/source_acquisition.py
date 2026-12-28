@@ -36,6 +36,7 @@ COVERAGE = {
         "SABIO-RK",
         "Q-BioLiP",
         "ROAD",
+        "Zenodo 13208946",
         "PDB CCD",
         "UniChem",
         "PDBe-KB",

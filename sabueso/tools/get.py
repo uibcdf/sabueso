@@ -37,13 +37,13 @@ from sabueso.core.molecular_properties import (
 )
 from sabueso.core.molecular_query import (
     UNSET,
+    _conditions,
     _properties,
     _query_assignments,
     _query_options,
     _selection,
 )
 from sabueso.core.quaternary_properties import deposited_assemblies
-from sabueso.core.solubility import solubility_conditions
 from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.tools.db import rcsb
 
@@ -70,6 +70,7 @@ def _options(
     chebi_client,
     ccd_client,
     bigsoldb_client,
+    partition_client,
     pdbe_kb_client,
     brenda_client,
     signor_client,
@@ -411,6 +412,8 @@ def get(
     chebi_client=None,
     ccd_client=None,
     bigsoldb_client=None,
+    partition_client=None,
+    ph=None,
     solvent=None,
     temperature=None,
     pdbe_kb_client=None,
@@ -433,7 +436,9 @@ def get(
     clues alone return one answer per property. Use output="both" for supporting
     statements, unresolved candidates and source coverage. Filter solubility
     and molar_solubility by solvent name or by an exact temperature or
-    inclusive pair of temperatures with units. Requests for ChEMBL and ChEBI
+    inclusive pair of temperatures with units. Supply partition_client for
+    logd and partition_coefficients. Only logd uses ph (one value or inclusive
+    bounds). Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     A PDB input or a native system with coordinate_source can identify a
     deposited ligand through its CCD record. Inspect deposited_component
@@ -469,7 +474,7 @@ def get(
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
-    filters = solubility_conditions(keys, solvent, temperature)
+    filters = _conditions(keys, solvent, temperature, ph)
     output, return_indices = _query_options(
         output, return_indices, skip_digestion=skip_digestion
     )
@@ -488,6 +493,7 @@ def get(
         chebi_client,
         ccd_client,
         bigsoldb_client,
+        partition_client,
         pdbe_kb_client,
         brenda_client,
         signor_client,
@@ -583,6 +589,7 @@ def get(
         pubchem_client,
         bigsoldb_client,
         filters,
+        partition_client=partition_client,
         unichem_client=unichem_client,
         chembl_client=chembl_client,
         chebi_client=chebi_client,

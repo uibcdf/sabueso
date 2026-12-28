@@ -794,6 +794,16 @@
    "statement": "https://parasite.wormbase.org/info/about/datausage.html",
    "reviewed": "2026-12-14"
   },
+  "Zenodo 13208946": {
+   "registry_id": "partition_distribution",
+   "licence": "CC-BY-4.0",
+   "attribution": "Esteban Bertsch, Sebastian Suñer, Silvana Pinheiro and William J. Zamora, Zenodo (2024), doi:10.5281/zenodo.13208946. Cite Bertsch et al., ChemPhysChem (2023), doi:10.1002/cphc.202300548.",
+   "statement": "https://zenodo.org/records/13208946",
+   "reviewed": "2026-12-28",
+   "caveats": [
+    "Credit the deposit and indicate changes. The authors request citation of the associated paper."
+   ]
+  },
   "gnomAD": {
    "registry_id": "gnomad",
    "licence": "CC0-1.0",

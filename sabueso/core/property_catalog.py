@@ -169,6 +169,17 @@ def _molecule(name, definition, info):
         info["enrichment"] = {name: True}
         info["enrichment_anchor"] = "standard InChIKey"
         info["enrichment_sources"] = [SOURCES[provider]]
+    if definition.client_option == "partition_client":
+        from sabueso.mappings.partition_distribution import SOURCE
+
+        info["additional_sources"]["PubChem"] = "pubchem"
+        info["requirements"].append(
+            "Supply partition_client with a PubChem structure client. The same CID and isomeric graph must support the Card and the deposited SMILES."
+        )
+        if name == "logd":
+            info["optional_inputs"].append("ph")
+        info["direct_sources"].extend(("PubChem", SOURCE))
+        return [SOURCE]
     if definition.client_option:
         info["additional_sources"]["PubChem"] = "pubchem"
         info["requirements"].append(

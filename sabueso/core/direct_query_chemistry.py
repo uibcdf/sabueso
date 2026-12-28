@@ -4,6 +4,7 @@ from dataclasses import replace
 from functools import cache
 
 from sabueso.mappings.base import get_in
+from sabueso.mappings.partition_distribution import ENDPOINTS
 from sabueso.tools.db import pdb_ccd, pubchem
 from sabueso.tools.db._mirror import client_for
 
@@ -20,6 +21,7 @@ from .direct_query_links import LinkedCompounds
 from .direct_query_protein import read_source
 from .errors import ConnectorError, SchemaError, StorageError
 from .molecular_properties import CCD_PROPERTIES, PROPERTIES, PropertyAnswer
+from .partition import shared_readings
 from .solubility import SOLUBILITY_FIELDS, shared_rows
 
 
@@ -112,6 +114,7 @@ class CompoundLookup:
         bigsoldb_client,
         filters,
         *,
+        partition_client,
         unichem_client,
         chembl_client,
         chebi_client,
@@ -135,6 +138,12 @@ class CompoundLookup:
             if bigsoldb_client is None:
                 self.missing = dict.fromkeys(measurements, failure)
         self.client = shared_rows(bigsoldb_client)
+        self.partition = shared_readings(partition_client)
+        if self.partition is None:
+            for key in ENDPOINTS.keys() & set(self.keys):
+                self.missing[key] = PropertyAnswer(
+                    status="not_queried", reason="partition_not_configured"
+                )
 
         self._record = compound_reader(pubchem_client)
         self._answers = {}
@@ -276,11 +285,12 @@ class CompoundLookup:
                 if definition.linked_source:
                     answer = self.linked.read(definition, card, pin)
                 else:
-                    options = (
-                        {"client": self.client, "conditions": self.filters}
-                        if key in SOLUBILITY_FIELDS
-                        else {}
-                    )
+                    options = {}
+                    if key in SOLUBILITY_FIELDS or key in ENDPOINTS:
+                        options["client"] = (
+                            self.client if key in SOLUBILITY_FIELDS else self.partition
+                        )
+                        options["conditions"] = self.filters.get(key)
                     answer = definition.reader(card, pin, cite=True, **options)
                 self._answers[pin, key] = answer
             answer = self._answers[pin, key]

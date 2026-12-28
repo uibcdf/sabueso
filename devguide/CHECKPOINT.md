@@ -1,5 +1,20 @@
 # Sabueso — Checkpoint
 
+## Experimental distribution by pH
+
+On 2026-12-28 the compound census reached 22 properties. The
+[walkthrough](../examples/user_journeys/molecule_properties.py) added
+ibuprofen to the vincristine and caffeine examples. The
+[experimental reader](SOURCE_ACCESS.md#experimental-octanolwater-readings)
+checked the public Zenodo CSV and obtained CID 3672 from PubChem for its
+original SMILES. A second Zenodo request timed out. Reusing the first
+capture and recording the PubChem response yielded two logD readings at
+pH 7.40 and eight logPN/logPI readings. Offline replay reproduced both
+detailed answers. The native file retains all 297 rows. The checks
+include benzoic acid CID 243 at pH 7.4 and a stereochemical mismatch.
+The [review](pending_proposals/compound_properties.md#acceptance-order)
+tracks remaining work on ionization and additional measurements.
+
 ## Compound readings and missing inputs
 
 On 2026-12-28 the [offline example](../examples/user_journeys/molecule_properties.py)
@@ -8,8 +23,8 @@ Reopening preserved the UniChem links. PubChem alone supplied the next
 record. Both logP methods and their citations survived. Returning to
 minimal scope reproduced the original Card pin.
 
-The [census control](../tests/core/test_molecule_enrichment_offline.py)
-checked all 20 properties before and after reopening four captures.
+The initial [census control](../tests/core/test_molecule_enrichment_offline.py)
+checked the then available 20 properties before and after reopening four captures.
 Minimal vincristine and BTS yielded seven and sixteen planning options
 respectively across separate questions. Enriched vincristine and
 caffeine both identified two reads requiring a BigSolDB snapshot.
@@ -1368,15 +1383,15 @@ database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 54
-distinct properties, including 35 protein and 20 small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 62
+distinct properties, including 41 protein and 22 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and
 consults BigSolDB only for solubility. Solvent and temperature filter the
 original measurements and the source-derived concentrations separately.
 The [small-molecule Card census](../docs/content/user/decks.md#inspect-a-small-molecule)
-and the direct getter cover the same 20 properties. The
+and the direct getter cover the same 22 properties. The
 [linked record reader](SOURCE_ACCESS.md#linked-chemical-records) checks
 UniChem and only the requested ChEMBL or ChEBI records. The
 [offline controls](../tests/core/test_direct_chemical_links_offline.py)

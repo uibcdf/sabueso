@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Read experimental partition and distribution on demand (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23) use an explicit
+measurement client on the existing getter. Keep the pinned deposit outside
+the Card. `partition_pubchem_identity@1` compares the isomeric graph using
+the existing hydrogen policy and requires a single PubChem assignment of
+the literal source SMILES to the Card's supported CID. The PubChem
+InChIKey, same-entity link and graph must agree with that Card. This
+supports the represented compound only. The experimental sample form,
+temperature and uncertainty remain unknown.
+
+`distribution_ph@1` selects all logD rows at an exact numeric pH or
+inside inclusive bounds. Keep the original text and reference codes
+beside each reading. Count rows lacking pH separately. A condition
+on distribution cannot select the independently reported neutral or
+ionized partition coefficients. Their repeated values may share a
+reference. Never turn row counts into independent replicate counts.
+See the [source contract](SOURCE_ACCESS.md#experimental-octanolwater-readings).
+
 ## Guide incomplete compound readings (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

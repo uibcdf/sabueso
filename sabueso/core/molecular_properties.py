@@ -7,7 +7,7 @@ from functools import partial
 from math import isfinite
 from typing import Any
 
-from . import quaternary_properties
+from . import partition, quaternary_properties
 from .errors import StorageError
 from .snapshot import canonical_json
 from .source_assertion_store import assertion_value
@@ -1128,7 +1128,7 @@ def publication_year(tile, pin, *, cite):
     )
 
 
-def _solubility_cid(card, pin):
+def _pubchem_cid(card, pin):
     """Qualify the join with the same conflict and support checks as the CID getter."""
     answer = PROPERTIES["pubchem_cid"].reader(card, pin, cite=False)
     if answer.status == "conflicting":
@@ -1149,7 +1149,7 @@ def solubility(card, pin, *, cite, client=None, conditions=None, molar=False):
     from .errors import ConnectorError
     from .quantities import to_quantity
 
-    cid, reason = _solubility_cid(card, pin)
+    cid, reason = _pubchem_cid(card, pin)
     if client is None and reason in (None, "pubchem_cid_not_recorded"):
         return PropertyAnswer(status="not_queried", reason="BigSolDB_not_configured")
     if reason:
@@ -1791,6 +1791,22 @@ PROPERTIES = {
         ),
         "List of rotatable bond counts with the method for each count.",
         card_types=("small_molecule",),
+        direct=True,
+    ),
+    "logd": Property(
+        partial(partition.read, key="logd"),
+        "Reported n-octanol/water logD readings with pH, methods and reference codes.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.logd(partition_client=client, ph=7.4)",
+        client_option="partition_client",
+        direct=True,
+    ),
+    "partition_coefficients": Property(
+        partial(partition.read, key="partition_coefficients"),
+        "Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.partition_coefficients(partition_client=client)",
+        client_option="partition_client",
         direct=True,
     ),
     "molar_solubility": Property(

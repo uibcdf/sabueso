@@ -548,6 +548,8 @@ archive policy.
 | `inchi` | The source-reported InChI representation. | PubChem, PDB CCD | — | `deck.small_molecules.inchi()` |
 | `connectivity_smiles` | The source's connectivity SMILES, without stereochemical assignment. | PubChem | PubChem |  |
 | `rotatable_bonds` | List of rotatable bond counts with the method for each count. | PubChem | — |  |
+| `logd` | Reported n-octanol/water logD readings with pH, methods and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.logd(partition_client=client, ph=7.4)` |
+| `partition_coefficients` | Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.partition_coefficients(partition_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
@@ -781,6 +783,77 @@ to retain the coordinate reference even when UniProt is unavailable.
 The `deck.small_molecules` shortcuts include native small molecules and
 copies of type `unknown` with a supported compound match. Use `deck.get`
 to retain every selected position, including unresolved copies.
+
+## Compare logD at a given pH
+
+For a small-molecule Card, choose the question first.
+
+| Question | Getter | What to compare |
+| --- | --- | --- |
+| What distribution was reported at this pH? | `logd=True, ph=7.4` | Individual n-octanol/water observations, methods and reference codes |
+| What partition values were reported for each species? | `partition_coefficients=True` | `logPN` for the neutral species and `logPI` for the ionized species |
+| What estimates are already on the Card? | `logp=True` | Calculated values by provider and method |
+
+The first two questions need a separate measurement source. The following
+example uses public ibuprofen CID 3672. The online reader downloads the
+[August 2024 table](https://doi.org/10.5281/zenodo.13208946) and asks
+PubChem to check matching public SMILES from that table.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import partition_distribution as partition
+
+card = sab.get_card("pubchem:3672", unichem=False)
+query = card.query(partition_client=partition.OnlinePartitionClient())
+answer = query.get(logd=True, ph=7.4, output="both")
+for citation in answer.sources:
+    row = answer.value[citation.item_indices[0]]
+    print(row["value"], row["method"], row["reference_codes"], citation.locator)
+```
+
+Row 30 reports 1.44 and leaves the method blank. Row 141 reports 1.07
+by shake flask. Both give pH 7.40. The values and pH are dimensionless
+PyUnitWizard quantities. Use `reported_value` and `reported_ph` for the
+original text. Reference codes belong to the deposit. Repeated rows can
+share a reference.
+
+```python
+all_four = query.small_molecules.logd()
+two_at_lower_ph = query.small_molecules.logd(ph=(2.0, 4.5))
+by_species = query.small_molecules.partition_coefficients()
+print(answer.coverage[0]["selection"])
+```
+
+An interval includes both ends. The filter applies only to logD. Each
+of the four rows also supplies a logPN and a logPI, each with its own
+support. The query reuses the same release and identity checks. On an
+unbound Card or Deck, pass `partition_client` to `get` or directly to
+`small_molecules.logd` and `small_molecules.partition_coefficients`.
+
+For local work, supply the original CSV and a client holding PubChem
+structure replies. A local CSV alone lets you inspect the source.
+
+```python
+from sabueso.tools.db.pubchem import FixturePubChemClient
+
+client = partition.SnapshotPartitionClient(
+    "LOGD_DATABASE_AUG24.csv", pubchem_client=FixturePubChemClient("saved_responses")
+)
+original = partition.get_records(client=client)["record"]
+print(original[29])
+```
+
+The [offline walkthrough](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/molecule_properties.py)
+uses the checkout's saved responses. To check a result, inspect
+`answer.binding["partition_identity"]`. Sabueso requires a supported
+PubChem CID, standard InChIKey and matching isomeric graph. PubChem must
+return just that CID for the deposited SMILES. This cannot establish
+unspecified sample form, temperature or uncertainty. With `output="both"`,
+`coverage[0]["source_rows"]` retains the complete matched source rows
+before filtering. When a candidate lacks confirmation, look under
+`coverage[0]["unassigned"]` and check `answer.explain()`. An empty list
+means the checked scope yielded no match. A missing client leaves the
+value at `None`. The Card stays unchanged.
 
 ## Read small-molecule solubility
 
