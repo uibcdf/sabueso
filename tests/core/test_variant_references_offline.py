@@ -190,21 +190,29 @@ def test_coverage_uses_the_whole_historical_catalogue():
     c = card()
     current = c.knowledge_state()
     assert current["rows"] == expected_state(c, current)["rows"]
+    before_signor = {
+        **current,
+        "rows": [r for r in current["rows"] if r["source"] != "SIGNOR"],
+    }
+    assert len(before_signor["rows"]) == len(current["rows"]) - 1
+    assert expected_state(c, before_signor)["rows"] == before_signor["rows"]
     before_rhea = {
         **current,
-        "rows": [r for r in current["rows"] if r["source"] != "Rhea"],
+        "rows": [r for r in before_signor["rows"] if r["source"] != "Rhea"],
     }
-    assert len(before_rhea["rows"]) == len(current["rows"]) - 1
+    assert len(before_rhea["rows"]) == len(current["rows"]) - 2
     assert expected_state(c, before_rhea)["rows"] == before_rhea["rows"]
     early = {
         **current,
         "rows": [r for r in before_rhea["rows"] if r["source"] != "ClinVar VCV"],
     }
-    assert len(early["rows"]) == len(current["rows"]) - 2
+    assert len(early["rows"]) == len(current["rows"]) - 3
     assert expected_state(c, early)["rows"] == early["rows"]
     with_vcv = card(**OPTIONS)
     assert expected_state(with_vcv, early)["rows"] == [
-        r for r in with_vcv.knowledge_state()["rows"] if r["source"] != "Rhea"
+        r
+        for r in with_vcv.knowledge_state()["rows"]
+        if r["source"] not in {"Rhea", "SIGNOR"}
     ]
 
 

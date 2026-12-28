@@ -1061,6 +1061,19 @@
       "terms_sha256": "420f3c25c21036f9f9d611ca761120536d853ece05be3eb6875ef5060955306a"
     },
     {
+      "path": "temp_data/signor/uniprot/P31749.json",
+      "source_id": "uniprot",
+      "sha256": "e65f4adc4e265658bfc3b1987102667de5dc5e92b951e72a34992009d8b1bd34",
+      "bytes": 234233,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://rest.uniprot.org/help/license",
+      "terms_sha256": "fe83c65a896bce874060b072a7af779b661d76da4f27c8299bcc62d49ca9a666",
+      "basis": "Original public UniProtKB P31749 entry version 275, retrieved 2026-12-28 UTC for the SIGNOR activity control. Credit the UniProt Consortium.",
+      "decision_reviewed": "2026-12-27"
+    },
+    {
       "path": "temp_data/swissmodel/metadata__P60174.json",
       "source_id": "swissmodel",
       "sha256": "71ef900ff67d4b25c3fa3295165ce6c527aae666bf63a000c0f09da5e97e710a",

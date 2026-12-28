@@ -144,6 +144,8 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "reaction_ligand_links",
                 "enzyme_kinetics",
                 "enzyme_modulators",
+                "regulatory_relations",
+                "activity_regulators",
                 "activity_regulation",
                 "catalytic_activity",
                 "ligand_effects",

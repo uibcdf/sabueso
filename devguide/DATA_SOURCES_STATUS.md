@@ -473,7 +473,7 @@ pages and CIViC monthly accepted items are recovered. The implemented sections b
   Monarch and MEROPS now have scoped recovered readers; GtoPdb remains evaluating.
   Their useful requirements and concrete outstanding qualifications are preserved.
 
-### SIGNOR — native causal declarations (development recovery)
+### SIGNOR — native causal declarations and protein activity
 
 - `get_relations` qualifies the [documented native endpoint](https://signor.uniroma2.it/APIs.php)
   for one exact base UniProt accession and requested organism 9606/10090/10116.
@@ -496,7 +496,10 @@ pages and CIViC monthly accepted items are recovered. The implemented sections b
 - [Official SIGNOR 4.0 terms](https://signor.uniroma2.it/documentation/), reviewed
   2026-10-06, declare CC BY 4.0. Attribute SIGNOR, link the licence and indicate
   adaptations; underlying publications/inputs retain independent rights. No
-  pathway/network expansion, current sequence placement or automatic card intake.
+  pathway expansion or current sequence placement is performed.
+- Explicit [protein enrichment](SOURCE_ACCESS.md#signor-regulatory-relations)
+  retains the occurrences under `annotations.regulatory_relations`.
+  The activity subset checks direction, taxon and exact source effect.
 
 ### APPRIS — independent native gene annotations (development recovery)
 

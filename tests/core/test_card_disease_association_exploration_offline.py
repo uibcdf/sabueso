@@ -180,7 +180,7 @@ def test_association_coverage_requires_complete_catalogue_even_after_resealing(
     wire["rows"][row]["item"]["knowledge_state"] = state
     wire["explanations"][row]["item"]["knowledge_state"] = state
     assert reseal() == view.result_ref
-    for source in ("Rhea", "ClinVar VCV"):
+    for source in ("SIGNOR", "Rhea", "ClinVar VCV"):
         state["rows"].remove(next(r for r in state["rows"] if r["source"] == source))
         verify_result(access, reseal(), wire)
     state["rows"].remove(next(r for r in state["rows"] if r["source"] == "ROAD"))

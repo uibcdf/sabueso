@@ -42,6 +42,14 @@ with each construct. Additional structured claims require their own
 source support. Automatic interpretation of prose remains deferred
 under [#15](https://git.uibcdf.org/MolI/sabueso/issues/15).
 
+The [SIGNOR reading](../../docs/content/user/bioactivities.md#who-regulates-the-activity-of-this-protein)
+adds a structured link from a regulator to the exact protein target.
+The native relation keeps its direction, mechanism, context and
+publication pointer. Only explicit incoming increases and decreases
+of activity in the matching taxon reach the activity table.
+The declarations leave physical binding, site placement and changes in
+catalytic constants open. TcTIM lies outside the supported query taxa.
+
 The [ligand report](../CHECKPOINT.md#tctim-ligands-and-activity)
 delivers the first site inventory and source-stated ChEMBL actions.
 Individual compound forms retain their assays, limits and publications.

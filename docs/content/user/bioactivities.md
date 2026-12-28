@@ -31,6 +31,8 @@ for reading in columns["binding_affinities"] or []:
 | Property | What one row describes |
 | --- | --- |
 | [`enzyme_activity`](#filter-enzyme-activity-records) | One regulatory statement, declared role, activity mention, kinetic experiment, curated comparison or reviewed site record. |
+| [`regulatory_relations`](#who-regulates-the-activity-of-this-protein) | One SIGNOR relation involving the protein as regulator, target or both. |
+| [`activity_regulators`](#who-regulates-the-activity-of-this-protein) | One SIGNOR statement that explicitly increases or decreases the protein's activity in its taxon. |
 | `ligand_effects` | One declared role with its own experimental context and any independently linked ligand sites. |
 | `inhibitors`, `activators` | One explicit declaration by ChEMBL, BRENDA or a captured SABIO-RK reaction participant. The count is a count of declarations. |
 | `reported_ligands` | One form in the ligand inventory, with its records, identity support, site status, measurements and actions. A role without a chemical identity link remains in its own source. |
@@ -96,6 +98,7 @@ use `sab.get("P52270", enzyme_activity=True, output="both")[0]`.
 | --- | --- |
 | `inhibitor`, `activator` | A declared role. A ChEMBL assay may have a result, a BRENDA enzyme record may have only the role, and a SABIO-RK reaction may name a participant. `shared_pubmed` lists references shared with an enzyme record. |
 | `regulation` | UniProt's complete regulatory statement, including any qualifications. |
+| `activity_regulator` | A [SIGNOR statement](#who-regulates-the-activity-of-this-protein) about protein activity. Check `regulator_id`, `effect`, `mechanism`, `direct` and `publication_pointer`. |
 | `mutation` | A complete change annotation that mentions activity. Read `description` for negative and conditional statements. Use the [mutation table](#filter-the-mutation-table) to check positional overlap. |
 | `kinetics` | A constant that has no unique link to a declared inhibitor or activator, or an experiment without constants. Inspect `composition`, `construct`, `substrates`, `temperature`, `ph` and `buffer`. |
 | `comparison` | A [curated pair](#compare-two-source-linked-catalytic-measurements) with separate `reference_value` and `variant_value` for the whole constructs. |
@@ -126,6 +129,81 @@ again for each copy. In a detailed reading, `source_property` and
 `answer.binding["activity_sections"]` for each section's status and
 counts, and `answer.coverage` for the individual sources. A section that
 was never queried can be empty even when the rest of the answer is known.
+
+## Who regulates the activity of this protein?
+
+Ask for `activity_regulators` to find the regulators that
+[SIGNOR](https://signor.uniroma2.it/) reports for a protein. For
+example, inspect the small molecules reported for human AKT1.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P31749", signor=True)
+answer = card.proteins.activity_regulators(output="both")
+print(answer.status)
+for row in answer.value or []:
+    regulator = row["regulator"]
+    if regulator["type"] == "smallmolecule":
+        print(regulator["id"], row["effect"], row["mechanism"])
+        print(row["direct"], row["relation_id"], row["publication_pointer"])
+```
+
+For the same reading use `card.get(activity_regulators=True)` or
+`deck.proteins.activity_regulators()`. A direct request returns one
+cell per selected molecule. To inspect both directions in one request,
+use the following call.
+
+```python
+columns = sab.get(
+    "uniprot_id:P31749",
+    regulatory_relations=True,
+    activity_regulators=True,
+    output="both",
+)
+all_relations = columns["regulatory_relations"][0]
+incoming = columns["activity_regulators"][0]
+```
+
+The complete reading retains the named regulator and target, the
+protein's `query_role` (`regulator`, `target` or `both`), and the
+original `taxon_id`. The activity subset requires the protein on the
+target side, a matching taxon and the exact SIGNOR effect
+`up-regulates activity` or `down-regulates activity`. It includes
+indirect statements. Select `row["direct"] is True` for the source's
+direct subset. A missing flag gives `None`.
+
+Inspect `row["regulator"]["complex_id"]` and `row["target"]["complex_id"]`
+for the complexes named alongside each participant. For example,
+SIGNOR-217869 names MTOR (`P42345`) and gives `SIGNOR-C2` as its
+complex. The flat table keeps both `regulator_id` and `regulator_complex`.
+The detailed reading keeps modification sequences, cell and tissue context.
+
+In the archived AKT1 response, 45 of 456 relations pass these checks.
+Three rows for PIP3 (`CHEBI:16618`) cite three different publications.
+SIGNOR gives relocalization as the mechanism. These statements alone
+establish neither physical binding nor a change in a catalytic constant.
+Reported residues and motifs stay on the source's axis. For human TIM
+(`P60174`), the captured SRC relation concerns protein quantity.
+The activity subset is empty and the full reading keeps all three rows.
+
+On an existing Card, `card = card.enrich(activity_regulators=True)`
+acquires both readings. Use `card.enzyme_activity_table(category="activity_regulator")`
+for the matching statements. The corresponding
+`card = card.prune(activity_regulators=True)` releases that request.
+SIGNOR remains optional when asking for `enzyme_activity` alone.
+UniProt's `activity_regulation` keeps its own statements.
+
+The supported request taxa are human, mouse and rat. For TcTIM
+(`P52270`), inspect `answer.explain()["request_gaps"]` after requesting
+SIGNOR. The source is outside scope and the getter returns
+`not_queried`. An empty valid response or an empty subset gives
+`not_stated`. Check `regulatory_relations` for rows in another taxon,
+in vitro or without a stated taxon. A failed lookup gives `unavailable`.
+
+The examples select and reorganize data from SIGNOR and its contributing
+curators under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Publication rights remain separate.
 
 ## Why is the ligand list empty?
 

@@ -113,6 +113,8 @@ def resolve_protein_card(
     *,
     brenda: bool = False,
     brenda_client: Any | None = None,
+    signor: bool = False,
+    signor_client: Any | None = None,
     q_biolip: bool = False,
     q_biolip_client: Any | None = None,
     road: bool = False,
@@ -132,6 +134,8 @@ def resolve_protein_card(
     bioactivities of the targets the entry cross-references (``Card.bioactivities()``).
     ``brenda=True`` adds inhibitor and activator records for the resolved
     UniProt accession. Read them locally with ``card.get(enzyme_modulators=True)``.
+    ``signor=True`` adds regulatory relations for a supported UniProt taxon.
+    Read the incoming activity subset with ``card.proteins.activity_regulators()``.
     ``q_biolip=True`` reads assembly sites for this UniProt accession.
     Sites from assemblies with multiple accessions remain unassigned.
     ``rhea=True`` reads only the reactions and physiological directions explicitly
@@ -396,6 +400,7 @@ def resolve_protein_card(
         "taxonomy": (taxonomy, taxonomy_client),
         "family_sites": (family_sites, interpro_client),
         "brenda": (brenda, brenda_client),
+        "signor": (signor, signor_client),
         "q_biolip": (q_biolip, q_biolip_client),
         "road": (road, road_client),
         "rhea": (rhea, rhea_client),

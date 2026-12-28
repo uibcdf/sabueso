@@ -258,6 +258,7 @@ def test_malformed_last_row_and_nonmatching_namespace_fail_before_partial_mappin
         {},
         [],
         "<html>failure</html>",
+        "",
         " ",
         "\n",
         "No result found.\n",
@@ -275,6 +276,22 @@ def test_wrappers_html_header_and_unqualified_empty_documents_are_not_native_row
 def test_client_cuts_or_website_release_as_record_revision_refused(context):
     with pytest.raises(ConnectorError):
         get_relations("P60174", client=Client(native(), **context))
+
+
+@pytest.mark.parametrize(
+    "context",
+    [
+        {"source": "IntAct"},
+        {"kind": "network"},
+        {"query": metadata("P31749")["query"]},
+        {"query": metadata(taxon=10090)["query"]},
+        {"query": metadata(taxon=9606.0)["query"]},
+        {"query": None},
+    ],
+)
+def test_client_cannot_relabel_an_empty_declaration_from_another_request(context):
+    with pytest.raises(ConnectorError):
+        get_relations("P60174", client=Client(NO_RESULTS, **context))
 
 
 @pytest.mark.parametrize(

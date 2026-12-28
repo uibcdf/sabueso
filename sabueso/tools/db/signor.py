@@ -138,6 +138,22 @@ class OnlineSignorClient:
         return {"record": text, "retrieved_at": retrieval.value, "version": None}
 
 
+def _matches_request(result, query):
+    """Raw clients may omit a declaration. A supplied one must match exactly."""
+    if not isinstance(result, dict):
+        return False
+    declared = result.get("query", query)
+    return (
+        result.get("source", "SIGNOR") == "SIGNOR"
+        and result.get("kind", "causal_relations") == "causal_relations"
+        and isinstance(declared, dict)
+        and type(declared.get("requested_organism")) is int
+        and declared == query
+        and result.get("version") is None
+        and result.get("truncated", False) is False
+    )
+
+
 class SnapshotSignorClient:
     """Use an original native TSV/gzip file with declared source and exact query."""
 
@@ -150,12 +166,7 @@ class SnapshotSignorClient:
     def relations(self, identifier, taxon_id):
         query = response_query(identifier, taxon_id)
         result = _load(self.path, self.source_metadata, self.expected_sha256)
-        if (
-            result["source"] != "SIGNOR"
-            or result["kind"] != "causal_relations"
-            or result["query"] != query
-            or result["version"] is not None
-        ):
+        if not _matches_request(result, query):
             raise ConnectorError(
                 "Supplied SIGNOR source/kind/query/revision differ from the request."
             )
@@ -197,19 +208,21 @@ def get_relations(identifier, taxon_id=9606, client=None, skip_digestion=False):
     survive. No query expansion, binding inference, experimental class, current
     sequence placement, linked retrieval, calculation or card enrichment occurs.
     """
-    identifier, taxon_id = accession(identifier), organism(taxon_id)
-    result = online(client, OnlineSignorClient).relations(identifier, taxon_id)
-    if (
-        not isinstance(result, dict)
-        or result.get("version") is not None
-        or result.get("truncated", False) is not False
-    ):
-        raise ConnectorError("SIGNOR client response/revision/cut is unsupported.")
+    query = response_query(identifier, taxon_id)
+    identifier = query["accession"]
+    lookup = getattr(online(client, OnlineSignorClient), "relations", None)
+    if not callable(lookup):
+        raise ConnectorError("The supplied SIGNOR client cannot read relations.")
+    result = lookup(identifier, taxon_id)
+    if not _matches_request(result, query):
+        raise ConnectorError(
+            "SIGNOR client response/query/revision/cut is unsupported."
+        )
     parse_relations(result.get("record"), identifier)
     envelope = source_record(
         "SIGNOR",
         "causal_relations",
-        response_query(identifier, taxon_id),
+        query,
         result.get("retrieved_at"),
         None,
         result["record"],

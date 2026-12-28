@@ -46,12 +46,14 @@ def test_current_protein_literature_round_trip(
     assert saved.coverage["rule"] == expected["rule"]
 
 
-@pytest.mark.parametrize("omitted", [{"Rhea"}, {"Rhea", "ClinVar VCV"}])
+@pytest.mark.parametrize(
+    "omitted", [{"SIGNOR"}, {"SIGNOR", "Rhea"}, {"SIGNOR", "Rhea", "ClinVar VCV"}]
+)
 def test_earlier_protein_catalogues_keep_their_original_rows(
     omitted, protein, monkeypatch, tmp_path
 ):
     card = protein("P52270")
-    # Simulate the two complete intermediate catalogues with the same Card.
+    # Simulate complete intermediate catalogues with the same Card.
     state = card.knowledge_state()
     state["rows"] = [r for r in state["rows"] if r["source"] not in omitted]
     monkeypatch.setattr(Card, "knowledge_state", lambda self: deepcopy(state))

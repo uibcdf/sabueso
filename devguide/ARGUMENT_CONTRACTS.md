@@ -140,13 +140,14 @@ before querying and reserves `return_indices` and `output` for the getter.
 answers for coverage and placements.
 
 The [enzyme activity table](../docs/content/user/bioactivities.md#filter-enzyme-activity-records)
-accepts `category=None` for all rows, or one of `regulation`, `inhibitor`,
+accepts `category=None` for all rows, or one of `regulation`, `activity_regulator`, `inhibitor`,
 `activator`, `mutation`, `kinetics`, `comparison` and `site_effect`.
 The protein shortcut checks this filter before reading and reserves
 `output` and `return_indices` for the getter. The Card accepts an optional
 `ligand_deck`. `sabueso.enzyme_activity_table(activity_reading, ...)`
 requires one detailed `enzyme_activity` answer or a column from one query.
-Populated answers carry a protein reference and `protein_enzyme_activity@1`.
+Populated answers carry a protein reference and `protein_enzyme_activity@1`
+or `protein_enzyme_activity@2` with a SIGNOR request.
 Within one capture and coordinate scope, disagreeing projections fail.
 Use the original answers for per-copy details and empty cells.
 
@@ -654,7 +655,10 @@ snapshot binding independently validate exact source/kind/query/native identity.
 Missing categorical keys remain separate from native null declarations. No suffix
 stripping, gene-symbol lookup or gene-to-protein identity merge is performed.
 
-Development SIGNOR `get_relations` reuses `identifier`, `taxon_id` and `client`.
+SIGNOR `get_relations` reuses `identifier`, `taxon_id` and `client`.
+The protein builder and incremental planner accept the Boolean `signor`
+and optional `signor_client`. Direct queries accept the same client
+with the `regulatory_relations` or `activity_regulators` property flags.
 An exact base UniProt accession and integer organism request 9606/10090/10116 are
 required even when digestion is skipped. Names, isoform suffixes, multiple IDs,
 path/query decorations and other organism requests are refused. Complete native

@@ -1,5 +1,17 @@
 # Sabueso — Tests and Quality Gates
 
+## SIGNOR activity statements
+
+Run the [protein controls](../tests/core/test_regulatory_relations_offline.py)
+and [native reader](../tests/tools/test_signor_offline.py) with the
+enzyme activity, enrichment, argument, direct lookup and catalogue tests.
+Check AKT1 in both directions, the human TIM quantity statement, the
+unsupported TcTIM taxon and a synthetic self relation. Reject mismatched
+empty replies, zero-byte responses, stale support and missing rows.
+Check source reuse, pruning, refresh, capture replay, stored Cards and
+coverage across complete historical catalogues. Include schema, shape,
+registry, fixture and generated property checks after storage changes.
+
 ## Reviewed site links
 
 Run [the passage tests](../tests/core/test_site_effect_links_offline.py)

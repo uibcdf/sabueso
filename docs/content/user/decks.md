@@ -484,6 +484,8 @@ archive policy.
 | `reaction_ligand_links` | Reaction participants with independently reported sites and direct measurements linked by exact chemical identity. | UniProt, Rhea, PDBe-KB, ChEMBL, BindingDB, UniChem | Rhea, PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reaction_ligand_links()` |
 | `enzyme_kinetics` | SABIO-RK kinetic entries by construct, reaction and conditions, with quantities and publication IDs. | UniProt, SABIO-RK | SABIO-RK | `deck.proteins.enzyme_kinetics()` |
 | `enzyme_modulators` | BRENDA inhibitor and activator records for this accession, with shared reference IDs. | UniProt, BRENDA | BRENDA | `deck.proteins.enzyme_modulators()` |
+| `regulatory_relations` | SIGNOR relations in either direction, with the original participant and taxon contexts. | UniProt, SIGNOR | SIGNOR | `deck.proteins.regulatory_relations()` |
+| `activity_regulators` | SIGNOR statements explicitly increasing or decreasing this protein's activity in its taxon. | UniProt, SIGNOR | SIGNOR | `deck.proteins.activity_regulators()` |
 | `activity_regulation` | Reported regulation of protein activity, with the original wording, molecule scope and ECO references. | UniProt | Core | `deck.proteins.activity_regulation()` |
 | `catalytic_activity` | List of reported catalytic reactions with EC numbers and Rhea identifiers when supplied. | UniProt | Core | `deck.proteins.catalytic_activity()` |
 | `ligand_effects` | Declared ligand roles, their own measurements and conditions, independent sites and verified copies of tested compounds. | UniProt, PDBe-KB, ChEMBL, BRENDA | PDBe-KB, ChEMBL, BRENDA | `deck.proteins.ligand_effects()` |

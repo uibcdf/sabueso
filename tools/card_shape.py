@@ -179,6 +179,7 @@ def fixture_cards() -> List[dict]:
     from sabueso.tools.db.reactome import FixtureReactomeClient
     from sabueso.tools.db.refseq import FixtureRefSeqClient
     from sabueso.tools.db.rhea import FixtureRheaClient
+    from sabueso.tools.db.signor import FixtureSignorClient
     from sabueso.tools.db.skempi import FixtureSKEMPIClient
     from sabueso.tools.db.stringdb import FixtureStringClient
     from sabueso.tools.db.unichem import FixtureUniChemClient
@@ -226,6 +227,8 @@ def fixture_cards() -> List[dict]:
             resolver=resolver,
             oma={},
             oma_client=FixtureOMAClient(data),
+            signor=True,
+            signor_client=FixtureSignorClient(data),
             structures=["1HTI", "1KLG", "4UNK"],
             chembl={},
             chembl_client=chembl,

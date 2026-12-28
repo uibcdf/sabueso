@@ -21,7 +21,8 @@ _DECEMBER = (
 )
 _VCV = ("annotations.variant_references", "ClinVar VCV")
 _RHEA = ("reaction", "Rhea")
-_ADDITIONS = _DECEMBER + (_VCV, _RHEA)
+_SIGNOR = ("annotations.regulatory_relations", "SIGNOR")
+_ADDITIONS = _DECEMBER + (_VCV, _RHEA, _SIGNOR)
 _FIRST_LATER = next(
     i for i, (_, source, _) in enumerate(_ENRICHMENTS) if source == "PHI-base"
 )
@@ -33,10 +34,9 @@ def _catalogue_size(original):
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise StorageError("Malformed saved knowledge-state catalogue.")
     keys = [(row.get("area"), row.get("source")) for row in rows]
-    if _RHEA in keys:
-        return len(_ADDITIONS)
-    if _VCV in keys:
-        return len(_DECEMBER) + 1
+    for area in reversed(_ADDITIONS[len(_DECEMBER) :]):
+        if area in keys:
+            return _ADDITIONS.index(area) + 1
     return len(_DECEMBER) if any(key in _DECEMBER for key in keys) else 0
 
 
@@ -66,7 +66,7 @@ def _snapshot(card, *, size=len(_ADDITIONS), reader=_v1_knowledge_state):
         if basis["basis"] == "selected_field":
             _selected_limits(card, row, basis)
     reports = card.quality.get("enrichments") or []
-    for area in (_VCV, _RHEA):
+    for area in _ADDITIONS[len(_DECEMBER) :]:
         if any(report.get("source") == area[1] for report in reports):
             size = max(size, _ADDITIONS.index(area) + 1)
     if not size or card.meta.get("entity_type") != "protein":

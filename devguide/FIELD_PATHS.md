@@ -1,5 +1,13 @@
 # Sabueso — Canonical Field Paths
 
+On protein Cards, `annotations.regulatory_relations` retains the
+[ordered SIGNOR rows](SCHEMA.md#signor-regulatory-relations) and their
+assertion IDs. The getters compute the query role, taxon context and
+incoming activity subset from each occurrence.
+The request records `quality.enrichments[].requested_organism`.
+On a supplied snapshot, `source_assertion_store[].source_metadata.snapshot_receipt`
+includes `native_format` and `records_key`.
+
 On ChEMBL activity assertions, the optional
 `source_assertion_store[].source_metadata.chembl_document` keeps the
 [article identifiers](SCHEMA.md#measurement-article-identifiers) for
@@ -214,6 +222,7 @@ Existing comparative values, original scientific rules and saved pins are unchan
 - `annotations.catalytic_activity` (list of `{reaction, ec_number, rhea_id, molecule?, cross_references?, physiological_reactions?}` with [reaction-specific support](SCHEMA.md#uniprot-catalytic-references))
 - `annotations.enzyme_kinetics` (SABIO-RK entries, each with experimental construct, reaction, parameters, conditions and publication)
 - `annotations.enzyme_modulators` (BRENDA inhibitor and activator records with [shared references](SCHEMA.md#enzyme-modulators))
+- `annotations.regulatory_relations` (SIGNOR regulator and target, declared effect, mechanism, native context, publication pointer and row index)
 - `annotations.q_biolip_sites` (Q-BioLiP assembly interactions with ligand instances, relevance flags and separate provider and PDB residue lists)
 - `annotations.road_sites` (ROAD sites with ligand, binding and functional residues on the source PDB axes, ions, geometric class, resolution and distance quantities)
 - `annotations.pathway`

@@ -1,5 +1,25 @@
 # Sabueso — Card Schema Notes
 
+## SIGNOR regulatory relations
+
+Unpublished 0.3.15 adds `annotations.regulatory_relations` to UniProt
+protein Cards on an explicit [SIGNOR request](SOURCE_ACCESS.md#signor-regulatory-relations).
+The field stores one projected row per occurrence, including equal rows
+with different zero-based indices. Regulator and target retain the native
+name, type, identifier, database, complex and modification context.
+The requested organism is an integer.
+The reported taxon and score stay literal. The direct flag is true,
+false or null for a blank flag. Each assertion stores all 28 native
+columns by name. Its record ID binds the accession, request taxon, row
+index, relation ID and SHA-256 of the received TSV. Metadata locates the
+row and retains that digest. The request records `requested_organism`,
+`count` and `checksum` in `quality.enrichments`. A supplied snapshot
+keeps its original receipt including `native_format` and `records_key`.
+
+The two property readings use the same field. The activity subset is
+computed locally. Previous Cards acquire this field only on request.
+Saved coverage remains readable with the complete earlier catalogues.
+
 ## Measurement article identifiers
 
 Unpublished 0.3.15 adds optional `source_metadata.chembl_document` to

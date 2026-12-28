@@ -2,12 +2,18 @@
 
 from dataclasses import replace
 
-from .molecular_properties import PropertyAnswer, _activity_regulation
+from .molecular_properties import (
+    PropertyAnswer,
+    _activity_regulation,
+    _regulatory_relations,
+)
 
 RULE = "protein_enzyme_activity@1"
+WITH_SIGNOR = "protein_enzyme_activity@2"
 KEY = "enzyme_activity"
 CATEGORIES = (
     "regulation",
+    "activity_regulator",
     "inhibitor",
     "activator",
     "mutation",
@@ -21,6 +27,13 @@ def _sections(card, pin, readings):
     from .effect_properties import read_effect
 
     yield "activity_regulation", _activity_regulation(card, pin, cite=True)
+    if card.get("annotations.regulatory_relations") is not None or any(
+        r.get("source") == "SIGNOR" for r in card.quality.get("enrichments", ())
+    ):
+        yield (
+            "activity_regulators",
+            _regulatory_relations(card, pin, cite=True, activity_only=True),
+        )
     for key in (
         "ligand_effects",
         "mutation_effects",
@@ -35,6 +48,8 @@ def _select(key, item):
     """Keep the parent observation intact and make the basis of inclusion explicit."""
     if key == "activity_regulation":
         return "regulation", "regulatory_statement"
+    if key == "activity_regulators":
+        return "activity_regulator", "protein_activity"
     if key == "ligand_effects":
         return item["role"], item["effect_scope"]
     if key == "mutation_effects":
@@ -152,5 +167,5 @@ def read(card, pin, readings, *, cite):
         status=status,
         coverage=coverage,
         binding=binding,
-        selection_rule=RULE,
+        selection_rule=WITH_SIGNOR if "activity_regulators" in sections else RULE,
     )

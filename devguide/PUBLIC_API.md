@@ -54,6 +54,11 @@ rebuilds from the recorded source requests under the existing
   `proteins.enzyme_activity_table`. The optional `category` filter operates
   on local observations. The original answers retain section coverage,
   citations, variables and placements for each selected copy.
+- [SIGNOR relations](../docs/content/user/bioactivities.md#who-regulates-the-activity-of-this-protein)
+  use `signor=True` on a UniProt Card. Read `regulatory_relations` or
+  `activity_regulators` through `get` or `proteins`. Both properties
+  use the same explicit request in direct queries and incremental
+  enrichment. The activity table accepts `category="activity_regulator"`.
 - [Active and binding sites](../docs/content/user/sites_and_interfaces.md#which-sites-ligands-and-changes-are-reported-for-a-protein)
   are separate positional properties. Use `annotated_active_sites=True`
   or `deck.proteins.annotated_active_sites()` for catalytic annotations.

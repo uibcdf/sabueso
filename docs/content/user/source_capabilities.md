@@ -99,7 +99,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |
 | [SABIO-RK](https://sabiork.h-its.org/) | 1 / 1 | `sabio_rk` | 0 / 0 |
 | [SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) | 1 / 1 | none declared | 0 / 1 |
-| [SIGNOR](https://signor.uniroma2.it/) | 1 / 1 | none declared | 3 / 0 |
+| [SIGNOR](https://signor.uniroma2.it/) | 1 / 2 | `signor` | 3 / 0 |
 | [SKEMPI 2.0](https://life.bsc.es/pid/skempi2/) | 1 / 1 | `skempi` | 0 / 0 |
 | [STRING](https://string-db.org/) | 1 / 0 | `string` | 0 / 0 |
 | [SWISS-MODEL Repository](https://swissmodel.expasy.org/repository) | 1 / 1 | none declared | 1 / 0 |
@@ -107,7 +107,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [TTD (Therapeutic Target Database)](https://ttd.idrblab.cn/) | 1 / 1 | none declared | 0 / 1 |
 | [UniChem](https://www.ebi.ac.uk/unichem/) | 1 / 0 | none declared | 0 / 0 |
 | [UniParc (UniProt Archive)](https://www.uniprot.org/help/uniparc) | 1 / 1 | none declared | 3 / 0 |
-| [UniProtKB](https://www.uniprot.org/) | 7 / 3 | none declared | 24 / 0 |
+| [UniProtKB](https://www.uniprot.org/) | 7 / 3 | none declared | 25 / 0 |
 | [UniRef (UniProt)](https://www.uniprot.org/help/uniref) | 1 / 1 | `uniref` | 0 / 0 |
 | [VEuPathDB gene identifiers](https://veupathdb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
 | [WikiPathways](https://www.wikipathways.org/) | 1 / 1 | none declared | 1 / 0 |

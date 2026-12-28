@@ -137,6 +137,20 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
             "explicit_only": True,
             "entity_types": ("protein",),
         },
+        *[
+            {
+                "path": path,
+                "filled_by": "signor",
+                "explicit_only": True,
+                "entity_types": ("protein",),
+            }
+            for path in (
+                "annotations.regulatory_relations",
+                "quality.enrichments[].requested_organism",
+                "source_assertion_store[].source_metadata.snapshot_receipt.native_format",
+                "source_assertion_store[].source_metadata.snapshot_receipt.records_key",
+            )
+        ],
         {
             "path": "annotations.enzyme_modulators",
             "filled_by": "brenda",

@@ -16,6 +16,8 @@ ACCESSION = re.compile(
 )
 RELATION = re.compile(r"SIGNOR-[1-9][0-9]*\Z")
 NO_RESULTS = "No result found."
+ORGANISMS = (9606, 10090, 10116)
+FIELD = "annotations.regulatory_relations"
 COLUMNS = (
     "ENTITYA",
     "TYPEA",
@@ -58,7 +60,7 @@ def organism(taxon_id):
     if (
         not isinstance(taxon_id, int)
         or isinstance(taxon_id, bool)
-        or taxon_id not in (9606, 10090, 10116)
+        or taxon_id not in ORGANISMS
     ):
         raise ConnectorError(
             "SIGNOR organism requests support only 9606, 10090 and 10116."
@@ -81,8 +83,8 @@ def parse_relations(text, identifier):
     row skipping, query expansion, score interpretation or taxonomy reassignment.
     """
     identifier = accession(identifier)
-    if not isinstance(text, str):
-        raise ConnectorError("SIGNOR requires original native TSV text.")
+    if not isinstance(text, str) or not text:
+        raise ConnectorError("SIGNOR requires a nonempty native response.")
     if text == NO_RESULTS:
         return []
     rows = []
@@ -132,8 +134,7 @@ def parse_relations(text, identifier):
     return rows
 
 
-def map_relations(envelope):
-    """Retain independent native causal rows, roles, support and original source scope."""
+def _validated_rows(envelope):
     if (
         not isinstance(envelope, dict)
         or envelope.get("source") != "SIGNOR"
@@ -153,13 +154,23 @@ def map_relations(envelope):
     response_hash = (
         "sha256:" + hashlib.sha256(envelope["record"].encode("utf-8")).hexdigest()
     )
+    return query, rows, response_hash
+
+
+def _record_id(query, index, relation, response_hash):
+    return f"{query['accession']}:{query['requested_organism']}:{index}:{relation}:{response_hash}"
+
+
+def map_relations(envelope):
+    """Retain independent native causal rows, roles, support and original source scope."""
+    query, rows, response_hash = _validated_rows(envelope)
     out = []
     for index, row in enumerate(rows):
         assertion = make_source_assertion(
             "signaling.causal_relations.signor",
             deepcopy(row["fields"]),
             "SIGNOR",
-            f"{query['accession']}:{query['requested_organism']}:{index}:{row['fields']['SIGNOR_ID']}:{response_hash}",
+            _record_id(query, index, row["fields"]["SIGNOR_ID"], response_hash),
             envelope.get("retrieved_at"),
             subject_ref=f"signor:uniprot:{query['accession']}",
         )
@@ -188,3 +199,101 @@ def map_relations(envelope):
             )
         out.append(assertion)
     return out
+
+
+def _participant(fields, side):
+    return {
+        "name": fields["ENTITY" + side],
+        "type": fields["TYPE" + side],
+        "id": fields["ID" + side],
+        "database": fields["DATABASE" + side],
+        "complex_id": fields["MODULATOR_COMPLEX" if side == "A" else "TARGET_COMPLEX"],
+        "modification": fields["MODIFICATION" + side],
+        "modification_sequence": fields["MOD" + side + "SEQ"],
+    }
+
+
+def _project(fields, index, organism):
+    """Keep native occurrences distinct even when every scientific column repeats."""
+    return {
+        "row_index": index,
+        "relation_id": fields["SIGNOR_ID"],
+        "requested_organism": organism,
+        "taxon_id": fields["TAX_ID"],
+        "regulator": _participant(fields, "A"),
+        "target": _participant(fields, "B"),
+        "effect": fields["EFFECT"],
+        "mechanism": fields["MECHANISM"],
+        "residue": fields["RESIDUE"],
+        "sequence_context": fields["SEQUENCE"],
+        "cell": fields["CELL_DATA"],
+        "tissue": fields["TISSUE_DATA"],
+        "direct": {"t": True, "f": False, "": None}[fields["DIRECT"]],
+        "publication_pointer": fields["PMID"],
+        "score": fields["SCORE"],
+    }
+
+
+def map_regulatory_relations(envelope):
+    """Attach a compact projection with the complete native row behind each item."""
+    query, rows, response_hash = _validated_rows(envelope)
+    assertions = []
+    for index, row in enumerate(rows):
+        fields = row["fields"]
+        assertion = make_source_assertion(
+            FIELD,
+            fields,
+            "SIGNOR",
+            _record_id(query, index, fields["SIGNOR_ID"], response_hash),
+            envelope.get("retrieved_at"),
+            subject_ref=f"uniprot:{query['accession']}",
+        )
+        assertion["normalized_value"] = _project(
+            fields, index, query["requested_organism"]
+        )
+        assertion["source_metadata"] = {
+            "record_path": f"rows[{index}]",
+            "response_hash": response_hash,
+        }
+        if "snapshot_receipt" in envelope:
+            assertion["source_metadata"]["snapshot_receipt"] = deepcopy(
+                envelope["snapshot_receipt"]
+            )
+        assertions.append(assertion)
+    return {
+        "fields": {FIELD: [a["normalized_value"] for a in assertions]}
+        if assertions
+        else {},
+        "field_source_assertions": {FIELD: [a["id"] for a in assertions]}
+        if assertions
+        else {},
+        "source_assertions": assertions,
+        "relationships": [],
+    }
+
+
+def project_occurrence(assertion, accession, taxon, index, checksum):
+    """Rebuild one selected occurrence on its original request and response axis."""
+    row = assertion["asserted_value"]
+    metadata = assertion.get("source_metadata")
+    digest = f"sha256:{checksum}"
+    if (
+        assertion.get("subject_ref") != f"uniprot:{accession}"
+        or assertion["source"].get("name") != "SIGNOR"
+        or not isinstance(metadata, dict)
+        or metadata.get("response_hash") != digest
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+        or metadata.get("record_path") != f"rows[{index}]"
+        or set(row) != set(COLUMNS)
+        or any(not isinstance(value, str) for value in row.values())
+        or row["DIRECT"] not in ("t", "f", "")
+        or assertion["source"].get("record_id")
+        != _record_id(
+            {"accession": accession, "requested_organism": taxon},
+            index,
+            row["SIGNOR_ID"],
+            digest,
+        )
+    ):
+        return None
+    return _project(row, index, taxon)

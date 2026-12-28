@@ -114,6 +114,7 @@ class ProteinLookup:
         chembl_client=None,
         bindingdb_client=None,
         skempi_client=None,
+        signor_client=None,
         unichem_client=None,
     ):
         self.msm = msm
@@ -135,9 +136,16 @@ class ProteinLookup:
         self._interface_cards = {}
         self._effects = cache(self._effect_answers)
         self.skempi_client = skempi_client
+        self.signor_client = signor_client
         self._effect_keys = set(keys).intersection(
             REPORTS
-            | {"kinetic_participants", "interface_mutations", "reaction_participants"}
+            | {
+                "kinetic_participants",
+                "interface_mutations",
+                "reaction_participants",
+                "regulatory_relations",
+                "activity_regulators",
+            }
         )
         if self._effect_keys:
             self._effect_keys.update(

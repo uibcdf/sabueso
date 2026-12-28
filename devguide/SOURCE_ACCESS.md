@@ -18,6 +18,30 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## SIGNOR regulatory relations
+
+The [protein enricher](../sabueso/enrichers/signor.py) runs only on
+request. It takes the primary UniProt accession and the entry's taxon.
+It records an unsupported taxon as `not_applicable` before constructing
+a client. The [native reader](sources/NATIVE_ACCESS_REFERENCE.md)
+checks the received headerless TSV. If an injected client declares the
+source, kind or query, require an exact match even for the literal
+`No result found.` marker. A zero-byte body is a failed lookup.
+Retain the number of received rows and the SHA-256 of the decoded TSV
+encoded as UTF-8. On gzip snapshots the original file digest stays in
+the snapshot receipt.
+
+The [projection](../sabueso/mappings/signor.py) stores each native
+declaration in its own assertion. The [property reader](../sabueso/core/regulatory_relations.py)
+checks the source, request, digest, row index, relation, assertion ID
+and projected values. A lost row makes remaining observations partial.
+If the filter has no supported matches and support is incomplete the
+answer is unavailable. Only the [explicit activity subset](DECISIONS.md#select-explicit-activity-statements-on-the-regulated-side-2026-12-27)
+joins the enzyme activity reading. A named chemical retains its source
+namespace and role. No secondary network request follows a participant
+or a publication. Use the [public API](../docs/content/user/bioactivities.md#who-regulates-the-activity-of-this-protein)
+to read both directions, the matching subset and the table.
+
 ## Rhea reactions
 
 `sabueso.tools.db.rhea.get_reaction(identifier, client=None)` reads one

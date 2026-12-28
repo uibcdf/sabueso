@@ -405,7 +405,8 @@ and unknown scientific revisions stay explicit.
   and native completeness are unstated. The exact `No result found.` marker is
   a query declaration, distinct from HTTP failure and biological absence. No
   identity merge, complex expansion, generic binding/experimental class, sequence
-  projection, linked acquisition or automatic card intake is added. Data are CC BY 4.0.
+  projection or linked acquisition is added. The [optional protein enricher](../SOURCE_ACCESS.md#signor-regulatory-relations)
+  uses `map_regulatory_relations` on the same response. Data are CC BY 4.0.
 - `sabueso.tools.db.appris.get_gene_annotations(identifier, client=None)` reads one
   exact unversioned human ENSG gene through the provider-default JSON exporter.
   Online, fixture and query-bound JSON/gzip snapshot clients retain all native rows.

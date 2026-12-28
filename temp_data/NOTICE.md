@@ -1,5 +1,16 @@
 # Test fixtures: sources, versions and licences
 
+## UniProt reference for SIGNOR activity statements
+
+`signor/uniprot/P31749.json` is the original public
+[UniProtKB P31749 response](https://rest.uniprot.org/uniprotkb/P31749.json)
+obtained on 2026-12-28 UTC, entry version 275 and sequence version 2.
+Credit the UniProt Consortium under [CC BY 4.0](https://www.uniprot.org/help/license).
+The 234233 bytes have SHA-256
+`e65f4adc4e265658bfc3b1987102667de5dc5e92b951e72a34992009d8b1bd34`.
+This reference supplies the accession and taxon for the independently
+captured SIGNOR rows listed below.
+
 ## Rhea reactions and ChEBI participant records
 
 The public responses in `rhea/` were obtained on 2026-12-16 UTC.
@@ -258,6 +269,9 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `signor/uniprot/P31749.json` | [UniProt reference for SIGNOR activity statements](#uniprot-reference-for-signor-activity-statements) | Entry 275, sequence 2 | 2026-12-28 UTC | CC BY 4.0, UniProt Consortium |
+| `rcsb_ligand_limits/rcsb/4W55.json`, `rcsb_ligand_limits/rcsb/1U19.json` | [Deposited ligand limits](#deposited-ligand-limits), RCSB GraphQL entries | 4W55 1.6, 1U19 2.2 | 2026-12-27 UTC | CC0 1.0, RCSB PDB, wwPDB and depositors |
+| `rcsb_ligand_limits/pdb_ccd/3H0.json`, `rcsb_ligand_limits/pdb_ccd/EPE.json`, `rcsb_ligand_limits/pdb_ccd/RET.json`, `rcsb_ligand_limits/pdb_ccd/PLM.json`, `rcsb_ligand_limits/pdb_ccd/SO4.json`, `rcsb_ligand_limits/pdb_ccd/POV.json` | [Deposited ligand limits](#deposited-ligand-limits), original RCSB component records | Individual revisions in the responses | 2026-12-27 UTC | CC0 1.0, RCSB PDB and wwPDB CCD |
 | `rhea/1*.json` | Original [Rhea reactions](#rhea-reactions-and-chebi-participant-records) | 2026_04 | 2026-12-16 UTC | CC BY 4.0, Rhea, SIB Swiss Institute of Bioinformatics |
 | `rhea/chebi-*.json`, `rhea/chebi/compounds.json` | ChEBI participants and [conjugate acid projections](#tctim-comparison-with-conjugate-acids-and-tested-forms) | ChEBI 2.0 API | 2026-12-16 UTC | CC BY 4.0, ChEBI, EMBL-EBI |
 | `rhea/chembl/molecules.json` | [ChEMBL tested-form projection](#tctim-comparison-with-conjugate-acids-and-tested-forms) | ChEMBL 37 | 2026-12-16 UTC | **CC BY-SA 3.0**, ChEMBL, EMBL-EBI |

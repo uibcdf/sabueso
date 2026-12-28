@@ -3,7 +3,7 @@ from sabueso._private.argdigest._shared import refuse
 
 def digest_activity_reading(activity_reading, caller=None):
     """Detailed enzyme_activity answers from a single query, including empty cells."""
-    from sabueso.core.enzyme_activity import KEY, RULE
+    from sabueso.core.enzyme_activity import KEY, RULE, WITH_SIGNOR
     from sabueso.core.molecular_properties import PropertyAnswer
 
     answers = (
@@ -14,7 +14,10 @@ def digest_activity_reading(activity_reading, caller=None):
     if all(
         isinstance(answer, PropertyAnswer)
         and answer.property_name == KEY
-        and (not answer.value or (answer.selection_rule == RULE and answer.subject_ref))
+        and (
+            not answer.value
+            or (answer.selection_rule in (RULE, WITH_SIGNOR) and answer.subject_ref)
+        )
         for answer in answers
     ):
         return activity_reading

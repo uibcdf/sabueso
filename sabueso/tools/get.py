@@ -71,6 +71,7 @@ def _options(
     bigsoldb_client,
     pdbe_kb_client,
     brenda_client,
+    signor_client,
     road_client,
     q_biolip_client,
     sabio_rk_client,
@@ -394,6 +395,7 @@ def get(
     temperature=None,
     pdbe_kb_client=None,
     brenda_client=None,
+    signor_client=None,
     road_client=None,
     q_biolip_client=None,
     sabio_rk_client=None,
@@ -418,6 +420,8 @@ def get(
     and chemical_check in the detailed binding for the scope of that link.
     Request interface_mutations for paired SKEMPI interface measurements.
     Request enzyme_modulators to read BRENDA roles after protein identification.
+    Request regulatory_relations or activity_regulators for SIGNOR once
+    the primary UniProt accession and a supported organism are known.
     Inhibitors and activators request BRENDA and ChEMBL. Ligand measurements
     and affinities request ChEMBL and BindingDB with identity lookups.
     Binding sites request PDBe-KB and the UniProt annotations. Use reported_sites
@@ -463,6 +467,7 @@ def get(
         bigsoldb_client,
         pdbe_kb_client,
         brenda_client,
+        signor_client,
         road_client,
         q_biolip_client,
         sabio_rk_client,
@@ -476,6 +481,7 @@ def get(
 
     effect_options = dict(
         keys=keys,
+        signor_client=signor_client,
         rhea_client=rhea_client,
         ligand_deck=check_ligand_deck(ligand_deck, keys),
         chembl_client=chembl_client,

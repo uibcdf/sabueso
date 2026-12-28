@@ -153,7 +153,15 @@ def test_public_alias_intake_keeps_both_dated_requests_in_its_explanation():
         r
         for r in state["rows"]
         if r["source"]
-        not in {"BRENDA", "SABIO-RK", "ROAD", "Q-BioLiP", "ClinVar VCV", "Rhea"}
+        not in {
+            "BRENDA",
+            "SABIO-RK",
+            "ROAD",
+            "Q-BioLiP",
+            "ClinVar VCV",
+            "Rhea",
+            "SIGNOR",
+        }
     ] == original["rows"]
     assert expected_state(card, original) == original
     assert all(row["status"] == "added" for row in explanation["annotation_requests"])

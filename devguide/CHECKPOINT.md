@@ -1,5 +1,36 @@
 # Sabueso — Checkpoint
 
+## SIGNOR activity regulators
+
+The [two protein properties](../docs/content/user/bioactivities.md#who-regulates-the-activity-of-this-protein)
+share an [explicit source request](SOURCE_ACCESS.md#signor-regulatory-relations).
+The [AKT1 control](../tests/core/test_regulatory_relations_offline.py)
+uses UniProt P31749 entry 275 and the original 456-row SIGNOR response
+for 9606. The query protein is the regulator in 330 rows, the target
+in 124 and both in two. Of 71 incoming statements explicitly about
+activity, 45 match the requested taxon, 14 report another taxon,
+eight have in-vitro context and four lack a taxon. The selected 30
+increases and 15 decreases include 31 direct and 14 indirect statements.
+Three rows specify a complex alongside the named regulator.
+See the [selection rule](DECISIONS.md#select-explicit-activity-statements-on-the-regulated-side-2026-12-27).
+
+P60174 retains one incoming quantity statement and two outgoing
+relations. Its activity subset is empty. P52270 and both copies in
+1TCD leave SIGNOR unqueried with the taxon restriction recorded.
+The [native reader](../tests/tools/test_signor_offline.py) rejects
+a zero-byte response and an injected empty declaration for another
+request. The original SIGNOR responses were replayed locally. The
+[UniProt control](../temp_data/NOTICE.md#uniprot-reference-for-signor-activity-statements)
+was retrieved separately.
+
+On 2026-12-27 the targeted Linux Python 3.14 runs passed 666 distinct
+offline tests across 30 modules after correcting the field index
+and the fixture notice. The final focused run passed 123 tests. Checks
+covered saved catalogues, JSON and SQLite reopening, incremental requests,
+pruning, refresh and replay with sockets blocked. Strict HTML and the
+repository gates passed. The shared data check verified 20 bundles with
+672 payload files. The fixture check verified 206 repository inputs.
+
 ## Reviewed site effects and exact records
 
 The [record selectors](../docs/content/user/bioactivities.md#link-a-passage-to-a-measurement-or-change)

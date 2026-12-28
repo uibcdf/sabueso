@@ -1083,6 +1083,14 @@ class ProteinQueries(_FamilyQueries):
         """Read the full functional report for each protein."""
         return self._get("functional_effects", options)
 
+    def regulatory_relations(self, **options):
+        """Read both sides and native context of retained SIGNOR relations."""
+        return self._get("regulatory_relations", options)
+
+    def activity_regulators(self, **options):
+        """Read incoming SIGNOR activity changes in the protein's taxon."""
+        return self._get("activity_regulators", options)
+
     def activity_regulation(self, **options):
         """Read statements about activity regulation with their molecule scope."""
         return self._get("activity_regulation", options)

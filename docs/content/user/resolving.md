@@ -298,6 +298,7 @@ These are source observations and can describe overlapping sites.
 | Request to `enrich` | Scope to add when missing |
 | --- | --- |
 | `canonical_sequence`, `mutation_effects`, `sequence_changes`, `annotated_binding_sites`, `annotated_active_sites`, `catalytic_activity`, `activity_regulation` | Already covered by the UniProt reading, including possible omissions |
+| [`regulatory_relations`, `activity_regulators`](bioactivities.md#who-regulates-the-activity-of-this-protein) | SIGNOR for the UniProt accession and its supported organism, also available through `signor=True` |
 | `binding_sites`, `site_mutations` | PDBe-KB ligand sites |
 | `binding_affinities`, `ligand_measurements` | ChEMBL and BindingDB with molecule links |
 | `reported_ligands` | PDBe-KB and both assay sources |

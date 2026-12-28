@@ -3536,13 +3536,14 @@
    "licence": "CC BY 4.0, under the official SIGNOR 4.0 data statement.",
    "module": [
     "sabueso.tools.db.signor",
-    "sabueso.mappings.signor"
+    "sabueso.mappings.signor",
+    "sabueso.enrichers.signor"
    ],
    "links": [
     "https://signor.uniroma2.it/APIs.php",
     "https://signor.uniroma2.it/documentation/"
    ],
-   "note": "Direct access only. Headerless 28-field order and optional empty trailing field are qualified; all rows keep original text and query participant roles. Requested organism is separate from native taxonomy, which can include other species, blank or in-vitro -1. Native DIRECT flags and scores do not establish physical binding, probability or MOLI Evidence. Residue/sequence context is unprojected; scientific revisions and completeness remain unknown. No network/pathway expansion, linked publications or automatic card intake.",
+   "note": "Direct access and explicit signor=True protein enrichment retain native rows and roles. The activity_regulators getter selects explicit incoming activity changes for the matching taxon. Other species, missing taxa and in-vitro -1 remain visible in regulatory_relations. DIRECT and score remain source statements. Sequence placement, physical binding, catalytic interpretation, pathway expansion and article acquisition are outside scope.",
    "terms": {
     "source_names": [
      "SIGNOR"
@@ -7165,6 +7166,7 @@
      "sabueso.tools.db.signor.get_relations"
     ],
     "mapping_functions": [
+     "sabueso.mappings.signor.map_regulatory_relations",
      "sabueso.mappings.signor.map_relations"
     ],
     "client_classes": [
@@ -7172,7 +7174,15 @@
      "sabueso.tools.db.signor.OnlineSignorClient",
      "sabueso.tools.db.signor.SnapshotSignorClient"
     ],
-    "declared_enrichers": [],
+    "declared_enrichers": [
+     {
+      "option": "signor",
+      "entity_type": "protein",
+      "areas": [
+       "annotations.regulatory_relations"
+      ]
+     }
+    ],
     "recovery_inputs": {
      "repository": [
       "temp_data/signor/relations__P31749__10090.tsv",
@@ -7495,6 +7505,7 @@
      "repository": [
       "temp_data/frozen_cards/schema_0.3.13__P60174.json",
       "temp_data/frozen_cards/schema_0.3.14__P60174.json",
+      "temp_data/signor/uniprot/P31749.json",
       "temp_data/unisave/P52270.json",
       "temp_data/unisave/P52270.v119.txt",
       "temp_data/unisave/P52270.v120.txt",

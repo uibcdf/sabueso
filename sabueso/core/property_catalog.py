@@ -106,12 +106,18 @@ def _protein(name, info):
         info["requirements"].append(
             "Retain the kinetic records and a curated comparison."
         )
+    if name in {"regulatory_relations", "activity_regulators"}:
+        info["requirements"].append(
+            "SIGNOR requires a primary UniProt accession with taxon 9606, 10090 or 10116."
+        )
     if name == "enzyme_activity":
-        sources.append("Literature")
+        sources.extend(("Literature", SOURCES["signor"]))
+        info["additional_sources"][SOURCES["signor"]] = "signor"
         info["additional_sources"][SOURCES["clinvar_records"]] = "clinvar_records"
         info["additional_sources"][SOURCES["bindingdb"]] = "bindingdb"
         info["requirements"].append(
             "Select kinetic_participants or enzyme_kinetics explicitly for SABIO-RK. "
+            "Select activity_regulators or regulatory_relations for SIGNOR. "
             "Catalytic comparisons and deposited site claims require local curation. "
             "A mutation mentioning activity does not specify its direction."
         )

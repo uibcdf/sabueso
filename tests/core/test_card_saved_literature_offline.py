@@ -284,7 +284,7 @@ def current_rows_from_original(wire):
     """A new view of an SDK202 protein must retain every original row in order."""
     rows = list(wire["coverage"]["rows"])
     if wire["context"]["profile"] == "protein":
-        # The SDK202 Cards predate these six sources. None was queried.
+        # The SDK202 Cards predate these sources. None was queried.
         at = next(i for i, row in enumerate(rows) if row["source"] == "PHI-base")
         rows[at:at] = [
             dict(
@@ -302,6 +302,7 @@ def current_rows_from_original(wire):
                 ("annotations.enzyme_kinetics", "SABIO-RK"),
                 ("annotations.variant_references", "ClinVar VCV"),
                 ("reaction", "Rhea"),
+                ("annotations.regulatory_relations", "SIGNOR"),
             )
         ]
     return rows

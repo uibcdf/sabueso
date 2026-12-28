@@ -129,7 +129,8 @@ within the query, including repeated copies of that protein.
 | --- | --- |
 | `mutation_effects`, `catalytic_activity`, `activity_regulation` | None |
 | `inhibitors`, `activators` | ChEMBL and BRENDA |
-| [`enzyme_activity`](bioactivities.md#filter-enzyme-activity-records) | ChEMBL, BRENDA and PDBe-KB ligand sites. Add `kinetic_participants=True` explicitly for SABIO-RK. |
+| [`enzyme_activity`](bioactivities.md#filter-enzyme-activity-records) | ChEMBL, BRENDA and PDBe-KB ligand sites. Add `kinetic_participants=True` for SABIO-RK or `activity_regulators=True` for SIGNOR. |
+| [`regulatory_relations`, `activity_regulators`](bioactivities.md#who-regulates-the-activity-of-this-protein) | One SIGNOR lookup per identified protein for human, mouse or rat. Both properties share the response. |
 | [`ligand_effects`](bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator) | ChEMBL, BRENDA and PDBe-KB ligand sites |
 | `ligand_measurements`, `binding_affinities` | ChEMBL and BindingDB, including UniChem lookups for BindingDB identities |
 | `reported_ligands` | The assay sources above and PDBe-KB ligand sites |

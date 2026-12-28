@@ -486,7 +486,9 @@ query `{"accession": "<id>", "requested_organism": 9606}` and unknown revision.
 It reads native TSV/gzip directly because generic TSV snapshots require headers;
 no header is inserted and no first row is lost. Optional SHA-256 checks original
 bytes before decompression. Metadata stays caller-declared without remote credit.
-No network/pathway expansion, linked publication/sequence query or card enrichment.
+No pathway expansion or linked publication or sequence query occurs.
+The [optional protein enricher](../SOURCE_ACCESS.md#signor-regulatory-relations)
+uses this reader for the taxon of the verified UniProt accession.
 
 Development APPRIS uses `gene_annotations(identifier)` on `OnlineApprisClient`,
 `FixtureApprisClient` and `SnapshotApprisClient`. `get_gene_annotations` requires

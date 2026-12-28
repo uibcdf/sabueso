@@ -14,7 +14,7 @@ from .tables import (
     _unique,
 )
 
-RULE = "protein_enzyme_activity_table@1"
+RULE = "protein_enzyme_activity_table@2"
 
 
 def _observations(items):
@@ -109,6 +109,10 @@ def _statement(item, effect):
     change = effect.get("mutation") or {}
     doc = item.get("document") or {}
     evidence = [e for s in item.get("support", ()) for e in s["eco"]]
+    regulation = item if item["category"] == "activity_regulator" else {}
+    regulator = regulation.get("regulator", {})
+    target = regulation.get("target", {})
+    pointer = regulation.get("publication_pointer", "")
     return {
         "category": item["category"],
         "effect_scope": item["effect_scope"],
@@ -125,6 +129,23 @@ def _statement(item, effect):
         "name": item.get("name"),
         "enzyme_id": item.get("enzyme_id"),
         "role_id": item.get("role_id"),
+        "relation_id": regulation.get("relation_id"),
+        "regulator": regulator.get("name"),
+        "regulator_type": regulator.get("type"),
+        "regulator_database": regulator.get("database"),
+        "regulator_id": regulator.get("id"),
+        "regulator_complex": regulator.get("complex_id"),
+        "regulator_modification": regulator.get("modification"),
+        "target_complex": target.get("complex_id"),
+        "target_modification": target.get("modification"),
+        "cell": regulation.get("cell"),
+        "tissue": regulation.get("tissue"),
+        "effect": regulation.get("effect"),
+        "mechanism": regulation.get("mechanism"),
+        "direct": regulation.get("direct"),
+        "reported_taxon": regulation.get("taxon_id"),
+        "reported_residue": regulation.get("residue"),
+        "publication_pointer": regulation.get("publication_pointer"),
         "description": claim.get("text")
         or annotation.get("description")
         or item.get("text"),
@@ -158,6 +179,7 @@ def _statement(item, effect):
             [
                 doc.get("pubmed"),
                 item.get("pubmed_id"),
+                pointer if pointer.isascii() and pointer.isdecimal() else None,
                 *(
                     e.get("id")
                     for e in [*evidence, *item.get("eco", [])]
@@ -217,7 +239,7 @@ def enzyme_activity_table(
 ) -> list[dict]:
     """Project one detailed enzyme_activity answer or column into flat rows.
 
-    Select regulation, inhibitor, activator, mutation, kinetics, comparison or
+    Select regulation, activity_regulator, inhibitor, activator, mutation, kinetics, comparison or
     site_effect. Each kinetic constant appears once, under its explicit role
     when assigned, otherwise under kinetics. Variables remain experimental
     conditions. Use activity_index to recover the complete source context.

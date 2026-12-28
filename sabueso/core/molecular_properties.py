@@ -427,6 +427,12 @@ def _card_annotation_list(card, pin, *, cite, path):
     return answer
 
 
+def _regulatory_relations(card, pin, *, cite, activity_only=False):
+    from .regulatory_relations import read
+
+    return read(card, pin, cite=cite, activity_only=activity_only)
+
+
 def _activity_regulation(card, pin, *, cite):
     """Read declarations by supporting assertion, never by equal text alone."""
     from collections import Counter
@@ -1511,6 +1517,20 @@ PROPERTIES = {
         "BRENDA inhibitor and activator records for this accession, with shared reference IDs.",
         card_types=("protein",),
         shortcut="deck.proteins.enzyme_modulators()",
+        direct=True,
+    ),
+    "regulatory_relations": Property(
+        _regulatory_relations,
+        "SIGNOR relations in either direction, with the original participant and taxon contexts.",
+        card_types=("protein",),
+        shortcut="deck.proteins.regulatory_relations()",
+        direct=True,
+    ),
+    "activity_regulators": Property(
+        partial(_regulatory_relations, activity_only=True),
+        "SIGNOR statements explicitly increasing or decreasing this protein's activity in its taxon.",
+        card_types=("protein",),
+        shortcut="deck.proteins.activity_regulators()",
         direct=True,
     ),
     "activity_regulation": Property(

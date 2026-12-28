@@ -1,5 +1,26 @@
 # Sabueso — Decision Log
 
+## Select explicit activity statements on the regulated side (2026-12-27)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), an explicit
+[SIGNOR request](SOURCE_ACCESS.md#signor-regulatory-relations) captures
+one native table for the resolved UniProt accession and taxon.
+`signor_regulatory_relations@1` retains every supported occurrence
+and identifies the queried protein's side and the observed taxon context.
+`signor_activity_regulators@1` selects only a protein target on side B
+with matching taxon and the exact effect `up-regulates activity` or
+`down-regulates activity`. Keep self relations once and retain repeated
+source rows independently. Both direct and indirect statements qualify.
+
+Use `protein_enzyme_activity@2` for Cards with a SIGNOR request, including
+unsuccessful attempts. Keep `protein_enzyme_activity@1` for earlier scopes.
+`protein_enzyme_activity_table@2` accepts both readings and adds columns
+for the named regulator and the reported context. The new category
+`activity_regulator` has protein activity scope. Physical binding, assay
+potency, catalytic mechanism and placement of a modification each need
+their own support. The rule uses structured fields only. Interpretation
+of sentences remains deferred under [#15](https://git.uibcdf.org/MolI/sabueso/issues/15).
+
 ## Link a reviewed site claim to exact source records (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

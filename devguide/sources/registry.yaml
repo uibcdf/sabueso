@@ -642,9 +642,9 @@ resources:
     reason: Recover headerless native tables without first-row loss, entity merging, direct-binding inference or experimental classification.
     access: One public getData.php GET for an exact base UniProt accession and requested organism 9606/10090/10116 through shared transport; native TSV/gzip fixture/snapshot clients.
     licence: CC BY 4.0, under the official SIGNOR 4.0 data statement.
-    module: [sabueso.tools.db.signor, sabueso.mappings.signor]
+    module: [sabueso.tools.db.signor, sabueso.mappings.signor, sabueso.enrichers.signor]
     links: [https://signor.uniroma2.it/APIs.php, https://signor.uniroma2.it/documentation/]
-    note: Direct access only. Headerless 28-field order and optional empty trailing field are qualified; all rows keep original text and query participant roles. Requested organism is separate from native taxonomy, which can include other species, blank or in-vitro -1. Native DIRECT flags and scores do not establish physical binding, probability or MOLI Evidence. Residue/sequence context is unprojected; scientific revisions and completeness remain unknown. No network/pathway expansion, linked publications or automatic card intake.
+    note: Direct access and explicit signor=True protein enrichment retain native rows and roles. The activity_regulators getter selects explicit incoming activity changes for the matching taxon. Other species, missing taxa and in-vitro -1 remain visible in regulatory_relations. DIRECT and score remain source statements. Sequence placement, physical binding, catalytic interpretation, pathway expansion and article acquisition are outside scope.
     terms:
       source_names: [SIGNOR]
       licence: CC-BY-4.0
