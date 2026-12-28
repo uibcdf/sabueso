@@ -63,6 +63,18 @@ correspondence of the native copies. Matching a sequence yields candidates.
 When a verified coordinate assignment and a supplied UniProt accession
 disagree, the property stays `ambiguous` with reason `conflicting_assignments`.
 
+For [measurements relayed by an entry](bioactivities.md#measurements-relayed-by-a-pdb-entry),
+the direct getter follows the molecule order. Both protein copies in 1SUX
+share one deposited context. Read `sab.get_tile("1SUX")` to inspect the
+entry just once. A UniProt accession alone leaves this property unqueried.
+
+```python
+by_copy = sab.get(
+    "1SUX", selection=[0, 1], deposited_ligand_measurements=True, output="both"
+)
+print(by_copy[0].value, by_copy[0].sources)
+```
+
 ## Protein clues and sequences
 
 ```python

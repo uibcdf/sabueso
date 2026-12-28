@@ -18,6 +18,36 @@ protocols, native fields and qualification limits are maintained in the
 The [registry](sources/registry.yaml) owns source adoption/terms; the
 [fixture delivery inventory](sources/FIXTURE_DELIVERY.md) owns reviewed input delivery.
 
+## RCSB entry measurements
+
+The single-entry, batch and instance fallback queries request all eight
+[entry annotation fields](https://data.rcsb.org/rest/v1/schema/entry)
+in `rcsb_binding_affinity`. Inspect the literal rows with
+`rcsb.get_entry("1SUX")["record"]["rcsb_binding_affinity"]`.
+The request does not follow a provider link or submit a molecular input.
+The [RCSB API](https://www.rcsb.org/pages/usage-policy) supplies the record.
+Keep the upstream attribution separate from direct BindingDB acquisition.
+Previous GraphQL documents remain available for archive replay only. Pinned
+request bytes take priority over a newer query in the same archive. An
+unpinned replay tries the expanded request before the previous document.
+No fallback fabricates an empty affinity list or contacts.
+
+The [property](../docs/content/user/bioactivities.md#measurements-relayed-by-a-pdb-entry)
+rechecks the assertion ID, record, subject and entry. Each native array
+index survives independently. A published component must occur in the
+nonpolymer inventory of the same assertion before it can receive contact
+instances from `rcsb_ligand_contacts@1`. Contact reporting remains
+entry-wide, including contacts on other polymers. A missing inventory
+leaves the annotation visible with `unverified_component`.
+
+The reader admits case-sensitive concentration units for IC50, EC50,
+Kd and Ki, inverse molar units for Ka and energy per mole for the three
+thermodynamic endpoints. It preserves the native symbol including null.
+Unsupported indices stay in coverage with the source available for
+inspection. A reference sequence identity percentage carries no target
+accession. The [test inputs](../temp_data/NOTICE.md#rcsb-entry-measurements)
+also distinguish an explicit null from historical omission.
+
 ## SIGNOR regulatory relations
 
 The [protein enricher](../sabueso/enrichers/signor.py) runs only on

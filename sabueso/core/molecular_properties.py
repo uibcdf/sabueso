@@ -92,6 +92,12 @@ def _citations(store, support, capture_ref):
     return citations
 
 
+def _deposited_measurements(subject, pin, *, cite):
+    from .deposited_measurements import read
+
+    return read(subject, pin, cite=cite)
+
+
 def _field_support(store, path, value, refs):
     return {
         a["id"]: None
@@ -1857,6 +1863,14 @@ PROPERTIES = {
         card_types=("protein",),
         tile_types=("pdb_entry",),
         shortcut="deck.proteins.biological_assemblies()",
+        direct=True,
+    ),
+    "deposited_ligand_measurements": Property(
+        _deposited_measurements,
+        "Measurements relayed by PDB entry and component, with independent contact instances and original providers.",
+        card_types=("protein",),
+        tile_types=("pdb_entry",),
+        shortcut="deck.proteins.deposited_ligand_measurements()",
         direct=True,
     ),
     "interfaces": Property(

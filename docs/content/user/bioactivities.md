@@ -42,6 +42,7 @@ for reading in columns["binding_affinities"] or []:
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
 | [`reported_sites`](#filter-the-site-table) | One binding, active or family site observation with its original record and verified canonical residue labels when available. |
 | `site_effects` | One deposited ligand instance with its primary citation and reviewed effects. A passage can also link an [exact measurement or change](#link-a-passage-to-a-measurement-or-change). Unresolved claims remain separate. |
+| [`deposited_ligand_measurements`](#measurements-relayed-by-a-pdb-entry) | One annotation per original RCSB row, with its provider, endpoint, quantity and independent contact instances of the same component. |
 | `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
 | `variant_references` | One selected ClinVar allele with its aliases, cited observations and any verified canonical UniProt feature. |
@@ -572,6 +573,57 @@ A ligand Deck can supply additional identity links. Each linked measurement
 keeps its own support. The scope `ligand_only` means that the assay concerns
 that ligand. Assigning a measurement to this particular site would require
 a separate source statement.
+
+## Measurements relayed by a PDB entry
+
+If you already know the entry, open its Tile to read each annotation once.
+For [1SUX](https://www.rcsb.org/structure/1SUX), RCSB names BindingDB
+as the provider for BTS. The first two columns below identify the entry
+and component. Each contact instance keeps its own chains and residues.
+
+```python
+import sabueso as sab
+
+tile = sab.get_tile("1SUX")
+answer = tile.get(deposited_ligand_measurements=True, output="both")
+for row in answer.value or []:
+    print(row["structure_ref"], row["ligand_ref"], row["provider"])
+    print(row["endpoint"], row["relation"], row["quantity"])
+    for instance in row["contact_instances"]:
+        contacts = [
+            (c["chain"], c["residue"], c["uniprot"], c["position"])
+            for c in instance["contacts"]
+        ]
+        print(instance["asym_id"], contacts)
+```
+
+The December 2026 reading gave IC50 of 33,000 nM (33 µM) with no
+comparison symbol. Instance J contacts Arg71 and Phe75 on chain A and
+Tyr102 on chain B. The measurement applies to the entry and component.
+The annotation gives no assay ID, specific protein chain or causal site.
+Use [reviewed site effects](#which-paper-reports-an-effect-at-a-deposited-site)
+for a claim about a particular site. IC50 and Kd answer different questions.
+
+To compare several deposits on a protein, select them when creating or
+enriching the Card. A Card getter only reads its retained entries.
+
+```python
+card = sab.get_card("P52270", structures=["1TCD", "1SUX"])
+answer = card.get(deposited_ligand_measurements=True, output="both")
+print(answer.explain()["coverage_by_state"])
+rows = card.proteins.deposited_ligand_measurements()
+deck = sab.get_deck("1SUX")
+by_protein = deck.proteins.deposited_ligand_measurements()
+```
+
+1TCD has no annotation in this response (`not_stated`). With an older
+capture the field can be `not_queried`. An unavailable entry or unsupported
+measurement may leave a partial answer. Check `answer.coverage` and
+`row["contact_status"]`. Multiple copies of a ligand share a single
+annotation within the entry. The provider link, native row index and
+RCSB assertion travel with it. The direct [ligand measurements](#which-ligands-have-a-reported-site-activity-or-affinity)
+keep their own records. Adding a relayed value to those counts can count
+the same experiment twice.
 
 ## Read the context of reported mutations
 

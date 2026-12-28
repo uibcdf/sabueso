@@ -1,5 +1,33 @@
 # Sabueso — Checkpoint
 
+## TcTIM entry measurements
+
+[The new property](../docs/content/user/bioactivities.md#measurements-relayed-by-a-pdb-entry)
+reads [RCSB inputs](SOURCE_ACCESS.md#rcsb-entry-measurements) under
+[the component scope decision](DECISIONS.md#read-rcsb-measurements-at-entry-and-component-scope-2026-12-27).
+The [two captures](../temp_data/NOTICE.md#rcsb-entry-measurements)
+are both revision 1.4. A second live request for both entries on
+2026-12-28 UTC produced one 45,323-byte response. A P52270 Card built
+from that batch and the public UniProt fixture reproduced its values,
+assertion IDs and coverage with sockets blocked during pinned replay.
+
+1TCD returns null. 1SUX relays one BindingDB IC50 of 33,000 nM for
+BTS with null symbol and 100 percent reference sequence identity.
+The separate neighbor observations put BTS J next to Arg71 and Phe75
+on chain A and Tyr102 on chain B. The [offline controls](../tests/core/test_deposited_measurements_offline.py)
+keep 17 directly acquired BindingDB rows, no direct Kd or Ki and no
+curated site effect. The independent [BindingDB notice](LICENSING_AND_COMPLIANCE.md)
+now reflects the provider's current attribution text.
+
+The 2026-12-27 Linux Python 3.14 checks covered 698 distinct offline
+cases in 34 modules. The first runs exposed stale census ordering in a
+test and an outdated generated fixture count. The affected tests passed
+after updating both. The final focused selection passed 121 cases.
+Full offline collection, strict HTML, schema, shape, registry, property
+census, dependency and governance checks passed. Fixture verification
+covered 208 repository inputs. Shared validation covered 20 bundles
+with 672 payload files.
+
 ## SIGNOR activity regulators
 
 The [two protein properties](../docs/content/user/bioactivities.md#who-regulates-the-activity-of-this-protein)

@@ -51,6 +51,10 @@ schema:
     replay requires a verified original pin for a narrower seal or an original
     entity_glossary@1 projection. These rules reuse the existing quantities,
     entities and migration fields. No new biological fields are introduced.
+    Optional RCSB asserted_value.rcsb_binding_affinity on has_structure
+    preserves entry-level component annotations, including literal null,
+    original row order, provider, symbol and units. An omitted field stays
+    omitted. No assay, protein target or site attribution is generated.
     Optional RCSB ligand investigation inputs (Sabueso Forgejo #125) preserve
     the native nonpolymer_entities response at SourceAssertion
     asserted_value.ligand_investigation_inputs.nonpolymer_entities. Preserve

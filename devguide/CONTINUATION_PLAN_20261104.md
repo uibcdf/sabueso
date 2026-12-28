@@ -115,6 +115,10 @@ source context and the explicit choice of SABIO-RK on further extensions.
 now expose the primary citation per deposited instance. Explicit curation
 requires a located passage and an exact deposit. For a link to a specific
 assay, require a source that actually assigns that measurement to the site.
+The [entry measurement getter](CHECKPOINT.md#tctim-entry-measurements)
+now reads RCSB annotations and the contact instances for each component.
+It preserves the upstream attribution and leaves the link to an individual
+assay open. Keep the 1SUX BTS row and the null result for 1TCD as controls.
 Keep independent review separate from software qualification.
 [Abstract acquisition](CHECKPOINT.md#explicit-europe-pmc-abstracts)
 retains the native text on explicit request. Continue with structured

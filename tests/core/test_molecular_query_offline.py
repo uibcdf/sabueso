@@ -170,6 +170,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "isoforms",
                 "oligomeric_state",
                 "biological_assemblies",
+                "deposited_ligand_measurements",
                 "interfaces",
             ),
             "small_molecule": (
@@ -205,6 +206,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "primary_citation",
                 "assembly_refs",
                 "biological_assemblies",
+                "deposited_ligand_measurements",
             ),
             "pdb_assembly": (
                 "assembly_details",
@@ -259,9 +261,9 @@ def test_property_census_matches_types_and_generated_reference(deck):
             "component_id",
             *protein[5:9],
             *census["cards"]["small_molecule"][2:6],
-            *protein[9:-3],
+            *protein[9 : protein.index("oligomeric_state")],
             *census["cards"]["small_molecule"][6:],
-            *protein[-3:],
+            *protein[protein.index("oligomeric_state") :],
         )
     )
     assert deck.tile().list_properties() == sab.list_properties(tile_type="pdb_entry")
@@ -274,10 +276,10 @@ def test_property_census_matches_types_and_generated_reference(deck):
         *census["tiles"]["assay"],
         "study_status",
         "study_conditions",
-        *census["tiles"]["pdb_entry"][2:-1],
+        *census["tiles"]["pdb_entry"][2:5],
         *census["tiles"]["disease"][2:],
         *census["tiles"]["clinical_study"][3:],
-        "biological_assemblies",
+        *census["tiles"]["pdb_entry"][5:],
         "interfaces",
         "pisa_summary",
         *census["tiles"]["interface"],

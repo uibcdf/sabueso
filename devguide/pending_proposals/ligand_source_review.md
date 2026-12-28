@@ -25,7 +25,9 @@ These observations concern BTS, also known as compound 8 in the original paper.
 
 The site classification, the effect reported in a paper and the quantitative
 assay have different support. Preserve them separately even when the ligand
-identity is exact. For the converse case, [methylbrevifolin carboxylate](https://pubmed.ncbi.nlm.nih.gov/19733070/)
+identity is exact. [The entry measurement reader](../SOURCE_ACCESS.md#rcsb-entry-measurements)
+now retains the BindingDB attribution and component contacts for 1SUX.
+For the converse case, [methylbrevifolin carboxylate](https://pubmed.ncbi.nlm.nih.gov/19733070/)
 (CHEMBL567076) has a [Kd of 10.4 µM](https://www.ebi.ac.uk/chembl/api/data/activity/3011879.json)
 and an [IC50 of 6.5 µM](https://www.ebi.ac.uk/chembl/api/data/activity/3011871.json)
 in distinct assays. The captured structures provide no linked site for it.

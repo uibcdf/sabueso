@@ -94,11 +94,11 @@
   "BindingDB": {
    "registry_id": "bindingdb",
    "licence": "CC-BY-SA-3.0",
-   "attribution": "BindingDB (https://www.bindingdb.org/), CC BY 3.0 and, for data imported from ChEMBL, CC BY-SA 3.0",
+   "attribution": "BindingDB (https://www.bindingdb.org/), CC BY 4.0 for staff curation and CC BY-SA 3.0 for ChEMBL imports",
    "statement": "https://www.bindingdb.org/rwd/bind/info.jsp",
-   "reviewed": "2026-09-29",
+   "reviewed": "2026-12-27",
    "caveats": [
-    "Treated as CC BY-SA 3.0: the records Sabueso reads do not state their origin."
+    "The REST reader retains attribution and share-alike obligations when the row's origin is unknown. Verify the individual record before reuse."
    ]
   },
   "CATH": {

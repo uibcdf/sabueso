@@ -78,6 +78,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
     ]
     + [
         {
+            "path": "source_assertion_store[].asserted_value.rcsb_binding_affinity",
+            "filled_by": "structures",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "source_assertion_store[].source_metadata.chembl_targets",
             "filled_by": "uniprot",
             "explicit_only": True,

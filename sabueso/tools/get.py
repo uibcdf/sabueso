@@ -19,6 +19,7 @@ from sabueso.core.deposited_compounds import original_components
 from sabueso.core.direct_query_chemistry import CompoundLookup
 from sabueso.core.direct_query_model import deposited_model, model_context
 from sabueso.core.direct_query_protein import (
+    DEPOSIT_PROPERTIES,
     ProteinLookup,
     read_source,
     source_failure,
@@ -302,11 +303,12 @@ def _native_rows(
     read_ccd,
 ):
     bindings, deposited, tile, reason = coordinates
-    assemblies_requested = "biological_assemblies" in keys
+    deposit_keys = [key for key in keys if key in DEPOSIT_PROPERTIES]
+    entry_measurements = None
     proteins = [
         key
         for key in keys
-        if "protein" in PROPERTIES[key].card_types and key != "biological_assemblies"
+        if "protein" in PROPERTIES[key].card_types and key not in DEPOSIT_PROPERTIES
     ]
     rows = {}
     for index in scope.indices:
@@ -324,18 +326,26 @@ def _native_rows(
             "coordinate_status": reason,
         }
         column = {}
-        if assemblies_requested:
+        for key in deposit_keys:
             row = deposited.get(index)
             if scope.types[index] != "protein":
-                assembly = _incompatible()
-            elif tile and row:
-                assembly = deposited_assemblies(tile, row["coordinate_label_asym_id"])
-            else:
-                assembly = context_error or PropertyAnswer(
+                column[key] = _incompatible()
+            elif not tile or not row:
+                column[key] = context_error or PropertyAnswer(
                     status="not_queried",
-                    reason=reason or "explicit_pdb_assembly_context_required",
+                    reason=reason or DEPOSIT_PROPERTIES[key],
                 )
-            column["biological_assemblies"] = assembly
+            elif key == "biological_assemblies":
+                column[key] = deposited_assemblies(
+                    tile, row["coordinate_label_asym_id"]
+                )
+            else:
+                # The entry is shared. Never assign its endpoints to a copy.
+                if entry_measurements is None:
+                    entry_measurements = tile.get(
+                        deposited_ligand_measurements=True, output="both"
+                    )
+                column[key] = entry_measurements
         if compound.keys and compound_requested(
             scope.types[index], binding["assignment"], components.get(index)
         ):
@@ -523,9 +533,9 @@ def get(
             key: (
                 PropertyAnswer(
                     status="not_queried",
-                    reason="explicit_pdb_assembly_context_required",
+                    reason=DEPOSIT_PROPERTIES[key],
                 )
-                if key == "biological_assemblies"
+                if key in DEPOSIT_PROPERTIES
                 else protein.candidates(key, protein.clues(), {"hints": hints})
                 if "protein" in PROPERTIES[key].card_types
                 else _incompatible()
@@ -613,7 +623,7 @@ def get(
                 positional=positional,
                 include_components=check_components and coordinate_source is not None,
                 card_for=protein.card_for
-                if protein_keys != ["biological_assemblies"]
+                if any(key not in DEPOSIT_PROPERTIES for key in protein_keys)
                 else None,
             )
         except (ConnectorError, RecordNotFoundError, OSError) as exc:
@@ -685,9 +695,9 @@ def _single_input(msm, system, form, selection, keys, protein, compound):
     for key in keys:
         if "protein" not in PROPERTIES[key].card_types:
             row[key] = _incompatible()
-        elif key == "biological_assemblies":
+        elif key in DEPOSIT_PROPERTIES:
             row[key] = PropertyAnswer(
-                status="not_queried", reason="explicit_pdb_assembly_context_required"
+                status="not_queried", reason=DEPOSIT_PROPERTIES[key]
             )
         elif accession is not None:
             row[key] = protein.assigned(key, accession)

@@ -8,6 +8,12 @@ and source that support each statement. Keep all unlinked observations visible.
 
 ## Available now
 
+The [entry measurement reader](../CHECKPOINT.md#tctim-entry-measurements)
+connects a provider-attributed RCSB annotation to the independent contacts
+of the deposited component. It can answer this narrower question before
+requesting a ligand Deck. The direct target assays and any claim assigning
+an effect to one site still require independent support.
+
 [Binding sites](../../docs/content/user/bioactivities.md#read-binding-sites-by-source)
 now combine captured observations while preserving each source's grouping.
 The [site inventory](../../docs/content/user/bioactivities.md#filter-the-site-table)

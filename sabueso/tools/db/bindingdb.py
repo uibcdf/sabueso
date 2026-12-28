@@ -8,9 +8,9 @@ state where a record came from (BindingDB curation or a ChEMBL import); the bulk
 download does. So records from this service are compared with other sources by their
 statement (``sabueso.core.measurements``), never by declared provenance.
 
-Licence: data curated by BindingDB is CC BY 3.0, and data imported from ChEMBL keeps
-ChEMBL's CC BY-SA 3.0. Records from this service carry no origin, so Sabueso treats
-them as CC BY-SA 3.0.
+BindingDB states CC BY 4.0 for its curation and CC BY-SA 3.0 for ChEMBL imports.
+When the REST row omits origin Sabueso retains attribution and share-alike
+obligations and leaves the individual record's origin unresolved.
 
 ``ligands(accession, cutoff, limit)`` returns ``{accession, retrieved_at, record,
 total_count}`` with the list of affinities: up to ``limit`` records (5000 by default,

@@ -634,6 +634,10 @@ def map_structure_entities(
             "assemblies": assemblies,
             "primary_citation": primary_citation,
         }
+        if "rcsb_binding_affinity" in entry:
+            # Entry/component annotations, independent of the protein or site.
+            # An explicit null is distinct from an earlier request without the field.
+            stated["rcsb_binding_affinity"] = deepcopy(entry["rcsb_binding_affinity"])
         if "nonpolymer_entities" in entry:
             stated["ligand_investigation_inputs"] = {
                 "nonpolymer_entities": deepcopy(nonpolymer_entities)

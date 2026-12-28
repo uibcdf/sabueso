@@ -1,5 +1,22 @@
 # Sabueso — Card Schema Notes
 
+## RCSB entry measurements
+
+Unpublished 0.3.15 adds optional `asserted_value.rcsb_binding_affinity`
+to the RCSB `relationships.has_structure` SourceAssertion. Preserve
+the entire native array or null, row order, duplicate occurrences,
+provider links, symbols and literal unit strings. A missing field adds
+nothing. Migration never fills it. Only a new source reading can provide it.
+The raw value stays outside the normalized quantity seal. The
+[reader](SOURCE_ACCESS.md#rcsb-entry-measurements) builds quantities
+in memory. Relationship qualifiers and direct activity records stay unchanged.
+
+PDB entry Tiles retain one independent `pdb_entry.ligand_measurement_inputs`
+assertion for the requested field, even with no protein mapping. It includes
+the entry, revision metadata and, for nonempty responses, the component
+identifiers, alignment and neighbor inputs. Recheck the projection against
+the original entry and assertion before reading the property.
+
 ## SIGNOR regulatory relations
 
 Unpublished 0.3.15 adds `annotations.regulatory_relations` to UniProt

@@ -95,7 +95,7 @@ def _by_state(answer):
     # deposited assemblies identify the individual deposit instead of a source.
     groups = {}
     for row in answer.coverage:
-        label = row.get("source") or row.get("subject")
+        label = row.get("source") or row.get("subject") or row.get("structure_ref")
         if not label:
             continue
         state = row.get("state") or row.get("status")

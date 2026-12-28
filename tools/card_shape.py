@@ -616,6 +616,14 @@ def fixture_cards() -> List[dict]:
             parameterized,
             native_scope,
             native_assembly,
+            sabueso.get_card(
+                "P52270",
+                resolver=EntityResolver(
+                    FixtureUniProtClient(data),
+                    rcsb_client=FixtureRCSBClient(ROOT / "temp_data" / "rcsb_affinity"),
+                ),
+                structures=["1SUX", "1TCD"],
+            ),
             native_assembly.enrich(
                 binding_sites=True, pdbe_kb_client=FixturePDBeKBClient(data)
             ),

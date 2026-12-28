@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Read RCSB measurements at entry and component scope (2026-12-27)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`deposited_ligand_measurements@1` keeps one observation per native
+RCSB annotation. It uses the exact entry and component code in a single
+verified assertion. Contact instances stay nested with the numbering,
+chains and distances of `rcsb_ligand_contacts@1`. The declared provider
+and URL accompany the measurement. Sequence identity percentages, matching
+values and a shared paper cannot identify the assay, target copy or site.
+
+The [entry reading](SOURCE_ACCESS.md#rcsb-entry-measurements) does not
+change direct assays, action counts, affinity constants or reviewed
+`site_effects`. A direct molecular query repeats the entry context across
+verified protein copies. Use the entry Tile for a single inventory.
+The two [TcTIM controls](CHECKPOINT.md#tctim-entry-measurements)
+also establish the distinction between an explicit null and a historical
+request that omitted this field.
+
 ## Select explicit activity statements on the regulated side (2026-12-27)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), an explicit

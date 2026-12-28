@@ -376,6 +376,11 @@ class Mode:
         self.plan = plan
         self._lock = threading.Lock()
 
+    def has_planned(self, method: str, url: str, body: bytes | None) -> bool:
+        """Check a historical request shape without consuming a pinned response."""
+        key = (method, url, _sha256(body) if body else None)
+        return bool(self.plan and key in self.plan)
+
     def read_planned(
         self,
         method: str,

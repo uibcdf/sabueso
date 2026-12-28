@@ -777,6 +777,15 @@ def _structures(
             enrichments.append({**record, "status": "error", "detail": detail})
             continue
         rcsb_entry, rcsb_retrieved_at = answer
+        if rcsb_entry.get("rcsb_id") != pdb_id.upper():
+            enrichments.append(
+                {
+                    **record,
+                    "status": "error",
+                    "detail": "RCSB returned the wrong entry.",
+                }
+            )
+            continue
         mapped = map_structure_entities(
             rcsb_entry,
             rcsb_retrieved_at,

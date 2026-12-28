@@ -6,7 +6,7 @@ assembly/nonpolymer/coordinate and versioned PDBML headers, RefSeq structural re
 versions and index, AlphaFold archive-native controls and the public
 Rhea and ChEBI reaction responses with the TcTIM ChEBI and ChEMBL
 comparison inputs. It includes the UniProt P31749 entry for the SIGNOR
-activity reading and the deposited ligand controls for
+activity reading, the RCSB 1SUX and 1TCD entry measurement controls and the deposited ligand controls for
 1U19 and 4W55 and the additional CCD records for charge checks. Every entry
 records its source, digest, size, terms and delivery decision (#112/#95).
 Existing committed fixtures retain their source-specific notice. This inventory
@@ -14,7 +14,7 @@ records file decisions; the [source registry](registry.yaml) remains authoritati
 for source adoption and terms. No access route or software/article licence grants
 unrecorded data rights.
 
-There are **206 repository-delivery inputs** under the recorded declarations and
+There are **208 repository-delivery inputs** under the recorded declarations and
 file-specific obligations in [the fixture notice](../../temp_data/NOTICE.md), and
 **37 local-only originals** in protected directories. Unknown, conditional or
 explicitly unshared scopes remain local. The original DisProt response also

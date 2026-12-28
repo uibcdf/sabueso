@@ -13,6 +13,11 @@ from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFou
 from .molecular_properties import PROPERTIES, PropertyAnswer
 from .molecular_query_native import primary_accession
 
+DEPOSIT_PROPERTIES = {
+    "biological_assemblies": "explicit_pdb_assembly_context_required",
+    "deposited_ligand_measurements": "explicit_pdb_entry_context_required",
+}
+
 
 def source_failure(error):
     if isinstance(error, (NotArchivedError, OfflineError)):
@@ -223,10 +228,8 @@ class ProteinLookup:
             self._cards[accession] = uniprot.create_protein_card_from_json(
                 envelope["record"], envelope["retrieved_at"]
             )
-        if key == "biological_assemblies":
-            return PropertyAnswer(
-                status="not_queried", reason="explicit_pdb_assembly_context_required"
-            )
+        if key in DEPOSIT_PROPERTIES:
+            return PropertyAnswer(status="not_queried", reason=DEPOSIT_PROPERTIES[key])
         if key == "interfaces":
             if not acquire_linked:
                 return PropertyAnswer(

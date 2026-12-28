@@ -1111,6 +1111,10 @@ class ProteinQueries(_FamilyQueries):
         """Read the retained assemblies by PDB entry."""
         return self._get("biological_assemblies", options)
 
+    def deposited_ligand_measurements(self, **options):
+        """Read the measurements relayed for each PDB entry and ligand component."""
+        return self._get("deposited_ligand_measurements", options)
+
     def interfaces(self, **options):
         """Read the source-declared partner and residue records."""
         return self._get("interfaces", options)

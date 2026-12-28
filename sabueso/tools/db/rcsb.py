@@ -10,6 +10,7 @@ entry, the entry is fetched again without them and marked ``_partial`` (#74).
 
 Ligands come with the PDB "subject of investigation" flag and, per polymer chain, the
 residues near each ligand instance (``rcsb_ligand_neighbors``, structure numbering).
+Entry-level affinity annotations keep their provider and native endpoint.
 
 ``fetch_structure(pdb_id)`` returns ``(entry, retrieved_at)`` from one GraphQL request.
 ``fetch_structures(pdb_ids)`` asks for many entries at once (``entries(entry_ids:
@@ -37,7 +38,12 @@ from sabueso._private.argdigest import arg_digest
 from sabueso._private.argdigest.argument.expected_sha256 import digest_expected_sha256
 from sabueso._private.argdigest.argument.pdb_revision import digest_pdb_revision
 from sabueso.core.assembly_requests import DEFAULT_OPERATION_BUDGET
-from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    NotArchivedError,
+    RecordNotFoundError,
+)
 from sabueso.core.rcsb_acquisition import summarize
 from sabueso.core.snapshot import canonical_json, digest
 from sabueso.core.source_acquisition import acquisition, capture_acquisitions
@@ -52,9 +58,15 @@ from sabueso.tools.db._rcsb_entry import (
 from sabueso.tools.db._record import online, source_record
 
 RCSB_GRAPHQL = "https://data.rcsb.org/graphql"
-STRUCTURE_QUERY = """query($id: String!) { entry(entry_id: $id) {
+_AFFINITY_FIELDS = """  rcsb_binding_affinity {
+    comp_id provenance_code link reference_sequence_identity type symbol value unit }
+"""
+STRUCTURE_QUERY = (
+    """query($id: String!) { entry(entry_id: $id) {
   rcsb_id
-  exptl { method }
+"""
+    + _AFFINITY_FIELDS
+    + """  exptl { method }
   rcsb_primary_citation {
     pdbx_database_id_PubMed pdbx_database_id_DOI title journal_abbrev year rcsb_authors }
   rcsb_entry_info { resolution_combined polymer_entity_count_protein }
@@ -111,6 +123,7 @@ STRUCTURE_QUERY = """query($id: String!) { entry(entry_id: $id) {
     }
   }
 } }"""
+)
 
 #: Instance-level fields a server-side error can make unavailable for an entry
 #: (uibcdf/sabueso#74). Without them the entry is still mapped, and marked partial.
@@ -287,9 +300,28 @@ class OnlineRCSBClient:
     def _post(
         self, query: str, pdb_id: str, variables: Dict[str, Any] | None = None
     ) -> Dict[str, Any]:
-        body = json.dumps(
-            {"query": query, "variables": variables or {"id": pdb_id.upper()}}
-        ).encode("utf-8")
+        def encode(fields):
+            return json.dumps(
+                {"query": fields, "variables": variables or {"id": pdb_id.upper()}}
+            ).encode("utf-8")
+
+        body = encode(query)
+        mode = _archive.active()
+        if mode and mode.name == "replay" and _AFFINITY_FIELDS in query:
+            # A pinned pre-affinity build takes precedence even when the same
+            # archive contains a newer answer to the expanded request.
+            previous = encode(query.replace(_AFFINITY_FIELDS, "", 1))
+            if mode.has_planned("POST", RCSB_GRAPHQL, body):
+                return self._send(body, pdb_id)
+            if not mode.has_planned("POST", RCSB_GRAPHQL, previous):
+                try:
+                    return self._send(body, pdb_id)
+                except NotArchivedError:
+                    pass
+            return self._send(previous, pdb_id)
+        return self._send(body, pdb_id)
+
+    def _send(self, body, pdb_id):
         request = Request(
             RCSB_GRAPHQL, data=body, headers={"Content-Type": "application/json"}
         )

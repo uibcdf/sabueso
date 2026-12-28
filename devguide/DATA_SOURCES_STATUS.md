@@ -881,6 +881,9 @@ pages and CIViC monthly accepted items are recovered. The implemented sections b
 - **Notes**: stable online tests
 
 ### RCSB PDB — polymer-entity mapping (GraphQL)
+- [Entry measurement annotations](SOURCE_ACCESS.md#rcsb-entry-measurements)
+  retain the native provider, component and quantity. Matched contacts
+  keep their original instances. The getter makes no direct assay assignment.
 - **Status**: implemented (uibcdf/sabueso#6, step 4b)
 - **Access**: online GraphQL (`OnlineRCSBClient`), 25 entries per request (`fetch_structures`, `entries(entry_ids: [...])`, #98); saved entries (`FixtureRCSBClient`, `temp_data/rcsb/`). For 40 EGFR entries: 5.6 s batched against 13.1 s one at a time, with the same knowledge (content id).
 - **Quality**: green for the listed coverage. Verified on 1HTI, 1KLG, 1TCD, 1SUX, 2OMA, 2VOM, 3Q37, 4HHP and 4UNK, and live on every entry of TcTIM and HsTIM (2026-09-25).
@@ -1085,7 +1088,7 @@ pages and CIViC monthly accepted items are recovered. The implemented sections b
 - **Status**: implemented as an enricher of `resolve_protein_card(..., bindingdb={})` (uibcdf/sabueso#66)
 - **Access**: REST `getLigandsByUniprots` (`OnlineBindingDBClient`), saved responses (`FixtureBindingDBClient`, `temp_data/bindingdb/`), `tools.db.bindingdb.get_affinities`; monomers anchored at their InChIKey through UniChem (source 31)
 - **Quality**: verified on TcTIM (17 records: 16 grouped with ChEMBL, one attributed by ChEMBL to another molecule) and HsTIM (23 records: 13 grouped, 3 from a paper ChEMBL lacks for the target, 5 monomers UniChem does not hold, one with another stereochemistry than ChEMBL's)
-- **Coverage**: `has_bioactivity` relationships with the ChEMBL layout (`source: BindingDB`, `stated_value` keeps the written precision); measurements shared with ChEMBL are grouped by `measurement_identity@1`
+- **Coverage** includes `has_bioactivity` relationships with the ChEMBL layout. `source: BindingDB` identifies direct records and `stated_value` preserves their written precision. The historical grouping above used `measurement_identity@1`. Current `measurement_identity@2` requires a resolved copy link. RCSB annotations stay separate.
 - **Mirror** (#100): `sabueso.mirrors.install("bindingdb")` downloads the monthly `BindingDB_All_<yyyymm>_tsv.zip` (about 600 MB; 9 GB unpacked), checks its published MD5 and indexes it by UniProt accession (release 202609: 3,650,556 records, 704 MB, 154 s). Inside `mirrors.using(...)` cards read it (`access: mirror`, `version`). Parity with the REST service: identical for TcTIM (17) and HsTIM (23); for EGFR, 29,470 of 32,346 identical, 2,876 differing only because the REST service rounds values (112 where the release states 112.4), and about 0.2 % differing between the live service and the monthly release. The release's InChIKeys drop the stereo layer (39 of 112 sampled EGFR monomers against UniChem's standard key), so identity stays with UniChem.
 - **Notes**: the REST service sometimes answers a 200 whose body is not JSON (three times in eight pilot builds, 2026-10-01); since 0.9.0 it is asked again and recorded in `quality.retries` (#97). The REST records carry no origin (BindingDB curation or ChEMBL import) and no record id; licence treated as CC BY-SA 3.0. Up to 5000 records by default (`bindingdb={"limit": n}`), ordered by `bindingdb_record_order@1` (monomer id, affinity type, value); a cut is reported (#98). EGFR (P00533) holds 32,346 records of 16,463 monomers. BindingDB's monthly `BindingDB_CID.txt` (monomer → PubChem CID) is not used for identity: on a sample of EGFR monomers, 5 of 52 CIDs name another structure than the one UniChem states for BindingDB's (stereo layer, tautomer, or another compound).
 

@@ -1,5 +1,11 @@
 # Sabueso — Canonical Field Paths
 
+On protein Cards, `source_assertion_store[].asserted_value.rcsb_binding_affinity`
+retains [entry annotations](SCHEMA.md#rcsb-entry-measurements) on the
+RCSB structure statement. A PDB entry Tile captures
+`fields.ligand_measurement_inputs` with its own statement.
+`deposited_ligand_measurements` reads these inputs on demand.
+
 On protein Cards, `annotations.regulatory_relations` retains the
 [ordered SIGNOR rows](SCHEMA.md#signor-regulatory-relations) and their
 assertion IDs. The getters compute the query role, taxon context and

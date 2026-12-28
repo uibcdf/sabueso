@@ -1,5 +1,22 @@
 # Test fixtures: sources, versions and licences
 
+## RCSB entry measurements
+
+The [RCSB GraphQL API](https://data.rcsb.org/graphql) returned the two
+revision 1.4 entries on 2026-12-28 at 02:52:36 UTC. The fixture files hold
+the complete decoded `data.entry` projections of Sabueso's single-entry
+query in compact UTF-8 JSON with a final newline. Credit RCSB PDB,
+wwPDB and the depositors under the [RCSB API policy](https://www.rcsb.org/pages/usage-policy).
+The BTS annotation in [1SUX](https://www.rcsb.org/structure/1SUX)
+credits [BindingDB](https://www.bindingdb.org/rwd/bind/info.jsp).
+The annotation in [1TCD](https://www.rcsb.org/structure/1TCD) is null.
+Earlier projections, the archive headers and the coordinates stay unchanged.
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `rcsb_affinity/rcsb/1SUX.json` | 27543 | `ce3e2a36ebc428632cb9b5927123d9d27165fbe1ba8203cfe5014094b4891682` |
+| `rcsb_affinity/rcsb/1TCD.json` | 17758 | `f4db2ecdc2f47f170258ac6090c01432c17b49c309b72c788993c2d28c44c413` |
+
 ## UniProt reference for SIGNOR activity statements
 
 `signor/uniprot/P31749.json` is the original public
@@ -269,6 +286,7 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `rcsb_affinity/rcsb/1SUX.json`, `rcsb_affinity/rcsb/1TCD.json` | [RCSB entry measurements](#rcsb-entry-measurements) | 1.4 for both | 2026-12-28 UTC | CC0 1.0 for RCSB API data, credit RCSB PDB, wwPDB, depositors and BindingDB for the BTS annotation |
 | `signor/uniprot/P31749.json` | [UniProt reference for SIGNOR activity statements](#uniprot-reference-for-signor-activity-statements) | Entry 275, sequence 2 | 2026-12-28 UTC | CC BY 4.0, UniProt Consortium |
 | `rcsb_ligand_limits/rcsb/4W55.json`, `rcsb_ligand_limits/rcsb/1U19.json` | [Deposited ligand limits](#deposited-ligand-limits), RCSB GraphQL entries | 4W55 1.6, 1U19 2.2 | 2026-12-27 UTC | CC0 1.0, RCSB PDB, wwPDB and depositors |
 | `rcsb_ligand_limits/pdb_ccd/3H0.json`, `rcsb_ligand_limits/pdb_ccd/EPE.json`, `rcsb_ligand_limits/pdb_ccd/RET.json`, `rcsb_ligand_limits/pdb_ccd/PLM.json`, `rcsb_ligand_limits/pdb_ccd/SO4.json`, `rcsb_ligand_limits/pdb_ccd/POV.json` | [Deposited ligand limits](#deposited-ligand-limits), original RCSB component records | Individual revisions in the responses | 2026-12-27 UTC | CC0 1.0, RCSB PDB and wwPDB CCD |
@@ -419,7 +437,7 @@ do not regenerate it to satisfy a later reader.
 | `alphafold_complex/alphafold/P48499.json`, `alphafold_complex/alphafold/P48499-complexes.json`, `alphafold_complex/AF-0000000066251434-v1.cif.gz`, `alphafold_complex/AF-0000000066251434-v1.pae.json.gz`, `alphafold_complex/AF-0000000066251434-v1.plddt.json` | Original default and expanded prediction API bodies and the original ModelCIF, PAE and pLDDT from the [complex entry](https://alphafold.ebi.ac.uk/entry/AF-0000000066251434). Repository gzip wrapping preserves the source bytes on decoding. | `AF-P48499-F1` v6 and `AF-0000000066251434` v1 | 2026-12-11 | [CC BY 4.0](https://alphafold.ebi.ac.uk/faq). Credit AlphaFold DB, DeepMind and EMBL-EBI and the NVIDIA complex dataset. |
 | `ncbi_taxonomy/*.json` | NCBI Taxonomy (NCBI/NLM), Datasets API taxon records, trimmed to id, name, rank, lineage and BLAST name | Datasets API 18.37.0 | 2026-09-25 | US public domain (NLM policy) |
 | `ncbi_gene/*.xml` | NCBI Gene (NCBI/NLM), Entrez E-utilities `efetch` gene records (XML), as returned | E-utilities | 2026-09-26 | US public domain (NLM policy) |
-| `bindingdb/*.json` | BindingDB, REST `getLigandsByUniprots` responses for P52270 and P60174 | — | 2026-09-25 | **CC BY-SA 3.0** (treated as such: BindingDB curation is CC BY 3.0, ChEMBL imports CC BY-SA 3.0, and records state no origin) |
+| `bindingdb/*.json` | BindingDB, REST `getLigandsByUniprots` responses for P52270 and P60174 | — | 2026-09-25 | **CC BY-SA 3.0** handling retained for rows of unstated origin. The original review recorded CC BY 3.0 for curation. [BindingDB](https://www.bindingdb.org/rwd/bind/info.jsp) now lists CC BY 4.0 for its curation and CC BY-SA 3.0 for ChEMBL imports. |
 | `pubchem_bioassay/*.json` | PubChem BioAssay (NCBI/NLM): assays linked to P52270 and P60174, their summaries, concise tables and the InChIKeys of their compounds | — | 2026-09-25 | US public domain (NLM policy); deposited data keeps its depositor's terms: these assays were deposited by ChEMBL (**CC BY-SA 3.0**) and BindingDB |
 | `rcsb/*.json` | RCSB PDB (wwPDB archive), GraphQL entry data; assemblies added and 3Q37 retrieved 2026-09-24; all refetched with mutations, tags, unobserved residues, refinement and dates, and 2OMA, 2VOM, 4HHP and 4UNK added, 2026-09-25; refetched with author numbering, and 2V5B and 1WYI added, 2026-09-26 (1KLG kept from 2026-09-25: RCSB answered it only partially that day); all refetched with the program that assigned each instance feature (`provenance_source`), 2026-09-27, each answered completely, 1KLG included; 1BRS (barnase–barstar) added 2026-09-29; 2BUJ (STK16) and 6LI0 (GPR52, with OPM's and PDBTM's membrane segments) added 2026-09-30 | — | 2026-09-23 | CC0 1.0 |
 | `pdb_ccd/BTS.json`, `pdb_ccd/PGA.json`, `pdb_ccd/SO4.json` | wwPDB Chemical Component Dictionary, served by RCSB PDB | — | 2026-09-23 | CC0 1.0 |

@@ -510,6 +510,7 @@ archive policy.
 | `isoforms` | List of reported isoform identifiers, sequence statuses and alternative sequence references. | UniProt | — |  |
 | `oligomeric_state` | Reported protein subunit statements with exact recognized states and counts. | UniProt | — | `deck.proteins.oligomeric_state()` |
 | `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. | RCSB PDB | — | `deck.proteins.biological_assemblies()` |
+| `deposited_ligand_measurements` | Measurements relayed by PDB entry and component, with independent contact instances and original providers. | RCSB PDB | — | `deck.proteins.deposited_ligand_measurements()` |
 | `interfaces` | Source-reported partner residues for a protein or detailed PDBePISA interfaces for an assembly. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.interfaces()` |
 
 #### `small_molecule` Cards
@@ -561,6 +562,7 @@ archive policy.
 | `primary_citation` | The PDB entry's reported primary citation record, including identifiers and authors when supplied. | RCSB PDB |
 | `assembly_refs` | List of unambiguous PDB assembly references in deposited order. | RCSB PDB |
 | `biological_assemblies` | Deposited assembly declarations with their structure identifiers and stoichiometry. | RCSB PDB |
+| `deposited_ligand_measurements` | Measurements relayed by PDB entry and component, with independent contact instances and original providers. | RCSB PDB |
 
 #### `disease` Tiles
 

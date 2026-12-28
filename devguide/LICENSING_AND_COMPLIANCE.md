@@ -210,7 +210,7 @@ keep their source's licence.
 | AlphaFold DB | CC BY 4.0 | Jumper et al. 2021 (AlphaFold) and Varadi et al. (AlphaFold DB) | Models are predictions; Sabueso records their metadata, not coordinates (#57) |
 | InterPro | CC0 1.0 | EMBL-EBI / InterPro | Member-database content may carry its own terms; CDD sites are NCBI (US public domain, NLM policy) |
 | ChEMBL | **CC BY-SA 3.0 Unported** | EMBL-EBI / ChEMBL | Share-alike: see below |
-| BindingDB | CC BY 3.0 (own curation); **CC BY-SA 3.0** (imported from ChEMBL) | BindingDB | REST records state no origin, so Sabueso treats them as CC BY-SA 3.0 (#66) |
+| BindingDB | [CC BY 4.0 for staff curation and CC BY-SA 3.0 for ChEMBL imports](https://www.bindingdb.org/rwd/bind/info.jsp) | BindingDB | REST records with unstated origin retain attribution and share-alike obligations pending individual review (#66). The [RCSB programmatic API](https://www.rcsb.org/pages/usage-policy) declares CC0 for its data. Keep the original provider named in its annotations. |
 | UniChem | EMBL-EBI adds no restrictions of its own | EMBL-EBI / UniChem | The rights of the resources it points to still apply |
 | PubChem | US public domain (NLM policy) | NCBI / NLM | Depositor contributions may carry their own terms |
 | PubChem BioAssay | US public domain (NLM policy); deposited data keeps its depositor's terms | NCBI / NLM and the depositor | ChEMBL-deposited assays are ChEMBL data: CC BY-SA 3.0 (#68) |

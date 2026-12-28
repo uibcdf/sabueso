@@ -385,17 +385,17 @@
     "of": "affinity records per protein, ordered by bindingdb_record_order@1 (each kept monomer needs one UniChem lookup)",
     "value": 5000
    },
-   "licence": "CC BY 3.0 (BindingDB curation) and CC BY-SA 3.0 (imported from ChEMBL); treated as CC BY-SA 3.0, since the REST records state no origin",
+   "licence": "CC BY 4.0 for BindingDB curation and CC BY-SA 3.0 for ChEMBL imports. Preserve attribution and share-alike for REST records of unstated origin.",
    "terms": {
     "source_names": [
      "BindingDB"
     ],
     "licence": "CC-BY-SA-3.0",
-    "attribution": "BindingDB (https://www.bindingdb.org/), CC BY 3.0 and, for data imported from ChEMBL, CC BY-SA 3.0",
+    "attribution": "BindingDB (https://www.bindingdb.org/), CC BY 4.0 for staff curation and CC BY-SA 3.0 for ChEMBL imports",
     "statement": "https://www.bindingdb.org/rwd/bind/info.jsp",
-    "reviewed": "2026-09-29",
+    "reviewed": "2026-12-27",
     "caveats": [
-     "Treated as CC BY-SA 3.0: the records Sabueso reads do not state their origin."
+     "The REST reader retains attribution and share-alike obligations when the row's origin is unknown. Verify the individual record before reuse."
     ]
    }
   },
@@ -3255,7 +3255,7 @@
    "url": "https://www.rcsb.org/",
    "category": "structures_models",
    "status": "in_use",
-   "description": "Experimental structures (X-ray, cryo-EM, NMR), polymer entities, assemblies, ligand instances and contacts.",
+   "description": "Experimental structures (X-ray, cryo-EM, NMR), polymer entities, assemblies, ligand instances, contacts and provider-attributed measurements by entry and component.",
    "since": "2026-02-07",
    "reason": "Experimental PDB records and separate polymer entity search occurrences with assembly references.",
    "access": "GraphQL, REST, current headers and exact PDBML revisions from the wwPDB versioned archive. Sequence search requires explicit remote consent or supplied or archived pages.",
@@ -6867,6 +6867,8 @@
     "recovery_inputs": {
      "repository": [
       "temp_data/coordinates/4hhb.bcif.gz",
+      "temp_data/rcsb_affinity/rcsb/1SUX.json",
+      "temp_data/rcsb_affinity/rcsb/1TCD.json",
       "temp_data/rcsb_assembly_generation/capture.json",
       "temp_data/rcsb_assembly_generation/rcsb/1HTI.json",
       "temp_data/rcsb_assembly_generation/rcsb/1SUX.json",

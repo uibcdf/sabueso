@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## RCSB entry measurements
+
+Run [the entry measurement tests](../tests/core/test_deposited_measurements_offline.py)
+with the molecular query, direct property, catalogue, structure acquisition,
+archive, contact, site, terms, enrichment and schema modules. Check 1SUX and
+1TCD, the exact previous query, pinned replay in a mixed archive, repeated
+components, malformed rows, contradictory units, missing contacts, damaged
+support and agreement after SQLite and JSONL reopening. Verify the direct
+BindingDB count stays at 17 and a missing comparison symbol stays null.
+Run the fixture, source registry, property, schema and shape checks.
+
 ## SIGNOR activity statements
 
 Run the [protein controls](../tests/core/test_regulatory_relations_offline.py)

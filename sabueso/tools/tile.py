@@ -50,6 +50,12 @@ def pdb_tile(entry):
         "deposition": (native.get("rcsb_accession_info"), ["rcsb_accession_info"]),
         "assemblies": (native.get("assemblies"), ["assemblies"]),
     }
+    if "rcsb_binding_affinity" in native:
+        # A Tile can have zero, one or many protein mappings. Cite the
+        # entry once, independently of any protein, even for explicit null.
+        from sabueso.core.deposited_measurements import TILE_FIELD, tile_inputs
+
+        values[TILE_FIELD] = (tile_inputs(native), [])
     for name, (value, path) in values.items():
         if value is None or value == []:
             continue

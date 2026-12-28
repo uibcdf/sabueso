@@ -78,12 +78,17 @@ def _protein(name, info):
     if name == "refseq_accession":
         info["requirements"].append("Open a versioned RefSeq protein record.")
         return ["NCBI RefSeq"]
-    if name == "biological_assemblies":
+    if name in {"biological_assemblies", "deposited_ligand_measurements"}:
         info["additional_sources"][SOURCES["structures"]] = "structures"
         info["requirements"].append(
             "Provide a PDB context for direct lookup or select structures on the Card."
         )
         info["direct_sources"].append("RCSB PDB")
+        if name == "deposited_ligand_measurements":
+            info["requirements"].append(
+                "Values describe the deposited component. Each row names the upstream provider. "
+                "Contact instances do not identify the assay target or a causal site."
+            )
         return ["RCSB PDB"]
     sources = ["UniProt", *info["enrichment_sources"]]
     if providers and "bindingdb" in providers:

@@ -1013,6 +1013,32 @@
       "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
     },
     {
+      "path": "temp_data/rcsb_affinity/rcsb/1SUX.json",
+      "source_id": "rcsb_pdb",
+      "sha256": "ce3e2a36ebc428632cb9b5927123d9d27165fbe1ba8203cfe5014094b4891682",
+      "bytes": 27543,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public RCSB PDB 1SUX revision 1.4, complete decoded GraphQL entry re-encoded as compact JSON. Received 2026-12-28 UTC. RCSB API CC0 1.0, credit RCSB PDB, wwPDB and depositors. Credit BindingDB for the BTS IC50 annotation.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-27"
+    },
+    {
+      "path": "temp_data/rcsb_affinity/rcsb/1TCD.json",
+      "source_id": "rcsb_pdb",
+      "sha256": "f4db2ecdc2f47f170258ac6090c01432c17b49c309b72c788993c2d28c44c413",
+      "bytes": 17758,
+      "delivery": "repository",
+      "recorded_licence": "CC0-1.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.rcsb.org/pages/usage-policy",
+      "basis": "Public RCSB PDB 1TCD revision 1.4, complete decoded GraphQL entry re-encoded as compact JSON. Received 2026-12-28 UTC. RCSB API CC0 1.0, credit RCSB PDB, wwPDB and depositors.",
+      "terms_sha256": "13254f291a1e76f71307d348f3fce8e1ab64171cac6ce5429ab055b0eeabd4b7",
+      "decision_reviewed": "2026-12-27"
+    },
+    {
       "path": "temp_data/sifts/mappings__1hti.json",
       "source_id": "sifts",
       "sha256": "c89e616ce17f23da172b5dd044e071a166e9db22a7639a7beb6cfd1566470a78",
