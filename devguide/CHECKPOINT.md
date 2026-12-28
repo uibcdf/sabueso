@@ -1,5 +1,17 @@
 # Sabueso — Checkpoint
 
+## Compact protein tables
+
+On 2026-12-28 the [API review](GLOBAL_AUDIT_20261228.md) compared
+1,130 full rows across five projections of P52270, P60174 and P52789.
+Reopening the Cards and ligand Deck retained the original detailed
+answers, source citations and row order. The [BTS walkthrough](../examples/user_journeys/reported_sites.py)
+shows four observations, 13 compact columns and 101 full fields per row.
+The [table guide](../docs/content/user/bioactivities.md#choose-a-protein-table)
+connects the catalogue to the five tables and explains empty selections.
+The offline run used the archived public inputs without optional kinetics.
+The earlier experiment below used a broader source selection.
+
 ## Ligand profile table
 
 On 2026-12-28 UTC a [filtered reading](../docs/content/user/bioactivities.md#filter-the-ligand-profile-table)

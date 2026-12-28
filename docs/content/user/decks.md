@@ -446,6 +446,11 @@ protein `interfaces` uses PDBe-KB. An assembly Tile reads PDBePISA records.
 The dictionary also gives the description, aliases, shortcut, applicable
 types and whether the reader supports positional placement.
 
+For a [protein table](bioactivities.md#choose-a-protein-table),
+`sab.describe_property("ligand_profiles")["table"]` gives the Card
+method and its filters. A property without this view returns `None`
+in that field.
+
 1. **Read a capture.** Use `card.get(..., output="both")` and
    [`answer.explain()`](bioactivities.md#why-is-the-ligand-list-empty)
    to check what is present. The descriptor's `sources` field names typical

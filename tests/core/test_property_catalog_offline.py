@@ -276,6 +276,25 @@ def test_gaps_follow_the_actual_pdbe_request_and_terms():
     assert "commercial" in answer.explain()["request_gaps"][0]["detail"]
 
 
+def test_empty_tables_distinguish_omitted_and_blocked_kinetics():
+    bare = protein()
+    denied = protein(terms="commercial").enrich(enzyme_kinetics=True)
+    for view in ("ligand_profiles", "enzyme_activity"):
+        omitted = bare.table(view, category="kinetics").explain()
+        assert (
+            omitted["reason"] == "not_queried" and "sabio_rk=True" in omitted["summary"]
+        )
+        gap = denied.table(view, category="kinetics").explain()
+        assert gap["reason"] == "request_gap" and "sabio_rk=True" not in gap["summary"]
+        assert "commercial" in gap["inputs"][0]["request_gaps"][0]["detail"]
+        assert gap["inputs"][0]["coverage_by_state"]["not_queried"]
+    assert (
+        bare.ligand_profile_table(endpoint="affinity").explain()["reason"]
+        == "not_queried"
+    )
+    assert bare.ligand_profile_table().explain()["reason"] == "not_stated"
+
+
 def test_one_retained_target_cannot_hide_another_missing_from_replay():
     c = protein().enrich(chembl={}, chembl_client=chembl.FixtureChEMBLClient(DATA))
     original = c.get(binding_affinities=True, output="both")

@@ -3,16 +3,11 @@ from argdigest import Domain
 
 def _members():
     """The options of the card views ``Card.table`` runs, read from their signatures."""
-    import inspect
+    from sabueso.core.tables import TABLES, _view_options
 
-    from sabueso.core.card import Card
-    from sabueso.core.tables import TABLES
-
-    names = set()
-    for view_name, _ in TABLES.values():
-        method = inspect.unwrap(getattr(Card, view_name))
-        names |= set(inspect.signature(method).parameters)
-    return tuple(sorted(names - {"self", "skip_digestion"}))
+    return tuple(
+        sorted({k for method, _ in TABLES.values() for k in _view_options(method)})
+    )
 
 
 domain = Domain(

@@ -20,6 +20,10 @@ the 1SUX relay and the BRENDA role keep their own citations.
 It also shows that the retained records supply neither a Kd or Ki nor
 a reviewed site effect. A temporary KnowledgeStore reopens the original
 protein Card and ligand Deck and checks the profile and tables again.
+The [compact display](../../docs/content/user/bioactivities.md#choose-a-protein-table)
+keeps all four observations. Try `rows[0]` for the full record. Reusing
+the same answer distinguishes a missing affinity, an unrequested kinetic
+source and a mismatched endpoint label.
 
 ## TcTIM ligand report
 

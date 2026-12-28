@@ -34,6 +34,23 @@ def is_profile_table(caller, view):
     )
 
 
+def detailed_reading(argument, reading, caller, name, *rules):
+    """Accept a single detailed answer or column, including missing cells."""
+    from sabueso.core.molecular_properties import PropertyAnswer
+
+    answers = reading if isinstance(reading, (tuple, list)) else [reading]
+    if all(
+        isinstance(answer, PropertyAnswer)
+        and answer.property_name == name
+        and (
+            not answer.value or (answer.selection_rule in rules and answer.subject_ref)
+        )
+        for answer in answers
+    ):
+        return reading
+    raise refuse(argument, reading, caller, f'expected {name} with output="both"')
+
+
 def optional_label(argument, value, caller):
     """An exact label in an open source vocabulary."""
     if value is None:

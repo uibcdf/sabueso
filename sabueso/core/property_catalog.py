@@ -19,7 +19,9 @@ _TILE_SOURCES = {
 def _protein(name, info):
     from .card_enrichment import CONCEPTS, SOURCES
     from .effect_properties import MEASUREMENTS, REPORTS, ROLES, SITES
+    from .tables import _table_description
 
+    info["table"] = _table_description(name)
     # A provider switch can itself be a getter name (interfaces).
     providers = CONCEPTS.get(name, (name,) if name in SOURCES else None)
     if providers is not None:
@@ -219,6 +221,7 @@ def describe(property_name, category=None, kind=None):
     ]
     info = {
         "name": name,
+        "table": None,
         "description": definition.description,
         "aliases": list(definition.aliases),
         "card_types": cards,

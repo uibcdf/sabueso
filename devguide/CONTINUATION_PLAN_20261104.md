@@ -2,10 +2,20 @@
 
 ## Current priorities
 
-Updated 2026-12-27. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-28. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
+
+### Reading a rich capture
+
+The [API review](GLOBAL_AUDIT_20261228.md) covers five protein tables.
+Keep acquisition, stored statements, qualifiers and retrieval records
+independent of display. Start new use cases with a question and identify
+the exact missing observation or decision before adding another method.
+Next, check whether a researcher can follow an unlinked site to the
+specific missing identity record and plan a supplement using the existing
+Deck tools. Use the partial and complete Kd controls below.
 
 ### Consolidation after the December 26 review
 

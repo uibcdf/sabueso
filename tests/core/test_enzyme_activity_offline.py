@@ -54,7 +54,18 @@ def test_catalogue_and_local_coverage_distinguish_unrequested_and_unstated_sourc
     assert sections["activity_regulation"]["status"] == "not_stated"
     assert sections["kinetic_participants"]["status"] == "not_queried"
     assert sections["ligand_effects"]["status"] == "not_queried"
-    assert not sab.enzyme_activity_table(answer)
+    rows = sab.enzyme_activity_table(answer)
+    assert not rows and rows.explain()["reason"] == "not_stated"
+    kinetics = sab.enzyme_activity_table(answer, category="kinetics")
+    assert not kinetics and kinetics.explain()["reason"] == "not_queried"
+    assert kinetics.explain()["inputs"][0]["status"] == "not_stated"
+    assert kinetics.explain()["section_statuses"] == {
+        "kinetic_participants": ["not_queried"]
+    }
+    assert (
+        card.enzyme_activity_table(category="mutation").explain()["reason"]
+        == "not_stated"
+    )
     assert set(card.plan_enrichment(enzyme_activity=True)["sources"]) == set(
         info["enrichment_sources"]
     )

@@ -5,11 +5,12 @@ from copy import deepcopy
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
+from .protein_table import ProteinTable, project_table, unchecked_section
 from .tables import (
     _identity_assertions,
     _join,
     _protein_context,
-    _scope,
+    _protein_groups,
     _uncertainty_columns,
     _unique,
 )
@@ -224,11 +225,7 @@ def _project(answer):
 
 
 def _rows(answers, category):
-    groups = {}
-    for answer in answers:
-        if answer.value:
-            groups.setdefault(_scope(answer), []).append(answer)
-    for group in groups.values():
+    for group in _protein_groups(answers):
         original = group[0]
         rows = _project(original)
         if any(
@@ -247,10 +244,40 @@ def _rows(answers, category):
                 yield {**deepcopy(row), **context, "rule": RULE}
 
 
+def _explain_empty(answers, filters):
+    # An unrequested section can sit next to a supported observation,
+    # or next to a checked section with no statements.
+    from .enzyme_activity import CATEGORY_SECTIONS
+
+    section = CATEGORY_SECTIONS.get(filters.get("category"))
+    if not section:
+        return {}
+    states = set()
+    for answer in answers:
+        parts = (answer.binding or {}).get("activity_sections", {})
+        if section not in parts:
+            return {}
+        states.add(parts[section]["status"])
+    result = {"section_statuses": {section: sorted(states)}}
+    if len(states) == 1 and "known" not in states:
+        status = next(iter(states))
+        result.update(
+            reason=status, summary=f"The captured {section} status is {status}."
+        )
+        if section == "kinetic_participants" and status == "not_queried":
+            result.update(unchecked_section(answers, "annotations.enzyme_kinetics"))
+    elif len(states) > 1:
+        result.update(
+            reason="mixed_coverage",
+            summary=f"Coverage differs across inputs for {section}.",
+        )
+    return result
+
+
 @arg_digest()
 def enzyme_activity_table(
     activity_reading, *, category=None, skip_digestion=False
-) -> list[dict]:
+) -> ProteinTable:
     """Project one detailed enzyme_activity answer or column into flat rows.
 
     Select regulation, activity_regulator, inhibitor, activator, mutation, kinetics, comparison or
@@ -258,12 +285,13 @@ def enzyme_activity_table(
     when assigned, otherwise under kinetics. Variables remain experimental
     conditions. Use activity_index to recover the complete source context.
     """
-    answers = (
-        activity_reading
-        if isinstance(activity_reading, (list, tuple))
-        else [activity_reading]
+    return project_table(
+        "enzyme_activity",
+        activity_reading,
+        _rows,
+        explain_empty=_explain_empty,
+        category=category,
     )
-    return list(_rows(answers, category))
 
 
 def protein_table(proteins, category, options):

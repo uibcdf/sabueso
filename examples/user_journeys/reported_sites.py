@@ -29,9 +29,18 @@ def read(protein, ligands):
     active = sab.site_table(sites, site="active")
     bts = sab.site_table(sites, ligand_ref=BTS)
     # An exact component selects the whole verified profile, including its assays.
-    rows = sab.ligand_profile_table(
-        answers["ligand_profiles"], ligand_ref=BTS, site="linked"
-    )
+    profiles = answers["ligand_profiles"]
+    rows = sab.ligand_profile_table(profiles, ligand_ref=BTS, site="linked")
+    assert len(rows.summary()) == len(rows) == 4
+    assert rows[0]["source_assertion_ids"]
+    # Apply several filters to the same capture, without acquiring anything.
+    for filters, expected in (
+        ({"endpoint": "affinity"}, "not_stated"),
+        ({"category": "kinetics"}, "not_queried"),
+        ({"endpoint": "IC-50"}, "label_mismatch"),
+    ):
+        selected = sab.ligand_profile_table(profiles, ligand_ref=BTS, **filters)
+        assert not selected and selected.explain()["reason"] == expected
     return active, bts, rows
 
 
@@ -77,7 +86,9 @@ def walkthrough(fixtures, directory):
     deck_pin = store.save_deck(ligands, "selected")
     reopened = read(store.load(protein_pin), store.load_deck(deck_pin))
     assert reopened == original
+    assert reopened[2].explain() == original[2].explain()
     active, bts, rows = reopened
+    print(rows)
     (role,) = [r for r in rows if r["source"] == "BRENDA"]
     assert role["compound_id"] == "80996" and role["value"] is None
     print("BRENDA", role["compound_id"], role["role"], role["shared_pubmed"])

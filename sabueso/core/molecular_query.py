@@ -28,6 +28,7 @@ from .compound_recognition import (
 from .deck import Deck, validate_inventory_binding
 from .errors import ArgumentError, ConnectorError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer, property_names
+from .protein_table import ProteinTable
 from .solubility import SOLUBILITY_FIELDS, shared_rows, solubility_conditions
 from .tile import Tile
 
@@ -1005,7 +1006,9 @@ class ProteinQueries(_FamilyQueries):
         """Read individual binding, active and family site observations."""
         return self._get("reported_sites", options)
 
-    def site_table(self, *, site=None, position=None, ligand_ref=None, **options):
+    def site_table(
+        self, *, site=None, position=None, ligand_ref=None, **options
+    ) -> ProteinTable:
         """Select site observations by kind, canonical position or source ligand."""
         from .site_table import protein_table
 
@@ -1025,7 +1028,7 @@ class ProteinQueries(_FamilyQueries):
         site=None,
         category=None,
         **options,
-    ):
+    ) -> ProteinTable:
         """Tabulate each source observation once across selected protein copies."""
         from .ligand_profile_table import protein_table
 
@@ -1050,7 +1053,9 @@ class ProteinQueries(_FamilyQueries):
 
         return protein_plan(self, endpoint, ligand_refs, options)
 
-    def ligand_table(self, *, endpoint=None, site=None, presence=None, **options):
+    def ligand_table(
+        self, *, endpoint=None, site=None, presence=None, **options
+    ) -> ProteinTable:
         """Tabulate ligand_site_links once per source measurement across selected copies."""
         from .ligand_table import protein_table
 
@@ -1072,7 +1077,7 @@ class ProteinQueries(_FamilyQueries):
         """Read reported changes and sites sharing canonical positions."""
         return self._get("site_mutations", options)
 
-    def mutation_table(self, *, site=None, effect=None, **options):
+    def mutation_table(self, *, site=None, effect=None, **options) -> ProteinTable:
         """Tabulate changes once across selected copies by site and description topic."""
         from .mutation_table import protein_table
 
@@ -1102,7 +1107,7 @@ class ProteinQueries(_FamilyQueries):
         """Read reported regulation, roles, activity mentions and kinetic contexts."""
         return self._get("enzyme_activity", options)
 
-    def enzyme_activity_table(self, *, category=None, **options):
+    def enzyme_activity_table(self, *, category=None, **options) -> ProteinTable:
         """Read individual statements and measurements across selected copies."""
         from .enzyme_activity_table import protein_table
 

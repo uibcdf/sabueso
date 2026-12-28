@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## Compact protein tables
+
+Use the ligand profile gates below and the [flat table tests](../tests/core/test_tables_offline.py),
+[property catalogue](../tests/core/test_property_catalog_offline.py) and
+[activity tests](../tests/core/test_enzyme_activity_offline.py).
+Check full columns and units on export, independent copies, escaped
+notebook text and the distinction between original coverage and a
+filtered selection. Reopen the [public example](../examples/user_journeys/reported_sites.py)
+and compare the rows and selection details. The [API review](GLOBAL_AUDIT_20261228.md)
+records the broader offline comparison.
+
 ## Ligand profile table
 
 Run the [profile tests](../tests/core/test_ligand_profiles_offline.py)

@@ -1,0 +1,301 @@
+"""Presentation and selection context for flat protein property readings."""
+
+from copy import deepcopy
+from html import escape
+
+from .property_explanation import _by_state
+
+RULE = "protein_table_selection@1"
+
+# These are display preferences. Projectors still own every full row.
+_COLUMNS = {
+    "ligand_profiles": (
+        "category",
+        "source",
+        "provider",
+        "endpoint",
+        "relation",
+        "value",
+        "upper_value",
+        "test_concentration",
+        "result_status",
+        "molecule_ref",
+        "names",
+        "role",
+        "site_status",
+        "site_count",
+        "entry_id",
+        "construct",
+        "composition",
+    ),
+    "ligand_site_links": (
+        "source",
+        "molecule_ref",
+        "type",
+        "relation",
+        "normalized",
+        "normalized_upper",
+        "test_concentration",
+        "result_status",
+        "site_status",
+        "presence",
+        "contact_pairs",
+    ),
+    "reported_sites": (
+        "site",
+        "kind",
+        "source",
+        "ligand_ref",
+        "ligand_name",
+        "residue_labels",
+        "description",
+        "structures",
+        "support_status",
+    ),
+    "site_mutations": (
+        "kind",
+        "source",
+        "original",
+        "positions",
+        "alternatives",
+        "description",
+        "binding_positions",
+        "active_positions",
+        "family_positions",
+        "comparison_status",
+    ),
+    "enzyme_activity": (
+        "category",
+        "source",
+        "role",
+        "name",
+        "molecule_ref",
+        "regulator",
+        "effect",
+        "site_effect",
+        "description",
+        "endpoint",
+        "relation",
+        "value",
+        "upper_value",
+        "result_status",
+        "entry_id",
+        "construct",
+        "composition",
+        "positions",
+        "original",
+        "alternatives",
+        "effect_scope",
+        "reference_entry_id",
+        "reference_value",
+        "variant_value",
+    ),
+}
+
+
+def _columns(name, rows):
+    fields = list(_COLUMNS[name])
+    if len({row.get("protein_ref") for row in rows}) > 1:
+        fields.insert(0, "protein_ref")
+    if name == "ligand_profiles" and any(not r.get("molecule_ref") for r in rows):
+        fields.insert(2, "ligand_ref")
+    fields.extend(
+        (
+            "standard_deviation",
+            "uncertainty_kind",
+            "uncertainty_half_width",
+            "uncertainty_lower",
+            "uncertainty_upper",
+            "uncertainty_level",
+            "uncertainty_n",
+            "protein_indices",
+            "member_indices",
+        )
+    )
+    # Never drop zero measurements or False flags.
+    return [
+        key
+        for key in fields
+        if any(
+            r.get(key) is not None and (not isinstance(r[key], str) or r[key])
+            for r in rows
+        )
+    ]
+
+
+def _display(value, index, field, html):
+    if value is None:
+        return "-"
+    text = " ".join(str(value).split())
+    text = "".join(c if c.isprintable() else " " for c in text)
+    # A truncated sentence can leave out a negation or an experimental condition.
+    if isinstance(value, str) and len(text) > 44:
+        if html:
+            return f"<details><summary>Read {escape(field)}</summary>{escape(value)}</details>"
+        return f"rows[{index}]['{field}']"
+    return (escape(text) if html else text) or "-"
+
+
+def _text_lines(header, cells):
+    # Repeat the row index when the selected columns need a second block.
+    lines = [header, *cells]
+    widths = [max(map(len, col)) for col in zip(*lines)]
+    start = 1
+    while start < len(header):
+        if start > 1:
+            yield ""
+        end = start + 1
+        while (
+            end < len(header)
+            and sum(widths[start : end + 1]) + 2 * (end - start + 1) + widths[0] <= 100
+        ):
+            end += 1
+        for line in lines:
+            yield "  ".join(
+                line[i].ljust(widths[i]) for i in (0, *range(start, end))
+            ).rstrip()
+        start = end
+
+
+class ProteinTable(list[dict]):
+    """A list of full records with a compact display and original selection details."""
+
+    def summary(self):
+        """Copy selected columns for every current row, keeping order and units."""
+        fields = _columns(self._selection["property"], self)
+        return [{k: deepcopy(row.get(k)) for k in fields} for row in self]
+
+    def explain(self):
+        """Explain the original selection, independently of later edits to the list."""
+        return deepcopy(self._selection)
+
+    def _preview(self, *, html=False):
+        name = self._selection["property"]
+        scope = ", ".join(dict.fromkeys(a["status"] for a in self._selection["inputs"]))
+        noun = "row" if len(self) == 1 else "rows"
+        title = f"{name} ({len(self)} {noun})  Reading scope {scope}"
+        preview = self[:5]
+        columns = _columns(name, preview)
+        cells = [
+            [str(i), *(_display(row.get(k), i, k, html) for k in columns)]
+            for i, row in enumerate(preview)
+        ]
+        help_text = f"Use rows[i] for all {len(self[0])} fields, .summary() for all rows and .explain() for scope."
+        if len(self) > len(preview):
+            help_text = f"{len(self) - len(preview)} more rows. " + help_text
+        return title, ["i", *columns], cells, help_text
+
+    def __repr__(self):
+        if not self:
+            name = self._selection["property"]
+            if self._selection["matched"]:
+                return f"{name} (list cleared)"
+            return (
+                f"{name} (0 rows)  "
+                + self._selection["summary"]
+                + " Use .explain() for scope."
+            )
+        title, header, cells, help_text = self._preview()
+        return "\n".join([title, *_text_lines(header, cells), help_text])
+
+    def _repr_html_(self):
+        if not self:
+            return f"<p>{escape(repr(self))}</p>"
+        title, header, cells, hint = self._preview(html=True)
+        headings = "".join(f'<th scope="col">{escape(h)}</th>' for h in header)
+        body = "".join(
+            "<tr>" + "".join(f"<td>{value}</td>" for value in row) + "</tr>"
+            for row in cells
+        )
+        return (
+            f"<table><caption>{escape(title)}</caption><thead><tr>{headings}</tr></thead>"
+            f"<tbody>{body}</tbody></table><p>{escape(hint)}</p>"
+        )
+
+    def _repr_pretty_(self, printer, cycle):
+        printer.text("..." if cycle else repr(self))
+
+
+def unchecked_section(answers, area):
+    """Distinguish a missing request from a recorded gap on this specific area."""
+    providers = set()
+    for answer in answers:
+        rows = [c for c in answer.coverage if c.get("area") == area]
+        if not rows or any(c.get("state") != "not_queried" for c in rows):
+            return {}
+        providers.update(c["source"] for c in rows)
+    missing = {
+        g["source"] for a in answers for g in a.request_gaps if g["area"] == area
+    }
+    if missing:
+        return dict(
+            reason="request_gap",
+            summary=f"Recorded requests have gaps for {', '.join(sorted(missing))}. Check request_gaps in the inputs.",
+        )
+    sources = ", ".join(sorted(providers))
+    hint = ""
+    if area == "annotations.enzyme_kinetics" and providers == {"SABIO-RK"}:
+        option = answers[0].explain()["separate_options"].get("SABIO-RK")
+        if option:
+            hint = f" Request {option}=True explicitly to include kinetic experiments."
+    return dict(
+        reason="not_queried", summary=f"No query was recorded for {sources}.{hint}"
+    )
+
+
+def _selection(name, answers, filters, count):
+    inputs = [
+        {
+            "subject_ref": a.subject_ref,
+            "member_indices": list(a.member_indices),
+            "molecule_index": (a.binding or {}).get("molecule_index"),
+            "ligand_deck_snapshot": (a.binding or {}).get("ligand_deck_snapshot"),
+            "selection_rule": a.selection_rule,
+            "status": a.status,
+            "reason": a.reason,
+            "coverage_by_state": _by_state(a),
+            "request_gaps": deepcopy(list(a.request_gaps)),
+            "gaps": deepcopy((a.binding or {}).get("gaps", {})),
+        }
+        for a in answers
+    ]
+    result = {
+        "rule": RULE,
+        "property": name,
+        "matched": count,
+        "filters": filters,
+        "inputs": inputs,
+        "reason": None,
+        "suggestions": {},
+    }
+    if count:
+        noun = "row" if count == 1 else "rows"
+        result["summary"] = f"Matched {count} {noun} in this reading."
+    elif not answers:
+        result.update(
+            reason="empty_input", summary="The selection contained no subjects."
+        )
+    elif not any(a.value for a in answers):
+        states = {a.status for a in answers}
+        result.update(
+            reason=next(iter(states)) if len(states) == 1 else "mixed_coverage",
+            summary=" ".join(dict.fromkeys(a.explain()["summary"] for a in answers)),
+        )
+    else:
+        result.update(
+            reason="no_match", summary="No captured observations matched all filters."
+        )
+    return result
+
+
+def project_table(
+    name, reading, project, *, explain_empty=None, **filters
+) -> ProteinTable:
+    """Run one projector, keeping identifiers and coverage without retaining the input graph."""
+    answers = reading if isinstance(reading, (list, tuple)) else [reading]
+    rows = ProteinTable(project(answers, **filters))
+    selected = {k: v for k, v in filters.items() if v is not None}
+    rows._selection = _selection(name, answers, selected, len(rows))
+    if explain_empty and answers and not rows:
+        rows._selection.update(explain_empty(answers, selected))
+    return rows

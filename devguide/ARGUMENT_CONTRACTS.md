@@ -78,6 +78,11 @@ canonical flags and scoped aliases. The name digester rejects empty and
 non-text inputs before flag validation. The public function accepts one
 optional type selector. A bound query, family, Card or Tile supplies its
 own scope. A Deck accepts an optional `card_type`.
+The [protein table](PUBLIC_API.md#find-and-read-a-protein-table) filters
+and the `view_options` domain read the same Card signatures.
+Each table keeps a digester for its reading argument. The shared check
+accepts empty cells and validates the property, rule and subject of
+each populated answer before projection.
 The scientific `resolution` flag uses the common Boolean check. The
 `ambiguity_deck()` argument of the same name requires an `EntityResolution`.
 Literal Card field paths keep their original dispatch.

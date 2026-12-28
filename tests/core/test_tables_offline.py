@@ -5,6 +5,7 @@ unit only when asked. pandas is optional, checked by DepDigest.
 """
 
 import importlib.util
+import inspect
 
 import pytest
 import pyunitwizard as puw
@@ -74,6 +75,56 @@ def test_every_view_has_flat_rows(tctim, view):
     assert rows
     assert len({tuple(r) for r in rows}) == 1  # the same columns in every row
     _flat(rows)
+    if view in {
+        "ligand_profiles",
+        "ligand_site_links",
+        "reported_sites",
+        "site_mutations",
+        "enzyme_activity",
+    }:
+        info = card.describe_property(view)["table"]
+        assert info == sabueso.describe_property(view)["table"]
+        assert info["method"] == TABLES[view][0]
+        method = getattr(card, info["method"])
+        assert info["filters"] == [
+            k
+            for k in inspect.signature(method).parameters
+            if k not in {"skip_digestion", "ligand_deck"}
+        ]
+        info["filters"].clear()
+        assert card.describe_property(view)["table"]["filters"]
+        assert isinstance(rows, list)
+        assert rows.explain()["property"] == view
+        assert rows.explain()["matched"] == len(rows)
+        assert rows.explain()["reason"] is None
+        assert "fields" in repr(rows)
+        summary = rows.summary()
+        assert len(rows) == len(summary)
+        _flat(summary)
+        for short, full in zip(summary, rows):
+            assert short and short.keys() < full.keys()
+            assert short == {key: full[key] for key in short}
+
+
+def test_selection_display_is_bounded_safe_and_keeps_full_rows(tctim):
+    assert sabueso.describe_property("canonical_sequence")["table"] is None
+    rows = tctim.ligand_table()
+    rows[0]["molecule_ref"] = '<b>example & "text"</b>'
+    rows[1]["molecule_ref"] = "<b>" + "a very long source name " * 3 + "</b>"
+    rows[0]["uncertainty_n"] = 0
+    rows[5]["molecule_ref"] = "outside preview"
+    html = rows._repr_html_()
+    assert "outside preview" not in html and "outside preview" not in repr(rows)
+    assert "<b>" not in html and "&lt;b&gt;example &amp; &quot;text&quot;" in html
+    assert "<details>" in html and "&lt;/b&gt;</details>" in html
+    assert "[1]['molecule_ref']" in repr(rows)
+    assert max(map(len, repr(rows).splitlines()[1:-1])) <= 100
+    assert "more rows" in html
+    assert rows.summary()[5]["molecule_ref"] == rows[5]["molecule_ref"]
+    assert rows.summary()[0]["uncertainty_n"] == 0
+    assert rows.explain()["matched"] == len(rows)
+    rows.clear()
+    assert "cleared" in repr(rows) and rows.explain()["matched"] > 0
 
 
 def test_ligands_take_the_deck(tctim, deck):
@@ -99,7 +150,12 @@ def test_ligand_table_card_deck_and_reusable_reading_agree(tctim, deck):
     )
     assert not sabueso.ligand_table(answer, presence="verified")
     assert sabueso.ligand_table([]) == []
+    assert sabueso.ligand_table([]).explain()["reason"] == "empty_input"
     if HAS_PANDAS:
+        assert list(sabueso.to_dataframe(rows).columns) == list(rows[0])
+        assert list(sabueso.to_dataframe(rows.summary()).columns) == list(
+            rows.summary()[0]
+        )
         df = sabueso.to_dataframe(rows, units={"normalized": "micromolar"})
         assert df.attrs["units"] == {"normalized [micromolar]": "micromolar"}
         assert len(df) == len(rows)

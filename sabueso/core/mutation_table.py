@@ -5,12 +5,13 @@ from __future__ import annotations
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
+from .protein_table import ProteinTable, project_table
 from .tables import (
     _identity_assertions,
     _join,
     _placements,
     _protein_context,
-    _scope,
+    _protein_groups,
     _unique,
 )
 
@@ -89,11 +90,7 @@ def _sites(change):
 
 
 def _rows(answers, site, effect):
-    groups = {}
-    for answer in answers:
-        if answer.value:
-            groups.setdefault(_scope(answer), []).append(answer)
-    for group in groups.values():
+    for group in _protein_groups(answers):
         context = _protein_context(group)
         # Feature order belongs to this snapshot. Equal positions and substitutions
         # can occur in multiple independent source annotations.
@@ -132,7 +129,7 @@ def _rows(answers, site, effect):
 @arg_digest()
 def mutation_table(
     mutation_reading, *, site=None, effect=None, skip_digestion=False
-) -> list[dict]:
+) -> ProteinTable:
     """Tabulate one site_mutations reading obtained with ``output="both"``.
 
     Select a verified positional overlap with a binding, active or family
@@ -142,12 +139,9 @@ def mutation_table(
     detailed reading for coverage, per-site associations and placements.
     This projection makes no requests.
     """
-    answers = (
-        mutation_reading
-        if isinstance(mutation_reading, (list, tuple))
-        else [mutation_reading]
+    return project_table(
+        "site_mutations", mutation_reading, _rows, site=site, effect=effect
     )
-    return list(_rows(answers, site, effect))
 
 
 def protein_table(proteins, site, effect, options):

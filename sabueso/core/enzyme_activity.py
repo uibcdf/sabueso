@@ -11,16 +11,17 @@ from .molecular_properties import (
 RULE = "protein_enzyme_activity@1"
 WITH_SIGNOR = "protein_enzyme_activity@2"
 KEY = "enzyme_activity"
-CATEGORIES = (
-    "regulation",
-    "activity_regulator",
-    "inhibitor",
-    "activator",
-    "mutation",
-    "kinetics",
-    "comparison",
-    "site_effect",
-)
+CATEGORY_SECTIONS = {
+    "regulation": "activity_regulation",
+    "activity_regulator": "activity_regulators",
+    "inhibitor": "ligand_effects",
+    "activator": "ligand_effects",
+    "mutation": "mutation_effects",
+    "kinetics": "kinetic_participants",
+    "comparison": "catalytic_comparisons",
+    "site_effect": "site_effects",
+}
+CATEGORIES = tuple(CATEGORY_SECTIONS)
 
 
 def _sections(card, pin, readings):

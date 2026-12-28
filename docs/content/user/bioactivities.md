@@ -1,5 +1,43 @@
 # Bioactivities of a protein
 
+## Choose a protein table
+
+Start with a protein Card in the development checkout. Each table reads
+the captured observations. Printing a table previews up to five rows.
+
+| Question | Start here | Go deeper |
+| --- | --- | --- |
+| Which ligands have sites, reported roles or measurements? | `card.ligand_profile_table()` | [Ligand profiles and source records](#filter-the-ligand-profile-table) |
+| Which tested forms have a Kd or Ki? | `card.ligand_table(endpoint="affinity")` | [Assays, molecular copies and contacts](#filter-the-ligand-table) |
+| Which residues define the active site? | `card.site_table(site="active")` | [Source definitions and residue numbering](#filter-the-site-table) |
+| Which changes mention activity? | `card.mutation_table(effect="activity")` | [Full descriptions and site overlaps](#filter-the-mutation-table) |
+| What evidence accompanies an inhibitor role? | `card.enzyme_activity_table(category="inhibitor")` | [Roles, assays and experimental conditions](#filter-enzyme-activity-records) |
+
+Use `rows.summary()` for a compact copy of **every** selected row, in
+order and with units. Use `rows[i]` to read all fields of row `i`.
+For the complete table pass `rows` directly to `sab.to_dataframe`.
+For the original records and citations, keep the detailed answer.
+
+```python
+import sabueso as sab
+
+answer = card.get(ligand_profiles=True, output="both")
+rows = sab.ligand_profile_table(answer)
+print(rows)
+if rows:
+    first = rows[0]
+    profile = answer.value[first["profile_index"]]
+    print(profile["records"], profile["status"])
+    print(first["source_assertion_ids"])
+print(rows.explain()["inputs"])
+```
+
+For observations spread across several databases, pass a
+[ligand Deck](#plan-a-ligand-deck-before-fetching-records) to
+`card.get` to check chemical identity. The same tables are available
+through `deck.proteins`. To choose what to collect next, inspect
+[`sab.describe_property("ligand_profiles")`](decks.md#how-can-i-get-a-property).
+
 ## Ask for one property or several
 
 Use the same names on a Card, on a Deck and in a direct query. A Card
@@ -915,6 +953,30 @@ if assays:
     for site in profile["binding_sites"]:
         print(site["source"], site["kind"], site["residue_labels"])
 ```
+
+An empty table keeps the reason for the selection. Try these filters
+on the same detailed BTS answer from the offline example.
+
+```python
+for filters in (
+    {"endpoint": "affinity"},
+    {"category": "kinetics"},
+    {"endpoint": "IC-50"},
+):
+    rows = sab.ligand_profile_table(answer, ligand_ref="pdb.ligand:BTS", **filters)
+    why = rows.explain()
+    print(why["reason"], why["summary"], why["suggestions"])
+```
+
+The direct assays state no Kd or Ki (`not_stated`). The example left
+SABIO-RK unqueried (`not_queried`). The last filter suggests the exact
+label `IC50` (`label_mismatch`) and leaves the selection empty.
+If a request was recorded but the source remained unchecked
+(`request_gap`), inspect `request_gaps` in each input for details.
+Check `why["inputs"]` for partial coverage, failed requests and
+unassigned copies, even when other rows matched. The explanation always
+describes the original selection. Slicing the list or calling `list(rows)`
+keeps the selected records and drops the table methods.
 
 The filters combine by intersection. Omit any filter to keep all its values.
 

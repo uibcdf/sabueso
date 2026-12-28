@@ -12,6 +12,7 @@ from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .card_diff import DEFAULT_COMPARISON_RULE
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
+from .protein_table import ProteinTable
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
 from .recorda_provenance import recorded_operation
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
@@ -1419,7 +1420,7 @@ class Card:
         site=None,
         category=None,
         skip_digestion=False,
-    ) -> List[Dict[str, Any]]:
+    ) -> ProteinTable:
         """Filter ligand profiles by identity, observation, construct and site availability."""
         from .ligand_profile_table import ligand_profile_table
 
@@ -1443,7 +1444,7 @@ class Card:
         site=None,
         presence=None,
         skip_digestion=False,
-    ) -> List[Dict[str, Any]]:
+    ) -> ProteinTable:
         """Read direct measurements and independent sites as flat rows.
 
         Use a bound query's ``proteins.ligand_table()`` for native copy checks.
@@ -1464,7 +1465,7 @@ class Card:
         ligand_ref=None,
         ligand_deck=None,
         skip_digestion=False,
-    ) -> List[Dict[str, Any]]:
+    ) -> ProteinTable:
         """Filter reported sites by category, canonical position or exact source ligand."""
         from .site_table import site_table
 
@@ -1478,7 +1479,7 @@ class Card:
         category=None,
         ligand_deck=None,
         skip_digestion=False,
-    ) -> List[Dict[str, Any]]:
+    ) -> ProteinTable:
         """Read retained enzyme activity observations, optionally by category.
 
         Try ``category="inhibitor"`` for declared roles or ``"mutation"``
@@ -1498,7 +1499,7 @@ class Card:
         effect=None,
         ligand_deck=None,
         skip_digestion=False,
-    ) -> List[Dict[str, Any]]:
+    ) -> ProteinTable:
         """Tabulate changes by site overlap and literal topics such as activity.
 
         Each row preserves the full description, including conditions and negations.

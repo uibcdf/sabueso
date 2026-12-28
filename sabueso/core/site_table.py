@@ -3,12 +3,13 @@
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
+from .protein_table import ProteinTable, project_table
 from .tables import (
     _identity_assertions,
     _join,
     _placements,
     _protein_context,
-    _scope,
+    _protein_groups,
     _unique,
 )
 
@@ -125,11 +126,7 @@ def _native(copies):
 
 
 def _rows(answers, site, position, ligand_ref):
-    groups = {}
-    for answer in answers:
-        if answer.value:
-            groups.setdefault(_scope(answer), []).append(answer)
-    for group in groups.values():
+    for group in _protein_groups(answers):
         original = group[0]
         context = _protein_context(group)
         if any(
@@ -167,17 +164,21 @@ def _rows(answers, site, position, ligand_ref):
 @arg_digest()
 def site_table(
     site_reading, *, site=None, position=None, ligand_ref=None, skip_digestion=False
-) -> list[dict]:
+) -> ProteinTable:
     """Tabulate reported_sites answers obtained with output="both".
 
     Select binding, active or family observations. A one-based canonical
     position selects the complete site. The ligand filter matches the
     exact source record. Use site_index to read all original residues.
     """
-    answers = (
-        site_reading if isinstance(site_reading, (tuple, list)) else [site_reading]
+    return project_table(
+        "reported_sites",
+        site_reading,
+        _rows,
+        site=site,
+        position=position,
+        ligand_ref=ligand_ref,
     )
-    return list(_rows(answers, site, position, ligand_ref))
 
 
 def protein_table(proteins, site, position, ligand_ref, options):

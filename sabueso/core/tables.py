@@ -75,6 +75,15 @@ def _scope(answer):
     )
 
 
+def _protein_groups(answers):
+    """Collect populated copies from one reading, in original selection order."""
+    groups = {}
+    for answer in answers:
+        if answer.value:
+            groups.setdefault(_scope(answer), []).append(answer)
+    return groups.values()
+
+
 def _protein_context(answers):
     """Retain the references and selected indices for one capture."""
     answer = answers[0]
@@ -398,17 +407,18 @@ def _knowledge_state(view: Dict[str, Any]) -> List[Dict[str, Any]]:
     ]
 
 
-#: name -> (card view method, rows of its output)
+#: Name -> (Card method, adapter). A method returning a ProteinTable
+#: already provides full rows with the original selection context.
 TABLES: Dict[str, tuple] = {
     "structures": ("structures", _structures),
     "bioactivities": ("bioactivities", _bioactivities),
     "ligands": ("ligands", _ligands),
     "ligand_sites": ("ligand_sites", _ligand_sites),
-    "ligand_profiles": ("ligand_profile_table", list),
-    "ligand_site_links": ("ligand_table", list),
-    "reported_sites": ("site_table", list),
-    "site_mutations": ("mutation_table", list),
-    "enzyme_activity": ("enzyme_activity_table", list),
+    "ligand_profiles": ("ligand_profile_table", None),
+    "ligand_site_links": ("ligand_table", None),
+    "reported_sites": ("site_table", None),
+    "site_mutations": ("mutation_table", None),
+    "enzyme_activity": ("enzyme_activity_table", None),
     "interfaces": ("oligomer", _interfaces),
     "literature": ("literature", _literature),
     "entities": ("entities", _entities),
@@ -418,10 +428,35 @@ TABLES: Dict[str, tuple] = {
 }
 
 
+def _view_options(method):
+    """Share the actual Card signature between argument validation and discovery."""
+    from inspect import signature, unwrap
+
+    from .card import Card
+
+    return [
+        key
+        for key in signature(unwrap(getattr(Card, method))).parameters
+        if key not in {"self", "skip_digestion"}
+    ]
+
+
+def _table_description(name):
+    """List filters separately from the ligand Deck that supplies identity records."""
+    method, adapter = TABLES.get(name, (None, None))
+    if not method or adapter is not None:
+        return None
+    return {
+        "method": method,
+        "filters": [k for k in _view_options(method) if k != "ligand_deck"],
+    }
+
+
 def card_table(card: Any, view: str, **options: Any) -> List[Dict[str, Any]]:
     view_name, to_rows = TABLES[view]
     method: Callable[..., Any] = getattr(card, view_name)
-    return to_rows(method(**options))
+    result = method(**options)
+    return result if to_rows is None else to_rows(result)
 
 
 @dep_digest("pandas")

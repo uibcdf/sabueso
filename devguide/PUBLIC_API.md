@@ -1,5 +1,17 @@
 # Sabueso — Public API
 
+## Find and read a protein table
+
+See [Choose a protein table](../docs/content/user/bioactivities.md#choose-a-protein-table).
+For these five properties, `describe_property(name)["table"]` returns
+the Card method and its filter names. All entry points return the same
+`ProteinTable` list subclass. Index, iterate or export it for complete
+rows. `summary()` returns a detached list with adaptive display columns.
+`explain()` returns a detached description of the original inputs,
+filters, match count, gaps and any supported reason for an empty result.
+Keep the original detailed answer for nested records and source locators.
+Consumers requiring an exact built-in list can call `list(rows)`.
+
 ## Change the source scope of one Card
 
 [Enrich and prune a protein Card](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)

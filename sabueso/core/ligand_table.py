@@ -8,6 +8,7 @@ from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
 from .ligand_report import ENDPOINT_GROUPS
+from .protein_table import ProteinTable, project_table
 from .tables import (
     _identity_assertions,
     _join,
@@ -188,7 +189,7 @@ def _rows(answers, endpoint, site, presence):
 @arg_digest()
 def ligand_table(
     ligand_reading, *, endpoint=None, site=None, presence=None, skip_digestion=False
-) -> list[dict]:
+) -> ProteinTable:
     """Tabulate one detailed ligand_site_links reading, once per source measurement.
 
     Supply the answer or column returned with `output="both"`. Filter by
@@ -198,12 +199,14 @@ def ligand_table(
     Inspect the detailed answers for coverage, rejected records and per-site
     positions. This projection makes no requests.
     """
-    answers = (
-        ligand_reading
-        if isinstance(ligand_reading, (list, tuple))
-        else [ligand_reading]
+    return project_table(
+        "ligand_site_links",
+        ligand_reading,
+        _rows,
+        endpoint=endpoint,
+        site=site,
+        presence=presence,
     )
-    return list(_rows(answers, endpoint, site, presence))
 
 
 def protein_table(proteins, endpoint, site, presence, options):

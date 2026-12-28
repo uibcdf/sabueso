@@ -106,6 +106,14 @@ def test_one_identified_ligand_keeps_every_uniprot_site_and_label():
     index = answer.value.index(atp)
     refs = {s.assertion_id for s in answer.sources if index in s.item_indices}
     assert all(set(s["source_assertion_ids"]) <= refs for s in atp["binding_sites"])
+    rows = sab.ligand_profile_table(answer, ligand_ref="chebi:30616")
+    assert len(rows) == 1 and rows.summary()[0]["site_count"] == 8
+    assert rows[0]["profile_index"] == index
+    assert rows[0]["site_assertion_ids"]
+    assays = sab.ligand_profile_table(
+        answer, ligand_ref="chebi:30616", category="assay"
+    )
+    assert not assays and assays.explain()["reason"] == "not_queried"
 
 
 @pytest.fixture(scope="module")
@@ -229,6 +237,61 @@ def test_profile_table_keeps_all_observations_and_site_only_ligands(reading):
     units = original.units
     kd["value"].ito("molar")
     assert original.units == units
+
+
+def test_compact_reading_and_explanation_keep_the_original_scope(tc, chosen, reading):
+    pins = tc.pinned_ref(), chosen.snapshot_id()
+    rows = sab.ligand_profile_table(reading, ligand_ref=CCD)
+    brief = rows.summary()
+    assert len(brief) == len(rows) == 3
+    assert brief[0]["names"] == rows[0]["names"]
+    assert "source_assertion_ids" not in brief[0] and rows[0]["source_assertion_ids"]
+    assert brief[-1]["category"] == "deposit" and brief[-1]["provider"] == "BindingDB"
+    assert "partial" in repr(rows)
+    units = rows[0]["value"].units
+    brief[0]["value"].ito("molar")
+    assert rows[0]["value"].units == units
+    why = rows.explain()
+    assert why["rule"] == "protein_table_selection@1"
+    assert why["matched"] == 3 and why["filters"] == {"ligand_ref": CCD}
+    (subject,) = why["inputs"]
+    assert subject["status"] == reading.status and subject["reason"] == reading.reason
+    assert subject["subject_ref"] == reading.subject_ref
+    assert subject["ligand_deck_snapshot"] == chosen.snapshot_id()
+    assert subject["gaps"] == reading.binding["gaps"]
+    subject["gaps"].clear()
+    assert rows.explain()["inputs"][0]["gaps"] == reading.binding["gaps"] != {}
+    assert rows == sab.ligand_profile_table(reading, ligand_ref=CCD)
+    assert pins == (tc.pinned_ref(), chosen.snapshot_id())
+
+
+def test_profile_empty_selection_reports_the_checked_section_without_guessing(reading):
+    def explain(**filters):
+        rows = sab.ligand_profile_table(reading, ligand_ref=CCD, **filters)
+        assert rows == [] and rows.summary() == []
+        why = rows.explain()
+        assert why["matched"] == 0 and why["summary"] in repr(rows)
+        return why
+
+    typo = explain(endpoint="IC-50")
+    assert typo["reason"] == "label_mismatch"
+    assert typo["suggestions"] == {"endpoint": "IC50"}
+    assert typo["filters"]["endpoint"] == "IC-50"
+    assert typo["available"]["endpoint"] == ["IC50"]
+    assert (
+        len(sab.ligand_profile_table(reading, ligand_ref=CCD, **typo["suggestions"]))
+        == 3
+    )
+    assert explain(endpoint="unknown")["reason"] == "no_match"
+    assert explain(category="deposit", endpoint="affinity")["reason"] == "no_match"
+    affinity = explain(endpoint="affinity")
+    assert affinity["reason"] == "not_stated" and "Kd or Ki" in affinity["summary"]
+    assert affinity["section_statuses"]["binding_affinities"] == ["not_stated"]
+    kinetics = explain(category="kinetics")
+    assert kinetics["reason"] == "not_queried" and "SABIO-RK" in kinetics["summary"]
+    unknown = sab.ligand_profile_table(reading, ligand_ref="pdb.ligand:ZZZ")
+    assert not unknown and unknown.explain()["reason"] == "ligand_not_in_reading"
+    assert unknown.explain()["suggestions"] == {}
 
 
 def test_profile_filters_follow_exact_members_and_preserve_measurement_scope(reading):
@@ -684,6 +747,9 @@ def test_failure_and_unverified_assay_cannot_create_negative_finding(chosen):
     answer = card.proteins.ligand_profiles(output="both", ligand_deck=chosen)
     assert answer.status == "partial"
     assert select(answer.value, CHEMBL)["status"]["binding_sites"] == "unavailable"
+    rows = sab.ligand_profile_table(answer, ligand_ref=CHEMBL, site="linked")
+    assert not rows and rows.explain()["reason"] == "unavailable"
+    assert rows.explain()["inputs"][0]["status"] == "partial"
     changed = deepcopy(card)
     fact = next(
         f
@@ -734,6 +800,10 @@ def test_direct_profiles_reuse_the_entry_without_widening_other_columns(chosen):
     assert first == third and other.status == "not_applicable"
     table = sab.ligand_profile_table(result[KEY], ligand_ref=CCD)
     assert len(table) == 3 and all(r["protein_indices"] == "1; 0" for r in table)
+    inputs = table.explain()["inputs"]
+    assert [i["status"] for i in inputs] == [a.status for a in result[KEY]]
+    assert [i["molecule_index"] for i in inputs[:3]] == [1, 0, 1]
+    assert client.fetch_structure.call_count == cl.bioactivities.call_count == 1
     assert all(r["protein_ref"] == first.subject_ref for r in table)
     for answer, expected in ((first, [350]), (second, [69, 73])):
         row = select(answer.value)

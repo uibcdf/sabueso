@@ -10,7 +10,14 @@ from .errors import ArgumentError
 from .ligand_profiles import ASSAYS, CLAIMS, DEPOSITS, KINETICS, ROLES, SITES
 from .ligand_report import ENDPOINT_GROUPS
 from .ligand_table import _site_availability, _site_columns
-from .tables import _identity_assertions, _join, _protein_context, _scope, _unique
+from .protein_table import ProteinTable, project_table, unchecked_section
+from .tables import (
+    _identity_assertions,
+    _join,
+    _protein_context,
+    _protein_groups,
+    _unique,
+)
 
 RULE = "protein_ligand_profile_table@1"
 CATEGORIES = ("assay", "deposit", "kinetics", "role", "site_only")
@@ -168,12 +175,126 @@ def _matches(row, endpoint):
     return row["endpoint"] == endpoint
 
 
-def _rows(answers, ligand_ref, endpoint, filters):
-    groups = {}
-    for answer in answers:
-        if answer.value:
-            groups.setdefault(_scope(answer), []).append(answer)
-    for group in groups.values():
+def _member(profile, ligand_ref):
+    return (
+        ligand_ref is None
+        or ligand_ref == profile["ligand_ref"]
+        or ligand_ref in profile["records"]
+    )
+
+
+def _spelling(label):
+    # Only offer punctuation and case hints. Never match a chemical identity
+    # or substitute one measurement label for another in the actual filter.
+    return label.casefold().translate(str.maketrans("", "", "-_ "))
+
+
+def _section(filters):
+    category = filters.get("category")
+    if filters.get("endpoint") == "affinity" and category in (None, "assay"):
+        return "binding_affinities"
+    if category is None:
+        if "construct" in filters or "composition" in filters:
+            return KINETICS
+        if (
+            filters.get("endpoint") in ENDPOINT_GROUPS
+            or filters.get("endpoint") == "other"
+        ):
+            return ASSAYS
+    return {"kinetics": KINETICS, "assay": ASSAYS, "deposit": DEPOSITS}.get(category)
+
+
+def _explain_empty(answers, filters):
+    """Use the requested ligand's own section states and observed labels."""
+    section = _section(filters)
+    area = {
+        KINETICS: "annotations.enzyme_kinetics",
+        ASSAYS: "relationships.has_bioactivity",
+        "binding_affinities": "relationships.has_bioactivity",
+    }.get(section)
+    if not any(a.value for a in answers):
+        return unchecked_section(answers, area) if area else {}
+    if any(
+        not a.value and a.status not in {"not_applicable", "not_stated"}
+        for a in answers
+    ):
+        return dict(
+            reason="mixed_coverage",
+            summary="Some inputs could not be checked. Inspect the individual input states.",
+        )
+    profiles = [
+        p
+        for group in _protein_groups(answers)
+        for p in group[0].value
+        if _member(p, filters.get("ligand_ref"))
+    ]
+    if not profiles:
+        return dict(
+            reason="ligand_not_in_reading",
+            summary="No captured profile contains that exact reference. Check the ligand Deck and source records.",
+        )
+    fields = {k for p in profiles for k in p["status"]} | {KINETICS}
+    states = {
+        k: sorted({p["status"].get(k, "not_queried") for p in profiles})
+        for k in sorted(fields)
+    }
+    labels = {"endpoint": set(), "construct": set()}
+    for profile in profiles:
+        for category, item, measurement, _ in _observations(profile):
+            if filters.get("category", category) != category:
+                continue
+            if measurement.get("type"):
+                labels["endpoint"].add(measurement["type"])
+            if variant := (item.get("construct") or {}).get("variant"):
+                labels["construct"].add(variant)
+    result = dict(
+        section_statuses=states, available={k: sorted(v) for k, v in labels.items()}
+    )
+    for key, choices in labels.items():
+        label = filters.get(key)
+        if (
+            not label
+            or label in choices
+            or (key == "endpoint" and label in ENDPOINT_GROUPS)
+        ):
+            continue
+        hints = [v for v in choices if _spelling(label) == _spelling(v)]
+        if len(hints) == 1:
+            return dict(
+                result,
+                reason="label_mismatch",
+                suggestions={key: hints[0]},
+                summary=f"No exact {key} match. The captured label is {hints[0]!r}.",
+            )
+
+    if filters.get("site") == "linked" and (
+        not section or states[section] == ["reported"]
+    ):
+        section = SITES
+    if section and len(states[section]) > 1:
+        return dict(
+            result,
+            reason="mixed_coverage",
+            summary=f"The selected profiles have different {section} states.",
+        )
+    if section and len(states[section]) == 1:
+        status = states[section][0]
+        if status != "reported":
+            if area and section != SITES and status == "not_queried":
+                if message := unchecked_section(answers, area):
+                    return {**result, **message}
+            if section == "binding_affinities" and status == "not_stated":
+                hint = (
+                    "The retained direct assays state no Kd or Ki for this selection."
+                )
+            else:
+                hint = f"The captured {section} status is {status}."
+            return dict(result, reason=status, summary=hint)
+    return result
+
+
+def _rows(answers, ligand_ref, endpoint, **filters):
+    for group in _protein_groups(answers):
         original = group[0]
         if any(
             (a.status, a.reason, a.selection_rule)
@@ -194,14 +315,10 @@ def _rows(answers, ligand_ref, endpoint, filters):
                     reason="copies disagree on the ligand profiles",
                 )
             profile = original.value[row["profile_index"]]
-            if (
-                ligand_ref is not None
-                and ligand_ref != row["ligand_ref"]
-                and ligand_ref not in profile["records"]
-            ):
+            if not _member(profile, ligand_ref):
                 continue
             if not _matches(row, endpoint) or any(
-                row[k] != v for k, v in filters.items()
+                v is not None and row[k] != v for k, v in filters.items()
             ):
                 continue
             yield {
@@ -223,7 +340,7 @@ def ligand_profile_table(
     site=None,
     category=None,
     skip_digestion=False,
-) -> list[dict]:
+) -> ProteinTable:
     """Project a detailed ligand_profiles answer or column from one query.
 
     Match a profile by its exact reference or a member record. Select an exact
@@ -232,21 +349,17 @@ def ligand_profile_table(
     Site availability (linked, not_linked or unresolved) describes the ligand.
     Use profile_index to recover the separate sites and complete provenance.
     """
-    answers = (
-        profile_reading
-        if isinstance(profile_reading, (list, tuple))
-        else [profile_reading]
-    )
-    filters = dict(
-        construct=construct, composition=composition, site=site, category=category
-    )
-    return list(
-        _rows(
-            answers,
-            ligand_ref,
-            endpoint,
-            {k: v for k, v in filters.items() if v is not None},
-        )
+    return project_table(
+        "ligand_profiles",
+        profile_reading,
+        _rows,
+        explain_empty=_explain_empty,
+        ligand_ref=ligand_ref,
+        endpoint=endpoint,
+        construct=construct,
+        composition=composition,
+        site=site,
+        category=category,
     )
 
 

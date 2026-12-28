@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Separate table display from scientific scope (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_table_selection@1` describes the original selection on five
+[protein tables](../docs/content/user/bioactivities.md#choose-a-protein-table).
+The detailed answer owns the observations, coverage and citations.
+Each existing projector still decides which observations share a row.
+The display chooses columns from those rows. Changing the view makes
+no request, discards no statement and changes no Card or Deck pin.
+
+Retain every input state, including repeated and inapplicable copies.
+Explain empty selections within the checked ligand or activity section
+when its scope is available. Preserve recorded gaps when a request
+left a source unchecked. A spelling suggestion requires a unique
+observed endpoint or construct label differing only in case, spaces,
+hyphens or underscores. It cannot change filters, match a ligand or
+transfer evidence. Selection metadata belongs to the returned list.
+Keep it out of the Card schema, source assertions and measurement rules.
+
 ## Filter ligand profiles without assigning an effect to a site (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
