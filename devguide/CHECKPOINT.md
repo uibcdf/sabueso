@@ -1,22 +1,59 @@
 # Sabueso — Checkpoint
 
+## BRENDA compound identities
+
+The [TcTIM walkthrough](../examples/user_journeys/reported_sites.py)
+starts with BTS, CHEMBL1161789 and BindingDB 50597989. Adding
+`brenda.compound:80996` to that Deck links its inhibitor role through
+BRENDA structure 127532 and the full standard InChIKey
+`XBNHRNFODJOFRU-UHFFFAOYSA-N`. See the [identity decision](DECISIONS.md#identify-a-brenda-role-through-its-stated-structure-2026-12-27)
+and the [user example](../docs/content/user/bioactivities.md#read-one-profile-per-ligand).
+
+The 1SUX reading with BRENDA now gives 279 profiles after selection,
+down from 280. It keeps 493 ChEMBL and 17 BindingDB measurements and
+all 13 inhibitor declarations. Both IC50 records for BTS cite PMID
+35189560. The BRENDA enzyme and role share PMID 15321726. No IC50
+transfers to that role. Both site definitions remain independent of
+the effect. The profile still lacks a Kd, Ki and reviewed site effect.
+
+On 2026-12-28 UTC the [online reader](../sabueso/tools/db/brenda.py)
+and a separate GET produced byte-identical responses for all four
+P52270 compounds. [The inventory](sources/fixture_delivery.json)
+records their original hashes. Replaying the four lookups with sockets
+blocked preserved the mappings and returned zero network attempts.
+Compounds 107236, 1690 and 64951 returned 2, 18 and 2 structure links
+respectively. Each set includes missing descriptors. All three remain
+unresolved under [the native checks](../tests/tools/test_brenda_compounds_offline.py).
+
+The Linux Python 3.14 selections passed 858 distinct offline cases
+across 40 modules. This includes the [profile controls](../tests/core/test_ligand_profiles_offline.py)
+for a direct accession, separate citations, changed support, conflicts
+and reuse of a selected Deck. The walkthrough passed in a fresh process
+after a running test had imported the earlier supplement signature.
+The documentation built with warnings as errors. The inventory check
+covered 212 repository inputs and the Git exclusions for 37 local-only
+originals. All 20 shared data bundles passed verification. Card shape
+remains 0.3.15.
+
 ## TcTIM ligand profiles
 
 The [profile reader](../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
 implements the [identity and scope rule](DECISIONS.md#group-observations-by-supported-ligand-identity-2026-12-27).
-The [offline example](../examples/user_journeys/reported_sites.py)
-reopens BTS from a protein Card and three selected chemical records.
+The initial [offline example](../examples/user_journeys/reported_sites.py)
+used a protein Card and three selected chemical records.
 The PDBe-KB aggregate and RCSB instance J both report R71, F75 and
 Y102. Two direct IC50 records and the BindingDB annotation relayed
-by 1SUX stay separate. Only ChEMBL declares inhibition on the joined
-records. No retained Kd, Ki or reviewed site assignment accompanies BTS.
+by 1SUX stay separate. In the initial three-record selection, only
+ChEMBL declares inhibition. No retained Kd, Ki or reviewed site
+assignment accompanies BTS.
 
 The [P52270 controls](../tests/core/test_ligand_profiles_offline.py)
 with 1SUX and 1TCD give 276 profiles, 14 identified site observations,
 493 ChEMBL and 17 BindingDB assays, nine explicit ChEMBL roles and one
 Kd of 10.4 µM for CHEMBL567076. Adding BRENDA in the 1SUX walkthrough
 gives four more inhibitor records. Compound 80996 keeps its own
-identity. These counts describe records under a limited ligand Deck.
+identity until its [structure is requested](#brenda-compound-identities).
+These counts describe records under a limited ligand Deck.
 Two UniProt substrate labels have no compound identifier. Direct
 1SUX lookup with selection 1, 0, 1, 9 reuses one entry response,
 places contacts at groups 350 and 69/73 on the respective protein
@@ -135,9 +172,9 @@ retains that contact alone. Reading the 1SUX observation on 1TCD places
 the canonical positions and leaves the contacts and ligand unassigned.
 
 The [offline walkthrough](../examples/user_journeys/README.md#from-a-tctim-site-to-a-tested-ligand)
-checks exact reopening with three selected chemical records. Both
-source records report an IC50 of 33 micromolar. Only the ChEMBL record states
-inhibition. The link to BTS supplies no assignment of that measurement
+checks exact reopening. Both assay records report an IC50 of
+33 micromolar. Of those assays, only ChEMBL states inhibition.
+The link to BTS supplies no assignment of that measurement
 to the observed residues. Synthetic ROAD and Q-BioLiP controls retain
 the original chain, negative numbers and insertion codes. A failed
 PDBe-KB lookup leaves the retained UniProt observations readable with

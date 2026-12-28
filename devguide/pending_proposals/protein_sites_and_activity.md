@@ -10,10 +10,12 @@ and source that support each statement. Keep all unlinked observations visible.
 
 Use [ligand profiles](../../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
 for a single reading of sites, direct assays, entry measurements, roles
-and reviewed effects per ligand. The [TcTIM example](../CHECKPOINT.md#tctim-ligand-profiles)
-keeps a BRENDA role separate even when the name and publication agree
-with a deposited component. Future identity links need an explicit
-chemical assertion for the provider's exact compound record.
+and reviewed effects per ligand. The [TcTIM example](../CHECKPOINT.md#brenda-compound-identities)
+initially keeps BRENDA 80996 separate despite agreement on name and
+publication. Its explicit structure link allows the user to join it to
+BTS. Three other compounds have multiple structure links and retain their
+separate roles. Keep requiring an explicit chemical assertion for the
+provider's exact compound record.
 
 The [entry measurement reader](../CHECKPOINT.md#tctim-entry-measurements)
 connects a provider-attributed RCSB annotation to the independent contacts

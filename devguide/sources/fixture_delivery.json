@@ -89,6 +89,54 @@
       "terms_sha256": "b579cbbe2f2614a2ef1952e619679c38447203fcec9da2908e760868c6db63b8"
     },
     {
+      "path": "temp_data/brenda/compound__107236.json",
+      "source_id": "brenda",
+      "sha256": "09866d4a9fc03d954953be8a59474a90ecca68d7c2548b5b3f0cc8287ebe864e",
+      "bytes": 574,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Original public compound response under CC BY 4.0. BRENDA attribution and SPARQL scope in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
+      "path": "temp_data/brenda/compound__1690.json",
+      "source_id": "brenda",
+      "sha256": "014d4685142a44f930bc3bf9a9fa27e5dd0b1b2b4cc499d4a500868a18febb93",
+      "bytes": 3136,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Original public compound response under CC BY 4.0. BRENDA attribution and SPARQL scope in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
+      "path": "temp_data/brenda/compound__64951.json",
+      "source_id": "brenda",
+      "sha256": "a9344127ecffe6fc57fbb61efdbc6866a24cfe59a3d097a6f05a16d18e36a4fa",
+      "bytes": 572,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Original public compound response under CC BY 4.0. BRENDA attribution and SPARQL scope in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
+      "path": "temp_data/brenda/compound__80996.json",
+      "source_id": "brenda",
+      "sha256": "e211623b7484b45016c0bd0362a88550b9de213cee9c753f32e361c3f9a67828",
+      "bytes": 453,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-08",
+      "statement": "https://brenda-enzymes.org/license.php",
+      "basis": "Original public compound response under CC BY 4.0. BRENDA attribution and SPARQL scope in temp_data/NOTICE.md.",
+      "terms_sha256": "6ebc7d4267516074186730b962dbe84e5891322e623dc4e0668703a4a4075cc8"
+    },
+    {
       "path": "temp_data/brenda/enzyme_class__2.7.1.1.json",
       "source_id": "brenda",
       "sha256": "e87e87600b3e42395afa8b9c045462667494faa34dee53543ba2be88e4903b30",

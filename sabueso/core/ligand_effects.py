@@ -10,6 +10,7 @@ from .ligand_report import _original
 from .ligand_site_scope import equal
 
 RULE = "protein_ligand_effects@1"
+COMPOUND_RULE = "protein_ligand_effects@2"
 
 
 def has_unsupported_action(report):

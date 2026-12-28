@@ -134,6 +134,21 @@ acquired. Online/fixture/bound HTML/gzip/hash/time clients and exact replay reta
 full-response identity/time. A changing form nonce outside mapped panels changes
 the original response hash; it is never erased or replaced by a scientific revision.
 
+### BRENDA compound structures
+
+The [public SPARQL prototype](https://sparql.dsmz.de/brenda) exposes
+`ChemicalCompound` resources. [The reader](../../sabueso/tools/db/brenda.py)
+binds one exact URI and requests optional `hasStructure`, with independent
+optional `hasInChI` and `hasInChIKey` terms on that structure. Requiring a
+key in the query would hide unkeyed alternatives. Retain all four native
+variables and order by structure, InChI and key. Validate every binding,
+including the possible 101st row. That row signals a cut at 100 and
+prevents identification. Empty solutions differ from an unbound structure.
+Keep the revision unknown. The [offline controls](../../tests/tools/test_brenda_compounds_offline.py)
+cover fixture, bound snapshot, malformed terms, ambiguous responses and replay.
+
+### BRENDA enzyme roles and descriptions
+
 BRENDA `get_modulators` binds one base UniProt accession to an enzyme via
 `hasIdentifier`. Only `inhibits` and `activates` qualify. Optional compounds,
 labels and references can be missing. A shared reference must have the same
@@ -152,6 +167,8 @@ support. The prototype dataset revision is unknown. The optional synonym route u
 a separate user-supplied BRENDA 2.0.0 JSON release. Its index retains original
 synonym, protein and citation rows alongside the declared release and input digest.
 The published download requires active licence acceptance.
+
+### Other native controls
 
 ASD's actual download script lists release artifacts but requires a licence
 application/login state and prohibits third-party data distribution. No gated

@@ -1,5 +1,27 @@
 # Sabueso — Decision Log
 
+## Identify a BRENDA role through its stated structure (2026-12-27)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), use
+`selected_ligand_records@3` for explicit selections containing
+`brenda.compound:<id>`. Require that ID on an original role assertion
+for this protein. Keep @1 and @2 for their existing scopes. A BRENDA
+supplement takes compound IDs alone, outside the tested-form planner.
+
+`brenda_compound_identity@1` requires one structure URI and the same
+pair of source-stated standard InChI and full standard InChIKey on
+every returned binding. A cut precludes identification. Retain all
+native rows, including missing descriptors. An unresolved compound
+keeps its original role. The [source contract](SOURCE_ACCESS.md#select-a-brenda-compound)
+describes the mapping and the [controls](CHECKPOINT.md#brenda-compound-identities).
+
+The existing profile reader can now use this supported chemical link.
+`protein_ligand_effects@2` also displays independently verified sites
+beside a BRENDA role with a molecular identity link. Use @1 for readings
+without such links. Keep the protein role and the molecular assertion
+on their respective capture pins. The assay, its publication and any
+claim about the mechanism still require their own support.
+
 ## Group observations by supported ligand identity (2026-12-27)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

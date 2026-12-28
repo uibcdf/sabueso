@@ -118,13 +118,27 @@ def _experiment_source(card, item, provider, path):
             from sabueso.mappings.brenda import matches_role
 
             record = f"{accession}:enzyme/{item['enzyme_id']}:{item['role_id']}"
-            if fact["source"]["record_id"] == record and matches_role(
-                native, accession, fact.get("normalized_value")
+            reading = {k: v for k, v in item.items() if k != "source_assertion_ids"}
+            if (
+                fact["source"]["record_id"] == record
+                and reading == fact.get("normalized_value")
+                and matches_role(native, accession, reading)
             ):
                 return native
     except ConnectorError:
         return None
     return None
+
+
+def verified_brenda_compounds(card):
+    """Select only exact compound links in this protein's original BRENDA roles."""
+    answer = card.get(enzyme_modulators=True, output="both")
+    return {
+        f"brenda.compound:{item['compound_id']}"
+        for item in _supported_items(answer)
+        if item.get("compound_id")
+        and _experiment_source(card, item, "BRENDA", "annotations.enzyme_modulators")
+    }
 
 
 def _link_parameters(entry, native):

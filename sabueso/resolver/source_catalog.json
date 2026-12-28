@@ -463,11 +463,11 @@
    "url": "https://brenda-enzymes.org/",
    "category": "sites_families",
    "status": "in_use",
-   "description": "EC descriptions and accession-specific inhibitor and activator records from the public SPARQL prototype. Exact synonyms from a supplied JSON release.",
+   "description": "EC descriptions, accession-specific inhibitor and activator records and compound structure links from the public SPARQL prototype. Exact synonyms from a supplied JSON release.",
    "since": "2026-10-07",
    "proposed_by": "Diego Prada, inventory of open resources for drug design (2026-09-25)",
    "reason": "Read inhibitor and activator roles linked to an exact UniProt accession, describe EC classes and identify enzymes from explicitly linked synonyms.",
-   "access": "Public SPARQL queries for EC descriptions and for modulators (brenda=True), with snapshot and archive replay. Optional local synonym index over a supplied BRENDA JSON release.",
+   "access": "Public SPARQL queries for EC descriptions, modulators (brenda=True) and exact compound IDs (get_compound), with snapshot and archive replay. Optional local synonym index over a supplied BRENDA JSON release.",
    "limit": {
     "constant": "sabueso.mappings.brenda.MODULATOR_LIMIT",
     "of": "modulator bindings per accession before grouping shared references",
@@ -490,8 +490,9 @@
      "The EC prototype does not declare its dataset or record revision. The synonym route requires a supplied release. The official bulk download requires active licence acceptance."
     ]
    },
-   "note": "The EC route preserves native RDF terms and repeated solutions. The exact-synonym route keeps original rows, local record identifiers, and citations. Inhibitor and activator records require an explicit accession. Shared references are the intersection of enzyme and role reference links. Kinetic measurements and chemical identity matching remain outside this scope.",
+   "note": "The EC route preserves native RDF terms and repeated solutions. The exact-synonym route keeps original rows, local record identifiers, and citations. Inhibitor and activator records require an explicit accession. Shared references are the intersection of enzyme and role reference links. Explicit compound selection requires one structure with standard descriptors and an uncut response of at most 100 bindings for identification. Kinetic measurements remain outside this scope.",
    "links": [
+    "#23",
     "#83",
     "#94"
    ]
@@ -4463,11 +4464,13 @@
     "adoption_status": "in_use",
     "via": null,
     "get_functions": [
+     "sabueso.tools.db.brenda.get_compound",
      "sabueso.tools.db.brenda.get_enzyme_class",
      "sabueso.tools.db.brenda.get_modulators",
      "sabueso.tools.db.brenda.get_synonyms"
     ],
     "mapping_functions": [
+     "sabueso.mappings.brenda.map_compound_identity",
      "sabueso.mappings.brenda.map_enzyme_class",
      "sabueso.mappings.brenda.map_modulators",
      "sabueso.mappings.brenda.map_protein_synonym"
@@ -4488,6 +4491,10 @@
     ],
     "recovery_inputs": {
      "repository": [
+      "temp_data/brenda/compound__107236.json",
+      "temp_data/brenda/compound__1690.json",
+      "temp_data/brenda/compound__64951.json",
+      "temp_data/brenda/compound__80996.json",
       "temp_data/brenda/enzyme_class__2.7.1.1.json",
       "temp_data/brenda/enzyme_class__5.3.1.1.json",
       "temp_data/brenda/enzyme_class__7.99.99.99999.json",

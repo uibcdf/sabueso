@@ -10,7 +10,7 @@ def is_ligand_ref(value):
     return (
         isinstance(value, str)
         and fullmatch(
-            r"(?:chembl:CHEMBL[0-9]+|bindingdb:[1-9][0-9]*|pdb\.ligand:[A-Z0-9]{1,5})",
+            r"(?:chembl:CHEMBL[0-9]+|(?:bindingdb|brenda\.compound):[1-9][0-9]*|pdb\.ligand:[A-Z0-9]{1,5})",
             value,
         )
         is not None
@@ -31,5 +31,5 @@ def digest_ligand_refs(ligand_refs, caller=None):
         "ligand_refs",
         ligand_refs,
         caller,
-        "expected one or more exact ChEMBL, BindingDB or PDB CCD references",
+        "expected one or more exact ChEMBL, BindingDB, BRENDA compound or PDB CCD references",
     )

@@ -182,12 +182,17 @@ def _identity_index(card, deck):
     return links, anchors
 
 
-def _observations(report, sites):
+def _site_observations(sites):
     records = defaultdict(lambda: {"binding_sites": [], "ligand_measurements": []})
     for site in sites:
         record = _site_record(site)
         if record:
             records[record]["binding_sites"].append(site)
+    return records
+
+
+def _observations(report, sites):
+    records = _site_observations(sites)
     for group in report["items"]:
         for row in group["measurements"]:
             if row["source"] in {"ChEMBL", "BindingDB"}:

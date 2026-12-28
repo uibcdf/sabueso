@@ -65,10 +65,10 @@ def _identity_links(deck, *, include_bindingdb=False):
     selected = set()
     for intake in acquisitions(deck):
         selection = intake.get("selection")
-        if (
-            isinstance(selection, dict)
-            and selection.get("rule") == "selected_ligand_records@2"
-        ):
+        if isinstance(selection, dict) and selection.get("rule") in {
+            "selected_ligand_records@2",
+            "selected_ligand_records@3",
+        }:
             selected.update(selection["records"])
     for member, molecule in enumerate(deck.cards):
         anchor = (molecule.id or "").removeprefix("sabueso:small_molecule:")
@@ -84,7 +84,15 @@ def _identity_links(deck, *, include_bindingdb=False):
                 value = fact["asserted_value"]
                 if value.get("object_ref") != anchor:
                     continue
-                if fact["source"]["name"] == "UniChem":
+                if (
+                    record.startswith("brenda.compound:")
+                    or fact["source"]["name"] == "BRENDA"
+                ):
+                    from sabueso.mappings.brenda import supports_compound_identity
+
+                    if not supports_compound_identity(fact, record, anchor):
+                        continue
+                elif fact["source"]["name"] == "UniChem":
                     namespace, _, code = record.partition(":")
                     if namespace == "bindingdb" and (
                         include_bindingdb or record in selected

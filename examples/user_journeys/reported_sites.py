@@ -69,13 +69,19 @@ def walkthrough(fixtures, directory):
         brenda_client=brenda.FixtureBrendaClient(fixtures),
         unichem_client=identities,
     )
-    # These three records are the explicit selection for this example.
-    ligands = sab.ligand_deck(
+    # Resolve the two tested forms and one deposited component first.
+    tested = sab.ligand_deck(
         protein,
         ligand_refs=[BTS, "chembl:CHEMBL1161789", "bindingdb:50597989"],
         chembl_client=molecules,
         ccd_client=pdb_ccd.FixtureCCDClient(fixtures),
         unichem_client=identities,
+    )
+    # Add just the structure evidence for one BRENDA role on this protein.
+    ligands = protein.enrich_ligand_deck(
+        tested,
+        ligand_refs="brenda.compound:80996",
+        brenda_client=brenda.FixtureBrendaClient(fixtures),
     )
     original = read(protein, ligands)
     store = sab.KnowledgeStore(directory / "sites.sqlite")
@@ -84,6 +90,9 @@ def walkthrough(fixtures, directory):
     reopened = read(store.load(protein_pin), store.load_deck(deck_pin))
     assert reopened == original
     active, bts, measurements, roles, profile = reopened
+    (role,) = [r for r in profile["ligand_effects"] if r["source"] == "BRENDA"]
+    assert role["compound_id"] == "80996" and not role["measurements"]
+    print("BRENDA", role["compound_id"], role["role"], role["shared_references"])
     for row in active:
         print("Catalytic annotation", row["residue_labels"], row["description"])
     for row in bts:

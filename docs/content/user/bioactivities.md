@@ -795,7 +795,7 @@ for row in rich.get(ligand_profiles=True) or []:
 Different identifiers stay separate until a ligand Deck supports the
 same full standard InChIKey for each record. Select just the records
 you need. For example, the [offline TcTIM walkthrough](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/reported_sites.py)
-uses these three identifiers.
+starts with these three identifiers.
 
 ```python
 chosen = sab.ligand_deck(
@@ -821,8 +821,31 @@ for BTS. ChEMBL and BindingDB each report an IC50 of 33 µM. Only the
 ChEMBL assay declares inhibition. The 1SUX entry also relays the
 BindingDB value. Counting that relay as another direct assay would
 overstate the result. The BTS profile has no Kd or Ki and no reviewed
-assignment of inhibition to the contact instance. BRENDA compound
-80996 retains its own row despite its matching name and publication.
+assignment of inhibition to the contact instance. With this selection,
+BRENDA compound 80996 retains its own row despite its matching name
+and publication.
+
+To check whether that inhibitor is BTS, add its BRENDA compound record.
+The protein Card must already contain the corresponding enzyme role.
+
+```python
+linked = rich.enrich_ligand_deck(chosen, ligand_refs="brenda.compound:80996")
+profiles = rich.proteins.ligand_profiles(ligand_deck=linked)
+bts = next(row for row in profiles if "pdb.ligand:BTS" in row["records"])
+print(bts["records"])
+for effect in bts["ligand_effects"]:
+    print(effect["source"], effect["role"], effect["measurements"])
+```
+
+In the captured [BRENDA graph](https://sparql.dsmz.de/brenda), compound
+80996 has one structure, 127532. Its full standard InChIKey matches BTS,
+CHEMBL1161789 and BindingDB monomer 50597989. The updated profile keeps
+both inhibitor declarations. BRENDA supplies the role and a shared
+reference to [PMID 15321726](https://pubmed.ncbi.nlm.nih.gov/15321726/).
+The two assay records cite [PMID 35189560](https://pubmed.ncbi.nlm.nih.gov/35189560/).
+The BRENDA role has an empty measurement list. In
+`rich.proteins.ligand_effects(ligand_deck=linked)`, the sites beside
+that role have `site_scope="ligand_only"`.
 
 | Section | What it answers |
 | --- | --- |
@@ -1011,6 +1034,11 @@ pass that plan alone. Sabueso checks the plan against the current
 protein and Deck before consulting a source. After changing either
 input, plan again. Keep the protein revision used for any explicit
 ligand selection.
+
+For [BRENDA compounds](#check-the-chemical-identity-of-a-brenda-role),
+pass only their exact references in a separate supplement. An endpoint
+filter or a tested-form plan would require an assay. The supplement
+skips compound records that already have verified identity support.
 
 When a new record supports the same standard InChIKey, its assertions
 join the existing Card at the same index. Distinct molecules append
@@ -1319,7 +1347,7 @@ for compound in chosen.cards:
 
 Each explicit `bindingdb:<id>` requests a UniChem lookup by source
 identifier. Repeated references share a request. `unichem=True` also
-looks up any remaining ChEMBL or CCD keys. Check the Deck metadata for
+looks up any remaining full keys. Check the Deck metadata for
 missing records, failed requests and ambiguous chemical assignments.
 Without `ligand_refs`, the default Deck still uses ChEMBL parents
 and eligible PDB components.
@@ -1952,7 +1980,12 @@ card = sab.get_card("P52270", brenda=True)
 answer = card.get(enzyme_modulators=True, output="both")
 print(answer.status)
 for role in answer.value or []:
-    print(role["effect"], role["compound_name"], role["shared_references"])
+    print(
+        role["effect"],
+        role["compound_id"],
+        role["compound_name"],
+        role["shared_references"],
+    )
 ```
 
 The P52270 control has four `inhibits` records. For compound 80996 (BTS),
@@ -1971,6 +2004,36 @@ or affinity. The `by_action` index still covers explicit ChEMBL actions.
 Inspect coverage before interpreting an empty list. The query keeps up
 to 1,000 graph solutions, with a truncation flag if more are returned.
 Several solutions can describe one role.
+
+### Check the chemical identity of a BRENDA role
+
+Use the compound ID from `enzyme_modulators`. The structure lookup
+is optional and runs only for explicitly selected compounds. You can
+include them in the initial Deck alongside eligible CCD components
+and tested forms, or [add them later](#read-one-profile-per-ligand).
+
+```python
+card = sab.get_card("P52270", brenda=True, structures=["1SUX"])
+chosen = sab.ligand_deck(card, ligand_refs=["pdb.ligand:BTS", "brenda.compound:80996"])
+print(chosen.meta["sources"], chosen.meta["unanchored"])
+for molecule in chosen.cards:
+    print(molecule.get(inchikey=True, output="both"))
+```
+
+For a source-only query, use `from sabueso.tools.db import brenda`
+and `brenda.get_compound("80996")`. Inspect
+`response["record"]["results"]["bindings"]` on the returned response.
+One query retrieves up to 100 structure and descriptor bindings plus a
+row to detect truncation. A chemical link requires a complete answer,
+one structure and one consistent pair of standard InChI and InChIKey
+descriptors. Sabueso reads both from the source.
+
+In the TcTIM capture, BRENDA compounds 107236, 1690 and 64951 link to
+2, 18 and 2 structures respectively. Some of these lack descriptors.
+Their roles stay visible under their native IDs. When requested, the
+unresolved records and reasons appear in `chosen.meta["unanchored"]`
+or in the supplement's operation parameters. An empty response and a
+failed request have distinct statuses in `sources`.
 
 ## Read measured bioactivities
 

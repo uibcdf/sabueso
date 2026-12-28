@@ -1,4 +1,4 @@
-"""BRENDA enzyme descriptions, accession-specific roles and supplied synonyms."""
+"""BRENDA enzyme descriptions, roles, compound structures and supplied synonyms."""
 
 from __future__ import annotations
 
@@ -20,10 +20,13 @@ from sabueso.core.source_acquisition import (
     missing_fixture,
 )
 from sabueso.mappings.brenda import (
+    COMPOUND_LIMIT,
     MODULATOR_LIMIT,
     URL,
+    compound_query,
     modulator_query,
     response_query,
+    validate_compound,
     validate_enzyme_class,
     validate_modulators,
     validate_synonyms,
@@ -43,6 +46,7 @@ __all__ = [
     "SnapshotBrendaClient",
     "SnapshotBrendaSynonymClient",
     "build_synonym_index",
+    "get_compound",
     "get_enzyme_class",
     "get_modulators",
     "get_synonyms",
@@ -52,33 +56,35 @@ __all__ = [
 def _summarize(result, query, fixture, requests):
     if isinstance(result, Exception):
         return {"outcome": _terminal(result, fixture, requests)}
-    roles = "accession" in query
-    rows = (
-        validate_modulators(result["record"], query["accession"])
-        if roles
-        else validate_enzyme_class(result["record"], query["identifier"])
-    )
-    cut = roles and len(rows) > MODULATOR_LIMIT
+    if "compound_id" in query:
+        rows = validate_compound(result["record"], query["compound_id"])
+        limit = COMPOUND_LIMIT
+        revision = "native_compound_revision_unstated"
+        basis = "native_SPARQL_compound_response"
+        coverage = "exact_compound_structure_links_and_standard_descriptors"
+    elif "accession" in query:
+        rows = validate_modulators(result["record"], query["accession"])
+        limit = MODULATOR_LIMIT
+        revision = "native_modulator_revision_unstated"
+        basis = "native_SPARQL_modulator_response"
+        coverage = "accession_role_bindings_and_shared_references"
+    else:
+        rows = validate_enzyme_class(result["record"], query["identifier"])
+        limit = len(rows)
+        revision = "native_selected_fields_do_not_state_prototype_dataset_or_EC_record_revision"
+        basis = "native_SPARQL_EC_class_response"
+        coverage = "all_received_solutions_for_one_exact_EC_four_fields; kinetics_and_proteins_unqueried"
     out = {
         "outcome": "received" if rows else "not_found",
-        "count": MODULATOR_LIMIT if cut else len(rows),
+        "count": min(limit, len(rows)),
         "retrieved_at": result.get("retrieved_at"),
-        "source_version": {
-            "value": None,
-            "basis": "native_modulator_revision_unstated"
-            if roles
-            else "native_selected_fields_do_not_state_prototype_dataset_or_EC_record_revision",
-        },
+        "source_version": {"value": None, "basis": revision},
         "response_identity": {
-            "basis": "native_SPARQL_modulator_response"
-            if roles
-            else "native_SPARQL_EC_class_response",
+            "basis": basis,
             "hash": digest(canonical_json(result["record"])),
         },
-        "coverage": "accession_role_bindings_and_shared_references"
-        if roles
-        else "all_received_solutions_for_one_exact_EC_four_fields; kinetics_and_proteins_unqueried",
-        "truncated": cut,
+        "coverage": coverage,
+        "truncated": len(rows) > limit,
     }
     if "snapshot_receipt" in result:
         out.update(
@@ -99,6 +105,10 @@ class OnlineBrendaClient:
     @acquisition("BRENDA", "modulators", summarize=_summarize)
     def modulators(self, accession):
         return self._read(modulator_query(accession), accession, validate_modulators)
+
+    @acquisition("BRENDA", "compound", summarize=_summarize)
+    def compound(self, compound_id):
+        return self._read(compound_query(compound_id), compound_id, validate_compound)
 
     def _read(self, query, identifier, validate):
         url = URL + "?" + urlencode({"query": query["sparql"], "format": "json"})
@@ -141,6 +151,12 @@ class SnapshotBrendaClient:
             "modulators", modulator_query(accession), accession, validate_modulators
         )
 
+    @acquisition("BRENDA", "compound", fixture=True, summarize=_summarize)
+    def compound(self, compound_id):
+        return self._read(
+            "compound", compound_query(compound_id), compound_id, validate_compound
+        )
+
     def _read(self, kind, query, identifier, validate):
         try:
             result = load_source_snapshot(
@@ -169,6 +185,18 @@ class FixtureBrendaClient:
     def __init__(self, directory="temp_data", retrieved_at=None):
         self.directory = Path(directory) / "brenda"
         self.retrieved_at = retrieved_at
+
+    def compound(self, compound_id):
+        query = compound_query(compound_id)
+        return SnapshotBrendaClient(
+            self.directory / f"compound__{compound_id}.json",
+            source_metadata={
+                "source": "BRENDA",
+                "kind": "compound",
+                "query": query,
+                "retrieved_at": self.retrieved_at,
+            },
+        ).compound(compound_id)
 
     def modulators(self, accession):
         query = modulator_query(accession)
@@ -228,6 +256,25 @@ def get_modulators(accession, client=None, skip_digestion=False):
     )
 
 
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_compound(identifier, client=None, skip_digestion=False):
+    """Read the structure links, InChIs and keys of one exact BRENDA compound ID.
+
+    Supply the numeric ID as a string. Rows without descriptors and the extra
+    row detecting a cut at 100 solutions survive. This does not look up a
+    protein, match a name or assign a role to a specific structure.
+    """
+    query = compound_query(identifier)
+    lookup = getattr(online(client, OnlineBrendaClient), "compound", None)
+    if not callable(lookup):
+        raise ConnectorError("The supplied BRENDA client does not read compounds.")
+    return _envelope(
+        lookup(identifier), "compound", query, validate_compound, identifier
+    )
+
+
 def _envelope(result, kind, query, validate, identifier):
     if (
         not isinstance(result, dict)
@@ -245,7 +292,8 @@ def _envelope(result, kind, query, validate, identifier):
             "BRENDA client response/query/revision/cut is unsupported."
         )
     rows = validate(result.get("record"), identifier)
-    cut = kind == "modulators" and len(rows) > MODULATOR_LIMIT
+    limit = {"modulators": MODULATOR_LIMIT, "compound": COMPOUND_LIMIT}.get(kind)
+    cut = limit is not None and len(rows) > limit
     if result.get("truncated", cut) is not cut:
         raise ConnectorError("BRENDA client cut differs from the response.")
     envelope = source_record(

@@ -1398,7 +1398,7 @@ class Card:
         )
 
     def enrich_ligand_deck(self, ligand_deck, **options):
-        """Return a new ligand Deck for a plan, endpoint or exact tested records.
+        """Supplement tested forms or explicitly selected BRENDA compounds.
 
         See `sabueso.enrich_ligand_deck` for source clients and request scope.
         """

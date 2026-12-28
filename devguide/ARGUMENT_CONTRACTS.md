@@ -178,9 +178,15 @@ preview is recomputed locally. Reject changed requests, stale inputs
 and a plan mixed with filters before any chemical lookup. Ignore only
 the member and molecule display indices when matching the preview.
 Prior explicit selections must belong to this protein revision.
-Each of `chembl_client`, `ccd_client` and `unichem_client` is optional.
+Each of `chembl_client`, `ccd_client`, `unichem_client` and `brenda_client` is optional.
 No lookup by full key is added. An empty request produces a detached
 Deck with its original snapshot, without an additional operation.
+
+For a BRENDA role, `ligand_refs` accepts `brenda.compound:<id>` from
+the original modulator assertions on this protein. `ligand_deck` accepts
+mixed selections. A supplement takes these compound references alone,
+without a tested-form plan or endpoint. The planner remains scoped to
+direct measurements. Resolve the whole selection before the first lookup.
 
 `Tile.interface(interface_id)` accepts a positive integer or the canonical
 decimal string returned by the assembly report. Booleans, signs, leading
@@ -450,6 +456,12 @@ is skipped. The protein Card flag `brenda` is boolean and defaults to false.
 An injected `brenda_client` can supply `modulators(accession)` independently
 of the optional synonym reader. Direct queries request linked roles once per
 resolved accession and never for an unresolved candidate.
+
+BRENDA `get_compound` checks `identifier` as a positive decimal string
+without prefixes, leading zeroes or wildcards, including with digestion
+skipped. The source client implements `compound(compound_id)`.
+The Deck reference uses the compound ID, distinct from a role, enzyme
+or structure ID. The response must bind the same compound in every row.
 
 BRENDA `get_enzyme_class` reuses the `identifier` digester, then enforces one exact
 four-component ASCII numeric EC literal without prefixes, leading zeroes or

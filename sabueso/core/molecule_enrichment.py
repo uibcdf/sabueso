@@ -108,6 +108,13 @@ def _context(card):
         ):
             raise StorageError("Unverified molecular identity assertion.")
         source = fact["source"]["name"]
+        if source == "BRENDA" or (fact.get("subject_ref") or "").startswith(
+            "brenda.compound:"
+        ):
+            from sabueso.mappings.brenda import supports_compound_identity
+
+            if not supports_compound_identity(fact, fact.get("subject_ref"), anchor):
+                raise StorageError("Unverified BRENDA compound identity.")
         native.add(source)
         if source == "UniChem":
             current = linked_records(fact["asserted_value"])

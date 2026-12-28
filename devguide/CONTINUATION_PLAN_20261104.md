@@ -111,6 +111,10 @@ comparison intact in the absence of a verified variant link.
 [Ligand effects](../docs/content/user/bioactivities.md#what-was-measured-for-a-reported-inhibitor-or-activator)
 pair each explicit role with measurements from its own experiment.
 The TcTIM control also checks independent sites on the same chemical form.
+[BRENDA compound selection](CHECKPOINT.md#brenda-compound-identities)
+now links one role to BTS through a verified structure. Retain the
+other three at compound scope while their structure sets stay ambiguous.
+Apply the same requirement for explicit provider links to future sources.
 The [enzyme activity reading](CHECKPOINT.md#enzyme-activity-statements-and-experiments)
 now brings those roles together with UniProt regulation and changes,
 selected kinetic experiments and reviewed comparisons. Preserve the

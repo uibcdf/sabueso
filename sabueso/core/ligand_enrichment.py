@@ -57,6 +57,34 @@ def _preview(protein, deck, plan, endpoint, ligand_refs):
         raise ArgumentError(
             "Specify an endpoint, tested ligand_refs or a reviewed plan."
         )
+    elif ligand_refs and any(ref.startswith("brenda.compound:") for ref in ligand_refs):
+        # A BRENDA role need not have a measurement. Only an explicit request
+        # can supplement these identities outside the tested-form planner.
+        from .functional_effects import verified_brenda_compounds
+        from .ligand_observations import _identity_index
+
+        if endpoint is not None or not set(ligand_refs) <= verified_brenda_compounds(
+            protein
+        ):
+            raise ArgumentError(
+                "Request verified BRENDA compounds separately from tested forms and endpoints.",
+                argument="ligand_refs",
+            )
+        links, anchors = _identity_index(protein, deck)
+        if any(len(anchors[ref]) > 1 for ref in ligand_refs):
+            raise ArgumentError(
+                "Review conflicting BRENDA identities before enrichment."
+            )
+        missing = [ref for ref in ligand_refs if not links.get(ref)]
+        return {
+            "protein_ref": pin,
+            "ligand_deck_snapshot": deck.snapshot_id(),
+            "endpoint": None,
+            "ligand_refs": ligand_refs,
+            "acquire": {"ligand_refs": missing, "structure_ligands": None}
+            if missing
+            else None,
+        }
 
     current = protein.plan_ligand_deck(
         ligand_deck=deck, endpoint=endpoint, ligand_refs=ligand_refs
@@ -136,12 +164,15 @@ def enrich_ligand_deck(
     chembl_client=None,
     ccd_client=None,
     unichem_client=None,
+    brenda_client=None,
     skip_digestion=False,
 ) -> Deck:
     """Return an independent ligand Deck with missing site comparison records.
 
     Choose an endpoint, exact tested records, or both. Alternatively pass
     one reviewed plan for these exact inputs, including for a broad request.
+    To supplement BRENDA roles, pass only explicit brenda.compound references
+    in a separate call without an endpoint or a tested-form plan.
     Source clients receive only the missing selection. An empty selection
     retains the snapshot without acquisition. Replan to see remaining gaps.
 
@@ -166,5 +197,6 @@ def enrich_ligand_deck(
         chembl_client=chembl_client,
         ccd_client=ccd_client,
         unichem_client=unichem_client,
+        brenda_client=brenda_client,
     )
     return _acquire(protein_card, result, preview, clients)

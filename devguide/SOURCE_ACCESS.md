@@ -187,13 +187,33 @@ produces a runtime `Deck.acquisition_trace` for its result. In memory,
 `Deck.acquisition_traces` carries the available earlier traces and the
 new one. Save the sidecars separately. Loading a Deck starts with none.
 
+### Select a BRENDA compound
+
+For [BRENDA roles](../docs/content/user/bioactivities.md#check-the-chemical-identity-of-a-brenda-role),
+preflight all requested IDs against the protein's accession, enzyme,
+role and native bindings. Fetch each distinct compound once. Keep
+`brenda=True` on protein acquisition limited to the accession query.
+The default ligand Deck never issues a compound query. For an existing
+Deck, a separate explicit BRENDA supplement skips already supported
+records and rejects competing identities before acquisition.
+
+Use [the native contract](sources/NATIVE_ACCESS_REFERENCE.md#brenda-compound-structures)
+to distinguish a missing compound, absent structure, ambiguous structure
+set, incomplete descriptors, cut and connector failure. Record a source
+outcome for every request. Keep native unanchored bindings in Deck metadata.
+For an accepted identity, retain the original bindings on the molecular
+`same_as` assertion and cite the source on `identifiers.inchikey` and
+`identifiers.inchi`. Recheck the original statement, query, structure ID,
+rule and response hash on local comparison. Use the full standard key for
+the [identity decision](DECISIONS.md#identify-a-brenda-role-through-its-stated-structure-2026-12-27).
+
 ### Select a BindingDB monomer
 
 In `sabueso.ligand_deck`, preflight the entire `ligand_refs` selection
 against the protein Card. For each distinct `bindingdb:<id>` call
 `compound_by_source(31, id)` with UniChem's client pacing. Keep
 `unichem=True` for additional lookups by full key on the remaining
-ChEMBL and CCD records. Only a unique projected compound that explicitly
+ChEMBL, CCD and explicitly selected BRENDA records. Only a unique projected compound that explicitly
 lists the same monomer under source 31 and provides a valid standard
 InChIKey can support a selected Card. The same check applies when
 building the protein Card. Retain an unanchored measurement under its

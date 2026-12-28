@@ -329,7 +329,7 @@ profile, and one that needs a key can take the user's own. Checked live on 2026-
 
 | Source | Terms, as stated | Access | Profiles that admit it | Worth it |
 |---|---|---|---|---|
-| **BRENDA** | CC BY 4.0 (licence page) | SOAP service, registered account; public SPARQL EC-class description reader qualified; kinetics separate | every profile | **High:** Km, kcat, Ki and inhibitors per EC number and organism (TIM is EC 5.3.1.1) |
+| **BRENDA** | CC BY 4.0 (licence page) | Public SPARQL for EC descriptions, accession roles and [selected compound structures](SOURCE_ACCESS.md#select-a-brenda-compound). Separate SOAP route requires registration. | every profile | **High** potential for kinetic data per EC number and organism. These queries supply no kinetic measurements. |
 | **DrugBank** (full) | CC BY-NC 4.0, under DrugBank's Academic License (academic institution, research not primarily for a commercial third party) | download (204 MB, 5.1.22) with the user's account | `non_commercial`, with an academic account | **High:** the clinical layer still lacks pharmacology, mechanisms, interactions and transporters |
 | DrugBank (Open Data) | CC0 (vocabulary, structures) | download, also behind a login (403) | every profile | Low: drug names and synonyms; identity already comes from UniChem |
 | **BioGRID** | MIT | REST, personal key | every profile | Medium: genetic interactions IntAct does not hold |

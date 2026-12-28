@@ -1,4 +1,4 @@
-"""BRENDA class descriptions, synonyms and accession-scoped enzyme roles."""
+"""BRENDA class descriptions, synonyms, enzyme roles and compound structures."""
 
 from __future__ import annotations
 
@@ -351,6 +351,186 @@ def _resource_id(term, kind):
     if not uri.startswith(prefix) or not re.fullmatch(r"[0-9]+", uri[len(prefix) :]):
         raise ConnectorError(f"Expected a BRENDA {kind} resource.")
     return uri[len(prefix) :]
+
+
+COMPOUND_FIELDS = ("compound", "structure", "inchi", "key")
+COMPOUND_LIMIT = 100
+COMPOUND_RULE = "brenda_compound_identity@1"
+
+
+def compound_query(identifier):
+    """Read all structure links for one native compound, including unkeyed links."""
+    if not isinstance(identifier, str) or not re.fullmatch(r"[1-9][0-9]*", identifier):
+        raise ConnectorError("BRENDA requires an exact numeric compound ID.")
+    sparql = (
+        "PREFIX d3o: <https://purl.dsmz.de/schema/> "
+        "SELECT ?compound ?structure ?inchi ?key WHERE { "
+        f"VALUES ?compound {{ <https://purl.dsmz.de/brenda/compound/{identifier}> }} "
+        "?compound a d3o:ChemicalCompound . OPTIONAL { "
+        "?compound d3o:hasStructure ?structure . "
+        "OPTIONAL { ?structure d3o:hasInChI ?inchi } "
+        "OPTIONAL { ?structure d3o:hasInChIKey ?key } } } "
+        f"ORDER BY ?structure ?inchi ?key LIMIT {COMPOUND_LIMIT + 1}"
+    )
+    return {
+        "compound_id": identifier,
+        "fields": list(COMPOUND_FIELDS),
+        "sparql": sparql,
+    }
+
+
+def validate_compound(payload, identifier):
+    """Bind every solution, including the cut sentinel, to the requested compound."""
+    compound_query(identifier)
+    rows = _sparql_rows(payload, COMPOUND_FIELDS)
+    if len(rows) > COMPOUND_LIMIT + 1:
+        raise ConnectorError("BRENDA returned more compound solutions than requested.")
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not {"compound"} <= row.keys() <= set(COMPOUND_FIELDS)
+            or _resource_id(row["compound"], "compound") != identifier
+            or ("structure" not in row and len(row) != 1)
+        ):
+            raise ConnectorError(
+                "BRENDA compound identity or structure scope differs from query."
+            )
+        if "structure" in row:
+            _resource_id(row["structure"], "structure")
+        for name in ("inchi", "key"):
+            if name in row:
+                _literal(row[name])
+    return rows
+
+
+def _compound_identity(rows):
+    """Only a complete, single stated structure can supply a molecular anchor."""
+    from sabueso.mappings.molecule_identity import STANDARD_INCHIKEY
+
+    if not rows:
+        return None, "not_found"
+    if len(rows) > COMPOUND_LIMIT:
+        return None, "truncated"
+    structures = {row.get("structure", {}).get("value") for row in rows}
+    if len(structures) != 1:
+        return None, "multiple_structures"
+    if None in structures:
+        return None, "no_structure"
+    if any("key" not in row or "inchi" not in row for row in rows):
+        return None, "incomplete_descriptors"
+    descriptors = {(row["inchi"]["value"], row["key"]["value"]) for row in rows}
+    if len(descriptors) != 1:
+        return None, "conflicting_descriptors"
+    inchi, literal = descriptors.pop()
+    key = literal.removeprefix("InChIKey=")
+    if (
+        not re.fullmatch(r"InChI=1S/\S+", inchi)
+        or not literal.startswith("InChIKey=")
+        or not STANDARD_INCHIKEY.fullmatch(key)
+    ):
+        return None, "nonstandard_descriptors"
+    return key, None
+
+
+def _compound_metadata(query, record):
+    row = record["results"]["bindings"][0]
+    return {
+        "rule": COMPOUND_RULE,
+        "structure_id": _resource_id(row["structure"], "structure"),
+        "response_hash": digest(canonical_json(record)),
+        "query": deepcopy(query),
+    }
+
+
+def supports_compound_identity(fact, record, anchor):
+    """Recheck the native bridge on a retained Card, independent of its label."""
+    source = fact["source"]
+    identifier = source.get("record_id")
+    value = fact["asserted_value"]
+    if (
+        source.get("name") != "BRENDA"
+        or source.get("version") is not None
+        or fact.get("subject_ref") != record
+        or record != f"brenda.compound:{identifier}"
+        or value.get("object_ref") != anchor
+    ):
+        return False
+    try:
+        key, _ = _compound_identity(validate_compound(value.get("record"), identifier))
+    except ConnectorError:
+        return False
+    if key is None or anchor != f"inchikey:{key}":
+        return False
+    expected = _compound_metadata(compound_query(identifier), value["record"])
+    metadata = fact.get("source_metadata")
+    return isinstance(metadata, dict) and all(
+        metadata.get(k) == v for k, v in expected.items()
+    )
+
+
+def map_compound_identity(envelope):
+    """Project a single native structure or explain why the record stays separate."""
+    from sabueso.core.relationship_store import make_relationship
+
+    query = envelope.get("query") if isinstance(envelope, dict) else None
+    if (
+        not isinstance(query, dict)
+        or query != compound_query(query.get("compound_id"))
+        or envelope.get("source") != "BRENDA"
+        or envelope.get("kind") != "compound"
+        or envelope.get("version") is not None
+    ):
+        raise ConnectorError("Expected an exact BRENDA compound envelope.")
+    identifier = query["compound_id"]
+    rows = validate_compound(envelope.get("record"), identifier)
+    if envelope.get("truncated") is not (len(rows) > COMPOUND_LIMIT):
+        raise ConnectorError("BRENDA compound cut differs from the received solutions.")
+    key, reason = _compound_identity(rows)
+    if not key:
+        return None, None, reason
+
+    ref = f"brenda.compound:{identifier}"
+    anchor = f"inchikey:{key}"
+    metadata = _compound_metadata(query, envelope["record"])
+
+    def assertion(path, value):
+        fact = make_source_assertion(
+            path,
+            value,
+            "BRENDA",
+            identifier,
+            envelope.get("retrieved_at"),
+            subject_ref=ref,
+        )
+        fact["source"]["version"] = None
+        fact["source_metadata"] = deepcopy(metadata)
+        return fact
+
+    stated = assertion(
+        "relationships.same_as",
+        {"object_ref": anchor, "record": deepcopy(envelope["record"])},
+    )
+    key_fact = assertion("identifiers.inchikey", rows[0]["key"]["value"])
+    key_fact["normalized_value"] = key
+    inchi = rows[0]["inchi"]["value"]
+    inchi_fact = assertion("identifiers.inchi", inchi)
+    return (
+        {
+            "fields": {"identifiers.inchikey": key, "identifiers.inchi": inchi},
+            "source_assertions": [key_fact, inchi_fact, stated],
+            "field_source_assertions": {
+                "identifiers.inchikey": [key_fact["id"]],
+                "identifiers.inchi": [inchi_fact["id"]],
+            },
+            "relationships": [
+                make_relationship(
+                    ref, "same_as", anchor, source_assertion_ids=[stated["id"]]
+                )
+            ],
+        },
+        key,
+        None,
+    )
 
 
 def validate_modulators(payload, accession):

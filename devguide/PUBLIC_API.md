@@ -631,12 +631,16 @@ not promise card enrichment, live availability or public-package delivery.
   payloads creates no new trace or credit; retain original sidecars.
 - `sabueso.ligand_deck(protein_card, ...)`: the small-molecule cards of a protein's
   ligands and measured molecules. Use [`ligand_refs`](../docs/content/user/bioactivities.md#build-cards-for-selected-ligands)
-  for exact tested ChEMBL forms, BindingDB monomers and eligible CCD
-  components. Each selected monomer requests a UniChem source lookup.
+  for exact tested ChEMBL forms, BindingDB monomers, eligible CCD
+  components and [BRENDA compounds](../docs/content/user/bioactivities.md#check-the-chemical-identity-of-a-brenda-role)
+  from verified protein roles. Each selected monomer requests a UniChem
+  source lookup. Each selected BRENDA ID uses the same structure lookup as
+  `sabueso.tools.db.brenda.get_compound("80996")`.
 - `sabueso.enrich_ligand_deck(protein_card, ligand_deck, ...)` and
   `protein_card.enrich_ligand_deck(ligand_deck, ...)` return a new Deck
   with the [selected missing identities](../docs/content/user/bioactivities.md#enrich-an-existing-ligand-deck).
-  Inspect the source outcomes of each supplement in `meta["operations"]`.
+  Supply BRENDA references in their own supplement without a tested-form
+  plan or endpoint. Inspect the outcomes of each supplement in `meta["operations"]`.
   `Deck.acquisition_traces` gives the available runtime sidecars in order.
 - `sabueso.expand(card, predicate, limit=50, options=None, terms=None)`: a deck of the
   cards of the entities a card relates to by a predicate, or several

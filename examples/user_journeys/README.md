@@ -10,10 +10,11 @@ checkout; its local validation is separate from published-package qualification.
 Run `python examples/user_journeys/reported_sites.py` from the checkout
 root. The [walkthrough](reported_sites.py) reads the two UniProt
 catalytic annotations, the PDBe-KB aggregate and the deposited BTS
-instance. It uses a small, explicit selection of three ligand records.
-The chemical links lead to two IC50 records. Only the ChEMBL assay
-declares inhibition. Check the two printed relationship IDs and their
-common PMID. The [BTS profile](../../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
+instance. It selects three ligand records, then adds BRENDA compound
+80996. Of the two IC50 records, only the ChEMBL assay declares
+inhibition. Check their printed relationship IDs and shared PMID
+35189560. The separate BRENDA inhibitor role cites PMID 15321726.
+The [BTS profile](../../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
 keeps the BindingDB value relayed by 1SUX separate from the assays.
 It also shows that the retained records supply neither a Kd or Ki nor
 a reviewed site effect. A temporary KnowledgeStore reopens the original

@@ -17,6 +17,7 @@ card's fields (``entity_subjects`` guard).
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Dict, Iterable, List, Tuple
 
 from smonitor import signal
@@ -34,6 +35,7 @@ from sabueso.core.errors import (
 )
 from sabueso.core.merge import merge_mapping_results
 from sabueso.core.source_acquisition import capture_acquisitions
+from sabueso.mappings.brenda import COMPOUND_LIMIT, COMPOUND_RULE, map_compound_identity
 from sabueso.mappings.molecule_identity import (
     anchor_ref,
     is_standard_inchikey,
@@ -59,12 +61,14 @@ def build_molecule_cards(
     unichem: Iterable[Dict[str, Any]] = (),
     pubchem: Dict[str, Any] | None = None,
     chebi: Dict[str, Any] | None = None,
+    brenda: Iterable[Dict[str, Any]] = (),
 ) -> Tuple[Dict[str, Card], List[Dict[str, Any]]]:
     """One SmallMoleculeCard per standard InChIKey, from retrieved records.
 
     ``chembl`` is a ``molecules`` response, ``ccd`` a ``components`` response,
     ``unichem`` a sequence of ``compound`` responses and ``pubchem``
-    ``{"retrieved_at", "compounds": {cid: record}}``. Returns ``(cards, unanchored)``:
+    ``{"retrieved_at", "compounds": {cid: record}}``. ``brenda`` contains
+    exact compound responses. Returns ``(cards, unanchored)``:
     cards keyed by InChIKey, and the records that have no standard InChIKey.
     """
     groups: Dict[str, List[Dict[str, Any]]] = {}
@@ -106,6 +110,19 @@ def build_molecule_cards(
                 {
                     "ref": f"chebi:{accession.split(':', 1)[1]}",
                     "reason": "no_standard_inchikey",
+                }
+            )
+    for response in brenda:
+        mapping, key, reason = map_compound_identity(response)
+        if key:
+            groups.setdefault(key, []).append(mapping)
+        else:
+            unanchored.append(
+                {
+                    "ref": "brenda.compound:" + response["query"]["compound_id"],
+                    "reason": reason,
+                    "rule": COMPOUND_RULE,
+                    "record": deepcopy(response["record"]),
                 }
             )
     # A UniChem-only Card needs an explicit, citable key. Keep the existing
@@ -796,6 +813,35 @@ def _selected_monomers(client, monomers):
     return responses, unanchored, outcome
 
 
+def _selected_brenda(client, compounds, sources):
+    """Keep empty responses separate from source failures and unresolved structures."""
+    from sabueso.tools.db.brenda import get_compound
+
+    responses = []
+    for identifier in compounds:
+        outcome = {
+            "source": "BRENDA",
+            "record": f"brenda.compound:{identifier}",
+            "rule": COMPOUND_RULE,
+        }
+        sources.append(outcome)
+        try:
+            result = get_compound(identifier, client=client)
+        except ConnectorError as error:
+            outcome.update(status="error", detail=str(error))
+            continue
+        rows = result["record"]["results"]["bindings"]
+        outcome.update(
+            status="added" if rows else "not_found",
+            count=min(len(rows), COMPOUND_LIMIT),
+            truncated=result["truncated"],
+            retrieved_at=result["retrieved_at"],
+        )
+        if rows:
+            responses.append(result)
+    return responses
+
+
 @signal(tags=["api", "small_molecule", "deck"])
 @arg_digest()
 @capture_acquisitions
@@ -809,6 +855,7 @@ def ligand_deck(
     skip_digestion: bool = False,
     *,
     ligand_refs: str | list[str] | None = None,
+    brenda_client: Any | None = None,
 ) -> Deck:
     """Deck of the small molecules a protein card refers to, anchored at the InChIKey.
 
@@ -825,10 +872,12 @@ def ligand_deck(
     Every source outcome and every record without a standard InChIKey are recorded in
     ``deck.meta``. By default the Deck uses only ChEMBL and PDB CCD.
 
-    Supply exact ``ligand_refs`` to request selected ChEMBL forms, CCD components
-    or BindingDB monomers. Each explicit ``bindingdb:<id>`` requires one
+    Supply exact ``ligand_refs`` to request selected ChEMBL forms, CCD components,
+    BindingDB monomers or BRENDA compounds. Each ``brenda.compound:<id>``
+    must occur in a verified modulator record and requires one BRENDA
+    structure lookup. Each explicit ``bindingdb:<id>`` requires one
     UniChem source lookup. The ``unichem`` option controls additional lookups
-    by InChIKey for ChEMBL and CCD. Tested forms stay separate from parents.
+    by InChIKey. Tested forms stay separate from parents.
     The structure filter still applies. Unknown or excluded records fail
     before acquisition.
     """
@@ -837,15 +886,27 @@ def ligand_deck(
     )
     selection = {}
     monomers = []
+    compounds = []
     if ligand_refs is not None:
         allowed = {f"chembl:{code}" for code in chembl_ids}
         allowed.update(f"pdb.ligand:{code}" for code in codes)
         allowed.update(
-            r["object_ref"] for r in protein_card.relationships("has_bioactivity")
+            r["object_ref"]
+            for r in protein_card.relationships("has_bioactivity")
+            if r["object_ref"].startswith(("chembl:", "bindingdb:"))
         )
+        compounds = [
+            ref.split(":", 1)[1]
+            for ref in ligand_refs
+            if ref.startswith("brenda.compound:")
+        ]
+        if compounds:
+            from sabueso.core.functional_effects import verified_brenda_compounds
+
+            allowed.update(verified_brenda_compounds(protein_card))
         if not set(ligand_refs) <= allowed:
             raise ArgumentError(
-                "Select ChEMBL records, BindingDB monomers or eligible CCD components on this protein Card.",
+                "Select ChEMBL records, BindingDB monomers, verified BRENDA compounds or eligible CCD components on this protein Card.",
                 argument="ligand_refs",
             )
         chembl_ids = [
@@ -859,7 +920,9 @@ def ligand_deck(
         ]
         selection = {
             "selection": {
-                "rule": "selected_ligand_records@2"
+                "rule": "selected_ligand_records@3"
+                if compounds
+                else "selected_ligand_records@2"
                 if monomers
                 else "selected_ligand_records@1",
                 "protein_ref": protein_card.pinned_ref(),
@@ -896,7 +959,13 @@ def ligand_deck(
         responses, unresolved, outcome = _selected_monomers(unichem_client, monomers)
         sources.append(outcome)
 
-    cards, unanchored = build_molecule_cards(chembl, ccd, responses)
+    brenda = _selected_brenda(brenda_client, compounds, sources) if compounds else []
+    cards, unanchored = build_molecule_cards(chembl, ccd, responses, brenda=brenda)
+    if compounds:
+        rejected = {item["ref"]: item["reason"] for item in unanchored}
+        for outcome in sources:
+            if outcome["source"] == "BRENDA" and outcome["record"] in rejected:
+                outcome.update(status="unanchored", reason=rejected[outcome["record"]])
     # A selected monomer already has a UniChem response for its full key.
     queried = {r["compound"]["standardInchiKey"] for r in responses}
     remaining = [key for key in cards if key not in queried]
@@ -918,7 +987,9 @@ def ligand_deck(
                 "errors": errors,
             }
         )
-        cards, unanchored = build_molecule_cards(chembl, ccd, [*responses, *expanded])
+        cards, unanchored = build_molecule_cards(
+            chembl, ccd, [*responses, *expanded], brenda=brenda
+        )
     unanchored.extend(unresolved)
 
     report_outcomes(sources, subject=protein_card.id or "the protein card")

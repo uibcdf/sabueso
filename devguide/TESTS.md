@@ -1,5 +1,18 @@
 # Sabueso — Tests and Quality Gates
 
+## BRENDA compound identities
+
+Run the [compound tests](../tests/tools/test_brenda_compounds_offline.py)
+with the BRENDA EC, role and synonym modules. Include the profile,
+ligand effect, activity, site, supplement, molecular identity, archive,
+argument and source gates. Check the original 80996 link and all three
+ambiguous compounds, an unbound structure, nonstandard or conflicting
+descriptors, a cut, a foreign ID and a failed request. Check the
+three-record selection before adding 80996, a repeat after reopening,
+conflicting anchors, damaged support and separate role and assay citations.
+Run the [walkthrough](../examples/user_journeys/reported_sites.py),
+source registry, fixture delivery, schema and Card shape checks.
+
 ## Ligand profiles
 
 Run the [profile tests](../tests/core/test_ligand_profiles_offline.py)
@@ -57,7 +70,7 @@ Keep the two ATP labels, unassigned polymers, insertion codes, negative
 numbers and unsupported statements in the controls. The
 [walkthrough](../examples/user_journeys/reported_sites.py) must reopen
 the protein and ligand Deck offline, retain both BTS measurements and
-read the inhibition declaration only on its supported assay.
+keep the ChEMBL assay action separate from the BRENDA role.
 
 ## Mutation tables and tested form exports
 

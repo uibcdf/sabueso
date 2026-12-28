@@ -9,8 +9,12 @@ from unittest.mock import Mock
 import pytest
 
 import sabueso as sab
+from sabueso._private.smonitor.warnings import (
+    EnrichmentFailedWarning,
+    UnanchoredRecordsWarning,
+)
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ConnectorError
+from sabueso.core.errors import ArgumentError, ConnectorError, StorageError
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import bindingdb, brenda, chembl, pdb_ccd, pdbe_kb, rcsb, unichem
 
@@ -18,6 +22,7 @@ DATA = Path("temp_data")
 CCD = "pdb.ligand:BTS"
 CHEMBL = "chembl:CHEMBL1161789"
 BDB = "bindingdb:50597989"
+BRENDA = "brenda.compound:80996"
 KEY = "ligand_profiles"
 
 
@@ -203,10 +208,22 @@ def test_affinity_subset_retains_its_exact_assay_and_no_inferred_role(reading):
     assert row["status"]["binding_sites"] == "unresolved_identity"
 
 
-def test_without_bridge_equal_values_and_names_do_not_connect_records(chosen):
-    card = protein(
-        chembl={}, bindingdb={}, brenda=True, structures=["1SUX"], **clients()
+@pytest.fixture(scope="module")
+def modulated():
+    return protein(
+        chembl={},
+        bindingdb={},
+        brenda=True,
+        ligand_sites=True,
+        structures=["1SUX"],
+        **clients(),
     )
+
+
+def test_without_bridge_equal_values_and_names_do_not_connect_records(
+    chosen, modulated
+):
+    card = modulated
     rows = card.proteins.ligand_profiles()
     for ref in (CCD, CHEMBL, BDB):
         assert select(rows, ref)["records"] == [ref]
@@ -221,6 +238,251 @@ def test_without_bridge_equal_values_and_names_do_not_connect_records(chosen):
     assert (
         enzyme["ligand_effects"][0]["shared_references"][0]["pubmed_id"] == "15321726"
     )
+
+
+def test_compound_selection_requires_role_before_any_acquisition(modulated, tc):
+    client = Mock()
+    options = dict(brenda_client=client, ccd_client=client)
+    for ref in [
+        BRENDA + ".0",
+        "brenda:80996",
+        "brenda.compound:080996",
+        "brenda.compound:127532",
+    ]:
+        with pytest.raises(ArgumentError):
+            sab.ligand_deck(modulated, ligand_refs=[CCD, ref], **options)
+    with pytest.raises(ArgumentError):
+        sab.ligand_deck(tc, ligand_refs=[CCD, BRENDA], **options)
+    damaged = deepcopy(modulated)
+    fact = damaged.source_assertion_store.find_by_field(
+        "annotations.enzyme_modulators"
+    )[-1]
+    assert fact["normalized_value"]["compound_id"] == "80996"
+    fact["asserted_value"]["bindings"][0]["compound"]["value"] += "0"
+    with pytest.raises(ArgumentError):
+        sab.ligand_deck(damaged, ligand_refs=[BRENDA, CCD], **options)
+    assert not client.mock_calls
+
+
+def test_brenda_structures_preserve_ambiguity_and_source_scope(modulated, tmp_path):
+    client = brenda.FixtureBrendaClient()
+    client.compound = Mock(wraps=client.compound)
+    others = [f"brenda.compound:{c}" for c in ("107236", "1690", "64951")]
+    pin = modulated.pinned_ref()
+    with pytest.warns(UnanchoredRecordsWarning):
+        deck = sab.ligand_deck(
+            modulated, ligand_refs=[BRENDA, *others, BRENDA], brenda_client=client
+        )
+    assert client.compound.call_count == 4 and modulated.pinned_ref() == pin
+    assert deck.meta["selection"] == {
+        "protein_ref": pin,
+        "rule": "selected_ligand_records@3",
+        "records": [BRENDA, *others],
+    }
+    assert [s["status"] for s in deck.meta["sources"]] == ["added"] + ["unanchored"] * 3
+    assert [s["count"] for s in deck.acquisition_trace["records"]] == [1, 2, 18, 2]
+    for item, ref in zip(deck.meta["unanchored"], others, strict=True):
+        assert item["ref"] == ref and item["reason"] == "multiple_structures"
+        assert item["rule"] == "brenda_compound_identity@1"
+        assert any("key" not in row for row in item["record"]["results"]["bindings"])
+    (molecule,) = deck.cards
+    key = molecule.get(inchikey=True, output="both")
+    assert key.value == "XBNHRNFODJOFRU-UHFFFAOYSA-N"
+    assert [s.name for s in key.sources] == ["BRENDA"]
+    path = str(tmp_path / "compounds.jsonl")
+    deck.to_jsonl(path)
+    reopened = Deck.from_jsonl(path)
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    rows = modulated.proteins.ligand_profiles(ligand_deck=reopened)
+    assert select(rows, BRENDA)["identity"]["status"] == "anchored"
+    assert select(rows, BRENDA)["records"] == [BRENDA]
+    for ref in others:
+        row = select(rows, ref)
+        assert row["identity"]["status"] == "source_record"
+        assert row["ligand_effects"][0]["role"] == "inhibitor"
+
+
+def test_verified_structure_joins_bts_but_does_not_transfer_assays(modulated, tmp_path):
+    refs = [CCD, CHEMBL, BDB, BRENDA]
+    deck = sab.ligand_deck(
+        modulated,
+        ligand_refs=refs,
+        brenda_client=brenda.FixtureBrendaClient(),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+    )
+    (member,) = deck.cards
+    pin = member.pinned_ref()
+    assert {s.name for s in member.get(inchikey=True, output="both").sources} == {
+        "ChEMBL",
+        "PDB CCD",
+        "BRENDA",
+    }
+
+    def reading(card, deck):
+        return card.get(
+            ligand_deck=deck,
+            ligand_profiles=True,
+            ligand_effects=True,
+            ligand_site_links=True,
+            output="both",
+        )
+
+    answers = reading(modulated, deck)
+    answer = answers[KEY]
+    row = select(answer.value)
+    assert set(row["records"]) == set(refs)
+    assert row["identity"]["status"] == "anchored"
+    assert len(row["ligand_measurements"]) == len(row["binding_sites"]) == 2
+    assert len(row["deposited_ligand_measurements"]) == 1
+    assert not row["binding_affinities"] and not row["site_effects"]
+    roles = {e["source"]: e for e in row["ligand_effects"]}
+    assert set(roles) == {"BRENDA", "ChEMBL"}
+    assert roles["ChEMBL"]["document"]["pubmed"] == "35189560"
+    assert roles["BRENDA"]["shared_references"][0]["pubmed_id"] == "15321726"
+    assert roles["BRENDA"]["measurements"] == []
+    assert roles["BRENDA"]["ligand_ref"] == BRENDA
+    effects = answers["ligand_effects"]
+    assert effects.selection_rule == "protein_ligand_effects@2"
+    (enzyme,) = [r for r in effects.value if r.get("compound_id") == "80996"]
+    assert enzyme["site_status"] == "linked" and enzyme["site_scope"] == "ligand_only"
+    assert {s["source"] for s in enzyme["binding_sites"]} == {"RCSB PDB", "PDBe-KB"}
+    assert all("ligand_measurements" not in s for s in enzyme["binding_sites"])
+    assert enzyme["measurement_status"] == "not_supplied" and not enzyme["measurements"]
+    assert enzyme["ligand_ref"] == row["ligand_ref"]
+    for result, item in [(answer, row), (effects, enzyme)]:
+        index = result.value.index(item)
+        assert {
+            s.capture_ref
+            for s in result.sources
+            if s.name == "BRENDA" and index in s.item_indices
+        } == {pin, modulated.pinned_ref()}
+    linked = [
+        r for r in answers["ligand_site_links"].value if r["site_status"] == "linked"
+    ]
+    assert {r["molecule_ref"] for r in linked} == {CHEMBL, BDB}
+    store = sab.KnowledgeStore(tmp_path / "profiles.sqlite")
+    again = store.load_deck(store.save_deck(deck, "selected"))
+    assert reading(store.load(store.save(modulated)), again) == answers
+
+
+def test_supplement_only_the_missing_role_identity(modulated, tmp_path):
+    original = sab.ligand_deck(
+        modulated,
+        ligand_refs=[CCD, CHEMBL, BDB],
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+        chembl_client=chembl.FixtureChEMBLClient(DATA),
+        unichem_client=unichem.FixtureUniChemClient(DATA),
+    )
+    client = brenda.FixtureBrendaClient()
+    client.compound = Mock(wraps=client.compound)
+    pin = original.snapshot_id()
+    for filters in [
+        dict(ligand_refs=[BRENDA, CHEMBL]),
+        dict(ligand_refs=[BRENDA, "brenda.compound:1"]),
+        dict(ligand_refs=BRENDA, endpoint="IC50"),
+    ]:
+        with pytest.raises(ArgumentError):
+            modulated.enrich_ligand_deck(original, brenda_client=client, **filters)
+    client.compound.assert_not_called()
+    joined = modulated.enrich_ligand_deck(
+        original, ligand_refs=BRENDA, brenda_client=client
+    )
+    assert joined.ids() == original.ids() and original.snapshot_id() == pin
+    step = joined.meta["operations"][-1]["parameters"]
+    assert step["input_deck_snapshot"] == pin
+    assert (
+        step["selection"]["records"] == [BRENDA]
+        and step["changes"][0]["member_index"] == 0
+    )
+    store = sab.KnowledgeStore(tmp_path / "supplements.sqlite")
+    reopened = store.load_deck(store.save_deck(joined, "linked"))
+    repeat = sab.enrich_ligand_deck(
+        modulated, reopened, ligand_refs=BRENDA, brenda_client=client
+    )
+    assert repeat.snapshot_id() == joined.snapshot_id()
+    client.compound.assert_called_once_with("80996")
+    assert (
+        len(select(modulated.proteins.ligand_profiles(ligand_deck=original))["records"])
+        == 3
+    )
+    assert set(
+        select(modulated.proteins.ligand_profiles(ligand_deck=repeat))["records"]
+    ) == {BRENDA, BDB, CCD, CHEMBL}
+
+
+def test_damaged_and_conflicting_anchors_never_transfer_a_site(modulated):
+    deck = sab.ligand_deck(
+        modulated,
+        ligand_refs=[BRENDA, CCD],
+        brenda_client=brenda.FixtureBrendaClient(),
+        ccd_client=pdb_ccd.FixtureCCDClient(DATA),
+    )
+    (molecule,) = deck.cards
+    damaged = deepcopy(deck)
+    member = damaged.cards[0]
+    (identity,) = [
+        r for r in member.relationships("same_as") if r["subject_ref"] == BRENDA
+    ]
+    original = member.source_assertion_store.get(identity["source_assertion_ids"][0])
+    original["asserted_value"]["record"]["results"]["bindings"][0]["key"]["value"] += (
+        "X"
+    )
+    answers = modulated.get(
+        ligand_profiles=True, ligand_effects=True, ligand_deck=damaged
+    )
+    assert select(answers[KEY], BRENDA)["records"] == [BRENDA]
+    assert select(answers[KEY])["records"] == [CCD]
+    assert not next(
+        r for r in answers["ligand_effects"] if r.get("compound_id") == "80996"
+    )["binding_sites"]
+    with pytest.raises(StorageError):
+        member.enrich(unichem=True, unichem_client=Mock())
+
+    class Different(brenda.FixtureBrendaClient):
+        def compound(self, compound_id):
+            result = super().compound(compound_id)
+            other = super().compound("107236")["record"]["results"]["bindings"][0]
+            actual = result["record"]["results"]["bindings"][0]
+            actual.update({k: v for k, v in other.items() if k != "compound"})
+            return result
+
+    alternative = sab.ligand_deck(
+        modulated, ligand_refs=BRENDA, brenda_client=Different()
+    )
+    conflict = Deck([molecule, alternative.cards[0]])
+    answers = modulated.get(
+        ligand_profiles=True, ligand_effects=True, ligand_deck=conflict, output="both"
+    )
+    assert answers[KEY].binding["conflicting_refs"] == [BRENDA]
+    assert not select(answers[KEY].value, BRENDA)["binding_sites"]
+    role = next(
+        r for r in answers["ligand_effects"].value if r.get("compound_id") == "80996"
+    )
+    assert role["site_status"] == "conflicting_identity" and not role["binding_sites"]
+
+
+def test_failed_lookup_and_empty_reply_are_distinct_and_retain_role(modulated):
+    class Client(brenda.FixtureBrendaClient):
+        def compound(self, compound_id):
+            if compound_id == "1690":
+                raise ConnectorError("synthetic outage")
+            result = super().compound(compound_id)
+            result["record"]["results"]["bindings"] = []
+            return result
+
+    with pytest.warns(EnrichmentFailedWarning):
+        deck = sab.ligand_deck(
+            modulated,
+            ligand_refs=[BRENDA, "brenda.compound:1690"],
+            brenda_client=Client(),
+        )
+    assert not deck.cards and not deck.meta["unanchored"]
+    assert [r["status"] for r in deck.meta["sources"]] == ["not_found", "error"]
+    rows = modulated.proteins.ligand_profiles(ligand_deck=deck)
+    assert select(rows, BRENDA)["ligand_effects"][0]["role"] == "inhibitor"
+    assert select(rows, "brenda.compound:1690")["records"] == ["brenda.compound:1690"]
 
 
 def test_enrichment_is_explicit_reversible_and_local_in_saved_queries(chosen, tmp_path):
@@ -403,3 +665,36 @@ def test_accession_uses_no_deposit_and_separate_roles(chosen):
         select(answer.value, "brenda.compound:80996")["ligand_effects"][0]["source"]
         == "BRENDA"
     )
+
+
+def test_direct_read_reuses_selected_compound_without_reacquisition():
+    client = brenda.FixtureBrendaClient()
+    client.compound = Mock(wraps=client.compound)
+    card = protein(brenda=True, structures=["1SUX"], brenda_client=client)
+    # The protein flag and the default ligand Deck do not request structures from BRENDA.
+    ccd = pdb_ccd.FixtureCCDClient(DATA)
+    sab.ligand_deck(card, ccd_client=ccd, brenda_client=client)
+    client.compound.assert_not_called()
+    chosen = sab.ligand_deck(
+        card, ligand_refs=[CCD, BRENDA], ccd_client=ccd, brenda_client=client
+    )
+    options = clients()
+    options["brenda_client"] = client
+    result = sab.get(
+        "P52270",
+        ligand_profiles=True,
+        ligand_effects=True,
+        ligand_deck=chosen,
+        output="both",
+        uniprot_client=FixtureUniProtClient(DATA),
+        **options,
+    )
+    client.compound.assert_called_once_with("80996")
+    row = select(result[KEY][0].value)
+    assert set(row["records"]) == {CCD, BRENDA}
+    assert not row["ligand_measurements"]
+    assert [r["source"] for r in row["ligand_effects"]] == ["BRENDA"]
+    effects = result["ligand_effects"][0]
+    (role,) = [r for r in effects.value if r.get("compound_id") == "80996"]
+    assert role["site_scope"] == "ligand_only"
+    assert [s["kind"] for s in role["binding_sites"]] == ["aggregate"]

@@ -1,4 +1,4 @@
-"""Compare the exact chemical records in direct assays with independent sites."""
+"""Compare exact chemical records in direct assays or enzyme roles with independent sites."""
 
 from collections import defaultdict
 from copy import deepcopy
@@ -10,6 +10,7 @@ from .ligand_observations import (
     _identity_index,
     _observations,
     _site,
+    _site_observations,
     _verified_measurement,
     _verified_site,
 )
@@ -53,21 +54,38 @@ def _compare(card, ref, observations, links, anchors, sites_by_anchor, unmatched
         else:
             rejected.append(m["relationship_id"])
 
+    return {
+        "molecule_ref": ref,
+        "measurement_status": "verified"
+        if not rejected
+        else "partial"
+        if measurements
+        else "unverified",
+        "unverified_relationship_ids": rejected,
+        "ligand_measurements": measurements,
+        **_match_sites(
+            ref, links, anchors, sites_by_anchor, unmatched, verified=bool(measurements)
+        ),
+    }
+
+
+def _match_sites(ref, links, anchors, sites_by_anchor, unmatched, *, verified):
+    """A role and an assay use the same chemical comparison, with independent support."""
     keys = anchors[ref]
     support = {ref}
     sites = []
     issues = {}
     for key in sorted(keys):
-        for site_ref, site, verified in sites_by_anchor[key]:
+        for site_ref, site, site_verified in sites_by_anchor[key]:
             support.add(site_ref)
             if len(keys) > 1 or len(anchors[site_ref]) > 1:
                 issues[site_ref] = "conflicting_identity"
-            elif not verified:
+            elif not site_verified:
                 issues[site_ref] = "unverified"
-            elif measurements:
+            elif verified:
                 sites.append(_site(site, site_ref, "same_standard_inchikey"))
 
-    if not measurements:
+    if not verified:
         status = "unverified"
     elif len(keys) > 1:
         status = "conflicting_identity"
@@ -85,7 +103,6 @@ def _compare(card, ref, observations, links, anchors, sites_by_anchor, unmatched
         status = unmatched
 
     return {
-        "molecule_ref": ref,
         "identity": {
             "status": "conflicting"
             if len(keys) > 1
@@ -104,17 +121,58 @@ def _compare(card, ref, observations, links, anchors, sites_by_anchor, unmatched
             ],
             "problems": issues,
         },
-        "measurement_status": "verified"
-        if not rejected
-        else "partial"
-        if measurements
-        else "unverified",
-        "unverified_relationship_ids": rejected,
-        "ligand_measurements": measurements,
         "binding_sites": deepcopy(sites),
         "site_status": status,
         "link_scope": "ligand_only" if sites else None,
     }
+
+
+def _index_sites(card, observations, anchors, site_records):
+    sites_by_anchor = defaultdict(list)
+    site_support = defaultdict(set)
+    unsupported = set()
+    eligible = set()
+    for ref in site_records:
+        if ref.startswith("inchikey:"):
+            anchors[ref].add(ref)
+        for site in observations[ref]["binding_sites"]:
+            verified = _verified_site(card, site)
+            if not verified:
+                unsupported.add(ref)
+            else:
+                site_support[ref].update(site["source_assertion_ids"])
+                if site["source"] in {"PDBe-KB", "RCSB PDB"}:
+                    eligible.add(ref)
+            for key in anchors[ref]:
+                sites_by_anchor[key].append((ref, site, verified))
+    return sites_by_anchor, site_support, unsupported, eligible
+
+
+def link_brenda_sites(card, deck, report, sites, rows):
+    """Add only the independent sites of a verified BRENDA compound."""
+    roles = [
+        (row, f"brenda.compound:{row['compound_id']}")
+        for row in rows
+        if row["source"] == "BRENDA" and row.get("compound_id")
+    ]
+    if deck is None or not roles:
+        return False
+    links, anchors = _identity_index(card, deck)
+    identified = [(row, ref) for row, ref in roles if links.get(ref)]
+    if not identified:
+        return False
+    observations = _site_observations(sites)
+    records = sorted(observations)
+    index, _, unsupported, _ = _index_sites(card, observations, anchors, records)
+    unmatched = _unmatched_status(
+        _coverage(report, "binding_sites"), records, anchors, unsupported
+    )
+    for row, ref in identified:
+        match = _match_sites(ref, links, anchors, index, unmatched, verified=True)
+        row["site_scope"] = match.pop("link_scope")
+        row["ligand_ref"] = next(iter(anchors[ref])) if len(anchors[ref]) == 1 else ref
+        row.update(match)
+    return True
 
 
 def read(card, pin, readings, *, cite):
@@ -139,23 +197,9 @@ def read(card, pin, readings, *, cite):
         )
 
     links, anchors = _identity_index(card, readings.deck)
-    sites_by_anchor = defaultdict(list)
-    site_support = defaultdict(set)
-    unsupported = set()
-    eligible = set()
-    for ref in site_records:
-        if ref.startswith("inchikey:"):
-            anchors[ref].add(ref)
-        for site in observations[ref]["binding_sites"]:
-            verified = _verified_site(card, site)
-            if not verified:
-                unsupported.add(ref)
-            else:
-                site_support[ref].update(site["source_assertion_ids"])
-                if site["source"] in {"PDBe-KB", "RCSB PDB"}:
-                    eligible.add(ref)
-            for key in anchors[ref]:
-                sites_by_anchor[key].append((ref, site, verified))
+    sites_by_anchor, site_support, unsupported, eligible = _index_sites(
+        card, observations, anchors, site_records
+    )
     unmatched = _unmatched_status(coverage, site_records, anchors, unsupported)
     rows = [
         _compare(card, ref, observations, links, anchors, sites_by_anchor, unmatched)

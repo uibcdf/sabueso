@@ -133,6 +133,11 @@ of each for 80996. Joining every citation to every enzyme would create
 unsupported attributions. Retain the role assertion and the actual scope
 of its references. Require an explicit link for a paper-specific statement.
 
+The [compound queries](../CHECKPOINT.md#brenda-compound-identities) add
+the native structure links. Only 80996 supplies a unique structure with
+standard descriptors among these four responses. Keep the complete set
+of links before testing whether any record can be identified.
+
 [SABIO-RK](https://doi.org/10.1093/nar/gkag1118) has a working
 [OpenAPI document](https://sabiork.h-its.org/openapi/export-api.json).
 The [P52270 export](https://sabiork.h-its.org/export-api/sabio/kinlaw-entry/json?q=UniprotID%3AP52270&pageSize=10)
