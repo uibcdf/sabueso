@@ -1561,6 +1561,15 @@ PROPERTIES = {
         place_row=True,
         client_option="effect_readings",
     ),
+    "reported_sites": Property(
+        partial(_effect_property, key="reported_sites"),
+        "Binding, active and family site observations with source ligands, canonical residue labels and separate native placements.",
+        card_types=("protein",),
+        shortcut="deck.proteins.reported_sites()",
+        direct=True,
+        place_row=True,
+        client_option="effect_readings",
+    ),
     "reported_ligands": Property(
         partial(_effect_property, key="reported_ligands"),
         "Reported ligand forms with names, identity support, sites, actions and measurements.",

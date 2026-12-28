@@ -38,6 +38,7 @@ for reading in columns["binding_affinities"] or []:
 | `ligand_site_links` | One tested ChEMBL or BindingDB record with its measurements and independently reported sites for the same chemical form. |
 | `binding_affinities` | The Kd and Ki subset of those records. Keep the endpoint, relation, units and assay together. An IC50 remains in `ligand_measurements`. |
 | `binding_sites` | One annotation, provider site, aggregate, engagement or deposited contact instance, with ligand and residue context. |
+| [`reported_sites`](#filter-the-site-table) | One binding, active or family site observation with its original record and verified canonical residue labels when available. |
 | `site_effects` | One deposited ligand instance with its primary citation and any explicitly curated site effects. Unresolved claims remain separate. |
 | `site_mutations` | One reported change, its full description and any binding, active or family sites sharing verified positions. |
 | `interface_mutations` | One SKEMPI comparison of a mutation set with a reference in a specific complex. |
@@ -377,6 +378,70 @@ A measurement for the same compound does not establish where it bound.
 Read the endpoint, relation, units and any reported action separately.
 For kinetic constants tied to an experimental construct, use
 `kinetic_participants`.
+
+## Filter the site table
+
+Use `reported_sites` to see which sites a protein has, which ligands
+the sources name and which residues they report. Select one category
+with `site="active"`, `site="binding"` or `site="family"`. Each observation
+keeps the grouping chosen by its source.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270")
+for row in card.site_table(site="active"):
+    print(row["residue_labels"], row["description"], row["source"])
+
+rich = card.enrich(reported_sites=True, structures=["1SUX"], family_sites=True)
+answer = rich.get(reported_sites=True, output="both")
+print(answer.status, answer.explain()["coverage_by_state"])
+for row in sab.site_table(answer, position=71, ligand_ref="pdb.ligand:BTS"):
+    print(row["source"], row["kind"], row["residue_labels"], row["structures"])
+    index = row["site_index"]
+    print(answer.value[index]["residues"])
+    print([s for s in answer.sources if index in s.item_indices])
+```
+
+In the TcTIM fixtures the UniProt active-site annotations describe H96
+and E168. The InterPro family annotation for a catalytic triad also
+includes K14. Keeping those definitions separate lets you inspect their
+different scopes. A generic UniProt substrate label has no compound
+identifier. Human hexokinase 2 retains both ATP labels under `chebi:30616`.
+
+The filters intersect. `position=71` selects the **whole observation**
+containing canonical position 71, using one-based UniProt numbering.
+Both the PDBe-KB aggregate and the RCSB instance of BTS in 1SUX retain
+R71, F75 and Y102. The two records can describe the same physical site.
+Use `ligand_ref` for the exact record cited by the site, such as
+`pdb.ligand:BTS`, `chebi:30616` or a curated `inchikey:…`. The separate
+`identity_ref` can change when a ligand Deck supplies identity links.
+For assays on the tested form, use [ligand site links](#which-tested-ligands-have-a-reported-binding-site).
+
+| Table columns | Scope |
+| --- | --- |
+| `positions`, `residue_labels` | Verified canonical positions and one-letter amino acid labels. Unplaced observations remain visible in the unfiltered reading. |
+| `pdb_residues` | PDB numbering from ROAD or Q-BioLiP, including insertion codes. Check the detailed record for any additional provider numbering. |
+| `contact_seq_ids` | RCSB chain and polymer sequence index of each reported contact. |
+| `placed_protein_indices` | Selected protein copies on which every canonical position could be placed. |
+| `contact_groups` | Verified contacts in the selected deposit, as molecule index and group index pairs. |
+| `ligand_indices` | Ligand molecules verified independently against the model with the supplied ligand Deck. |
+
+For a captured Deck use `deck.proteins.site_table(molecular_system=molsys)`.
+The table counts a source observation once across copies. Read
+`deck.proteins.reported_sites(molecular_system=molsys, output="both")`
+for the placement of each residue. Mapping R71, F75 and Y102 on 1TCD
+does not place the ligand from 1SUX in 1TCD. See the
+[copy and contact checks](#where-are-these-sites-in-my-system).
+
+`card.table("reported_sites")` and `card.proteins.site_table()` also
+read a captured Card. For a direct lookup use
+`sab.get("P52270", reported_sites=True, output="both")` and pass its
+result to `sab.site_table`. The direct flag requests UniProt and PDBe-KB.
+Select deposits, family annotations or other providers explicitly.
+Inspect `support_status` before using an observation. A failed check
+leaves the record available for review and removes its position and
+ligand matches. An empty filter result describes only the checked scope.
 
 ## Read binding sites by source
 

@@ -33,6 +33,7 @@ from sabueso.core.migration import migrate_card, refresh_card
 from sabueso.core.mutation_table import mutation_table
 from sabueso.core.packets import KnowledgePacket, KnowledgeQuery, compose_packet
 from sabueso.core.prediction_confidence import get_prediction_confidence
+from sabueso.core.site_table import site_table
 from sabueso.core.tables import to_dataframe
 from sabueso.core.tile import Tile
 from sabueso.tools.card.disease import (
@@ -120,6 +121,7 @@ __all__ = [
     "enrich_ligand_deck",
     "ligand_table",
     "mutation_table",
+    "site_table",
     "enzyme_activity_table",
     "ambiguity_deck",
     "resolve_disease_card",

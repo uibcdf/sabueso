@@ -150,6 +150,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "inhibitors",
                 "activators",
                 "binding_sites",
+                "reported_sites",
                 "reported_ligands",
                 "ligand_site_links",
                 "ligand_measurements",

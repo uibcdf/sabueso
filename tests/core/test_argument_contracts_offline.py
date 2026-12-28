@@ -24,6 +24,7 @@ from sabueso import (
     resolve,
     resolve_molecule_card,
     resolve_protein_card,
+    site_table,
 )
 from sabueso.core.card import Card
 from sabueso.core.card_access import CardAccess
@@ -160,6 +161,8 @@ PUBLIC_TOOLS = [
     ligand_table,
     Card.mutation_table,
     mutation_table,
+    Card.site_table,
+    site_table,
     Card.enzyme_activity_table,
     enzyme_activity_table,
     Card.plan_ligand_deck,

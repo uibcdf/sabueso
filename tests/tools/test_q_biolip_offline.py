@@ -125,6 +125,16 @@ def test_card_report_deck_direct_and_storage_preserve_both_relevance_flags(tmp_p
     assert all(s["positions"] is None for s in sites)
     assert sites[-1]["ligand_ref"] is None and sites[-1]["ligand"]["comp_id"] is None
     assert sites[0]["residues"] == answer.value[0]["pdb_residues"]
+    table = [r for r in card.site_table() if r["source"] == "Q-BioLiP"]
+    assert len(table) == 3
+    assert all(
+        r["support_status"] == "supported" and r["positions"] is None for r in table
+    )
+    assert [r["assembly_id"] for r in table] == [s["assembly_id"] for s in sites]
+    assert table[-1]["ligand_ref"] is None and table[-1]["ligand_label"] == "DNA"
+    assert table[-1]["provider_locator"] == "9zzz_1_DNA_F&G"
+    assert table[0]["pdb_residues"] == "A:-1; A:2A; B:31"
+    assert card.site_table(ligand_ref="pdb.ligand:XYZ") == table[:2]
     assert report["by_action"] == report["by_endpoint"] == {}
     (item,) = report["items"]
     assert item["site_status"] == "reported_unmapped"

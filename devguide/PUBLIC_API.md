@@ -22,6 +22,12 @@ rebuilds from the recorded source requests under the existing
   `Card.mutation_table`, `Card.table("site_mutations")` or
   `proteins.mutation_table` on a Card, Deck or bound query.
 
+- [Reported sites](../docs/content/user/bioactivities.md#filter-the-site-table)
+  use `reported_sites=True` and `proteins.reported_sites()`. Each source
+  definition retains its own grouping, residue axis and ligand record.
+  Project a detailed reading with `sabueso.site_table` or use
+  `Card.site_table`, `Card.table("reported_sites")` or `proteins.site_table`.
+  The existing `binding_sites` property retains its binding-only scope.
 - [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
   use `card.get(site_effects=True)` and the corresponding protein shortcuts
   on captured Cards and Decks. `Card.add_site_effect` records a located

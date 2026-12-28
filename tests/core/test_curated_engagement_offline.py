@@ -69,6 +69,13 @@ def test_shared_residues_corroborate_the_observed_site(bts):
     assert reading["source_assertion_ids"] == [record["source_assertion_id"]]
     assert reading["record"]["publication"] == PAPER
     assert reading["structures"] == []
+    (curated_row,) = card.site_table(ligand_ref=reading["record"]["molecule_ref"])
+    assert curated_row["kind"] == "engagement" and curated_row["source"] == "Literature"
+    assert curated_row["publication"] == PAPER
+    assert curated_row["source_assertion_ids"] == record["source_assertion_id"]
+    (observed,) = card.site_table(ligand_ref="pdb.ligand:BTS")
+    assert observed["kind"] == "aggregate"
+    assert curated_row["residue_labels"] == observed["residue_labels"]
 
 
 def test_other_residues_are_not_a_contradiction(bts):

@@ -1,5 +1,39 @@
 # Sabueso — Checkpoint
 
+## Reported sites across protein copies
+
+The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)
+uses the [source definition rule](DECISIONS.md#keep-reported-site-definitions-on-their-original-axes-2026-12-27).
+The [public controls](../tests/core/test_reported_sites_offline.py)
+recover ten observations from the UniProt and PDBe-KB fixtures for 1TCD.
+Selecting copies 1, 0 and 1 retains the same ten rows. The Card with
+1SUX and InterPro adds eight deposited ligand instances and three
+family annotations. UniProt H96 and E168 remain separate from the
+InterPro definition that includes K14. Human hexokinase 2 retains
+eight ATP features under the two labels of the same ChEBI record.
+
+In the [native checks](../tests/core/test_ligand_site_placement_offline.py),
+1SUX instance J of BTS is molecule 9. RCSB reports A:71, A:75 and
+B:102 on the polymer sequence axis. These contacts map to groups 69
+and 73 of molecule 0 and group 350 of molecule 1. Selecting group 69
+retains that contact alone. Reading the 1SUX observation on 1TCD places
+the canonical positions and leaves the contacts and ligand unassigned.
+
+The [offline walkthrough](../examples/user_journeys/README.md#from-a-tctim-site-to-a-tested-ligand)
+checks exact reopening with three selected chemical records. Both
+source records report an IC50 of 33 micromolar. Only the ChEMBL record states
+inhibition. The link to BTS supplies no assignment of that measurement
+to the observed residues. Synthetic ROAD and Q-BioLiP controls retain
+the original chain, negative numbers and insertion codes. A failed
+PDBe-KB lookup leaves the retained UniProt observations readable with
+partial status.
+
+On 2026-12-27 the Linux Python 3.14 editable run passed 430 offline
+cases in 18 modules in 299 seconds. Three diagnostics exercised the
+unavailable, incomplete and unanchored identity controls. An additional
+15-case run included the walkthrough, outage and catalogue checks.
+Strict HTML documentation and the local repository gates passed.
+
 ## Enzyme activity statements and experiments
 
 The [activity reading](../docs/content/user/bioactivities.md#filter-enzyme-activity-records)

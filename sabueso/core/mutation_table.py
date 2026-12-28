@@ -5,7 +5,14 @@ from __future__ import annotations
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
-from .tables import _identity_assertions, _join, _protein_context, _scope, _unique
+from .tables import (
+    _identity_assertions,
+    _join,
+    _placements,
+    _protein_context,
+    _scope,
+    _unique,
+)
 
 RULE = "protein_mutation_table@1"
 
@@ -77,19 +84,6 @@ def _sites(change):
         "site_assertion_ids": _unique(
             [key for s in bindings for key in s["source_assertion_ids"]]
             + [s["source_assertion_id"] for s in functional]
-        ),
-    }
-
-
-def _placements(copies):
-    """Report a placed copy only when the complete change could be placed."""
-    placements = [row.get("placements", []) for row in copies]
-    return {
-        "placement_status": _unique(p["status"] for group in placements for p in group),
-        "placed_protein_indices": _unique(
-            group[0]["molecule_index"]
-            for group in placements
-            if group and all(p["status"] == "placed" for p in group)
         ),
     }
 

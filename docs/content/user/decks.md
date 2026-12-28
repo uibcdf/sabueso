@@ -490,6 +490,7 @@ archive policy.
 | `inhibitors` | Explicit inhibitor declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.inhibitors()` |
 | `activators` | Explicit activator declarations by source, with the original assay, role or kinetic participant reference. | UniProt, ChEMBL, BRENDA | ChEMBL, BRENDA | `deck.proteins.activators()` |
 | `binding_sites` | Binding annotations and sites with separate placements for reference residues, reported contacts and verified ligand copies. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.binding_sites()` |
+| `reported_sites` | Binding, active and family site observations with source ligands, canonical residue labels and separate native placements. | UniProt, PDBe-KB | PDBe-KB | `deck.proteins.reported_sites()` |
 | `reported_ligands` | Reported ligand forms with names, identity support, sites, actions and measurements. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.reported_ligands()` |
 | `ligand_site_links` | ChEMBL and BindingDB measurements per tested record, with sites, residue placements and verified copies of the exact chemical form. | UniProt, PDBe-KB, ChEMBL, BindingDB, UniChem | PDBe-KB, ChEMBL, BindingDB | `deck.proteins.ligand_site_links()` |
 | `ligand_measurements` | Direct-target measurements by tested form and assay, retaining units, limits and documents. | UniProt, ChEMBL, BindingDB, UniChem | ChEMBL, BindingDB | `deck.proteins.ligand_measurements()` |

@@ -1,5 +1,18 @@
 # Sabueso — Tests and Quality Gates
 
+## Reported sites and ligand context
+
+Run the [site table checks](../tests/core/test_reported_sites_offline.py)
+with the native placement, site overlap, ligand site, site mutation,
+curated engagement, ROAD, Q-BioLiP, argument, property census and table
+modules. Check a repeated 1TCD selection and both chains of 1SUX, including
+partial selections, the ligand copy and the independent residue numbering.
+Keep the two ATP labels, unassigned polymers, insertion codes, negative
+numbers and unsupported statements in the controls. The
+[walkthrough](../examples/user_journeys/reported_sites.py) must reopen
+the protein and ligand Deck offline, retain both BTS measurements and
+read the inhibition declaration only on its supported assay.
+
 ## Mutation tables and tested form exports
 
 Run the [mutation comparisons](../tests/core/test_site_mutations_offline.py),

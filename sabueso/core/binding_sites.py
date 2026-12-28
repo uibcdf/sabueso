@@ -6,6 +6,7 @@ from .ligand_report import _annotation_ref, _original
 from .quantities import to_quantity
 
 RULE = "protein_binding_sites@1"
+REPORTED_RULE = "protein_reported_sites@1"
 
 
 def _record(
@@ -257,4 +258,98 @@ def binding_sites(card, report, *, deposits=None):
             else "computed"
         )
         rows.append(row)
+    return rows
+
+
+def _annotation_supported(card, annotation):
+    key = annotation["source_assertion_id"]
+    return bool(key and _original(card, key, annotation["scope"]["field_path"]))
+
+
+def reported_sites(card, report, bindings):
+    """Read each source definition on its own, including unplaced observations."""
+    from .ligand_observations import _site_record, _verified_site
+
+    canonical = report["canonical_reference"]
+    sequence = (
+        card.get("sequence.primary")["value"]
+        if canonical["status"] == "comparable"
+        else None
+    )
+    rows = []
+    supported_annotations = {
+        a["source_assertion_id"]
+        for a in report["annotated_sites"]
+        if _annotation_supported(card, a)
+    }
+    for site in bindings:
+        # The chemical group can also contain assay records. Filter by the
+        # actual site ligand, even when a Deck provides a cross-source link.
+        ligand = _site_record(site)
+        row = dict(site, site="binding", site_ligand_ref=ligand)
+        row["overlaps"] = [
+            s
+            for s in site["overlaps"]
+            if s["source_assertion_id"] in supported_annotations
+        ]
+        if len(row["overlaps"]) != len(site["overlaps"]):
+            row["overlap_status"] = "partial"
+        rows.append(row)
+
+    for annotation in report["annotated_sites"]:
+        if annotation["kind"] not in {"active_site", "family_site"}:
+            continue
+        key = annotation["source_assertion_id"]
+        positions = annotation["positions"]
+        rows.append(
+            _record(
+                annotation["source"],
+                "annotation",
+                [key] if key else [],
+                site=annotation["kind"].removesuffix("_site"),
+                positions=positions,
+                reference=canonical["sequence_ref"] if positions else None,
+                sequence_versions=list(canonical["sequence_versions"])
+                if positions
+                else [],
+                reference_assertion_ids=list(canonical["inputs"]) if positions else [],
+                record=annotation,
+                site_ligand_ref=None,
+                ligand_ref=None,
+                overlaps=[],
+            )
+        )
+
+    for row in rows:
+        if row["kind"] == "annotation":
+            supported = row["record"]["source_assertion_id"] in supported_annotations
+        else:
+            supported = _verified_site(card, row)
+        row["support_status"] = "supported" if supported else "unverified"
+        if not supported:
+            # A failed check remains inspectable without crediting that
+            # assertion as support for a molecular or positional match.
+            row.update(
+                unverified_assertion_ids=row["source_assertion_ids"],
+                source_assertion_ids=[],
+                positions=None,
+                reference=None,
+                sequence_versions=[],
+                reference_assertion_ids=[],
+                overlaps=[],
+                overlap_status="not_computed",
+                site_ligand_ref=None,
+                ligand_ref=None,
+                identity=None,
+                ligand_records=[],
+                ligand_measurements=[],
+                measurement_scope=None,
+            )
+        # Positions are already checked on the exact primary sequence. No
+        # author numbers or unverified annotation bounds enter these labels.
+        row["residue_labels"] = (
+            [f"{sequence[p - 1]}{p}" for p in row["positions"]]
+            if row["positions"] and sequence
+            else None
+        )
     return rows

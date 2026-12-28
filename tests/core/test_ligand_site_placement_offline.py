@@ -55,6 +55,7 @@ def _instance(sites):
 def test_property_catalogue_declares_residue_placement_on_linked_sites():
     for key in (
         "binding_sites",
+        "reported_sites",
         "ligand_site_links",
         "ligand_effects",
         "reaction_ligand_links",
@@ -97,6 +98,18 @@ def _bound(card, chosen, entry, selection):
 
 def test_bts_links_follow_each_verified_1tcd_copy_and_keep_1sux_as_source(tc, chosen):
     bound = _bound(tc, chosen, "1TCD", [1, 0, 1])
+    sites = bound.proteins.reported_sites(output="both")
+    table = sab.site_table(sites, ligand_ref=BTS)
+    assert table == bound.proteins.site_table(ligand_ref=BTS)
+    assert [r["kind"] for r in table] == ["aggregate", "instance"]
+    assert all(r["ligand_deck_snapshot"] == chosen.snapshot_id() for r in table)
+    assert all(r["placed_protein_indices"] == "1; 0" for r in table)
+    assert all(not r["contact_groups"] and not r["ligand_indices"] for r in table)
+    assert table[1]["contact_reasons"] == "different_entry"
+    assert table[1]["copy_reasons"] == "different_entry"
+    assert table[1]["identity_ref"].startswith("inchikey:")
+    assert table[1]["identity_assertion_ids"]
+    assert not sab.site_table(sites, ligand_ref=table[1]["identity_ref"])
     copies = bound.proteins.ligand_site_links(output="both")
     assert copies[0] == copies[2]
     expected = {0: [67, 71, 98], 1: [316, 320, 347]}
@@ -157,6 +170,13 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
         chembl_client=chembl.FixtureChEMBLClient(DATA),
     )
     bound = _bound(card, chosen, "1SUX", [0, 1])
+    (instance,) = bound.proteins.site_table(ligand_ref=BTS)
+    assert instance["asym_id"] == "J"
+    assert instance["placed_protein_indices"] == "0; 1"
+    assert instance["contact_groups"] == "0:69; 0:73; 1:350"
+    assert instance["contact_seq_ids"] == "A:71; A:75; B:102"
+    assert instance["ligand_indices"] == "9"
+    assert instance["copy_status"] == "verified" and instance["copy_assertion_ids"]
     answers = bound.get(
         binding_sites=True,
         site_effects=True,
@@ -192,9 +212,12 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
         (effect,) = [s for s in answers["site_effects"][i] if s["ligand_ref"] == BTS]
         assert effect["contact_placements"] == contacts
         assert effect["ligand_copies"] == copy
-    (selected,) = _bound(
-        card, chosen, "1SUX", "group_index == 69"
-    ).proteins.binding_sites()
+    selection = _bound(card, chosen, "1SUX", "group_index == 69")
+    (single,) = selection.proteins.site_table(ligand_ref=BTS)
+    assert single["contact_groups"] == "0:69"
+    assert not single["placed_protein_indices"]
+    assert "outside_selection" in single["contact_placement_status"]
+    (selected,) = selection.proteins.binding_sites()
     site = _instance(selected)
     included, excluded, other = site["contact_placements"]
     assert included["group_index"] == 69

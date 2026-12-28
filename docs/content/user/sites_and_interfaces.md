@@ -7,6 +7,11 @@ modelling.
 
 ## Which sites, ligands and changes are reported for a protein?
 
+For a [table of site observations](bioactivities.md#filter-the-site-table),
+use `card.site_table()` or `deck.proteins.site_table()`. For the catalytic
+annotations alone, select `site="active"`. For the full source records
+read `card.get(reported_sites=True, output="both")`.
+
 For one row per chemical identity or unresolved record, see the
 [ligand and activity report](bioactivities.md#which-ligands-have-a-reported-site-activity-or-affinity).
 

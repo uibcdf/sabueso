@@ -35,7 +35,7 @@ LIGANDS = MEASUREMENTS | {
     "reaction_ligand_links",
     "ligand_site_links",
 }
-SITES = {"binding_sites", "site_mutations"}
+SITES = {"binding_sites", "reported_sites", "site_mutations"}
 REPORTS = (
     LIGANDS
     | ROLES.keys()
@@ -279,7 +279,7 @@ def _coverage(report, key):
         ]
     if key in SITES:
         excluded = {"annotations.enzyme_kinetics", "annotations.enzyme_modulators"}
-        if key == "binding_sites":
+        if key in {"binding_sites", "reported_sites"}:
             excluded.add("relationships.has_bioactivity")
         return [r for r in rows if r["area"] not in excluded]
     if key in ROLES:
@@ -412,8 +412,10 @@ def read_effect(card, pin, key, *, cite, readings=None):
     if key == "site_mutations":
         return _site_mutations(card, pin, readings, cite)
     report = readings.report(card, pin, key)
-    if key == "binding_sites":
+    if key in {"binding_sites", "reported_sites"}:
         rows = readings.sites(card, pin, report)
+        if key == "reported_sites":
+            rows = binding_sites.reported_sites(card, report, rows)
     elif key == "ligand_effects":
         rows = ligand_effects.read(card, report, readings.sites(card, pin, report))
     elif key in ROLES:
@@ -454,7 +456,7 @@ def read_effect(card, pin, key, *, cite, readings=None):
     ):
         status = "partial" if rows else "unavailable"
     if (
-        key == "binding_sites"
+        key in {"binding_sites", "reported_sites"}
         and status == "known"
         and any(not row["source_assertion_ids"] for row in rows)
     ):
@@ -462,6 +464,8 @@ def read_effect(card, pin, key, *, cite, readings=None):
     rule = report["rule"]
     if key == "binding_sites":
         rule = binding_sites.RULE
+    elif key == "reported_sites":
+        rule = binding_sites.REPORTED_RULE
     elif key == "ligand_effects":
         rule = ligand_effects.RULE
     elif key in MEASUREMENTS:
@@ -492,4 +496,7 @@ def read_effect(card, pin, key, *, cite, readings=None):
         coverage=coverage,
         reason=reason,
         selection_rule=rule,
+        binding={"ligand_deck_snapshot": report["ligand_deck_snapshot"]}
+        if key == "reported_sites" and report["ligand_deck_snapshot"] is not None
+        else None,
     )

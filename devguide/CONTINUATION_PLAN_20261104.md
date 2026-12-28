@@ -59,6 +59,11 @@ now shows the initial and supplemented comparisons by exact tested form.
 
 The [site property](../docs/content/user/bioactivities.md#read-binding-sites-by-source)
 now distinguishes deposited instances, provider records and annotations.
+The [site table](CHECKPOINT.md#reported-sites-across-protein-copies)
+also includes independent catalytic and family annotations. The
+[offline journey](../examples/user_journeys/README.md#from-a-tctim-site-to-a-tested-ligand)
+reopens both the protein Card and the selected ligand Deck and checks
+the progression from site to chemical records and assay declarations.
 [Site mutations](CHECKPOINT.md#protein-changes-and-reported-sites)
 connect each retained change to sites on the same canonical reference.
 The [mutation table](../docs/content/user/bioactivities.md#filter-the-mutation-table)

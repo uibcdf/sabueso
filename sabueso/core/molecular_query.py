@@ -1001,6 +1001,16 @@ class ProteinQueries(_FamilyQueries):
         """Read ligand records with their sites and measurements by tested form."""
         return self._get("reported_ligands", options)
 
+    def reported_sites(self, **options):
+        """Read individual binding, active and family site observations."""
+        return self._get("reported_sites", options)
+
+    def site_table(self, *, site=None, position=None, ligand_ref=None, **options):
+        """Select site observations by kind, canonical position or source ligand."""
+        from .site_table import protein_table
+
+        return protein_table(self, site, position, ligand_ref, options)
+
     def ligand_site_links(self, **options):
         """Compare each tested chemical record with independently reported sites."""
         return self._get("ligand_site_links", options)

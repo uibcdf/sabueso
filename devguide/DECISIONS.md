@@ -1,5 +1,26 @@
 # Sabueso — Decision Log
 
+## Keep reported site definitions on their original axes (2026-12-27)
+
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`protein_reported_sites@1` reads binding observations plus independent
+active and family annotations. Preserve a source aggregate, a deposited
+instance and a reviewed statement as separate records even when their
+residues coincide. Check the supporting assertions before exposing a
+ligand match or canonical labels. Retain uncertain bounds, raw provider
+numbers and unverified references for inspection. Only the exact checked
+reference sequence supplies one-letter residue labels. A ligand Deck can
+link records while leaving the original site's ligand identifier intact.
+
+`protein_site_table@1` selects complete observations in a single
+[reported sites reading](../docs/content/user/bioactivities.md#filter-the-site-table).
+Use the row index within each captured protein, ligand Deck and coordinate
+scope. Repeated protein copies contribute placement and contact indices.
+Disagreement in projected source observations within a scope fails the
+projection. Keep canonical positions, provider PDB numbers, RCSB polymer
+sequence indices, verified contact groups and ligand copy checks separate.
+A residue match alone establishes neither occupancy nor an effect on activity.
+
 ## Preserve the scope of each enzyme activity statement (2026-12-27)
 
 Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

@@ -107,6 +107,17 @@ captured references. Nonempty lists of bare values or citations and
 answers for other properties are rejected. Empty and unavailable cells
 contribute no measurement rows.
 
+The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)
+combines optional filters by intersection. `site` selects `binding`,
+`active` or `family`. `position` selects a positive one-based canonical
+position. Only the site table permits an omitted position. `ligand_ref`
+matches one exact site record under `pdb.ligand:`, `chebi:` or `inchikey:`.
+The ligand Deck may support a chemical correspondence independently of
+this filter. `sabueso.site_table(site_reading, ...)` accepts one detailed
+`reported_sites` answer or the column from one query. Populated answers
+require a protein pin and `protein_reported_sites@1`. The family shortcut
+checks filters first and leaves `output` and `return_indices` to the getter.
+
 The [mutation table](../docs/content/user/bioactivities.md#filter-the-mutation-table)
 uses `site` for a verified overlap (`binding`, `active`, `family`) and
 `effect` for an indexed description topic (`activity`, `binding`,

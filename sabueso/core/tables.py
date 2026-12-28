@@ -37,6 +37,19 @@ def _unique(values):
     return _join(list(dict.fromkeys(v for v in values if v is not None)))
 
 
+def _placements(copies):
+    """Count a placed copy only when the complete feature could be placed."""
+    placements = [row.get("placements", []) for row in copies]
+    return {
+        "placement_status": _unique(p["status"] for group in placements for p in group),
+        "placed_protein_indices": _unique(
+            group[0]["molecule_index"]
+            for group in placements
+            if group and all(p["status"] == "placed" for p in group)
+        ),
+    }
+
+
 def _identity_assertions(identities):
     """Retain Deck support separately from the assay, change and site sources."""
     return _unique(
@@ -392,6 +405,7 @@ TABLES: Dict[str, tuple] = {
     "ligands": ("ligands", _ligands),
     "ligand_sites": ("ligand_sites", _ligand_sites),
     "ligand_site_links": ("ligand_table", list),
+    "reported_sites": ("site_table", list),
     "site_mutations": ("mutation_table", list),
     "enzyme_activity": ("enzyme_activity_table", list),
     "interfaces": ("oligomer", _interfaces),

@@ -5,6 +5,17 @@ Sabueso APIs, public test systems and frozen responses declared in
 `temp_data/NOTICE.md`. These examples are development work in this
 checkout; its local validation is separate from published-package qualification.
 
+## From a TcTIM site to a tested ligand
+
+Run `python examples/user_journeys/reported_sites.py` from the checkout
+root. The [walkthrough](reported_sites.py) reads the two UniProt
+catalytic annotations, the PDBe-KB aggregate and the deposited BTS
+instance. It uses a small, explicit selection of three ligand records.
+The chemical links lead to two IC50 records. Only the ChEMBL assay
+declares inhibition. Neither record assigns the effect to a specific
+site. A temporary KnowledgeStore reopens the original protein Card
+and ligand Deck and checks the rows again.
+
 ## TcTIM ligand report
 
 Run the example twice from the checkout root to compare the initial Deck

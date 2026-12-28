@@ -114,6 +114,12 @@ def _protein(name, info):
             "Catalytic comparisons and deposited site claims require local curation. "
             "A mutation mentioning activity does not specify its direction."
         )
+    if name == "reported_sites":
+        sources.append("Literature")
+        info["requirements"].append(
+            "Use structures for deposited contacts and family_sites for InterPro. "
+            "Literature engagements require a retained curation."
+        )
     if name == "site_effects":
         sources.extend((SOURCES["structures"], "Literature"))
         info["additional_sources"][SOURCES["structures"]] = "structures"

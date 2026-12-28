@@ -10,6 +10,11 @@ and source that support each statement. Keep all unlinked observations visible.
 
 [Binding sites](../../docs/content/user/bioactivities.md#read-binding-sites-by-source)
 now combine captured observations while preserving each source's grouping.
+The [site inventory](../../docs/content/user/bioactivities.md#filter-the-site-table)
+adds active and family sites alongside the binding observations. The
+[site walkthrough](../../examples/user_journeys/README.md#from-a-tctim-site-to-a-tested-ligand)
+checks the two original BTS definitions, the exact ligand records and
+their separate assay roles across reopening.
 Defer a BindingSiteTile until an independently addressable record needs a
 separate lifecycle. [Mutation readings](../../docs/content/user/bioactivities.md#read-the-context-of-reported-mutations)
 index literal topics and preserve complete SKEMPI comparisons.

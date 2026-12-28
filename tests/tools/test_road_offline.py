@@ -168,6 +168,12 @@ def test_card_deck_direct_report_and_both_storage_routes(release, tmp_path):
     )
     assert sites[0]["residues"] == answer.value[0]["binding_residues"]
     assert sites[1]["ligand"]["chain"] == "A-2"
+    rows = card.site_table(ligand_ref="pdb.ligand:XYZ")
+    assert [r["ligand_chain"] for r in rows] == ["A", "A-2"]
+    assert rows[0]["pdb_residues"] == "A:5A; Y:-2"
+    assert all(r["ligand_number"] == 402 and r["insertion_code"] == "B" for r in rows)
+    assert all(r["positions"] is None and r["residue_labels"] is None for r in rows)
+    assert not card.site_table(ligand_ref="pdb.ligand:XYZ", position=5)
     assert len(report["enzyme_modulators"]) == 4
     assert report["by_endpoint"] == report["by_action"] == {}
     (item,) = report["items"]

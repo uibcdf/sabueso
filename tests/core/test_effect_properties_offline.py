@@ -23,6 +23,7 @@ FLAGS = dict.fromkeys(
         "inhibitors",
         "activators",
         "binding_sites",
+        "reported_sites",
         "reported_ligands",
         "binding_affinities",
         "ligand_measurements",

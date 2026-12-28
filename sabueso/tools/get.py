@@ -420,7 +420,8 @@ def get(
     Request enzyme_modulators to read BRENDA roles after protein identification.
     Inhibitors and activators request BRENDA and ChEMBL. Ligand measurements
     and affinities request ChEMBL and BindingDB with identity lookups.
-    Binding sites request PDBe-KB and the UniProt annotations. Reported
+    Binding sites request PDBe-KB and the UniProt annotations. Use reported_sites
+    for the same lookup with catalytic annotations and residue labels. Reported
     ligands combine PDBe-KB with the assay sources. Request ligand_site_links
     to compare the exact tested records against independent sites using a
     supplied ligand_deck. Include CCD Cards in this Deck to check ligand_copies

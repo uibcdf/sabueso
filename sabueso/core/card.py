@@ -1413,6 +1413,22 @@ class Card:
         return ligand_table(reading, endpoint=endpoint, site=site, presence=presence)
 
     @arg_digest()
+    def site_table(
+        self,
+        *,
+        site=None,
+        position=None,
+        ligand_ref=None,
+        ligand_deck=None,
+        skip_digestion=False,
+    ) -> List[Dict[str, Any]]:
+        """Filter reported sites by category, canonical position or exact source ligand."""
+        from .site_table import site_table
+
+        reading = self.proteins.reported_sites(ligand_deck=ligand_deck, output="both")
+        return site_table(reading, site=site, position=position, ligand_ref=ligand_ref)
+
+    @arg_digest()
     def enzyme_activity_table(
         self,
         *,

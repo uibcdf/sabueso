@@ -22,6 +22,7 @@ CONCEPTS = {
     "reaction_ligand_links": ("rhea", "ligand_sites", "chembl", "bindingdb"),
     "activity_regulation": (),
     "binding_sites": ("ligand_sites",),
+    "reported_sites": ("ligand_sites",),
     "site_mutations": ("ligand_sites",),
     "binding_affinities": ("chembl", "bindingdb"),
     "ligand_measurements": ("chembl", "bindingdb"),
