@@ -1,4 +1,6 @@
-"""Local follow-up options for a captured protein question. Never acquire records."""
+"""Local follow-up options for captured questions. Never acquire records."""
+
+from copy import deepcopy
 
 from .tables import _scope
 
@@ -86,6 +88,8 @@ def _step(answer, filters):
 
 def next_steps(answers, filters, reason):
     """Offer one local preview per captured subject and retain repeated input positions."""
+    if len(answers) == 1 and answers[0]._guidance:
+        return [deepcopy(answers[0]._guidance)]
     if reason in {"label_mismatch", "ligand_not_in_reading", "request_gap"}:
         return []
     groups = {}

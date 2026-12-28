@@ -858,6 +858,10 @@ class MolecularQuery:
             return deepcopy(answer.sources)
         if output == "value":
             return answer.value if placed else deepcopy(answer.value)
+        if subject is not None and subject.kind == "small_molecule":
+            from .molecule_guidance import capture
+
+            answer = capture(subject, key, answer, filters, self._source_cache)
         if binding is not None and binding["coordinate"] is not None:
             binding = {
                 **binding,

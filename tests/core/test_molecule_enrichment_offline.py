@@ -1,5 +1,6 @@
 """Independent increments, molecular anchors and occurrence-aware Deck revisions."""
 
+import json
 import socket
 from copy import deepcopy
 from pathlib import Path
@@ -16,8 +17,10 @@ from sabueso.core.errors import (
     StorageError,
 )
 from sabueso.core.molecule_enrichment import CONCEPTS
+from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.resolver import EntityResolver
 from sabueso.tools.db import (
+    bigsoldb,
     chebi,
     chembl,
     pdb_ccd,
@@ -55,6 +58,173 @@ def get(key="pdb.ligand:BTS", **options):
 
 def minimal():
     return get("chembl:CHEMBL90555", unichem=False)
+
+
+def test_compound_census_suggestions_survive_reopening_and_run_on_the_pinned_card():
+    seed = minimal()
+    snapshot = bigsoldb.FixtureBigSolDBClient(DATA / "bigsoldb/caffeine_2_0.json")
+    for card in (
+        seed,
+        seed.enrich(chemical_roles=True, pubchem_cid=True, **clients()),
+        get(unichem=False),
+        get("pubchem:2519", unichem=False),
+    ):
+        pin = card.pinned_ref()
+        query = card.query()
+        reopened = Card.from_dict(card.to_dict(), expected_ref=pin)
+        for key in card.list_properties():
+            options = {key: True, "output": "both"}
+            why = query.get(**options).explain()
+            assert why == reopened.get(**options).explain()
+            for step in why["next_steps"]:
+                assert step["subject_ref"] == pin
+                if step["method"] == "plan_enrichment":
+                    preview = reopened.plan_enrichment(**step["options"])
+                    assert step["sources"] and preview["sources"] == step["sources"]
+                    assert not preview["blocked"]
+                else:
+                    assert step["method"] == "get"
+                    result = reopened.get(**step["options"], bigsoldb_client=snapshot)
+                    assert not result.explain()["next_steps"]
+        assert card.pinned_ref() == reopened.pinned_ref() == pin
+
+
+def test_explanation_reuses_the_scoped_plan_without_acquiring_or_dropping_records():
+    card = minimal()
+    before = card.to_dict()
+    bare = card.get(chemical_roles=True, output="both")
+    (step,) = bare.explain()["next_steps"]
+    assert step["rule"] == "molecule_query_guidance@1"
+    assert step["method"] == "plan_enrichment"
+    assert step["options"] == {"chemical_roles": True}
+    assert step["subject_ref"] == card.pinned_ref()
+    assert step["sources"] == ["UniChem", "ChEBI"]
+    assert card.plan_enrichment(**step["options"])["sources"] == step["sources"]
+    rich = card.enrich(**step["options"], **clients())
+    assert card.to_dict() == before
+    assert rich.get(chemical_roles=True, output="both").explain()["next_steps"] == []
+    assert rich.get(name=True, output="both").status == "conflicting"
+    assert rich.get(name=True, output="both").explain()["next_steps"] == []
+    reopened = Card.from_dict(rich.to_dict(), expected_ref=rich.pinned_ref())
+    query = Deck([reopened, reopened]).query()
+    first, second = query.get(pubchem_cid=True, output="both")
+    (next_step,) = first.explain()["next_steps"]
+    assert next_step["sources"] == ["PubChem"]
+    assert next_step["subject_ref"] == rich.pinned_ref()
+    combined = reopened.enrich(**next_step["options"], **clients())
+    values = combined.get(logp=True, output="both")
+    assert [v["method"] for v in values.value] == ["ALogP", "XLogP3"]
+    assert {s.name for s in values.sources} == {"PubChem", "ChEMBL"}
+    assert values.explain()["next_steps"] == []
+    assert "calculated" in values.explain()["summary"]
+    assert combined.prune(profile="minimal").pinned_ref() == card.pinned_ref()
+    step["options"].clear()
+    next_step["sources"].clear()
+    assert bare.explain()["next_steps"][0]["options"] == {"chemical_roles": True}
+    assert second.explain()["next_steps"][0]["sources"] == ["PubChem"]
+    assert first.explain() == second.explain()
+
+
+def test_only_eligible_missing_descriptors_get_a_real_provider_option(monkeypatch):
+    from sabueso.core.terms import TermsProfile
+
+    card = get(unichem=False)
+    (step,) = card.get(logp=True, output="both").explain()["next_steps"]
+    assert step["options"] == {"pubchem": True}
+    assert card.plan_enrichment(**step["options"])["sources"] == step["sources"]
+    local = Card(meta={"entity_type": "small_molecule", "card_id": card.id})
+    assert not local.get(logp=True, output="both").explain()["next_steps"]
+    card.quality["terms_profile"] = TermsProfile("commercial").record()
+    monkeypatch.setattr(TermsProfile, "admits", lambda self, source: False)
+    assert not card.get(logp=True, output="both").explain()["next_steps"]
+
+
+def test_missing_cid_precedes_snapshot_and_conditions_survive_both_steps():
+    options = dict(
+        molar_solubility=True,
+        solvent=" WaTeR ",
+        temperature=("298 K", "298.15 K"),
+        output="both",
+    )
+    card = minimal()
+    (step,) = card.get(**options).explain()["next_steps"]
+    assert step["method"] == "plan_enrichment"
+    assert step["options"] == {"pubchem_cid": True}
+    assert step["sources"] == ["UniChem", "PubChem"]
+    known = card.enrich(**step["options"], **clients())
+    assert known.get(pubchem_cid=True) == "5978"
+    (read,) = known.get(**step["read_options"]).explain()["next_steps"]
+    assert read["method"] == "get" and read["options"] == step["read_options"]
+    assert read["required_inputs"] == ["bigsoldb_client"]
+    requests = []
+
+    class Count(bigsoldb.FixtureBigSolDBClient):
+        def fetch_solubility(self, cid):
+            requests.append(cid)
+            return super().fetch_solubility(cid)
+
+    client = Count(DATA / "bigsoldb/caffeine_2_0.json")
+    missing = card.get(**options, bigsoldb_client=client)
+    assert missing.reason == "pubchem_cid_not_recorded"
+    assert missing.explain()["next_steps"] == [step]
+    caffeine = get("pubchem:2519", unichem=False)
+    pin = caffeine.pinned_ref()
+    report = caffeine.get(**options).explain()
+    (read,) = json.loads(json.dumps(report))["next_steps"]
+    assert read["subject_ref"] == pin and read["sources"] == ["BigSolDB"]
+    assert not requests
+    query = Deck([caffeine, caffeine]).query(bigsoldb_client=client)
+    both = query.get(**read["options"], solubility=True)
+    measured, derived = both["solubility"][0], both["molar_solubility"][0]
+    assert measured.value[0]["measurement_kind"] == "experimental"
+    assert derived.value[0]["measurement_kind"] == "source_derived"
+    for answer in (measured, derived):
+        assert [c.locator[-1] for c in answer.sources] == [26581, 30310]
+        assert answer.coverage[0]["selection"]["total_rows"] == 103
+        assert not answer.explain()["next_steps"]
+        assert all(r["pH"] is r["method"] is r["form"] is None for r in answer.value)
+    excluded = query.small_molecules.solubility(solvent="other", output="both")[0]
+    assert excluded.reason == "no_matching_conditions"
+    assert not excluded.explain()["next_steps"]
+    assert len(query.small_molecules.solubility()[0]) == 103
+    assert caffeine.pinned_ref() == pin and requests == ["2519"]
+
+
+@pytest.mark.parametrize("problem", ["conflicting", "invalid", "support_not_recorded"])
+def test_ambiguous_or_unsupported_cids_never_read_measurements(problem):
+    card = get("pubchem:2519", unichem=False)
+    path = "identifiers.pubchem"
+    cid = "0" if problem == "invalid" else "5978"
+    ref = card.source_assertion_store.add(
+        make_source_assertion(path, cid, "PubChem", cid, "2026-12-07")
+    )
+    if problem == "conflicting":
+        card.quality["conflicts"] = [
+            {
+                "field": path,
+                "values": ["2519", cid],
+                "source_assertion_ids": [card.get(path)["source_assertion_ids"], [ref]],
+            }
+        ]
+        assert card.get(pubchem_cid=True, output="both").status == "conflicting"
+    else:
+        card.set(path, cid, [] if problem == "support_not_recorded" else [ref])
+
+    class Forbidden(bigsoldb.FixtureBigSolDBClient):
+        def fetch_solubility(self, cid):
+            pytest.fail("A unique supported CID is required")
+
+    for client in (None, Forbidden(DATA / "bigsoldb/caffeine_2_0.json")):
+        results = card.get(
+            solubility=True,
+            molar_solubility=True,
+            output="both",
+            bigsoldb_client=client,
+        )
+        for answer in results.values():
+            assert answer.reason == "pubchem_cid_" + problem
+            assert answer.value is None and not answer.sources
+            assert not answer.explain()["next_steps"]
 
 
 def test_exact_anchor_and_shared_owners(tmp_path):
@@ -154,6 +324,10 @@ def test_absence_failure_retry_and_dependent_claim():
         "not_queried",
     ]
     assert missing.plan_enrichment(chemical_roles=True)["sources"] == []
+    report = missing.get(chemical_roles=True, output="both").explain()
+    assert not report["next_steps"]
+    assert report["request_gaps"][0] == {"source": "UniChem", "status": "not_found"}
+    assert "no matching record" in report["summary"]
     assert missing.enrich(chemical_roles=True).pinned_ref() == missing.pinned_ref()
     from sabueso._private.smonitor.warnings import EnrichmentFailedWarning
 
@@ -162,6 +336,11 @@ def test_absence_failure_retry_and_dependent_claim():
             chemical_roles=True, **{**clients(), "chebi_client": Error(DATA)}
         )
     assert broken.plan_enrichment(chemical_roles=True)["sources"] == ["ChEBI"]
+    report = broken.get(chemical_roles=True, output="both").explain()
+    assert not report["next_steps"]
+    assert report["request_gaps"] == [
+        {"source": "ChEBI", "status": "error", "detail": "failed"}
+    ]
     rich = broken.enrich(chemical_roles=True, **clients())
     assert rich.get(chemical_roles=True)
     rich.quality["retained_citation"] = rich.quality["enrichments"][-1][

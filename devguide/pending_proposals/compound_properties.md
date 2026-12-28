@@ -1,0 +1,131 @@
+# Physicochemical properties of a small molecule
+
+Review on 2026-12-28 for [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+The [registry](../sources/registry.yaml) records the six candidates under
+evaluation. The [working example](../../examples/user_journeys/molecule_properties.py)
+uses only existing readers and frozen public responses. The checks below
+used public GET requests. They sent no molecular inputs, retained no
+downloaded datasets and enabled no new services.
+
+## What a Card can answer today
+
+| Question | Public reading and limits |
+| --- | --- |
+| Which compound? | Keep the supplied record, standard InChIKey, representations and source links. Check `pubchem_cid`, `chembl_id` and `chebi_id` independently. A chemical role is an annotation. It cannot establish a measurement. |
+| What descriptors are reported? | `molecular_formula`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `rotatable_bonds` and `aromatic_rings` depend on the retained providers. Keep method-specific counts. Mass and area use PyUnitWizard. |
+| How lipophilic? | `logp` preserves each reported method and its citations. [ChEMBL](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions) calculates ALogP for the parent. [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/glossary) calculates XLogP. The vincristine example retains 3.52 and 2.8 separately. Neither supplies measured logD at a specified pH. |
+| How soluble? | `solubility` reads measured solute mole fractions. `molar_solubility` reads the concentration derived by [BigSolDB 2.0](https://zenodo.org/records/15094979) with solvent densities. Both need a supported CID and a snapshot. The original `LogS(mol/L)` is available through the [source reader](../../sabueso/tools/db/bigsoldb.py). Specify the basis before comparing logarithms. |
+| What remains open? | There is currently no general getter for measured logP, pH-dependent logD, pKa, intrinsic or kinetic solubility, or compound stability. The protein stability sources address a different subject. |
+
+The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
+103 rows, 14 distinct solvent labels and nine publication identifiers.
+Fifteen rows report water. The inclusive interval 298–298.15 K keeps
+rows [26581 at 298.00 K](https://doi.org/10.1016/j.fluid.2017.09.021)
+and [30310 at 298.11 K](https://doi.org/10.1021/acs.jced.7b00065)
+from different publications.
+Keep both temperatures and both statements. The two concentration
+readings reuse these observations. The original CSV supplies no pH,
+solid form, experimental method or uncertainty for these rows.
+An aqueous observation alone cannot establish intrinsic solubility.
+
+## Where to look next
+
+### First control for partition and distribution
+
+Start with the [experimental octanol/water collection](https://zenodo.org/records/13208946).
+The deposit describes 225 entries. Its [August CSV](https://zenodo.org/records/13208946/files/LOGD_DATABASE_AUG24.csv?download=1)
+contains 297 rows, 114 distinct name strings and 112 distinct literal
+SMILES. Thirty-six SMILES have multiple pH strings. Even `7.4` and
+`7.40` both occur. These counts measure different things. Keep every
+row and numeric and original pH representations. Use 297 as the file
+control and leave the meaning of 225 open until verified.
+
+Read `logPN`, `logPI`, `pKa` and `logD` with their own references.
+Keep neutral and ionized partition coefficients separate from the
+distribution across species at the stated pH. Preserve the reported
+method for each endpoint. One logD method and three pKa references are
+blank. A pKa beside a logD cannot stand in for the pH of the experiment.
+A SMILES match is a candidate for review. Establish the chemical form
+and its source relationship before including a row on a Card.
+
+### Existing providers
+
+- [ChEMBL's compound FAQ](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions)
+  scopes its ChemAxon properties to releases 26–35. [Release 36](https://chembl.blogspot.com/2025/09/chembl-36-is-out.html)
+  removed obsolete properties. None of the 276 [local release 37 records](../../temp_data/chembl/molecules.json)
+  has `cx_logd`, `cx_most_apka` or `cx_most_bpka`. Preserve historical
+  calculations with release and method. Confirm the parent and salt
+  before combining descriptors with the weight of a complete record.
+- ChEMBL 37 [assay CHEMBL5347209](https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL5347209.json)
+  and [activity 25555739](https://www.ebi.ac.uk/chembl/api/data/activity/25555739.json)
+  report logD = 1.24 for CHEMBL1800159. The pH 7.4 appears in the
+  description. Both structured parameter lists are empty. Keep the
+  description and leave structured pH unknown until separately verified.
+  The [assay](https://www.ebi.ac.uk/chembl/explore/assay/CHEMBL5347209)
+  has no relevant protein target. A future compound reader should query
+  exact molecule IDs, retain the tested and parent IDs, assay, document,
+  relation, original and standardized values, page counts and truncation.
+  The existing target reader alone cannot establish coverage.
+- [PubChem PUG-View](https://pubchem.ncbi.nlm.nih.gov/docs/pug-view)
+  can complement the computed descriptors with annotations. Retain
+  the heading, original value, reference number, contributor and
+  [per-source terms](https://pubchem.ncbi.nlm.nih.gov/docs/downloads).
+  Restrict numeric projections to explicit units and basis. Keep text
+  and qualifiers available for inspection. Avoid double counting an
+  upstream dataset republished there.
+
+### Complementary controls
+
+| Source and depth of review | What to retain before exposing a getter |
+| --- | --- |
+| [IUPAC Digitized pKa v2.4a](https://github.com/IUPAC/Dissociation-Constants) · header and documentation | Retain `unique_ID`, original names, structure translation, `pka_type`, dissociation step, species, acidity label, explicit bounds, `T`, `original_T`, cosolvent, pressure, method code, assessment, remarks and reference. Keep pKaH, pKa and pKb distinct. Verify the structures and resolve the code tables. Quality categories remain qualitative. Use a versioned opt-in input subject to CC BY-NC 4.0 and the specified attribution. |
+| [SAMPL7](https://github.com/samplchallenges/SAMPL7/blob/master/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) · full experimental CSV | 22 labels with logP and logD at pH 7.4 and separate error columns. Two pKa values carry a lower bound. Recover the challenge structures and the meaning of each error. Preserve buffer stability as a percentage with time unknown unless the protocol supplies it. Keep intrinsic solubility and permeability separate. |
+| [OpenADMET ExpansionRx](https://zenodo.org/records/21504733) · full raw CSV | 7,618 molecule labels. Kinetic solubility has 121 upper bounds and four lower bounds. LogD has 22 lower bounds. Retain those bounds and incomplete rows. The CSV has no pH column. Bind any protocol separately. Separate human, mouse and rat microsomal clearance and keep the original unit basis. |
+| [MixtureSolDB v3](https://zenodo.org/records/18660057) · metadata and column definitions | Store both solvent identities in order, their initial fractions, mole or mass basis, temperature, solute and article. A pure-water filter cannot silently include a water-containing mixture. Validate the full CSV and companion solvent tables before use. |
+| [SangsterLogP](https://www.nature.com/articles/s41597-026-07357-2) · methods and [workbook metadata](https://zenodo.org/records/19387551) | Inspect workbook rows for original observations, curated logP, corrections derived from logD and reference support. Preserve each processing stage. A predictor's dispersion cannot supply experimental uncertainty. |
+
+Define stability by its observable. For example,
+[CHEMBL923333](https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL923333.json)
+is a human liver microsome assay. Its [activity 2040079](https://www.ebi.ac.uk/chembl/api/data/activity/2040079.json)
+reports clearance per gram. A clearance, half-life and percentage
+remaining have different dimensions. Retain time, temperature, medium,
+biological preparation and normalization basis where supplied.
+Chemical degradation also needs the exposure conditions. Missing
+conditions narrow comparison even if the numeric result is known.
+
+## Reproduce the source checks
+
+Read the complete bytes before parsing CSV. The checks used UTF-8
+with BOM handling, one header row and no deduplication. Count distinct
+source strings before normalizing. Count inequalities after trimming
+leading whitespace. Keep the trailing space in SAMPL7's `logP ` header
+in the native record.
+
+| Public file | SHA-256 |
+| --- | --- |
+| [LOGD_DATABASE_AUG24.csv](https://zenodo.org/records/13208946/files/LOGD_DATABASE_AUG24.csv?download=1) | `59a59269a4c4fd525525bbe2b8026e6d61abad894fcb6ed1b581e98189c2d0b7` |
+| [Experimental_Properties_of_SAMPL7_Compounds.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/master/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) | `c45684d72dc095b2d999d98f5035849c80ae3ccf75c083d763e20a1015cb4121` |
+| [expansion_data_raw.csv](https://zenodo.org/records/21504733/files/expansion_data_raw.csv?download=1) | `f674ec74cca1146bc386f832a32d4b8d921d3c312f92cb436cc005901c724a3c` |
+
+The Zenodo deposits above declare CC BY 4.0 for the reviewed datasets
+except [IUPAC](https://api.datacite.org/dois/10.5281/zenodo.7236452).
+Check `rightsList` on each DataCite DOI before fixture admission.
+[SAMPL7](https://github.com/samplchallenges/SAMPL7#license) assigns
+CC BY 4.0 to its data. Linked publications retain their own terms.
+
+## Acceptance order
+
+1. Exercise an explicit local octanol/water snapshot. Check row numbers,
+   repeated entries, unknown methods, exact form mismatches and changed
+   file hashes. Expose original provider rows before projecting them.
+2. Admit a scoped logD reading only after a verified identity link.
+   Filtering on pH must keep all matching observations and report
+   separately the number excluded for missing pH. Preserve original
+   comparator, units, temperature, method and per-item citation.
+3. Check the same measurement contract with SAMPL7 errors and OpenADMET
+   bounds. Use distinct readers for ionization and stability. Add the
+   optional IUPAC source only after the use profile and attribution checks.
+4. As each source qualifies, expose the property through the census,
+   the common getter and detailed explanations. Verify reopening and
+   preserve unknown, unqueried, failed and conflicting results. Keep
+   summaries independent of stored observations and source assertions.

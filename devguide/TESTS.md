@@ -1,5 +1,19 @@
 # Sabueso — Tests and Quality Gates
 
+## Follow-up options on compound readings
+
+Run [molecular enrichment](../tests/core/test_molecule_enrichment_offline.py)
+with the [property discovery controls](#property-discovery-and-request-coverage),
+molecular knowledge state, direct lookup, native recognition and terms.
+Exercise all registered properties on minimal and enriched Cards before
+and after reopening. Check missing links, failed requests, conflicting
+CIDs, exact plan options and separate client inputs. In the
+[compound example](../examples/user_journeys/molecule_properties.py)
+block sockets, check both vincristine logP methods and recover both
+caffeine rows with units, conditions and citations. Require the unfiltered
+reading to retain every row. Run the registry and delivery checks for
+changes to candidate metadata.
+
 ## Follow-up options on protein readings
 
 Use the [selective](#selective-ligand-deck-planning) and

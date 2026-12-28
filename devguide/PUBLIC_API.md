@@ -31,11 +31,25 @@ be passed as the reviewed plan. A direct endpoint, an exact member
 reference or a site filter can narrow guidance. Native presence filters
 and individual kinetic and role rows do not trigger chemical plans.
 
+### Planning from a small-molecule answer
+
+On [a compound Card](../docs/content/user/decks.md#what-would-complete-a-compound-reading)
+or one detailed Deck cell, `next_steps` uses the `subject_ref` of that
+Card. A `plan_enrichment` step offers property or provider options.
+For [solubility](../docs/content/user/decks.md#read-small-molecule-solubility),
+the plan targets `pubchem_cid` when applicable. Its `read_options`
+preserve the original question for the resulting Card. With the CID
+available, a `get` step requests the explicit `bigsoldb_client` through
+`required_inputs`. Pass that client alongside the returned `options`.
+No step retains clients, starts requests or promises coverage.
+
 ## Change the source scope of one Card
 
 [Enrich and prune a protein Card](../docs/content/user/resolving.md#enrich-and-prune-a-protein-card)
-covers `Card.plan_enrichment`, `Card.enrich`, `Card.prune` and `Card.refresh`.
-The first three require a current UniProt protein reference. A refresh
+and [enrich a small molecule](../docs/content/user/resolving.md#enrich-a-small-molecule)
+cover `Card.plan_enrichment`, `Card.enrich`, `Card.prune` and `Card.refresh`.
+The first three require a current UniProt protein reference or a
+source-supported standard InChIKey on a small-molecule Card. A refresh
 rebuilds from the recorded source requests under the existing
 `refresh_card` contract. Keep the returned Card from every change.
 

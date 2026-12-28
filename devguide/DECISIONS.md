@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Guide incomplete compound readings (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`molecule_query_guidance@1` uses the existing property catalogue and
+the planner on the exact captured Card. Keep the suggestion detached
+from the Card, client, stored claims and scientific value. Check
+retained UniChem links and terms before suggesting sources. Leave
+failed requests and empty routes for inspection. Offer a provider
+option where a shared descriptor lacks an enrichment flag.
+
+Solubility has two prerequisites. A supported PubChem CID permits
+the snapshot read. A missing CID can have an independent enrichment
+plan. Preserve normalized solvent and temperature bounds across these
+steps. Both solubility readers must respect the CID getter's conflict
+and support decisions. A synthetic conflict previously allowed the
+selected raw field to drive a lookup despite the unresolved identity.
+Keep conflicting IDs available in the detailed identifier answer.
+The [source review](pending_proposals/compound_properties.md) records
+the boundary between measured, derived and calculated quantities.
+
 ## Guide protein queries to existing plans (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

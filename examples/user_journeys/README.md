@@ -5,6 +5,15 @@ Sabueso APIs, public test systems and frozen responses declared in
 `temp_data/NOTICE.md`. These examples are development work in this
 checkout; its local validation is separate from published-package qualification.
 
+## Complete a compound reading
+
+Run `python examples/user_journeys/molecule_properties.py` from the
+checkout root. The [walkthrough](molecule_properties.py) reopens
+vincristine with its chemical roles, checks PubChem with the retained
+UniChem links and reads both logP methods. For caffeine it reads the
+two water observations between 298 and 298.15 K alongside the derived
+concentrations. The full snapshot selection still returns all 103 rows.
+
 ## Find the missing records for a TcTIM affinity
 
 Run `python examples/user_journeys/affinity_sites.py` from the checkout

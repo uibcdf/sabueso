@@ -52,6 +52,8 @@ class PropertyAnswer:
     selection_rule: Any = None
     property_name: str | None = None
     request_gaps: tuple[dict, ...] = ()
+    # Detached planning information for explain(). Never keep a Card or a client.
+    _guidance: dict | None = field(default=None, repr=False, compare=False)
 
     def explain(self):
         """Summarize this cell's status, supporting sources and unchecked scope locally."""
@@ -1126,24 +1128,36 @@ def publication_year(tile, pin, *, cite):
     )
 
 
+def _solubility_cid(card, pin):
+    """Qualify the join with the same conflict and support checks as the CID getter."""
+    answer = PROPERTIES["pubchem_cid"].reader(card, pin, cite=False)
+    if answer.status == "conflicting":
+        return None, "pubchem_cid_conflicting"
+    if answer.reason == "support_not_recorded":
+        return None, "pubchem_cid_support_not_recorded"
+    cid = answer.value
+    if cid is None and (card.get("identifiers.pubchem") or {}).get("value") is None:
+        return None, "pubchem_cid_not_recorded"
+    if not cid or not cid.isascii() or not cid.isdecimal() or not cid.lstrip("0"):
+        return None, "pubchem_cid_invalid"
+    return cid, None
+
+
 def solubility(card, pin, *, cite, client=None, conditions=None, molar=False):
     from sabueso.tools.db.bigsoldb import DOI, SHA256
 
     from .errors import ConnectorError
     from .quantities import to_quantity
 
-    if client is None:
+    cid, reason = _solubility_cid(card, pin)
+    if client is None and reason in (None, "pubchem_cid_not_recorded"):
         return PropertyAnswer(status="not_queried", reason="BigSolDB_not_configured")
-    path = "identifiers.pubchem"
-    node = card.get(path) or {}
-    cid = node.get("value")
-    if not isinstance(cid, str) or not cid.isascii() or not cid.isdecimal():
-        return PropertyAnswer(status="unavailable", reason="pubchem_cid_not_recorded")
-    if not _field_support(
-        card.source_assertion_store, path, cid, node.get("source_assertion_ids") or []
-    ):
+    if reason:
         return PropertyAnswer(
-            status="unavailable", reason="pubchem_cid_support_not_recorded"
+            status="conflicting"
+            if reason == "pubchem_cid_conflicting"
+            else "unavailable",
+            reason=reason,
         )
     try:
         assertions, scope = client.select(cid, conditions, molar=molar)

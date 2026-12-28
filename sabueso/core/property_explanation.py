@@ -41,8 +41,12 @@ _REASONS = {
         "None of the retained measurements reports Kd or Ki. "
         "Read ligand_measurements for the reported endpoints."
     ),
-    "BigSolDB_not_configured": "A BigSolDB snapshot is required for this read.",
+    "BigSolDB_not_configured": "This read requires a supported PubChem CID and a BigSolDB snapshot supplied with bigsoldb_client.",
     "pubchem_cid_not_recorded": "The Card lacks a PubChem CID for the solubility lookup.",
+    "pubchem_cid_conflicting": "Inspect the conflicting pubchem_cid alternatives before reading solubility.",
+    "pubchem_cid_support_not_recorded": "The retained PubChem CID lacks supporting statements.",
+    "pubchem_cid_invalid": "The retained identifier is not a positive PubChem CID.",
+    "molar_concentration_not_stated": "Check solubility for the original mole fractions under these conditions.",
     "supplied_record_only": "Read supplied_sequence for the submitted FASTA record.",
     "explicit_pdb_assembly_context_required": "Supply a PDB entry to inspect deposited assemblies.",
     "no_matching_conditions": "The selected conditions excluded the available measurements.",
@@ -122,6 +126,22 @@ def explain(answer):
     summary = [_MESSAGES.get(answer.status, f"The reader returned {answer.status}.")]
     if answer.reason in _REASONS:
         summary.append(_REASONS[answer.reason])
+    if answer.property_name == "logp" and answer.value:
+        methods = {
+            (source.name, answer.value[index].get("method"))
+            for source in answer.sources
+            for index in source.item_indices
+        }
+        if ("ChEMBL", "ALogP") in methods:
+            summary.append("ChEMBL ALogP is calculated for the parent compound.")
+        if ("PubChem", "XLogP3") in methods:
+            summary.append("PubChem XLogP3 is a calculated estimate.")
+    if (
+        answer.reason == "BigSolDB_not_configured"
+        and answer._guidance
+        and "read_options" in answer._guidance
+    ):
+        summary.append(_REASONS["pubchem_cid_not_recorded"])
     if unchecked:
         labels = ", ".join(unchecked[:5])
         if len(unchecked) > 5:
@@ -130,8 +150,16 @@ def explain(answer):
     if answer.status == "not_stated" and unchecked:
         summary.append("This leaves the question open beyond the checked scope.")
     if answer.request_gaps:
-        names = dict.fromkeys(gap["source"] for gap in answer.request_gaps)
-        summary.append(f"Recorded requests had gaps for {', '.join(names)}.")
+        names = dict.fromkeys(
+            gap["source"] for gap in answer.request_gaps if gap["status"] != "not_found"
+        )
+        if names:
+            summary.append(f"Recorded requests had gaps for {', '.join(names)}.")
+        for gap in answer.request_gaps:
+            if gap["status"] == "not_found":
+                summary.append(
+                    f"The recorded {gap['source']} lookup found no matching record."
+                )
     scope, extra = [], {}
     if answer.property_name and unchecked:
         info = describe(answer.property_name)

@@ -457,7 +457,8 @@ in that field.
    providers. The actual citations are in `answer.sources`. On a protein
    answer, [`next_steps`](bioactivities.md#what-would-complete-this-comparison)
    offers local previews for the unchecked scope. The same field on a
-   table takes its filters into account.
+   table takes its filters into account. A [compound answer](#what-would-complete-a-compound-reading)
+   can suggest an identity lookup or a separate measurement input.
 2. **Plan an extension.** If `info["enrichment"]` is a dictionary,
    pass it to `card.plan_enrichment(**info["enrichment"])` on the matching
    `enrichment_anchor`. Check `retained`, `acquire`, `sources` and `blocked`.
@@ -664,6 +665,38 @@ identity checks. Reading these Card fields does not fetch additional sources.
 For direct retrieval from a molecular system or SMILES, see
 [linked chemical records](direct_properties.md#linked-chemical-records).
 
+### What would complete a compound reading?
+
+Start with a minimal vincristine Card. Ask what chemical roles are
+reported and inspect the next step before requesting more records.
+
+```python
+base = sab.get_card("chembl:CHEMBL90555", unichem=False)
+answer = base.get(chemical_roles=True, output="both")
+why = answer.explain()
+print(why["summary"], why["request_gaps"])
+for step in why["next_steps"]:
+    if step["method"] == "plan_enrichment" and step["subject_ref"] == base.pinned_ref():
+        plan = base.plan_enrichment(**step["options"])
+        print(plan["sources"], plan["blocked"])
+```
+
+Here the plan checks UniChem for links and ChEBI for roles. To accept
+that scope, call `rich = base.enrich(chemical_roles=True)`. The original
+Card remains available. On `rich`, the next question about `pubchem_cid`
+can reuse the retained UniChem response. A missing descriptor such as
+`logp` on a CCD Card can suggest the provider option `pubchem=True`.
+The suggestion respects the Card's terms and recorded lookups.
+Inspect `request_gaps` for a failed request before deciding to retry.
+An empty list of steps can also mean that no verified route is available.
+
+The detailed answer is local. It never fetches the proposed records.
+On a Deck, inspect each cell separately and use the Card matching
+`subject_ref`. A direct lookup with `sab.get` has no retained Card to
+extend. For logP, keep the value and method together. ChEMBL calculates
+ALogP on the parent compound and PubChem reports XLogP3. These estimates
+do not give a measured distribution coefficient at a particular pH.
+
 ## Recognize copies from a captured compound
 
 A native system can label a molecule `unknown` even when its SDF supplies
@@ -751,6 +784,22 @@ to retain every selected position, including unresolved copies.
 
 ## Read small-molecule solubility
 
+Ask for the actual conditions even before supplying the snapshot.
+
+```python
+caffeine = sab.get_card("pubchem:2519", unichem=False)
+pending = caffeine.get(
+    solubility=True, solvent="water", temperature=("298 K", "298.15 K"), output="both"
+)
+print(pending.explain()["next_steps"])
+```
+
+If the CID is missing, follow the proposed `plan_enrichment` on
+`pubchem_cid` first. On the enriched Card repeat the question using
+`card.get(**step["read_options"])`. Conflicting CIDs require review
+through `card.get(pubchem_cid=True, output="both").alternatives`.
+Sabueso withholds the solubility lookup until the conflict is resolved.
+
 Use a Card with a supported PubChem CID and the original
 [BigSolDB 2.0 CSV](https://zenodo.org/records/15094979) as an explicit input.
 
@@ -758,6 +807,18 @@ Use a Card with a supported PubChem CID and the original
 from sabueso.tools.db.bigsoldb import SnapshotBigSolDBClient
 
 client = SnapshotBigSolDBClient("BigSolDBv2.0.csv")
+(step,) = pending.explain()["next_steps"]
+assert step["method"] == "get" and step["subject_ref"] == caffeine.pinned_ref()
+water = caffeine.get(**step["options"], bigsoldb_client=client)
+print(water.coverage, [s.locator for s in water.sources])
+```
+
+The `get` step keeps the original solvent and inclusive bounds. Its
+`required_inputs` names the client you supply separately. For caffeine
+this selects two rows out of 103. For several Cards, share the same
+snapshot across the Deck.
+
+```python
 query = deck.query(bigsoldb_client=client)
 answers = query.small_molecules.solubility(solvent="water", output="both")
 concentrations = query.small_molecules.molar_solubility(

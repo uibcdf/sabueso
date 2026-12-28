@@ -372,6 +372,8 @@ Sabueso reads the retained UniChem links or requests them once. It checks
 the linked record and its full key before adding its assertions. Conflicts
 between providers remain visible. A lookup failure can be retried. A
 missing link does not establish absence of a property.
+To start from a question, [inspect a detailed answer](decks.md#what-would-complete-a-compound-reading)
+and check its suggested source scope against the same Card.
 
 | Property request | Linked record |
 | --- | --- |

@@ -540,6 +540,9 @@ temperatures in kelvin. It keeps every matching row in source order.
 For caffeine in water, the interval above includes rows 26581 and 30310.
 A request for exactly 298.15 K finds neither row.
 
+With an existing Card, [inspect the next step](decks.md#read-small-molecule-solubility)
+to check the CID requirement and repeat the read under the same conditions.
+
 With complete coverage an empty match returns `[]` and `not_stated`.
 The reason distinguishes `no_matching_conditions` from
 `molar_concentration_not_stated` when every matching concentration is

@@ -1,5 +1,26 @@
 # Sabueso — Checkpoint
 
+## Compound readings and missing inputs
+
+On 2026-12-28 the [offline example](../examples/user_journeys/molecule_properties.py)
+started with vincristine CHEMBL90555 and obtained seven ChEBI roles.
+Reopening preserved the UniChem links. PubChem alone supplied the next
+record. Both logP methods and their citations survived. Returning to
+minimal scope reproduced the original Card pin.
+
+The [census control](../tests/core/test_molecule_enrichment_offline.py)
+checked all 20 properties before and after reopening four captures.
+Minimal vincristine and BTS yielded seven and sixteen planning options
+respectively across separate questions. Enriched vincristine and
+caffeine both identified two reads requiring a BigSolDB snapshot.
+For caffeine the repeated water question selected rows 26581 and 30310,
+with the full 103 rows available in the same query. A synthetic CID
+conflict now stops both reads before accessing the snapshot.
+
+The [source review](pending_proposals/compound_properties.md) covers six
+candidates, two live ChEMBL assays and the current limits of PubChem
+and BigSolDB. See the [guidance decision](DECISIONS.md#guide-incomplete-compound-readings-2026-12-28).
+
 ## Guidance for an incomplete answer
 
 On 2026-12-28 the [TcTIM example](../examples/user_journeys/affinity_sites.py)

@@ -159,6 +159,11 @@ def _protein(name, info):
 def _molecule(name, definition, info):
     from .molecule_enrichment import CONCEPTS, SOURCES
 
+    if name == "logp":
+        info["requirements"].append(
+            "Compare methods separately. ChEMBL calculates ALogP on the parent compound. "
+            "PubChem reports calculated XLogP3."
+        )
     provider = CONCEPTS.get(name)
     if provider:
         info["enrichment"] = {name: True}
