@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Separate the first reading from acquisition (2026-12-29)
+
+Use one local presentation for Python and notebook output on Cards,
+Decks and Tiles. Label the selected source states using the existing
+knowledge rules. Count deposited polymer chains and native molecules
+on their respective inventories. Keep the property catalogue separate
+from availability on a capture. Rendering must preserve membership,
+support and pins without computing a new snapshot or starting an
+enrichment. The [first use review](CONTINUATION_PLAN_20261104.md#consolidate-the-research-workflow)
+tracks the next steps under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 ## Compare assay wording without assigning participants (2026-12-29)
 
 The [transthyretin control](TTR_LIGANDS_20261229.md) has direct

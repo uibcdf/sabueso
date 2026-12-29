@@ -53,6 +53,16 @@ PATTERNS = {
 class Tile:
     """One detached, source-backed record and its molecular associations."""
 
+    def __repr__(self):
+        from ._preview import render
+
+        return render(self)
+
+    def _repr_html_(self):
+        from ._preview import render
+
+        return render(self, html=True)
+
     def __init__(self, document):
         self._document = deepcopy(document)
         pattern = PATTERNS.get(self._document["format"])

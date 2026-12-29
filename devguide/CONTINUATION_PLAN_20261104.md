@@ -7,6 +7,35 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Consolidate the research workflow
+
+The December 29 review under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23)
+prioritizes using the retained knowledge. Add a source or property when
+a specific question exposes a gap. Preserve the original statements,
+source coverage, alternatives and units independently of presentation.
+
+1. **First use in Python and Jupyter.** The [first look](../examples/user_journeys/first_look.ipynb)
+   covers a protein, a deposited Deck and a shared Tile. Check discovery,
+   status and recovery of the cited value. A catalogue describes type
+   capabilities. A preview describes a particular capture.
+2. **Scientific questions.** Next follow an empty answer to its cause,
+   an explicit plan and an updated answer in the same context. Start
+   with [the affinity and site comparison](../examples/user_journeys/affinity_sites.py).
+   A reader should explain whether the measured ligand has a reported
+   site, what was checked and which original records support the answer.
+3. **Molecular systems.** Compare input from a deposit and an independent
+   native model. Require a traceable path from an annotation to each
+   applicable copy, retaining missing positions and uncertain identities.
+4. **Continuity and reliability.** In the current 1TCD walkthrough,
+   separate direct and Deck calls each request three RCSB reads and
+   one UniProt read from the fixture clients. Measure reuse across the
+   transition, distinguishing client calls from network transfers.
+   Check provider failures, exact reopening and explicit refresh.
+5. **Independent acceptance.** Have readers explore one protein and
+   one compound, interpret a molecular system, compare two subjects
+   and reopen a cited reading unaided. Keep independent Explorer
+   acceptance under [#153](https://git.uibcdf.org/MolI/sabueso/issues/153).
+
 ### Reading a rich capture
 
 The [API review](GLOBAL_AUDIT_20261228.md) covers five protein tables.
@@ -39,8 +68,8 @@ The [second protein comparison](TTR_LIGANDS_20261229.md) now covers
 tested forms, sites, assay conditions and citations on transthyretin.
 The [assay review](SOURCE_ACCESS.md#reviewing-the-measured-interaction)
 helps identify different interactions described under the same endpoint.
-Next check the reported changes and their effects on that protein,
-including whether an assay names the same construct as the annotation.
+Defer the detailed transthyretin variant review until a comparison
+needs to establish whether an assay names the annotated construct.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

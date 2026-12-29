@@ -1,5 +1,16 @@
 # Sabueso — Checkpoint
 
+## First use in Python and Jupyter
+
+The [notebook](../examples/user_journeys/first_look.ipynb) reads the
+public P52270 and 1TCD fixtures offline. Card, Deck and Tile displays
+show selected retained content and example calls. A Card or Tile
+also offers a collapsible list of property descriptions by type.
+The [preview checks](../tests/core/test_subject_preview_offline.py)
+cover source status, conflict, supplied sequences, native molecules,
+filtered membership and reopening. The [work order](CONTINUATION_PLAN_20261104.md#consolidate-the-research-workflow)
+keeps independent usability assessment separate from replay.
+
 ## Human transthyretin and tafamidis
 
 The [P02766 replay](TTR_LIGANDS_20261229.md) reproduced 1,073 tested

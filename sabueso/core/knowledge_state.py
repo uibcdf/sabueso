@@ -214,6 +214,16 @@ def _enrichment_row(area: str, source: str, records: List[Dict[str, Any]]):
     return _row(area, source, "not_stated", release, 0, **basis)
 
 
+def _protein_enrichment_row(enrichments, area, source, match):
+    """Read a single source report without materializing unrelated Card content."""
+    indexes = [
+        i
+        for i, record in enumerate(enrichments)
+        if all(record.get(k) == v for k, v in match.items())
+    ]
+    return _enrichment_row(area, source, [enrichments[i] for i in indexes]), indexes
+
+
 def _supporting_sources(card: Any, ids: List[str]) -> Dict[str, set]:
     by_source: Dict[str, set] = {}
     for sa_id in ids:
@@ -369,18 +379,12 @@ def knowledge_state(card: Any, *, _support: list | None = None) -> Dict[str, Any
         for area, source, match in _protein_enrichments():
             if (area, source) in stated:
                 continue  # the field's own row already says what the source states
-            records = [
-                r for r in enrichments if all(r.get(k) == v for k, v in match.items())
-            ]
+            report, indexes = _protein_enrichment_row(enrichments, area, source, match)
             emit(
-                _enrichment_row(area, source, records),
+                report,
                 basis="enrichment_reports",
                 match=match,
-                enrichment_indexes=[
-                    i
-                    for i, r in enumerate(enrichments)
-                    if all(r.get(k) == v for k, v in match.items())
-                ],
+                enrichment_indexes=indexes,
             )
     else:
         by_area: Dict[tuple, list] = {}

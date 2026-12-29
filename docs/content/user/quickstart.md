@@ -6,6 +6,43 @@ resolution and storage examples below.
 
 ## Development walkthrough
 
+### Your first Card
+
+In a development notebook with network access, start with the UniProt
+accession of *Trypanosoma cruzi* triosephosphate isomerase.
+
+```python
+import sabueso as sab
+
+card = sab.get_card("P52270")
+card
+```
+
+Read the identity, organism and canonical sequence length. Expand
+**Browse properties** for the names and descriptions supported by this
+type. In a terminal use `print(card)` and `card.list_properties()`.
+Displaying a Card, Deck or Tile makes no source requests. A property
+can be available for the type even when the Card lacks a value.
+
+```python
+sequence = card.get(canonical_sequence=True, output="both")
+print(len(sequence.value), sequence.sources[0].record_id)
+
+answer = card.get(binding_affinities=True, output="both")
+print(answer.status, answer.explain()["summary"])
+```
+
+Stored site annotation counts refer to annotation records. Several
+annotations can describe the same site, and the annotations may leave
+the ligand unspecified. For a source marked `not queried`, inspect
+`card.plan_enrichment(binding_affinities=True)` before requesting more data.
+To try the whole example offline, open
+{download}`the first look notebook <../../../examples/user_journeys/first_look.ipynb>`
+inside the checkout. It uses the bundled records and connects the protein
+to its deposited copies in 1TCD.
+
+### From a direct query to a saved Deck
+
 In a current editable checkout with MolSysMT, run this from the repository
 root. The example uses the bundled public 1TCD data offline.
 
@@ -15,6 +52,10 @@ python -m examples.user_journeys.direct_to_deck
 
 The two protein copies at molecule indices 0 and 1 both map to P52270.
 The Deck has one protein Card with a 251-residue canonical sequence.
+Its second Card represents water. In the preview, `[0]` and `[1]`
+index `deck.cards`. The two deposited protein chains belong to the
+first Card. A deposited chain count alone cannot establish the
+biological assembly.
 The experimental method belongs to the entry Tile. Reopening the Deck
 recovers the detailed answer and the exact entry pin.
 

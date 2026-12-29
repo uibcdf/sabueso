@@ -7,6 +7,14 @@ Sabueso APIs, public test systems and frozen responses declared in
 These examples exercise the development checkout. Published packages
 undergo separate qualification.
 
+## Read a Card, a Deck and a Tile
+
+Run [first_look.ipynb](first_look.ipynb) in Jupyter inside this checkout.
+The notebook uses the bundled P52270 and 1TCD responses. Check the
+canonical sequence, tell an unstated ligand identity from an unqueried
+affinity, and locate the two deposited protein chains and the experimental
+method. Expanding the property descriptions works offline.
+
 ## Which Kd describes tafamidis binding?
 
 Run the [transthyretin example](ttr_ligands.py) from the checkout root

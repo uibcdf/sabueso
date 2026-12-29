@@ -323,7 +323,17 @@ you have captured the objects separately.
 
 A **queryable property** is a public name accepted by the scientific getter.
 A **field path**, such as `sequence.primary.value`, addresses part of a stored
-Card. Use a property name with `get()` or `query().get()`.
+Card. Use `card.get(canonical_sequence=True)` to ask for the supported
+property. A positional string such as `card.get("canonical_sequence")`
+looks for a literal field of that name and can return `None` even when
+the sequence is known.
+
+Display a Card or Tile in Jupyter and expand **Browse properties**
+to see the supported names and descriptions. The preview shows selected
+records from this capture. For a Deck, use the bracketed position to
+open a member with `deck.cards[0]`. The preview shows up to five members
+in their current order. Use `deck.tile()` when an entry is linked.
+See {doc}`quickstart` for a complete offline example.
 
 Use `output="source"` for supporting citations or `output="both"` for
 the value, citations and status. With a molecular system, a known protein

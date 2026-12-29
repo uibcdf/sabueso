@@ -80,6 +80,16 @@ def validate_inventory_binding(metadata, pins):
 class Deck:
     """Collection of Cards with consistent operations."""
 
+    def __repr__(self):
+        from ._preview import render
+
+        return render(self)
+
+    def _repr_html_(self):
+        from ._preview import render
+
+        return render(self, html=True)
+
     def __init__(
         self, cards: List[Any] | None = None, meta: Dict[str, Any] | None = None
     ) -> None:

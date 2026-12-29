@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## Python and notebook previews
+
+Run [the preview checks](../tests/core/test_subject_preview_offline.py)
+alongside the knowledge state, property catalogue, molecular query,
+PDB entity Deck, Tile transition and stored membership controls.
+Check the [notebook](../examples/user_journeys/first_look.ipynb)
+in a local kernel with source access blocked. Confirm both MIME
+representations, the separate scopes for deposited chains and native
+molecules, and readable property names at narrow notebook widths.
+Keep executed outputs outside the tracked notebook.
+
 ## Ligand assay context
 
 Run the [comparison](../tests/core/test_ligand_assay_offline.py)

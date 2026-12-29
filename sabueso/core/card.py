@@ -35,6 +35,16 @@ def make_card_id(entity_type: str, subject_ref: str) -> str:
 class Card:
     """Resolved knowledge about a single entity, linked to its SourceAssertions."""
 
+    def __repr__(self):
+        from ._preview import render
+
+        return render(self)
+
+    def _repr_html_(self):
+        from ._preview import render
+
+        return render(self, html=True)
+
     def __init__(
         self,
         meta: Dict[str, Any] | None = None,
