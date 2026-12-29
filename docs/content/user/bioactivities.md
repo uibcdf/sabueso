@@ -1478,11 +1478,37 @@ print(kd)
 if kd:
     context = kd.explain()["assay_context"]
     print(context["variant_labels"], context["without_variant_label"])
-    for row in kd:
-        if row["pubmed"] == "27020050":
-            print(row["source"], row["value"], row["assay_description"])
+    print(kd.review_assays(pubmed=27020050))
+    print(kd.review_assays(pubmed=32124607))
     print(card.site_table(ligand_ref="pdb.ligand:3MI"))
 ```
+
+Start with `kd.review_assays()` if you have no article in mind.
+The preview shows up to six observations, starting with paired
+descriptions. Read the words inside ⟦ ⟧ in context. In the first paper
+the wording changes from “first” to “second”. In the second, the
+peptide fragments change. All four activities have the same ChEMBL
+assay type B and direct target assignment. Those fields alone cannot
+identify which molecules the Kd describes.
+
+Both `ligand_table` and `ligand_profile_table` offer this review.
+Only direct assay rows enter it. The optional PubMed filter requires
+a supported citation. The comparison highlights literal changes between
+two assays from one source for the same paper, target, tested record
+and endpoint. BindingDB rows without descriptions remain separate.
+
+```python
+for observation in kd.review_assays(pubmed=27020050):
+    original = kd[observation["row_index"]]
+    print(observation["value"], observation["assay_description_status"])
+    print(observation["assay_description"], original["source_assertion_ids"])
+```
+
+The full original text remains in `assay_description`. Keep
+`relationship_id` to find the row after reordering the table.
+If the value cannot be normalized, check `source_readout` for
+the reported text and `result_status` for the limitation.
+The review performs no network requests.
 
 Both ligand tables include the available assay ID, variant label,
 PubMed ID and site kinds in `.summary()`. The preview signals variant

@@ -37,6 +37,39 @@ and leave the measurement identity rule and all source rows intact.
 The [worked case](GLOBAL_AUDIT_20261229.md#which-form-was-tested)
 shows the limits of this comparison.
 
+### Reviewing the measured interaction
+
+Both ligand tables offer [`review_assays`](../docs/content/user/bioactivities.md#which-kd-describes-my-ligand).
+The review works on the current table, including its current order.
+Use the original table or regenerate it from the pinned answer if a
+caller has edited cells. Keep one row per direct assay observation.
+An explicit PMID requires the citation checks above. The preview
+prioritizes paired descriptions, then available text. `row_index`
+locates the observation in the input table at review time.
+
+`assay_description_review@1` compares two distinct assay IDs in a
+single captured scope. Require the same protein, provider, source
+target, supported PMID, exact tested record and endpoint. Both rows
+need the activity and assay assertions, a retained description and
+no declared copy flag. Require one consistent description per assay.
+The [reader](../sabueso/core/ligand_assay_review.py) marks changes
+between tokens in the original sentences, in assay ID order. Skip
+markup on identical wording, text without common tokens, existing
+⟦ ⟧ markers, or text over 4,096 characters or 512 tokens. The full
+text remains in `assay_description`. No words become binding partners,
+site assignments or evidence of measurement equivalence.
+
+On `ligand_measurements`, inspect `assay_context` for `assay_type`,
+`assay_target_ref`, `source_readout` and `assay_description_status`.
+The status distinguishes supported text (`reported`), an empty string
+(`not_stated`), a null in the retained projection (`retained_null`),
+an omitted field (`not_retained`), an unsupported type, failed
+verification and a route without descriptions (`not_supplied`).
+The ChEMBL fixed projection can turn an omitted key into a null.
+BindingDB REST supplies affinities in nM. ChEMBL standard fields
+can carry other units or no unit. The review exposes the original
+readout as text and keeps the quantity unset when normalization fails.
+
 ## Transport and free fractions
 
 The [ExpansionRx readers](../sabueso/tools/db/openadmet.py) use the

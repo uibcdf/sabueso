@@ -9,6 +9,7 @@ from dataclasses import replace
 import pytest
 
 import sabueso as sab
+from sabueso.core.errors import ArgumentError
 from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import chembl
 
@@ -122,6 +123,57 @@ def test_scope_and_unknown_identity(panel):
     assert {entry["identity"] for entry in info["shared_values"]} == {"unresolved"}
 
 
+def test_review_keeps_measured_forms_and_rows_without_descriptions(panel):
+    card, deck, links = panel
+    profiles = card.get(ligand_profiles=True, ligand_deck=deck, output="both")
+    for rows in (
+        sab.ligand_profile_table(profiles, endpoint="IC50"),
+        sab.ligand_table(links, endpoint="IC50"),
+    ):
+        context = rows.explain()["assay_context"]
+        assert context["description_statuses"] == {"reported": 21, "not_supplied": 17}
+        assert "review_assays(" in repr(rows)
+        rows.reverse()
+        review = rows.review_assays()
+        assert len(review) == 38
+        assert "Descriptions for 21 of 38" in repr(review)
+        assert {r["row_index"] for r in review} == set(range(len(rows)))
+        for r in review:
+            original = rows[r["row_index"]]
+            assert r["relationship_id"] == original["relationship_id"]
+            assert r["assay_description"] == original["assay_description"]
+            assert r["activity_assertion_id"] in original["source_assertion_ids"]
+            if r["source"] == "BindingDB":
+                assert r["assay_description"] is r["compared_assay"] is None
+                assert r["assay_target_ref"] == "uniprot:P52270"
+                assert r["source_readout"].endswith(" nM")
+        selected = rows.review_assays(pubmed=35189560)
+        assert selected == rows.review_assays(pubmed=" pubmed:35189560 ")
+        assert all(
+            r["pubmed"] == "35189560" and r["pubmed_supported"] for r in selected
+        )
+        assert all(r["compared_assay"] is None for r in selected)
+        assert {r["source"] for r in selected} == {"ChEMBL", "BindingDB"}
+        assert not rows.review_assays(pubmed="1")
+        assert not sab.ligand_table([]).review_assays()
+        observed = next(r for r in selected if r["activity_id"] == 24815544)
+        assert observed["assay_target_ref"] == "chembl:CHEMBL5834"
+        assert observed["assay_type"] == "B"
+        assert observed["activity_time"].to("hour").magnitude == 2
+        observed["value"].ito("micromolar")
+        original = rows[observed["row_index"]]
+        assert str(original.get("normalized", original["value"]).units) == "nanomolar"
+    assert len(sab.ligand_profile_table(profiles).review_assays()) == 510
+
+
+@pytest.mark.parametrize(
+    "bad", [True, 0, -1, 1.0, "", "001", "pubmed:0", "doi:10.1234/a", "３"]
+)
+def test_review_requires_one_exact_pmid(bad):
+    with pytest.raises(ArgumentError, match="pubmed"):
+        sab.ligand_table([]).review_assays(pubmed=bad)
+
+
 def test_labels_beyond_the_preview_stay_visible_in_both_tables(panel):
     card, deck, links = panel
     profiles = card.get(ligand_profiles=True, ligand_deck=deck, output="both")
@@ -229,6 +281,125 @@ def _one(props):
     )
 
 
+def _paired_descriptions():
+    """Synthetic assays sharing the exact target, form, endpoint and document."""
+
+    class Sample(chembl.FixtureChEMBLClient):
+        def bioactivities(self, target, **options):
+            result = super().bioactivities(target, **options)
+            items = {a["activity_id"]: a for a in result["activities"]}
+            first, second = items[24815544], items[24815547]
+            for activity, word, tag in ((first, "first", "X"), (second, "second", "Y")):
+                activity.update(
+                    molecule_chembl_id=first["molecule_chembl_id"],
+                    parent_molecule_chembl_id=first["parent_molecule_chembl_id"],
+                    assay_description=f"Binding at the {word} site with <{tag}> & no additive",
+                    standard_type="Kd",
+                )
+            return dict(result, activities=[first, second], total_count=2)
+
+    return sab.get_card(
+        "P52270",
+        resolver=EntityResolver(FixtureUniProtClient("temp_data")),
+        chembl={},
+        chembl_client=Sample(),
+    )
+
+
+def test_review_marks_words_without_assigning_an_interaction_or_site(tmp_path):
+    card = _paired_descriptions()
+    before = card.pinned_ref()
+    store = sab.KnowledgeStore(tmp_path / "paired.sqlite")
+    fresh = store.load(store.save(card))
+    projected = []
+    for subject in (card, fresh):
+        for rows in (
+            subject.ligand_table(),
+            subject.ligand_profile_table(category="assay"),
+        ):
+            review = rows.review_assays(pubmed="35189560")
+            assert len(review) == 2
+            a, b = sorted(review, key=lambda r: r["activity_id"])
+            assert a["rule"] == "assay_description_review@1"
+            assert (
+                a["compared_assay"] == b["assay"] and b["compared_assay"] == a["assay"]
+            )
+            assert "⟦first⟧" in a["marked_description"]
+            assert "⟦second⟧" in b["marked_description"]
+            for item in review:
+                assert (
+                    item["marked_description"].replace("⟦", "").replace("⟧", "")
+                    == item["assay_description"]
+                )
+                assert "no additive" in item["marked_description"]
+                assert item["value"].to("nM").magnitude in (11000, 13000)
+            assert "<X>" not in review._repr_html_() and "&lt;" in review._repr_html_()
+            projected.append(review)
+    assert all(r == projected[0] for r in projected)
+    assert card.pinned_ref() == fresh.pinned_ref() == before
+
+
+def test_review_never_joins_unrelated_records():
+    card = _paired_descriptions()
+    rows = card.ligand_table()
+    for key, value in {
+        "assay_target_ref": "chembl:CHEMBL1",
+        "molecule_ref": "chembl:CHEMBL1",
+        "type": "Ki",
+        "pubmed": "2",
+        "pubmed_supported": False,
+        "activity_assertion_id": None,
+        "assay_assertion_id": None,
+        "copy": True,
+        "assay_description_status": "unverified",
+        "assay": rows[1]["assay"],
+        "assay_description": rows[1]["assay_description"],
+    }.items():
+        original = rows[0][key]
+        rows[0][key] = value
+        assert all(r["marked_description"] is None for r in rows.review_assays()), key
+        rows[0][key] = original
+    for text in ("⟦source⟧ wording", "x " * 513, "y" * 4097):
+        original = rows[0]["assay_description"]
+        rows[0]["assay_description"] = text
+        result = rows.review_assays()
+        assert not any(r["marked_description"] for r in result)
+        assert text in [r["assay_description"] for r in result]
+        rows[0]["assay_description"] = original
+    rows.append(dict(rows[0], assay="CHEMBL4"))
+    assert not any(r["compared_assay"] for r in rows.review_assays())
+    links = card.get(ligand_site_links=True, output="both")
+    mixed = sab.ligand_table(
+        [links, replace(links, subject_ref=links.subject_ref + "#other")]
+    )
+    assert len(mixed.review_assays()) == 4
+    assert not any(r["compared_assay"] for r in mixed.review_assays())
+
+
+@pytest.mark.parametrize("unit", [None, "kcal/mol"])
+def test_review_retains_source_text_for_unsupported_measurements(unit):
+    card = _one(
+        {"standard_type": "deltaG", "standard_value": "-3.450", "standard_units": unit}
+    )
+    for rows in (card.ligand_table(), card.ligand_profile_table(category="assay")):
+        (reading,) = rows.review_assays()
+        assert reading["value"] is None
+        assert reading["result_status"] == "unsupported_unit"
+        assert reading["source_readout"] == "= -3.450 " + (unit or "(unit unspecified)")
+        assert reading["source_readout"] in repr(rows.review_assays())
+
+
+@pytest.mark.parametrize(
+    "description,status", [(None, "retained_null"), ("  ", "not_stated")]
+)
+def test_missing_description_leaves_a_row_to_review(description, status):
+    card = _one({"assay_description": description})
+    (reading,) = card.ligand_table().review_assays()
+    assert reading["assay_description_status"] == status
+    assert reading["assay_description"] == description
+    assert reading["marked_description"] is None
+
+
 @pytest.mark.parametrize(
     "props,status",
     [
@@ -269,11 +440,15 @@ def test_assertions_reopening_and_untrusted_citations(tmp_path):
     assert r["pubmed_supported"] is True
     assert r["assay_assertion_id"] in m["source_assertion_ids"]
     assert m["assay_context"]["activity_time"] == r["activity_time"]
+    assert m["assay_context"]["assay_description_status"] == "reported"
+    assert m["assay_context"]["source_readout"] == r["source_readout"]
     source = fresh.source_assertion_store.get(r["activity_assertion_id"])
     assert fresh.pinned_ref() == pin
     source["source_metadata"].pop("chembl_document")
     (r,) = fresh.ligand_table()
     assert not r["pubmed_supported"] and r["pubmed"] == "35189560"
+    assert not fresh.ligand_table().review_assays(pubmed="35189560")
+    assert len(fresh.ligand_table().review_assays()) == 1
     assert fresh.ligand_table().summary()[0]["pubmed_supported"] is False
     assert fresh.ligand_table().explain()["assay_context"]["supported_pmids"] == 0
     source["asserted_value"]["activity"]["activity_properties"][0]["standard_value"] = (
@@ -283,3 +458,5 @@ def test_assertions_reopening_and_untrusted_citations(tmp_path):
     (m,) = fresh.proteins.ligand_measurements()
     assert m["assay_context"]["activity_time_status"] == "unverified"
     assert m["assay_context"]["activity_time"] is None
+    assert m["assay_context"]["assay_description_status"] == "unverified"
+    assert m["assay_context"]["source_readout"] is None

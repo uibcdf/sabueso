@@ -95,6 +95,7 @@ def review_assays(reading):
     context = rows.explain()["assay_context"]
     print("IC50 rows", context["measurements"], "PMIDs", context["supported_pmids"])
     print("Time coverage", context["activity_time_statuses"])
+    print("Description coverage", context["description_statuses"])
     print(
         "Shared values", dict(Counter(g["identity"] for g in context["shared_values"]))
     )

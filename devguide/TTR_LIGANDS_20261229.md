@@ -86,6 +86,29 @@ different key and has no site link in this reading.
    126, 128, 130, 137 and 139 on the protein axis. Neither source
    assigns the first or second Kd to a particular deposited copy.
 
+## Compare the assay descriptions
+
+With the selected Kd table, run `kd.review_assays(pubmed=27020050)`
+and `kd.review_assays(pubmed=32124607)`. Each returns two ChEMBL
+descriptions and two separate BindingDB observations without text.
+The [wording comparison](SOURCE_ACCESS.md#reviewing-the-measured-interaction)
+marks the site order in the first paper and the peptide ranges 12–28
+and 1–42 in the second. All 15 ChEMBL Kd rows for tafamidis have
+type B, relationship D and confidence score 9. All their assay
+parameter lists are empty. These fields cannot distinguish the
+interactions on their own.
+
+On the full capture, the two tables returned matching review fields
+for all 3,052 relationship IDs, including after reopening. The 2,374
+ChEMBL rows have text. The 678 BindingDB rows have none in this route.
+One discrepancy arose in 534 rows with a numeric source reading outside
+the supported concentration and percentage conversions. The tested-form
+table records a measured number and the profile table reports the unit
+limitation. In either review, `source_readout` retains the source text,
+`value` is unset and `result_status` is `unsupported_unit`. Examples
+include 45 free energy readings in kcal/mol and 288 activity indices
+without a stated unit.
+
 ## Identity checks exposed by the replay
 
 Two monomers (408980 and 50301375) returned the same complete UniChem

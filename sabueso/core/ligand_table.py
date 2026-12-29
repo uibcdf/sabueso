@@ -12,7 +12,7 @@ from .errors import ArgumentError
 from .ligand_assay import columns as assay_columns
 from .ligand_assay import selection_context
 from .ligand_report import ENDPOINT_GROUPS
-from .protein_table import ProteinTable, project_table
+from .protein_table import LigandTable, project_table
 from .tables import (
     _identity_assertions,
     _join,
@@ -247,7 +247,7 @@ def _rows(answers, endpoint, site, presence, *, excluded):
 @arg_digest()
 def ligand_table(
     ligand_reading, *, endpoint=None, site=None, presence=None, skip_digestion=False
-) -> ProteinTable:
+) -> LigandTable:
     """Tabulate one detailed ligand_site_links reading, once per source measurement.
 
     Supply the answer or column returned with `output="both"`. Filter by
@@ -255,7 +255,8 @@ def ligand_table(
     (linked, not_linked or unresolved) and presence (verified, contact,
     unverified or not_checked). A verified chemical match can lack a contact.
     Inspect the detailed answers for coverage, rejected records and per-site
-    positions. This projection makes no requests.
+    positions. Call rows.review_assays() to read the source descriptions.
+    This projection makes no requests.
     """
     return _project_ligands(
         "ligand_site_links",

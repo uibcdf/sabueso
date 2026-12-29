@@ -35,9 +35,12 @@ found no matching deposited component for the Kd ligand. The
 [IC50 review](GLOBAL_AUDIT_20261229.md#which-form-was-tested)
 now exposes shared citations, chemical differences and activity times.
 Keep the 13 µM discrepancy open to a primary figure or provider clarification.
-Next repeat the end-to-end research questions on a second protein.
-Check how directly a reader can retrieve sites, tested forms, changes,
-effects and conditions with their citations and coverage gaps.
+The [second protein comparison](TTR_LIGANDS_20261229.md) now covers
+tested forms, sites, assay conditions and citations on transthyretin.
+The [assay review](SOURCE_ACCESS.md#reviewing-the-measured-interaction)
+helps identify different interactions described under the same endpoint.
+Next check the reported changes and their effects on that protein,
+including whether an assay names the same construct as the annotation.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

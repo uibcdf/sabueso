@@ -11,7 +11,7 @@ from .ligand_assay import columns as assay_columns
 from .ligand_profiles import ASSAYS, CLAIMS, DEPOSITS, KINETICS, ROLES, SITES
 from .ligand_report import ENDPOINT_GROUPS
 from .ligand_table import _project_ligands, _site_availability, _site_columns
-from .protein_table import ProteinTable, unchecked_section
+from .protein_table import LigandTable, unchecked_section
 from .tables import (
     _identity_assertions,
     _join,
@@ -369,7 +369,7 @@ def ligand_profile_table(
     site=None,
     category=None,
     skip_digestion=False,
-) -> ProteinTable:
+) -> LigandTable:
     """Project a detailed ligand_profiles answer or column from one query.
 
     Match a profile by its exact reference or a member record. Select an exact
@@ -377,6 +377,7 @@ def ligand_profile_table(
     direct assays. Construct labels and composition apply to kinetic entries.
     Site availability (linked, not_linked or unresolved) describes the ligand.
     Use profile_index to recover the separate sites and complete provenance.
+    Use rows.review_assays() to compare the direct assay descriptions.
     """
     return _project_ligands(
         "ligand_profiles",

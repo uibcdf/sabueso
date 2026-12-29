@@ -74,6 +74,34 @@ def chembl_assay_matches(assay, assay_id):
     )
 
 
+def _description(activity, projected):
+    """The activity carries the text. The separate assay lookup need not carry it."""
+    if activity.get("assay_description") != projected:
+        return "unverified"
+    if "assay_description" not in activity:
+        return "not_retained"
+    if projected is None:
+        # The fixed-field activity projection can also retain a missing key as null.
+        return "retained_null"
+    if not isinstance(projected, str):
+        return "unsupported"
+    return "reported" if projected.strip() else "not_stated"
+
+
+def _source_readout(activity):
+    """Keep ChEMBL's literal standard fields even outside the normalized unit set."""
+    value = activity.get("standard_value")
+    if value is None:
+        return None
+    relation = activity.get("standard_relation")
+    upper = activity.get("standard_upper_value")
+    units = activity.get("standard_units")
+    text = f"{relation} {value}" if relation else str(value)
+    if upper is not None:
+        text += f" to {upper}"
+    return f"{text} {units}" if units else f"{text} (unit unspecified)"
+
+
 def context(rel, source, facts, assay):
     """Read the original assertion IDs on this relationship only."""
     result = {
@@ -84,11 +112,16 @@ def context(rel, source, facts, assay):
         "assay_parameter_count": None,
         "activity_assertion_id": None,
         "assay_assertion_id": None,
+        "assay_description_status": "not_supplied",
+        "assay_type": None,
+        "assay_target_ref": None,
+        "source_readout": None,
         "pubmed_supported": False,
     }
     if source not in {"ChEMBL", "BindingDB"}:
         return result
     result["activity_time_status"] = "unverified"
+    result["assay_description_status"] = "unverified"
     if len(facts) != 1:
         return result
     fact = facts[0]
@@ -110,15 +143,25 @@ def context(rel, source, facts, assay):
             and fact.get("subject_ref") == rel["subject_ref"]
             and rel["object_ref"] == "bindingdb:" + str(record.get("monomerid"))
         ):
+            from sabueso.mappings.bindingdb import parse_affinity
+
+            # The BindingDB route declares nM for numeric affinities.
+            affinity = record.get("affinity")
+            if parse_affinity(affinity)[1] is not None:
+                affinity = f"{affinity} nM"
             result.update(
                 activity_assertion_id=fact["id"],
                 activity_time_status="not_supplied",
+                assay_description_status="not_supplied",
+                assay_target_ref=fact["subject_ref"],
+                source_readout=affinity,
                 pubmed_supported=bool(pmid and str(record.get("pmid")) == pmid),
             )
         return result
 
     activity = native.get("activity")
-    assay_id = (q.get("assay") or {}).get("id")
+    details = q.get("assay") or {}
+    assay_id = details.get("id")
     target = fact["source"]["record_id"]
     if (
         not isinstance(activity, dict)
@@ -133,6 +176,15 @@ def context(rel, source, facts, assay):
         return result
     props = activity.get("activity_properties")
     result["activity_assertion_id"] = fact["id"]
+    result["assay_target_ref"] = fact["subject_ref"]
+    result["source_readout"] = _source_readout(activity)
+    result["assay_description_status"] = _description(
+        activity, details.get("description")
+    )
+    if isinstance(kind := activity.get("assay_type"), str) and kind == details.get(
+        "type"
+    ):
+        result["assay_type"] = kind
     result["activity_time_status"], result["activity_time"] = _time(activity)
     result["pubmed_supported"] = bool(pmid and chembl_document_matches(fact, doc))
     if isinstance(props, list):
@@ -158,6 +210,10 @@ def columns(item):
             "assay_parameter_count",
             "activity_assertion_id",
             "assay_assertion_id",
+            "assay_description_status",
+            "assay_type",
+            "assay_target_ref",
+            "source_readout",
             "pubmed_supported",
         )
     }
@@ -236,6 +292,11 @@ def selection_context(rows):
         ),
         "with_description": sum(
             bool(r.get("assay_description")) for r in assays.values()
+        ),
+        "description_statuses": dict(
+            Counter(
+                r.get("assay_description_status") or "unknown" for r in assays.values()
+            )
         ),
         "activity_time_statuses": dict(
             Counter(r.get("activity_time_status") or "unknown" for r in assays.values())

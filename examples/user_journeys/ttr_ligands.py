@@ -69,12 +69,12 @@ def review(card, deck):
     print(
         "Shared values", dict(Counter(g["identity"] for g in context["shared_values"]))
     )
-    for row in kd:
-        if row["assay_variant"] or row["pubmed"] in {"27020050", "32124607"}:
-            print(
-                row["pubmed"], row["source"], row["value"], row["assay_variant"] or "-"
-            )
-            print(" ", row["assay_description"] or "No assay description supplied")
+    print(kd.review_assays(pubmed=27020050))
+    print(kd.review_assays(pubmed=32124607))
+    for row in kd.review_assays():
+        if row["assay_variant"]:
+            print(row["pubmed"], row["value"], row["assay_variant"])
+            print(" ", row["assay_description"])
 
     # An aggregate can include contacts from other deposits. Read instances separately.
     sites = card.get(reported_sites=True, output="both")

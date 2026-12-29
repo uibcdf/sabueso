@@ -19,6 +19,11 @@ Check the input with `python devtools/verify_shared_data.py`. Repeat
 the example with sockets blocked. Verify both lookup times, rejection
 of conflicting compound records, unlabelled variants, site scope and
 matching Card and Deck references after reopening.
+Compare `review_assays()` by relationship ID on both ligand tables.
+Check exact PMID selection, paired and unpaired descriptions, different
+tested forms, missing and unverified text, original units and escaped
+output. The [example](../examples/user_journeys/ttr_ligands.py)
+exercises the two papers with distinct measured interactions.
 
 ## Compound coverage
 

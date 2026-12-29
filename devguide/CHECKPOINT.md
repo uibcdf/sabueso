@@ -14,8 +14,10 @@ On 2026-12-29 the Ixtlilton verification covered all 21 shared
 bundles and 674 payload files. The TcTIM control retained its 38
 IC50 rows, 15 matching chemical keys and two key disagreements.
 
-The next question is how to tell which interaction a measurement
-describes when its participants appear only in assay prose.
+Use [`rows.review_assays()`](TTR_LIGANDS_20261229.md#compare-the-assay-descriptions)
+on either ligand table to inspect the measured interaction. The two
+reviews agreed on all 3,052 relationships before and after reopening.
+The source descriptions remain essential for identifying participants.
 
 ## Tested forms and assay conditions
 

@@ -1,5 +1,12 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+Both ligand tables accept `rows.review_assays(pubmed=...)`. The
+[digester](../sabueso/_private/argdigest/argument/pubmed.py) accepts
+a positive integer, ASCII digits or `pubmed:<digits>` and strips
+surrounding whitespace. Reject leading zeroes and Booleans. Pass
+`None` to retain all selected assay rows, including those without
+a supported PMID. An explicit filter requires a supported PMID.
+
 The [microsomal clearance](../docs/content/user/direct_properties.md#liver-microsomal-clearance)
 filter `assay_species` takes one of `human`, `rat` and `mouse`, ignoring
 case and surrounding whitespace. The default `None` includes all three.

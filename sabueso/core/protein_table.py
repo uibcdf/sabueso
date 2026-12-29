@@ -3,6 +3,8 @@
 from copy import deepcopy
 from html import escape
 
+from sabueso._private.argdigest import arg_digest
+
 from .property_explanation import _by_state
 from .property_guidance import next_steps
 
@@ -186,7 +188,7 @@ class ProteinTable(list[dict]):
             return (
                 f"\nSee rows.explain()['next_steps'] for {len(steps)} separate plans."
             )
-        return "\n" + steps[0]["summary"] + " See rows.explain()['next_steps']."
+        return "\n" + steps[0]["summary"] + "\nSee rows.explain()['next_steps']."
 
     def _preview(self, *, html=False):
         name = self._selection["property"]
@@ -253,6 +255,30 @@ class ProteinTable(list[dict]):
 
     def _repr_pretty_(self, printer, cycle):
         printer.text("..." if cycle else repr(self))
+
+
+class LigandTable(ProteinTable):
+    """Ligand observations with a local reading of the individual assays."""
+
+    @arg_digest()
+    def review_assays(self, *, pubmed=None, skip_digestion=False) -> list[dict]:
+        """Read direct assay descriptions beside their values, optionally by PMID.
+
+        Pass a positive PMID as an integer, digits or "pubmed:<id>" to select
+        a supported citation. Return detached rows with their original table
+        index. Highlight literal differences between two assays of the same
+        reported form and endpoint in one paper.
+        No participants or binding sites are inferred from text or target assignment.
+        """
+        from .ligand_assay_review import review
+
+        return review(self, pubmed, compare="assay_context" in self._selection)
+
+    def _hint(self):
+        hint = super()._hint()
+        if self and any(r.get("category", "assay") == "assay" for r in self):
+            hint += "\nCheck the measured interaction with rows.review_assays() or rows.review_assays(pubmed=...)."
+        return hint
 
 
 def unchecked_section(answers, area):
@@ -335,7 +361,12 @@ def project_table(
 ) -> ProteinTable:
     """Run one projector, keeping identifiers and coverage without retaining the input graph."""
     answers = reading if isinstance(reading, (list, tuple)) else [reading]
-    rows = ProteinTable(project(answers, **filters))
+    table_type = (
+        LigandTable
+        if name in {"ligand_site_links", "ligand_profiles"}
+        else ProteinTable
+    )
+    rows = table_type(project(answers, **filters))
     selected = {k: v for k, v in filters.items() if v is not None}
     rows._selection = _selection(name, answers, selected, len(rows))
     if explain_empty and answers and not rows:

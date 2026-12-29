@@ -12,7 +12,7 @@ from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .card_diff import DEFAULT_COMPARISON_RULE
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
-from .protein_table import ProteinTable
+from .protein_table import LigandTable, ProteinTable
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
 from .recorda_provenance import recorded_operation
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
@@ -1420,7 +1420,7 @@ class Card:
         site=None,
         category=None,
         skip_digestion=False,
-    ) -> ProteinTable:
+    ) -> LigandTable:
         """Filter ligand profiles by identity, observation, construct and site availability."""
         from .ligand_profile_table import ligand_profile_table
 
@@ -1444,7 +1444,7 @@ class Card:
         site=None,
         presence=None,
         skip_digestion=False,
-    ) -> ProteinTable:
+    ) -> LigandTable:
         """Read direct measurements and independent sites as flat rows.
 
         Use a bound query's ``proteins.ligand_table()`` for native copy checks.

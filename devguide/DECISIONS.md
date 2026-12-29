@@ -1,5 +1,17 @@
 # Sabueso — Decision Log
 
+## Compare assay wording without assigning participants (2026-12-29)
+
+The [transthyretin control](TTR_LIGANDS_20261229.md) has direct
+single-protein assignments for measurements describing different
+interactions. Keep the source fields accessible through the existing
+measurements getter. Offer [a reading of the assay descriptions](SOURCE_ACCESS.md#reviewing-the-measured-interaction)
+on the two ligand tables, including records that lack text. Mark
+literal differences only. An assignment, a reported action or a site
+on the same chemical form cannot identify the partners of a Kd.
+Preserve all original measurements and their independent citations.
+Follow [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 ## Preserve separate lookups of the same UniChem compound (2026-12-29)
 
 In the [P02766 comparison](TTR_LIGANDS_20261229.md), two BindingDB
