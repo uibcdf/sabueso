@@ -23,11 +23,12 @@ source coverage, alternatives and units independently of presentation.
    identity checks and PDB coverage. Recover the excluded measurement
    with its original units and citation on the same reading. Independent
    interpretation remains to be checked in step 5.
-3. **Molecular systems.** Next compare input from a deposit and an
-   independent [native model](../examples/user_journeys/molecular_system_query.py).
-   Require a traceable path from an annotation to each
-   applicable copy, retaining missing positions and uncertain identities.
-4. **Continuity and reliability.** In the current 1TCD walkthrough,
+3. **Molecular systems.** The [native notebook](../examples/user_journeys/native_sites.ipynb)
+   compares an independent model, a documented identity and a checked
+   deposit. The [placement tests](../tests/core/test_molecular_query_offline.py)
+   cover each copy, extraction, missing positions and reopening with
+   the original model.
+4. **Continuity and reliability.** Next follow the 1TCD walkthrough where
    separate direct and Deck calls each request three RCSB reads and
    one UniProt read from the fixture clients. Measure reuse across the
    transition, distinguishing client calls from network transfers.

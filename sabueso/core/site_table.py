@@ -1,9 +1,11 @@
 """Project complete source sites once across the selected protein copies."""
 
+from functools import partial
+
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
-from .protein_table import ProteinTable, project_table
+from .protein_table import SiteTable, project_table
 from .tables import (
     _identity_assertions,
     _join,
@@ -125,8 +127,91 @@ def _native(copies):
     }
 
 
-def _rows(answers, site, position, ligand_ref):
-    for group in _protein_groups(answers):
+def _copy(index, answer, item, observation, site_index):
+    """Keep only the placement facts needed after the original answer is gone."""
+    binding = answer.binding or {}
+    if binding.get("molecule_index") is None:
+        raise ArgumentError(
+            argument="site_reading", reason="placement lacks a native molecule"
+        )
+    coordinate = binding.get("coordinate") or {}
+    construct = coordinate.get("construct") or {}
+    site = {
+        "input_index": index,
+        "molecule_index": binding["molecule_index"],
+        "entity_index": binding.get("entity_index"),
+        "site_index": site_index,
+        "protein_ref": answer.subject_ref,
+        "entry": coordinate.get("entry"),
+        "label_asym_id": coordinate.get("label_asym_id"),
+        "auth_asym_id": coordinate.get("auth_asym_id"),
+        "parent_molecule_index": coordinate.get("parent_molecule_index"),
+        "tile_ref": coordinate.get("tile_ref"),
+        "file_sha256": coordinate.get("file_sha256"),
+        "coordinate_rule": coordinate.get("rule"),
+        "construct_assertion_ids": _join(construct.get("source_assertion_ids")),
+        "card_assertion_ids": _join(construct.get("card_assertion_ids")),
+        **{
+            k: observation[k]
+            for k in (
+                "site",
+                "kind",
+                "source",
+                "reference",
+                "ligand_ref",
+                "support_status",
+                "source_assertion_ids",
+                "reference_assertion_ids",
+                "unverified_assertion_ids",
+            )
+        },
+    }
+    # A site with no supported reference positions retains an unmapped row.
+    expected = item["positions"] if item["positions"] is not None else [None]
+    if [p.get("reference_position") for p in item["placements"]] != expected:
+        raise ArgumentError(
+            argument="site_reading",
+            reason="placement disagrees with the reference positions",
+        )
+    labels = dict(zip(expected, item["residue_labels"] or ()))
+    positions = []
+    for p in item["placements"]:
+        if p["molecule_index"] != site["molecule_index"]:
+            raise ArgumentError(
+                argument="site_reading", reason="placement belongs to another molecule"
+            )
+        reference = p.get("reference_position")
+        if p["status"] == "placed" and (
+            reference is None
+            or not coordinate
+            or coordinate.get("identifier") != item["reference"]
+            or p.get("group_index") is None
+        ):
+            raise ArgumentError(
+                argument="site_reading",
+                reason="placement disagrees with the reference or copy",
+            )
+        positions.append(
+            {
+                "reference_position": reference,
+                "residue_label": labels.get(reference),
+                "construct_position": p.get("construct_position"),
+                "chain_index": p.get("chain_index"),
+                "group_index": p.get("group_index")
+                if p["status"] == "placed"
+                else None,
+                "status": p["status"],
+                "reason": p.get("reason"),
+                "rule": p.get("rule"),
+            }
+        )
+    return site, positions
+
+
+def _rows(answers, site, position, ligand_ref, *, by_input):
+    by_input.extend([] for _ in answers)
+    for indexed in _protein_groups(answers, indexed=True):
+        group = [a for _, a in indexed]
         original = group[0]
         context = _protein_context(group)
         if any(
@@ -152,6 +237,9 @@ def _rows(answers, site, position, ligand_ref):
                 continue
             if ligand_ref and first["site_ligand_ref"] != ligand_ref:
                 continue
+            for (i, answer), item in zip(indexed, copies, strict=True):
+                if item.get("placements"):
+                    by_input[i].append(_copy(i, answer, item, observation, index))
             yield {
                 "site_index": index,
                 **observation,
@@ -164,21 +252,25 @@ def _rows(answers, site, position, ligand_ref):
 @arg_digest()
 def site_table(
     site_reading, *, site=None, position=None, ligand_ref=None, skip_digestion=False
-) -> ProteinTable:
+) -> SiteTable:
     """Tabulate reported_sites answers obtained with output="both".
 
     Select binding, active or family observations. A one-based canonical
     position selects the complete site. The ligand filter matches the
     exact source record. Use site_index to read all original residues.
+    Use rows.placements() for the reference positions in each native copy.
     """
-    return project_table(
+    by_input = []
+    rows = project_table(
         "reported_sites",
         site_reading,
-        _rows,
+        partial(_rows, by_input=by_input),
         site=site,
         position=position,
         ligand_ref=ligand_ref,
     )
+    rows._copies = by_input
+    return rows
 
 
 def protein_table(proteins, site, position, ligand_ref, options):

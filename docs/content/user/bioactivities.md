@@ -548,9 +548,25 @@ For assays on the tested form, use [ligand site links](#which-tested-ligands-hav
 | `ligand_indices` | Ligand molecules verified independently against the model with the supplied ligand Deck. |
 
 For a captured Deck use `deck.proteins.site_table(molecular_system=molsys)`.
-The table counts a source observation once across copies. Read
-`deck.proteins.reported_sites(molecular_system=molsys, output="both")`
-for the placement of each residue. Mapping R71, F75 and Y102 on 1TCD
+The table counts a source observation once across copies. Call
+`rows.placements()` to [locate each residue](decks.md#reading-native-positions).
+For the path back to the source, keep the original detailed answers.
+
+```python
+answers = deck.proteins.reported_sites(molecular_system=molsys, output="both")
+rows = sab.site_table(answers, site="active")
+for p in rows.placements():
+    answer = answers[p["input_index"]]
+    observation = answer.value[p["site_index"]]
+    print(p["group_index"], p["status"], observation["source_assertion_ids"])
+```
+
+The same projection accepts detailed `sab.get(..., reported_sites=True,
+output="both")` results. `input_index` follows the requested order,
+including repeats. `site_index` refers to the complete site list before
+filtering. A position filter retains every residue of the matching site.
+Check `rows.explain()["inputs"]` for copies with no resolved observations.
+Mapping R71, F75 and Y102 on 1TCD
 does not place the ligand from 1SUX in 1TCD. See the
 [copy and contact checks](#where-are-these-sites-in-my-system).
 

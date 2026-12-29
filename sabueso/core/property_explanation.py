@@ -176,6 +176,98 @@ def _pka_summary(report):
     return statements
 
 
+def native_protein_context(answer):
+    """Explain identity and residue correspondence independently for a native slot."""
+    binding = answer.binding or {}
+    if (
+        binding.get("molecule_type") != "protein"
+        or binding.get("molecule_index") is None
+    ):
+        return None
+    coordinate = binding.get("coordinate") or {}
+    context = {
+        "rule": "native_protein_context@1",
+        "molecule_index": binding["molecule_index"],
+        "entity_index": binding.get("entity_index"),
+        "coordinate_status": binding.get("coordinate_status"),
+        "entry": coordinate.get("entry"),
+        "label_asym_id": coordinate.get("label_asym_id"),
+        "coordinate_rule": coordinate.get("rule"),
+        "coordinate_identifier": coordinate.get("identifier"),
+        "candidate_reason": binding.get("candidate_reason"),
+        "sequence_candidates": deepcopy(binding.get("sequence_candidates", [])),
+    }
+    # A native Deck can have an earlier assignment as well as one supplied
+    # for the current query. Keep both, including disagreements.
+    assignments = []
+    for claim in (binding, *binding.get("native_occurrences", ())):
+        if assignment := claim.get("assignment"):
+            citation = {
+                k: assignment[k] for k in ("identifier", "source", "record", "locator")
+            }
+            if citation not in assignments:
+                assignments.append(citation)
+    context["assignments"] = assignments
+    # Direct lookups carry complete candidate readings. Leave them in binding.
+    if binding.get("candidates"):
+        context["candidate_records"] = [
+            item["record_id"] for item in binding["candidates"]
+        ]
+    notes = []
+    if answer.reason == "conflicting_assignments":
+        notes.append(
+            "The identity assignments disagree. Check the supplied assignment against the original records."
+        )
+    elif answer.reason == "stale_topology":
+        notes.append("The molecular topology has changed since the Deck was built.")
+    elif answer.status == "no_eligible_card":
+        notes.append(
+            "The Deck has no eligible Card for the assignment. Check the accession and the captured Cards."
+        )
+    elif answer.status == "unassigned":
+        if context["sequence_candidates"] or binding.get("candidates"):
+            notes.append(
+                "A compatible sequence supplies candidates only. It cannot establish the identity of this copy."
+            )
+        elif binding.get("same_native_input"):
+            notes.append(
+                "A local entity identifies this molecule within the input. Its protein record remains unverified."
+            )
+        if not coordinate and not assignments and not context["coordinate_status"]:
+            notes.append(
+                "Use the PDB Deck with its original coordinate_source or build a Deck with documented entity_assignments."
+            )
+    failure = context["coordinate_status"]
+    if failure == "missing_entry_tile":
+        notes.append(
+            "The coordinate check needs the matching PDB entry Tile. Use the original PDB Deck with coordinate_source."
+        )
+    elif failure == "coordinate_positions_mismatch":
+        notes.append(
+            "The supplied coordinates differ from the original model. Check that the file and the selected system correspond."
+        )
+    elif failure:
+        notes.append(f"The coordinate check returned {failure}.")
+    if (
+        not coordinate
+        and answer.property_name
+        in {
+            "reported_sites",
+            "annotated_binding_sites",
+            "annotated_active_sites",
+            "binding_sites",
+            "sequence_changes",
+        }
+        and answer.value
+        and not failure
+    ):
+        notes.append(
+            "The reference annotations lack a verified residue map. Check the original model with its PDB Deck and coordinate_source."
+        )
+    context["summary"] = " ".join(notes)
+    return context
+
+
 def explain(answer):
     """Keep the reader's decision separate from coverage of individual areas."""
     from .property_catalog import describe
@@ -332,6 +424,9 @@ def explain(answer):
         info = describe(answer.property_name)
         scope = info["enrichment_sources"]
         extra = info["additional_sources"]
+    native = native_protein_context(answer)
+    if native and native["summary"]:
+        summary.append(native["summary"])
     return {
         "rule": RULE,
         "property": answer.property_name,
@@ -345,4 +440,5 @@ def explain(answer):
         "unchecked_outside_enrichment": [s for s in unchecked if s not in scope],
         "separate_options": {s: extra[s] for s in unchecked if s in extra},
         "next_steps": next_steps([answer], {}, answer.reason),
+        **({"native": native} if native else {}),
     }

@@ -4,13 +4,33 @@
 
 See [Choose a protein table](../docs/content/user/bioactivities.md#choose-a-protein-table).
 For these five properties, `describe_property(name)["table"]` returns
-the Card method and its filter names. All entry points return the same
-`ProteinTable` list subclass. Index, iterate or export it for complete
+the Card method and its filter names. These tables share the
+`ProteinTable` list interface. Index, iterate or export one for complete
 rows. `summary()` returns a detached list with adaptive display columns.
 `explain()` returns a detached description of the original inputs,
 filters, match count, gaps and any supported reason for an empty result.
 Keep the original detailed answer for nested records and source locators.
 Consumers requiring an exact built-in list can call `list(rows)`.
+
+### Site placements by input
+
+Call `rows.placements()` on a [site table](../docs/content/user/bioactivities.md#filter-the-site-table)
+to expand the original filtered selection locally. The detached table
+uses `site_placement_table@1`. Its explanation keeps the `reported_sites`
+property, original filters and inputs, with `view="site_placements"`.
+The match count covers placement rows, including unresolved positions.
+
+- `input_index` follows the original answer column, including repeats.
+  `site_index` addresses the unfiltered observations within that answer.
+- Only `placed` rows have a `group_index`. Keep `status`, `reason` and
+  the separate [residue axes](../docs/content/user/decks.md#reading-native-positions)
+  when exporting. The entry, Card and Tile references, file hash and
+  assertion IDs identify the captured sources where available.
+- A Card without native input yields no placement rows. Unassigned
+  copies remain visible under `explain()["inputs"]`. The `native`
+  section on each protein input and on `answer.explain()` records
+  assignments, candidate scope and coordinate checks under
+  `native_protein_context@1`. Keep `answer.binding` for the full checks.
 
 ### Reviewing assays across sources
 

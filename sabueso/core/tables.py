@@ -75,12 +75,14 @@ def _scope(answer):
     )
 
 
-def _protein_groups(answers):
+def _protein_groups(answers, *, indexed=False):
     """Collect populated copies from one reading, in original selection order."""
     groups = {}
-    for answer in answers:
+    for i, answer in enumerate(answers):
         if answer.value:
-            groups.setdefault(_scope(answer), []).append(answer)
+            groups.setdefault(_scope(answer), []).append(
+                (i, answer) if indexed else answer
+            )
     return groups.values()
 
 

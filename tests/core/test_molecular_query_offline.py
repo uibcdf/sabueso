@@ -1245,6 +1245,96 @@ def test_native_selection_repetitions_and_missing_binding(deck, model):
     assert [answer.member_indices for answer in report] == [(0, 1), (0, 1)]
 
 
+def test_protein_identity_and_residue_mapping_are_independent(deck, model):
+    # The input supplies a local entity. A separate protein Card supplies
+    # a compatible sequence. Neither input alone verifies the deposit.
+    scope = dict(molecular_system=model, selection=[1, 0])
+    local = sab.get_deck(model)
+    bare = local.proteins.site_table(**scope)
+    assert not bare and not bare.placements()
+    assert "local entity" in bare.explain()["summary"]
+    candidate = deck.cards[0].to_deck()
+    unresolved = candidate.proteins.site_table(**scope)
+    assert not unresolved and "candidates only" in repr(unresolved)
+    details = unresolved.explain()["inputs"]
+    assert [i["native"]["molecule_index"] for i in details] == [1, 0]
+    for entry, count in zip(details, (249, 248), strict=True):
+        (hit,) = entry["native"]["sequence_candidates"]
+        assert hit["identifier"] == "uniprot:P52270"
+        assert hit["observed_length"] == count
+        assert entry["status"] == "unassigned"
+    details[0]["native"]["sequence_candidates"].clear()
+    assert unresolved.explain()["inputs"][0]["native"]["sequence_candidates"]
+    missing = candidate.proteins.site_table(**scope, coordinate_source=COORDINATES)
+    assert not missing and "PDB entry Tile" in repr(missing)
+    assert (
+        missing.explain()["inputs"][0]["native"]["coordinate_status"]
+        == "missing_entry_tile"
+    )
+
+    assigned = candidate.proteins.site_table(
+        **scope, entity_assignments=ASSIGNMENTS, site="active"
+    )
+    assert len(assigned) == 2 and "verified residue map" in repr(assigned)
+    assert assigned.explain()["inputs"][0]["native"]["assignments"] == [ASSIGNMENTS[0]]
+    assert [p["reference_position"] for p in assigned.placements()] == [96, 168] * 2
+    assert all(
+        row["status"] == "unmapped"
+        and row["group_index"] is None
+        and row["label_asym_id"] is None
+        and row["source_assertion_ids"]
+        for row in assigned.placements()
+    )
+    conflict = {0: {**ASSIGNMENTS[0], "identifier": "uniprot:P60174"}}
+    disputed = deck.proteins.site_table(**scope, entity_assignments=conflict)
+    assert not disputed.placements() and "assignments disagree" in repr(disputed)
+    assert all(i["status"] == "ambiguous" for i in disputed.explain()["inputs"])
+    context = disputed.explain()["inputs"][0]["native"]
+    assert context["coordinate_identifier"] == "uniprot:P52270"
+    assert context["assignments"] == [conflict[0]]
+
+
+def test_site_placement_reopens_with_the_original_model(deck, model, tmp_path):
+    msm = pytest.importorskip("molsysmt")
+    scope = dict(molecular_system=model, site="active")
+    rows = deck.proteins.site_table(**scope)
+    assert "rows.placements()" in repr(rows)
+    points = rows.placements()
+    assert [p["group_index"] for p in points] == [92, 164, 341, 413]
+    assert [p["residue_label"] for p in points] == ["H96", "E168"] * 2
+    assert [p["construct_position"] for p in points] == [94, 166] * 2
+    assert [p["label_asym_id"] for p in points] == ["A", "A", "B", "B"]
+    check = msm.get(
+        model,
+        element="group",
+        selection=[p["group_index"] for p in points],
+        group_name=True,
+        molecule_index=True,
+        output_type="dictionary",
+    )
+    assert check["group_name"] == ["HIS", "GLU"] * 2
+    assert check["molecule_index"] == [p["molecule_index"] for p in points]
+    for p in points:
+        assert (
+            p["file_sha256"]
+            and p["construct_assertion_ids"]
+            and p["card_assertion_ids"]
+        )
+        assert p["tile_ref"] == deck.tile().pinned_ref()
+        assert p["protein_ref"] == deck.cards[0].pinned_ref()
+    saved = tmp_path / "sites.jsonl"
+    deck.to_jsonl(saved)
+    reopened = Deck.from_jsonl(saved)
+    assert not reopened.proteins.site_table(**scope).placements()
+    again = reopened.proteins.site_table(**scope, coordinate_source=COORDINATES)
+    assert {p["coordinate_rule"] for p in points} == {
+        "pdb_captured_coordinate_correspondence@1"
+    }
+    assert again.placements() == points
+    assert again.placements().explain() == points.explain()
+    assert reopened.snapshot_id() == deck.snapshot_id()
+
+
 def test_per_copy_placement_and_captured_query(deck, model):
     bound = deck.query(molecular_system=model, coordinate_source=COORDINATES)
     ids, values = bound.proteins.canonical_sequences(return_indices=True, output="both")
@@ -1298,6 +1388,19 @@ def test_1tcd_fragment_sites_survive_deck_reopening_and_direct_lookup(
     saved = tmp_path / "1tcd.jsonl"
     deck.to_jsonl(saved)
     restored = Deck.from_jsonl(saved)
+    points = restored.proteins.site_table(
+        molecular_system=fragment, coordinate_source=COORDINATES, site="binding"
+    ).placements()
+    assert [(p["residue_label"], p["status"], p["group_index"]) for p in points] == [
+        ("N12", "placed", 3),
+        ("K14", "outside_fragment", None),
+    ]
+    assert all(
+        p["parent_molecule_index"] == 1
+        and p["molecule_index"] == 0
+        and p["label_asym_id"] == "B"
+        for p in points
+    )
     (expected,) = deck.proteins.annotated_binding_sites(**options)
     (reopened,) = restored.proteins.annotated_binding_sites(**options)
     assert expected == reopened
@@ -1409,6 +1512,42 @@ def test_unverified_fragment_preserves_sites_without_placing_them(
         (item["positions"], item["placements"][0]["status"]) for item in result.value
     ] == [([12], "unmapped"), ([14], "unmapped")]
     assert all(s.record_id == "P52270" for s in result.sources)
+
+
+def test_site_placements_keep_reference_gaps_and_missing_coordinates_separate(
+    deck, model
+):
+    record = json.loads((DATA / "P52270.json").read_text())
+    for position in (1, 3):
+        point = {"value": position, "modifier": "EXACT"}
+        record["features"].append(
+            {
+                "type": "Binding site",
+                "description": "Synthetic placement control",
+                "location": {"start": point, "end": point},
+                "ligand": {"name": "synthetic"},
+            }
+        )
+    card = sab.create_protein_card_from_json(record, retrieved_at="2026-12-07")
+    query = sab.query(
+        cards=[card],
+        tiles=[deck.tile()],
+        molecular_system=model,
+        coordinate_source=COORDINATES,
+    )
+    outside = query.proteins.site_table(position=1).placements()
+    assert len(outside) == 2
+    assert all(
+        p["reason"] == "outside_declared_mapping" and p["group_index"] is None
+        for p in outside
+    )
+    first, second = query.proteins.site_table(position=3).placements()
+    assert (
+        first["reason"] == "unobserved_in_copy" and first["status"] == "unrepresented"
+    )
+    assert first["construct_position"] == second["construct_position"] == 1
+    assert first["group_index"] is None and second["group_index"] == 248
+    assert first["source_assertion_ids"] == second["source_assertion_ids"]
 
 
 def test_sequence_changes_keep_original_kind_and_unrepresented_position(deck, model):

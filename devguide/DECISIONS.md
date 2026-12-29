@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Keep site observations and native placements on separate axes (2026-12-29)
+
+Count one source site across verified copies. Expand it by original
+input slot and reference position only when reading `rows.placements()`.
+A repeated selection repeats its placements. Keep unmapped residues
+and their reasons. The [view](PUBLIC_API.md#site-placements-by-input)
+uses the getter's existing correspondence. Resolving an accession
+alone cannot place a residue, and placing a residue cannot establish
+a ligand contact. Follow [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 ## Explain the effect of a site filter (2026-12-29)
 
 Keep the requested selection exact. Under `ligand_site_filter@1`,

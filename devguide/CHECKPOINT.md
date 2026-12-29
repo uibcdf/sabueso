@@ -1,5 +1,16 @@
 # Sabueso — Checkpoint
 
+## From a site to each native molecule
+
+The [1TCD notebook](../examples/user_journeys/native_sites.ipynb)
+checks two active annotations on two copies. H96 and E168 map to
+MolSysMT groups 92 and 164 on A, 341 and 413 on B. A five-group
+fragment of B places N12 at local group 3 and keeps K14 outside
+the fragment. The [site view](PUBLIC_API.md#site-placements-by-input)
+preserves index order and the individual source records. The
+[CLI example](../examples/user_journeys/molecular_system_query.py)
+also checks a sequence candidate without a deposited model.
+
 ## Recovering an affinity after a site filter
 
 The [notebook](../examples/user_journeys/first_look.ipynb) and

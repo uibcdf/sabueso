@@ -233,6 +233,35 @@ identifies the sites it supports.
 
 ### Reading native positions
 
+To locate the active residues on individual molecules, keep the site
+table and expand its observations by copy. Use only placed indices in
+a MolSysMT selection.
+
+```python
+sites = deck.proteins.site_table(molecular_system=molsys, site="active")
+positions = sites.placements()
+for p in positions:
+    print(p["molecule_index"], p["residue_label"], p["group_index"], p["status"])
+
+groups = [p["group_index"] for p in positions if p["status"] == "placed"]
+if groups:
+    print(msm.get(molsys, element="group", selection=groups, group_name=True))
+```
+
+In the original 1TCD model the two annotations give four placements.
+
+| Molecule | PDB chain | UniProt | Construct position | MolSysMT group |
+| --- | --- | --- | ---: | ---: |
+| 0 | A | H96 | 94 | 92 |
+| 0 | A | E168 | 166 | 164 |
+| 1 | B | H96 | 94 | 341 |
+| 1 | B | E168 | 166 | 413 |
+
+Use the indices returned for your system. Extracting a fragment changes
+the local indices. The [site table](bioactivities.md#filter-the-site-table)
+keeps the original citation and status for each position, including
+those without an assigned group.
+
 `annotated_binding_sites`, `annotated_active_sites` and `sequence_changes` retain the reference
 annotation for each copy. For a verified construct, read
 `sites[0]["placements"][0]` for the first position in the first site.
@@ -278,6 +307,16 @@ for the current session. For a reopened Deck, pass the original file as
 molecular identity. If sequence is the available corroboration, the getter
 keeps the slot `unassigned` and detailed output lists compatible Card pins
 under `answer.binding["sequence_candidates"]`.
+
+For a native protein, `answer.explain()["native"]` reports the molecule,
+entity and available checks. Start with `answer.explain()["summary"]`
+when a result is empty. A Deck built from `sab.get_deck(molsys)` can
+hold a local entity with no verified accession. If your preparation
+records identify it, pass the documented `entity_assignments` when
+building the Deck. You can then read reference annotations. Their
+positions stay `unmapped` until a residue correspondence is available.
+To check an original file with a Deck, use the Deck containing the
+matching PDB entry Tile.
 
 An assignment in `entity_assignments` applies to the specified entity.
 For example, identifying the water in 1TCD leaves both protein copies

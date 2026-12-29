@@ -12,7 +12,7 @@ from .bioactivity_target_scope import DEFAULT_TARGET_SCOPE_RULE
 from .card_diff import DEFAULT_COMPARISON_RULE
 from .ligand_investigation import RULE as DEFAULT_INVESTIGATION_FLAG_RULE
 from .measurement_correspondence import DEFAULT_MEASUREMENT_RULE
-from .protein_table import LigandTable, ProteinTable
+from .protein_table import LigandTable, ProteinTable, SiteTable
 from .quantities import field_node, quantity_columns, seal, to_quantity, verify
 from .recorda_provenance import recorded_operation
 from .region_requests import DEFAULT_REGION_BUDGET, receiving
@@ -1475,7 +1475,7 @@ class Card:
         ligand_ref=None,
         ligand_deck=None,
         skip_digestion=False,
-    ) -> ProteinTable:
+    ) -> SiteTable:
         """Filter reported sites by category, canonical position or exact source ligand."""
         from .site_table import site_table
 

@@ -162,6 +162,12 @@ cross-reference changes. The first Card's entry version remains unknown.
 python examples/user_journeys/molecular_system_query.py --fixtures temp_data
 ```
 
+Open [native_sites.ipynb](native_sites.ipynb) for the same protein in
+Jupyter. Compare a native Deck, a documented accession and a checked
+deposit. Follow one active residue to its source and verify the groups
+with MolSysMT. Extract five groups of chain B to check a local position
+and a second annotation outside the fragment.
+
 This offline example uses MolSysMT and the retained public RCSB, UniProt and
 CCD responses. It runs two queries:
 
@@ -169,8 +175,9 @@ CCD responses. It runs two queries:
   UniProt P52270 automatically after checking the native system. One call
   returns the full 251-residue sequence, the annotated binding sites and their
   citations. The same UniProt positions 12 and 14 map to group indices 8/10
-  and 257/259. A Deck holding only the Cards and metadata leaves both copies
-  `unassigned` and reports P52270 as a sequence candidate for each.
+  and 257/259. The active sites yield four rows with `sites.placements()`.
+  The protein Card alone leaves both copies `unassigned` and reports
+  P52270 as a sequence candidate for each.
 - **1SUX.** The public PDB file bundled with MolSysMT identifies BTS at chain B,
   residue 401. The example passes `pdb.ligand:BTS` in an explicit entity
   assignment. The Card's CCD assertion binds that code to its InChIKey.

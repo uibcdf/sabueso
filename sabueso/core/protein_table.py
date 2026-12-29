@@ -5,7 +5,7 @@ from html import escape
 
 from sabueso._private.argdigest import arg_digest
 
-from .property_explanation import _by_state
+from .property_explanation import _by_state, native_protein_context
 from .property_guidance import next_steps
 
 RULE = "protein_table_selection@1"
@@ -58,6 +58,18 @@ _COLUMNS = {
         "description",
         "structures",
         "support_status",
+        "placement_status",
+    ),
+    "site_placements": (
+        "input_index",
+        "site_index",
+        "molecule_index",
+        "label_asym_id",
+        "residue_label",
+        "construct_position",
+        "group_index",
+        "status",
+        "reason",
     ),
     "site_mutations": (
         "kind",
@@ -102,6 +114,11 @@ _COLUMNS = {
 
 def _columns(name, rows):
     fields = list(_COLUMNS[name])
+    if name == "site_placements":
+        if any(not row["residue_label"] for row in rows):
+            fields.insert(5, "reference_position")
+        if all(row["input_index"] == row["molecule_index"] for row in rows):
+            fields.remove("input_index")
     if len({row.get("protein_ref") for row in rows}) > 1:
         fields.insert(0, "protein_ref")
     if name == "ligand_profiles" and any(not r.get("molecule_ref") for r in rows):
@@ -171,9 +188,13 @@ def _text_lines(header, cells):
 class ProteinTable(list[dict]):
     """A list of full records with a compact display and original selection details."""
 
+    @property
+    def _view(self):
+        return self._selection.get("view", self._selection["property"])
+
     def summary(self):
         """Copy selected columns for every current row, keeping order and units."""
-        fields = _columns(self._selection["property"], self)
+        fields = _columns(self._view, self)
         return [{k: deepcopy(row.get(k)) for k in fields} for row in self]
 
     def explain(self):
@@ -182,6 +203,8 @@ class ProteinTable(list[dict]):
 
     def _hint(self):
         steps = self._selection["next_steps"]
+        if self._view == "site_placements" and self:
+            return self._native_notes()
         if not steps:
             return ""
         if len(steps) > 1:
@@ -190,8 +213,16 @@ class ProteinTable(list[dict]):
             )
         return "\n" + steps[0]["summary"] + "\nSee rows.explain()['next_steps']."
 
+    def _native_notes(self):
+        notes = dict.fromkeys(
+            item["native"]["summary"]
+            for item in self._selection["inputs"]
+            if item.get("native", {}).get("summary")
+        )
+        return "\n" + " ".join(notes) if notes else ""
+
     def _preview(self, *, html=False):
-        name = self._selection["property"]
+        name = self._view
         scope = ", ".join(dict.fromkeys(a["status"] for a in self._selection["inputs"]))
         noun = "row" if len(self) == 1 else "rows"
         title = f"{name} ({len(self)} {noun})  Reading scope {scope}"
@@ -215,6 +246,9 @@ class ProteinTable(list[dict]):
             r.get("site_count", 0) > 1 for r in preview
         ):
             help_text += "\nsite_count is the number of source observations. Check card.site_table() for contacts."
+        if name == "site_placements":
+            help_text += "\nReference and construct positions start at 1. Molecule and group indices start at 0."
+            help_text += "\nUse input_index and site_index to find the cited observation. Placement alone does not establish contact."
         if context and context["shared_values"]:
             if any(
                 g["identity"] == "different_anchors" for g in context["shared_values"]
@@ -227,7 +261,7 @@ class ProteinTable(list[dict]):
 
     def __repr__(self):
         if not self:
-            name = self._selection["property"]
+            name = self._view
             if self._selection["matched"]:
                 return f"{name} (list cleared)"
             message = (
@@ -243,7 +277,12 @@ class ProteinTable(list[dict]):
         if not self:
             return f"<p>{'<br>'.join(escape(repr(self)).splitlines())}</p>"
         title, header, cells, hint = self._preview(html=True)
-        headings = "".join(f'<th scope="col">{escape(h)}</th>' for h in header)
+        headings = "".join(
+            f'<th scope="col" title="{escape(h)}">{escape(h).replace("_", "_<wbr>")}</th>'
+            if self._view == "site_placements"
+            else f'<th scope="col">{escape(h)}</th>'
+            for h in header
+        )
         body = "".join(
             "<tr>" + "".join(f"<td>{value}</td>" for value in row) + "</tr>"
             for row in cells
@@ -255,6 +294,52 @@ class ProteinTable(list[dict]):
 
     def _repr_pretty_(self, printer, cycle):
         printer.text("..." if cycle else repr(self))
+
+
+class SiteTable(ProteinTable):
+    """One source observation per site with a separate native residue view."""
+
+    def placements(self) -> ProteinTable:
+        """Read the original selection by input, site and reference position.
+
+        Repeated molecule indices keep their own input_index. Only placed
+        positions supply a group_index. This view locates reference residues,
+        independently of any deposited ligand contacts.
+        """
+        rows = ProteinTable(
+            {**site, **position}
+            for copies in self._copies
+            for site, positions in copies
+            for position in positions
+        )
+        rows._selection = {
+            **self._selection,
+            "view": "site_placements",
+            "rule": "site_placement_table@1",
+            "matched": len(rows),
+            "next_steps": [],
+        }
+        if rows:
+            placed = sum(r["status"] == "placed" for r in rows)
+            rows._selection["summary"] = (
+                f"Located {placed} of {len(rows)} residue observations in the selected molecules."
+            )
+        elif self._selection["matched"]:
+            rows._selection.update(
+                reason="no_native_placements",
+                summary="The selected sites have no native placements. Query the protein with molecular_system to check individual copies.",
+            )
+        return rows
+
+    def _hint(self):
+        hint = super()._hint()
+        if any(self._copies):
+            hint = (
+                "\nUse rows.placements() for reference positions and group indices by molecule."
+                + hint
+            )
+            hint += self._native_notes()
+        return hint
 
 
 class LigandTable(ProteinTable):
@@ -391,6 +476,8 @@ def _selection(name, answers, filters, count):
     for item, answer in zip(inputs, answers, strict=True):
         if scope := (answer.binding or {}).get("pdb_entry_scope"):
             item["pdb_entry_scope"] = deepcopy(scope)
+        if native := native_protein_context(answer):
+            item["native"] = native
     if count:
         noun = "row" if count == 1 else "rows"
         result["summary"] = f"Matched {count} {noun} in this reading."
@@ -416,11 +503,11 @@ def project_table(
 ) -> ProteinTable:
     """Run one projector, keeping identifiers and coverage without retaining the input graph."""
     answers = reading if isinstance(reading, (list, tuple)) else [reading]
-    table_type = (
-        LigandTable
-        if name in {"ligand_site_links", "ligand_profiles"}
-        else ProteinTable
-    )
+    table_type = {
+        "reported_sites": SiteTable,
+        "ligand_site_links": LigandTable,
+        "ligand_profiles": LigandTable,
+    }.get(name, ProteinTable)
     rows = table_type(project(answers, **filters))
     selected = {k: v for k, v in filters.items() if v is not None}
     rows._selection = _selection(name, answers, selected, len(rows))

@@ -275,6 +275,14 @@ fresh build. All example passages in these tests are synthetic.
 
 ## Reported sites and ligand context
 
+Run the [native notebook](../examples/user_journeys/native_sites.ipynb)
+and the [CLI check](../tests/core/test_molecular_system_query_journey_offline.py)
+with external access blocked. Compare every placed group to MolSysMT.
+Check the sequence-only candidate, assignment without a map, conflicting
+assignments, repeated slots, synthetic reference gaps, missing coordinates
+and fragment-local indices. Reopen the PDB Deck with the original
+coordinate file and compare complete placement rows and explanations.
+
 Run the [site table checks](../tests/core/test_reported_sites_offline.py)
 with the native placement, site overlap, ligand site, site mutation,
 curated engagement, ROAD, Q-BioLiP, argument, property census and table

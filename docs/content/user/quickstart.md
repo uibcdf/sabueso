@@ -43,6 +43,26 @@ to its deposited copies in 1TCD. The optional second part shows
 [why a site filter can hide a Kd](bioactivities.md#did-the-site-filter-hide-a-measurement)
 and how to recover the measurement and its citation.
 
+### Locate the active residues in a MolSys
+
+With MolSysMT and network access, ask for the active sites on each
+protein copy in 1TCD.
+
+```python
+import molsysmt as msm
+
+molsys = msm.convert("pdb_id:1TCD")
+deck = sab.get_deck("pdb_id:1TCD")
+sites = deck.proteins.site_table(molecular_system=molsys, site="active")
+sites.placements()
+```
+
+The bundled 1TCD model has two copies. UniProt H96 maps to MolSysMT
+groups 92 and 341, and E168 to groups 164 and 413. Use the
+{download}`offline notebook <../../../examples/user_journeys/native_sites.ipynb>`
+to verify the groups in MolSysMT, inspect the source and compare
+[a model without the deposit](decks.md#reading-native-positions).
+
 ### From a direct query to a saved Deck
 
 In a current editable checkout with MolSysMT, run this from the repository

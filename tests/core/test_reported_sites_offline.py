@@ -97,6 +97,10 @@ def test_tc_reuses_original_observations_and_keeps_independent_site_definitions(
     assert answer.sources == card.get(reported_sites=True, output="source")
     original = deepcopy(answer)
     rows = sab.site_table(answer)
+    assert not rows.placements()
+    assert rows.placements().explain()["reason"] == "no_native_placements"
+    assert "molecular_system" in repr(rows.placements())
+    assert not sab.site_table([]).placements()
     assert rows == card.site_table() == card.to_deck().proteins.site_table()
     assert len(rows) == len(answer.value) == 21
     assert Counter(r["site"] for r in rows) == {"binding": 16, "active": 2, "family": 3}
@@ -193,6 +197,47 @@ def test_direct_shared_requests_per_copy_and_complete_selective_rows():
     (row,) = sab.site_table(answers, ligand_ref=BTS)
     assert row["entry"] == "pdb:1TCD" and row["structures"] == "pdb:1SUX"
     assert not row["contact_groups"] and not row["ligand_indices"]
+    # Keep the whole reported site on each input, including repeated copies.
+    selected = sab.site_table(answers, position=71, ligand_ref=BTS)
+    locations = selected.placements()
+    assert len(selected) == 1 and len(locations) == 9
+    assert [p["molecule_index"] for p in locations] == [1] * 3 + [0] * 3 + [1] * 3
+    assert [p["input_index"] for p in locations] == [0] * 3 + [1] * 3 + [2] * 3
+    assert [p["reference_position"] for p in locations] == [71, 75, 102] * 3
+    assert [p["group_index"] for p in locations] == [
+        316,
+        320,
+        347,
+        67,
+        71,
+        98,
+        316,
+        320,
+        347,
+    ]
+    assert locations.explain()["filters"] == {"position": 71, "ligand_ref": BTS}
+    assert locations.explain()["matched"] == 9 and selected.explain()["matched"] == 1
+    assert "group_index" in locations._repr_html_()
+    assert "input_index" in locations.summary()[0]
+    for p in locations:
+        original = answers[p["input_index"]].value[p["site_index"]]
+        assert p["source_assertion_ids"] == "; ".join(original["source_assertion_ids"])
+        assert p["reference"] == "uniprot:P52270"
+        assert "contact_groups" not in p
+        assert all(
+            v is None or isinstance(v, (str, int, float, bool)) for v in p.values()
+        )
+    locations[0]["residue_label"] = "<b>changed</b>"
+    assert "&lt;b&gt;" in locations._repr_html_()
+    assert selected.placements()[0]["residue_label"] == "R71"
+    edited = deepcopy(answers[0])
+    edited.value[row["site_index"]]["placements"][0]["molecule_index"] = 0
+    with pytest.raises(ArgumentError, match="another molecule"):
+        sab.site_table(edited, ligand_ref=BTS)
+    edited.value[row["site_index"]]["placements"][0]["molecule_index"] = 1
+    edited.value[row["site_index"]]["placements"][0]["reference_position"] = 42
+    with pytest.raises(ArgumentError, match="disagrees with the reference"):
+        sab.site_table(edited, ligand_ref=BTS)
     answers[0].value[0]["positions"].clear()
     assert answers[2].value[0]["positions"] == [12]
     assert columns["binding_sites"][0].value[0]["positions"] == [12]

@@ -48,11 +48,21 @@ def test_1tcd_aligns_two_proteins_sites_and_sources_by_native_index():
     ):
         assert answer.binding["candidate_reason"] == "sequence_only"
         (hit,) = answer.binding["sequence_candidates"]
+        explanation = answer.explain()
+        assert "candidates only" in explanation["summary"]
+        assert explanation["native"]["sequence_candidates"] == [hit]
+        assert explanation["native"]["candidate_reason"] == "sequence_only"
+        explanation["native"]["sequence_candidates"].clear()
+        assert answer.binding["sequence_candidates"] == [hit]
         assert hit["identifier"] == "uniprot:P52270"
         assert hit["observed_length"] == observed_length
         assert hit["canonical_length"] == 251 and hit["source_assertion_ids"]
     a, b = matched["canonical_sequence"]
     assert a.value == b.value and len(a.value) == 251
+    sites = sab.site_table(matched["reported_sites"], site="active")
+    assert [p["group_index"] for p in sites.placements()] == [92, 164, 341, 413]
+    assert "group_<wbr>index" in sites.placements()._repr_html_()
+    assert not sab.site_table(unassigned["reported_sites"]).placements()
     for answer in (a, b):
         assert (
             answer.binding["coordinate"]["rule"]
@@ -152,6 +162,11 @@ def test_exact_1tcd_calls_match_without_extra_getter_acquisitions(
             reply.status == "unassigned" and reply.value is None and not reply.sources
         )
         assert reply.binding["coordinate_status"] == "coordinate_positions_mismatch"
+        assert (
+            reply.explain()["native"]["coordinate_status"]
+            == "coordinate_positions_mismatch"
+        )
+        assert "differ from the original model" in reply.explain()["summary"]
         assert reply.binding["sequence_candidates"][0]["identifier"] == "uniprot:P52270"
     deck._coordinate_reference = b"incomplete archive response"
     replies = deck.proteins.canonical_sequence(molecular_system=molsys, output="both")

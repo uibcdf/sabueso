@@ -6,7 +6,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import sabueso as sab
-from sabueso.core.deck import Deck
 from sabueso.tools.db import pdb_ccd, rcsb, uniprot
 
 
@@ -26,11 +25,13 @@ def protein_readings(fixtures):
     properties = dict(
         canonical_sequence=True,
         annotated_binding_sites=True,
+        reported_sites=True,
         return_indices=True,
         output="both",
     )
-    cards_and_metadata = Deck(deck.cards, meta=deck.meta)
-    unassigned = cards_and_metadata.query(**scope).get(**properties)
+    # Compare a protein Card alone with the Deck carrying the PDB entry.
+    protein = deck.cards[0]
+    unassigned = protein.query(**scope).get(**properties)
     matched = deck.query(**scope).get(**properties)
     return unassigned, matched
 
@@ -88,6 +89,8 @@ def print_reading(label, reading):
     for row, index in enumerate(indices):
         print(f"  Molecule {index}")
         for name, answers in columns.items():
+            if name == "reported_sites":
+                continue
             answer = answers[row]
             value = answer.value
             if value is not None and name == "canonical_sequence":
@@ -104,6 +107,9 @@ def print_reading(label, reading):
                     f" items={citation.item_indices}" if citation.item_indices else ""
                 )
                 print(f"      {citation.name} {citation.record_id}{items}")
+    if "reported_sites" in columns:
+        sites = sab.site_table(columns["reported_sites"], site="active")
+        print(sites.placements())
 
 
 def main():
@@ -116,7 +122,7 @@ def main():
         side_effect=RuntimeError("Unexpected fixture network access"),
     ):
         unassigned, matched = protein_readings(args.fixtures)
-        print_reading("1TCD without a captured model for comparison", unassigned)
+        print_reading("1TCD against the protein Card alone", unassigned)
         print_reading("1TCD with the model captured by the Deck", matched)
 
         unassigned, matched = ligand_readings(args.fixtures)

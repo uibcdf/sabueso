@@ -28,7 +28,7 @@ from .compound_recognition import (
 from .deck import Deck, validate_inventory_binding
 from .errors import ArgumentError, ConnectorError, RecordNotFoundError
 from .molecular_properties import PROPERTIES, PropertyAnswer, property_names
-from .protein_table import ProteinTable
+from .protein_table import ProteinTable, SiteTable
 from .solubility import SOLUBILITY_FIELDS, shared_rows, solubility_conditions
 from .tile import Tile
 
@@ -1066,8 +1066,8 @@ class ProteinQueries(_FamilyQueries):
 
     def site_table(
         self, *, site=None, position=None, ligand_ref=None, **options
-    ) -> ProteinTable:
-        """Select site observations by kind, canonical position or source ligand."""
+    ) -> SiteTable:
+        """Select sites and use rows.placements() to locate residues by molecule."""
         from .site_table import protein_table
 
         return protein_table(self, site, position, ligand_ref, options)

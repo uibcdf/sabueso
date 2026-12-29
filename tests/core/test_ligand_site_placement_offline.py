@@ -213,7 +213,16 @@ def test_1sux_contacts_retain_their_original_copy_and_selection(chosen):
         assert effect["contact_placements"] == contacts
         assert effect["ligand_copies"] == copy
     selection = _bound(card, chosen, "1SUX", "group_index == 69")
-    (single,) = selection.proteins.site_table(ligand_ref=BTS)
+    restricted = selection.proteins.site_table(ligand_ref=BTS)
+    (single,) = restricted
+    assert [
+        (p["reference_position"], p["group_index"], p["status"])
+        for p in restricted.placements()
+    ] == [
+        (71, 69, "placed"),
+        (75, None, "outside_selection"),
+        (102, None, "outside_selection"),
+    ]
     assert single["contact_groups"] == "0:69"
     assert not single["placed_protein_indices"]
     assert "outside_selection" in single["contact_placement_status"]
