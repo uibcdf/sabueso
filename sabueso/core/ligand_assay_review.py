@@ -127,7 +127,7 @@ def _compare(rows):
                     row["marked_description"] = text
 
 
-def _lines(row):
+def _measurement_line(row):
     value = row["value"]
     reading = (
         row["result_status"] if value is None else f"{row['relation'] or ''} {value}"
@@ -141,7 +141,17 @@ def _lines(row):
         if row["pubmed_supported"]
         else "PMID unverified or absent"
     )
-    yield f"[{row['row_index']}] {row['molecule_ref']}  {row['endpoint']} {reading}  {paper}"
+    return f"{row['molecule_ref']}  {row['endpoint']} {reading}  {paper}"
+
+
+def excluded_assay_line(row):
+    """Show the original assay without assigning it a position in the selected rows."""
+    text = _measurement_line(_observation(None, row))
+    return "".join(c if c.isprintable() else " " for c in text)
+
+
+def _lines(row):
+    yield f"[{row['row_index']}] {_measurement_line(row)}"
     details = [row["source"], f"target {row['target_ref']}"]
     if row["assay"]:
         details.append(row["assay"])

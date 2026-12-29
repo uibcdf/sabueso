@@ -241,7 +241,7 @@ class ProteinTable(list[dict]):
 
     def _repr_html_(self):
         if not self:
-            return f"<p>{escape(repr(self))}</p>"
+            return f"<p>{'<br>'.join(escape(repr(self)).splitlines())}</p>"
         title, header, cells, hint = self._preview(html=True)
         headings = "".join(f'<th scope="col">{escape(h)}</th>' for h in header)
         body = "".join(
@@ -276,9 +276,64 @@ class LigandTable(ProteinTable):
 
     def _hint(self):
         hint = super()._hint()
+        scope = self._selection.get("site_filter")
+        if scope:
+            site = self._selection["filters"]["site"]
+            count = self._selection["matched"]
+            total = scope["before"]
+            noun = "row" if total == 1 else "rows"
+            lines = [f"Site filter {site!r} kept {count} of {total} {noun}."]
+            if not scope["same_capture"]:
+                lines.append(
+                    "Check the inputs separately. These rows span different captures."
+                )
+            elif not count and total == len(scope["examples"]):
+                from .ligand_assay_review import excluded_assay_line
+
+                for row in scope["examples"]:
+                    if row.get("category", "assay") == "assay":
+                        lines.append("Excluded assay  " + excluded_assay_line(row))
+            lines.append(
+                "See rows.explain()['site_filter'] for excluded examples and sources. "
+                "Omit only site to read all these rows."
+            )
+            hint = "\n" + "\n".join(lines) + hint
         if self and any(r.get("category", "assay") == "assay" for r in self):
             hint += "\nCheck the measured interaction with rows.review_assays() or rows.review_assays(pubmed=...)."
         return hint
+
+    def _repr_html_(self):
+        preview = super()._repr_html_()
+        # Only unfold a common entry inventory. Distinct captures have distinct
+        # coverage, even for two readings of the same accession.
+        if (
+            self
+            or self._selection["reason"] != "not_linked"
+            or not self._selection.get("site_filter", {}).get("same_capture")
+        ):
+            return preview
+        inputs = self._selection["inputs"]
+        scope = inputs[0].get("pdb_entry_scope")
+        if not scope or any(
+            item.get("pdb_entry_scope") != scope for item in inputs[1:]
+        ):
+            return preview
+        entries = scope["entries"]
+        body = "".join(
+            f'<tr><th scope="row">{escape(entry["pdb_id"])}</th>'
+            f"<td>{escape(entry['component_status'])}</td>"
+            f"<td>{escape(', '.join(entry['component_ids']))}</td></tr>"
+            for entry in entries[:10]
+        )
+        return (
+            preview
+            + f"<details><summary>PDB component records ({len(entries)})</summary>"
+            + ("<p>Showing the first 10 entries.</p>" if len(entries) > 10 else "")
+            + "<p>A deposited component alone cannot establish a binding site.</p>"
+            + "<table><thead><tr><th>PDB</th><th>Status</th><th>Components</th></tr></thead>"
+            + f"<tbody>{body}</tbody></table>"
+            + "<p>All entries and sources are in <code>rows.explain()['inputs']</code>.</p></details>"
+        )
 
 
 def unchecked_section(answers, area):

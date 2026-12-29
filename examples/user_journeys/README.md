@@ -15,6 +15,12 @@ canonical sequence, tell an unstated ligand identity from an unqueried
 affinity, and locate the two deposited protein chains and the experimental
 method. Expanding the property descriptions works offline.
 
+The optional second part follows a single affinity measurement through
+chemical identification and seven PDB entries. Compare the original
+site-filtered answer with the Kd and its paper using the same reading.
+The [related script](#find-the-missing-records-for-a-tctim-affinity)
+starts with a partly populated ligand Deck and reopens a saved reading.
+
 ## Which Kd describes tafamidis binding?
 
 Run the [transthyretin example](ttr_ligands.py) from the checkout root

@@ -159,6 +159,14 @@ and mixed subjects, and a reopened Card and Deck. Use the
 [public P52270 control](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries).
 Run the fixture, registry and deposited measurement checks with it.
 
+For [site exclusions](PUBLIC_API.md#observations-excluded-by-site)
+compare the first three examples against the original answer with
+only the site filter removed. Check empty and partial results, repeated
+copies, multiple captures, unverified citations and unsupported units.
+Run the optional [notebook](../examples/user_journeys/first_look.ipynb)
+section offline. Confirm the final Kd has the same support as the
+initial excluded assay and that the component inventory stays separate.
+
 ## Compact protein tables
 
 Use the ligand profile gates below and the [flat table tests](../tests/core/test_tables_offline.py),

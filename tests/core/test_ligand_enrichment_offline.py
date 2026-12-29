@@ -89,6 +89,30 @@ def test_filtered_site_guidance_uses_only_missing_records(
         why = rows.explain()
         assert not rows and why["reason"] == "unresolved_identity"
         assert why["site_status_counts"] == {"unresolved_identity": 1}
+        comparison = why["site_filter"]
+        assert comparison["rule"] == "ligand_site_filter@1"
+        assert comparison["before"] == 1 and why["matched"] == 0
+        assert comparison["excluded_by_status"] == why["site_status_counts"]
+        assert comparison["filters_without_site"] == {"endpoint": "affinity"}
+        (assay,) = comparison["examples"]
+        assert assay["molecule_ref"] == KD and assay["pubmed"] == "19733070"
+        assert assay["pubmed_supported"] and assay["source_assertion_ids"]
+        assert (
+            assay["protein_ref"] == pins[0] and assay["ligand_deck_snapshot"] == pins[1]
+        )
+        for text in (repr(rows), rows._repr_html_()):
+            assert KD in text and "Kd = 10400" in text and "PMID 19733070" in text
+            assert "Excluded assay" in text
+        assert rows.summary() == [] and not rows.review_assays()
+        assert "PDB component records" not in rows._repr_html_()
+        (original,) = table(readings[key], **comparison["filters_without_site"])
+        assert original == assay
+        quantity = assay.get("normalized", assay["value"])
+        units = quantity.units
+        quantity.ito("molar")
+        comparison["examples"].clear()
+        assert rows.explain()["site_filter"]["examples"] == [original]
+        assert original.get("normalized", original["value"]).units == units
         if key == "ligand_profiles":
             assert "Kd" in why["available"]["endpoint"]
             assert "binding_sites" in why["section_statuses"]
@@ -174,6 +198,7 @@ def test_explicit_entry_plan_reuses_captures_and_keeps_the_kd(
     before = seed.ligand_profile_table(**options)
     why = before.explain()
     assert why["reason"] == "not_linked" and "1 of 7" in why["summary"]
+    assert "not_requested" in before._repr_html_()
     (step,) = why["next_steps"]
     assert step["options"]["structures"] == [k for k in PDB_COMPONENTS if k != "1SUX"]
     assert (
@@ -206,6 +231,10 @@ def test_explicit_entry_plan_reuses_captures_and_keeps_the_kd(
         checked = rows.explain()
         assert not rows and checked["reason"] == "not_linked"
         assert "7 of 7" in checked["summary"] and not checked["next_steps"]
+        assert checked["site_filter"]["excluded_by_status"] == {"not_linked": 1}
+        html = rows._repr_html_()
+        assert "PDB component records (7)" in html and "not_requested" not in html
+        assert "BTS, SO4" in html and "stated_null" in html
         scope = checked["inputs"][0]["pdb_entry_scope"]
         assert scope == answer[key].binding["pdb_entry_scope"]
         assert {
@@ -227,6 +256,7 @@ def test_explicit_entry_plan_reuses_captures_and_keeps_the_kd(
         scope["entries"].clear()
         assert len(rows.explain()["inputs"][0]["pdb_entry_scope"]["entries"]) == 7
         (kd,) = table(answer[key], endpoint="affinity")
+        assert checked["site_filter"]["examples"] == [kd]
         assert kd["molecule_ref"] == KD and kd["site_status"] == "not_linked"
         assert kd.get("normalized", kd.get("value")).to(
             "micromolar"
@@ -249,7 +279,18 @@ def test_entry_suggestions_stay_with_the_original_capture(protein, affinity_deck
     other = partial.get(
         ligand_site_links=True, ligand_deck=affinity_deck, output="both"
     )
-    mixed = sab.ligand_table([answer, other], **filters).explain()
+    combined = sab.ligand_table([answer, other], **filters)
+    mixed = combined.explain()
+    assert "PDB component records" not in combined._repr_html_()
+    assert "Excluded assay" not in repr(combined)
+    assert repeated["site_filter"]["same_capture"]
+    assert not mixed["site_filter"]["same_capture"]
+    assert repeated["site_filter"]["before"] == 1
+    assert mixed["site_filter"]["before"] == 2
+    assert [r["protein_ref"] for r in mixed["site_filter"]["examples"]] == [
+        answer.subject_ref,
+        other.subject_ref,
+    ]
     assert not mixed["next_steps"] and "of 7" not in mixed["summary"]
     assert [
         sum(

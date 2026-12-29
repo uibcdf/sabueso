@@ -18,13 +18,14 @@ source coverage, alternatives and units independently of presentation.
    covers a protein, a deposited Deck and a shared Tile. Check discovery,
    status and recovery of the cited value. A catalogue describes type
    capabilities. A preview describes a particular capture.
-2. **Scientific questions.** Next follow an empty answer to its cause,
-   an explicit plan and an updated answer in the same context. Start
-   with [the affinity and site comparison](../examples/user_journeys/affinity_sites.py).
-   A reader should explain whether the measured ligand has a reported
-   site, what was checked and which original records support the answer.
-3. **Molecular systems.** Compare input from a deposit and an independent
-   native model. Require a traceable path from an annotation to each
+2. **Scientific questions.** The [affinity and site comparison](../examples/user_journeys/affinity_sites.py)
+   and the notebook now follow an empty result through explicit plans,
+   identity checks and PDB coverage. Recover the excluded measurement
+   with its original units and citation on the same reading. Independent
+   interpretation remains to be checked in step 5.
+3. **Molecular systems.** Next compare input from a deposit and an
+   independent [native model](../examples/user_journeys/molecular_system_query.py).
+   Require a traceable path from an annotation to each
    applicable copy, retaining missing positions and uncertain identities.
 4. **Continuity and reliability.** In the current 1TCD walkthrough,
    separate direct and Deck calls each request three RCSB reads and

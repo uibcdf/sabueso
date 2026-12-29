@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
-from functools import partial
 
 from sabueso._private.argdigest import arg_digest
 
@@ -170,17 +169,37 @@ def _site_group(form):
 def _project_ligands(name, reading, project, *, explain_empty=None, **filters):
     """Explain the site filter only on observations meeting all other criteria."""
     excluded = Counter()
+    examples = []
+    answers = reading if isinstance(reading, (list, tuple)) else [reading]
+    same_capture = len({_scope(a) for a in answers}) == 1
+
+    def select(answers, site, **options):
+        # Both projectors have already checked identity, copy agreement and
+        # every other selector. Never widen the requested result itself.
+        for availability, row in project(answers, **options):
+            if site is None or availability == site:
+                yield deepcopy(row)
+            else:
+                excluded[row["site_status"]] += 1
+                if len(examples) < 3:
+                    examples.append(deepcopy(row))
 
     def explain(answers, selected):
         result = explain_empty(answers, selected) if explain_empty else {}
         if selected.get("site") == "linked" and excluded:
             status = next(iter(excluded)) if len(excluded) == 1 else "mixed_coverage"
             summary = {
-                "not_linked": "No identity link was found among the compared site records.",
-                "unresolved_identity": "The selected observations lack a complete chemical identity comparison.",
+                "not_linked": "No matching ligand identity was found among the site records compared here.",
+                "unresolved_identity": "The chemical identities needed to compare ligands with site records are incomplete.",
+                "not_queried": "The relevant site sources have not been queried.",
+                "not_stated": "The sources checked did not report a comparable site.",
+                "conflicting_identity": "The retained chemical identities disagree.",
+                "unavailable": "The requested site information was unavailable.",
+                "partial": "The site information is incomplete.",
+                "unverified": "The retained records could not verify a site link.",
                 "mixed_coverage": "Site support differs across the selected observations.",
             }.get(status, f"The captured site status is {status}.")
-            if status == "not_linked" and len({_scope(a) for a in answers}) == 1:
+            if status == "not_linked" and same_capture:
                 scope = (answers[0].binding or {}).get("pdb_entry_scope")
                 if scope:
                     entries = scope["entries"]
@@ -201,21 +220,25 @@ def _project_ligands(name, reading, project, *, explain_empty=None, **filters):
             )
         return result
 
-    rows = project_table(
-        name,
-        reading,
-        partial(project, excluded=excluded),
-        explain_empty=explain,
-        **filters,
-    )
-    answers = reading if isinstance(reading, (list, tuple)) else [reading]
-    if rows and len({_scope(a) for a in answers}) == 1:
+    rows = project_table(name, reading, select, explain_empty=explain, **filters)
+    if excluded:
+        rows._selection["site_filter"] = {
+            "rule": "ligand_site_filter@1",
+            "same_capture": same_capture,
+            "before": len(rows) + sum(excluded.values()),
+            "excluded_by_status": dict(excluded),
+            "examples": examples,
+            "filters_without_site": {
+                k: v for k, v in rows._selection["filters"].items() if k != "site"
+            },
+        }
+    if rows and same_capture:
         if context := selection_context(rows):
             rows._selection["assay_context"] = context
     return rows
 
 
-def _rows(answers, endpoint, site, presence, *, excluded):
+def _rows(answers, endpoint, presence):
     for cells in _forms(answers):
         _, form = cells[0]
         site_group = _site_group(form)
@@ -230,9 +253,6 @@ def _rows(answers, endpoint, site, presence, *, excluded):
                 continue
         elif presence is not None and copies["presence"] != presence:
             continue
-        if site is not None and site != site_group:
-            excluded[form["site_status"]] += len(measurements)
-            continue
         context = {
             **_comparison(form),
             **copies,
@@ -240,8 +260,7 @@ def _rows(answers, endpoint, site, presence, *, excluded):
             "rule": RULE,
         }
         for m in measurements:
-            # In-place unit conversion must leave the reusable answer unchanged.
-            yield {**deepcopy(_measurement(m)), **context}
+            yield site_group, {**_measurement(m), **context}
 
 
 @arg_digest()
@@ -255,7 +274,8 @@ def ligand_table(
     (linked, not_linked or unresolved) and presence (verified, contact,
     unverified or not_checked). A verified chemical match can lack a contact.
     Inspect the detailed answers for coverage, rejected records and per-site
-    positions. Call rows.review_assays() to read the source descriptions.
+    positions. When the site filter excludes rows, rows.explain()["site_filter"]
+    includes up to three examples. Use rows.review_assays() for selected assays.
     This projection makes no requests.
     """
     return _project_ligands(

@@ -14,6 +14,7 @@ def walkthrough(fixtures, directory):
     )
     question = dict(endpoint="affinity", site="linked")
     initial = bare.ligand_profile_table(**question)
+    assert "site_filter" not in initial.explain()
     (step,) = initial.explain()["next_steps"]
     assert step["method"] == "plan_enrichment"
     plan = bare.plan_enrichment(**step["options"])
@@ -44,6 +45,8 @@ def walkthrough(fixtures, directory):
     rows = card.ligand_profile_table(ligand_deck=selected, **question)
     why = rows.explain()
     assert not rows and why["reason"] == "unresolved_identity"
+    (excluded,) = why["site_filter"]["examples"]
+    print("Excluded by the site filter", excluded["molecule_ref"], excluded["value"])
     (step,) = why["next_steps"]
     assert step["method"] == "plan_ligand_deck"
     print(why["summary"], step["records"])
@@ -62,7 +65,10 @@ def walkthrough(fixtures, directory):
     checked = sab.ligand_profile_table(answer, **question)
     assert not checked and checked.explain()["reason"] == "not_linked"
     print(checked.explain()["summary"])
-    (assay,) = sab.ligand_profile_table(answer, endpoint="affinity")
+    comparison = checked.explain()["site_filter"]
+    (assay,) = sab.ligand_profile_table(answer, **comparison["filters_without_site"])
+    assert comparison["examples"] == [assay]
+    assert assay["source_assertion_ids"] == excluded["source_assertion_ids"]
     print(assay["molecule_ref"], assay["endpoint"], assay["value"].to("micromolar"))
 
     # Compare the RCSB entry inventory with the forms already checked.
@@ -95,7 +101,10 @@ def walkthrough(fixtures, directory):
     }
     for code in sorted(codes):
         assert anchors["pdb.ligand:" + code] != anchors[assay["molecule_ref"]]
-    (confirmed,) = sab.ligand_profile_table(final, endpoint="affinity")
+    (confirmed,) = sab.ligand_profile_table(
+        final, **why["site_filter"]["filters_without_site"]
+    )
+    assert why["site_filter"]["examples"] == [confirmed]
     assert confirmed["source_assertion_ids"] == assay["source_assertion_ids"]
     assert confirmed["value"] == assay["value"]
     return assay

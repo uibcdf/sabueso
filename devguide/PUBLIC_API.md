@@ -23,6 +23,23 @@ It does not change `group`, `copy` or any chemical identity.
 The [reader](SOURCE_ACCESS.md#chembl-activity-conditions) retains the
 separate measurement and assay assertions for inspection.
 
+### Observations excluded by site
+
+When the site condition removes observations, both ligand tables
+include `site_filter` in `rows.explain()` under `ligand_site_filter@1`.
+The field is absent if the condition removes nothing.
+
+- `before` counts rows satisfying all other filters. Subtract the
+  outer `matched` count to get the total in `excluded_by_status`.
+- `examples` contains the first three excluded rows at most, in table
+  order. These detached rows keep the original source and capture
+  references. Table summaries and assay reviews use selected rows only.
+- `filters_without_site` reproduces the comparison before the site
+  condition on the [same detailed answer](../docs/content/user/bioactivities.md#did-the-site-filter-hide-a-measurement).
+- `same_capture` identifies a common subject, ligand Deck and native
+  scope across inputs. For different captures inspect each entry in
+  `inputs` separately. A shared accession alone is insufficient.
+
 ### Planning from a result
 
 See [the affinity example](../examples/user_journeys/affinity_sites.py).

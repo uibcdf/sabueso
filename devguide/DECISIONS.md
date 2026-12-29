@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Explain the effect of a site filter (2026-12-29)
+
+Keep the requested selection exact. Under `ligand_site_filter@1`,
+count exclusions only after applying the other filters. Show a bounded
+sample in the [explanation](PUBLIC_API.md#observations-excluded-by-site)
+and let the reader recover all observations on the original answer.
+Keep each source reference and distinguish incomplete identification
+from a completed comparison without a link. A deposited component
+alone cannot establish a site or explain an assay. Follow
+[#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 ## Separate the first reading from acquisition (2026-12-29)
 
 Use one local presentation for Python and notebook output on Cards,

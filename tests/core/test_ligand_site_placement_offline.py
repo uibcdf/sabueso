@@ -507,6 +507,16 @@ def test_measurement_table_keeps_source_records_once_across_copies(current, chos
     assert plan["file_sha256"] == sha256(MODEL.read_bytes()).hexdigest()
     assert [plan] == sab.plan_ligand_deck(reading, endpoint="affinity")
     focus = sab.ligand_table(reading, endpoint="affinity", site="linked")
+    excluded = focus.explain()["site_filter"]
+    assert excluded["before"] == 1 and excluded["same_capture"]
+    assert excluded["examples"][0]["protein_indices"] == "1; 0"
+    missing = sab.ligand_table(reading, presence="unverified", site="linked")
+    comparison = missing.explain()["site_filter"]
+    assert not missing and comparison["before"] == 508
+    assert comparison["filters_without_site"] == {"presence": "unverified"}
+    unverified = sab.ligand_table(reading, **comparison["filters_without_site"])
+    assert len(unverified) == 508 and comparison["examples"] == unverified[:3]
+    assert "site_filter" not in unverified.explain()
     (step,) = focus.explain()["next_steps"]
     assert step["input_indices"] == [0, 1, 2]
     assert step["ligand_deck_snapshot"] == chosen.snapshot_id()
@@ -537,6 +547,7 @@ def test_measurement_table_keeps_source_records_once_across_copies(current, chos
     )
     assert selected == sab.ligand_table(reading, presence="verified")
     assert len(selected) == 2
+    assert "site_filter" not in selected.explain()
     assert {r["source"]: r["reported_action"] for r in selected} == {
         "ChEMBL": "INHIBITOR",
         "BindingDB": None,

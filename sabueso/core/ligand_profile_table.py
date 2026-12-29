@@ -1,6 +1,5 @@
 """Flat observations from ligand profiles, preserving their distinct scopes."""
 
-from copy import deepcopy
 from itertools import zip_longest
 
 from sabueso._private.argdigest import arg_digest
@@ -319,7 +318,7 @@ def _profile_scope(answers, filters):
     return result
 
 
-def _rows(answers, ligand_ref, endpoint, site, *, excluded, **filters):
+def _rows(answers, ligand_ref, endpoint, **filters):
     for group in _protein_groups(answers):
         original = group[0]
         if any(
@@ -347,15 +346,15 @@ def _rows(answers, ligand_ref, endpoint, site, *, excluded, **filters):
                 v is not None and row[k] != v for k, v in filters.items()
             ):
                 continue
-            if site is not None and row["site"] != site:
-                excluded[row["site_status"]] += 1
-                continue
-            yield {
-                **deepcopy(row),
-                **context,
-                "profile_rule": original.selection_rule,
-                "rule": RULE,
-            }
+            yield (
+                row["site"],
+                {
+                    **row,
+                    **context,
+                    "profile_rule": original.selection_rule,
+                    "rule": RULE,
+                },
+            )
 
 
 @arg_digest()
@@ -377,6 +376,8 @@ def ligand_profile_table(
     direct assays. Construct labels and composition apply to kinetic entries.
     Site availability (linked, not_linked or unresolved) describes the ligand.
     Use profile_index to recover the separate sites and complete provenance.
+    When the site filter excludes rows, rows.explain()["site_filter"] includes
+    up to three examples and the other filters to repeat the comparison.
     Use rows.review_assays() to compare the direct assay descriptions.
     """
     return _project_ligands(

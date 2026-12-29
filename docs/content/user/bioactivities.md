@@ -1120,6 +1120,35 @@ suggestion. Check request gaps, conflicting identities and source limits
 before interpreting an empty table. If `why.get("filter_conflict")` is
 true, read `why["summary"]` and revise the incompatible filters first.
 
+### Did the site filter hide a measurement?
+
+Keep the detailed answer so you can change just one condition locally.
+The selected table can be empty even when a source reports a Kd.
+
+```python
+answer = card.get(ligand_profiles=True, ligand_deck=ligands, output="both")
+rows = sab.ligand_profile_table(answer, endpoint="affinity", site="linked")
+print(rows)
+comparison = rows.explain().get("site_filter")
+if comparison:
+    print(comparison["before"], comparison["excluded_by_status"])
+    assays = sab.ligand_profile_table(answer, **comparison["filters_without_site"])
+    print(assays.review_assays())
+```
+
+The [TcTIM walkthrough](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/first_look.ipynb)
+recovers a Kd of 10.4 µM for CHEMBL567076 (PMID 19733070). The original
+selection still has zero rows. Before checking the chemical identities,
+the comparison is unresolved. Afterwards, none of the compared site
+records links to this ligand. A different capture could cover more sites.
+
+Both ligand tables give this comparison whenever the site condition
+removes rows. `before` counts observations after the other filters.
+Several can describe the same ligand or publication. Inspect up to
+three excluded rows in `comparison["examples"]`, including units and
+source references. To read the full set, reuse the same answer and
+the returned filters as above. This requires no new source requests.
+
 ### Which PDB entries were checked?
 
 An empty selection with `site="linked"` can hide an affinity measurement.

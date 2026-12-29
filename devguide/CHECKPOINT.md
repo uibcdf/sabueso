@@ -1,5 +1,16 @@
 # Sabueso — Checkpoint
 
+## Recovering an affinity after a site filter
+
+The [notebook](../examples/user_journeys/first_look.ipynb) and
+[reopening example](../examples/user_journeys/affinity_sites.py)
+keep the linked-site selection empty while recovering the 10.4 µM
+Kd for CHEMBL567076 and PMID 19733070. The first comparison lacks
+chemical identities. The completed comparison finds no matching
+site record in this capture. Inspect [the seven PDB entries](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries)
+separately from the assay. Both ligand tables expose the
+[excluded rows and their scope](PUBLIC_API.md#observations-excluded-by-site).
+
 ## First use in Python and Jupyter
 
 The [notebook](../examples/user_journeys/first_look.ipynb) reads the

@@ -39,7 +39,9 @@ the ligand unspecified. For a source marked `not queried`, inspect
 To try the whole example offline, open
 {download}`the first look notebook <../../../examples/user_journeys/first_look.ipynb>`
 inside the checkout. It uses the bundled records and connects the protein
-to its deposited copies in 1TCD.
+to its deposited copies in 1TCD. The optional second part shows
+[why a site filter can hide a Kd](bioactivities.md#did-the-site-filter-hide-a-measurement)
+and how to recover the measurement and its citation.
 
 ### From a direct query to a saved Deck
 

@@ -387,6 +387,9 @@ def test_review_retains_source_text_for_unsupported_measurements(unit):
         assert reading["result_status"] == "unsupported_unit"
         assert reading["source_readout"] == "= -3.450 " + (unit or "(unit unspecified)")
         assert reading["source_readout"] in repr(rows.review_assays())
+    rejected = card.ligand_table(site="linked")
+    assert not rejected and reading["source_readout"] in repr(rejected)
+    assert "unsupported_unit" in repr(rejected)
 
 
 @pytest.mark.parametrize(
@@ -448,6 +451,9 @@ def test_assertions_reopening_and_untrusted_citations(tmp_path):
     (r,) = fresh.ligand_table()
     assert not r["pubmed_supported"] and r["pubmed"] == "35189560"
     assert not fresh.ligand_table().review_assays(pubmed="35189560")
+    excluded = fresh.ligand_table(site="linked")
+    assert not excluded and "PMID unverified or absent" in repr(excluded)
+    assert "35189560" not in excluded._repr_html_()
     assert len(fresh.ligand_table().review_assays()) == 1
     assert fresh.ligand_table().summary()[0]["pubmed_supported"] is False
     assert fresh.ligand_table().explain()["assay_context"]["supported_pmids"] == 0

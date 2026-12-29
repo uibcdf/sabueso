@@ -299,6 +299,7 @@ def test_profile_empty_selection_reports_the_checked_section_without_guessing(re
     assert explain(category="deposit", endpoint="affinity")["reason"] == "no_match"
     affinity = explain(endpoint="affinity")
     assert affinity["reason"] == "not_stated" and "Kd or Ki" in affinity["summary"]
+    assert "site_filter" not in explain(endpoint="affinity", site="linked")
     assert affinity["section_statuses"]["binding_affinities"] == ["not_stated"]
     kinetics = explain(category="kinetics")
     assert kinetics["reason"] == "not_queried" and "SABIO-RK" in kinetics["summary"]
@@ -329,6 +330,26 @@ def test_profile_filters_follow_exact_members_and_preserve_measurement_scope(rea
         "ChEMBL",
     }
     assert {r["molecule_ref"] for r in direct} == {CHEMBL, BDB}
+    other = sab.ligand_profile_table(
+        reading, ligand_ref=CCD, category="deposit", endpoint="IC50", site="unresolved"
+    )
+    comparison = other.explain()["site_filter"]
+    assert not other and comparison["examples"] == rows[2:]
+    assert "Excluded assay" not in repr(other)
+    assert comparison["filters_without_site"] == {
+        "ligand_ref": CCD,
+        "category": "deposit",
+        "endpoint": "IC50",
+    }
+    linked = sab.ligand_profile_table(
+        reading, category="assay", endpoint="IC50", site="linked"
+    )
+    comparison = linked.explain()["site_filter"]
+    all_ic50 = sab.ligand_profile_table(reading, **comparison["filters_without_site"])
+    assert 0 < len(linked) < len(all_ic50) == comparison["before"]
+    assert sum(comparison["excluded_by_status"].values()) == len(all_ic50) - len(linked)
+    assert comparison["examples"] == [r for r in all_ic50 if r["site"] != "linked"][:3]
+    assert "Excluded assay" not in repr(linked)
     assert all(
         r["pubmed"] == "35189560" and r["identity_assertion_ids"] for r in direct
     )
