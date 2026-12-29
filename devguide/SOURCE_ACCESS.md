@@ -458,6 +458,21 @@ The online client retains the first projection and reports the count
 when multiple candidates arrive. Reject such results for exact selection.
 Historical single-record fixtures preserve only the saved projection.
 
+Two selected monomers may return the same complete compound. Verify
+each requested monomer against its own answer. If the UCI and entire
+projected compound agree, use the first result in request order for
+the Card. The UniChem outcome in `deck.meta["sources"]` keeps the
+shared projection and the ordered record IDs and retrieval times in
+`shared_compounds`. The `found` count refers to accepted monomers.
+The [TTR example](TTR_LIGANDS_20261229.md) also illustrates why the
+match needs more than a shared key. A change to the record under the
+same UCI raises a conflict.
+
+For a strict `RetrievalArchive.replaying()` session the built-in
+UniChem client reads monomers serially in request order, without
+network pacing. A missing response cannot trigger a network request.
+Recording, reuse and custom clients retain their worker and rate limits.
+
 Preserve missing records, failed requests and unanchored results
 independently. A UniChem-only Card cites its source for
 `identifiers.inchikey`. Existing primary record citations remain

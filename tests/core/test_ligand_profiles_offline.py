@@ -245,6 +245,9 @@ def test_compact_reading_and_explanation_keep_the_original_scope(tc, chosen, rea
     brief = rows.summary()
     assert len(brief) == len(rows) == 3
     assert brief[0]["names"] == rows[0]["names"]
+    assert set(brief[0]["site_kinds"].split("; ")) == {"aggregate", "instance"}
+    assert "site_count is the number of source observations" in repr(rows)
+    assert "overlap before counting experiments" in rows._repr_html_()
     assert "source_assertion_ids" not in brief[0] and rows[0]["source_assertion_ids"]
     assert brief[-1]["category"] == "deposit" and brief[-1]["provider"] == "BindingDB"
     assert "partial" in repr(rows)
@@ -256,6 +259,7 @@ def test_compact_reading_and_explanation_keep_the_original_scope(tc, chosen, rea
     assert why["matched"] == 3 and why["filters"] == {"ligand_ref": CCD}
     # The deposit relays one value. It never makes a third direct assay.
     assert why["assay_context"]["measurements"] == 2
+    assert why["assay_context"]["without_variant_label"] == 2
     (shared,) = why["assay_context"]["shared_values"]
     assert shared["identity"] == "same_anchor" and shared["row_indices"] == [0, 1]
     assert (

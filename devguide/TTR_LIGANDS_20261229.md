@@ -1,0 +1,99 @@
+# Which affinity and which site for human transthyretin?
+
+On 2026-12-29 the second [ligand comparison](GLOBAL_AUDIT_20261229.md)
+for [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23) found
+**1,073 tested identities, 99 with a site link**. Among the 111 with
+a Kd reported as an equality, 47 had a site link. The link connects
+the chemical form to a reported site. It cannot place an experiment
+at that site.
+
+## Reproduce the comparison
+
+Use the [shared development inputs](README.md#shared-development-data)
+from the checkout root in `MolI_dev@3.14`.
+
+```bash
+python devtools/verify_shared_data.py
+python examples/user_journeys/ttr_ligands.py local_data/sources/ttr-ligands-2026-12-29/ttr.sqlite
+```
+
+The [example](../examples/user_journeys/ttr_ligands.py) replays a copy
+of 478 successful responses. The archive includes URLs, request and
+content digests, timestamps and source references. Its sibling README
+records attribution, licences and the replacement of a failed lookup.
+The SQLite SHA-256 is
+`653b3410330ab5b54e60cdf6a36bea47de1a0239d9fb5b14f7f865971340c10a`.
+With sockets blocked, both the protein Card and the 1,446-Card ligand
+Deck reopened with identical references. Comparing the tables before
+and after saving also reproduced the rows and their explanations.
+
+## What was counted?
+
+[UniProt P02766](https://www.uniprot.org/uniprotkb/P02766/entry)
+version 277 listed 462 PDB entries. We requested the
+[PDBe-KB aggregate](https://www.ebi.ac.uk/pdbe/graph-api/uniprot/ligand_sites/P02766)
+and detailed RCSB records for [3TCT](https://www.rcsb.org/structure/3TCT)
+alone. The latter supplied no entry affinity. The Deck includes tested
+forms, declared parents and site components.
+
+- [ChEMBL 37](https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3194)
+  supplied 3,366 rows. The direct selection retained 2,374. Inspect
+  the other 992 mapped assignments with `card.bioactivities(include_indirect=True)`.
+- [BindingDB](https://www.bindingdb.org/) returned 690 rows, including
+  12 exact repeats. The Card carries 678 distinct relationships.
+  The archive retains the original response.
+- Of 3,052 direct assay rows, 896 have a site link, 2,138 lack a link
+  within this scope and 18 retain only their provider identity. Ten
+  monomers had no UniChem match and 138376 had two candidates. Expect
+  partial coverage warnings. An additional 152 profiles have site
+  observations only.
+
+| Endpoint | Direct rows | Equality rows | Anchored identities with equality | Of these, with site |
+| --- | ---: | ---: | ---: | ---: |
+| Kd | 322 | 313 | 111 | 47 |
+| Ki | 57 | 50 | 24 | 13 |
+| IC50 | 664 | 559 | 318 | 39 |
+| EC50 | 125 | 69 | 39 | 10 |
+
+The endpoint sets overlap. A single numeric equality excludes ranges,
+limits and unknown values. Distinct experiments cannot be counted
+from these numbers.
+
+## Follow tafamidis from an assay to a structure
+
+The full key `TXEIIPDJKFWEEC-UHFFFAOYSA-N` joins CCD 3MI, CHEMBL2103837
+and BindingDB 50197883. Tafamidis meglumine (CHEMBL2105675) keeps a
+different key and has no site link in this reading.
+
+1. Select `ligand_ref="pdb.ligand:3MI"`, `category="assay"` and
+   `endpoint="Kd"` in the [profile table](../docs/content/user/bioactivities.md#which-kd-describes-my-ligand).
+   The 30 rows give 15 cross-source pairs with the same value, article
+   and chemical key, spanning ten PubMed IDs. Keep both source records.
+2. Read the descriptions. [PMID 27020050](https://pubmed.ncbi.nlm.nih.gov/27020050/)
+   distinguishes the [first site at 9.3 nM](https://www.ebi.ac.uk/chembl/api/data/activity/16761942.json)
+   and the [second at 274 nM](https://www.ebi.ac.uk/chembl/api/data/activity/16761939.json).
+   Two other rows describe a TTR–amyloid peptide complex
+   ([2,800 nM](https://www.ebi.ac.uk/chembl/api/data/activity/19263637.json)
+   and [1,050 nM](https://www.ebi.ac.uk/chembl/api/data/activity/19263640.json)).
+   These descriptions need human review before pooling any values.
+3. Inspect `rows.explain()["assay_context"]`. Three ChEMBL records
+   carry V50M while their descriptions use V30M. Keep both labels.
+   The other 27 rows have no structured label. Some descriptions
+   explicitly mention wild type.
+4. Read the three site observations separately. The PDBe-KB aggregate
+   covers ten entries and includes Thr138 through 6E6Z alone. Each
+   RCSB 3TCT ligand instance (C and D) lists positions 33, 35, 37, 74,
+   126, 128, 130, 137 and 139 on the protein axis. Neither source
+   assigns the first or second Kd to a particular deposited copy.
+
+## Identity checks exposed by the replay
+
+Two monomers (408980 and 50301375) returned the same complete UniChem
+compound 51144 at different times. The [intake](SOURCE_ACCESS.md#select-a-bindingdb-monomer)
+now preserves both requests while mapping that compound once. Altering
+the compound under that UCI still raises a conflict.
+
+Conversely, [activity 23262935](https://www.ebi.ac.uk/chembl/api/data/activity/23262935.json)
+and BindingDB 13216 share a Kd of 3,100 nM and PMID 34547896. The ChEMBL
+form includes water. The BindingDB key agrees with its declared parent
+CHEMBL1421. The tested forms remain separate.

@@ -15,7 +15,12 @@ import sabueso
 from sabueso.core import attribution as adapter
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    NotArchivedError,
+    RecordNotFoundError,
+)
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.db import _http, pdb_ccd, unichem
 from sabueso.tools.db.chembl import FixtureChEMBLClient
@@ -97,6 +102,37 @@ def observed_lookup(kind, client=None):
     if kind != "source":
         assert result["acquisition_trace"]["records"] == [observed]
     return result, observed
+
+
+def test_only_native_archive_replay_skips_monomer_pacing(tmp_path, monkeypatch):
+    calls = serve(monkeypatch, "source")
+    archive = sabueso.RetrievalArchive(tmp_path / "monomers.db")
+    client = unichem.OnlineUniChemClient()
+    waits = []
+    monkeypatch.setattr(_http.Pace, "wait", lambda pace: waits.append(pace.interval))
+
+    def batch(reader=client, codes=("11",)):
+        return unichem._bindingdb_monomers(reader, codes)
+
+    with archive.recording():
+        original = batch()
+    with archive.reusing(timedelta(days=1)):
+        assert batch() == original
+    assert len(waits) == 2
+    with archive.replaying():
+        first, missing, last = batch(codes=("11", "12", "11"))
+        assert first == last == original[0]
+        assert missing[0] == "12" and isinstance(missing[1], NotArchivedError)
+        assert len(waits) == 2
+
+        class OtherClient(unichem.OnlineUniChemClient):
+            per_second = 2
+
+        assert batch(OtherClient()) == original
+        assert waits[2:] == [0.5]
+    assert len(calls) == 1
+    batch()
+    assert len(waits) == 4 and len(calls) == 2
 
 
 def test_only_requested_and_received_definitions_are_acquired_and_replayed(

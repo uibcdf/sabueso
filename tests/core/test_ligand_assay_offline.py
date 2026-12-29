@@ -122,6 +122,45 @@ def test_scope_and_unknown_identity(panel):
     assert {entry["identity"] for entry in info["shared_values"]} == {"unresolved"}
 
 
+def test_labels_beyond_the_preview_stay_visible_in_both_tables(panel):
+    card, deck, links = panel
+    profiles = card.get(ligand_profiles=True, ligand_deck=deck, output="both")
+    for table, answer in (
+        (sab.ligand_table, links),
+        (sab.ligand_profile_table, profiles),
+    ):
+        # Synthetic projection with a variant outside the first five rows.
+        rows = table(answer, endpoint="IC50")
+        target = next(r for r in rows[5:] if r["source"] == "ChEMBL")
+        sample = replace(answer, value=deepcopy(answer.value))
+        (measurement,) = [
+            m
+            for group in sample.value
+            for m in group["ligand_measurements"]
+            if m["relationship_id"] == target["relationship_id"]
+        ]
+        measurement["assay_record"]["variant_mutation"] = "V50M"
+        mixed = table(sample, endpoint="IC50")
+        assert all(r["assay_variant"] is None for r in mixed[:5])
+        assert "assay_variant" not in rows.summary()[0]
+        assert "Variant labels" not in repr(rows)
+        assert "Variant labels on 1 of 38 assay rows" in repr(mixed)
+        assert "<br>Variant labels" in mixed._repr_html_()
+        assert "Check descriptions for rows without labels" in mixed._repr_html_()
+        summary = mixed.summary()
+        assert [r["assay_variant"] for r in summary if r["assay_variant"]] == ["V50M"]
+        assert [(r["pubmed"], r["assay"]) for r in summary] == [
+            (r["pubmed"], r["assay"]) for r in rows
+        ]
+        context = mixed.explain()["assay_context"]
+        assert context["variant_labels"] == {"V50M": 1}
+        assert context["without_variant_label"] == 37
+        assert (
+            context["shared_values"] == rows.explain()["assay_context"]["shared_values"]
+        )
+        assert "Variant labels" not in repr(table(sample, endpoint="Kd"))
+
+
 def test_ineligible_values_and_ambiguous_forms_remain_individual_rows(panel):
     _, _, reading = panel
     # Four rows from the same article have IC50 = 3 µM. A coincidence
@@ -235,6 +274,7 @@ def test_assertions_reopening_and_untrusted_citations(tmp_path):
     source["source_metadata"].pop("chembl_document")
     (r,) = fresh.ligand_table()
     assert not r["pubmed_supported"] and r["pubmed"] == "35189560"
+    assert fresh.ligand_table().summary()[0]["pubmed_supported"] is False
     assert fresh.ligand_table().explain()["assay_context"]["supported_pmids"] == 0
     source["asserted_value"]["activity"]["activity_properties"][0]["standard_value"] = (
         "10"

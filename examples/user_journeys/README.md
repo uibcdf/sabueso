@@ -2,8 +2,23 @@
 
 These examples exercise the approved roadmap after 0.13.0 (#112). They use public
 Sabueso APIs, public test systems and frozen responses declared in
-`temp_data/NOTICE.md`. These examples are development work in this
-checkout; its local validation is separate from published-package qualification.
+[the fixture notice](../../temp_data/NOTICE.md) or the
+[shared data inventory](../../devguide/README.md#shared-development-data).
+These examples exercise the development checkout. Published packages
+undergo separate qualification.
+
+## Which Kd describes tafamidis binding?
+
+Run the [transthyretin example](ttr_ligands.py) from the checkout root
+with the [shared archive](../../devguide/TTR_LIGANDS_20261229.md).
+
+```bash
+python examples/user_journeys/ttr_ligands.py local_data/sources/ttr-ligands-2026-12-29/ttr.sqlite
+```
+
+The example reopens the protein and ligand Deck offline. Compare the
+assay descriptions for the first and second sites with those for the
+peptide complex. Inspect the two deposited ligand copies separately.
 
 ## Compare the original assay records
 

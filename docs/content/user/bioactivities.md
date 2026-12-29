@@ -1463,6 +1463,45 @@ For a single getter, read `m["assay_context"]` on a measurement from
 `card.get(ligand_measurements=True)`. Keep `m["assay_record"]` and
 `m["document_record"]` with it.
 
+### Which Kd describes my ligand?
+
+Consider human transthyretin (P02766) and tafamidis, component
+[3MI in 3TCT](https://www.rcsb.org/structure/3TCT). For a protein Card
+and ligand Deck covering this compound, read the profile once.
+
+```python
+profiles = card.get(ligand_profiles=True, ligand_deck=ligands, output="both")
+kd = sab.ligand_profile_table(
+    profiles, ligand_ref="pdb.ligand:3MI", category="assay", endpoint="Kd"
+)
+print(kd)
+if kd:
+    context = kd.explain()["assay_context"]
+    print(context["variant_labels"], context["without_variant_label"])
+    for row in kd:
+        if row["pubmed"] == "27020050":
+            print(row["source"], row["value"], row["assay_description"])
+    print(card.site_table(ligand_ref="pdb.ligand:3MI"))
+```
+
+Both ligand tables include the available assay ID, variant label,
+PubMed ID and site kinds in `.summary()`. The preview signals variant
+labels even if they occur after the first five rows. Counts refer to
+the original selection of direct assay rows. A missing label alone
+cannot establish wild type. Check the original description for the
+construct and any differences in residue numbering.
+
+In the [recorded comparison](https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/TTR_LIGANDS_20261229.md),
+ChEMBL reports [9.3 nM](https://www.ebi.ac.uk/chembl/api/data/activity/16761942.json)
+for the first site and [274 nM](https://www.ebi.ac.uk/chembl/api/data/activity/16761939.json)
+for the second. Other Kd rows describe
+[formation of a complex with an amyloid peptide](https://www.ebi.ac.uk/chembl/api/data/activity/19263640.json).
+Check the measured interaction before combining any values. The
+`site_count` of three counts one PDBe-KB aggregate and two deposited
+ligand instances. These observations do not assign a Kd to a particular
+copy. The [replay example](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/ttr_ligands.py)
+shows how to read the contacts separately.
+
 ### Which ligand copy in my model matches a tested compound?
 
 Pass a `ligand_deck` with the exact tested records and independent CCD

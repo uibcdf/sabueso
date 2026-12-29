@@ -1,5 +1,22 @@
 # Sabueso — Checkpoint
 
+## Human transthyretin and tafamidis
+
+The [P02766 replay](TTR_LIGANDS_20261229.md) reproduced 1,073 tested
+identities and 99 with a reported site in the selected sources. The
+30 tafamidis Kd rows include 15 cross-source matches. Check the
+measured interaction, variant and site order before comparing values.
+The tables now flag overlap and partial variant labelling. An identical
+UniChem compound returned by two monomer lookups survives reopening
+with both retrieval times. The [example](../examples/user_journeys/ttr_ligands.py)
+uses the [shared capture](README.md#shared-development-data) offline.
+On 2026-12-29 the Ixtlilton verification covered all 21 shared
+bundles and 674 payload files. The TcTIM control retained its 38
+IC50 rows, 15 matching chemical keys and two key disagreements.
+
+The next question is how to tell which interaction a measurement
+describes when its participants appear only in assay prose.
+
 ## Tested forms and assay conditions
 
 The [assay review](GLOBAL_AUDIT_20261229.md#which-form-was-tested)

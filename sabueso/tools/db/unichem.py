@@ -30,7 +30,7 @@ from sabueso._private.argdigest import arg_digest
 from sabueso.core.chemical_identity_acquisition import note_response, observe
 from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.source_acquisition import capture_acquisitions
-from sabueso.tools.db._http import stamp, urlopen
+from sabueso.tools.db._http import gather, stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 
 UNICHEM_API = "https://www.ebi.ac.uk/unichem/api/v1/compounds"
@@ -116,6 +116,27 @@ class OnlineUniChemClient:
         if len(compounds) > 1:
             result["returned_compound_count"] = len(compounds)
         return result
+
+
+def _bindingdb_monomers(client, monomers):
+    """Read each monomer in order, pacing every potentially live batch."""
+    from sabueso.tools.db import _archive
+
+    mode = _archive.active()
+    # Only the built-in transport guarantees a strictly local replay, including
+    # archive misses. Read serially so receipts follow the requested order.
+    replay = (
+        type(client) is OnlineUniChemClient
+        and mode is not None
+        and mode.name == "replay"
+    )
+    return gather(
+        lambda code: client.compound_by_source(BINDINGDB_SOURCE, code),
+        monomers,
+        workers=1 if replay else getattr(client, "workers", 1),
+        per_second=None if replay else getattr(client, "per_second", None),
+        expected=(RecordNotFoundError, ConnectorError),
+    )
 
 
 class FixtureUniChemClient:

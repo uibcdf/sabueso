@@ -219,12 +219,18 @@ def selection_context(rows):
     if not assays:
         return None
     candidates = defaultdict(list)
+    variants = Counter()
     for i, row in assays.items():
+        label = row.get("assay_variant")
+        if isinstance(label, str) and label.strip():
+            variants[label] += 1
         if key := _reading_key(row):
             candidates[key].append(i)
     return {
         "rule": "ligand_assay_overlap@1",
         "measurements": len(assays),
+        "variant_labels": dict(variants),
+        "without_variant_label": len(assays) - sum(variants.values()),
         "supported_pmids": len(
             {r["pubmed"] for r in assays.values() if r.get("pubmed_supported")}
         ),

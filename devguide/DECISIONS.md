@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Preserve separate lookups of the same UniChem compound (2026-12-29)
+
+In the [P02766 comparison](TTR_LIGANDS_20261229.md), two BindingDB
+monomers independently returned the same UniChem compound at different
+times. For an explicit selection, verify each monomer first. Within that
+batch only, map the first complete projection once when its UniChem ID
+and entire compound record agree. Retain the compound and every dated
+request in the [Deck intake](SOURCE_ACCESS.md#select-a-bindingdb-monomer).
+Refuse divergent responses for one UCI. Keep the general assertion
+store's conflict check, existing identity rules and saved Cards unchanged.
+
 ## Preserve measurement context across providers (2026-12-29)
 
 The [TcTIM review](GLOBAL_AUDIT_20261229.md#which-form-was-tested)

@@ -11,6 +11,15 @@ without network access. Verify empty and omitted fields, pinned old
 and new projections, altered assertions and citations, repeated copies,
 unit conversion, bounds, shared values and deposit separation.
 
+For [human transthyretin](TTR_LIGANDS_20261229.md), run the
+[chemical identity acquisition](../tests/core/test_chemical_identity_acquisition_offline.py),
+[ligand report](../tests/core/test_ligand_report_offline.py) and
+[profile](../tests/core/test_ligand_profiles_offline.py) controls.
+Check the input with `python devtools/verify_shared_data.py`. Repeat
+the example with sockets blocked. Verify both lookup times, rejection
+of conflicting compound records, unlabelled variants, site scope and
+matching Card and Deck references after reopening.
+
 ## Compound coverage
 
 Run the [ExpansionRx](../tests/core/test_expansionrx_offline.py),

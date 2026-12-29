@@ -20,6 +20,8 @@ The [PDB inventory](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries)
 accounts for every P52270 entry and its nonpolymer scope.
 The [assay comparison](GLOBAL_AUDIT_20261229.md#which-form-was-tested)
 checks cross-source chemical keys, article IDs and structured times.
+The [human transthyretin comparison](TTR_LIGANDS_20261229.md) follows
+tafamidis from the reported Kd values to individual ligand copies.
 The [December 11 audit](GLOBAL_AUDIT_20261211.md) records the earlier baseline.
 
 Work on Forgejo `main` in `MolI_dev@3.14`. Start with the
@@ -92,6 +94,7 @@ file. The listed digests pin the contents used for those checkpoints.
 
 | Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
 | --- | --- | ---: | --- |
+| `sources/ttr-ligands-2026-12-29` | Human transthyretin [ligand comparison](TTR_LIGANDS_20261229.md), 478 original responses, licence and replay notes. [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23) | 1,718,802 | `b60734022a66e1968677068625b0381a18bafdb40b18aa5bb015e80b802d5a90` |
 | `validation/explorer-view-2026-12-24` | [Explorer with View](CHECKPOINT.md#molecular-view-in-explorer), Qt receipts for both original 3PTB files, 1TCD and invalid gzip. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154). | 69,773 | `1cb7edc07f6b84bf03c8e870015499ac902585fb0ad69278a78c97ac4941218d` |
 | `validation/q-biolip-2026-12-14` | [Q-BioLiP](CHECKPOINT.md#tctim-ligands-and-activity), ten public search pairs, checks and offline report. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10) and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23). | 285,246 | `fc36afc60378fadcbc032fdfa99ebfc3bbe097af30f60c5e908b9b3ad29954e4` |
 | `validation/road-1sux-2026-12-14` | [ROAD, PDBe and Q-BioLiP comparison](CHECKPOINT.md#tctim-ligands-and-activity), original responses and offline check. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10). | 2,407,690 | `a295520ad42541fd998b82b0d404169d9759e933f9dff24fff5e1c758ee3d487` |

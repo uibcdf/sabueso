@@ -768,20 +768,39 @@ def _record_outcome(name, requested, field, response):
     }
 
 
+def _monomer_observations(accepted):
+    """Map an identical UniChem compound once and retain each dated lookup."""
+    from sabueso.core.snapshot import canonical_json
+
+    responses, by_uci = [], {}
+    for ref, result in accepted:
+        compound = result["compound"]
+        uci = str(compound.get("uci") or "")
+        if not uci:
+            responses.append(result)
+            continue
+        if uci not in by_uci:
+            by_uci[uci] = {"compound": compound, "lookups": []}
+            responses.append(result)
+        elif canonical_json(by_uci[uci]["compound"]) != canonical_json(compound):
+            raise SchemaError(
+                f"UniChem returned different compound records for UCI {uci}. "
+                "Keep these observations in separate ligand Decks."
+            )
+        by_uci[uci]["lookups"].append(
+            {"record": ref, "retrieved_at": result.get("retrieved_at", "")}
+        )
+    shared = [deepcopy(e) for e in by_uci.values() if len(e["lookups"]) > 1]
+    return responses, shared
+
+
 def _selected_monomers(client, monomers):
     """Request exactly the selected monomers, retaining direct UniChem support."""
     from sabueso.mappings.bindingdb import monomer_identity_problem
-    from sabueso.tools.db._http import gather
-    from sabueso.tools.db.unichem import BINDINGDB_SOURCE
+    from sabueso.tools.db.unichem import _bindingdb_monomers
 
-    responses, missing, errors, unanchored = [], [], [], []
-    for code, result in gather(
-        lambda m: client.compound_by_source(BINDINGDB_SOURCE, m),
-        monomers,
-        workers=getattr(client, "workers", 1),
-        per_second=getattr(client, "per_second", None),
-        expected=(RecordNotFoundError, ConnectorError),
-    ):
+    accepted, missing, errors, unanchored = [], [], [], []
+    for code, result in _bindingdb_monomers(client, monomers):
         ref = "bindingdb:" + code
         if isinstance(result, RecordNotFoundError):
             missing.append(ref)
@@ -795,8 +814,9 @@ def _selected_monomers(client, monomers):
         if reason:
             unanchored.append({"ref": ref, "reason": reason})
         else:
-            responses.append(result)
-    if len(responses) == len(monomers):
+            accepted.append((ref, result))
+    responses, shared = _monomer_observations(accepted)
+    if len(accepted) == len(monomers):
         status = "added"
     elif responses:
         status = "partial"
@@ -808,7 +828,8 @@ def _selected_monomers(client, monomers):
         "source": "UniChem",
         "lookup": "bindingdb_monomer",
         "requested": len(monomers),
-        "found": len(responses),
+        "found": len(accepted),
+        **({"shared_compounds": shared} if shared else {}),
         "not_found": missing,
         "errors": errors,
         "status": status,

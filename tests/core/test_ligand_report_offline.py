@@ -8,7 +8,7 @@ import pytest
 import sabueso as sab
 from sabueso.core.card import Card
 from sabueso.core.deck import Deck
-from sabueso.core.errors import ArgumentError
+from sabueso.core.errors import ArgumentError, SchemaError
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.db import bindingdb, chembl, interpro, pdb_ccd, pdbe_kb, unichem
 
@@ -247,6 +247,48 @@ def test_select_bindingdb_monomers_once_and_preserve_support(tc, tmp_path):
     key = card.get(inchikey=True, output="both")
     assert key.value == "XBNHRNFODJOFRU-UHFFFAOYSA-N"
     assert [s.name for s in key.sources] == ["UniChem"]
+
+
+def test_identical_unichem_compound_from_distinct_dated_lookups(tc, tmp_path):
+    codes = ["50332792", "50332793"]
+    refs = ["bindingdb:" + code for code in codes]
+
+    class Shared(unichem.FixtureUniChemClient):
+        changed = False
+
+        def compound_by_source(self, source_id, compound_id):
+            assert source_id == 31 and compound_id in codes
+            result = super().compound_by_source(source_id, codes[0])
+            compound = result["compound"]
+            compound["sources"] = [
+                {"id": 31, "shortName": "bindingdb", "compoundId": code}
+                for code in codes
+            ]
+            if self.changed and compound_id == codes[1]:
+                compound["inchi"] = "different retained record"
+            return dict(result, retrieved_at="read-" + compound_id)
+
+    client = Shared(DATA)
+    deck = sab.ligand_deck(tc, ligand_refs=refs, unichem_client=client)
+    (source,) = deck.meta["sources"]
+    assert source["requested"] == source["found"] == 2
+    (shared,) = source["shared_compounds"]
+    assert shared["lookups"] == [
+        {"record": "bindingdb:" + code, "retrieved_at": "read-" + code}
+        for code in codes
+    ]
+    (card,) = deck.cards
+    assert {r["subject_ref"] for r in card.relationships("same_as")} == set(refs)
+    (fact,) = card.source_assertion_store.find_by_field("relationships.same_as")
+    assert fact["retrieved_at"] == shared["lookups"][0]["retrieved_at"]
+    assert fact["asserted_value"]["sources"] == shared["compound"]["sources"]
+    store = sab.KnowledgeStore(tmp_path / "ligands.sqlite")
+    reopened = store.load_deck(store.save_deck(deck, "shared"))
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    assert reopened.meta["sources"] == [source]
+    client.changed = True
+    with pytest.raises(SchemaError, match="different compound records"):
+        sab.ligand_deck(tc, ligand_refs=refs, unichem_client=client)
 
 
 @pytest.mark.parametrize(

@@ -26,6 +26,7 @@ _COLUMNS = {
         "role",
         "site_status",
         "site_count",
+        "site_kinds",
         "entry_id",
         "construct",
         "composition",
@@ -41,6 +42,7 @@ _COLUMNS = {
         "activity_time",
         "result_status",
         "site_status",
+        "site_kinds",
         "presence",
         "contact_pairs",
     ),
@@ -102,6 +104,10 @@ def _columns(name, rows):
         fields.insert(0, "protein_ref")
     if name == "ligand_profiles" and any(not r.get("molecule_ref") for r in rows):
         fields.insert(2, "ligand_ref")
+    if name in {"ligand_profiles", "ligand_site_links"}:
+        fields.extend(("assay_variant", "assay", "pubmed"))
+        if any(r.get("pubmed") and r.get("pubmed_supported") is False for r in rows):
+            fields.append("pubmed_supported")
     fields.extend(
         (
             "standard_deviation",
@@ -197,13 +203,24 @@ class ProteinTable(list[dict]):
         if len(self) > len(preview):
             help_text = f"{len(self) - len(preview)} more rows. " + help_text
         context = self._selection.get("assay_context")
-        if context and any(
-            g["identity"] == "different_anchors" for g in context["shared_values"]
+        if context and context.get("variant_labels"):
+            count = context["measurements"]
+            labelled = count - context["without_variant_label"]
+            help_text += f"\nVariant labels on {labelled} of {count} assay rows."
+            if labelled < count:
+                help_text += " Check descriptions for rows without labels."
+        if name == "ligand_profiles" and any(
+            r.get("site_count", 0) > 1 for r in preview
         ):
-            help_text += (
-                "\nSome records share a PMID and value but have different chemical keys."
-                " See rows.explain()['assay_context']."
-            )
+            help_text += "\nsite_count is the number of source observations. Check card.site_table() for contacts."
+        if context and context["shared_values"]:
+            if any(
+                g["identity"] == "different_anchors" for g in context["shared_values"]
+            ):
+                help_text += "\nSame PMID and value with different chemical keys."
+            else:
+                help_text += "\nCheck for source overlap before counting experiments."
+            help_text += " See rows.explain()['assay_context']."
         return title, ["i", *columns], cells, help_text + self._hint()
 
     def __repr__(self):
@@ -231,7 +248,7 @@ class ProteinTable(list[dict]):
         )
         return (
             f"<table><caption>{escape(title)}</caption><thead><tr>{headings}</tr></thead>"
-            f"<tbody>{body}</tbody></table><p>{escape(hint)}</p>"
+            f"<tbody>{body}</tbody></table><p>{'<br>'.join(escape(hint).splitlines())}</p>"
         )
 
     def _repr_pretty_(self, printer, cycle):

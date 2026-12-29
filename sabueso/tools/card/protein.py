@@ -871,7 +871,7 @@ def _bindingdb(
     from sabueso.mappings.bindingdb import map_affinities, molecule_identity
     from sabueso.tools.db import _mirror
     from sabueso.tools.db.bindingdb import OnlineBindingDBClient
-    from sabueso.tools.db.unichem import BINDINGDB_SOURCE, OnlineUniChemClient
+    from sabueso.tools.db.unichem import OnlineUniChemClient, _bindingdb_monomers
 
     # An installed mirror in use answers instead of the service (#100).
     client = (
@@ -898,21 +898,12 @@ def _bindingdb(
     except ConnectorError as exc:
         enrichments.append({**record, "status": "error", "detail": str(exc)})
     else:
-        from sabueso.tools.db._http import gather
-
         unichem = unichem_client or OnlineUniChemClient()
         resolved: Dict[str, Any] = {}
         unanchored, errors = [], []
         # One UniChem lookup per monomer, a few at once and politely paced (#98).
         monomers = sorted({str(r.get("monomerid")) for r in response["record"]})
-        for monomer, found in gather(
-            lambda m: unichem.compound_by_source(BINDINGDB_SOURCE, m),
-            monomers,
-            # The online client states its pace; saved answers need none.
-            workers=getattr(unichem, "workers", 1),
-            per_second=getattr(unichem, "per_second", None),
-            expected=(RecordNotFoundError, ConnectorError),
-        ):
+        for monomer, found in _bindingdb_monomers(unichem, monomers):
             if isinstance(found, RecordNotFoundError):
                 resolved[monomer] = None
                 unanchored.append(f"bindingdb:{monomer}")
