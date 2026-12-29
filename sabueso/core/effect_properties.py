@@ -70,6 +70,14 @@ class EffectReadings:
         self._roles = {}
         self._sites = {}
         self._deposits = {}
+        self._pdb_inventories = {}
+
+    def pdb_inventory(self, card, pin):
+        from .ligand_entry_scope import inventory
+
+        if pin not in self._pdb_inventories:
+            self._pdb_inventories[pin] = inventory(card)
+        return deepcopy(self._pdb_inventories[pin])
 
     def sites(self, card, pin, report):
         if pin not in self._sites:

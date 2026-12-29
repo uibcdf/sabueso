@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import sabueso as sab
-from sabueso.resolver import EntityResolver, FixtureUniProtClient
+from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.db import bindingdb, chembl, pdb_ccd, pdbe_kb, unichem
 
 
@@ -61,10 +61,43 @@ def walkthrough(fixtures, directory):
     answer = reopened.get(ligand_profiles=True, ligand_deck=deck, output="both")
     checked = sab.ligand_profile_table(answer, **question)
     assert not checked and checked.explain()["reason"] == "not_linked"
-    assert not checked.explain()["next_steps"]
     print(checked.explain()["summary"])
     (assay,) = sab.ligand_profile_table(answer, endpoint="affinity")
     print(assay["molecule_ref"], assay["endpoint"], assay["value"].to("micromolar"))
+
+    # Compare the RCSB entry inventory with the forms already checked.
+    (step,) = checked.explain()["next_steps"]
+    plan = reopened.plan_enrichment(**step["options"])
+    print("Unchecked PDB entries", plan["acquire"]["structures"])
+    assert not plan["blocked"]
+    reviewed = reopened.enrich(
+        **step["options"], rcsb_client=FixtureRCSBClient(fixtures / "rcsb_affinity")
+    )
+    reviewed = store.load(store.save(reviewed))
+    final = reviewed.get(ligand_profiles=True, ligand_deck=deck, output="both")
+    rows = sab.ligand_profile_table(final, **question)
+    why = rows.explain()
+    assert not rows and why["reason"] == "not_linked" and not why["next_steps"]
+    print(why["summary"])
+    entries = why["inputs"][0]["pdb_entry_scope"]["entries"]
+    assert len(entries) == 7
+    for entry in entries:
+        print(entry["pdb_id"], entry["component_status"], *entry["component_ids"])
+
+    # A reported component need not have any site or identity support.
+    codes = {code for entry in entries for code in entry["component_ids"]}
+    assert codes == {"BTS", "GOL", "HEX", "PEG", "PGE", "SO4"}
+    anchors = {
+        record: profile["ligand_ref"]
+        for profile in final.value
+        if profile["identity"]["status"] == "anchored"
+        for record in profile["records"]
+    }
+    for code in sorted(codes):
+        assert anchors["pdb.ligand:" + code] != anchors[assay["molecule_ref"]]
+    (confirmed,) = sab.ligand_profile_table(final, endpoint="affinity")
+    assert confirmed["source_assertion_ids"] == assay["source_assertion_ids"]
+    assert confirmed["value"] == assay["value"]
     return assay
 
 

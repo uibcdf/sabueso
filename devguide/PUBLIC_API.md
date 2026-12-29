@@ -31,6 +31,14 @@ be passed as the reviewed plan. A direct endpoint, an exact member
 reference or a site filter can narrow guidance. Native presence filters
 and individual kinetic and role rows do not trigger chemical plans.
 
+For the [PDB entry check](../docs/content/user/bioactivities.md#which-pdb-entries-were-checked)
+inspect `rows.explain()["inputs"]` on either ligand table. When available,
+`pdb_entry_scope` lists each UniProt cross-reference, RCSB response
+status, nonpolymer codes and original assertion IDs. The same scope
+is on the detailed answer's `binding`. An empty linked-site filter
+can suggest a local `plan_enrichment` for the remaining entry IDs.
+The plan leaves the caller in control of the actual request.
+
 ### Planning from a small-molecule answer
 
 On [a compound Card](../docs/content/user/decks.md#what-would-complete-a-compound-reading)

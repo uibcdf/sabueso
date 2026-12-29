@@ -7110,6 +7110,11 @@
     "recovery_inputs": {
      "repository": [
       "temp_data/coordinates/4hhb.bcif.gz",
+      "temp_data/rcsb_affinity/rcsb/1CI1.json",
+      "temp_data/rcsb_affinity/rcsb/2OMA.json",
+      "temp_data/rcsb_affinity/rcsb/2V5B.json",
+      "temp_data/rcsb_affinity/rcsb/3Q37.json",
+      "temp_data/rcsb_affinity/rcsb/4HHP.json",
       "temp_data/rcsb_affinity/rcsb/1SUX.json",
       "temp_data/rcsb_affinity/rcsb/1TCD.json",
       "temp_data/rcsb_assembly_generation/capture.json",

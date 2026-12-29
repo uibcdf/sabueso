@@ -13,7 +13,7 @@ from sabueso._private.smonitor.warnings import (
 )
 from sabueso.core.deck import Deck
 from sabueso.core.errors import ArgumentError
-from sabueso.resolver import EntityResolver, FixtureUniProtClient
+from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.db import bindingdb, chembl, pdb_ccd, pdbe_kb, unichem
 
 BTS = "pdb.ligand:BTS"
@@ -124,7 +124,12 @@ def test_filtered_site_guidance_uses_only_missing_records(
         answer = protein.get(**{key: True}, ligand_deck=reopened, output="both")
         checked = table(answer, **conditions)
         assert not checked and checked.explain()["reason"] == "not_linked"
-        assert checked.explain()["next_steps"] == []
+        (entry_step,) = checked.explain()["next_steps"]
+        assert entry_step["method"] == "plan_enrichment"
+        assert entry_step["sources"] == ["RCSB PDB"]
+        assert entry_step["options"] == {"structures": list(PDB_COMPONENTS)}
+        assert entry_step["rule"] == "pdb_ligand_inventory@1"
+        assert not table(answer, endpoint="affinity").explain()["next_steps"]
         (kd,) = table(answer, endpoint="affinity")
         assert kd["molecule_ref"] == KD
         value = kd.get("normalized", kd.get("value"))
@@ -133,6 +138,182 @@ def test_filtered_site_guidance_uses_only_missing_records(
             kd["source_assertion_ids"]
             == table(readings[key], endpoint="affinity")[0]["source_assertion_ids"]
         )
+
+
+PDB_COMPONENTS = {
+    "1CI1": ["HEX"],
+    "1SUX": ["BTS", "SO4"],
+    "1TCD": [],
+    "2OMA": ["PEG", "PGE", "SO4"],
+    "2V5B": [],
+    "3Q37": [],
+    "4HHP": ["GOL", "SO4"],
+}
+
+
+@pytest.fixture(scope="module")
+def affinity_deck(protein, chosen):
+    plan = protein.plan_ligand_deck(ligand_deck=chosen, endpoint="affinity")
+    return protein.enrich_ligand_deck(
+        chosen,
+        plan=plan,
+        chembl_client=chembl.FixtureChEMBLClient(),
+        ccd_client=pdb_ccd.FixtureCCDClient(),
+    )
+
+
+def test_explicit_entry_plan_reuses_captures_and_keeps_the_kd(
+    protein, affinity_deck, tmp_path
+):
+    client = FixtureRCSBClient("temp_data/rcsb_affinity")
+    client.fetch_structures = Mock(wraps=client.fetch_structures)
+    seed = protein.enrich(structures="1SUX", rcsb_client=client)
+    original = seed.pinned_ref(), affinity_deck.snapshot_id()
+    client.fetch_structures.reset_mock()
+    options = dict(ligand_deck=affinity_deck, endpoint="affinity", site="linked")
+    before = seed.ligand_profile_table(**options)
+    why = before.explain()
+    assert why["reason"] == "not_linked" and "1 of 7" in why["summary"]
+    (step,) = why["next_steps"]
+    assert step["options"]["structures"] == [k for k in PDB_COMPONENTS if k != "1SUX"]
+    assert (
+        step["subject_ref"] == original[0]
+        and step["ligand_deck_snapshot"] == original[1]
+    )
+    plan = seed.plan_enrichment(**step["options"])
+    assert plan["acquire"] == step["options"] and not plan["blocked"]
+    client.fetch_structures.assert_not_called()
+    rich = seed.enrich(**step["options"], rcsb_client=client)
+    assert client.fetch_structures.call_count == 1
+    assert set(client.fetch_structures.call_args.args[0]) == set(PDB_COMPONENTS) - {
+        "1SUX"
+    }
+    assert original == (seed.pinned_ref(), affinity_deck.snapshot_id())
+
+    store = sab.KnowledgeStore(tmp_path / "entry_scope.sqlite")
+    reopened = store.load(store.save(rich))
+    answer = reopened.get(
+        ligand_site_links=True,
+        ligand_profiles=True,
+        ligand_deck=affinity_deck,
+        output="both",
+    )
+    for table, key in [
+        (sab.ligand_table, "ligand_site_links"),
+        (sab.ligand_profile_table, "ligand_profiles"),
+    ]:
+        rows = table(answer[key], endpoint="affinity", site="linked")
+        checked = rows.explain()
+        assert not rows and checked["reason"] == "not_linked"
+        assert "7 of 7" in checked["summary"] and not checked["next_steps"]
+        scope = checked["inputs"][0]["pdb_entry_scope"]
+        assert scope == answer[key].binding["pdb_entry_scope"]
+        assert {
+            r["pdb_id"]: r["component_ids"] for r in scope["entries"]
+        } == PDB_COMPONENTS
+        for row in scope["entries"]:
+            assert row["component_status"] == (
+                "reported" if row["component_ids"] else "stated_null"
+            )
+            facts = [
+                reopened.source_assertion_store.get(k)
+                for k in row["source_assertion_ids"]
+            ]
+            assert [f["source"]["name"] for f in facts] == ["UniProt", "RCSB PDB"]
+            assert all(
+                f["asserted_value"]["object_ref"] == "pdb:" + row["pdb_id"]
+                for f in facts
+            )
+        scope["entries"].clear()
+        assert len(rows.explain()["inputs"][0]["pdb_entry_scope"]["entries"]) == 7
+        (kd,) = table(answer[key], endpoint="affinity")
+        assert kd["molecule_ref"] == KD and kd["site_status"] == "not_linked"
+        assert kd.get("normalized", kd.get("value")).to(
+            "micromolar"
+        ).magnitude == pytest.approx(10.4)
+    assert before.explain() == why
+
+
+def test_entry_suggestions_stay_with_the_original_capture(protein, affinity_deck):
+    answer = protein.get(
+        ligand_site_links=True, ligand_deck=affinity_deck, output="both"
+    )
+    filters = dict(endpoint="Kd", site="linked")
+    repeated = sab.ligand_table([answer, answer], **filters).explain()
+    (step,) = repeated["next_steps"]
+    assert step["input_indices"] == [0, 1]
+    assert step["options"]["structures"] == list(PDB_COMPONENTS)
+    partial = protein.enrich(
+        structures="1SUX", rcsb_client=FixtureRCSBClient("temp_data/rcsb_affinity")
+    )
+    other = partial.get(
+        ligand_site_links=True, ligand_deck=affinity_deck, output="both"
+    )
+    mixed = sab.ligand_table([answer, other], **filters).explain()
+    assert not mixed["next_steps"] and "of 7" not in mixed["summary"]
+    assert [
+        sum(
+            e["component_status"] == "not_requested"
+            for e in i["pdb_entry_scope"]["entries"]
+        )
+        for i in mixed["inputs"]
+    ] == [7, 6]
+
+
+def test_missing_entry_and_failed_lookup_are_not_unrequested(protein, affinity_deck):
+    with pytest.warns(EnrichmentFailedWarning):
+        partial = protein.enrich(
+            structures=["1CI1", "2OMA", "1TCD"],
+            rcsb_client=FixtureRCSBClient("temp_data", failing={"2OMA"}),
+        )
+    rows = partial.ligand_table(ligand_deck=affinity_deck, endpoint="Kd", site="linked")
+    why = rows.explain()
+    entries = {e["pdb_id"]: e for e in why["inputs"][0]["pdb_entry_scope"]["entries"]}
+    assert entries["1CI1"]["request_status"] == "not_found"
+    assert entries["2OMA"]["request_status"] == "error"
+    assert (
+        entries["2OMA"]["component_status"]
+        == entries["1CI1"]["component_status"]
+        == "unavailable"
+    )
+    assert entries["1TCD"]["component_status"] == "stated_null"
+    assert entries["1SUX"]["component_status"] == "not_requested"
+    for step in why["next_steps"]:
+        assert not {"2OMA", "1CI1", "1TCD"}.intersection(
+            step["options"].get("structures", [])
+        )
+
+
+def test_entry_inventory_preserves_unknown_fields_and_rejects_changed_claims(protein):
+    from sabueso.core.ligand_entry_scope import inventory
+
+    class Variants(FixtureRCSBClient):
+        def fetch_structure(self, pdb_id):
+            entry, when = super().fetch_structure(pdb_id)
+            if pdb_id == "1SUX":
+                del entry["nonpolymer_entities"]
+            if pdb_id == "1TCD":
+                entry["nonpolymer_entities"] = []
+            return entry, when
+
+    captured = protein.enrich(
+        structures=["1SUX", "1TCD", "1CI1"],
+        rcsb_client=Variants("temp_data/rcsb_affinity"),
+    )
+    entries = {r["pdb_id"]: r for r in inventory(captured)["entries"]}
+    assert entries["1SUX"]["component_status"] == "not_retained"
+    assert entries["1TCD"]["component_status"] == "empty"
+    key = entries["1CI1"]["source_assertion_ids"][-1]
+    captured.source_assertion_store.get(key)["asserted_value"][
+        "ligand_investigation_inputs"
+    ]["nonpolymer_entities"] = None
+    altered = next(r for r in inventory(captured)["entries"] if r["pdb_id"] == "1CI1")
+    assert altered["component_status"] == "unverified" and not altered["component_ids"]
+    # The assertion ID alone cannot verify the original subject.
+    key = entries["1TCD"]["source_assertion_ids"][-1]
+    del captured.source_assertion_store.get(key)["subject_ref"]
+    altered = next(r for r in inventory(captured)["entries"] if r["pdb_id"] == "1TCD")
+    assert altered["component_status"] == "unverified"
 
 
 def test_affinity_supplement_and_no_repeat(protein, chosen, clients):

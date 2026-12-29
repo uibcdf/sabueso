@@ -1103,13 +1103,14 @@ for step in why["next_steps"]:
 ```
 
 These previews read local data. The [offline TcTIM example](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/affinity_sites.py)
-shows three empty selections with different explanations.
+shows how the explanation changes as the comparison grows.
 
 | Current capture | Explanation | Next action after reviewing the plan |
 | --- | --- | --- |
 | UniProt only | The relevant sources are unchecked. | Use `card = card.enrich(**step["options"])`. Repeat the question on the new Card. |
 | Assays and sites, only BTS identified | `unresolved_identity` for the single Kd. ChEMBL can identify CHEMBL567076. PDB CCD can identify GOL, HEX, PEG, PGE and SO4. | Use `ligands = card.enrich_ligand_deck(ligands, plan=plan)` on the matching Deck. |
-| The seven comparison records checked | `not_linked` within the retained site inventory. | Omit `site="linked"` to inspect the 10.4 µM Kd, its conditions and citation. |
+| The seven chemical records checked | `not_linked` among the compared site records. The summary gives the number of PDB responses available. | Inspect the proposed PDB IDs. Request their entry details explicitly if useful. |
+| All seven PDB responses retained | The six reported nonpolymer components have different identities from the ligand with a Kd. | Omit `site="linked"` to inspect the 10.4 µM Kd, its conditions and citation. |
 
 For a first Deck, review [the acquisition below](#plan-a-ligand-deck-before-fetching-records).
 For a column of answers, use `input_indices`, `subject_ref` and
@@ -1118,6 +1119,43 @@ after any change. An empty `next_steps` means there is no automatic
 suggestion. Check request gaps, conflicting identities and source limits
 before interpreting an empty table. If `why.get("filter_conflict")` is
 true, read `why["summary"]` and revise the incompatible filters first.
+
+### Which PDB entries were checked?
+
+An empty selection with `site="linked"` can hide an affinity measurement.
+First check the ligand's identity and the scope of the site comparison.
+For the same protein Card and ligand Deck, both `ligand_profile_table`
+and `ligand_table` can show the PDB coverage.
+
+```python
+rows = card.ligand_profile_table(ligand_deck=ligands, endpoint="Kd", site="linked")
+why = rows.explain()
+print(why["summary"])
+for subject in why["inputs"]:
+    scope = subject.get("pdb_entry_scope", {})
+    for entry in scope.get("entries", []):
+        print(entry["pdb_id"], entry["component_status"], entry["component_ids"])
+
+for step in why["next_steps"]:
+    if "structures" in step["options"]:
+        plan = card.plan_enrichment(**step["options"])
+        print(plan["acquire"], plan["blocked"])
+```
+
+The preview uses retained records only. For example, after reading 1SUX
+and checking the chemical identities, six of the seven UniProt-listed
+entries remain to be requested. After reviewing the plan, use
+`card = card.enrich(**step["options"])` for that step and repeat the
+question. Check new chemical records if the entry inventory grows.
+
+Each entry lists its supporting `source_assertion_ids`. A response
+can supply codes (`reported`), a null field (`stated_null`) or an empty
+list (`empty`). An older capture may lack that original field
+(`not_retained`). For `unavailable`, inspect `request_status` to distinguish
+a failed lookup from a missing record. Only `not_requested` entries
+are suggested. A compromised or ambiguous record is `unverified`.
+The codes cover all listed nonpolymer components, including additives.
+Their presence alone establishes neither a contact nor an assay site.
 
 ### Plan a ligand Deck before fetching records
 
@@ -1560,8 +1598,9 @@ reporting IC50 = 33 µM.
 For methylbrevifolin carboxylate (CHEMBL567076), ChEMBL 37 records
 Kd = 10.4 µM and IC50 = 6.5 µM in different assays. The
 [publication](https://pubmed.ncbi.nlm.nih.gov/19733070/) describes a
-docking model. The retained structural records have no linked site for
-this compound. The discussion of the articles here is a separate reading.
+docking model. The [entry check](#which-pdb-entries-were-checked) found
+no matching nonpolymer component in the seven P52270 deposits.
+The discussion of the articles here is a separate reading.
 Sabueso does not mine the text automatically.
 
 ## What effects are reported for changes and ligands?

@@ -280,6 +280,9 @@ def _selection(name, answers, filters, count):
         "reason": None,
         "suggestions": {},
     }
+    for item, answer in zip(inputs, answers, strict=True):
+        if scope := (answer.binding or {}).get("pdb_entry_scope"):
+            item["pdb_entry_scope"] = deepcopy(scope)
     if count:
         noun = "row" if count == 1 else "rows"
         result["summary"] = f"Matched {count} {noun} in this reading."

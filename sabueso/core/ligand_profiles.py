@@ -389,6 +389,7 @@ def read(card, pin, readings, *, cite):
         coverage=coverage + deposits.coverage,
         binding={
             "ligand_deck_snapshot": report["ligand_deck_snapshot"],
+            "pdb_entry_scope": readings.pdb_inventory(card, pin) if cite else None,
             "gaps": gaps,
             "conflicting_refs": conflicts,
             "target_selection_rule": report["target_selection"]["rule"],

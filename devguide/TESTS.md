@@ -116,6 +116,12 @@ acquisition, with BTS retained, after a failed batch and on reopening.
 Require the exact record lists, no repeat of checked components and
 unchanged Card and Deck pins. Include excluded sources, label mismatches,
 competing identities and repeated native copies.
+For PDB coverage, verify both tables on the initial, single-entry and
+all-entry captures. Include a failed request, a missing fixture, legacy
+field omission, null and empty collections, altered support, repeated
+and mixed subjects, and a reopened Card and Deck. Use the
+[public P52270 control](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries).
+Run the fixture, registry and deposited measurement checks with it.
 
 ## Compact protein tables
 

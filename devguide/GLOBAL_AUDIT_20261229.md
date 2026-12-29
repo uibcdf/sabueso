@@ -66,6 +66,110 @@ different questions from equilibrium affinity.
   is empty. For the 257 PubChem gaps use `plan_enrichment(pubchem_cid=True)`
   on the compound of interest before requesting acquisition.
 
+## All seven PDB entries
+
+The initial comparison used the PDBe-KB aggregate and RCSB contacts
+from 1SUX. On 2026-12-29 the [UniProt entry](https://www.uniprot.org/uniprotkb/P52270/entry)
+(version 121) returned the same seven PDB accessions as the frozen
+version 120. Sabueso retrieved the seven RCSB entries, PDBe-KB ligand
+sites and six CCD records and replayed the capture with sockets blocked.
+The six standard InChIKeys matched the retained CCD keys.
+
+| Entry | Revision | Nonpolymer component IDs in RCSB | Entry affinity annotation |
+| --- | --- | --- | --- |
+| [1CI1](https://www.rcsb.org/structure/1CI1) | 1.4 | HEX | null |
+| [1SUX](https://www.rcsb.org/structure/1SUX) | 1.4 | BTS, SO4 | BindingDB IC50 for BTS, 33 µM |
+| [1TCD](https://www.rcsb.org/structure/1TCD) | 1.4 | null | null |
+| [2OMA](https://www.rcsb.org/structure/2OMA) | 1.2 | PEG, PGE, SO4 | null |
+| [2V5B](https://www.rcsb.org/structure/2V5B) | 1.5 | null | null |
+| [3Q37](https://www.rcsb.org/structure/3Q37) | 1.3 | null | null |
+| [4HHP](https://www.rcsb.org/structure/4HHP) | 1.2 | GOL, SO4 | null |
+
+Run `python examples/user_journeys/affinity_sites.py` offline. It
+checks the six components against CHEMBL567076 after reopening the
+Card and ligand Deck. The [fixture notice](../temp_data/NOTICE.md#rcsb-entry-measurements)
+distinguishes the additional five responses from the prior 1SUX and
+1TCD captures. An older fixture directory lacks 1CI1. Its missing
+record says nothing about the public deposit.
+
+The complete standard key for [CHEMBL567076](https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL567076)
+is `JNWDNAASYHRXMG-UHFFFAOYSA-N`. None of the six CCD records states
+this key. The [original article](https://pubmed.ncbi.nlm.nih.gov/19733070/)
+reports a docking model. This manual observation supplies no deposited
+contact. The comparison covers the retained nonpolymer fields, independently
+of polymer modifications, ligands in other systems or text-only claims.
+A null field cannot exclude binding.
+
+To repeat the full panel on the frozen inputs, run this from the checkout.
+
+```python
+from pathlib import Path
+from examples.user_journeys.tctim_ligands import capture, coverage
+from sabueso.resolver import FixtureRCSBClient
+
+root = Path("temp_data")
+card, deck, initial = capture(root)
+before = coverage(card.ligand_report(deck), initial, deck)
+rows = card.ligand_profile_table(ligand_deck=deck, endpoint="affinity", site="linked")
+(step,) = rows.explain()["next_steps"]
+plan = card.plan_enrichment(**step["options"])
+assert len(plan["acquire"]["structures"]) == 6 and not plan["blocked"]
+rich = card.enrich(
+    **step["options"], rcsb_client=FixtureRCSBClient(root / "rcsb_affinity")
+)
+reading = rich.get(ligand_site_links=True, ligand_deck=deck, output="both")
+assert before == coverage(rich.ligand_report(deck), reading, deck)
+```
+
+The same panel was also checked using the fresh UniProt, RCSB and
+PDBe-KB replies with the frozen assay and chemical records. Both
+comparisons retained the original 510 rows, 257 identities and the
+two linked IC50 rows on one compound. The entry annotation referring
+to BindingDB is displayed separately from the direct measurements.
+
+## IC50 readings and their original articles
+
+The 37 equality rows cover 20 identities and four PubMed articles.
+Leave the single lower bound out of this comparison. Using the same
+`card` and `deck` as above, compare the complete chemical anchor,
+PMID, value and unit together. All 37 values here use nM.
+
+```python
+from collections import defaultdict
+
+rows = card.ligand_table(ligand_deck=deck, endpoint="IC50")
+exact = [r for r in rows if r["relation"] == "="]
+pairs = defaultdict(list)
+for r in exact:
+    assert r["identity_status"] == "anchored" and r["pubmed"]
+    key = (r["anchors"], r["pubmed"], r["value"], r["units"])
+    pairs[key].append(r)
+shared = [
+    group
+    for group in pairs.values()
+    if {r["source"] for r in group} == {"ChEMBL", "BindingDB"}
+]
+print(len(exact), len({r["pubmed"] for r in exact}), len(shared))
+```
+
+Fifteen pairs agree on all four fields. Each pair has one ChEMBL and
+one BindingDB record. The other seven records have no such counterpart.
+Sabueso retains the 37 original groups. A match on these fields alone
+cannot prove a duplicate or an independent replication.
+
+In [PMID 35189560](https://pubmed.ncbi.nlm.nih.gov/35189560/), two
+further values agree across sources but the complete chemical keys differ.
+At 11 µM the records are CHEMBL5172018 and BindingDB 50597994. At 13 µM
+they are CHEMBL5198783 and BindingDB 50597991. Review the tested forms
+in the original source before drawing conclusions about either pair.
+
+The 20 ChEMBL rows identify seven assays with descriptions. All seven
+`assay_parameters` lists are empty in the [frozen response](../temp_data/chembl/CHEMBL5834.json).
+The 17 BindingDB rows in this capture lack assay IDs and descriptions.
+These fields cannot establish comparable conditions across articles.
+Read the original statements through `card.ligand_report(deck)` before
+deciding which results to compare.
+
 ## Additional public checks
 
 These checks used public IDs with explicit requests. The frozen capture
@@ -126,10 +230,10 @@ above.
    Use the existing ligand table and detailed property answers. The
    example supplies an inspectable baseline without adding another
    public report method.
-2. **Prioritize the Kd case.** Check the site coverage of the remaining
-   P52270 deposits for CHEMBL567076 with a bounded, explicit plan. Show
-   which deposits and forms were checked. Success means a supported
-   link or a precise account of the remaining gap.
+2. **Make the scope of a missing link visible.** The [Kd follow-up](#all-seven-pdb-entries)
+   now shows which deposits and forms were checked. The [IC50 comparison](#ic50-readings-and-their-original-articles)
+   identifies two cases for reviewing the tested forms in the original
+   article before comparing assay conditions.
 3. **Stop routine expansion of the property list.** Revisit the six
    recommended Sangster candidates if experimental partition evidence
    becomes a priority. A source reader should preserve qualified raw

@@ -15,9 +15,11 @@ The Caco-2 annotation of −4.41 lacks an explicit unit and stays raw.
 A socket-blocked replay reproduced the public records and observations.
 
 The [TcTIM audit](GLOBAL_AUDIT_20261229.md) found 257 anchored tested
-identities, one with a Kd and another with a site link. Review the exact
-Kd ligand across the remaining P52270 deposits before extending the
-property list. The [additional source review](pending_proposals/compound_properties.md#additional-source-decisions)
+identities, one with a Kd and another with a site link. The
+[seven-entry check](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries)
+repeated that result with the complete PDB list from UniProt versions
+120 and 121. The two ligand tables now report the entry scope and can
+preview just the remaining IDs. The [additional source review](pending_proposals/compound_properties.md#additional-source-decisions)
 records the decision for each of the three candidates.
 
 ## Liver microsomal clearance

@@ -30,9 +30,13 @@ means with standard errors from lower bounds. [OpenADMET clearance](CHECKPOINT.m
 keeps the original three liver microsome preparations and the reported
 normalization. The [last set](SOURCE_ACCESS.md#transport-and-free-fractions)
 covers Caco-2 and the free fraction in three mouse preparations.
-Pause routine expansion. The [TcTIM audit](GLOBAL_AUDIT_20261229.md)
-prioritizes the gap between the single Kd and the structural coverage
-for its exact ligand. Keep metabolic half-life dependent on its own source.
+Pause routine expansion. The [seven-entry check](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries)
+found no matching deposited component for the Kd ligand. The
+[IC50 review](GLOBAL_AUDIT_20261229.md#ic50-readings-and-their-original-articles)
+found two values reported for different chemical keys in the same
+article across sources. Next check the original tested forms and
+the availability of structured assay conditions for those records.
+Keep repeated measurements, shared publications and assay differences visible.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

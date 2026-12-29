@@ -173,6 +173,19 @@ def _project_ligands(name, reading, project, *, explain_empty=None, **filters):
                 "unresolved_identity": "The selected observations lack a complete chemical identity comparison.",
                 "mixed_coverage": "Site support differs across the selected observations.",
             }.get(status, f"The captured site status is {status}.")
+            if status == "not_linked" and len({_scope(a) for a in answers}) == 1:
+                scope = (answers[0].binding or {}).get("pdb_entry_scope")
+                if scope:
+                    entries = scope["entries"]
+                    checked = sum(
+                        row["component_status"] in {"reported", "empty", "stated_null"}
+                        for row in entries
+                    )
+                    noun = "entry" if len(entries) == 1 else "entries"
+                    summary += (
+                        f" RCSB component responses are available for {checked} of "
+                        f"{len(entries)} UniProt-listed PDB {noun}."
+                    )
             result.update(
                 reason=status,
                 summary=summary,

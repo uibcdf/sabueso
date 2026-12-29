@@ -220,6 +220,7 @@ def read(card, pin, readings, *, cite):
     eligible = {ref for ref in eligible if is_ligand_ref(ref)}
     binding = {
         "ligand_deck_snapshot": report["ligand_deck_snapshot"],
+        "pdb_entry_scope": readings.pdb_inventory(card, pin) if cite else None,
         # A site record can also be a tested form. Keep its independent
         # support even when no chemical bridge has been established yet.
         "site_record_assertions": {

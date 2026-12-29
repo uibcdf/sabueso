@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Show PDB entry coverage with ligand site comparisons (2026-12-29)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+`pdb_ligand_inventory@1` reads verified UniProt associations and
+RCSB nonpolymer inputs for the same protein and entry. Keep an
+explicit null, an empty collection, missing input and an unsuccessful
+request distinct. The [inventory](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries)
+describes the PDB response scope independently of chemical matching,
+site support and measurement attribution. Keep the original Card,
+source statements, ligand comparison rule and stored data unchanged.
+
+For a single captured subject, an empty linked-site selection with
+`not_linked` can suggest `card.plan_enrichment` with just the unrequested
+PDB IDs. An explicit request is needed to acquire the entries. Keep the
+chemical plan first, preserve input indices on repeated subjects and
+avoid attributing a combined empty result to any one of several
+independent captures. A source failure remains a recorded gap.
+
 ## Stop the compound expansion after measuring coverage (2026-12-29)
 
 Use [one shared reading](SOURCE_ACCESS.md#transport-and-free-fractions)

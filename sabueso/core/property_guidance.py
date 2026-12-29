@@ -74,7 +74,7 @@ def _source_step(answer, filters):
     }
 
 
-def _step(answer, filters):
+def _step(answer, filters, *, check_entries=False):
     if answer.status in {"not_applicable", "ambiguous", "unassigned", "conflicting"}:
         return None
     if answer.property_name in {"ligand_profiles", "ligand_site_links"}:
@@ -83,6 +83,22 @@ def _step(answer, filters):
         step = identity_step(answer, filters)
         if step:
             return step
+        if check_entries:
+            scope = (answer.binding or {}).get("pdb_entry_scope") or {}
+            ids = [
+                e["pdb_id"]
+                for e in scope.get("entries", ())
+                if e["component_status"] == "not_requested"
+            ]
+            if ids:
+                noun = "entry" if len(ids) == 1 else "entries"
+                return {
+                    "rule": scope["rule"],
+                    "method": "plan_enrichment",
+                    "options": {"structures": ids},
+                    "sources": ["RCSB PDB"],
+                    "summary": f"Use card.plan_enrichment to preview {len(ids)} unchecked PDB {noun}.",
+                }
     return _source_step(answer, filters)
 
 
@@ -100,7 +116,13 @@ def next_steps(answers, filters, reason):
     steps = []
     for indices in groups.values():
         answer = answers[indices[0]]
-        if step := _step(answer, filters):
+        check_entries = (
+            reason == "not_linked"
+            and filters.get("site") == "linked"
+            and len(groups) == 1
+            and len(indices) == len(answers)
+        )
+        if step := _step(answer, filters, check_entries=check_entries):
             steps.append(
                 {
                     "rule": RULE,

@@ -16,6 +16,8 @@ complete this set. [Three candidates](pending_proposals/compound_properties.md#a
 remain deferred. The [TcTIM coverage audit](GLOBAL_AUDIT_20261229.md)
 counts supported identities, affinities, sites and descriptors and
 checks the [compound readers](SOURCE_ACCESS.md#compound-observations).
+The [PDB inventory](GLOBAL_AUDIT_20261229.md#all-seven-pdb-entries)
+accounts for every P52270 entry and its nonpolymer scope.
 The [December 11 audit](GLOBAL_AUDIT_20261211.md) records the earlier baseline.
 
 Work on Forgejo `main` in `MolI_dev@3.14`. Start with the

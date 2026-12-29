@@ -90,10 +90,24 @@ credits [BindingDB](https://www.bindingdb.org/rwd/bind/info.jsp).
 The annotation in [1TCD](https://www.rcsb.org/structure/1TCD) is null.
 Earlier projections, the archive headers and the coordinates stay unchanged.
 
+On 2026-12-29 UTC the same API returned the seven PDB entries listed
+by UniProt P52270 in one batch. The five additional files below retain
+each complete decoded entry with sorted keys, compact UTF-8 encoding
+and a final newline. Each of these five has a null binding-affinity
+field. 1TCD, 2V5B and 3Q37 have null nonpolymer lists. The two prior
+files remain in use. Their component sets and entry revisions agree
+with the new responses. Preserve the older incomplete fixture directory
+for testing missing entry responses.
+
 | File | Bytes | SHA-256 |
 | --- | --- | --- |
 | `rcsb_affinity/rcsb/1SUX.json` | 27543 | `ce3e2a36ebc428632cb9b5927123d9d27165fbe1ba8203cfe5014094b4891682` |
 | `rcsb_affinity/rcsb/1TCD.json` | 17758 | `f4db2ecdc2f47f170258ac6090c01432c17b49c309b72c788993c2d28c44c413` |
+| `rcsb_affinity/rcsb/1CI1.json` | 22707 | `2c58206de19e4cd0914441504221fedc6f75f9ea66ceffc854377d97ef2ac343` |
+| `rcsb_affinity/rcsb/2OMA.json` | 32505 | `8d5b7f5e9ce9d8b4286eced3ca5c48ad5bb5ae6fa5704d5a4ab8bd065d0836d5` |
+| `rcsb_affinity/rcsb/2V5B.json` | 11146 | `7bc56b89f8a257a347f87a52f6aad6fc44e461791c7d8c9cc4279c5a2ae383e0` |
+| `rcsb_affinity/rcsb/3Q37.json` | 30088 | `2062187b42a868713b4125e0fe7c2b17138f3039047b31129149c6d6949d53eb` |
+| `rcsb_affinity/rcsb/4HHP.json` | 19956 | `713e34f654b2c6dca75ca7f131e033816fbcce453d3cd49e44c7d9117d48c2a9` |
 
 ## UniProt reference for SIGNOR activity statements
 
@@ -371,6 +385,7 @@ input rights and publication/software grants remain separate. See
 | `ionization/pubchem/5578.json`, `ionization/pubchem/structures.json` | [Trimethoprim pKa control](#trimethoprim-pka-control) | PubChem PUG REST | 2026-12-29 UTC | NLM public domain policy for identifiers and calculated properties |
 | `partition_distribution/LOGD_DATABASE_AUG24.csv` | [Experimental octanol/water readings](#experimental-octanolwater-readings-and-compound-identities) | 2024-08-04 | 2026-12-28 UTC | CC BY 4.0, Bertsch and colleagues |
 | `partition_distribution/pubchem/243.json`, `partition_distribution/pubchem/3672.json`, `partition_distribution/pubchem/structures.json` | [Compound identities](#experimental-octanolwater-readings-and-compound-identities) | PubChem PUG REST | 2026-12-28 UTC | NLM public domain policy for identifiers and calculated properties |
+| `rcsb_affinity/rcsb/1CI1.json`, `rcsb_affinity/rcsb/2OMA.json`, `rcsb_affinity/rcsb/2V5B.json`, `rcsb_affinity/rcsb/3Q37.json`, `rcsb_affinity/rcsb/4HHP.json` | [P52270 entry components](#rcsb-entry-measurements) | 1.4, 1.2, 1.5, 1.3, 1.2 respectively | 2026-12-29 UTC | CC0 1.0 for RCSB API data, credit RCSB PDB, wwPDB and depositors |
 | `rcsb_affinity/rcsb/1SUX.json`, `rcsb_affinity/rcsb/1TCD.json` | [RCSB entry measurements](#rcsb-entry-measurements) | 1.4 for both | 2026-12-28 UTC | CC0 1.0 for RCSB API data, credit RCSB PDB, wwPDB, depositors and BindingDB for the BTS annotation |
 | `signor/uniprot/P31749.json` | [UniProt reference for SIGNOR activity statements](#uniprot-reference-for-signor-activity-statements) | Entry 275, sequence 2 | 2026-12-28 UTC | CC BY 4.0, UniProt Consortium |
 | `rcsb_ligand_limits/rcsb/4W55.json`, `rcsb_ligand_limits/rcsb/1U19.json` | [Deposited ligand limits](#deposited-ligand-limits), RCSB GraphQL entries | 4W55 1.6, 1U19 2.2 | 2026-12-27 UTC | CC0 1.0, RCSB PDB, wwPDB and depositors |
