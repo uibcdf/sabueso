@@ -1809,6 +1809,14 @@ PROPERTIES = {
         client_option="partition_client",
         direct=True,
     ),
+    "pka": Property(
+        partial(partition.read, key="pka"),
+        "Reported pKa values by source row, with original acid/base labels and reference codes.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.pka(partition_client=client)",
+        client_option="partition_client",
+        direct=True,
+    ),
     "molar_solubility": Property(
         partial(solubility, molar=True),
         "Source-derived solute concentrations in mole per liter with original conditions and citations.",

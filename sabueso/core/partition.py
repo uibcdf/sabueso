@@ -175,6 +175,33 @@ def shared_readings(client):
     return PartitionReadings(client) if client is not None else None
 
 
+def _pka_reporting(values):
+    """Index literal repetitions for display without assigning measurement identity."""
+    groups = {}
+    missing = []
+    for index, row in enumerate(values):
+        key = (row["reported_value"], row["type"], row["reference_codes"])
+        group = groups.setdefault(
+            key,
+            {
+                "reported_value": row["reported_value"],
+                "type": row["type"],
+                "reference_codes": row["reference_codes"],
+                "rows": [],
+                "item_indices": [],
+            },
+        )
+        group["rows"].append(row["row"])
+        group["item_indices"].append(index)
+        if not row["reference_codes"]:
+            missing.append(row["row"])
+    return {
+        "rule": "partition_pka_reporting@1",
+        "groups": list(groups.values()),
+        "missing_reference_rows": missing,
+    }
+
+
 def read(card, pin, *, key, cite, client=None, conditions=None):
     from .molecular_properties import PropertyAnswer, _citations, _pubchem_cid
 
@@ -216,6 +243,8 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
         values.append(item)
         store[fact["id"]] = fact
         support[fact["id"]] = [i]
+    if key == "pka" and values:
+        scope["reporting"] = _pka_reporting(values)
     status = scope["status"]
     if status == "complete":
         status = "known" if values else "not_stated"

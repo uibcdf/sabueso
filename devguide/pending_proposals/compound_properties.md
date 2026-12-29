@@ -16,8 +16,8 @@ checked public SMILES against PubChem.
 | What descriptors are reported? | `molecular_formula`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `rotatable_bonds` and `aromatic_rings` depend on the retained providers. Keep method-specific counts. Mass and area use PyUnitWizard. |
 | How lipophilic? | `logp` preserves each reported method and its citations. [ChEMBL](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions) calculates ALogP for the parent. [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/glossary) calculates XLogP. The vincristine example retains 3.52 and 2.8 separately. Neither supplies measured logD at a specified pH. |
 | How soluble? | `solubility` reads measured solute mole fractions. `molar_solubility` reads the concentration derived by [BigSolDB 2.0](https://zenodo.org/records/15094979) with solvent densities. Both need a supported CID and a snapshot. The original `LogS(mol/L)` is available through the [source reader](../../sabueso/tools/db/bigsoldb.py). Specify the basis before comparing logarithms. |
-| Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH and logPN and logPI by species. It retains reference codes and blank fields. |
-| What remains open? | A general getter for pKa, intrinsic or kinetic solubility and compound stability remains open. The protein stability sources address a different subject. |
+| Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH, logPN and logPI by species and every reported pKa. It retains reference codes and blank fields. |
+| What remains open? | Step-specific dissociation constants, intrinsic or kinetic solubility and compound stability require further source work. The protein stability sources address a different subject. |
 
 The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
 103 rows, 14 distinct solvent labels and nine publication identifiers.
@@ -55,6 +55,32 @@ both pH and logD as `7.40`. Row 51 gives `1,13.26` for the logD reference.
 Retain both exactly as published. Their intended interpretation has not
 been independently established.
 
+### Ionization controls
+
+The [pKa reader](../DECISIONS.md#preserve-reported-pka-occurrences-2026-12-28)
+keeps all 297 occurrences. Ibuprofen rows 30 and 139–141 give 4.91
+and 5.2 respectively under the same codes `1,6,16`. For trimethoprim
+the SMILES and 7.12 match across four rows. Row 63 says `Acid` and
+lists `1,6,7,14`. Rows 67–69 say `Base` with an empty reference field.
+Preserve the different labels without assigning the dissociating
+species or treating repeated values as independent measurements.
+
+For SAMPL7 1.1, joining the three [public tables](#reproduce-the-source-checks)
+on the exact challenge ID links all 22 measurements to experimental
+IDs 11–32 and the corresponding `_micro000` inputs. The
+[logP input](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/logP/README.md)
+identifies that challenge form. The pKa species remains unspecified.
+Twenty rows supply numbers and a separate error of unspecified kind in
+the CSV. SM28 (14) and SM33 (19) have strict lower bounds `>12` and
+blank errors.
+
+On 2026-12-28 five public input strings were checked with PubChem PUG REST
+`compound/smiles/{encoded_smiles}/cids/JSON`. SM26 and SM41 returned
+14947392 and 86799056 respectively. SM28, SM33 and SM30 returned zero.
+This leaves both bounds without an assigned CID. Recheck identity and
+the meaning of the errors before adding a source. Preserve challenge IDs,
+original inequalities and missing errors even where identity is unresolved.
+
 ### Existing providers
 
 - [ChEMBL's compound FAQ](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions)
@@ -86,7 +112,7 @@ been independently established.
 | Source and depth of review | What to retain before exposing a getter |
 | --- | --- |
 | [IUPAC Digitized pKa v2.4a](https://github.com/IUPAC/Dissociation-Constants) · header and documentation | Retain `unique_ID`, original names, structure translation, `pka_type`, dissociation step, species, acidity label, explicit bounds, `T`, `original_T`, cosolvent, pressure, method code, assessment, remarks and reference. Keep pKaH, pKa and pKb distinct. Verify the structures and resolve the code tables. Quality categories remain qualitative. Use a versioned opt-in input subject to CC BY-NC 4.0 and the specified attribution. |
-| [SAMPL7](https://github.com/samplchallenges/SAMPL7/blob/master/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) · full experimental CSV | 22 labels with logP and logD at pH 7.4 and separate error columns. Two pKa values carry a lower bound. Recover the challenge structures and the meaning of each error. Preserve buffer stability as a percentage with time unknown unless the protocol supplies it. Keep intrinsic solubility and permeability separate. |
+| [SAMPL7 1.1](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) · experimental CSV and identifiers | Keep the [ionization controls](#ionization-controls), logP, logD at pH 7.4 and separate error columns. Preserve buffer stability as a percentage with time unknown unless the protocol supplies it. Keep intrinsic solubility and permeability separate. |
 | [OpenADMET ExpansionRx](https://zenodo.org/records/21504733) · full raw CSV | 7,618 molecule labels. Kinetic solubility has 121 upper bounds and four lower bounds. LogD has 22 lower bounds. Retain those bounds and incomplete rows. The CSV has no pH column. Bind any protocol separately. Separate human, mouse and rat microsomal clearance and keep the original unit basis. |
 | [MixtureSolDB v3](https://zenodo.org/records/18660057) · metadata and column definitions | Store both solvent identities in order, their initial fractions, mole or mass basis, temperature, solute and article. A pure-water filter cannot silently include a water-containing mixture. Validate the full CSV and companion solvent tables before use. |
 | [SangsterLogP](https://www.nature.com/articles/s41597-026-07357-2) · methods and [workbook metadata](https://zenodo.org/records/19387551) | Inspect workbook rows for original observations, curated logP, corrections derived from logD and reference support. Preserve each processing stage. A predictor's dispersion cannot supply experimental uncertainty. |
@@ -111,7 +137,9 @@ in the native record.
 | Public file | SHA-256 |
 | --- | --- |
 | [LOGD_DATABASE_AUG24.csv](https://zenodo.org/records/13208946/files/LOGD_DATABASE_AUG24.csv?download=1) | `59a59269a4c4fd525525bbe2b8026e6d61abad894fcb6ed1b581e98189c2d0b7` |
-| [Experimental_Properties_of_SAMPL7_Compounds.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/master/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) | `c45684d72dc095b2d999d98f5035849c80ae3ccf75c083d763e20a1015cb4121` |
+| [Experimental_Properties_of_SAMPL7_Compounds.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) | `c45684d72dc095b2d999d98f5035849c80ae3ccf75c083d763e20a1015cb4121` |
+| [experimental_ID_and_SAMPL7_molecule_ID_table.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/experimental_data/experimental_ID_and_SAMPL7_molecule_ID_table.csv) | `519195d86dd4024f8faf6a0e8fe2275c719cf147c7bcf984b923384b3fd24a49` |
+| [molecule_ID_and_SMILES.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/logP/molecule_ID_and_SMILES.csv) | `69b568a074fdd6be32e4bc17760e95bedad24610ae9816743a6ee8e82ef4b840` |
 | [expansion_data_raw.csv](https://zenodo.org/records/21504733/files/expansion_data_raw.csv?download=1) | `f674ec74cca1146bc386f832a32d4b8d921d3c312f92cb436cc005901c724a3c` |
 
 The Zenodo deposits above declare CC BY 4.0 for the reviewed datasets
@@ -126,10 +154,10 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
    [Regression controls](../../tests/core/test_partition_distribution_offline.py)
    cover native row identity, matching graph and CID, ambiguous replies,
    unknown methods, file integrity and original rows.
-2. Implemented logD selection and separate logPN and logPI readings.
-   Next assess pKa with explicit species, dissociation step, method,
-   temperature, original reference and bounds. Preserve unknowns.
-3. Check the same measurement contract with SAMPL7 errors and OpenADMET
+2. Implemented logD selection, separate logPN and logPI readings and
+   row-level pKa with explicit unknowns and preserved reference codes.
+3. Extend solubility with distinct definitions, original units, missing
+   values and bounds. Check the measurement contract with SAMPL7 errors and OpenADMET
    bounds. Use distinct readers for ionization and stability. Add the
    optional IUPAC source only after the use profile and attribution checks.
 4. As each source qualifies, expose the property through the census,

@@ -178,6 +178,11 @@ def _molecule(name, definition, info):
         )
         if name == "logd":
             info["optional_inputs"].append("ph")
+        elif name == "pka":
+            info["requirements"].append(
+                "Read each source row separately. The deposit leaves the species, "
+                "dissociation step, method and temperature unspecified. The pH filter applies only to logD."
+            )
         info["direct_sources"].extend(("PubChem", SOURCE))
         return [SOURCE]
     if definition.client_option:

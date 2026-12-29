@@ -158,7 +158,158 @@ def test_deck_shares_one_release_and_only_asks_for_matching_source_strings(card,
         10,
         8,
     ]
+    first, second, third = q.small_molecules.pka(output="both")
+    assert first.value == third.value and first.sources == third.sources
+    assert [r["row"] for r in second.value] == [239, 240, 241, 242, 243]
+    assert {r["reported_value"] for r in second.value} == {"4.2"}
+    assert len(second.coverage[0]["reporting"]["groups"]) == 1
     assert calls == ["release", IBUPROFEN, "C1=CC=C(C=C1)C(=O)O"]
+
+
+def test_pka_is_independent_of_logd_and_partition_conditions(card, client):
+    original = card.to_dict()
+    q = card.query(partition_client=client)
+    result = q.get(
+        pka=True, logd=True, partition_coefficients=True, ph=7.4, output="both"
+    )
+    answer = result["pka"]
+    assert answer.status == "known" and answer.value == q.small_molecules.pka()
+    assert answer.sources == card.small_molecules.pka(
+        partition_client=client, output="source"
+    )
+    assert len(result["logd"].value) == 2
+    assert "selection" not in answer.coverage[0]
+    assert [r["row"] for r in answer.value] == [30, 139, 140, 141]
+    assert [
+        puw.get_value(r["value"], to_unit="dimensionless") for r in answer.value
+    ] == [4.91, 5.2, 5.2, 5.2]
+    assert all(
+        r["type"] == "Acid" and r["reference_codes"] == "1,6,16" for r in answer.value
+    )
+    for r in answer.value:
+        assert r["endpoint"] == "pKa" and not {
+            "phases",
+            "ph",
+            "reported_ph",
+        }.intersection(r)
+        for k in (
+            "species",
+            "step",
+            "site",
+            "method",
+            "solvent",
+            "ionic_strength",
+            "temperature",
+            "uncertainty",
+            "form",
+            "relation",
+        ):
+            assert r[k] is None
+    assert len({s.assertion_id for s in answer.sources}) == 4
+    assert {s.assertion_id for s in answer.sources}.isdisjoint(
+        s.assertion_id
+        for k in ("logd", "partition_coefficients")
+        for s in result[k].sources
+    )
+    for i, s in enumerate(answer.sources):
+        assert s.locator == [table.FILENAME, answer.value[i]["row"], "pKa"]
+        assert s.item_indices == (i,) and table.SHA256 in s.capture_ref
+    report = answer.coverage[0]["reporting"]
+    assert report["rule"] == "partition_pka_reporting@1"
+    assert [g["item_indices"] for g in report["groups"]] == [[0], [1, 2, 3]]
+    assert report["groups"][1]["rows"] == [139, 140, 141]
+    assert "4.91, 5.2" in answer.explain()["summary"]
+    assert "Repeated" in answer.explain()["summary"]
+    assert q.get(logd=True, pka=True, ph=12, output="both")["pka"] == answer
+    report["groups"].clear()
+    assert len(q.get(pka=True, output="both").coverage[0]["reporting"]["groups"]) == 2
+    assert card.to_dict() == original
+
+
+def test_pka_label_disagreement_and_empty_codes_survive_direct_lookup_and_reopening():
+    pc = pubchem.FixturePubChemClient("temp_data/ionization", retrieved_at="2026-12-29")
+    client = pd.SnapshotPartitionClient(CSV, pubchem_client=pc)
+    card = sab.get_card("pubchem:5578", pubchem_client=pc, unichem=False)
+    (step,) = card.get(pka=True, output="both").explain()["next_steps"]
+    assert step["required_inputs"] == ["partition_client"]
+    reopened = Card.from_dict(card.to_dict(), expected_ref=card.pinned_ref())
+    answer = reopened.get(**step["options"], partition_client=client)
+    (direct,) = sab.get(
+        "smiles:COc1cc(Cc2cnc(N)nc2N)cc(OC)c1OC",
+        pka=True,
+        output="both",
+        pubchem_client=pc,
+        partition_client=client,
+    )
+    assert direct.value == answer.value and direct.sources == answer.sources
+    assert [r["reported_value"] for r in answer.value] == ["7.12"] * 4
+    assert [r["type"] for r in answer.value] == ["Acid", "Base", "Base", "Base"]
+    assert [r["reference_codes"] for r in answer.value] == [
+        "1,6,7,14",
+        None,
+        None,
+        None,
+    ]
+    report = answer.coverage[0]["reporting"]
+    assert report["missing_reference_rows"] == [67, 68, 69]
+    assert [g["rows"] for g in report["groups"]] == [[63], [67, 68, 69]]
+    assert all(r["species"] is r["step"] is None for r in answer.value)
+    assert len(answer.sources) == 4
+    assert "Acid, Base" in answer.explain()["summary"]
+    assert "67, 68, 69" in answer.explain()["summary"]
+    assert answer.explain() == direct.explain()
+
+
+def test_pka_matching_source_row_and_census(card, client):
+    info = card.describe_property("pka")
+    assert info["direct"] and info["client"] == "partition_client"
+    assert not info["optional_inputs"]
+    assert "pka" in card.small_molecules.list_properties()
+    assert card.get(pka=True) is None and sab.get(SMILES, pka=True) == [None]
+    record = pd.get_records(client=client)
+    for i, row in enumerate(record["record"], 1):
+        assertion = table.map_reading(record, i, "pKa")
+        r = assertion["asserted_value"]
+        assert assertion["field_path"] == "properties.physchem.pka"
+        assert assertion["source_metadata"]["original"] == row
+        assert r["value"] == {"value": float(row["pKa"]), "unit": "dimensionless"}
+        assert r["reference_codes"] == (row["ref pKa"] or None)
+        assert r["method"] is None
+    bad = CSV.read_bytes().replace(b",4.91,", b",NaN,", 1)
+    with pytest.raises(ConnectorError):
+        table.parse(bad)
+
+
+def test_pka_repeated_native_molecule_matches_the_same_supported_card(
+    tmp_path, card, pc, client
+):
+    msm = pytest.importorskip("molsysmt")
+    chem = pytest.importorskip("rdkit.Chem")
+    path = tmp_path / "ibuprofen.sdf"
+    with chem.SDWriter(str(path)) as writer:
+        writer.write(chem.AddHs(chem.MolFromSmiles(IBUPROFEN)))
+    model = msm.convert(str(path))
+    reference = card.get(pka=True, partition_client=client, output="both")
+    options = dict(
+        selection=[0, 0],
+        pka=True,
+        partition_client=client,
+        output="both",
+        return_indices=True,
+    )
+    for indices, answers in (
+        sab.get(model, pubchem_client=pc, **options),
+        Deck([card]).get(molecular_system=model, **options),
+    ):
+        assert indices == [0, 0]
+        for answer in answers:
+            assert (
+                answer.value == reference.value and answer.sources == reference.sources
+            )
+            assert answer.binding["partition_identity"]["card"]["cid"] == "3672"
+            assert answer.binding["molecule_index"] == 0
+        answers[0].value.clear()
+        assert answers[1].value == reference.value
 
 
 def test_shortcuts_direct_lookup_and_executable_guidance(card, pc, client):
@@ -233,6 +384,9 @@ def test_filters_fail_before_any_reads(card, ph):
 
 def test_reject_inapplicable_filters_and_malformed_clients(card):
     for options in (
+        {"pka": True, "ph": 7.4},
+        {"pka": True, "temperature": "298 K"},
+        {"pka": True, "solvent": "water"},
         {"partition_coefficients": True, "ph": 7},
         {"logd": True, "solvent": "water"},
         {"logd": True, "partition_client": object()},
@@ -266,9 +420,16 @@ def test_graph_match_alone_never_lends_an_observation(card, cids, status):
     client = pd.SnapshotPartitionClient(
         CSV, pubchem_client=Lookup() if cids is not None else None
     )
-    answer = card.get(logd=True, ph=7.4, partition_client=client, output="both")
+    results = card.get(
+        logd=True, ph=7.4, pka=True, partition_client=client, output="both"
+    )
+    answer = results["logd"]
     assert answer.status == status and answer.value is None and not answer.sources
     candidates = answer.coverage[0]["unassigned"]
+    pka = results["pka"]
+    assert pka.status == status and pka.value is None and not pka.sources
+    assert pka.coverage[0]["unassigned"] == candidates
+    assert "reporting" not in pka.coverage[0]
     assert [r["row"] for r in candidates] == [30, 139, 140, 141]
     assert candidates[0]["original"]["ref logPN"] == "1,16"
     assert not answer.explain()["next_steps"]
@@ -360,12 +521,16 @@ def test_retrieval_archive_replays_both_endpoints_without_transport(
 
     def read():
         return card.get(
-            logd=True, partition_client=pd.OnlinePartitionClient(), output="both"
+            logd=True,
+            pka=True,
+            partition_client=pd.OnlinePartitionClient(),
+            output="both",
         )
 
     with archive.recording():
         original = read()
     with archive.replaying():
         again = read()
-    assert original == again and len(again.value) == 4
+    assert original == again and len(again["logd"].value) == 4
+    assert len(again["pka"].value) == 4
     assert len(calls) == 2 and calls[0] == pd.URL

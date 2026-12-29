@@ -22,10 +22,12 @@ without assistance, including why the measurement remains visible.
 The [compound controls](CHECKPOINT.md#compound-readings-and-missing-inputs)
 extend this approach to molecular identity, descriptors and explicit
 measurement inputs. The [source review](pending_proposals/compound_properties.md#acceptance-order)
-now includes a working pH-dependent logD comparison. Next qualify pKa
-by species, step, conditions and reference before extending solubility.
-Keep source development
-separate from presentation. For Tiles, examine the existing entry,
+now includes pH-dependent logD and [reported pKa](CHECKPOINT.md#reported-pka).
+Next extend solubility while preserving the experimental definition,
+conditions, units, bounds and source-derived concentrations. Keep the
+SAMPL7 controls for a separate source review. Track SMILES conversions
+in [MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805).
+Keep source development separate from presentation. For Tiles, examine the existing entry,
 assembly, interface and assay routes before suggesting follow-ups.
 Check that a complete protein-to-ligand reading can still recover the
 exact assay, chemical form, conditions and original records.

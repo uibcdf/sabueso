@@ -46,7 +46,9 @@ No step retains clients, starts requests or promises coverage.
 For [experimental octanol/water readings](../docs/content/user/decks.md#compare-logd-at-a-given-ph)
 the required input is `partition_client`. The `logd` follow-up preserves
 `ph`. The `partition_coefficients` follow-up covers both species across
-all source rows. `Card.small_molecules` shares the Deck and bound query
+all source rows. [`pka`](../docs/content/user/decks.md#read-reported-pka-values)
+retains the original pKa references. Ask for `output="both"` to inspect
+`coverage[0]["reporting"]` on a supported result. `Card.small_molecules` shares the Deck and bound query
 shortcuts, returning a single cell like `Card.get`. The
 [direct lookup](../docs/content/user/direct_properties.md#experimental-distribution-and-partition)
 retains the molecular input axis.

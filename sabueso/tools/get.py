@@ -437,7 +437,7 @@ def get(
     statements, unresolved candidates and source coverage. Filter solubility
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Supply partition_client for
-    logd and partition_coefficients. Only logd uses ph (one value or inclusive
+    logd, partition_coefficients and pka. Only logd uses ph (one value or inclusive
     bounds). Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     A PDB input or a native system with coordinate_source can identify a

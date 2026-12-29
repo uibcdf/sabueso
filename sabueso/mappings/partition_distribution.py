@@ -31,7 +31,14 @@ COLUMNS = (
     "ref logD",
     "method logD",
 )
-ENDPOINTS = {"logd": ("logD",), "partition_coefficients": ("logPN", "logPI")}
+ENDPOINTS = {
+    "logd": ("logD",),
+    "partition_coefficients": ("logPN", "logPI"),
+    "pka": ("pKa",),
+}
+_FIELD = {
+    endpoint: key for key, endpoints in ENDPOINTS.items() for endpoint in endpoints
+}
 
 
 def parse(body):
@@ -48,7 +55,7 @@ def parse(body):
         for row in records:
             if None in row or None in row.values() or not row["SMILES"].strip():
                 raise ConnectorError("Invalid octanol/water row.")
-            for key in ("logPN", "logPI", "logD", "pH"):
+            for key in (*_FIELD, "pH"):
                 if key == "pH" and not row[key].strip():
                     continue
                 if not isfinite(float(row[key])):
@@ -61,7 +68,7 @@ def parse(body):
 def map_reading(record, row_number, endpoint):
     """One statement per endpoint and one-based native row, with its own citation."""
     row = record["record"][row_number - 1]
-    field = "logd" if endpoint == "logD" else "partition_coefficients"
+    field = _FIELD[endpoint]
     value = {
         "row": row_number,
         "name": row["Name"],
@@ -71,13 +78,20 @@ def map_reading(record, row_number, endpoint):
         "value": quantity_node(float(row[endpoint]), "dimensionless"),
         "reported_value": row[endpoint],
         "relation": None,
-        "phases": ("n-octanol", "water"),
-        "method": row["method " + endpoint] or None,
+        "method": row.get("method " + endpoint) or None,
         "reference_codes": row["ref " + endpoint] or None,
         "temperature": None,
         "uncertainty": None,
         "form": None,
     }
+    if endpoint == "pKa":
+        # The Acid/Base label qualifies the source row. It identifies neither
+        # a reacting species nor a step. The pH and phases belong to logD.
+        value.update(
+            species=None, step=None, site=None, solvent=None, ionic_strength=None
+        )
+    else:
+        value["phases"] = ("n-octanol", "water")
     if endpoint == "logD":
         value["reported_ph"] = row["pH"] or None
         value["ph"] = (
@@ -85,7 +99,7 @@ def map_reading(record, row_number, endpoint):
             if row["pH"].strip()
             else None
         )
-    else:
+    elif endpoint in ENDPOINTS["partition_coefficients"]:
         value["species"] = "neutral" if endpoint == "logPN" else "ionized"
     fact = make_source_assertion(
         f"properties.physchem.{field}",

@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Preserve reported pKa occurrences (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), the pKa column
+has independent support in the [partition deposit](https://doi.org/10.5281/zenodo.13208946).
+Keep one SourceAssertion per native row. Neither the pH of logD nor
+methods on neighboring columns describe the pKa measurement. Preserve
+the native acid/base label, even when it varies for the same graph.
+Leave unspecified species, dissociation steps and conditions unknown.
+
+`partition_pka_reporting@1` groups the exact printed value, label and
+reference codes within one assigned compound and release for display.
+Every group points to all its original rows and answer indices. This
+comparison leaves the value list, support and measurement identities
+unchanged. Equal numbers alone cannot transfer a reference or identify
+replicates. No consensus value or site assignment follows.
+
 ## Read experimental partition and distribution on demand (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23) use an explicit

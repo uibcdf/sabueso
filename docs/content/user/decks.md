@@ -550,6 +550,7 @@ archive policy.
 | `rotatable_bonds` | List of rotatable bond counts with the method for each count. | PubChem | — |  |
 | `logd` | Reported n-octanol/water logD readings with pH, methods and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.logd(partition_client=client, ph=7.4)` |
 | `partition_coefficients` | Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.partition_coefficients(partition_client=client)` |
+| `pka` | Reported pKa values by source row, with original acid/base labels and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.pka(partition_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
@@ -792,9 +793,10 @@ For a small-molecule Card, choose the question first.
 | --- | --- | --- |
 | What distribution was reported at this pH? | `logd=True, ph=7.4` | Individual n-octanol/water observations, methods and reference codes |
 | What partition values were reported for each species? | `partition_coefficients=True` | `logPN` for the neutral species and `logPI` for the ionized species |
+| Which pKa values does the deposit list? | [`pka=True`](#read-reported-pka-values) | Source rows, acid/base labels and pKa references |
 | What estimates are already on the Card? | `logp=True` | Calculated values by provider and method |
 
-The first two questions need a separate measurement source. The following
+The first three questions need a separate measurement source. The following
 example uses public ibuprofen CID 3672. The online reader downloads the
 [August 2024 table](https://doi.org/10.5281/zenodo.13208946) and asks
 PubChem to check matching public SMILES from that table.
@@ -854,6 +856,57 @@ before filtering. When a candidate lacks confirmation, look under
 `coverage[0]["unassigned"]` and check `answer.explain()`. An empty list
 means the checked scope yielded no match. A missing client leaves the
 value at `None`. The Card stays unchanged.
+
+## Read reported pKa values
+
+Use the same client to compare the pKa and logD columns of the
+[Bertsch et al. deposit](https://doi.org/10.5281/zenodo.13208946).
+The pH belongs to the logD experiment. It only filters that column.
+
+```python
+import sabueso as sab
+from sabueso.tools.db.partition_distribution import OnlinePartitionClient
+
+ibuprofen = sab.get_card("pubchem:3672", unichem=False)
+q = ibuprofen.query(partition_client=OnlinePartitionClient())
+results = q.get(pka=True, logd=True, ph=7.4, output="both")
+answer = results["pka"]
+print(answer.explain()["summary"])
+for row in answer.value:
+    print(row["row"], row["value"], row["type"], row["reference_codes"])
+```
+
+This returns four pKa rows and two logD rows. The pKa readings have
+dimensionless PyUnitWizard values. `reported_value` preserves their
+original spelling. To see repetitions together, read
+`answer.coverage[0]["reporting"]["groups"]`.
+
+| Reported pKa | Label | Reference codes | Original data rows |
+| --- | --- | --- | --- |
+| 4.91 | Acid | 1,6,16 | 30 |
+| 5.2 | Acid | 1,6,16 | 139, 140, 141 |
+
+Each row has a separate citation in `answer.sources`. The groups help
+locate repeated text. These rows alone cannot establish the number of
+independent measurements or assign a value to a particular ionization
+step. The deposit leaves species, step, site, method, temperature,
+solvent, ionic strength and uncertainty unspecified for pKa.
+
+Use `q.small_molecules.pka()` for the original list. On a Card or Deck
+pass `partition_client` to the shortcut. For example, check how the
+labels change within the trimethoprim record.
+
+```python
+trimethoprim = sab.get_card("pubchem:5578", unichem=False)
+answer = trimethoprim.small_molecules.pka(
+    partition_client=OnlinePartitionClient(), output="both"
+)
+print(answer.explain()["summary"])
+```
+
+Row 63 labels 7.12 as `Acid`. Rows 67–69 use `Base` and leave the pKa
+reference blank. Each keeps its own label and reference. Sabueso
+reports the difference and leaves the dissociating species unknown.
 
 ## Read small-molecule solubility
 

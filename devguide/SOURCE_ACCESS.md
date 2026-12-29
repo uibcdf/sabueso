@@ -23,6 +23,15 @@ locates one endpoint by filename, one-based data row and literal column.
 The publication reference strings belong to the source. See the
 [admission decision](DECISIONS.md#read-experimental-partition-and-distribution-on-demand-2026-12-28).
 
+The [pKa projection](DECISIONS.md#preserve-reported-pka-occurrences-2026-12-28)
+uses the same identity check and transport. Each assertion points to
+`pKa` and its own `ref pKa` cell. The CSV supplies no pKa method, phase
+pair or pH selection criterion. An empty reference code leaves the
+deposit citation intact. A group in the detailed coverage contains
+one-based data rows and zero-based indices into the unmodified value
+list. The stored assertion belongs to the source row. The reporting
+groups belong to this read only.
+
 ## Native AlphaFold metadata
 
 The [native AlphaFold continuation](pending_proposals/alphafold_archive_fragment_control.md#native-metadata-intake-continuation--2026-11-05)

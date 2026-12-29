@@ -90,7 +90,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [PHI-base](https://phi-base.org/) | 1 / 1 | `phi_base` | 0 / 0 |
 | [PRIDE Archive](https://www.ebi.ac.uk/pride/archive/) | 1 / 1 | none declared | 1 / 0 |
 | [ProBiS-Database](http://probis.cmm.ki.si/?what=database) | 1 / 1 | none declared | 0 / 1 |
-| [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 5 / 0 |
+| [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 7 / 0 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | 1 / 1 | none declared | 0 / 0 |
 | [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/) | 1 / 1 | `q_biolip` | 0 / 0 |
 | [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 69 / 0 |

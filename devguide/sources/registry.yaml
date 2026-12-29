@@ -2602,11 +2602,11 @@ resources:
     status: in_use
     since: 2026-12-28
     description: Neutral and ionized logP, pKa and logD with pH, methods and references.
-    reason: Retrieve reported logD by pH and keep logPN and logPI separate from computed descriptors.
+    reason: Retrieve reported logD by pH, neutral and ionized partition coefficients and the separately cited pKa column.
     access: Pinned LOGD_DATABASE_AUG24.csv from Zenodo or identical local bytes. Compound reads require an explicit partition_client and a PubChem structure check.
     licence: CC BY 4.0 for this release.
     module: [sabueso.tools.db.partition_distribution, sabueso.mappings.partition_distribution]
-    note: Keep all 297 original rows and separate reference codes. The pKa column remains available in the source record. The deposited graph cannot establish an unreported sample form.
+    note: Keep all 297 original rows and separate reference codes. The pKa reader preserves repeated values and source acid/base labels. Species, dissociation step, method and temperature for pKa remain unspecified.
     terms:
       source_names: ["Zenodo 13208946"]
       licence: CC-BY-4.0

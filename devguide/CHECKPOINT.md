@@ -1,5 +1,22 @@
 # Sabueso — Checkpoint
 
+## Reported pKa
+
+On 2026-12-28 the [compound example](../examples/user_journeys/molecule_properties.py)
+reached 23 properties in the small-molecule census. A live ibuprofen
+lookup followed by offline replay returned four pKa rows and two logD
+rows at pH 7.4 with identical values, citations, coverage and explanations.
+The [reporting rule](DECISIONS.md#preserve-reported-pka-occurrences-2026-12-28)
+indexes repeated statements. The trimethoprim control keeps differing
+type labels and missing reference codes visible. Species, dissociation
+step and experimental conditions remain unknown in this collection.
+
+Direct SMILES, explicit SDF and an independently assigned CID worked.
+On MolSysMT `4cf46dee`, a MolSys converted from the ibuprofen SMILES
+had unassessed bond origins. Automatic identity remained unresolved.
+[MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805) tracks
+producer evidence for this route.
+
 ## Experimental distribution by pH
 
 On 2026-12-28 the compound census reached 22 properties. The
@@ -1383,15 +1400,15 @@ database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 62
-distinct properties, including 41 protein and 22 small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 63
+distinct properties, including 41 protein and 23 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and
 consults BigSolDB only for solubility. Solvent and temperature filter the
 original measurements and the source-derived concentrations separately.
 The [small-molecule Card census](../docs/content/user/decks.md#inspect-a-small-molecule)
-and the direct getter cover the same 22 properties. The
+and the direct getter cover the same 23 properties. The
 [linked record reader](SOURCE_ACCESS.md#linked-chemical-records) checks
 UniChem and only the requested ChEMBL or ChEBI records. The
 [offline controls](../tests/core/test_direct_chemical_links_offline.py)

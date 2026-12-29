@@ -2,8 +2,9 @@
 
 [Bertsch and colleagues' August 2024 deposit](SOURCE_ACCESS.md#experimental-octanolwater-readings)
 provides optional experimental `logd` and `partition_coefficients`
-readings. PubChem supports identity. The deposited pKa and reference
-columns remain available in the native response. Five other
+readings and the reported `pka` column. PubChem supports identity.
+The [pKa reader](../docs/content/user/decks.md#read-reported-pka-values)
+keeps original rows, reference codes and conflicting type labels. Five other
 [physicochemical sources](pending_proposals/compound_properties.md)
 remain under review.
 

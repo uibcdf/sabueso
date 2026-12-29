@@ -1071,6 +1071,7 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
             "molar_solubility",
             "logd",
             "partition_coefficients",
+            "pka",
             "chembl_id",
             "aromatic_rings",
             "chebi_id",

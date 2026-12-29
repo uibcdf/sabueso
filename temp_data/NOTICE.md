@@ -1,5 +1,21 @@
 # Test fixtures: sources, versions and licences
 
+## Trimethoprim pKa control
+
+The [PubChem compound record](https://pubchem.ncbi.nlm.nih.gov/compound/5578)
+and two PUG REST identifier lists were retrieved on 2026-12-29 UTC
+(December 28 in Mexico City). The property response retains its original
+bytes. `structures.json` wraps the decoded responses for the literal
+and normalized SMILES from the [August CSV](#experimental-octanolwater-readings-and-compound-identities).
+Credit PubChem, National Library of Medicine. These computed properties and
+identifiers follow the [NLM policy](https://www.ncbi.nlm.nih.gov/home/about/policies/).
+The pKa and acid/base labels come from the attributed CSV below.
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `ionization/pubchem/5578.json` | 656 | `b511437ea8af18dff8d950f1275d43a364551f1a5b84bc9dba2eabbc3d13981b` |
+| `ionization/pubchem/structures.json` | 447 | `3ba3358353f42dafcb4a7c98ae13189701c7e0990fccaf07b2dd1ced42b58b28` |
+
 ## Experimental octanol/water readings and compound identities
 
 Esteban Bertsch, Sebastian Suñer, Silvana Pinheiro and William J. Zamora,
@@ -310,6 +326,7 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `ionization/pubchem/5578.json`, `ionization/pubchem/structures.json` | [Trimethoprim pKa control](#trimethoprim-pka-control) | PubChem PUG REST | 2026-12-29 UTC | NLM public domain policy for identifiers and calculated properties |
 | `partition_distribution/LOGD_DATABASE_AUG24.csv` | [Experimental octanol/water readings](#experimental-octanolwater-readings-and-compound-identities) | 2024-08-04 | 2026-12-28 UTC | CC BY 4.0, Bertsch and colleagues |
 | `partition_distribution/pubchem/243.json`, `partition_distribution/pubchem/3672.json`, `partition_distribution/pubchem/structures.json` | [Compound identities](#experimental-octanolwater-readings-and-compound-identities) | PubChem PUG REST | 2026-12-28 UTC | NLM public domain policy for identifiers and calculated properties |
 | `rcsb_affinity/rcsb/1SUX.json`, `rcsb_affinity/rcsb/1TCD.json` | [RCSB entry measurements](#rcsb-entry-measurements) | 1.4 for both | 2026-12-28 UTC | CC0 1.0 for RCSB API data, credit RCSB PDB, wwPDB, depositors and BindingDB for the BTS annotation |

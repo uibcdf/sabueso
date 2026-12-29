@@ -70,7 +70,7 @@ def walkthrough(fixtures, directory):
     assert [s.locator[-1] for s in measured.sources] == [26581, 30310]
     assert len(query.get(solubility=True)) == 103
 
-    # Two independent reports at the same pH. Keep each row and its own support.
+    # Two reports at the same pH. Keep each row and its own support.
     folder = fixtures / "partition_distribution"
     identities = pubchem.FixturePubChemClient(folder, retrieved_at="2026-12-28")
     ibuprofen = sab.get_card("pubchem:3672", pubchem_client=identities, unichem=False)
@@ -78,13 +78,31 @@ def walkthrough(fixtures, directory):
         folder / partition_distribution.FILENAME, pubchem_client=identities
     )
     query = ibuprofen.query(partition_client=reader)
-    logd = query.small_molecules.logd(ph=7.4, output="both")
+    readings = query.get(logd=True, ph=7.4, pka=True, output="both")
+    logd = readings["logd"]
     for source in logd.sources:
         row = logd.value[source.item_indices[0]]
         print(source.record_id, row["value"], row["method"], row["reference_codes"])
     assert [r["row"] for r in logd.value] == [30, 141]
     assert len(query.get(logd=True)) == 4
     assert len(query.get(partition_coefficients=True)) == 8
+    pka = readings["pka"]
+    print(pka.explain()["summary"])
+    assert [row["row"] for row in pka.value] == [30, 139, 140, 141]
+    for group in pka.coverage[0]["reporting"]["groups"]:
+        print(group["reported_value"], group["rows"], group["reference_codes"])
+
+    # The same pKa number occurs with different original labels and citations.
+    matches = pubchem.FixturePubChemClient(
+        fixtures / "ionization", retrieved_at="2026-12-29"
+    )
+    trimethoprim = sab.get_card("pubchem:5578", pubchem_client=matches, unichem=False)
+    client = partition_distribution.SnapshotPartitionClient(
+        folder / partition_distribution.FILENAME, pubchem_client=matches
+    )
+    answer = trimethoprim.small_molecules.pka(partition_client=client, output="both")
+    print(answer.explain()["summary"])
+    assert answer.coverage[0]["reporting"]["missing_reference_rows"] == [67, 68, 69]
 
 
 if __name__ == "__main__":

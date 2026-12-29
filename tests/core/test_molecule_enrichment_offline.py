@@ -234,6 +234,7 @@ def test_ambiguous_or_unsupported_cids_never_read_measurements(problem):
             molar_solubility=True,
             logd=True,
             partition_coefficients=True,
+            pka=True,
             partition_client=client,
             output="both",
             bigsoldb_client=client,

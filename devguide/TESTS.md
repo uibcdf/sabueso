@@ -9,6 +9,12 @@ fixture licensing and delivery. Exercise the exact release and a changed
 byte, public CIDs 3672 and 243, missing and conflicting matches, a stereo
 control and archive replay. Require both pH 7.40 rows, the complete four
 rows before filtering and eight logPN/logPI readings on ibuprofen.
+Check four pKa occurrences even when logD is filtered by pH. Require
+separate support for each occurrence, the literal repetition index and
+no borrowed experimental conditions. Compare an explicit SDF selection
+with the Card, including repeated indices. For trimethoprim (CID 5578),
+retain both reported types, the one cited code list and the three
+blank references. Keep all four deposit citations.
 Recheck the generated census, source catalogue and strict documentation.
 
 ## Follow-up options on compound readings

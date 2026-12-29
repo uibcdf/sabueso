@@ -448,7 +448,7 @@ for both solubility properties and preserves verified PubChem answers.
 
 ## Linked chemical records
 
-All 22 small-molecule properties in the [census](decks.md#queryable-properties)
+All 23 small-molecule properties in the [census](decks.md#queryable-properties)
 also work directly with a SMILES or a molecular system. Ask for the fields
 you need. To inspect the ChEBI roles and the ChEMBL record of the compound
 in the preceding example, use the same molecular input.
@@ -505,22 +505,33 @@ result = sab.get(
     "smiles:CC(C)Cc1ccc(C(C)C(=O)O)cc1",
     logd=True,
     ph=7.4,
+    pka=True,
     partition_coefficients=True,
     partition_client=OnlinePartitionClient(),
     output="both",
 )
 observations = result["logd"][0]
 print(observations.status, observations.value)
+print(result["pka"][0].explain()["summary"])
 ```
 
 The first molecule retains both measurements at the chosen pH. The
 `partition_coefficients` column keeps the neutral and ionized readings
-across all rows. For offline inputs, provide a local `pubchem_client`
+across all rows. The [pKa reading](decks.md#read-reported-pka-values)
+retains all four occurrences and their own references. The `ph` filter
+requires `logd=True`. For offline inputs, provide a local `pubchem_client`
 to `sab.get` for the input and to `SnapshotPartitionClient` for the source
 SMILES. These can be two different strings for the same compound. To
 repeat an online reading offline, capture both operations with
-`RetrievalArchive`. Without a partition client these two properties
+`RetrievalArchive`. Without a partition client these three properties
 remain unqueried.
+
+For a known SMILES use the string directly. A converted MolSys can
+have the same graph and still lack the origin of its bond orders.
+When `output="both"` reports `insufficient_chemical_state`, check the
+original record. A native system read from an SDF with explicit orders
+or an independently supported identity assignment can supply the
+missing information.
 
 ## Solubility measurements
 

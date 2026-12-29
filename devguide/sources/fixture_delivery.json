@@ -5,6 +5,30 @@
   "scope": "Reviewed recovery inputs, release compatibility artifacts and bounded public RCSB assembly-generation/nonpolymer-instance captures; earlier fixtures retain their notices. Public 1TCD source/coordinate correspondence inputs (#173) are separately declared. Public AlphaFold Q8WZ42-F2 archive-native control and its UniProt reference (#148) are separately declared. Public SO4 CCD formal-charge context is separately declared.",
   "files": [
     {
+      "path": "temp_data/ionization/pubchem/5578.json",
+      "source_id": "pubchem",
+      "sha256": "b511437ea8af18dff8d950f1275d43a364551f1a5b84bc9dba2eabbc3d13981b",
+      "bytes": 656,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Computed PubChem properties and identifier lists for one public SMILES comparison. Packaging and NLM credit are recorded in the notice.",
+      "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
+      "path": "temp_data/ionization/pubchem/structures.json",
+      "source_id": "pubchem",
+      "sha256": "3ba3358353f42dafcb4a7c98ae13189701c7e0990fccaf07b2dd1ced42b58b28",
+      "bytes": 447,
+      "delivery": "repository",
+      "recorded_licence": "US-PD",
+      "reviewed": "2026-09-29",
+      "statement": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "basis": "Computed PubChem properties and identifier lists for one public SMILES comparison. Packaging and NLM credit are recorded in the notice.",
+      "terms_sha256": "faa4b23c54ce384eada426d36e2efd2f1aaf36fffc29150b45fcd0a763ea889d"
+    },
+    {
       "path": "temp_data/partition_distribution/LOGD_DATABASE_AUG24.csv",
       "source_id": "partition_distribution",
       "sha256": "59a59269a4c4fd525525bbe2b8026e6d61abad894fcb6ed1b581e98189c2d0b7",

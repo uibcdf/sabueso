@@ -123,6 +123,29 @@ def _by_state(answer):
     return groups
 
 
+def _pka_summary(report):
+    groups = report["groups"]
+    numbers = list(dict.fromkeys(g["reported_value"] for g in groups))
+    labels = list(dict.fromkeys(g["type"] for g in groups))
+    statements = ["Reported pKa " + ", ".join(numbers) + "."]
+    if len(labels) > 1:
+        statements.append(
+            "Source labels differ across rows (" + ", ".join(labels) + ")."
+        )
+    if missing := report["missing_reference_rows"]:
+        statements.append(
+            "Rows without a pKa reference code include "
+            + ", ".join(map(str, missing))
+            + "."
+        )
+    if any(len(group["rows"]) > 1 for group in groups):
+        statements.append("Repeated rows may describe the same measurement.")
+    statements.append(
+        "The deposit leaves the species and dissociation step unspecified."
+    )
+    return statements
+
+
 def explain(answer):
     """Keep the reader's decision separate from coverage of individual areas."""
     from .property_catalog import describe
@@ -133,6 +156,11 @@ def explain(answer):
     summary = [_MESSAGES.get(answer.status, f"The reader returned {answer.status}.")]
     if answer.reason in _REASONS:
         summary.append(_REASONS[answer.reason])
+    if answer.property_name == "pka":
+        for scope in answer.coverage:
+            report = scope.get("reporting") or {}
+            if report.get("rule") == "partition_pka_reporting@1":
+                summary.extend(_pka_summary(report))
     if answer.property_name == "logp" and answer.value:
         methods = {
             (source.name, answer.value[index].get("method"))

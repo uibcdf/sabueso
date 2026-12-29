@@ -1220,6 +1220,10 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read the reported logPN and logPI values with separate support."""
         return self._get("partition_coefficients", options)
 
+    def pka(self, **options):
+        """Read the reported pKa values and references in original row order."""
+        return self._get("pka", options)
+
     def molar_solubility(self, **options):
         """Read the concentrations derived by BigSolDB, preserving the row conditions."""
         return self._get("molar_solubility", options)
