@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Read producer evidence for aromatic bonds (2026-12-28)
+
+For [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23) and
+[MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805),
+`native_bond_evidence@1` accepts complete explicit integer orders or
+the producer's rule 2 evidence covering every incident bond in order.
+The second route requires an explicit `smiles_aromatic` basis for
+aromatic multiplicity and matching explicit orders on other bonds.
+An inferred origin, an unassessed aromatic bond or an incomplete
+covalent subset leaves a graph-only assignment unresolved. Keep
+the provider indices, origins, values and basis in each copy's reading.
+No missing integer is imputed. Older providers retain the explicit
+integer route.
+
+The copy decision still checks connectivity, formal charges, source
+identity and the complete isomeric representation. Distinguish a
+matching candidate with inferred aromaticity from an unassessed graph
+in the native inventory. An independent source assignment keeps the
+chemical check visible.
+
 ## Distinguish solubility definitions and strict limits (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), select the

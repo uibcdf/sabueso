@@ -181,6 +181,16 @@ def test_lookup_support_guidance_and_independent_repeated_cells(
     )
     assert direct.value == answer.value and direct.sources == answer.sources
     assert direct.explain() == answer.explain()
+    msm = pytest.importorskip("molsysmt")
+    model = msm.convert(smiles)
+    if msm.physchem.get_chemical_readiness(model).get("rule_version") == 2:
+        (converted,) = sab.get(
+            model, pubchem_client=pc, output="both", **{key: True, option: client}
+        )
+        assert converted.value == answer.value and converted.sources == answer.sources
+        assert (
+            converted.binding["chemistry"]["bond_evidence"] == "covalent_multiplicity"
+        )
     q = Deck([card, restored]).query(**{option: client})
     first, second = getattr(q.small_molecules, key)(output="both")
     assert first.value == second.value == answer.value

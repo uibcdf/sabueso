@@ -730,9 +730,17 @@ def _native_ligand(molsys, msm, copies, pubchem_client, outcome, candidate_cards
     }
     outcome["chemical_comparison"] = comparison
     outcome["candidate"] = candidate
-    if set(chemistry["bond_order_origins"]) - {"explicit"}:
+    if any(
+        "inferred" in check["chemistry"].get("covalent_multiplicity_origins", ())
+        for check in checks
+    ):
+        reason = "covalent_multiplicity_inferred"
+    elif any(check["chemistry"]["bond_evidence"] is None for check in checks):
         reason = "bond_order_origin_unassessed"
-    elif chemistry["field_status"]["formal_charge"] != "present":
+    elif any(
+        check["chemistry"]["field_status"]["formal_charge"] != "present"
+        for check in checks
+    ):
         reason = "insufficient_chemical_state"
     elif comparison["status"] != "equal" or not comparison["source_assertions"]:
         reason = "source_chemical_representation_not_verified"

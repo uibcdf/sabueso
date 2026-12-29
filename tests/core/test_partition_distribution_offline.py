@@ -3,6 +3,7 @@
 import io
 import json
 import socket
+from collections import Counter
 from email.message import Message
 from pathlib import Path
 from urllib.parse import parse_qs
@@ -48,6 +49,107 @@ def client(pc):
 @pytest.fixture
 def card(pc):
     return sab.get_card("pubchem:3672", pubchem_client=pc, unichem=False)
+
+
+def test_native_smiles_multiplicity_supports_the_same_reading(
+    card, pc, client, tmp_path
+):
+    msm = pytest.importorskip("molsysmt")
+    model = msm.convert(SMILES)
+    field = msm.physchem.get_chemical_readiness(model)["fields"][
+        "covalent_multiplicity"
+    ]
+    if "basis" not in field:
+        (answer,) = sab.get(model, pubchem_client=pc, pubchem_cid=True, output="both")
+        assert answer.reason == "insufficient_chemical_state"
+        return
+    expected = card.get(pka=True, partition_client=client, output="both")
+    deck = sab.get_deck(model, pubchem_client=pc)
+    # CID and SMILES lookups reach the same identity by distinct recorded routes.
+    assert deck.cards[0].id == card.id
+    pin = deck.cards[0].pinned_ref()
+    saved = tmp_path / "smiles.jsonl"
+    deck.to_jsonl(saved)
+    deck = Deck.from_jsonl(saved)
+    assert deck.cards[0].pinned_ref() == pin
+    inventory = deck.meta["entity_inventory"]["rows"][0]["resolution"]
+    assert inventory["status"] == "resolved"
+    state = inventory["chemistry"]
+    assert state["bond_evidence_rule"] == "native_bond_evidence@1"
+    assert state["bond_evidence"] == "covalent_multiplicity"
+    assert state["readiness_rule_version"] == 2
+    assert state["bond_indices"] == state["covalent_multiplicity_indices"]
+    assert state["bond_orders"].count(None) == 6
+    assert state["covalent_multiplicity_origins"] == ["explicit"] * 15
+    assert Counter(state["covalent_multiplicity_basis"]) == {
+        "smiles_default": 8,
+        "smiles_explicit": 1,
+        "smiles_aromatic": 6,
+    }
+    opts = dict(selection=[0, 0], pka=True, partition_client=client, output="both")
+    for results in (
+        sab.get(model, pubchem_client=pc, **opts),
+        card.get(molecular_system=model, **opts),
+        deck.get(molecular_system=model, **opts),
+    ):
+        assert len(results) == 2
+        for answer in results:
+            assert answer.value == expected.value and answer.sources == expected.sources
+            assert answer.binding["chemistry"] == state
+    assert sab.find_molecules(model, card) == [0]
+
+
+def test_perceived_aromaticity_and_unattributed_rdkit_remain_candidates(card, pc):
+    msm = pytest.importorskip("molsysmt")
+    chem = pytest.importorskip("rdkit.Chem")
+    for source, origin in [
+        ("smiles:" + IBUPROFEN, "inferred"),
+        (chem.MolFromSmiles(SMILES.removeprefix("smiles:")), "unassessed"),
+    ]:
+        model = msm.convert(source, to_form="molsysmt.MolSys")
+        (a,) = sab.get(model, pubchem_client=pc, pubchem_cid=True, output="both")
+        assert a.status == "unassigned" and a.reason == "insufficient_chemical_state"
+        assert not a.value and not a.sources
+        deck = sab.get_deck(model, pubchem_client=pc)
+        resolution = deck.meta["entity_inventory"]["rows"][0]["resolution"]
+        assert (
+            resolution["status"] == "local"
+            and resolution["chemical_comparison"]["status"] == "equal"
+        )
+        state = resolution["chemistry"]
+        assert state["bond_evidence"] is None
+        if state["readiness_rule_version"] == 2:
+            assert origin in state["covalent_multiplicity_origins"]
+            if origin == "inferred":
+                assert resolution["reason"] == "covalent_multiplicity_inferred"
+        assert deck.candidate_card(resolution["candidate_card_ref"]).id == card.id
+        assert sab.find_molecules(model, card, output="both").status == "unresolved"
+
+
+def test_smiles_evidence_needs_each_incident_bond_in_order(pc, monkeypatch):
+    msm = pytest.importorskip("molsysmt")
+    model = msm.convert(SMILES)
+    original = msm.physchem.get_chemical_readiness
+    for gap in ("version", "indices", "origin", "basis", "order"):
+
+        def incomplete(*args, **kwargs):
+            report = original(*args, **kwargs)
+            field = report["fields"]["covalent_multiplicity"]
+            if gap == "version":
+                report.pop("rule_version", None)
+            elif gap == "indices":
+                field["indices"] = field["indices"][::-1]
+            elif gap == "origin":
+                field["origin"][0] = "unassessed"
+            elif gap == "order":
+                report["fields"]["bond_order"]["origin"][0] = "unassessed"
+            else:
+                field.pop("basis", None)
+            return report
+
+        monkeypatch.setattr(msm.physchem, "get_chemical_readiness", incomplete)
+        (answer,) = sab.get(model, pubchem_client=pc, pubchem_cid=True, output="both")
+        assert answer.reason == "insufficient_chemical_state"
 
 
 def test_native_rows_own_their_endpoints_and_their_literal_references(client):

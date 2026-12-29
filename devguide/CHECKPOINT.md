@@ -1,5 +1,20 @@
 # Sabueso — Checkpoint
 
+## SMILES input and native copies
+
+The [bond evidence decision](DECISIONS.md#read-producer-evidence-for-aromatic-bonds-2026-12-28)
+uses MolSysMT [922550d1d](https://git.uibcdf.org/MolI/molsysmt/commit/922550d1d65ce7dd6dae3275733a16afd32ec760)
+on the development route. The aromatic ibuprofen SMILES supplies eight
+default, one explicit and six aromatic bond declarations. All 15 have
+explicit origins. Six integer orders remain absent. Direct lookup,
+the captured Card and a reopened native Deck agree on pKa values and
+citations for repeated selections. `find_molecules` returns index 0.
+An independent H5MSM 1.0 round trip retained the same 15 bond origins
+and pKa rows 30, 139, 140 and 141.
+An inferred aromatic ring and an arbitrary RDKit object remain
+unresolved. SM26 and E-0010600 also agree between the literal SMILES
+and the converted system.
+
 ## Solubility definitions
 
 On 2026-12-28 the [small-molecule census](../docs/content/user/decks.md#read-small-molecule-solubility)
@@ -29,8 +44,8 @@ step and experimental conditions remain unknown in this collection.
 Direct SMILES, explicit SDF and an independently assigned CID worked.
 On MolSysMT `4cf46dee`, a MolSys converted from the ibuprofen SMILES
 had unassessed bond origins. Automatic identity remained unresolved.
-[MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805) tracks
-producer evidence for this route.
+[MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805) subsequently
+added [producer evidence for this route](#smiles-input-and-native-copies).
 
 ## Experimental distribution by pH
 

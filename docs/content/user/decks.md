@@ -704,6 +704,13 @@ do not give a measured distribution coefficient at a particular pH.
 
 ## Recognize copies from a captured compound
 
+A [MolSys converted from a SMILES](direct_properties.md#experimental-distribution-and-partition)
+can supply explicit aromatic bond evidence even when some integer orders
+are absent. Inspect `answer.binding["chemistry"]["bond_evidence"]` for
+`bond_order` or `covalent_multiplicity`. If RDKit inferred aromaticity
+and the submitted structure lacks independent support, a matching
+PubChem record can remain a candidate in the inventory.
+
 A native system can label a molecule `unknown` even when its SDF supplies
 an explicit chemical graph. Sabueso compares that graph with the isomeric
 SMILES in a captured PubChem record or the stereo descriptor in a PDB

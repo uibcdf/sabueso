@@ -288,7 +288,8 @@ can supply `inchi`, `inchikey`, `isomeric_smiles` and `connectivity_smiles`.
 Use the isomeric representation when you need stereochemistry.
 
 Native copies with type `unknown` need independent support. For automatic
-recognition, Sabueso checks the explicit bond orders and formal charges
+recognition, Sabueso checks the explicit bond orders or supported aromatic
+multiplicities and the formal charges
 against a single PubChem record, allowing equivalent ordinary hydrogen
 notation. A [captured Card or Deck](decks.md#recognize-copies-from-a-captured-compound)
 can perform the same check offline.
@@ -526,12 +527,27 @@ repeat an online reading offline, capture both operations with
 `RetrievalArchive`. Without a partition client these three properties
 remain unqueried.
 
-For a known SMILES use the string directly. A converted MolSys can
-have the same graph and still lack the origin of its bond orders.
-When `output="both"` reports `insufficient_chemical_state`, check the
-original record. A native system read from an SDF with explicit orders
-or an independently supported identity assignment can supply the
-missing information.
+With a MolSysMT reader that records SMILES multiplicities (chemical
+readiness rule 2), you can also ask about the converted system.
+
+```python
+import molsysmt as msm
+import sabueso as sab
+from sabueso.tools.db.partition_distribution import OnlinePartitionClient
+
+model = msm.convert("smiles:CC(C)Cc1ccc(C(C)C(=O)O)cc1")
+(answer,) = sab.get(
+    model, pka=True, partition_client=OnlinePartitionClient(), output="both"
+)
+print(answer.status, answer.explain()["summary"])
+```
+
+Here the aromatic bonds are written in the input. The detailed result
+records their origin under `answer.binding["chemistry"]`. If aromaticity
+was inferred after parsing, or the reader lacks producer evidence, the
+graph alone can leave the identity unresolved. For
+`insufficient_chemical_state`, consult the original SMILES, an SDF
+with explicit orders or an independently supported assignment.
 
 ## Intrinsic estimates and kinetic limits
 

@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## SMILES multiplicity and native compound reads
+
+Run the [ibuprofen controls](../tests/core/test_partition_distribution_offline.py)
+and [solubility tables](../tests/core/test_solubility_tables_offline.py)
+with native recognition, molecule finding, PDB entity Decks, Tile transition,
+deposited components and definitions, named compound types, chemical
+links and the molecular system query journey. Check v2 aromatic input,
+independent RDKit graphs, inferred aromaticity, missing support, bond
+axis changes, explicit SDF orders and persistence. If the provider only
+returns older readiness data, qualify the integer route separately.
+
 ## Solubility tables
 
 Run the [solubility checks](../tests/core/test_solubility_tables_offline.py)

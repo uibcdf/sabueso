@@ -59,6 +59,49 @@ def broken_connectivity(chemistry):
     return bool(chemistry.get("crossing_bonds") or chemistry.get("invalid_bonds"))
 
 
+def _bond_evidence(chemistry):
+    """Require producer evidence on the entire incident bond axis."""
+    indices = chemistry["bond_indices"]
+    explicit = ["explicit"] * len(indices)
+    basis = chemistry.get("covalent_multiplicity_basis", [])
+    if (
+        "rdkit_perceived" in basis
+        or "inferred" in chemistry.get("covalent_multiplicity_origins", ())
+        or len(chemistry["bond_orders"]) != len(indices)
+        or len(chemistry["bond_order_origins"]) != len(indices)
+    ):
+        return None
+    if (
+        chemistry["bond_order_status"] in {"present", "empty"}
+        and chemistry["bond_order_origins"] == explicit
+    ):
+        return "bond_order"
+    # The integer orders can have gaps at aromatic bonds. A covalent
+    # subset alone cannot establish the graph of a mixed bond selection.
+    values = chemistry["covalent_multiplicity"]
+    if (
+        chemistry.get("readiness_rule_version") != 2
+        or chemistry["field_status"]["covalent_multiplicity"] != "present"
+        or chemistry.get("covalent_multiplicity_indices") != indices
+        or chemistry.get("covalent_multiplicity_origins") != explicit
+        or len(basis) != len(indices)
+        or len(values) != len(indices)
+        or "smiles_aromatic" not in basis
+    ):
+        return None
+    for i, (source, value) in enumerate(zip(basis, values, strict=True)):
+        if source == "smiles_aromatic":
+            if value != "aromatic":
+                return None
+        elif (
+            source not in {"smiles_default", "smiles_explicit", "bond_order"}
+            or chemistry["bond_order_origins"][i] != "explicit"
+            or chemistry["bond_orders"][i] != value
+        ):
+            return None
+    return "covalent_multiplicity"
+
+
 def ligand_chemistry(molsys, msm, selection, *, structure_indices="all"):
     report = msm.physchem.get_chemical_readiness(
         molsys, selection=selection, structure_indices=structure_indices
@@ -77,10 +120,17 @@ def ligand_chemistry(molsys, msm, selection, *, structure_indices="all"):
         "crossing_bonds": report["connectivity"]["crossing_bond_indices"].tolist(),
         "invalid_bonds": report["connectivity"]["invalid_bond_indices"].tolist(),
         "bond_order_status": orders["status"],
+        "readiness_rule_version": report.get("rule_version"),
+        "bond_evidence_rule": "native_bond_evidence@1",
         "field_status": {
             name: field["status"] for name, field in report["fields"].items()
         },
     }
+    if "basis" in multiplicity:
+        chemistry["covalent_multiplicity_indices"] = multiplicity["indices"].tolist()
+        chemistry["covalent_multiplicity_origins"] = multiplicity["origin"].tolist()
+        chemistry["covalent_multiplicity_basis"] = multiplicity["basis"].tolist()
+    chemistry["bond_evidence"] = _bond_evidence(chemistry)
     incomplete = (
         chemistry["state"] != "resolved"
         or broken_connectivity(chemistry)
@@ -336,7 +386,7 @@ def native_graph(msm, system, index, *, render=True, candidate=False):
     check["chemistry"] = chemistry
     if (
         incomplete
-        or set(chemistry["bond_order_origins"]) - {"explicit"}
+        or chemistry["bond_evidence"] is None
         or chemistry["field_status"]["formal_charge"] != "present"
     ):
         check["chemical_check"] = "insufficient_chemical_state"

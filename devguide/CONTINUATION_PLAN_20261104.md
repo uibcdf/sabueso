@@ -26,8 +26,8 @@ now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka)
 and [four solubility readings](CHECKPOINT.md#solubility-definitions).
 Next check the remaining compound stability and ionization questions
 against the original methods, observation times and error definitions.
-Track SMILES conversions
-in [MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805).
+Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
+when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,
 assembly, interface and assay routes before suggesting follow-ups.
 Check that a complete protein-to-ligand reading can still recover the
