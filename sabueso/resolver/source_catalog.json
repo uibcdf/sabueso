@@ -2598,14 +2598,14 @@
    "status": "in_use",
    "since": "2026-12-28",
    "description": "Kinetic solubility, logD, intrinsic clearance, permeability and binding data.",
-   "reason": "Read kinetic solubility with original bounds and all raw assay columns by exact compound ID or a verified PubChem match.",
+   "reason": "Read kinetic solubility and species-specific microsomal clearance with original bounds by exact compound ID or a verified PubChem match.",
    "access": "Original expansion_data_raw.csv from Zenodo or a snapshot. Supply openadmet_client for a Card or direct query.",
    "licence": "CC BY 4.0 for the deposited files.",
    "module": [
     "sabueso.tools.db.openadmet",
     "sabueso.mappings.openadmet"
    ],
-   "note": "The release defines KSOL in micromolar. Retain missing values, strict limits and separate records for repeated structures.",
+   "note": "The release defines KSOL in micromolar and human, rat and mouse liver microsomal CLint in mL/min/kg. Retain blanks, zeroes, strict limits and separate records for repeated structures.",
    "terms": {
     "source_names": [
      "OpenADMET ExpansionRx"
@@ -6415,6 +6415,7 @@
     "via": null,
     "get_functions": [
      "sabueso.tools.db.openadmet.get_kinetic_solubility",
+     "sabueso.tools.db.openadmet.get_microsomal_clearance",
      "sabueso.tools.db.openadmet.get_records"
     ],
     "mapping_functions": [

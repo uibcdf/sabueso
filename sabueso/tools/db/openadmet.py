@@ -1,4 +1,4 @@
-"""OpenADMET kinetic solubility with the complete original records."""
+"""OpenADMET kinetic solubility and microsomal clearance with original records."""
 
 from smonitor import signal
 
@@ -50,3 +50,22 @@ def get_records(client=None, skip_digestion=False):
 def get_kinetic_solubility(compound_id, client=None, skip_digestion=False):
     """Read one source compound by its exact OpenADMET ID, e.g. E-0010600."""
     return release.by_id(table, get_records(client=client), compound_id)
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_microsomal_clearance(
+    compound_id, client=None, *, assay_species=None, skip_digestion=False
+):
+    """Read liver microsomal CLint by exact ID for human, rat, mouse or all three."""
+    from sabueso._private.argdigest.argument.assay_species import digest_assay_species
+
+    species = digest_assay_species(assay_species)
+    return release.by_id(
+        table,
+        get_records(client=client),
+        compound_id,
+        key=table.CLEARANCE,
+        selection=species,
+    )

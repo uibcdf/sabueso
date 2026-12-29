@@ -26,9 +26,11 @@ now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka),
 [four solubility readings](CHECKPOINT.md#solubility-definitions) and
 [chemical stability in buffer](CHECKPOINT.md#chemical-stability-in-buffer).
 The [second pKa source](CHECKPOINT.md#sampl7-pka) now distinguishes
-means with standard errors from lower bounds. Next assess OpenADMET
-microsomal clearance separately from percent remaining. Confirm
-the biological preparation, units and normalization before exposing it.
+means with standard errors from lower bounds. [OpenADMET clearance](CHECKPOINT.md#liver-microsomal-clearance)
+keeps the original three liver microsome preparations and the reported
+normalization. Next assess OpenADMET Caco-2 permeability and efflux.
+Check direction, scaling, limits and missing observations before exposing
+these properties. Keep metabolic half-life dependent on its own source.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

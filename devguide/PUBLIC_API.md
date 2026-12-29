@@ -43,8 +43,10 @@ available, a `get` step requests an explicit client through `required_inputs`.
 Use `bigsoldb_client` for the measured fraction or derived concentration,
 `sampl7_client` for `intrinsic_solubility` or
 [`chemical_stability`](../docs/content/user/decks.md#how-much-compound-remained-in-buffer)
-and `openadmet_client` for
-`kinetic_solubility`. Pass it alongside the returned `options`.
+and `openadmet_client` for `kinetic_solubility` or
+[`microsomal_clearance`](../docs/content/user/decks.md#compare-clearance-by-species).
+The latter retains an optional `assay_species` filter when suggesting a
+retry. Pass the client alongside the returned `options`.
 The [source readers](SOURCE_ACCESS.md#solubility-tables) also take the
 original challenge compound IDs independently of a Card.
 No step retains clients, starts requests or promises coverage.

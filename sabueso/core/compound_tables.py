@@ -168,7 +168,7 @@ class TableReadings:
             self._lookups[text] = check
         return self._lookups[text]
 
-    def select(self, graph, key, bounds):
+    def select(self, graph, key, conditions):
         table = self.table
         prefix = _prefix(table, key)
         record = self._load()
@@ -195,6 +195,7 @@ class TableReadings:
             "card": graph,
             "checks": checks,
         }
+        bounds = conditions if key == "logd" else None
         if bounds:
             scope["selection"] = {
                 "rule": "distribution_ph@1",
@@ -229,7 +230,18 @@ class TableReadings:
 
         scope["source_rows"] = originals
         if table is not partition_distribution:
-            return self._column(record, numbers, scope, identity, key)
+            reader = table.READERS[key]
+            facts, details, status = reader.read(record, numbers, conditions)
+            scope.update(details)
+            if status == "partial":
+                scope["status"] = "partial"
+            reason = None
+            if status == "not_stated":
+                if numbers:
+                    reason = f"{prefix}_not_stated"
+                elif scope["status"] == "complete":
+                    reason = f"{prefix}_no_matching_graph"
+            return facts, scope, identity, reason
         facts = []
         for number in numbers:
             if bounds:
@@ -252,26 +264,6 @@ class TableReadings:
             reason = (
                 "no_matching_conditions" if numbers else "partition_no_matching_graph"
             )
-        return facts, scope, identity, reason
-
-    def _column(self, record, numbers, scope, identity, key):
-        column = self.table.READERS[key]
-        facts, missing = [], []
-        for number in numbers:
-            fact = column.assertion(record, number)
-            if fact is None:
-                missing.append(number)
-            else:
-                facts.append(fact)
-        reason = None
-        if missing:
-            scope["missing_value_rows"] = missing
-            if facts:
-                scope["status"] = "partial"
-            else:
-                reason = f"{column.family}_not_stated"
-        elif not numbers and scope["status"] == "complete":
-            reason = f"{column.family}_no_matching_graph"
         return facts, scope, identity, reason
 
 
@@ -371,12 +363,12 @@ def _read_table(client, graph, key, cite, conditions):
     values, store, support = [], {}, {}
     protocols, protocol_indices = {}, {}
     for i, fact in enumerate(facts):
-        protocol = column.protocol(fact) if column and column.protocol else None
+        value, protocol = column.project(fact) if column else (reading(fact), None)
+        values.append(value)
         if protocol:
             ref = protocol["id"]
             protocols[ref] = protocol
             protocol_indices.setdefault(ref, []).append(i)
-        values.append(reading(fact, protocol))
         store[fact["id"]] = fact
         support[fact["id"]] = [i]
     if len(protocols) == 1:

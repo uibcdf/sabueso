@@ -1,5 +1,25 @@
 # Sabueso — Decision Log
 
+## Read liver microsomal clearance by species (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), one
+[`microsomal_clearance` property](SOURCE_ACCESS.md#liver-microsomal-clearance)
+keeps each source row and species separate. `clearance_pubchem_identity@1`
+requires an exact normalized graph and independent PubChem confirmation
+of the supported Card CID. `microsomal_clearance_species@1` selects
+one assay species or all three in original column order. A verified
+blank yields no assertion. Some selected blanks alongside values mean
+partial coverage. All selected cells blank gives `not_stated`.
+
+`openadmet_clearance_limit@1` marks a strict upper bound at zero for
+review. Retain the literal operator and threshold and leave the value
+absent. Mark the reading and its coverage as requiring review without
+changing the source assertion. Leave a reported numeric zero intact.
+The source declares mL/min/kg. Keep the scaling method and assay
+conditions unknown. Do not derive a half-life, clearance per milligram
+of protein or a stability class. The query reads the original table
+on demand and leaves the stored Card and its schema unchanged.
+
 ## Read pKa from each requested deposit (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), keep one

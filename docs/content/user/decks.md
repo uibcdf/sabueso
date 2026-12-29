@@ -554,6 +554,7 @@ archive policy.
 | `intrinsic_solubility` | SAMPL7 intrinsic solubility estimates from the general solubility equation in mol/L. | PubChem, SAMPL7 | Supply `sampl7_client` | `deck.small_molecules.intrinsic_solubility(sampl7_client=client)` |
 | `chemical_stability` | Percentage of test compound remaining in aqueous buffer, with exposure time and conditions. | PubChem, SAMPL7, Literature | Supply `sampl7_client` | `deck.small_molecules.chemical_stability(sampl7_client=client)` |
 | `kinetic_solubility` | OpenADMET kinetic solubility measurements and strict limits in micromolar. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.kinetic_solubility(openadmet_client=client)` |
+| `microsomal_clearance` | Liver microsomal intrinsic clearance (CLint) in mL/min/kg by assay species, with strict limits. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.microsomal_clearance(openadmet_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
@@ -987,6 +988,51 @@ For a Deck, use `deck.small_molecules.chemical_stability(sampl7_client=client)`.
 If PubChem cannot confirm the assignment, inspect the candidate rows
 under `answer.coverage[0]["unassigned"]` when present. You can also
 [read the source by ID](direct_properties.md#chemical-stability-in-buffer).
+
+## Compare clearance by species
+
+Read [OpenADMET ExpansionRx](https://zenodo.org/records/21504733)
+liver microsomal intrinsic clearance with an explicit client. Binding
+the query lets several questions reuse the same table and structure checks.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import openadmet
+
+card = sab.get_card("pubchem:162755169", unichem=False)
+client = openadmet.OnlineOpenADMETClient()
+query = card.query(openadmet_client=client)
+answer = query.get(microsomal_clearance=True, output="both")
+print(answer.explain()["summary"])
+print(answer.coverage[0]["missing_cells"])
+
+human = query.small_molecules.microsomal_clearance(assay_species="human")
+print(human[0]["value"])
+```
+
+For this Card the original compound is `E-0010600`. The selection
+determines what counts as a complete answer.
+
+| Requested species | Reported CLint in mL/min/kg | Status |
+| --- | --- | --- |
+| All three | Human 112.1, mouse 273.4, rat cell blank | `partial` |
+| Human | 112.1 | `known` |
+| Rat | No reading | `not_stated` |
+| Mouse | 273.4 | `known` |
+
+For a Deck use `deck.small_molecules.microsomal_clearance(openadmet_client=client)`.
+Each list keeps source rows in order. Each observation has its own column
+and citation. Use the [source reader](direct_properties.md#liver-microsomal-clearance)
+for the original OpenADMET compound ID. For an offline query supply
+`SnapshotOpenADMETClient` with the raw file and a PubChem structure client.
+
+A reported zero is a numeric measurement. A strict bound keeps its
+operator and quantity separately. The human and mouse cells for
+`E-0017007` say `< 0.0`. Both readings carry a `review` flag because
+that strict upper bound leaves no nonnegative value. The release
+reports clearance per kilogram and leaves the scaling procedure
+unspecified. A half-life or a [percentage remaining in buffer](#how-much-compound-remained-in-buffer)
+requires separate evidence.
 
 ## Read small-molecule solubility
 

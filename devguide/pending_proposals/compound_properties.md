@@ -19,7 +19,8 @@ checked public SMILES against PubChem.
 | Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH, logPN and logPI by species and every reported pKa. [SAMPL7](../SOURCE_ACCESS.md#sampl7-pka) adds pKa means, SEM and strict lower bounds. |
 | What about intrinsic and kinetic solubility? | [SAMPL7 estimates and OpenADMET measurements](#solubility-controls) have separate getters. |
 | How much compound remained in buffer? | [Chemical stability](#chemical-stability-controls) gives the percentage of the test compound remaining at five hours in a specified buffer. |
-| What remains open? | Step-specific dissociation constants, degradation rates and metabolic clearance require further source work. The protein stability sources address a different subject. |
+| What clearance is reported? | [Liver microsomal CLint](#microsomal-clearance-controls) retains the species, reported units, original limits and blank cells. |
+| What remains open? | Step-specific dissociation constants, degradation rates, metabolic half-lives and permeability require further source work. The protein stability sources address a different subject. |
 
 The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
 103 rows, 14 distinct solvent labels and nine publication identifiers.
@@ -115,6 +116,30 @@ The CSV labels the column pH 7.4. The protocol gives a buffer range
 of 7.40–7.60 and reports room temperature. Keep both pH descriptions.
 The [getter](../SOURCE_ACCESS.md#chemical-stability-in-buffer) leaves
 numeric temperature and uncertainty unknown.
+
+### Microsomal clearance controls
+
+The [ExpansionRx v1 deposit](https://zenodo.org/records/21504733)
+defines three liver microsomal CLint columns in mL/min/kg. The rat column
+is specific to the raw dataset. Read the original table pinned below
+and count each species independently, including zeroes and blank cells.
+The [offline test](../../tests/core/test_microsomal_clearance_offline.py)
+checks every data row, its column locators and separate assertion IDs.
+
+| Column | Species | Positive | Zero | Strict upper bound | Strict lower bound | Blank |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| HLM CLint | Human | 4,363 | 179 | 265 | 15 | 2,796 |
+| RLM CLint | Rat | 550 | 3 | 49 | 31 | 6,985 |
+| MLM CLint | Mouse | 5,537 | 156 | 54 | 58 | 1,813 |
+
+E-0017321 covers both inequality directions and a rat reading in one
+row. E-0012213 has a numeric human zero. E-0017007, data row 3667,
+reports `< 0.0` for both human and mouse. The cause remains unknown.
+Keep those limits available for review under the [selection and review
+rules](../DECISIONS.md#read-liver-microsomal-clearance-by-species-2026-12-28).
+E-0001829 and E-0014119 have the same deposited structure. Their
+human readings are 4.7 and 17.2 mL/min/kg and keep separate support.
+The raw data provide no scaling method or matched metabolic half-lives.
 
 ### Solubility controls
 
@@ -241,8 +266,9 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
    separate definitions, original units, missing values and strict bounds.
 4. Implemented [chemical stability](#chemical-stability-controls) with
    a separate protocol citation.
-5. Implemented the [SAMPL7 pKa controls](#ionization-controls). Next
-   check the limits of other OpenADMET endpoints. Add the
+5. Implemented the [SAMPL7 pKa controls](#ionization-controls) and
+   [microsomal clearance](#microsomal-clearance-controls). Next check
+   direction, scaling and limits for Caco-2 permeability and efflux. Add the
    optional IUPAC source only after the use profile and attribution checks.
 6. As each source qualifies, expose the property through the census,
    the common getter and detailed explanations. Verify reopening and

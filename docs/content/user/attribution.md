@@ -236,6 +236,12 @@ Francisco and colleagues describe the titration and extrapolations.
 The offline descriptions use DataCite and Crossref metadata reviewed
 on 2026-12-28. The table values, limits and missing cells remain distinct.
 
+[Liver microsomal clearance](direct_properties.md#liver-microsomal-clearance)
+also credits [Ainsley et al., ExpansionRx v1](https://zenodo.org/records/21504733).
+The raw CSV supplies each reading and the deposit defines the preparation
+and units. Sabueso attaches each species label, keeps the original
+cell and flags strict upper bounds at zero for review.
+
 ROAD site records credit Wei-Ven Tee and colleagues,
 [Protein Science (2026)](https://doi.org/10.1002/pro.70845). The
 [repository](https://github.com/WeiVen-Tee/ROAD-database) declares GPL-3.0.

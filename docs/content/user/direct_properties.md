@@ -614,6 +614,56 @@ the original CSV row in `entry["record"]` and its support in
 `entry["assertion"]` and `entry["protocol_assertion"]`. A source ID
 alone cannot assign a value to another molecule.
 
+## Liver microsomal clearance
+
+Use `microsomal_clearance=True` for liver microsomal intrinsic clearance
+(CLint). Choose `assay_species="human"`, `"rat"` or `"mouse"`. Omit
+`assay_species` to read all three preparations. The filter applies only
+to clearance when asking for several properties.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import openadmet
+
+client = openadmet.OnlineOpenADMETClient()
+smiles = "smiles:COc1ccc2oc3c(C)c4ccncc4cc3c2c1"
+(answer,) = sab.get(
+    smiles,
+    microsomal_clearance=True,
+    assay_species="human",
+    openadmet_client=client,
+    output="both",
+)
+print(answer.explain()["summary"])
+for row in answer.value or []:
+    print(row["species"], row["value"], row["relation"], row["limit"])
+```
+
+The same call accepts the native `MolSys` built from this SMILES.
+[OpenADMET ExpansionRx v1](https://zenodo.org/records/21504733)
+reports **112.1 mL/min/kg** for human liver microsomes in row 53
+(`E-0010600`). The [Card and Deck example](decks.md#compare-clearance-by-species)
+shows what happens when a species has no reported value.
+
+If you already have the exact source ID, you can skip the PubChem
+identity lookup and inspect the original measurements directly.
+
+```python
+from sabueso.tools.db import openadmet
+
+entry = openadmet.get_microsomal_clearance("E-0017321")
+for item, fact in zip(entry["readings"], entry["assertions"], strict=True):
+    print(
+        item["species"], item["reported_value"], fact["source_metadata"]["record_path"]
+    )
+```
+
+The three cells report `< 4.5`, `103.4` and `> 793.6` mL/min/kg,
+respectively. A threshold has `value=None`, a `relation` and a quantity
+in `limit`. The original row stays in `entry["record"]` even if you
+select one species. Use `entry["coverage"]` for missing cells and
+indices of readings requiring review.
+
 ## Intrinsic estimates and kinetic limits
 
 For [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494), the authors

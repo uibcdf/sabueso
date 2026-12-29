@@ -204,6 +204,13 @@ def _molecule(name, definition, info):
             info["requirements"].append(
                 "Read strict thresholds in limit with their relation. A blank KSOL cell supplies no measurement."
             )
+        elif name == "microsomal_clearance":
+            info["optional_inputs"].append("assay_species")
+            info["requirements"].append(
+                "Select human, rat or mouse with assay_species or read all three. "
+                "Keep mL/min/kg, strict limits, blank cells and reported zeroes distinct. "
+                "The release gives no scaling method or half-life."
+            )
         info["direct_sources"].extend(("PubChem", *sources))
         return sources
     if definition.client_option:

@@ -13,6 +13,9 @@ vincristine with its chemical roles, checks PubChem with the retained
 UniChem links and reads both logP methods. For caffeine it reads the
 two water observations between 298 and 298.15 K alongside the derived
 concentrations. The full snapshot selection still returns all 103 rows.
+The same example reads pKa, stability and solubility with separate
+source support. For OpenADMET it selects human microsomal clearance
+and checks the missing rat result against the same original row.
 
 ## Find the missing records for a TcTIM affinity
 

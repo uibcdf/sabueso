@@ -532,6 +532,8 @@ def test_online_and_archived_response_are_identical(
         flags = {table.PROPERTY: True, option: online()}
         if table is intrinsic:
             flags["chemical_stability"] = True
+        else:
+            flags["microsomal_clearance"] = True
         if with_pka:
             flags["pka"] = True
         return card.get(output="both", **flags)
@@ -551,7 +553,12 @@ def test_online_and_archived_response_are_identical(
         )
     if table is intrinsic:
         assert original["chemical_stability"].value[0]["reported_value"] == "91.4"
-        original = original[table.PROPERTY]
+    else:
+        clearance = original["microsomal_clearance"]
+        assert clearance.status == "partial"
+        assert [row["reported_value"] for row in clearance.value] == ["112.1", "273.4"]
+        assert clearance.explain() == again["microsomal_clearance"].explain()
+    original = original[table.PROPERTY]
     assert original.value[0]["compound_id"] == code
     assert all(requests.count(url) == 1 for url in files)
     assert len(requests) == len(files) + (2 if with_pka else 1)
@@ -563,5 +570,9 @@ def test_online_and_archived_response_are_identical(
             assert (
                 missing["chemical_stability"].reason == "stability_release_not_queried"
             )
-            missing = missing[table.PROPERTY]
-        assert missing.reason == "solubility_release_not_queried"
+        else:
+            assert (
+                missing["microsomal_clearance"].reason
+                == "clearance_release_not_queried"
+            )
+        assert missing[table.PROPERTY].reason == "solubility_release_not_queried"

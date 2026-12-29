@@ -1,5 +1,19 @@
 # Sabueso — Tests and Quality Gates
 
+## Liver microsomal clearance
+
+Run the [clearance tests](../tests/core/test_microsomal_clearance_offline.py)
+with the [compound tables](../tests/core/test_solubility_tables_offline.py),
+SAMPL7 pKa, partition, molecular query, arguments, native recognition,
+direct property, catalogue, acquisition, attribution, quantity and
+retrieval tests. Confirm each of the 22,854 source cells, strict bounds
+at zero, repeated structures, missing species, source integrity, filter
+scope, guide options and citation indices. Run the
+[offline example](../examples/user_journeys/molecule_properties.py),
+generated census and registry checks and strict Sphinx build. When
+qualifying acquisition, repeat the [E-0010600 control](CHECKPOINT.md#liver-microsomal-clearance)
+using a retrieval archive and block sockets during replay.
+
 ## SAMPL7 pKa
 
 Run the [pKa controls](../tests/core/test_sampl7_pka_offline.py)

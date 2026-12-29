@@ -6,7 +6,7 @@ from urllib.error import HTTPError, URLError
 
 from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.source_acquisition import missing_fixture
-from sabueso.mappings._compound_table import reading
+from sabueso.mappings._compound_table import Series
 
 from . import _http, _release
 from ._record import source_record
@@ -146,24 +146,36 @@ def records(client, table, files):
     }
 
 
-def by_id(table, release, compound_id, *, key=None):
+def by_id(table, release, compound_id, *, key=None, selection=None):
     """Return a source-scoped result even where a PubChem assignment is absent."""
     key = key or table.PROPERTY
     column = table.READERS[key]
     for number, row in enumerate(release["record"], 1):
         if row[table.ID] != compound_id:
             continue
-        fact = column.assertion(release, number)
-        protocol = column.protocol(fact) if fact and column.protocol else None
-        return {
+        result = {
             **{k: v for k, v in release.items() if k not in {"record", "links"}},
             "kind": key,
             "query": {"doi": table.DOI, "compound_id": compound_id},
             "record": row,
             "row": number,
+        }
+        facts, coverage, status = column.read(release, [number], selection)
+        if isinstance(column, Series):
+            return {
+                **result,
+                "assertions": facts,
+                "readings": [column.reading(fact) for fact in facts],
+                "coverage": coverage,
+                "status": status,
+            }
+        fact = facts[0] if facts else None
+        value, protocol = column.project(fact) if fact else (None, None)
+        return {
+            **result,
             "assertion": fact,
             **({"protocol_assertion": protocol} if protocol else {}),
-            "reading": reading(fact, protocol) if fact else None,
-            "status": "known" if fact else "not_stated",
+            "reading": value,
+            "status": status,
         }
     raise RecordNotFoundError(f"No {table.SOURCE} compound {compound_id}.")

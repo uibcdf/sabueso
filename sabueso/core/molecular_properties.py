@@ -1841,6 +1841,14 @@ PROPERTIES = {
         client_option="openadmet_client",
         direct=True,
     ),
+    "microsomal_clearance": Property(
+        partial(compound_tables.read, key="microsomal_clearance"),
+        "Liver microsomal intrinsic clearance (CLint) in mL/min/kg by assay species, with strict limits.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.microsomal_clearance(openadmet_client=client)",
+        client_option="openadmet_client",
+        direct=True,
+    ),
     "molar_solubility": Property(
         partial(solubility, molar=True),
         "Source-derived solute concentrations in mole per liter with original conditions and citations.",

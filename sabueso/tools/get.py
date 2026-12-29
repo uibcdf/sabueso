@@ -418,6 +418,7 @@ def get(
     sampl7_client=None,
     openadmet_client=None,
     ph=None,
+    assay_species=None,
     solvent=None,
     temperature=None,
     pdbe_kb_client=None,
@@ -445,7 +446,8 @@ def get(
     bounds). For pka supply partition_client, sampl7_client or both.
     Supply sampl7_client for intrinsic_solubility estimates or
     chemical_stability percentages with exposure conditions and
-    openadmet_client for kinetic_solubility measurements and limits.
+    openadmet_client for kinetic_solubility and microsomal_clearance.
+    Only microsomal_clearance uses assay_species (human, rat or mouse).
     Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     A PDB input or a native system with coordinate_source can identify a
@@ -482,7 +484,7 @@ def get(
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
-    filters = _conditions(keys, solvent, temperature, ph)
+    filters = _conditions(keys, solvent, temperature, ph, assay_species)
     output, return_indices = _query_options(
         output, return_indices, skip_digestion=skip_digestion
     )

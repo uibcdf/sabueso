@@ -1,5 +1,26 @@
 # Source access (uibcdf/sabueso#49)
 
+## Liver microsomal clearance
+
+[`openadmet.get_microsomal_clearance("E-0017321")`](../sabueso/tools/db/openadmet.py)
+reads the same pinned raw v1 file as [kinetic solubility](#solubility-tables).
+Use the original `Molecule Name` label. Source requests need no structure
+lookup. `record` holds all columns, including the unselected species.
+`readings` and `assertions` have matching positions. A blank cell goes to
+`coverage["missing_cells"]` and supplies no assertion. The raw
+[deposit](https://zenodo.org/records/21504733) is necessary for the rat
+measurements and inequality operators.
+
+For [molecular queries](../docs/content/user/decks.md#compare-clearance-by-species)
+check both the normalized graph and the single supported CID before
+assigning a row. Inspect `binding["clearance_identity"]` and
+`coverage[0]["source_rows"]`. One bound query shares the release and
+PubChem checks with kinetic solubility. Selection applies independently
+to each source row. Read `assay_species` in the selection and the column
+in the citation locator. The zero-based `review_item_indices` refer to
+the selected output. The CSV data row in the locator is one-based.
+See the [raw cell inventory](pending_proposals/compound_properties.md#microsomal-clearance-controls).
+
 ## SAMPL7 pKa
 
 [`sampl7.get_pka("SM26")`](../sabueso/tools/db/sampl7.py) takes an

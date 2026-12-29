@@ -87,8 +87,9 @@ def _properties(category, names, flags):
     return keys
 
 
-def _conditions(keys, solvent, temperature, ph):
+def _conditions(keys, solvent, temperature, ph, assay_species):
     """Route each condition to just the properties it qualifies."""
+    from sabueso._private.argdigest.argument.assay_species import digest_assay_species
     from sabueso._private.argdigest.argument.ph import digest_ph
 
     solubility = solubility_conditions(keys, solvent, temperature)
@@ -97,6 +98,13 @@ def _conditions(keys, solvent, temperature, ph):
         if "logd" not in keys:
             raise ArgumentError("A pH filter requires logd.", argument="ph")
         filters["logd"] = digest_ph(ph)
+    if assay_species is not None:
+        if "microsomal_clearance" not in keys:
+            raise ArgumentError(
+                "An assay species filter requires microsomal_clearance.",
+                argument="assay_species",
+            )
+        filters["microsomal_clearance"] = digest_assay_species(assay_species)
     return filters
 
 
@@ -623,6 +631,7 @@ class MolecularQuery:
         solvent=None,
         temperature=None,
         ph=None,
+        assay_species=None,
         **flags,
     ):
         """Get named properties, optionally with their supporting citations.
@@ -634,6 +643,7 @@ class MolecularQuery:
         For either solubility property, supply an optional solvent name or
         a temperature with units (one value or an inclusive pair of bounds).
         For logd, ph accepts one value or an inclusive pair of bounds.
+        For microsomal_clearance, assay_species accepts human, rat or mouse.
         """
         keys = _properties(self._category, self.list_properties(), flags)
         return self._evaluate(
@@ -641,7 +651,7 @@ class MolecularQuery:
             output,
             return_indices,
             keys,
-            _conditions(keys, solvent, temperature, ph),
+            _conditions(keys, solvent, temperature, ph, assay_species),
         )
 
     @arg_digest()
@@ -961,6 +971,7 @@ class _FamilyQueries:
                 options.pop("solvent", None),
                 options.pop("temperature", None),
                 options.pop("ph", None),
+                options.pop("assay_species", None),
             )
             if options:
                 allowed = "output and return_indices"
@@ -968,6 +979,8 @@ class _FamilyQueries:
                     allowed = "output, return_indices, solvent and temperature"
                 elif key == "logd":
                     allowed = "output, return_indices and ph"
+                elif key == "microsomal_clearance":
+                    allowed = "output, return_indices and assay_species"
                 raise ArgumentError(
                     argument=next(iter(options)),
                     reason=f"a bound property shortcut accepts {allowed}",
@@ -1248,6 +1261,10 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read kinetic solubility values and limits reported by OpenADMET."""
         return self._get("kinetic_solubility", options)
 
+    def microsomal_clearance(self, **options):
+        """Read liver microsomal CLint, optionally for one assay_species."""
+        return self._get("microsomal_clearance", options)
+
     def molar_solubility(self, **options):
         """Read the concentrations derived by BigSolDB, preserving the row conditions."""
         return self._get("molar_solubility", options)
@@ -1274,6 +1291,7 @@ def get(
     solvent=None,
     temperature=None,
     ph=None,
+    assay_species=None,
     skip_digestion=False,
     **flags,
 ):
@@ -1281,7 +1299,7 @@ def get(
     kind = _query_kind(query_input, digest_card_type(card_type), _family, category)
     keys = _properties(category, property_names(category, kind), flags)
     _query_options(output, return_indices, skip_digestion=skip_digestion)
-    filters = _conditions(keys, solvent, temperature, ph)
+    filters = _conditions(keys, solvent, temperature, ph, assay_species)
     from .effect_properties import check_ligand_deck
 
     check_ligand_deck(ligand_deck, keys)

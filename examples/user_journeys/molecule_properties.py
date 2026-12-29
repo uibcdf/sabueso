@@ -139,13 +139,23 @@ def walkthrough(fixtures, directory):
     assert limit["value"] is None and limit["uncertainty"] is None
 
     card = sab.get_card("pubchem:162755169", pubchem_client=matches, unichem=False)
-    bound = card.small_molecules.kinetic_solubility(
-        openadmet_client=measurements, output="both"
-    )
+    query = card.query(openadmet_client=measurements)
+    bound = query.small_molecules.kinetic_solubility(output="both")
     print(bound.explain()["summary"])
     assert bound.value[0]["value"] is None and bound.value[0]["relation"] == "<"
     entry = openadmet.get_kinetic_solubility("E-0014104", client=measurements)
     print(entry["reading"]["relation"], entry["reading"]["limit"])
+
+    clearance = query.get(microsomal_clearance=True, output="both")
+    print(clearance.explain()["summary"])
+    assert clearance.status == "partial"
+    human = query.small_molecules.microsomal_clearance(assay_species="human")
+    assert human == [clearance.value[0]]
+    print(human[0]["species"], human[0]["value"])
+    rat = query.small_molecules.microsomal_clearance(assay_species="rat", output="both")
+    assert rat.status == "not_stated"
+    record = openadmet.get_microsomal_clearance("E-0017321", client=measurements)
+    assert [r["relation"] for r in record["readings"]] == ["<", None, ">"]
 
 
 if __name__ == "__main__":

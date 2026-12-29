@@ -1,9 +1,21 @@
 # Sabueso — Checkpoint
 
+## Liver microsomal clearance
+
+On 2026-12-28 the small-molecule census reached 27 properties with
+[microsomal clearance](../docs/content/user/decks.md#compare-clearance-by-species).
+The [ExpansionRx check](pending_proposals/compound_properties.md#microsomal-clearance-controls)
+covered all 7,618 rows. A live query for E-0010600 returned human
+112.1 and mouse 273.4 mL/min/kg, a blank rat cell and a separate kinetic
+solubility bound of less than 1.56 µM. Socket-blocked replay for its
+literal SMILES and native MolSys reproduced the values, locators, coverage,
+identity checks and explanations. Exact ID reads retained the independent
+limits in E-0017321 and flagged E-0017007 for review.
+
 ## SAMPL7 pKa
 
 On 2026-12-28 the existing [pKa getter](../docs/content/user/decks.md#means-standard-errors-and-lower-bounds)
-gained a second optional source. The census still has 26 small-molecule
+gained a second optional source. At that point the census had 26 small-molecule
 properties. Verified 20 mean and SEM pairs against the SAMPL7 1.1
 macrostate table and two strict lower bounds against the main CSV.
 SM30 and SM39 used cosolvent extrapolation. See the [ID and graph checks](pending_proposals/compound_properties.md#ionization-controls).

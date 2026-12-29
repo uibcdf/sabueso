@@ -1,5 +1,13 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+The [microsomal clearance](../docs/content/user/direct_properties.md#liver-microsomal-clearance)
+filter `assay_species` takes one of `human`, `rat` and `mouse`, ignoring
+case and surrounding whitespace. The default `None` includes all three.
+Molecular getters require `microsomal_clearance=True` for this filter.
+The source reader accepts it alongside the exact `compound_id`.
+Validate before retrieval and retain the selection on a guided retry.
+Keep this assay choice independent of the input molecule's organism.
+
 The experimental distribution getter accepts a finite numeric or
 dimensionless `ph` and an inclusive ordered pair of such bounds.
 It requires `logd=True` and applies the bounds only to that column.

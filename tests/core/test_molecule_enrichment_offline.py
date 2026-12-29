@@ -242,6 +242,7 @@ def test_ambiguous_or_unsupported_cids_never_read_measurements(problem):
             intrinsic_solubility=True,
             chemical_stability=True,
             kinetic_solubility=True,
+            microsomal_clearance=True,
             openadmet_client=client,
             sampl7_client=client,
             partition_client=client,

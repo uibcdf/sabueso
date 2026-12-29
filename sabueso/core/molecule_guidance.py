@@ -17,7 +17,9 @@ RULE = "molecule_query_guidance@1"
 def _read_options(key, filters):
     options = {key: True, "output": "both"}
     if key in TABLES:
-        if filters:
+        if filters and key == "microsomal_clearance":
+            options["assay_species"] = filters
+        elif filters:
             options["ph"] = [quantity_node(x, "dimensionless") for x in filters]
         return options
     solvent, bounds = filters or (None, None)

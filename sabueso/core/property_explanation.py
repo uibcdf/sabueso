@@ -50,7 +50,10 @@ _REASONS = {
     "sampl7_pka_release_unavailable": "The SAMPL7 pKa files could not be read and verified.",
     "stability_release_not_queried": "The offline capture lacks the required SAMPL7 tables.",
     "stability_release_unavailable": "The SAMPL7 tables could not be read and verified.",
-    "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read kinetic solubility.",
+    "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read kinetic solubility or microsomal clearance.",
+    "clearance_release_not_queried": "The offline capture lacks the required OpenADMET raw table.",
+    "clearance_release_unavailable": "The OpenADMET raw table could not be read and verified.",
+    "clearance_not_stated": "The matched rows have no reported clearance for the requested species.",
     "solubility_release_not_queried": "The required solubility tables are absent from the offline capture.",
     "solubility_release_unavailable": "The required solubility tables could not be read and verified.",
     "solubility_not_stated": "The matched compound has no reported kinetic solubility.",
@@ -143,6 +146,7 @@ for _suffix in (
     _REASONS["solubility_" + _suffix] = _REASONS["partition_" + _suffix]
     _REASONS["stability_" + _suffix] = _REASONS["partition_" + _suffix]
     _REASONS["sampl7_pka_" + _suffix] = _REASONS["partition_" + _suffix]
+    _REASONS["clearance_" + _suffix] = _REASONS["partition_" + _suffix]
 
 
 def _pka_summary(report):
@@ -197,6 +201,27 @@ def explain(answer):
                 f"The method gives a buffer range of pH {item['reported_buffer_ph_range']}."
             )
         summary.append("A single endpoint does not establish a half-life.")
+    if answer.property_name == "microsomal_clearance":
+        for item in answer.value or []:
+            summary.append(
+                f"{item['compound_id']} reports {item['species']} liver microsomal "
+                f"CLint {item['reported_value'].strip()} {item['reported_unit']}."
+            )
+            if item.get("review"):
+                summary.append("The strict upper bound at zero needs source review.")
+        for scope in answer.coverage:
+            if missing := scope.get("missing_cells"):
+                summary.append(
+                    "Blank clearance cells include "
+                    + ", ".join(
+                        f"{cell['species']} (row {cell['row']})" for cell in missing
+                    )
+                    + "."
+                )
+        if answer.value:
+            summary.append(
+                "The release does not specify the scaling method or a half-life."
+            )
     if answer.property_name == "kinetic_solubility":
         for item in answer.value or []:
             if item.get("limit") is not None:
