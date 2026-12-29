@@ -1,4 +1,4 @@
-"""Exact physical property records, separate solubility definitions and limits."""
+"""Exact SAMPL7 and ExpansionRx records, solubility limits and stability conditions."""
 
 import io
 import json
@@ -18,7 +18,7 @@ from sabueso.core.deck import Deck
 from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.mappings import openadmet as kinetic
 from sabueso.mappings import sampl7 as intrinsic
-from sabueso.mappings._solubility_table import concentration
+from sabueso.mappings._compound_table import concentration, reading
 from sabueso.tools.db import _http, openadmet, pubchem, sampl7
 
 DATA = Path("temp_data/solubility")
@@ -98,6 +98,166 @@ def test_intrinsic_is_an_estimate_with_exact_native_links():
         sampl7.get_intrinsic_solubility("12", client)
     with pytest.raises(ArgumentError):
         sampl7.get_intrinsic_solubility(" SM26", client)
+
+
+def test_stability_links_the_native_percentage_to_a_separate_protocol():
+    client = sampl7.SnapshotSAMPL7Client(DATA)
+    release = sampl7.get_records(client)
+    for number, row in enumerate(release["record"], 1):
+        entry = sampl7.get_chemical_stability(row["Molecule ID"], client=client)
+        assert entry["row"] == number and entry["record"] == row
+        assert entry["kind"] == "chemical_stability" and entry["status"] == "known"
+        assert entry["release_files"] == release["release_files"]
+        fact = entry["assertion"]
+        assert fact["source_metadata"]["record_path"] == [
+            intrinsic.FILENAME,
+            number,
+            intrinsic.STABILITY_COLUMN,
+        ]
+        assert fact["source_metadata"]["link"] == release["links"][number - 1]
+        assert "duration" not in fact["asserted_value"]
+        protocol = entry["protocol_assertion"]
+        assert protocol["acquisition"]["method"] == "curation"
+        assert protocol["source"]["type"] == "literature"
+        assert "value" not in protocol["asserted_value"]
+        item = entry["reading"]
+        assert item["reported_value"] == row[intrinsic.STABILITY_COLUMN]
+        assert item["reported_unit"] == "%" and item["endpoint"] == "compound_remaining"
+        assert item["experimental_id"] == str(number + 10)
+        assert item["method"] == "relative_lc_ms_peak_area"
+        assert item["measurement_kind"] == "experimental"
+        assert puw.get_value(item["value"], to_unit="percent") == float(
+            item["reported_value"]
+        )
+        assert "half_life" not in item and "solubility_type" not in item
+
+    # Even compounds with no confirmed CID can be read by their exact SAMPL7 ID.
+    item = sampl7.get_chemical_stability("SM28", client)["reading"]
+    assert item["reported_value"] == "94.5" and item["microstate_id"] == "SM28_micro000"
+    with pytest.raises(RecordNotFoundError):
+        sampl7.get_chemical_stability("14", client)
+    with pytest.raises(ArgumentError):
+        sampl7.get_chemical_stability(" SM28", client)
+
+
+@pytest.mark.parametrize("text", ["", "-1", "inf", "NaN", ">90", "91.4%", "101"])
+def test_stability_does_not_clamp_or_guess_percentages(text):
+    record = {"record": [{intrinsic.STABILITY_COLUMN: text}]}
+    with pytest.raises(ConnectorError, match="stability percentage"):
+        intrinsic.map_stability(record, 1)
+
+
+def test_a_protocol_cannot_replace_a_reported_condition():
+    entry = sampl7.get_chemical_stability("SM26", sampl7.SnapshotSAMPL7Client(DATA))
+    protocol = entry["protocol_assertion"]
+    protocol["asserted_value"]["ph"] = {"value": 7.6, "unit": "dimensionless"}
+    with pytest.raises(ConnectorError, match="original observation"):
+        reading(entry["assertion"], protocol)
+
+
+def test_stability_without_a_matching_graph_has_no_protocol_assignment(pc):
+    client = sampl7.SnapshotSAMPL7Client(DATA, pubchem_client=pc)
+    a = compound("162755169", pc).get(
+        chemical_stability=True, sampl7_client=client, output="both"
+    )
+    assert a.reason == "stability_no_matching_graph" and a.status == "not_stated"
+    assert a.value == [] and a.sources == []
+    assert a.binding["stability_identity"]["checks"] == []
+    assert "protocol_assertion" not in a.coverage[0]
+    assert "5 h" not in a.explain()["summary"]
+
+
+def test_stability_and_estimate_share_acquisition_but_keep_separate_support(pc):
+    card = compound("14947392", pc)
+    original = card.to_dict()
+    info = card.describe_property("chemical_stability")
+    assert info["direct"] and info["client"] == "sampl7_client"
+    assert info["sources"] == ["SAMPL7", "Literature"]
+    pending = card.get(chemical_stability=True, output="both")
+    assert pending.status == "not_queried"
+    (step,) = pending.explain()["next_steps"]
+    assert step["required_inputs"] == ["sampl7_client"]
+    client = sampl7.SnapshotSAMPL7Client(DATA, pubchem_client=pc)
+    native = sampl7.get_chemical_stability("SM26", client)
+    restored = Card.from_dict(original, expected_ref=card.pinned_ref())
+    result = restored.get(
+        **step["options"], intrinsic_solubility=True, sampl7_client=client
+    )
+    a, estimate = result["chemical_stability"], result["intrinsic_solubility"]
+    assert a.value == [native["reading"]] and a.status == "known"
+    (item,) = a.value
+    assert puw.get_value(item["value"], to_unit="dimensionless") == pytest.approx(0.914)
+    assert puw.get_value(item["duration"], to_unit="minute") == 300
+    assert puw.get_value(item["test_concentration"], to_unit="micromolar") == 100
+    assert puw.get_value(item["ph"]) == 7.4
+    assert item["reported_ph"] == "7.4"
+    assert [puw.get_value(x) for x in item["buffer_ph_range"]] == [7.4, 7.6]
+    assert item["temperature"] is item["uncertainty"] is None
+    assert item["reported_temperature"] == "room temperature"
+    assert item["pancreatin"] is False and "intestinal fluid" in item["medium"]
+    summary = a.explain()["summary"]
+    assert "91.4% remained after 5 h" in summary
+    assert "pH 7.4." in summary and "pH 7.40–7.60" in summary
+    assert a.binding["stability_identity"]["checks"][0]["record"]["cids"] == [
+        "14947392"
+    ]
+    measurement, protocol = a.sources
+    assert measurement.item_indices == protocol.item_indices == (0,)
+    assert measurement.assertion_id == native["assertion"]["id"]
+    assert protocol.assertion_id == native["protocol_assertion"]["id"]
+    assert a.coverage[0]["protocol_assertion"] == native["protocol_assertion"]
+    assert measurement.locator == [intrinsic.FILENAME, 2, intrinsic.STABILITY_COLUMN]
+    assert protocol.locator == ["Table 1, footnote b", "Stability Studies"]
+    assert protocol.capture_ref == item["method_source"] == intrinsic.PAPER
+    assert estimate.sources[0].assertion_id != measurement.assertion_id
+    assert estimate.sources[0].record_id == measurement.record_id
+    assert (
+        "duration" not in estimate.value[0]
+        and "protocol_assertion" not in estimate.coverage[0]
+    )
+    assert len(estimate.sources) == 1 and "solubility_identity" in estimate.binding
+    assert card.small_molecules.chemical_stability(sampl7_client=client) == a.value
+    assert (
+        card.get(chemical_stability=True, sampl7_client=client, output="source")
+        == a.sources
+    )
+    q = Deck([card, restored]).query(sampl7_client=client)
+    first, second = q.small_molecules.chemical_stability(output="both")
+    first.value[0]["buffer_ph_range"].clear()
+    first.coverage[0]["protocol_assertion"].clear()
+    assert second.value == a.value and second.coverage == a.coverage
+    assert card.to_dict() == original
+    smiles = "smiles:" + item["solute_smiles"]
+    (direct,) = sab.get(
+        smiles, pubchem_client=pc, sampl7_client=client, **step["options"]
+    )
+    assert direct.value == a.value and direct.sources == a.sources
+    assert direct.explain() == a.explain()
+
+
+def test_native_sm26_recovers_both_columns_and_conditions(pc):
+    msm = pytest.importorskip("molsysmt")
+    client = sampl7.SnapshotSAMPL7Client(DATA, pubchem_client=pc)
+    smiles = "smiles:CC(=O)NS(=O)(=O)CCc1ccccc1"
+    model = msm.convert(smiles)
+    if msm.physchem.get_chemical_readiness(model).get("rule_version") != 2:
+        pytest.skip(
+            "Native aromatic recognition requires MolSysMT bond origin evidence."
+        )
+    options = dict(
+        chemical_stability=True,
+        intrinsic_solubility=True,
+        output="both",
+        pubchem_client=pc,
+        sampl7_client=client,
+    )
+    literal = sab.get(smiles, **options)
+    native = sab.get(model, **options)
+    for key in ("chemical_stability", "intrinsic_solubility"):
+        (a,), (b,) = literal[key], native[key]
+        assert b.status == "known" and a.value == b.value
+        assert a.sources == b.sources and a.coverage == b.coverage
+        assert b.binding["chemistry"]["bond_evidence"] == "covalent_multiplicity"
 
 
 def test_kinetic_raw_release_keeps_limits_and_empty_rows():
@@ -244,7 +404,8 @@ def test_same_smiles_different_source_ids_and_missing_cell(pc):
     "ids,status",
     [([], "unavailable"), (["14947392", "17"], "ambiguous"), (["17"], "conflicting")],
 )
-def test_graph_alone_never_assigns_a_challenge_result(pc, ids, status):
+@pytest.mark.parametrize("key", ["intrinsic_solubility", "chemical_stability"])
+def test_graph_alone_never_assigns_a_challenge_result(pc, ids, status, key):
     class Other:
         def structure(self, *args):
             return {
@@ -254,9 +415,10 @@ def test_graph_alone_never_assigns_a_challenge_result(pc, ids, status):
 
     client = sampl7.SnapshotSAMPL7Client(DATA, pubchem_client=Other())
     answer = compound(14947392, pc).get(
-        intrinsic_solubility=True, sampl7_client=client, output="both"
+        **{key: True}, sampl7_client=client, output="both"
     )
     assert answer.status == status and answer.value is None and not answer.sources
+    assert "protocol_assertion" not in answer.coverage[0]
     assert (
         answer.coverage[0]["unassigned"][0]["link"]["identifiers"][
             "Experimental Molecule ID"
@@ -271,9 +433,17 @@ def test_conditions_scope_and_incomplete_identity(pc):
     args = dict(intrinsic_solubility=True, sampl7_client=client)
     a = card.get(**args, output="both")
     assert a.status == "not_queried" and a.reason == "solubility_identity_unchecked"
+    pending = card.get(chemical_stability=True, sampl7_client=client, output="both")
+    assert (
+        pending.status == "not_queried"
+        and pending.reason == "stability_identity_unchecked"
+    )
+    assert "unassigned" in pending.explain()["summary"]
     for invalid in (dict(ph=7.4), dict(solvent="water"), dict(temperature="298 K")):
         with pytest.raises(ArgumentError):
             card.get(**args, **invalid)
+        with pytest.raises(ArgumentError):
+            card.get(chemical_stability=True, sampl7_client=client, **invalid)
     with pytest.raises(ArgumentError):
         card.get(kinetic_solubility=True, openadmet_client="online")
     with pytest.raises(ArgumentError):
@@ -318,6 +488,11 @@ def test_every_file_is_pinned_even_with_injected_release(name, pc):
     )
     answer = compound("14947392", pc).get(**opts, output="both")
     assert answer.reason == "solubility_release_unavailable" and answer.value is None
+    if sm:
+        failure = compound("14947392", pc).get(
+            chemical_stability=True, sampl7_client=Broken(), output="both"
+        )
+        assert failure.reason == "stability_release_unavailable" and not failure.sources
     del data[name]
     with pytest.raises(ConnectorError):
         api.get_records(Broken())
@@ -349,13 +524,26 @@ def test_online_and_archived_response_are_identical(
     archive = sab.RetrievalArchive(tmp_path / "solubility.db")
 
     def read():
-        return card.get(output="both", **{table.PROPERTY: True, option: online()})
+        flags = {table.PROPERTY: True, option: online()}
+        if table is intrinsic:
+            flags["chemical_stability"] = True
+        return card.get(output="both", **flags)
 
     with archive.recording():
         original = read()
     with archive.replaying():
         again = read()
-    assert original == again and original.value[0]["compound_id"] == code
+    assert original == again
+    if table is intrinsic:
+        assert original["chemical_stability"].value[0]["reported_value"] == "91.4"
+        original = original[table.PROPERTY]
+    assert original.value[0]["compound_id"] == code
     assert len(requests) == len(files) + 1
     with sab.RetrievalArchive(tmp_path / "absent.db").replaying():
-        assert read().reason == "solubility_release_not_queried"
+        missing = read()
+        if table is intrinsic:
+            assert (
+                missing["chemical_stability"].reason == "stability_release_not_queried"
+            )
+            missing = missing[table.PROPERTY]
+        assert missing.reason == "solubility_release_not_queried"

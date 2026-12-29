@@ -1,5 +1,23 @@
 # Sabueso — Decision Log
 
+## Bind the published exposure to the stability reading (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), keep a
+SAMPL7 percentage and its nominal pH in one column assertion. Attach
+the [reviewed protocol](SOURCE_ACCESS.md#chemical-stability-in-buffer)
+as a separate literature assertion. Each cites the same result index.
+The exact experimental ID file and the verified release delimit the
+application of the method. Use `stability_pubchem_identity@1` with
+the [compound admission checks](#distinguish-solubility-definitions-and-strict-limits-2026-12-28).
+Share acquisition and identity checks across columns, while keeping
+the column, assertion, client request and protocol scope explicit.
+
+Expose the reported percent remaining at five hours. Preserve the
+buffer pH interval alongside the nominal pH and leave numeric
+temperature unknown. Do not infer a degradation rate, half-life,
+clearance or stability class. Keep the lookup on demand so existing
+Cards and their pins stay unchanged.
+
 ## Read producer evidence for aromatic bonds (2026-12-28)
 
 For [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23) and

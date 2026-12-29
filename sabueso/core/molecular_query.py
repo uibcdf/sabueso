@@ -1240,6 +1240,10 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read intrinsic solubility estimates reported by SAMPL7."""
         return self._get("intrinsic_solubility", options)
 
+    def chemical_stability(self, **options):
+        """Read percent remaining in buffer together with the published conditions."""
+        return self._get("chemical_stability", options)
+
     def kinetic_solubility(self, **options):
         """Read kinetic solubility values and limits reported by OpenADMET."""
         return self._get("kinetic_solubility", options)

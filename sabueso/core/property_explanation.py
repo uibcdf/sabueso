@@ -43,7 +43,9 @@ _REASONS = {
     ),
     "BigSolDB_not_configured": "This read requires a supported PubChem CID and a BigSolDB snapshot supplied with bigsoldb_client.",
     "partition_not_configured": "Supply partition_client and its PubChem structure client to check the experimental octanol/water table.",
-    "sampl7_not_configured": "Supply sampl7_client with its PubChem structure client to read intrinsic solubility.",
+    "sampl7_not_configured": "Supply sampl7_client with its PubChem structure client to check the SAMPL7 table.",
+    "stability_release_not_queried": "The offline capture lacks the required SAMPL7 tables.",
+    "stability_release_unavailable": "The SAMPL7 tables could not be read and verified.",
     "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read kinetic solubility.",
     "solubility_release_not_queried": "The required solubility tables are absent from the offline capture.",
     "solubility_release_unavailable": "The required solubility tables could not be read and verified.",
@@ -54,8 +56,8 @@ _REASONS = {
     "partition_release_unavailable": "The pinned octanol/water release could not be read and verified.",
     "partition_release_not_queried": "This offline reading has no available capture of the required octanol/water release.",
     "partition_no_matching_graph": "No deposited SMILES matched this isomeric graph in the checked release.",
-    "pubchem_cid_not_recorded": "The Card lacks a PubChem CID for the solubility lookup.",
-    "pubchem_cid_conflicting": "Inspect the conflicting pubchem_cid alternatives before reading solubility.",
+    "pubchem_cid_not_recorded": "The Card lacks a PubChem CID for this lookup.",
+    "pubchem_cid_conflicting": "Inspect the conflicting pubchem_cid alternatives before reading this property.",
     "pubchem_cid_support_not_recorded": "The retained PubChem CID lacks supporting statements.",
     "pubchem_cid_invalid": "The retained identifier is not a positive PubChem CID.",
     "molar_concentration_not_stated": "Check solubility for the original mole fractions under these conditions.",
@@ -135,6 +137,7 @@ for _suffix in (
     "no_matching_graph",
 ):
     _REASONS["solubility_" + _suffix] = _REASONS["partition_" + _suffix]
+    _REASONS["stability_" + _suffix] = _REASONS["partition_" + _suffix]
 
 
 def _pka_summary(report):
@@ -174,6 +177,21 @@ def explain(answer):
         summary.append(
             "SAMPL7 reports estimates from the general solubility equation using melting point and logP."
         )
+    if answer.property_name == "chemical_stability" and answer.value:
+        import pyunitwizard as puw
+
+        for item in answer.value:
+            hours = puw.get_value(item["duration"], to_unit="hour")
+            medium = item["medium"]
+            if item["pancreatin"] is False:
+                medium += " without pancreatin"
+            summary.append(
+                f"For {item['compound_id']}, {item['reported_value']}% remained after {hours:g} h "
+                f"at {item['reported_temperature']} in {medium}. "
+                f"SAMPL7 labels the column pH {item['reported_ph']}. "
+                f"The method gives a buffer range of pH {item['reported_buffer_ph_range']}."
+            )
+        summary.append("A single endpoint does not establish a half-life.")
     if answer.property_name == "kinetic_solubility":
         for item in answer.value or []:
             if item.get("limit") is not None:

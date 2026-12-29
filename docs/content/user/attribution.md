@@ -227,6 +227,9 @@ credit the datasets by [Bergazin et al., SAMPL7 1.1](https://doi.org/10.5281/zen
 and [Ainsley et al., OpenADMET ExpansionRx v1](https://doi.org/10.5281/zenodo.21504733).
 Both use CC BY 4.0 for the data. SAMPL7 also credits the method in
 [Francisco et al.](https://doi.org/10.1016/j.ejmech.2021.113399).
+For [chemical stability](direct_properties.md#chemical-stability-in-buffer),
+cite the SAMPL7 percentage and the article's exposure conditions together.
+The article supplies the method for the same observation.
 The offline descriptions use DataCite and Crossref metadata reviewed
 on 2026-12-28. The table values, limits and missing cells remain distinct.
 

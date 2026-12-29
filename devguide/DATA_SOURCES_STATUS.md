@@ -6,7 +6,9 @@ readings and the reported `pka` column. PubChem supports identity.
 The [pKa reader](../docs/content/user/decks.md#read-reported-pka-values)
 keeps original rows, reference codes and conflicting type labels.
 [SAMPL7 and OpenADMET](SOURCE_ACCESS.md#solubility-tables) supply
-intrinsic estimates and kinetic values and limits respectively. Three other
+intrinsic estimates and kinetic values and limits respectively. SAMPL7 also
+reports [percent remaining in buffer](SOURCE_ACCESS.md#chemical-stability-in-buffer).
+Three other
 [physicochemical sources](pending_proposals/compound_properties.md)
 remain under review.
 

@@ -1,5 +1,27 @@
 # Source access (uibcdf/sabueso#49)
 
+## Chemical stability in buffer
+
+Use [`sampl7.get_chemical_stability("SM26")`](../sabueso/tools/db/sampl7.py)
+with the same [release clients](#solubility-tables) as intrinsic
+solubility. The SAMPL7 column supplies the percentage and nominal pH.
+The source reader returns the native row, its `assertion`, the
+separate `protocol_assertion` and the combined `reading`.
+The protocol comes from the [Stability Studies section](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=19)
+and [Table 1, footnote b](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38).
+It is curated once with its DOI and locators. It carries no retrieval
+timestamp from the CSV and triggers no article request. Preserve
+`reported_value`, `reported_ph`, `reported_buffer_ph_range` and the
+qualitative `reported_temperature` beside the typed fields.
+
+For a [molecular lookup](../docs/content/user/direct_properties.md#chemical-stability-in-buffer),
+inspect `answer.binding["stability_identity"]` and
+`answer.coverage[0]["protocol_assertion"]` for an accepted observation.
+The SAMPL7 and literature citations have the same `item_indices`.
+Unassigned rows supply neither a reading nor a protocol for the Card.
+Conditions on other endpoints do not select stability rows. When
+revising the release, repeat the [experimental ID and column comparison](pending_proposals/compound_properties.md#chemical-stability-controls).
+
 ## Solubility tables
 
 Both clients below expose `get_records(client=...)` in their public

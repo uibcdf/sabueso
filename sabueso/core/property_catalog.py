@@ -173,6 +173,7 @@ def _molecule(name, definition, info):
 
     if name in TABLES:
         source = TABLES[name].SOURCE
+        sources = [source]
 
         info["additional_sources"]["PubChem"] = "pubchem"
         info["requirements"].append(
@@ -189,12 +190,18 @@ def _molecule(name, definition, info):
             info["requirements"].append(
                 "Read the published GSE estimates. No solvent, pH or temperature filter applies."
             )
+        elif name == "chemical_stability":
+            sources.append("Literature")
+            info["requirements"].append(
+                "SAMPL7 reports percent remaining. The paper supplies the five-hour exposure, "
+                "buffer pH range and qualitative temperature. One endpoint cannot establish a half-life."
+            )
         elif name == "kinetic_solubility":
             info["requirements"].append(
                 "Read strict thresholds in limit with their relation. A blank KSOL cell supplies no measurement."
             )
-        info["direct_sources"].extend(("PubChem", source))
-        return [source]
+        info["direct_sources"].extend(("PubChem", *sources))
+        return sources
     if definition.client_option:
         info["additional_sources"]["PubChem"] = "pubchem"
         info["requirements"].append(

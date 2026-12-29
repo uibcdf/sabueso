@@ -442,7 +442,8 @@ def get(
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Supply partition_client for
     logd, partition_coefficients and pka. Only logd uses ph (one value or inclusive
-    bounds). Supply sampl7_client for intrinsic_solubility estimates and
+    bounds). Supply sampl7_client for intrinsic_solubility estimates or
+    chemical_stability percentages with exposure conditions and
     openadmet_client for kinetic_solubility measurements and limits.
     Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.

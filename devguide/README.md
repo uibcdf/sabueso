@@ -6,7 +6,8 @@ The [December 28 API review](GLOBAL_AUDIT_20261228.md) covers property
 discovery, compact protein tables and the checks for retained observations.
 The [small-molecule review](pending_proposals/compound_properties.md)
 compares measured and calculated properties. Three of six reviewed sources
-now supply [intrinsic estimates and kinetic limits](SOURCE_ACCESS.md#solubility-tables)
+now supply [buffer stability](SOURCE_ACCESS.md#chemical-stability-in-buffer),
+[intrinsic estimates and kinetic limits](SOURCE_ACCESS.md#solubility-tables)
 or [partition, distribution and pKa data](SOURCE_ACCESS.md#experimental-octanolwater-readings).
 Three remain under evaluation.
 The [December 11 audit](GLOBAL_AUDIT_20261211.md) records the earlier baseline.

@@ -108,17 +108,27 @@ def walkthrough(fixtures, directory):
 
     folder = fixtures / "solubility"
     matches = pubchem.FixturePubChemClient(folder, retrieved_at="2026-12-29")
-    estimates = sampl7.SnapshotSAMPL7Client(folder, pubchem_client=matches)
+    challenge = sampl7.SnapshotSAMPL7Client(folder, pubchem_client=matches)
     measurements = openadmet.SnapshotOpenADMETClient(folder, pubchem_client=matches)
-    (estimate,) = sab.get(
+    readings = sab.get(
         "smiles:CC(=O)NS(=O)(=O)CCc1ccccc1",
         pubchem_client=matches,
         intrinsic_solubility=True,
-        sampl7_client=estimates,
+        chemical_stability=True,
+        sampl7_client=challenge,
         output="both",
     )
+    (estimate,) = readings["intrinsic_solubility"]
     print(estimate.value[0]["method"], estimate.value[0]["value"])
     assert estimate.value[0]["compound_id"] == "SM26"
+    (stability,) = readings["chemical_stability"]
+    (row,) = stability.value
+    print(row["value"], row["duration"], row["reported_temperature"])
+    assert row["compound_id"] == "SM26" and row["reported_value"] == "91.4"
+    for source in stability.sources:
+        print(source.record_id, source.locator)
+    assert [s.item_indices for s in stability.sources] == [(0,), (0,)]
+
     card = sab.get_card("pubchem:162755169", pubchem_client=matches, unichem=False)
     bound = card.small_molecules.kinetic_solubility(
         openadmet_client=measurements, output="both"

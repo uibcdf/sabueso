@@ -240,6 +240,7 @@ def test_ambiguous_or_unsupported_cids_never_read_measurements(problem):
             partition_coefficients=True,
             pka=True,
             intrinsic_solubility=True,
+            chemical_stability=True,
             kinetic_solubility=True,
             openadmet_client=client,
             sampl7_client=client,

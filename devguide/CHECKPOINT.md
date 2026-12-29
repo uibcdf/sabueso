@@ -1,5 +1,21 @@
 # Sabueso — Checkpoint
 
+## Chemical stability in buffer
+
+On 2026-12-28 the [small-molecule census](../docs/content/user/decks.md#how-much-compound-remained-in-buffer)
+reached 26 properties. A direct online SM26 query and its offline replay
+gave one experimental reading of 91.4% remaining after five hours and
+a separate intrinsic solubility estimate of 0.0865 mol/L. The values,
+source citations, checked rows, identity decisions and explanations
+agreed for both the original SMILES and its native MolSys. A Card
+query for both properties reused the three CSVs and
+one check of the deposited SMILES.
+
+All 22 stability percentages match the published table. The
+[cross-check](pending_proposals/compound_properties.md#solubility-controls)
+identified two differences in the adjacent solubility column. Keep
+those results scoped to the SAMPL7 release.
+
 ## SMILES input and native copies
 
 The [bond evidence decision](DECISIONS.md#read-producer-evidence-for-aromatic-bonds-2026-12-28)
@@ -1430,15 +1446,15 @@ database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 65
-distinct properties, including 41 protein and 25 small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 66
+distinct properties, including 41 protein and 26 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and
 consults BigSolDB only for solubility. Solvent and temperature filter the
 original measurements and the source-derived concentrations separately.
 The [small-molecule Card census](../docs/content/user/decks.md#inspect-a-small-molecule)
-and the direct getter cover the same 25 properties. The
+and the direct getter cover the same 26 properties. The
 [linked record reader](SOURCE_ACCESS.md#linked-chemical-records) checks
 UniChem and only the requested ChEMBL or ChEBI records. The
 [offline controls](../tests/core/test_direct_chemical_links_offline.py)

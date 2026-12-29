@@ -1077,6 +1077,7 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
             "partition_coefficients",
             "pka",
             "intrinsic_solubility",
+            "chemical_stability",
             "kinetic_solubility",
             "chembl_id",
             "aromatic_rings",

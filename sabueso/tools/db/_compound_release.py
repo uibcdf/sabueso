@@ -1,12 +1,12 @@
-"""Bounded acquisition and exact-ID exploration of pinned solubility files."""
+"""Bounded acquisition and exact-ID exploration of pinned compound files."""
 
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from sabueso.core.errors import ConnectorError, RecordNotFoundError
-from sabueso.core.quantities import to_quantity
 from sabueso.core.source_acquisition import missing_fixture
+from sabueso.mappings._compound_table import reading
 
 from . import _http, _release
 from ._record import source_record
@@ -94,7 +94,7 @@ class SnapshotRelease:
                 with (self.directory / name).open("rb") as stream:
                     result[name] = verified(files, name, stream.read(size + 1))
             except OSError as error:
-                raise missing_fixture(f"Missing solubility input {name}.") from error
+                raise missing_fixture(f"Missing compound input {name}.") from error
         return result, self.retrieved_at
 
 
@@ -137,25 +137,24 @@ def records(client, table, files):
     }
 
 
-def by_id(table, release, compound_id):
+def by_id(table, release, compound_id, *, key=None):
     """Return a source-scoped result even where a PubChem assignment is absent."""
+    key = key or table.PROPERTY
+    column = table.READERS[key]
     for number, row in enumerate(release["record"], 1):
         if row[table.ID] != compound_id:
             continue
-        fact = table.map_reading(release, number)
-        value = None
-        if fact:
-            value = dict(fact["asserted_value"])
-            for key in ("value", "limit"):
-                if value[key] is not None:
-                    value[key] = to_quantity(value[key])
+        fact = column.assertion(release, number)
+        protocol = column.protocol() if fact and column.protocol else None
         return {
             **{k: v for k, v in release.items() if k not in {"record", "links"}},
+            "kind": key,
             "query": {"doi": table.DOI, "compound_id": compound_id},
             "record": row,
             "row": number,
             "assertion": fact,
-            "reading": value,
+            **({"protocol_assertion": protocol} if protocol else {}),
+            "reading": reading(fact, protocol) if fact else None,
             "status": "known" if fact else "not_stated",
         }
     raise RecordNotFoundError(f"No {table.SOURCE} compound {compound_id}.")

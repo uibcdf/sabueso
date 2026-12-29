@@ -1,6 +1,7 @@
 """Query-local compound tables with independent source and PubChem checks."""
 
 from sabueso.mappings import openadmet, partition_distribution, sampl7
+from sabueso.mappings._compound_table import reading
 
 from .compound_recognition import (
     _pubchem_field,
@@ -8,13 +9,13 @@ from .compound_recognition import (
     pubchem_representation,
 )
 from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFoundError
-from .quantities import quantity_node, to_quantity
+from .quantities import quantity_node
 from .source_assertion_store import generate_source_assertion_id
 
 TABLES = {
     **dict.fromkeys(partition_distribution.ENDPOINTS, partition_distribution),
-    sampl7.PROPERTY: sampl7,
-    openadmet.PROPERTY: openadmet,
+    **dict.fromkeys(sampl7.READERS, sampl7),
+    **dict.fromkeys(openadmet.READERS, openadmet),
 }
 CLIENTS = {
     partition_distribution: "partition_client",
@@ -25,6 +26,11 @@ CLIENTS = {
 
 def missing_reason(key):
     return CLIENTS[TABLES[key]].removesuffix("_client") + "_not_configured"
+
+
+def _prefix(key):
+    table = TABLES[key]
+    return "partition" if table is partition_distribution else table.READERS[key].family
 
 
 def _letters(text):
@@ -58,7 +64,6 @@ class TableReadings:
     def __init__(self, client, table):
         self.client = client
         self.table = table
-        self.prefix = "partition" if table is partition_distribution else "solubility"
         self._graphs = {}
         self._strings = {}
         self._buckets = {}
@@ -154,6 +159,7 @@ class TableReadings:
 
     def select(self, graph, key, bounds):
         table = self.table
+        prefix = _prefix(key)
         record = self._load()
         rows = record["record"]
         numbers, unchecked = self._candidates(graph["normalized_smiles"])
@@ -174,7 +180,7 @@ class TableReadings:
             for text in dict.fromkeys(self._strings[i] for i in numbers)
         ]
         identity = {
-            "rule": f"{self.prefix}_pubchem_identity@1",
+            "rule": f"{prefix}_pubchem_identity@1",
             "card": graph,
             "checks": checks,
         }
@@ -197,7 +203,7 @@ class TableReadings:
                 scope["unassigned"] = originals
                 if check["status"] != "received":
                     scope["status"] = check["status"]
-                    return [], scope, identity, f"{self.prefix}_identity_unchecked"
+                    return [], scope, identity, f"{prefix}_identity_unchecked"
                 cids = check["record"]["cids"]
                 scope["status"] = (
                     "ambiguous"
@@ -206,11 +212,11 @@ class TableReadings:
                     if cids
                     else "unavailable"
                 )
-                return [], scope, identity, f"{self.prefix}_identity_unconfirmed"
+                return [], scope, identity, f"{prefix}_identity_unconfirmed"
 
         scope["source_rows"] = originals
         if table is not partition_distribution:
-            return self._solubility(record, numbers, scope, identity)
+            return self._column(record, numbers, scope, identity, key)
         facts = []
         for number in numbers:
             if bounds:
@@ -235,10 +241,11 @@ class TableReadings:
             )
         return facts, scope, identity, reason
 
-    def _solubility(self, record, numbers, scope, identity):
+    def _column(self, record, numbers, scope, identity, key):
+        column = self.table.READERS[key]
         facts, missing = [], []
         for number in numbers:
-            fact = self.table.map_reading(record, number)
+            fact = column.assertion(record, number)
             if fact is None:
                 missing.append(number)
             else:
@@ -249,9 +256,11 @@ class TableReadings:
             if facts:
                 scope["status"] = "partial"
             else:
-                reason = "solubility_not_stated"
+                reason = f"{column.family}_not_stated"
         elif not numbers and scope["status"] == "complete":
-            reason = "solubility_no_matching_graph"
+            reason = f"{column.family}_no_matching_graph"
+        if facts and column.protocol:
+            scope["protocol_assertion"] = column.protocol()
         return facts, scope, identity, reason
 
 
@@ -300,6 +309,7 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
     from .molecular_properties import PropertyAnswer, _citations, _pubchem_cid
 
     table = TABLES[key]
+    prefix = _prefix(key)
     cid, reason = _pubchem_cid(card, pin)
     if client is None and reason in (None, "pubchem_cid_not_recorded"):
         return PropertyAnswer(status="not_queried", reason=missing_reason(key))
@@ -313,7 +323,7 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
     graph = _representation(card, cid)
     if not graph:
         return PropertyAnswer(
-            status="unavailable", reason=f"{client.prefix}_card_identity_missing"
+            status="unavailable", reason=f"{prefix}_card_identity_missing"
         )
     try:
         facts, scope, identity, reason = client.select(graph, key, conditions)
@@ -322,20 +332,27 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
         status = "not_queried" if paused else "unavailable"
         return PropertyAnswer(
             status=status,
-            reason=f"{client.prefix}_release_not_queried"
+            reason=f"{prefix}_release_not_queried"
             if paused
-            else f"{client.prefix}_release_unavailable",
+            else f"{prefix}_release_unavailable",
             coverage=[{"source": table.SOURCE, "status": status, "reason": str(exc)}],
         )
+    protocol = scope.get("protocol_assertion")
     values, store, support = [], {}, {}
     for i, fact in enumerate(facts):
-        item = dict(fact["asserted_value"])
-        for name in ("value", "limit", "ph"):
-            if item.get(name) is not None:
-                item[name] = to_quantity(item[name])
-        values.append(item)
+        values.append(reading(fact, protocol))
         store[fact["id"]] = fact
         support[fact["id"]] = [i]
+    sources = []
+    if cite:
+        sources = _citations(store, support, f"doi:{table.DOI}@sha256:{table.SHA256}")
+        if protocol:
+            ref = protocol["id"]
+            sources.extend(
+                _citations(
+                    {ref: protocol}, {ref: range(len(values))}, protocol["subject_ref"]
+                )
+            )
     if key == "pka" and values:
         scope["reporting"] = _pka_reporting(values)
     status = scope["status"]
@@ -343,11 +360,9 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
         status = "known" if values else "not_stated"
     return PropertyAnswer(
         values if values or status == "not_stated" else None,
-        _citations(store, support, f"doi:{table.DOI}@sha256:{table.SHA256}")
-        if cite
-        else [],
+        sources,
         status,
-        binding={f"{client.prefix}_identity": identity},
+        binding={f"{prefix}_identity": identity},
         coverage=[scope],
         reason=reason,
     )

@@ -41,7 +41,9 @@ the plan targets `pubchem_cid` when applicable. Its `read_options`
 preserve the original question for the resulting Card. With the CID
 available, a `get` step requests an explicit client through `required_inputs`.
 Use `bigsoldb_client` for the measured fraction or derived concentration,
-`sampl7_client` for `intrinsic_solubility` and `openadmet_client` for
+`sampl7_client` for `intrinsic_solubility` or
+[`chemical_stability`](../docs/content/user/decks.md#how-much-compound-remained-in-buffer)
+and `openadmet_client` for
 `kinetic_solubility`. Pass it alongside the returned `options`.
 The [source readers](SOURCE_ACCESS.md#solubility-tables) also take the
 original challenge compound IDs independently of a Card.

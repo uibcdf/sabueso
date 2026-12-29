@@ -1825,6 +1825,14 @@ PROPERTIES = {
         client_option="sampl7_client",
         direct=True,
     ),
+    "chemical_stability": Property(
+        partial(compound_tables.read, key="chemical_stability"),
+        "Percentage of test compound remaining in aqueous buffer, with exposure time and conditions.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.chemical_stability(sampl7_client=client)",
+        client_option="sampl7_client",
+        direct=True,
+    ),
     "kinetic_solubility": Property(
         partial(compound_tables.read, key="kinetic_solubility"),
         "OpenADMET kinetic solubility measurements and strict limits in micromolar.",

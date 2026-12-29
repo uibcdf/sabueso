@@ -552,6 +552,7 @@ archive policy.
 | `partition_coefficients` | Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.partition_coefficients(partition_client=client)` |
 | `pka` | Reported pKa values by source row, with original acid/base labels and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.pka(partition_client=client)` |
 | `intrinsic_solubility` | SAMPL7 intrinsic solubility estimates from the general solubility equation in mol/L. | PubChem, SAMPL7 | Supply `sampl7_client` | `deck.small_molecules.intrinsic_solubility(sampl7_client=client)` |
+| `chemical_stability` | Percentage of test compound remaining in aqueous buffer, with exposure time and conditions. | PubChem, SAMPL7, Literature | Supply `sampl7_client` | `deck.small_molecules.chemical_stability(sampl7_client=client)` |
 | `kinetic_solubility` | OpenADMET kinetic solubility measurements and strict limits in micromolar. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.kinetic_solubility(openadmet_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
@@ -916,6 +917,41 @@ print(answer.explain()["summary"])
 Row 63 labels 7.12 as `Acid`. Rows 67–69 use `Base` and leave the pKa
 reference blank. Each keeps its own label and reference. Sabueso
 reports the difference and leaves the dissociating species unknown.
+
+## How much compound remained in buffer?
+
+Ask for `chemical_stability` to see the fraction remaining at the
+reported time. [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494)
+covers 22 compounds. The same client can read the intrinsic solubility
+estimate in the same query.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import sampl7
+
+card = sab.get_card("pubchem:14947392", unichem=False)
+client = sampl7.OnlineSAMPL7Client()
+answer = card.small_molecules.chemical_stability(sampl7_client=client, output="both")
+print(answer.explain()["summary"])
+for row in answer.value or []:
+    print(row["value"], row["duration"], row["reported_temperature"])
+for source in answer.sources:
+    print(source.record_id, source.locator, source.item_indices)
+```
+
+For SM26, **91.4% remained after 5 hours**. The SAMPL7 column gives
+nominal pH 7.4 in `ph`. The [published method](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=19)
+gives the buffer range 7.40–7.60 in `buffer_ph_range`. It specifies
+simulated intestinal fluid without pancreatin and a test concentration
+of 100 µM. The authors measured the change in LC/MS peak area at room
+temperature. The numeric `temperature` and `uncertainty` remain unknown.
+The two citations support one reading. A single time point cannot
+establish a half-life or metabolic clearance.
+
+For a Deck, use `deck.small_molecules.chemical_stability(sampl7_client=client)`.
+If PubChem cannot confirm the assignment, inspect the candidate rows
+under `answer.coverage[0]["unassigned"]` when present. You can also
+[read the source by ID](direct_properties.md#chemical-stability-in-buffer).
 
 ## Read small-molecule solubility
 

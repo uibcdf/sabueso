@@ -18,7 +18,8 @@ checked public SMILES against PubChem.
 | How soluble? | `solubility` reads measured solute mole fractions. `molar_solubility` reads the concentration derived by [BigSolDB 2.0](https://zenodo.org/records/15094979) with solvent densities. Both need a supported CID and a snapshot. The original `LogS(mol/L)` is available through the [source reader](../../sabueso/tools/db/bigsoldb.py). Specify the basis before comparing logarithms. |
 | Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH, logPN and logPI by species and every reported pKa. It retains reference codes and blank fields. |
 | What about intrinsic and kinetic solubility? | [SAMPL7 estimates and OpenADMET measurements](#solubility-controls) have separate getters. |
-| What remains open? | Step-specific dissociation constants and compound stability require further source work. The protein stability sources address a different subject. |
+| How much compound remained in buffer? | [Chemical stability](#chemical-stability-controls) gives the percentage of the test compound remaining at five hours in a specified buffer. |
+| What remains open? | Step-specific dissociation constants, degradation rates and metabolic clearance require further source work. The protein stability sources address a different subject. |
 
 The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
 103 rows, 14 distinct solvent labels and nine publication identifiers.
@@ -82,6 +83,22 @@ This leaves both bounds without an assigned CID. Recheck identity and
 the meaning of the errors before adding a source. Preserve challenge IDs,
 original inequalities and missing errors even where identity is unresolved.
 
+### Chemical stability controls
+
+For [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494), join
+`Molecule ID` to `SAMPL7 Molecule ID` and use the declared experimental
+ID to locate the [author manuscript's Table 1](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=35).
+All 22 percentages for experimental IDs 11–32 agree with the CSV.
+SM26 maps to 12 and reports 91.4%. The
+[stability section](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=19)
+and [footnote b](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38)
+identify the relative LC/MS peak area, 100 µM test concentration,
+five-hour duration and simulated intestinal fluid without pancreatin.
+The CSV labels the column pH 7.4. The protocol gives a buffer range
+of 7.40–7.60 and reports room temperature. Keep both pH descriptions.
+The [getter](../SOURCE_ACCESS.md#chemical-stability-in-buffer) leaves
+numeric temperature and uncertainty unknown.
+
 ### Solubility controls
 
 [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494) gives 22 intrinsic
@@ -92,6 +109,20 @@ and SM43 after a [corrigendum](https://doi.org/10.1016/j.ejmech.2021.113894).
 Read the released solubility column as printed. No value is recomputed.
 SM26 (experimental ID 12) reports 8.65E-02 mol/L. Source-only SM28 and
 SM33 remain accessible despite their unresolved PubChem identities.
+
+The stability cross-check also found two differences in the adjacent
+intrinsic solubility estimates. Compare the [release CSV](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv)
+with [Table 1 of the author manuscript](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=35).
+
+| SAMPL7 ID | Experimental ID | Release 1.1 (mol/L) | Manuscript (mol/L) |
+| --- | --- | --- | --- |
+| SM27 | 13 | 8.71E-02 | 5.43E-02 |
+| SM28 | 14 | 1.62E-02 | 1.62E-03 |
+
+The cause remains unverified. Neither comparison establishes which
+estimate to prefer. Keep the reader scoped to the release and recheck
+the manuscript, final publication and release notes before adding
+another solubility source.
 
 The [ExpansionRx raw CSV](https://zenodo.org/records/21504733) has
 7,298 numeric KSOL cells, 121 strict upper bounds, four strict lower
@@ -145,7 +176,7 @@ identity checks still govern assignment.
 | Source and depth of review | What to retain before exposing a getter |
 | --- | --- |
 | [IUPAC Digitized pKa v2.4a](https://github.com/IUPAC/Dissociation-Constants) · header and documentation | Retain `unique_ID`, original names, structure translation, `pka_type`, dissociation step, species, acidity label, explicit bounds, `T`, `original_T`, cosolvent, pressure, method code, assessment, remarks and reference. Keep pKaH, pKa and pKb distinct. Verify the structures and resolve the code tables. Quality categories remain qualitative. Use a versioned opt-in input subject to CC BY-NC 4.0 and the specified attribution. |
-| [SAMPL7 1.1](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) · experimental CSV and identifiers | Keep the [ionization controls](#ionization-controls), logP, logD at pH 7.4 and separate error columns. Preserve buffer stability as a percentage with time unknown unless the protocol supplies it. Keep intrinsic solubility and permeability separate. |
+| [SAMPL7 1.1](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) · experimental CSV and identifiers | Keep the [ionization controls](#ionization-controls), logP, logD at pH 7.4 and separate error columns. Keep the [exposure time](#chemical-stability-controls) specific to buffer stability. Keep intrinsic solubility and permeability separate. |
 | [OpenADMET ExpansionRx](https://zenodo.org/records/21504733) · full raw CSV | 7,618 molecule labels. Kinetic solubility has 121 upper bounds and four lower bounds. LogD has 22 lower bounds. Retain those bounds and incomplete rows. The CSV has no pH column. Bind any protocol separately. Separate human, mouse and rat microsomal clearance and keep the original unit basis. |
 | [MixtureSolDB v3](https://zenodo.org/records/18660057) · metadata and column definitions | Store both solvent identities in order, their initial fractions, mole or mass basis, temperature, solute and article. A pure-water filter cannot silently include a water-containing mixture. Validate the full CSV and companion solvent tables before use. |
 | [SangsterLogP](https://www.nature.com/articles/s41597-026-07357-2) · methods and [workbook metadata](https://zenodo.org/records/19387551) | Inspect workbook rows for original observations, curated logP, corrections derived from logD and reference support. Preserve each processing stage. A predictor's dispersion cannot supply experimental uncertainty. |
@@ -191,10 +222,11 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
    row-level pKa with explicit unknowns and preserved reference codes.
 3. Implemented the [solubility controls](#solubility-controls) with
    separate definitions, original units, missing values and strict bounds.
-   Next check SAMPL7 errors, observation times and the limits of other
-   OpenADMET endpoints. Use distinct readers for ionization and stability. Add the
+4. Implemented [chemical stability](#chemical-stability-controls) with
+   a separate protocol citation. Next check SAMPL7 pKa errors, bounds
+   and the limits of other OpenADMET endpoints. Add the
    optional IUPAC source only after the use profile and attribution checks.
-4. As each source qualifies, expose the property through the census,
+5. As each source qualifies, expose the property through the census,
    the common getter and detailed explanations. Verify reopening and
    preserve unknown, unqueried, failed and conflicting results. Keep
    summaries independent of stored observations and source assertions.

@@ -22,10 +22,12 @@ without assistance, including why the measurement remains visible.
 The [compound controls](CHECKPOINT.md#compound-readings-and-missing-inputs)
 extend this approach to molecular identity, descriptors and explicit
 measurement inputs. The [source review](pending_proposals/compound_properties.md#acceptance-order)
-now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka)
-and [four solubility readings](CHECKPOINT.md#solubility-definitions).
-Next check the remaining compound stability and ionization questions
-against the original methods, observation times and error definitions.
+now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka),
+[four solubility readings](CHECKPOINT.md#solubility-definitions) and
+[chemical stability in buffer](CHECKPOINT.md#chemical-stability-in-buffer).
+Next check the meaning of SAMPL7 pKa errors and the two lower bounds.
+Keep microsomal clearance separate from percent remaining. Confirm
+the biological preparation, units and normalization before exposing it.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

@@ -1,5 +1,18 @@
 # Sabueso — Tests and Quality Gates
 
+## Chemical stability in buffer
+
+Run the [SAMPL7 and ExpansionRx tests](../tests/core/test_solubility_tables_offline.py)
+with the [solubility regression set](#solubility-tables). Check the 22
+experimental IDs, original percentages, PyUnitWizard conversions,
+separate protocol assertion, missing temperature and citation indices.
+Check an unassigned graph, a missing match, a modified release and an
+empty archive. Request both SAMPL7 columns together and require one
+fetch per file and one structure confirmation on a captured Card.
+Repeat the [public example](../examples/user_journeys/molecule_properties.py)
+offline and compare the live SM26 capture with socket-free replay when
+qualifying acquisition.
+
 ## SMILES multiplicity and native compound reads
 
 Run the [ibuprofen controls](../tests/core/test_partition_distribution_offline.py)

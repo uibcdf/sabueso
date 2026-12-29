@@ -6,7 +6,7 @@ from sabueso._private.argdigest import arg_digest
 from sabueso.core.source_acquisition import acquisition, capture_acquisitions
 from sabueso.mappings import openadmet as table
 
-from . import _solubility_release as release
+from . import _compound_release as release
 from ._record import online
 
 FILES = {

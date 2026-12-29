@@ -1,22 +1,57 @@
-"""Native CSV rows and concentration statements with their original qualifiers."""
+"""Native compound rows, their assertions and the separately cited protocol."""
 
 import csv
 import io
+from collections.abc import Callable
+from dataclasses import dataclass
 from math import isfinite
 
 from sabueso.core.errors import ConnectorError
-from sabueso.core.quantities import quantity_node
+from sabueso.core.quantities import is_quantity_node, quantity_node, to_quantity
 from sabueso.core.source_assertion_store import make_source_assertion
+
+
+@dataclass(frozen=True)
+class Column:
+    """A release column can have a separately curated publication method."""
+
+    family: str
+    assertion: Callable
+    protocol: Callable | None = None
+
+
+def reading(fact, protocol=None):
+    """Project a detached value without attributing protocol details to the CSV."""
+    item = dict(fact["asserted_value"])
+    if protocol:
+        conditions = {
+            **protocol["asserted_value"],
+            "method_source": protocol["subject_ref"],
+        }
+        if item.keys() & conditions.keys():
+            raise ConnectorError(
+                "Protocol fields must not replace the original observation."
+            )
+        item.update(conditions)
+    return {key: _typed(value) for key, value in item.items()}
+
+
+def _typed(value):
+    if is_quantity_node(value):
+        return to_quantity(value)
+    if isinstance(value, list):
+        return [_typed(v) for v in value]
+    return value
 
 
 def rows(body, columns, count, key):
     try:
         reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig"), newline=""))
         if reader.fieldnames != list(columns):
-            raise ConnectorError("Unexpected solubility table columns.")
+            raise ConnectorError("Unexpected compound table columns.")
         result = list(reader)
     except (UnicodeError, csv.Error) as error:
-        raise ConnectorError("Unreadable solubility CSV.") from error
+        raise ConnectorError("Unreadable compound CSV.") from error
     if (
         len(result) != count
         or any(
@@ -26,7 +61,7 @@ def rows(body, columns, count, key):
         or len({row[key] for row in result}) != count
     ):
         raise ConnectorError(
-            "Expected complete solubility rows with distinct source IDs."
+            "Expected complete compound rows with distinct source IDs."
         )
     return result
 

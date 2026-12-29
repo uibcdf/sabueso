@@ -1,4 +1,4 @@
-"""SAMPL7 intrinsic solubility with the complete original records."""
+"""SAMPL7 intrinsic solubility and chemical stability with native records."""
 
 from smonitor import signal
 
@@ -6,7 +6,7 @@ from sabueso._private.argdigest import arg_digest
 from sabueso.core.source_acquisition import acquisition, capture_acquisitions
 from sabueso.mappings import sampl7 as table
 
-from . import _solubility_release as release
+from . import _compound_release as release
 from ._record import online
 
 BASE = "https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/"
@@ -57,3 +57,13 @@ def get_records(client=None, skip_digestion=False):
 def get_intrinsic_solubility(compound_id, client=None, skip_digestion=False):
     """Read one source compound by its exact SAMPL7 ID, e.g. SM26."""
     return release.by_id(table, get_records(client=client), compound_id)
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_chemical_stability(compound_id, client=None, skip_digestion=False):
+    """Read percent remaining in aqueous buffer and the published exposure conditions."""
+    return release.by_id(
+        table, get_records(client=client), compound_id, key=table.STABILITY
+    )

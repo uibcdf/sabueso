@@ -549,11 +549,45 @@ graph alone can leave the identity unresolved. For
 `insufficient_chemical_state`, consult the original SMILES, an SDF
 with explicit orders or an independently supported assignment.
 
+## Chemical stability in buffer
+
+Use `chemical_stability=True` with an explicit SAMPL7 client.
+The returned percentage, time and concentration are PyUnitWizard
+quantities. For a SMILES or a MolSys with a verified chemical
+representation, inspect the answer for each input molecule.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import sampl7
+
+answers = sab.get(
+    "smiles:CC(=O)NS(=O)(=O)CCc1ccccc1",
+    chemical_stability=True,
+    sampl7_client=sampl7.OnlineSAMPL7Client(),
+    output="both",
+)
+for answer in answers:
+    print(answer.status, answer.explain()["summary"])
+    for row in answer.value or []:
+        print(row["value"], row["duration"], row["medium"], row["test_concentration"])
+```
+
+The [SM26 reading](decks.md#how-much-compound-remained-in-buffer)
+has a citation for the percentage and another for the exposure conditions.
+To check a source ID without a PubChem lookup, use
+`entry = sampl7.get_chemical_stability("SM26")`. Inspect `entry["reading"]`,
+the original CSV row in `entry["record"]` and its support in
+`entry["assertion"]` and `entry["protocol_assertion"]`. A source ID
+alone cannot assign a value to another molecule.
+
 ## Intrinsic estimates and kinetic limits
 
 For [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494), the authors
 used the [general solubility equation](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38)
-with melting point and logP. Sabueso reads the published estimate.
+with melting point and logP. Sabueso reads the SAMPL7 estimate.
+For SM27 and SM28 the released CSV differs from
+[Table 1 of the author manuscript](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=35).
+Keep the cited release with the value when comparing these records.
 
 ```python
 import sabueso as sab

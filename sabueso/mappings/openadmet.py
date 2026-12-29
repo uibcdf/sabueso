@@ -2,7 +2,7 @@
 
 from sabueso.core.errors import ConnectorError
 
-from ._solubility_table import concentration, rows, statement
+from ._compound_table import Column, concentration, rows, statement
 
 SOURCE = "OpenADMET ExpansionRx"
 DOI = "10.5281/zenodo.21504733"
@@ -53,3 +53,6 @@ def map_reading(record, number):
         method=None,
     )
     return statement(record, number, COLUMN, PROPERTY, value)
+
+
+READERS = {PROPERTY: Column("solubility", map_reading)}
