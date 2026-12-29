@@ -1,5 +1,22 @@
 # Sabueso — Decision Log
 
+## Stop the compound expansion after measuring coverage (2026-12-29)
+
+Use [one shared reading](SOURCE_ACCESS.md#transport-and-free-fractions)
+for each observable. Separate Caco-2 Papp A to B from the efflux ratio.
+Expose mouse binding as `fraction_unbound` with its reported matrix
+and percent unit. Never compute the reverse permeability or assign a
+free fraction to a different matrix.
+
+Keep [cross-assay and contributor records](SOURCE_ACCESS.md#compound-observations)
+at the source layer. An explicit query can inspect them without changing
+a molecular Card. Preserve the tested form, target, measurement conditions,
+original assertions and reference gaps. Defer the [three candidates](pending_proposals/compound_properties.md#additional-source-decisions)
+until an identified question meets the documented conditions.
+Use the [TcTIM counters](GLOBAL_AUDIT_20261229.md) to judge progress on
+coverage and interpretation. The common property count alone cannot
+measure either.
+
 ## Read liver microsomal clearance by species (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), one

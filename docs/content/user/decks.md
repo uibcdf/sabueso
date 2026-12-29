@@ -555,6 +555,9 @@ archive policy.
 | `chemical_stability` | Percentage of test compound remaining in aqueous buffer, with exposure time and conditions. | PubChem, SAMPL7, Literature | Supply `sampl7_client` | `deck.small_molecules.chemical_stability(sampl7_client=client)` |
 | `kinetic_solubility` | OpenADMET kinetic solubility measurements and strict limits in micromolar. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.kinetic_solubility(openadmet_client=client)` |
 | `microsomal_clearance` | Liver microsomal intrinsic clearance (CLint) in mL/min/kg by assay species, with strict limits. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.microsomal_clearance(openadmet_client=client)` |
+| `caco2_permeability` | Caco-2 apparent permeability A to B in cm/s with the original scale and strict limits. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.caco2_permeability(openadmet_client=client)` |
+| `caco2_efflux_ratio` | Dimensionless Caco-2 efflux ratios and strict limits. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.caco2_efflux_ratio(openadmet_client=client)` |
+| `fraction_unbound` | Percent unbound in mouse plasma, brain and gastrocnemius muscle, by matrix. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.fraction_unbound(openadmet_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
@@ -988,6 +991,35 @@ For a Deck, use `deck.small_molecules.chemical_stability(sampl7_client=client)`.
 If PubChem cannot confirm the assignment, inspect the candidate rows
 under `answer.coverage[0]["unassigned"]` when present. You can also
 [read the source by ID](direct_properties.md#chemical-stability-in-buffer).
+
+## Compare free fractions by matrix
+
+[ExpansionRx](https://zenodo.org/records/21504733) reports the percentage
+of compound that remains **unbound** in mouse plasma, brain and
+gastrocnemius muscle. Read the matrix alongside the quantity.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import openadmet
+
+card = sab.get_card("pubchem:162755169", unichem=False)
+query = card.query(openadmet_client=openadmet.OnlineOpenADMETClient())
+free = query.small_molecules.fraction_unbound(output="both")
+print(free.status, free.explain()["summary"])
+for item in free.value or []:
+    print(item["species"], item["matrix"], item["value"], item["limit"])
+
+transport = query.get(caco2_permeability=True, caco2_efflux_ratio=True, output="both")
+print(transport["caco2_permeability"].status)
+```
+
+For `E-0010600` the reported plasma result is 0.6% free (0.006 as a
+fraction). Brain and muscle are blank, so `free.status` is `partial`.
+Both measurements of transport are blank too. A Deck accepts the same
+options through `deck.get` or `deck.small_molecules` and keeps one
+result per selected Card. Each source measurement keeps its own locator.
+See [the direct query](direct_properties.md#caco-2-transport-and-the-free-fraction)
+for a compound with both transport measurements.
 
 ## Compare clearance by species
 

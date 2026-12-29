@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 from urllib.error import HTTPError, URLError
@@ -10,7 +11,7 @@ from urllib.parse import urlencode
 
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.chembl_acquisition import note_page, observe
-from sabueso.core.errors import ConnectorError, RecordNotFoundError
+from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
 from sabueso.core.source_acquisition import capture_acquisitions
 from sabueso.tools.db._http import stamp, urlopen
 from sabueso.tools.db._record import online, source_record
@@ -168,6 +169,8 @@ def _chembl_get(path: str, params: Dict[str, Any], timeout: float) -> Any:
     try:
         with urlopen(url, timeout=timeout, expect_json=True) as resp:  # nosec - trusted endpoint
             payload = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise ConnectorError(f"Unexpected ChEMBL response for {path}.")
             note_page(path, params, payload)
             return payload
     except HTTPError as exc:
@@ -239,6 +242,81 @@ class OnlineChEMBLClient:
             "activities": activities,
             "assays": assays,
             "documents": documents,
+        }
+
+    @observe("molecule_activities")
+    def molecule_activities(self, identifier: str, limit: int) -> Dict[str, Any]:
+        from sabueso.mappings.compound_observations import validate_tested_rows
+
+        identifier = _tested_id(identifier)
+        retrieval = stamp("ChEMBL")
+        activities, pages = [], []
+        total = None
+        while len(activities) < limit:
+            offset = len(activities)
+            size = min(PAGE_SIZE, limit - offset)
+            page = _chembl_get(
+                "activity.json",
+                {
+                    "molecule_chembl_id": identifier,
+                    "order_by": "activity_id",
+                    "limit": size,
+                    "offset": offset,
+                },
+                self.timeout,
+            )
+            meta, batch = page.get("page_meta"), page.get("activities")
+            if (
+                not isinstance(meta, dict)
+                or not isinstance(batch, list)
+                or len(batch) > size
+            ):
+                raise ConnectorError("Unexpected ChEMBL activity page.")
+            count = meta.get("total_count")
+            if (
+                type(count) is not int
+                or count < 0
+                or type(meta.get("offset")) is not int
+                or meta["offset"] != offset
+                or (total is not None and total != count)
+                or offset + len(batch) > count
+                or (not batch and offset < count)
+            ):
+                raise ConnectorError("Inconsistent ChEMBL activity pagination.")
+            total = count
+            validate_tested_rows(
+                batch, identifier, activities[-1]["activity_id"] if activities else 0
+            )
+            activities.extend(batch)
+            pages.append(meta)
+            if bool(meta.get("next")) != (len(activities) < total):
+                raise ConnectorError("Inconsistent next page in ChEMBL response.")
+            if len(activities) == total:
+                break
+        # Each row names the tested molecule. Only an empty list needs a
+        # second request to distinguish an unknown ID from zero activities.
+        if not activities:
+            compound = _chembl_get(
+                f"molecule/{identifier}.json",
+                {"only": "molecule_chembl_id"},
+                self.timeout,
+            )
+            if (
+                not isinstance(compound, dict)
+                or compound.get("molecule_chembl_id") != identifier
+            ):
+                raise ConnectorError("Unexpected ChEMBL molecule identity.")
+        assays, documents = self._context(activities)
+        return {
+            "query": {"molecule_chembl_id": identifier, "limit": limit},
+            "version": self.version(),
+            "retrieved_at": retrieval.value,
+            "activities": activities,
+            "assays": assays,
+            "documents": documents,
+            "pages": pages,
+            "total_count": total,
+            "truncated": len(activities) < total,
         }
 
     def _context(self, activities: list) -> tuple:
@@ -453,6 +531,24 @@ class FixtureChEMBLClient:
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
 
+    @observe("molecule_activities", fixture=True)
+    def molecule_activities(self, identifier: str, limit: int) -> Dict[str, Any]:
+        identifier = _tested_id(identifier)
+        path = self.directory / "chembl" / "molecule_activities" / f"{identifier}.json"
+        if identifier in self.failing:
+            raise ConnectorError(f"ChEMBL request for {identifier} failed (simulated)")
+        if not path.is_file():
+            raise RecordNotFoundError(f"No saved molecule activities for {identifier}")
+        result = load_json(path)
+        if not isinstance(result, dict) or result.get("query") != {
+            "molecule_chembl_id": identifier,
+            "limit": limit,
+        }:
+            raise ConnectorError(
+                "The saved ChEMBL query differs from the requested one."
+            )
+        return {"retrieved_at": self.retrieved_at, **result}
+
     @observe("bioactivities", fixture=True)
     def bioactivities(
         self, target: str, limit: int = DEFAULT_ACTIVITY_LIMIT
@@ -579,6 +675,100 @@ class FixtureChEMBLClient:
 
 
 # --- Public source access (uibcdf/sabueso#49) -----------------------------------------
+
+
+def _tested_id(identifier):
+    if not isinstance(identifier, str) or not re.fullmatch(
+        r"CHEMBL[1-9][0-9]*", identifier
+    ):
+        raise ArgumentError(
+            "Expected an exact ChEMBL molecule ID.", argument="identifier"
+        )
+    return identifier
+
+
+@capture_acquisitions
+@arg_digest()
+def get_molecule_activities(
+    identifier, limit=DEFAULT_ACTIVITY_LIMIT, client=None, skip_digestion=False
+):
+    """Read activities for the exact tested form across targets and assays.
+
+    Check target_id and target_organism before using any activity for a protein.
+    The limit counts activity rows. Inspect truncated and missing_context for
+    coverage, and record for source fields including the parent form.
+    """
+    from sabueso._private.argdigest.argument.limit import digest_limit
+    from sabueso.mappings.compound_observations import activity_index
+
+    identifier = _tested_id(identifier)
+    limit = digest_limit(limit)
+    response = online(client, OnlineChEMBLClient).molecule_activities(
+        identifier, limit=limit
+    )
+    query = {"molecule_chembl_id": identifier, "limit": limit}
+    if not isinstance(response, dict) or response.get("query") != query:
+        raise ConnectorError("Unexpected ChEMBL molecule query.")
+    total = response.get("total_count")
+    rows = response.get("activities")
+    pages = response.get("pages")
+    if (
+        type(total) is not int
+        or total < 0
+        or not isinstance(rows, list)
+        or len(rows) != min(total, limit)
+        or response.get("truncated") is not (total > len(rows))
+        or not isinstance(pages, list)
+        or not pages
+        or any(
+            not isinstance(p, dict)
+            or type(p.get("total_count")) is not int
+            or p["total_count"] != total
+            for p in pages
+        )
+    ):
+        raise ConnectorError("Inconsistent ChEMBL activity coverage.")
+    start = 0
+    for index, page in enumerate(pages):
+        end = pages[index + 1].get("offset") if index + 1 < len(pages) else len(rows)
+        if (
+            type(page.get("offset")) is not int
+            or page["offset"] != start
+            or type(end) is not int
+            or not start <= end <= len(rows)
+            or (end == start and (total or index))
+            or bool(page.get("next")) != (end < total)
+        ):
+            raise ConnectorError("Inconsistent ChEMBL page boundaries.")
+        start = end
+    result = source_record(
+        "ChEMBL",
+        "molecule_activities",
+        query,
+        response.get("retrieved_at"),
+        response.get("version"),
+        {
+            k: response.get(k)
+            for k in ("activities", "assays", "documents", "total_count", "pages")
+        },
+        truncated=response["truncated"],
+    )
+    result["observations"] = activity_index(response, identifier)
+    missing = {}
+    for group, field in (
+        ("assays", "assay_chembl_id"),
+        ("documents", "document_chembl_id"),
+    ):
+        records = response.get(group)
+        referenced = {r[field] for r in rows if r.get(field)}
+        if not isinstance(records, dict) or any(
+            key not in referenced or not isinstance(r, dict) or r.get(field) != key
+            for key, r in records.items()
+        ):
+            raise ConnectorError(f"Unexpected ChEMBL {group} context.")
+        missing[group] = sorted(referenced - records.keys())
+    result["missing_context"] = missing
+    return result
 
 
 @capture_acquisitions

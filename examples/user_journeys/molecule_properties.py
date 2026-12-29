@@ -157,6 +157,23 @@ def walkthrough(fixtures, directory):
     record = openadmet.get_microsomal_clearance("E-0017321", client=measurements)
     assert [r["relation"] for r in record["readings"]] == ["<", None, ">"]
 
+    plasma = query.small_molecules.fraction_unbound(output="both")
+    assert plasma.value[0]["matrix"] == "plasma"
+    assert plasma.value[0]["reported_value"] == "0.6"
+    print(plasma.explain()["summary"])
+    assert query.get(caco2_permeability=True, output="both").status == "not_stated"
+    other = sab.get_card("pubchem:97618792", pubchem_client=matches, unichem=False)
+    results = other.get(
+        caco2_permeability=True,
+        caco2_efflux_ratio=True,
+        openadmet_client=measurements,
+        output="both",
+    )
+    for answer in results.values():
+        print(answer.value[0]["value"], answer.sources[0].locator)
+    assert results["caco2_permeability"].value[0]["reported_value"] == "31.75"
+    assert results["caco2_efflux_ratio"].value[0]["reported_value"] == "0.86"
+
 
 if __name__ == "__main__":
     with TemporaryDirectory() as folder:

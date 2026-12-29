@@ -710,7 +710,26 @@ def test_example_completes_exact_records_and_separates_actions(tmp_path):
     import runpy
 
     example = runpy.run_path("examples/user_journeys/tctim_ligands.py")
-    report, reading = example["read"](DATA)
+    card, deck, reading = example["capture"](DATA)
+    report = card.ligand_report(deck)
+    counts = example["coverage"](report, reading, deck)
+    assert counts["tested_forms"] == counts["anchored_forms"] == 272
+    assert counts["tested_identities"] == 257
+    assert counts["with_site"] == 1 and counts["site_only"] == 5
+    assert counts["results"] == {"quantified": 325, "not_determined": 185}
+    assert counts["endpoints"]["Kd"] == {
+        "rows": 1,
+        "exact_identities": 1,
+        "exact_with_site": 0,
+        "relations": {"=": 1},
+    }
+    assert counts["endpoints"]["Ki"]["rows"] == 0
+    assert counts["endpoints"]["IC50"]["exact_identities"] == 20
+    assert counts["endpoints"]["IC50"]["relations"] == {"=": 37, ">": 1}
+    assert counts["logp_methods"] == {"ALogP": 257}
+    assert counts["descriptor_status"]["pubchem_cid"] == {"unknown_coverage": 257}
+    assert counts["descriptor_status"]["molecular_weight"]["known"] == 256
+    assert counts["descriptor_status"]["molecular_weight"]["conflicting"] == 1
     example["export"](report, reading, tmp_path)
     with (tmp_path / "tctim.tsv").open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))

@@ -141,6 +141,11 @@ def summarize(result, query, fixture, requests, operation, responses):
                 count=len(items),
                 cids=[str(p["CID"]) for p in items if "CID" in p],
             )
+        elif "/pug_view/" in path:
+            page.update(
+                kind="experimental_properties",
+                cid=str(payload["Record"]["RecordNumber"]),
+            )
         else:
             page["kind"] = "structure_match"
         pages.append(page)
@@ -170,6 +175,8 @@ def summarize(result, query, fixture, requests, operation, responses):
             )
         elif operation == "structure_match":
             count = len(result.get("cids") or [])
+        elif operation == "experimental_properties":
+            count = 1
         else:
             record = result.get("record") or {}
             count = record.get("rows", 0)

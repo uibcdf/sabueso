@@ -1,6 +1,10 @@
-"""Read kinetic solubility and liver microsomal clearance from raw ExpansionRx."""
+"""Read the reported ExpansionRx measurements from the complete raw table."""
+
+from decimal import Decimal
+from functools import partial
 
 from sabueso.core.errors import ConnectorError
+from sabueso.core.quantities import quantity_node
 
 from ._compound_table import (
     Column,
@@ -23,17 +27,23 @@ COLUMN = "KSOL"
 PROPERTY = "kinetic_solubility"
 CLEARANCE = "microsomal_clearance"
 ASSAYS = {"human": "HLM CLint", "rat": "RLM CLint", "mouse": "MLM CLint"}
+PAPP = "Caco-2 Permeability Papp A>B"
+EFFLUX = "Caco-2 Permeability Efflux"
+MATRICES = {"MPPB": "plasma", "MBPB": "brain", "MGMB": "gastrocnemius_muscle"}
+ENDPOINTS = {
+    "caco2_permeability": (PAPP,),
+    "caco2_efflux_ratio": (EFFLUX,),
+    "fraction_unbound": tuple(MATRICES),
+}
 COLUMNS = (
     ID,
     "SMILES",
     "LogD",
     COLUMN,
     *ASSAYS.values(),
-    "Caco-2 Permeability Papp A>B",
-    "Caco-2 Permeability Efflux",
-    "MPPB",
-    "MBPB",
-    "MGMB",
+    PAPP,
+    EFFLUX,
+    *MATRICES,
 )
 
 
@@ -95,12 +105,12 @@ def _needs_review(fact):
     return value["relation"] == "<" and value["limit"]["value"] == 0
 
 
-def clearance_reading(fact):
+def _project(fact, *, rule):
     """Keep a questionable upper bound visible without changing its assertion."""
     item = reading(fact)
     if _needs_review(fact):
         item["review"] = {
-            "rule": "openadmet_clearance_limit@1",
+            "rule": rule,
             "reason": "strict_upper_bound_at_zero",
         }
     return item
@@ -130,7 +140,73 @@ def select_clearance(record, numbers, assay_species):
     }
 
 
+def _observation(record, number, key, column):
+    row = record["record"][number - 1]
+    unit = "percent" if column in MATRICES else "dimensionless"
+    if column == PAPP:
+        unit = "centimeter / second"
+    value = nonnegative_measurement(row[column], unit, allow_limits=True)
+    if value is None:
+        return None
+    field = "limit" if value["relation"] else "value"
+    amount = value[field]["value"]
+    if column == PAPP:
+        # The deposit gives Papp in multiples of 10^-6 cm/s.
+        value[field] = quantity_node(float(Decimal(str(amount)).scaleb(-6)), unit)
+        value.update(reported_unit="10^-6 cm/s", direction="A>B", system="Caco-2")
+    elif column == EFFLUX:
+        value.update(reported_unit="ratio", system="Caco-2")
+    else:
+        if amount > 100:
+            raise ConnectorError("ExpansionRx percentage exceeds 100.")
+        value.update(
+            reported_unit="% Unbound",
+            species="mouse",
+            matrix=MATRICES[column],
+            basis="unbound",
+        )
+    value.update(
+        row=number,
+        compound_id=row[ID],
+        smiles=row["SMILES"],
+        endpoint=column,
+        measurement_kind="experimental",
+        unit_source=f"doi:{DOI}",
+        method=None,
+        pH=None,
+        temperature=None,
+        uncertainty=None,
+    )
+    return statement(record, number, column, key, value)
+
+
+def _select(record, numbers, selection, *, key):
+    facts, missing, review = [], [], []
+    for number in numbers:
+        for column in ENDPOINTS[key]:
+            fact = _observation(record, number, key, column)
+            if fact is None:
+                missing.append({"row": number, "column": column})
+                continue
+            if _needs_review(fact):
+                review.append(len(facts))
+            facts.append(fact)
+    return facts, {"missing_cells": missing, "review_item_indices": review}
+
+
 READERS = {
     PROPERTY: Column("solubility", map_reading),
-    CLEARANCE: Series("clearance", select_clearance, clearance_reading),
+    CLEARANCE: Series(
+        "clearance",
+        select_clearance,
+        partial(_project, rule="openadmet_clearance_limit@1"),
+    ),
+    **{
+        key: Series(
+            "expansion",
+            partial(_select, key=key),
+            partial(_project, rule="openadmet_nonnegative_limit@1"),
+        )
+        for key in ENDPOINTS
+    },
 }

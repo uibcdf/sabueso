@@ -1265,6 +1265,18 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read liver microsomal CLint, optionally for one assay_species."""
         return self._get("microsomal_clearance", options)
 
+    def caco2_permeability(self, **options):
+        """Caco-2 apparent permeability A to B in cm/s with the original scale and strict limits."""
+        return self._get("caco2_permeability", options)
+
+    def caco2_efflux_ratio(self, **options):
+        """Dimensionless Caco-2 efflux ratios and strict limits."""
+        return self._get("caco2_efflux_ratio", options)
+
+    def fraction_unbound(self, **options):
+        """Percent unbound in mouse plasma, brain and gastrocnemius muscle, by matrix."""
+        return self._get("fraction_unbound", options)
+
     def molar_solubility(self, **options):
         """Read the concentrations derived by BigSolDB, preserving the row conditions."""
         return self._get("molar_solubility", options)

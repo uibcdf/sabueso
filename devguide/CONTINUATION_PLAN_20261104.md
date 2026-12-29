@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-Updated 2026-12-28. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-29. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
@@ -28,9 +28,11 @@ now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka),
 The [second pKa source](CHECKPOINT.md#sampl7-pka) now distinguishes
 means with standard errors from lower bounds. [OpenADMET clearance](CHECKPOINT.md#liver-microsomal-clearance)
 keeps the original three liver microsome preparations and the reported
-normalization. Next assess OpenADMET Caco-2 permeability and efflux.
-Check direction, scaling, limits and missing observations before exposing
-these properties. Keep metabolic half-life dependent on its own source.
+normalization. The [last set](SOURCE_ACCESS.md#transport-and-free-fractions)
+covers Caco-2 and the free fraction in three mouse preparations.
+Pause routine expansion. The [TcTIM audit](GLOBAL_AUDIT_20261229.md)
+prioritizes the gap between the single Kd and the structural coverage
+for its exact ligand. Keep metabolic half-life dependent on its own source.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

@@ -5,6 +5,7 @@ from copy import deepcopy
 from functools import wraps
 from inspect import signature
 
+from .errors import ConnectorError
 from .snapshot import canonical_json, digest
 from .source_acquisition import _terminal, acquisition
 
@@ -24,6 +25,8 @@ def note_page(path, params, payload):
         return
     collection, key = _COLLECTIONS.get(path, (None, None))
     records = payload.get(collection) or [] if collection else []
+    if not isinstance(records, list) or any(not isinstance(r, dict) for r in records):
+        raise ConnectorError(f"Malformed ChEMBL collection for {path}.")
     page = {
         "path": path,
         "query": deepcopy(params),
@@ -87,7 +90,7 @@ def observe(operation, *, fixture=False):
 
 
 def _fixture_available(client, operation):
-    if operation == "bioactivities":
+    if operation in {"bioactivities", "molecule_activities"}:
         return True  # A missing target raises the existing client exception.
     directory = client.directory / "chembl"
     if operation == "assay_activities":
@@ -106,7 +109,7 @@ def _fixture_available(client, operation):
 def summarize(result, query, fixture, requests, operation, pages, client):
     collection = (
         "activities"
-        if operation in {"bioactivities", "assay_activities"}
+        if operation in {"bioactivities", "assay_activities", "molecule_activities"}
         else "molecules"
         if operation == "molecules"
         else "drug_indications"

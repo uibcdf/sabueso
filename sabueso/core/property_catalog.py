@@ -204,6 +204,18 @@ def _molecule(name, definition, info):
             info["requirements"].append(
                 "Read strict thresholds in limit with their relation. A blank KSOL cell supplies no measurement."
             )
+        elif name == "caco2_permeability":
+            info["requirements"].append(
+                "Papp is reported in multiples of 10^-6 cm/s. Read value or limit in cm/s."
+            )
+        elif name == "caco2_efflux_ratio":
+            info["requirements"].append(
+                "Use only the reported ratio. Neither a missing ratio nor a reverse permeability is reconstructed."
+            )
+        elif name == "fraction_unbound":
+            info["requirements"].append(
+                "Read the unbound percentage and the mouse matrix together. Blank columns supply no result."
+            )
         elif name == "microsomal_clearance":
             info["optional_inputs"].append("assay_species")
             info["requirements"].append(

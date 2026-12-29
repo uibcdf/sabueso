@@ -1,5 +1,18 @@
 # Sabueso — Tests and Quality Gates
 
+## Compound coverage
+
+Run the [ExpansionRx](../tests/core/test_expansionrx_offline.py),
+[compound observation](../tests/core/test_compound_observations_offline.py)
+and [ligand report](../tests/core/test_ligand_report_offline.py)
+tests alongside the clearance selection below. Include ChEMBL, PubChem,
+source access, acquisition and archive controls. Check all raw cells,
+strict limits, unit conversion, partial coverage, target separation,
+source references, page boundaries and socket-blocked replay.
+Repeat the [TcTIM counts](GLOBAL_AUDIT_20261229.md#reproduce-the-capture)
+with and without the supplement. The separate [public controls](CHECKPOINT.md#compound-coverage-and-tctim)
+need network access on initial capture only.
+
 ## Liver microsomal clearance
 
 Run the [clearance tests](../tests/core/test_microsomal_clearance_offline.py)

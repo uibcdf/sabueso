@@ -431,7 +431,8 @@ def _credit(record):
         record["bibliography"].extend(citations)
         record["bibliography_gaps"].extend(gaps)
         if (
-            record["operation"] in {"bioactivities", "assay_activities"}
+            record["operation"]
+            in {"bioactivities", "assay_activities", "molecule_activities"}
             and not citations
         ):
             record["bibliography_gaps"].append(

@@ -534,6 +534,7 @@ def test_online_and_archived_response_are_identical(
             flags["chemical_stability"] = True
         else:
             flags["microsomal_clearance"] = True
+            flags.update(dict.fromkeys(kinetic.ENDPOINTS, True))
         if with_pka:
             flags["pka"] = True
         return card.get(output="both", **flags)
@@ -555,6 +556,9 @@ def test_online_and_archived_response_are_identical(
         assert original["chemical_stability"].value[0]["reported_value"] == "91.4"
     else:
         clearance = original["microsomal_clearance"]
+        assert original["fraction_unbound"].value[0]["reported_value"] == "0.6"
+        assert original["caco2_permeability"].status == "not_stated"
+        assert original["caco2_efflux_ratio"].status == "not_stated"
         assert clearance.status == "partial"
         assert [row["reported_value"] for row in clearance.value] == ["112.1", "273.4"]
         assert clearance.explain() == again["microsomal_clearance"].explain()

@@ -614,6 +614,80 @@ the original CSV row in `entry["record"]` and its support in
 `entry["assertion"]` and `entry["protocol_assertion"]`. A source ID
 alone cannot assign a value to another molecule.
 
+## Caco-2 transport and the free fraction
+
+Use one query to see which [ExpansionRx](https://zenodo.org/records/21504733)
+measurements exist for a molecule. A native `MolSys` works with the same
+options as the SMILES below.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import openadmet
+
+answers = sab.get(
+    "smiles:COC(=O)c1nn(C(C)C)cc1N",
+    caco2_permeability=True,
+    caco2_efflux_ratio=True,
+    fraction_unbound=True,
+    openadmet_client=openadmet.OnlineOpenADMETClient(),
+    output="both",
+)
+for name, (answer,) in answers.items():
+    print(name, answer.status)
+    for row in answer.value or []:
+        print(row.get("matrix"), row["value"], row["relation"], row["limit"])
+```
+
+In row 318 (`E-0011890`), `31.75` in the original A to B column gives
+**0.00003175 cm/s**. The efflux ratio is **0.86**. The three free
+fraction cells are blank, so that answer has status `not_stated`.
+To inspect the original row by its exact study ID, call
+`openadmet.get_caco2_permeability("E-0011890")`. The other two
+readers are `get_caco2_efflux_ratio` and `get_fraction_unbound`.
+
+Use [a Card or Deck](decks.md#compare-free-fractions-by-matrix) to
+repeat a reading. `output="both"` exposes the original text, citation,
+matrix, unit and any strict bound. A value of zero and an upper bound
+of less than zero have different meanings. The latter carries a review
+flag and supplies no point estimate.
+
+## Inspect experimental records by compound
+
+When the question depends on assay conditions, start from the exact
+tested ChEMBL ID or PubChem CID. These two requests are independent of
+Card creation. Each returns the source record and an index of observations.
+
+```python
+from sabueso.tools.db import chembl, pubchem
+
+batch = chembl.get_molecule_activities("CHEMBL1800159", limit=100)
+print(batch["record"]["total_count"], batch["truncated"], batch["missing_context"])
+for row in batch["observations"]:
+    if row["standard_type"] == "LogD":
+        activity = row["assertion"]["asserted_value"]
+        print(row["activity_id"], row["target_id"], activity["standard_value"])
+        print(activity["assay_description"])
+
+record = pubchem.get_experimental_properties(2519)
+for row in record["observations"]:
+    if row["heading"] == "Solubility":
+        fact = row["assertion"]["asserted_value"]
+        print(row["quantity"], fact["information"], fact["reference"])
+```
+
+The ChEMBL example includes two logD values. Check the assay and document
+before comparing them. The same compound can have results for several
+targets. Check `target_id` and `target_organism` before associating a
+measurement with a protein. Use `quantity` for a measured value with a
+supported unit and `limit` for a bound. `standard_quantity` and
+`standard_limit` refer to the standardized fields.
+
+PubChem annotations can be text, ranges or numbers with missing units.
+`quantity=None` leaves the complete annotation available. Check
+`reference_status` and the contributor's terms before reusing it.
+Only the Experimental Properties section is requested. A missing
+section and a failed request have different exceptions.
+
 ## Liver microsomal clearance
 
 Use `microsomal_clearance=True` for liver microsomal intrinsic clearance

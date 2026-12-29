@@ -1,6 +1,6 @@
 # Physicochemical properties of a small molecule
 
-Review on 2026-12-28 for [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+Review on 2026-12-28 and 2026-12-29 for [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23).
 The [registry](../sources/registry.yaml) now records three of the six
 candidates in use and three under evaluation. The
 [working example](../../examples/user_journeys/molecule_properties.py)
@@ -20,7 +20,9 @@ checked public SMILES against PubChem.
 | What about intrinsic and kinetic solubility? | [SAMPL7 estimates and OpenADMET measurements](#solubility-controls) have separate getters. |
 | How much compound remained in buffer? | [Chemical stability](#chemical-stability-controls) gives the percentage of the test compound remaining at five hours in a specified buffer. |
 | What clearance is reported? | [Liver microsomal CLint](#microsomal-clearance-controls) retains the species, reported units, original limits and blank cells. |
-| What remains open? | Step-specific dissociation constants, degradation rates, metabolic half-lives and permeability require further source work. The protein stability sources address a different subject. |
+| Which transport and binding results? | [Caco-2 and free fraction controls](#transport-and-free-fraction-controls) cover Papp A to B, efflux ratio and three mouse preparations. |
+| Which other assays or annotations? | Use the [compound readers](../SOURCE_ACCESS.md#compound-observations) for an exact ChEMBL molecule or a PubChem CID. |
+| What remains open? | Step-specific dissociation constants, degradation rates and metabolic half-lives require separate source work if a question calls for them. |
 
 The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
 103 rows, 14 distinct solvent labels and nine publication identifiers.
@@ -141,6 +143,28 @@ E-0001829 and E-0014119 have the same deposited structure. Their
 human readings are 4.7 and 17.2 mL/min/kg and keep separate support.
 The raw data provide no scaling method or matched metabolic half-lives.
 
+### Transport and free fraction controls
+
+The [ExpansionRx checks](../../tests/core/test_expansionrx_offline.py)
+account for all 38,090 cells in the five remaining columns of the
+[raw study](https://zenodo.org/records/21504733). The last column below
+is a subset of upper bounds requiring review.
+
+| Column | Numeric | Upper bounds | Lower bounds | Blank | Strictly below zero |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Papp A to B | 3,773 | 33 | 0 | 3,812 | 2 |
+| Efflux ratio | 3,777 | 0 | 26 | 3,815 | 0 |
+| MPPB | 1,756 | 14 | 0 | 5,848 | 10 |
+| MBPB | 1,426 | 4 | 0 | 6,188 | 3 |
+| MGMB | 431 | 1 | 0 | 7,186 | 1 |
+
+For E-0014347 the numeric Papp is 25.09 in multiples of 10^-6 cm/s,
+the ratio is 0.72 and the unbound percentages are 1.6, 2.82 and 3.3
+for mouse plasma, brain and gastrocnemius muscle. See the
+[identity and unit rules](../SOURCE_ACCESS.md#transport-and-free-fractions).
+Use E-0011933, E-0012921 and E-0011246 for limits and E-0016461
+for a reported zero.
+
 ### Solubility controls
 
 [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494) gives 22 intrinsic
@@ -200,8 +224,8 @@ identity checks still govern assignment.
   description. Both structured parameter lists are empty. Keep the
   description and leave structured pH unknown until separately verified.
   The [assay](https://www.ebi.ac.uk/chembl/explore/assay/CHEMBL5347209)
-  has no relevant protein target. A future compound reader should query
-  exact molecule IDs, retain the tested and parent IDs, assay, document,
+  has no relevant protein target. The [compound reader](../SOURCE_ACCESS.md#compound-observations)
+  queries exact molecule IDs and retains tested and parent IDs, assay, document,
   relation, original and standardized values, page counts and truncation.
   The existing target reader alone cannot establish coverage.
 - [PubChem PUG-View](https://pubchem.ncbi.nlm.nih.gov/docs/pug-view)
@@ -219,8 +243,8 @@ identity checks still govern assignment.
 | [IUPAC Digitized pKa v2.4a](https://github.com/IUPAC/Dissociation-Constants) · header and documentation | Retain `unique_ID`, original names, structure translation, `pka_type`, dissociation step, species, acidity label, explicit bounds, `T`, `original_T`, cosolvent, pressure, method code, assessment, remarks and reference. Keep pKaH, pKa and pKb distinct. Verify the structures and resolve the code tables. Quality categories remain qualitative. Use a versioned opt-in input subject to CC BY-NC 4.0 and the specified attribution. |
 | [SAMPL7 1.1](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) · experimental CSV and identifiers | Keep the [ionization controls](#ionization-controls), logP, logD at pH 7.4 and separate error columns. Keep the [exposure time](#chemical-stability-controls) specific to buffer stability. Keep intrinsic solubility and permeability separate. |
 | [OpenADMET ExpansionRx](https://zenodo.org/records/21504733) · full raw CSV | 7,618 molecule labels. Kinetic solubility has 121 upper bounds and four lower bounds. LogD has 22 lower bounds. Retain those bounds and incomplete rows. The CSV has no pH column. Bind any protocol separately. Separate human, mouse and rat microsomal clearance and keep the original unit basis. |
-| [MixtureSolDB v3](https://zenodo.org/records/18660057) · metadata and column definitions | Store both solvent identities in order, their initial fractions, mole or mass basis, temperature, solute and article. A pure-water filter cannot silently include a water-containing mixture. Validate the full CSV and companion solvent tables before use. |
-| [SangsterLogP](https://www.nature.com/articles/s41597-026-07357-2) · methods and [workbook metadata](https://zenodo.org/records/19387551) | Inspect workbook rows for original observations, curated logP, corrections derived from logD and reference support. Preserve each processing stage. A predictor's dispersion cannot supply experimental uncertainty. |
+| [MixtureSolDB v3](https://zenodo.org/records/18660057) · full CSV and companion tables | Store both solvent identities in order, their initial fractions, mole or mass basis, temperature, solute and article. A pure-water filter must exclude water-containing mixtures. |
+| [SangsterLogP](https://www.nature.com/articles/s41597-026-07357-2) · methods and [primary sheet](https://zenodo.org/records/19387552) | Keep observed lipophilicity, curated logP, adjustments and references distinct. A predictor's dispersion cannot supply experimental uncertainty. |
 
 Define stability by its observable. For example,
 [CHEMBL923333](https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL923333.json)
@@ -230,6 +254,45 @@ remaining have different dimensions. Retain time, temperature, medium,
 biological preparation and normalization basis where supplied.
 Chemical degradation also needs the exposure conditions. Missing
 conditions narrow comparison even if the numeric result is known.
+
+### Additional source decisions
+
+Reviewed on 2026-12-29. These three entries remain searchable in the
+registry at `evaluating`. The review is complete for the current questions.
+None requires a new default acquisition. See the [TcTIM screen](../GLOBAL_AUDIT_20261229.md#where-could-additional-measurements-come-from).
+
+- **IUPAC.** The [v2.4 tag](https://github.com/IUPAC/Dissociation-Constants/tree/v2.4)
+  describes the v2.4a data. The authors report 24,211 rows and 10,626
+  distinct InChIs. This review covered documentation and terms without
+  independently counting those rows. Defer a reader until there is a
+  permitted, explicit use requiring individual ionization steps. Check
+  [the attribution and CC BY-NC 4.0 terms](https://doi.org/10.5281/zenodo.7236452),
+  structure translations, method codes and bibliography at that time.
+- **MixtureSolDB.** [Version 3](https://zenodo.org/records/18660057)
+  has 146,296 binary rows and 28,870 pure endpoints. Across the
+  175,166 rows, 91,463 give mass fractions and 83,703 mole fractions.
+  Every pair sums to one within 0.00001. The 139 solvent labels need
+  both companion tables (14 abbreviations and 133 boiling-point rows).
+  There are 810 literal solute SMILES, 803 nonempty CIDs and 522 rows
+  without CID. Caffeine has 489 mixture rows and 106 endpoints.
+  Revisit for a binary-solvent question with explicit composition.
+- **SangsterLogP.** [Version 1](https://zenodo.org/records/19387552)
+  has 23,520 entries in the first sheet. Exclude the two comparison
+  sheets. There are 7,964 recommended entries, 14,104 method labels,
+  9,501 pH entries and 5,025 temperatures. Compare `Lipophilicity`,
+  `logP` and `Adj pH` separately. A recommendation flag cannot establish
+  measurement conditions. Review the six recommended TcTIM candidates
+  first if an experimental logP question warrants integration.
+
+Both Zenodo releases specify CC BY 4.0. The following SHA-256 checks
+identify the reviewed files. They remain available at the cited releases.
+
+| File | SHA-256 |
+| --- | --- |
+| MixtureSolDB.csv | `be72940b1d9ba03eacf142cfb26e774b658617dbf8fefb3cfb96f27c4da5e51d` |
+| solvent_abbreviation_legend.csv | `20bf333bc486e1cee0a08906036fd90a72b93da02db196ec9c0ef570288597ec` |
+| solvent_boiling_point.csv | `73538595e49b3f4776b703c229bb2d63a92eb96546f2bee83ca13378e3964689` |
+| Datasets.xlsx | `a5f998a690ff48d820afe11b23d2522e95ff11764f6d13c773749750f3ea8d42` |
 
 ## Reproduce the source checks
 
@@ -267,10 +330,10 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
 4. Implemented [chemical stability](#chemical-stability-controls) with
    a separate protocol citation.
 5. Implemented the [SAMPL7 pKa controls](#ionization-controls) and
-   [microsomal clearance](#microsomal-clearance-controls). Next check
-   direction, scaling and limits for Caco-2 permeability and efflux. Add the
-   optional IUPAC source only after the use profile and attribution checks.
-6. As each source qualifies, expose the property through the census,
-   the common getter and detailed explanations. Verify reopening and
-   preserve unknown, unqueried, failed and conflicting results. Keep
-   summaries independent of stored observations and source assertions.
+   [microsomal clearance](#microsomal-clearance-controls).
+6. Verified [transport and free fractions](#transport-and-free-fraction-controls)
+   across the census, getter, shortcuts, stored Cards and direct inputs.
+   Added the [ChEMBL and PubChem readers](../SOURCE_ACCESS.md#compound-observations)
+   and recorded the [three source decisions](#additional-source-decisions).
+7. Pause the expansion here. The [TcTIM audit](../GLOBAL_AUDIT_20261229.md)
+   identifies where a concrete scientific question still lacks support.

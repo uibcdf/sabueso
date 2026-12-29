@@ -1,5 +1,25 @@
 # Sabueso — Checkpoint
 
+## Compound coverage and TcTIM
+
+On 2026-12-29 the census reached 30 small-molecule properties.
+[Transport and free fractions](SOURCE_ACCESS.md#transport-and-free-fractions)
+account for 38,090 cells. E-0011890 and E-0010600 gave identical answers
+through public SMILES and native MolSys, including units, blank cells,
+locators and partial coverage. The [compound readers](SOURCE_ACCESS.md#compound-observations)
+returned 67 activities for CHEMBL1800159 (release 37) and 72 PUG-View
+annotations with linked references for caffeine. LogD activities
+6284277 and 25555739 keep 1.27 and 1.24 separately. Nine caffeine
+solubility annotations include a numeric 2.17 g/100mL (21.7 g/L).
+The Caco-2 annotation of −4.41 lacks an explicit unit and stays raw.
+A socket-blocked replay reproduced the public records and observations.
+
+The [TcTIM audit](GLOBAL_AUDIT_20261229.md) found 257 anchored tested
+identities, one with a Kd and another with a site link. Review the exact
+Kd ligand across the remaining P52270 deposits before extending the
+property list. The [additional source review](pending_proposals/compound_properties.md#additional-source-decisions)
+records the decision for each of the three candidates.
+
 ## Liver microsomal clearance
 
 On 2026-12-28 the small-molecule census reached 27 properties with

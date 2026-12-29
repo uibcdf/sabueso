@@ -11,7 +11,11 @@ now supply [pKa means and limits](SOURCE_ACCESS.md#sampl7-pka),
 [microsomal clearance by species](SOURCE_ACCESS.md#liver-microsomal-clearance),
 [intrinsic estimates and kinetic limits](SOURCE_ACCESS.md#solubility-tables)
 or [partition, distribution and pKa data](SOURCE_ACCESS.md#experimental-octanolwater-readings).
-Three remain under evaluation.
+The [transport and free fraction checks](SOURCE_ACCESS.md#transport-and-free-fractions)
+complete this set. [Three candidates](pending_proposals/compound_properties.md#additional-source-decisions)
+remain deferred. The [TcTIM coverage audit](GLOBAL_AUDIT_20261229.md)
+counts supported identities, affinities, sites and descriptors and
+checks the [compound readers](SOURCE_ACCESS.md#compound-observations).
 The [December 11 audit](GLOBAL_AUDIT_20261211.md) records the earlier baseline.
 
 Work on Forgejo `main` in `MolI_dev@3.14`. Start with the

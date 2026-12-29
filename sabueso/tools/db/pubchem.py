@@ -9,6 +9,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 
 from sabueso._private.argdigest import arg_digest
+from sabueso._private.argdigest.argument.cid import digest_cid
 from sabueso.core.errors import ConnectorError, RecordNotFoundError
 from sabueso.core.pubchem_acquisition import note_response, observe
 from sabueso.core.source_acquisition import capture_acquisitions
@@ -62,6 +63,29 @@ class OnlinePubChemClient:
 
     def __init__(self, timeout: float = 30.0) -> None:
         self.timeout = timeout
+
+    @observe("experimental_properties")
+    def experimental_properties(self, cid):
+        cid = digest_cid(cid)
+        url = f"https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/{cid}/JSON?heading=Experimental%20Properties"
+        retrieval = stamp("PubChem")
+        try:
+            with urlopen(url, timeout=self.timeout, expect_json=True) as response:
+                data = json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            exc.close()
+            if exc.code == 404:
+                raise RecordNotFoundError(
+                    f"No PubChem Experimental Properties for CID {cid}"
+                ) from exc
+            raise ConnectorError(
+                f"PubChem PUG-View failed with HTTP {exc.code}."
+            ) from exc
+        except (URLError, TimeoutError, OSError, ValueError) as exc:
+            raise ConnectorError(
+                f"PubChem PUG-View request failed for CID {cid}."
+            ) from exc
+        return _experimental_response(data, cid, retrieval.value, url)
 
     @observe("compound")
     def compound(self, cid: str) -> Dict[str, Any]:
@@ -152,6 +176,16 @@ class FixturePubChemClient:
         self.retrieved_at = retrieved_at
         self.failing = set(failing or ())
 
+    @observe("experimental_properties", fixture=True)
+    def experimental_properties(self, cid):
+        cid = digest_cid(cid)
+        path = self.directory / "pubchem" / "experimental_properties" / f"{cid}.json"
+        if cid in self.failing:
+            raise ConnectorError(f"PubChem request for {cid} failed (simulated)")
+        if not path.is_file():
+            raise RecordNotFoundError(f"No saved experimental properties for CID {cid}")
+        return _experimental_response(load_json(path), cid, self.retrieved_at, None)
+
     @observe("compound", fixture=True)
     def compound(self, cid: str) -> Dict[str, Any]:
         if str(cid) in self.failing:
@@ -203,6 +237,45 @@ def create_compound_card_online(cid: str, retrieved_at: str) -> Any:
 
 
 # --- Public source access (uibcdf/sabueso#49) -----------------------------------------
+
+
+def _experimental_response(data, cid, when, url):
+    if not isinstance(data, dict) or not isinstance(data.get("Record"), dict):
+        raise ConnectorError("Missing PubChem PUG-View record.")
+    record = data["Record"]
+    if record.get("RecordType") != "CID" or str(record.get("RecordNumber")) != cid:
+        raise ConnectorError("Unexpected PubChem PUG-View compound identity.")
+    if url:
+        note_response(url, data)
+    return {"record": record, "retrieved_at": when}
+
+
+@capture_acquisitions
+@arg_digest()
+def get_experimental_properties(cid, client=None, skip_digestion=False):
+    """Read PUG-View Experimental Properties for one exact compound ID.
+
+    Each observation keeps its headings, original information and reference.
+    A missing quantity can still have a source value, such as text or a range.
+    """
+    from sabueso.mappings.compound_observations import experimental_index
+
+    cid = digest_cid(cid)
+    response = online(client, OnlinePubChemClient).experimental_properties(cid)
+    if not isinstance(response, dict):
+        raise ConnectorError("Unexpected PubChem PUG-View response.")
+    record = response.get("record")
+    when = response.get("retrieved_at")
+    result = source_record(
+        "PubChem",
+        "experimental_properties",
+        {"cid": cid, "heading": "Experimental Properties"},
+        when,
+        None,
+        record,
+    )
+    result["observations"] = experimental_index(record, cid, when)
+    return result
 
 
 @arg_digest()

@@ -1,5 +1,59 @@
 # Source access (uibcdf/sabueso#49)
 
+## Transport and free fractions
+
+The [ExpansionRx readers](../sabueso/tools/db/openadmet.py) use the
+same pinned release and clients as [microsomal clearance](#liver-microsomal-clearance).
+Call `get_caco2_permeability`, `get_caco2_efflux_ratio` or
+`get_fraction_unbound` with the study ID. For a Card, Deck, SMILES
+or native MolSys, pass `openadmet_client` explicitly. The shared table
+reader uses `expansion_pubchem_identity@1` to check the normalized
+graph and the supported CID. Repeated structures retain their own rows.
+
+The [raw table controls](pending_proposals/compound_properties.md#transport-and-free-fraction-controls)
+cover Papp A to B in multiples of 10^-6 cm/s, the independent dimensionless
+ratio and the unbound percentage for mouse plasma, brain and gastrocnemius
+muscle. Keep a value or strict bound as a PyUnitWizard quantity. The
+projection `openadmet_nonnegative_limit@1` flags a strict upper bound
+of zero for review and retains the original source assertion.
+`coverage["missing_cells"]` identifies each blank. Conditions absent from
+the raw deposit stay unknown.
+
+## Compound observations
+
+Use [the public examples](../docs/content/user/direct_properties.md#inspect-experimental-records-by-compound)
+for two independent readings. Both support `RetrievalArchive`. The complete
+source data for the requested scope remain in `record`. Each index row in
+`observations` has an `assertion` and a path under `source_metadata`.
+The [mapping](../sabueso/mappings/compound_observations.py) recognizes
+a short list of explicit units. Ambiguous fields stay available in
+the original assertion.
+
+- [ChEMBL](https://chembl.gitbook.io/chembl-interface-documentation/web-services/chembl-data-web-services).
+  `chembl.get_molecule_activities("CHEMBL1800159", limit=100)` selects
+  the tested molecule across targets. Check the returned target,
+  organism and assay. Preserve the original and standard quantities
+  separately, including inequality direction. The reader requests
+  ascending activity IDs, validates page offsets and totals, and checks
+  the molecule endpoint if no rows were returned. A parent ID alone
+  cannot authorize a row. Check `truncated`, `missing_context` and the
+  activity's own references. For `FixtureChEMBLClient` supply the matching
+  client result, including query and pages, under
+  `chembl/molecule_activities/CHEMBL1800159.json`.
+- [PubChem PUG-View](https://pubchem.ncbi.nlm.nih.gov/docs/pug-view).
+  `pubchem.get_experimental_properties(2519)` preserves all information
+  and reference entries in the Experimental Properties response. Read
+  `reference_status` to distinguish a resolved number, a dangling number
+  and an omitted number. The fixture client expects the original JSON
+  envelope at `pubchem/experimental_properties/2519.json`. A missing
+  section with HTTP 404 raises `RecordNotFoundError`. An inconsistent
+  identity, malformed response or transport failure raises `ConnectorError`.
+  Check [contributor terms](https://pubchem.ncbi.nlm.nih.gov/docs/downloads).
+
+The [tests](../tests/core/test_compound_observations_offline.py)
+use synthetic records. The [audit](GLOBAL_AUDIT_20261229.md) records
+the independent public compound controls.
+
 ## Liver microsomal clearance
 
 [`openadmet.get_microsomal_clearance("E-0017321")`](../sabueso/tools/db/openadmet.py)

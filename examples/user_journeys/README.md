@@ -48,6 +48,13 @@ source and a mismatched endpoint label.
 
 ## TcTIM ligand report
 
+Use `python examples/user_journeys/tctim_ligands.py --coverage` to count
+provider records, distinct anchored identities, activities and site
+links separately. Add `--initial` to see unresolved records before the
+supplement. The [coverage review](../../devguide/GLOBAL_AUDIT_20261229.md)
+explains why 38 IC50 rows yield 20 identities with an equality and
+why only one identity has a Kd.
+
 Run the example twice from the checkout root to compare the initial Deck
 with the same Deck after a supplement from frozen records.
 

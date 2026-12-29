@@ -50,7 +50,10 @@ _REASONS = {
     "sampl7_pka_release_unavailable": "The SAMPL7 pKa files could not be read and verified.",
     "stability_release_not_queried": "The offline capture lacks the required SAMPL7 tables.",
     "stability_release_unavailable": "The SAMPL7 tables could not be read and verified.",
-    "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read kinetic solubility or microsomal clearance.",
+    "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read ExpansionRx measurements.",
+    "expansion_release_not_queried": "The offline capture lacks the required OpenADMET raw table.",
+    "expansion_release_unavailable": "The OpenADMET raw table could not be read and verified.",
+    "expansion_not_stated": "The assigned ExpansionRx rows have no measurement for this property.",
     "clearance_release_not_queried": "The offline capture lacks the required OpenADMET raw table.",
     "clearance_release_unavailable": "The OpenADMET raw table could not be read and verified.",
     "clearance_not_stated": "The matched rows have no reported clearance for the requested species.",
@@ -147,6 +150,7 @@ for _suffix in (
     _REASONS["stability_" + _suffix] = _REASONS["partition_" + _suffix]
     _REASONS["sampl7_pka_" + _suffix] = _REASONS["partition_" + _suffix]
     _REASONS["clearance_" + _suffix] = _REASONS["partition_" + _suffix]
+    _REASONS["expansion_" + _suffix] = _REASONS["partition_" + _suffix]
 
 
 def _pka_summary(report):
@@ -201,6 +205,29 @@ def explain(answer):
                 f"The method gives a buffer range of pH {item['reported_buffer_ph_range']}."
             )
         summary.append("A single endpoint does not establish a half-life.")
+    if answer.property_name in {
+        "fraction_unbound",
+        "caco2_permeability",
+        "caco2_efflux_ratio",
+    }:
+        for item in answer.value or []:
+            label = item["endpoint"]
+            if "matrix" in item:
+                label = "mouse " + item["matrix"].replace("_", " ")
+            summary.append(
+                f"{item['compound_id']} reports {label} {item['reported_value'].strip()} {item['reported_unit']}."
+            )
+            if item.get("review"):
+                summary.append("The strict upper bound at zero needs source review.")
+        for scope in answer.coverage:
+            if gaps := scope.get("missing_cells"):
+                summary.append(
+                    "Blank cells include "
+                    + ", ".join(
+                        f"{cell['column']} (row {cell['row']})" for cell in gaps
+                    )
+                    + "."
+                )
     if answer.property_name == "microsomal_clearance":
         for item in answer.value or []:
             summary.append(

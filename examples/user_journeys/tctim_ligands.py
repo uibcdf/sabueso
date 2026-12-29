@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -19,7 +20,8 @@ from sabueso.tools.db import (
 )
 
 
-def read(fixtures, *, complete=True):
+def capture(fixtures, *, complete=True):
+    """Return the original Card, ligand Deck and tested-form reading."""
     fixtures = Path(fixtures)
     molecules = chembl.FixtureChEMBLClient(fixtures)
     card = sab.get_card(
@@ -56,7 +58,81 @@ def read(fixtures, *, complete=True):
             ccd_client=pdb_ccd.FixtureCCDClient(fixtures),
         )
         reading = card.proteins.ligand_site_links(ligand_deck=deck, output="both")
+    return card, deck, reading
+
+
+def read(fixtures, *, complete=True):
+    card, deck, reading = capture(fixtures, complete=complete)
     return card.ligand_report(deck), reading
+
+
+def coverage(report, reading, deck):
+    """Count form records, anchored identities and measurements on separate axes."""
+    if report["ligand_deck_snapshot"] != deck.snapshot_id():
+        raise ValueError("Use the ligand Deck that produced this comparison.")
+    forms = [r for r in entries(report, reading) if r["measurements"]]
+    anchored = [r for r in forms if r["identity_status"] == "anchored"]
+    tested = {r["ligand_ref"] for r in anchored}
+    linked = {r["ligand_ref"] for r in anchored if r["sites"]}
+    observations = [(r["ligand_ref"], m) for r in forms for m in r["measurements"]]
+    endpoints = {}
+    for kind in ("Kd", "Ki", "IC50", "Inhibition"):
+        rows = [(key, m) for key, m in observations if m["type"] == kind]
+        exact = {
+            key
+            for key, m in rows
+            if m["relation"] == "=" and m["result_status"] == "quantified"
+        } & tested
+        endpoints[kind] = {
+            "rows": len(rows),
+            "exact_identities": len(exact),
+            "exact_with_site": len(exact & linked),
+            "relations": dict(
+                Counter(m["relation"] or m["result_status"] for _, m in rows)
+            ),
+        }
+    fields = deck.get(
+        inchikey=True,
+        molecular_formula=True,
+        molecular_weight=True,
+        logp=True,
+        pubchem_cid=True,
+        chembl_id=True,
+        isomeric_smiles=True,
+        output="both",
+    )
+    keys = [f"inchikey:{answer.value}" for answer in fields.pop("inchikey")]
+    statuses = {
+        name: dict(
+            Counter(
+                answer.status
+                for key, answer in zip(keys, values, strict=True)
+                if key in tested
+            )
+        )
+        for name, values in fields.items()
+    }
+    return {
+        "tested_forms": len(forms),
+        "anchored_forms": len(anchored),
+        "tested_identities": len(tested),
+        "with_site": len(linked),
+        "site_only": sum(
+            not i["measurements"] and bool(i["sites"]) for i in report["items"]
+        ),
+        "activity_rows": dict(Counter(m["source"] for _, m in observations)),
+        "results": dict(Counter(m["result_status"] for _, m in observations)),
+        "endpoints": endpoints,
+        "descriptor_status": statuses,
+        "logp_methods": dict(
+            Counter(
+                row["method"]
+                for k, values in zip(keys, fields["logp"], strict=True)
+                if k in tested
+                for row in values.value or []
+            )
+        ),
+    }
 
 
 def entries(report, reading):
@@ -280,6 +356,9 @@ def export(report, reading, directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--coverage", action="store_true", help="Print coverage as JSON."
+    )
+    parser.add_argument(
         "--output", type=Path, help="Write HTML and TSV files in this directory."
     )
     parser.add_argument(
@@ -288,7 +367,13 @@ if __name__ == "__main__":
         help="Keep the initial ligand Deck before adding missing records.",
     )
     args = parser.parse_args()
-    report, reading = read("temp_data", complete=not args.initial)
+    card, deck, reading = capture("temp_data", complete=not args.initial)
+    report = card.ligand_report(deck)
+    if args.coverage:
+        print(json.dumps(coverage(report, reading, deck), indent=2))
+        if args.output:
+            export(report, reading, args.output)
+        raise SystemExit(0)
     for item in entries(report, reading):
         if (
             item["sites"]

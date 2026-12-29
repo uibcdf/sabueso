@@ -1201,11 +1201,11 @@ resources:
     status: in_use
     description: Bioactive molecules, assays and quantitative activities (IC50, Ki, …), with their documents.
     since: 2026-02-07
-    reason: Measured bioactivities of a target, molecule records, and a molecule's drug indications with the trials they cite (#81).
+    reason: Read activities by target or exact tested molecule with their assays and documents, molecule records and drug indications.
     access: REST API
     limit:
       constant: sabueso.tools.db.chembl.DEFAULT_ACTIVITY_LIMIT
-      of: bioactivities per target
+      of: activity rows per target or tested molecule
     licence: CC BY-SA 3.0 (share-alike)
     terms:
       source_names: ["ChEMBL"]
@@ -1239,10 +1239,10 @@ resources:
     url: https://pubchem.ncbi.nlm.nih.gov/
     category: chemistry_admet
     status: in_use
-    description: Compound records, identifiers and computed properties.
+    description: Compound records, identifiers, computed properties and experimental annotations with contributor references.
     since: 2026-02-07
     reason: Small-molecule identity and properties.
-    access: PUG REST (compounds by CID; structure lookups by SMILES or InChI, #93)
+    access: PUG REST for compounds and structure lookups, PUG-View Experimental Properties for an exact CID.
     licence: US public domain (NLM policy); depositor terms may apply
     terms:
       source_names: ["PubChem"]
@@ -2624,7 +2624,7 @@ resources:
     description: Dissociation constants by species and step, with source assessments, temperature and method codes.
     access: Versioned CSV and separate reference and method tables.
     licence: CC BY-NC 4.0 with specified IUPAC attribution.
-    note: Header and terms checked. Requires an explicit permitted use, versioned input and verification of translated chemical structures.
+    note: Reviewed the v2.4 tag and v2.4a documentation. Defer until a permitted use needs step-specific readings with verified structure translations, code tables and the specified attribution.
     links: [https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/compound_properties.md]
   - id: openadmet_expansionrx
     name: OpenADMET ExpansionRx
@@ -2633,11 +2633,11 @@ resources:
     status: in_use
     since: 2026-12-28
     description: Kinetic solubility, logD, intrinsic clearance, permeability and binding data.
-    reason: Read kinetic solubility and species-specific microsomal clearance with original bounds by exact compound ID or a verified PubChem match.
+    reason: Read kinetic solubility, microsomal clearance, Caco-2 permeability and efflux ratio, and unbound percentages by mouse matrix.
     access: Original expansion_data_raw.csv from Zenodo or a snapshot. Supply openadmet_client for a Card or direct query.
     licence: CC BY 4.0 for the deposited files.
     module: [sabueso.tools.db.openadmet, sabueso.mappings.openadmet]
-    note: The release defines KSOL in micromolar and human, rat and mouse liver microsomal CLint in mL/min/kg. Retain blanks, zeroes, strict limits and separate records for repeated structures.
+    note: The release defines KSOL in micromolar, CLint in mL/min/kg, Papp A to B in multiples of 10^-6 cm/s and mouse binding as percent unbound. Retain blanks, zeroes, strict limits and separate records for repeated structures.
     terms:
       source_names: ["OpenADMET ExpansionRx"]
       licence: CC-BY-4.0
@@ -2675,18 +2675,18 @@ resources:
     description: Solubility in binary solvent mixtures at reported temperatures.
     access: Version 3 CSV and companion tables from Zenodo.
     licence: CC BY 4.0 for this release.
-    note: Metadata checked. Both solvent identities, fractions and mass or mole basis must survive selection.
+    note: Reviewed all 175166 rows and companion tables. Defer until a two-solvent question requires both identities, composition basis and explicit handling of the 28870 pure endpoints.
     links: [https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/compound_properties.md]
   - id: sangster_logp
     name: SangsterLogP
-    url: https://zenodo.org/records/19387551
+    url: https://zenodo.org/records/19387552
     category: chemistry_admet
     status: evaluating
     since: 2026-12-28
     description: Curated octanol and water lipophilicity collection.
     access: Datasets.xlsx from Zenodo.
     licence: CC BY 4.0 for this release.
-    note: Methods and metadata checked. Resolve which values were adjusted from logD and which retain experimental logP support.
+    note: Reviewed all 23520 rows on the first sheet. Revisit if the 12 candidate matches in the TcTIM audit have documented form, method and original measurement support. Keep adjusted values separate.
     links: [https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/compound_properties.md]
   - id: surechembl
     name: "SureChEMBL"

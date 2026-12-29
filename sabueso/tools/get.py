@@ -446,7 +446,8 @@ def get(
     bounds). For pka supply partition_client, sampl7_client or both.
     Supply sampl7_client for intrinsic_solubility estimates or
     chemical_stability percentages with exposure conditions and
-    openadmet_client for kinetic_solubility and microsomal_clearance.
+    openadmet_client for kinetic_solubility, microsomal_clearance,
+    caco2_permeability, caco2_efflux_ratio and fraction_unbound.
     Only microsomal_clearance uses assay_species (human, rat or mouse).
     Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.

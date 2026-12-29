@@ -1,4 +1,4 @@
-"""OpenADMET kinetic solubility and microsomal clearance with original records."""
+"""Original OpenADMET ExpansionRx rows and their independently cited measurements."""
 
 from smonitor import signal
 
@@ -68,4 +68,34 @@ def get_microsomal_clearance(
         compound_id,
         key=table.CLEARANCE,
         selection=species,
+    )
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_caco2_permeability(compound_id, client=None, skip_digestion=False):
+    """Read A to B apparent permeability in cm/s for an exact ExpansionRx ID."""
+    return release.by_id(
+        table, get_records(client=client), compound_id, key="caco2_permeability"
+    )
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_caco2_efflux_ratio(compound_id, client=None, skip_digestion=False):
+    """Read the independently reported Caco-2 efflux ratio."""
+    return release.by_id(
+        table, get_records(client=client), compound_id, key="caco2_efflux_ratio"
+    )
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_fraction_unbound(compound_id, client=None, skip_digestion=False):
+    """Read percentages unbound in mouse plasma, brain and gastrocnemius muscle."""
+    return release.by_id(
+        table, get_records(client=client), compound_id, key="fraction_unbound"
     )
