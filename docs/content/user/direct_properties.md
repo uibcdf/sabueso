@@ -524,8 +524,7 @@ requires `logd=True`. For offline inputs, provide a local `pubchem_client`
 to `sab.get` for the input and to `SnapshotPartitionClient` for the source
 SMILES. These can be two different strings for the same compound. To
 repeat an online reading offline, capture both operations with
-`RetrievalArchive`. Without a partition client these three properties
-remain unqueried.
+`RetrievalArchive`. The partition table stays unqueried without its client.
 
 With a MolSysMT reader that records SMILES multiplicities (chemical
 readiness rule 2), you can also ask about the converted system.
@@ -548,6 +547,41 @@ was inferred after parsing, or the reader lacks producer evidence, the
 graph alone can leave the identity unresolved. For
 `insufficient_chemical_state`, consult the original SMILES, an SDF
 with explicit orders or an independently supported assignment.
+
+## Read SAMPL7 pKa
+
+Use the existing `pka` flag with a SAMPL7 client. This example reads
+the same public compound as the stability example below.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import sampl7
+
+(answer,) = sab.get(
+    "smiles:CC(=O)NS(=O)(=O)CCc1ccccc1",
+    pka=True,
+    sampl7_client=sampl7.OnlineSAMPL7Client(),
+    output="both",
+)
+print(answer.explain()["summary"])
+for row in answer.value or []:
+    if row["relation"] == ">":
+        print(row["relation"], row["limit"])
+    else:
+        print(row["value"], row["uncertainty"], row["uncertainty_kind"])
+```
+
+For SM26 this gives 4.91 and a standard error of 0.01. Read
+`answer.binding["sampl7_pka_identity"]` to inspect the deposited
+structure check. The [source reader](decks.md#means-standard-errors-and-lower-bounds)
+preserves both the challenge input and the experimental representation.
+The latter can differ from the SMILES used for logP. A challenge
+microstate ID alone cannot establish the site of ionization.
+
+For a snapshot, add [pKa_experimental_values.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/pKa/analysis/macrostate_analysis/pKa_experimental_values.csv)
+to the original three SAMPL7 files. The other properties still work
+without this file. Pass both clients to `sab.get` to check both tables.
+The `ph` argument filters logD alone.
 
 ## Chemical stability in buffer
 
@@ -585,9 +619,10 @@ alone cannot assign a value to another molecule.
 For [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494), the authors
 used the [general solubility equation](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38)
 with melting point and logP. Sabueso reads the SAMPL7 estimate.
-For SM27 and SM28 the released CSV differs from
-[Table 1 of the author manuscript](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=35).
-Keep the cited release with the value when comparing these records.
+For SM28, the [release notes](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/README.md)
+document a correction to the intrinsic solubility of compound 14.
+The SM27 difference from [Table 1 of the author manuscript](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=35)
+remains unexplained. Keep the cited release with the value.
 
 ```python
 import sabueso as sab

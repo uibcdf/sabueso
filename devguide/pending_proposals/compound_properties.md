@@ -16,7 +16,7 @@ checked public SMILES against PubChem.
 | What descriptors are reported? | `molecular_formula`, `molecular_weight`, `tpsa`, `hydrogen_bond_donors`, `hydrogen_bond_acceptors`, `rotatable_bonds` and `aromatic_rings` depend on the retained providers. Keep method-specific counts. Mass and area use PyUnitWizard. |
 | How lipophilic? | `logp` preserves each reported method and its citations. [ChEMBL](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions) calculates ALogP for the parent. [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/glossary) calculates XLogP. The vincristine example retains 3.52 and 2.8 separately. Neither supplies measured logD at a specified pH. |
 | How soluble? | `solubility` reads measured solute mole fractions. `molar_solubility` reads the concentration derived by [BigSolDB 2.0](https://zenodo.org/records/15094979) with solvent densities. Both need a supported CID and a snapshot. The original `LogS(mol/L)` is available through the [source reader](../../sabueso/tools/db/bigsoldb.py). Specify the basis before comparing logarithms. |
-| Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH, logPN and logPI by species and every reported pKa. It retains reference codes and blank fields. |
+| Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH, logPN and logPI by species and every reported pKa. [SAMPL7](../SOURCE_ACCESS.md#sampl7-pka) adds pKa means, SEM and strict lower bounds. |
 | What about intrinsic and kinetic solubility? | [SAMPL7 estimates and OpenADMET measurements](#solubility-controls) have separate getters. |
 | How much compound remained in buffer? | [Chemical stability](#chemical-stability-controls) gives the percentage of the test compound remaining at five hours in a specified buffer. |
 | What remains open? | Step-specific dissociation constants, degradation rates and metabolic clearance require further source work. The protein stability sources address a different subject. |
@@ -72,16 +72,33 @@ on the exact challenge ID links all 22 measurements to experimental
 IDs 11–32 and the corresponding `_micro000` inputs. The
 [logP input](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/logP/README.md)
 identifies that challenge form. The pKa species remains unspecified.
-Twenty rows supply numbers and a separate error of unspecified kind in
-the CSV. SM28 (14) and SM33 (19) have strict lower bounds `>12` and
-blank errors.
+The main CSV leaves the type of error unspecified. The
+[macrostate table](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/pKa/analysis/macrostate_analysis/pKa_experimental_values.csv)
+labels the values and errors as means and SEM. All 20 pairs agree
+literally on joining by ID. SM28 (14) and SM33 (19) occur only in
+the main measurements, with strict lower bounds `>12` and blank errors.
+The [analysis README](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/pKa/analysis/macrostate_analysis/README.md)
+mentions 22 measurements, so count the actual data rows. Keep the
+numbers in [sirius_data.dat](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/sirius_data.dat)
+outside this join. Their role remains unverified. For example, SM26
+has 4.93 there and mean 4.91 in both CSVs.
+
+The [method](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=20)
+identifies potentiometric titration with the Sirius T3. Experimental
+IDs 16 and 25 (SM30 and SM39) have values extrapolated to zero
+methanol. Retain the stated KCl concentration and leave ionic strength
+and temperature unspecified. For SM25, SM35–37, SM42 and SM43, the two
+SMILES strings differ even after `normalized_smiles`. Repeat this check
+by comparing each linked macrostate `Isomeric SMILES` to the corresponding
+logP `canonical isomeric SMILES`. Use the first for the pKa mean and
+retain the other in the link.
 
 On 2026-12-28 five public input strings were checked with PubChem PUG REST
 `compound/smiles/{encoded_smiles}/cids/JSON`. SM26 and SM41 returned
 14947392 and 86799056 respectively. SM28, SM33 and SM30 returned zero.
-This leaves both bounds without an assigned CID. Recheck identity and
-the meaning of the errors before adding a source. Preserve challenge IDs,
-original inequalities and missing errors even where identity is unresolved.
+This leaves both bounds without an assigned CID in those checks. The
+separate SM26 pKa query also returned CID 14947392. Preserve challenge
+IDs, original inequalities and missing errors even where identity is unresolved.
 
 ### Chemical stability controls
 
@@ -119,10 +136,9 @@ with [Table 1 of the author manuscript](https://escholarship.org/content/qt3k755
 | SM27 | 13 | 8.71E-02 | 5.43E-02 |
 | SM28 | 14 | 1.62E-02 | 1.62E-03 |
 
-The cause remains unverified. Neither comparison establishes which
-estimate to prefer. Keep the reader scoped to the release and recheck
-the manuscript, final publication and release notes before adding
-another solubility source.
+The [experimental data README](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/README.md)
+attributes the SM28 correction to the corrigendum. The SM27 difference
+remains unverified. Keep the reader scoped to the release.
 
 The [ExpansionRx raw CSV](https://zenodo.org/records/21504733) has
 7,298 numeric KSOL cells, 121 strict upper bounds, four strict lower
@@ -204,6 +220,7 @@ in the native record.
 | [Experimental_Properties_of_SAMPL7_Compounds.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv) | `c45684d72dc095b2d999d98f5035849c80ae3ccf75c083d763e20a1015cb4121` |
 | [experimental_ID_and_SAMPL7_molecule_ID_table.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/experimental_data/experimental_ID_and_SAMPL7_molecule_ID_table.csv) | `519195d86dd4024f8faf6a0e8fe2275c719cf147c7bcf984b923384b3fd24a49` |
 | [molecule_ID_and_SMILES.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/logP/molecule_ID_and_SMILES.csv) | `69b568a074fdd6be32e4bc17760e95bedad24610ae9816743a6ee8e82ef4b840` |
+| [pKa_experimental_values.csv](https://raw.githubusercontent.com/samplchallenges/SAMPL7/1.1/physical_property/pKa/analysis/macrostate_analysis/pKa_experimental_values.csv) | `afea85a0a5b28cbba0acd152178a841c14db7e0f4dd1de67fed52172e978fcfc` |
 | [expansion_data_raw.csv](https://zenodo.org/records/21504733/files/expansion_data_raw.csv?download=1) | `f674ec74cca1146bc386f832a32d4b8d921d3c312f92cb436cc005901c724a3c` |
 
 The Zenodo deposits above declare CC BY 4.0 for the reviewed datasets
@@ -223,10 +240,11 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
 3. Implemented the [solubility controls](#solubility-controls) with
    separate definitions, original units, missing values and strict bounds.
 4. Implemented [chemical stability](#chemical-stability-controls) with
-   a separate protocol citation. Next check SAMPL7 pKa errors, bounds
-   and the limits of other OpenADMET endpoints. Add the
+   a separate protocol citation.
+5. Implemented the [SAMPL7 pKa controls](#ionization-controls). Next
+   check the limits of other OpenADMET endpoints. Add the
    optional IUPAC source only after the use profile and attribution checks.
-5. As each source qualifies, expose the property through the census,
+6. As each source qualifies, expose the property through the census,
    the common getter and detailed explanations. Verify reopening and
    preserve unknown, unqueried, failed and conflicting results. Keep
    summaries independent of stored observations and source assertions.

@@ -498,12 +498,17 @@ def test_every_file_is_pinned_even_with_injected_release(name, pc):
         api.get_records(Broken())
 
 
-@pytest.mark.parametrize("code,cid,table,api,snapshot,online,option", CASES)
+@pytest.mark.parametrize(
+    "code,cid,table,api,snapshot,online,option,with_pka",
+    [(*case, False) for case in CASES] + [(*CASES[0], True)],
+)
 def test_online_and_archived_response_are_identical(
-    pc, code, cid, table, api, snapshot, online, option, tmp_path, monkeypatch
+    pc, code, cid, table, api, snapshot, online, option, with_pka, tmp_path, monkeypatch
 ):
     requests = []
     files = {url: DATA / name for name, (url, *_) in api.FILES.items()}
+    if with_pka:
+        files.update({url: DATA / name for name, (url, *_) in api.PKA_FILES.items()})
     card = compound(cid, pc)
 
     class Response(io.BytesIO):
@@ -527,6 +532,8 @@ def test_online_and_archived_response_are_identical(
         flags = {table.PROPERTY: True, option: online()}
         if table is intrinsic:
             flags["chemical_stability"] = True
+        if with_pka:
+            flags["pka"] = True
         return card.get(output="both", **flags)
 
     with archive.recording():
@@ -534,13 +541,24 @@ def test_online_and_archived_response_are_identical(
     with archive.replaying():
         again = read()
     assert original == again
+    if with_pka:
+        pka = original["pka"]
+        assert pka.value[0]["reported_error"] == "0.01"
+        assert table.PKA_FILE in pka.coverage[0]["release_files"]
+        assert (
+            table.PKA_FILE
+            not in original["chemical_stability"].coverage[0]["release_files"]
+        )
     if table is intrinsic:
         assert original["chemical_stability"].value[0]["reported_value"] == "91.4"
         original = original[table.PROPERTY]
     assert original.value[0]["compound_id"] == code
-    assert len(requests) == len(files) + 1
+    assert all(requests.count(url) == 1 for url in files)
+    assert len(requests) == len(files) + (2 if with_pka else 1)
     with sab.RetrievalArchive(tmp_path / "absent.db").replaying():
         missing = read()
+        if with_pka:
+            assert missing["pka"].reason == "sampl7_pka_release_not_queried"
         if table is intrinsic:
             assert (
                 missing["chemical_stability"].reason == "stability_release_not_queried"

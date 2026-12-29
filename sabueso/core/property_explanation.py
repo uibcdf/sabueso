@@ -44,6 +44,10 @@ _REASONS = {
     "BigSolDB_not_configured": "This read requires a supported PubChem CID and a BigSolDB snapshot supplied with bigsoldb_client.",
     "partition_not_configured": "Supply partition_client and its PubChem structure client to check the experimental octanol/water table.",
     "sampl7_not_configured": "Supply sampl7_client with its PubChem structure client to check the SAMPL7 table.",
+    "pka_not_configured": "Supply partition_client, sampl7_client or both to read reported pKa values.",
+    "pka_incomplete_sources": "Some requested pKa sources could not be fully checked. Inspect coverage by source.",
+    "sampl7_pka_release_not_queried": "The offline capture lacks the required SAMPL7 pKa inputs.",
+    "sampl7_pka_release_unavailable": "The SAMPL7 pKa files could not be read and verified.",
     "stability_release_not_queried": "The offline capture lacks the required SAMPL7 tables.",
     "stability_release_unavailable": "The SAMPL7 tables could not be read and verified.",
     "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read kinetic solubility.",
@@ -138,6 +142,7 @@ for _suffix in (
 ):
     _REASONS["solubility_" + _suffix] = _REASONS["partition_" + _suffix]
     _REASONS["stability_" + _suffix] = _REASONS["partition_" + _suffix]
+    _REASONS["sampl7_pka_" + _suffix] = _REASONS["partition_" + _suffix]
 
 
 def _pka_summary(report):
@@ -210,6 +215,25 @@ def explain(answer):
             report = scope.get("reporting") or {}
             if report.get("rule") == "partition_pka_reporting@1":
                 summary.extend(_pka_summary(report))
+        for item in answer.value or []:
+            if "reported_error" not in item:
+                continue
+            if item["relation"] == ">":
+                summary.append(
+                    f"{item['compound_id']} reports a strict lower bound of pKa {item['reported_value']}."
+                )
+            else:
+                summary.append(
+                    f"{item['compound_id']} reports mean pKa {item['reported_value']} "
+                    f"with standard error {item['reported_error']}."
+                )
+            if item["extrapolation"]:
+                summary.append(
+                    "The authors extrapolated to zero methanol with the Yasuda-Shedlovsky method."
+                )
+            summary.append(
+                "The result does not identify a microscopic transition or site."
+            )
     if answer.property_name == "logp" and answer.value:
         methods = {
             (source.name, answer.value[index].get("method"))
@@ -225,6 +249,7 @@ def explain(answer):
         in (
             "BigSolDB_not_configured",
             "partition_not_configured",
+            "pka_not_configured",
             "sampl7_not_configured",
             "openadmet_not_configured",
         )

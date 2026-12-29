@@ -776,8 +776,8 @@ class MolecularQuery:
                 answer = PropertyAnswer(status="not_applicable")
             else:
                 options = {}
-                if definition.client_option in self._tables:
-                    options["client"] = self._tables[definition.client_option]
+                if key in self._tables:
+                    options["client"] = self._tables[key]
                 elif definition.client_option is not None:
                     options["client"] = getattr(self, f"_{definition.client_option}")
                 if filters is not None:
@@ -1233,7 +1233,7 @@ class SmallMoleculeQueries(_FamilyQueries):
         return self._get("partition_coefficients", options)
 
     def pka(self, **options):
-        """Read the reported pKa values and references in original row order."""
+        """Read pKa rows from partition_client, sampl7_client or both."""
         return self._get("pka", options)
 
     def intrinsic_solubility(self, **options):

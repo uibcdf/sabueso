@@ -230,6 +230,9 @@ Both use CC BY 4.0 for the data. SAMPL7 also credits the method in
 For [chemical stability](direct_properties.md#chemical-stability-in-buffer),
 cite the SAMPL7 percentage and the article's exposure conditions together.
 The article supplies the method for the same observation.
+For [SAMPL7 pKa](direct_properties.md#read-sampl7-pka), the release
+and macrostate CSVs supply the values, qualifiers and error labels.
+Francisco and colleagues describe the titration and extrapolations.
 The offline descriptions use DataCite and Crossref metadata reviewed
 on 2026-12-28. The table values, limits and missing cells remain distinct.
 

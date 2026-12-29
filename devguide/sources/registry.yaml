@@ -2653,11 +2653,11 @@ resources:
     status: in_use
     since: 2026-12-28
     description: Intrinsic solubility estimates, lipophilicity, pKa, buffer stability and permeability in a small reference panel.
-    reason: Read intrinsic solubility estimates and chemical stability percentages with exact challenge and experimental identifiers.
-    access: Three original CSVs at release 1.1 or a snapshot. Supply sampl7_client for a Card or direct query.
+    reason: Read pKa means with standard errors, strict lower bounds, intrinsic solubility estimates and chemical stability percentages by exact challenge and experimental IDs.
+    access: Three original CSVs at release 1.1 plus the macrostate CSV for pKa only. Supply sampl7_client for a Card or direct query.
     licence: CC BY 4.0 for data. The repository assigns MIT to software.
     module: [sabueso.tools.db.sampl7, sabueso.mappings.sampl7]
-    note: Preserve all 22 rows and the challenge microstate. Cite the published exposure conditions separately from the SAMPL7 stability column.
+    note: Keep the 20 pKa analysis structures separate from the logP inputs. Retain the two bounds and cite the publication methods independently.
     terms:
       source_names: ["SAMPL7"]
       licence: CC-BY-4.0

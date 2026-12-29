@@ -7,7 +7,8 @@ The [pKa reader](../docs/content/user/decks.md#read-reported-pka-values)
 keeps original rows, reference codes and conflicting type labels.
 [SAMPL7 and OpenADMET](SOURCE_ACCESS.md#solubility-tables) supply
 intrinsic estimates and kinetic values and limits respectively. SAMPL7 also
-reports [percent remaining in buffer](SOURCE_ACCESS.md#chemical-stability-in-buffer).
+reports [percent remaining in buffer](SOURCE_ACCESS.md#chemical-stability-in-buffer)
+and [pKa means, standard errors and limits](SOURCE_ACCESS.md#sampl7-pka).
 Three other
 [physicochemical sources](pending_proposals/compound_properties.md)
 remain under review.

@@ -53,6 +53,18 @@
       "terms_sha256": "10281e8f717a5b9797dd0013a3c06c5ffc2ebcbea44773f3537a828c0c461252"
     },
     {
+      "path": "temp_data/solubility/pKa_experimental_values.csv",
+      "source_id": "sampl7_physical",
+      "sha256": "afea85a0a5b28cbba0acd152178a841c14db7e0f4dd1de67fed52172e978fcfc",
+      "bytes": 2251,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-4.0",
+      "reviewed": "2026-12-28",
+      "statement": "https://github.com/samplchallenges/SAMPL7#license",
+      "basis": "Original SAMPL7 1.1 macrostate pKa table with means, SEM, assay descriptions and structures. Dataset credit and licence in the notice.",
+      "terms_sha256": "10281e8f717a5b9797dd0013a3c06c5ffc2ebcbea44773f3537a828c0c461252"
+    },
+    {
       "path": "temp_data/solubility/pubchem/138650037.json",
       "source_id": "pubchem",
       "sha256": "d1c832a2fdaa2f55d9c760a32176be1f4798d79363fcef6bd0dd67898b0196fc",
@@ -115,8 +127,8 @@
     {
       "path": "temp_data/solubility/pubchem/structures.json",
       "source_id": "pubchem",
-      "sha256": "78533a7c4d530ebf11a0f1af78018fa7c802e56125fe168ed6e62be371e871e8",
-      "bytes": 1332,
+      "sha256": "e24a5a17366e2b929c6595a000dae5af033d9387798ef9c3cd42c41bf8a45336",
+      "bytes": 1495,
       "delivery": "repository",
       "recorded_licence": "US-PD",
       "reviewed": "2026-09-29",

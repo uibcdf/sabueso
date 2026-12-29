@@ -1,5 +1,7 @@
 """SAMPL7 physical property data with exact compound and microstate links."""
 
+from math import isfinite
+
 from sabueso.core.errors import ConnectorError
 from sabueso.core.quantities import quantity_node
 from sabueso.core.source_assertion_store import make_acquisition, make_source_assertion
@@ -19,6 +21,9 @@ PROPERTY = "intrinsic_solubility"
 STABILITY = "chemical_stability"
 STABILITY_COLUMN = "% Stability aq. buffer pH 7.4"
 PAPER = "doi:10.1016/j.ejmech.2021.113399"
+PKA_FILE = "pKa_experimental_values.csv"
+PKA_ROWS = 20
+PKA_SMILES = "Isomeric SMILES"
 ID = "Molecule ID"
 COLUMNS = (
     ID,
@@ -119,7 +124,7 @@ def map_stability(record, number):
     return _linked_statement(record, number, STABILITY_COLUMN, STABILITY, value)
 
 
-def stability_protocol():
+def stability_protocol(fact=None):
     """Reviewed method for Table 1 compounds 11–32, linked by the SAMPL7 ID file."""
     fact = make_source_assertion(
         "properties.physchem.chemical_stability.protocol",
@@ -150,7 +155,128 @@ def stability_protocol():
     return fact
 
 
+def pka_links(record, body):
+    """Match by the declared challenge ID. Neither row order nor a graph joins the tables."""
+    columns = (ID, "pKa mean", "pKa SEM", "Assay Type", PKA_SMILES)
+    data = rows(body, columns, PKA_ROWS, ID)
+    by_id = {row[ID]: (i, row) for i, row in enumerate(data, 1)}
+    result = []
+    for row, link in zip(record["record"], record["links"], strict=True):
+        number, match = by_id.pop(row[ID], (None, None))
+        if match is None:
+            if row["pKa"] != ">12" or row["pKa error"] != "":
+                raise ConnectorError("Missing SAMPL7 pKa mean or unexpected limit.")
+        elif (
+            not match[PKA_SMILES].strip()
+            or not match["Assay Type"].strip()
+            or (row["pKa"], row["pKa error"]) != (match["pKa mean"], match["pKa SEM"])
+        ):
+            raise ConnectorError("Inconsistent SAMPL7 pKa and macrostate records.")
+        result.append({**link, "pka_row": number, "pka_record": match})
+    if by_id:
+        raise ConnectorError("Unmatched SAMPL7 pKa record.")
+    return result
+
+
+def lookup_smiles(link):
+    """The macrostate file supplies its own representation for measured means."""
+    if link.get("pka_record") is not None:
+        return link["pka_record"][PKA_SMILES]
+    return link["structure"][SMILES]
+
+
+def map_pka(record, number):
+    row = record["record"][number - 1]
+    link = record["links"][number - 1]
+    macro = link["pka_record"]
+    text, error = row["pKa"], row["pKa error"]
+    try:
+        amount = float(text if macro else text.removeprefix(">"))
+        sem = float(error) if macro else None
+        if not isfinite(amount) or (sem is not None and (not isfinite(sem) or sem < 0)):
+            raise ValueError
+    except ValueError as exc:
+        raise ConnectorError("Invalid SAMPL7 pKa or SEM.") from exc
+    quantity = quantity_node(amount, "dimensionless")
+    value = {
+        "row": number,
+        "compound_id": row[ID],
+        "experimental_id": link["identifiers"][EXPERIMENT],
+        "smiles": lookup_smiles(link),
+        "smiles_source": PKA_FILE if macro else STRUCTURES,
+        "endpoint": "pKa",
+        "reported_value": text,
+        "reported_error": error,
+        "value": quantity if macro else None,
+        "statistic": "mean" if macro else None,
+        "scale": "macroscopic" if macro else None,
+        "relation": None if macro else ">",
+        "limit": None if macro else quantity,
+        "uncertainty": quantity_node(sem, "dimensionless"),
+        "uncertainty_kind": "standard_error_of_mean" if macro else None,
+        "type": None,
+        "reference_codes": None,
+        "species": None,
+        "step": None,
+        "site": None,
+        "form": None,
+        "temperature": None,
+        "ionic_strength": None,
+    }
+    fact = statement(record, number, "pKa", "pka", value)
+    metadata = fact["source_metadata"]
+    metadata["link"] = link
+    paths = [metadata.pop("record_path"), [FILENAME, number, "pKa error"]]
+    if macro:
+        metadata["pka_retrieved_at"] = record["pka_retrieved_at"]
+        paths.extend(
+            [PKA_FILE, link["pka_row"], key] for key in ("pKa mean", "pKa SEM")
+        )
+    metadata["locators"] = paths
+    return fact
+
+
+def pka_protocol(fact):
+    """Francisco et al. distinguish compounds 16 and 25 in their methods."""
+    extrapolated = fact["asserted_value"]["experimental_id"] in {"16", "25"}
+    protocol = make_source_assertion(
+        "properties.physchem.pka.protocol",
+        {
+            "method": "potentiometric_titration",
+            "instrument": "Sirius T3",
+            "minimum_titrations": 3,
+            "titration_ph_range": [
+                quantity_node(x, "dimensionless") for x in (1.8, 12.2)
+            ],
+            "electrolyte": "KCl",
+            "electrolyte_concentration": quantity_node(0.15, "mole / liter"),
+            "solvent": "water",
+            "measurement_kind": "extrapolated" if extrapolated else "experimental",
+            "cosolvent": "methanol" if extrapolated else None,
+            "extrapolation": "Yasuda-Shedlovsky" if extrapolated else None,
+            "target_cosolvent_fraction": quantity_node(0, "percent")
+            if extrapolated
+            else None,
+        },
+        "Literature",
+        PAPER,
+        None,
+        source_type="literature",
+        subject_ref=PAPER,
+        acquisition=make_acquisition("curation"),
+    )
+    protocol["source_metadata"] = {
+        "locators": [
+            "Table 1, footnote j",
+            "Determination of Physicochemical Properties",
+        ],
+        "url": "https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf",
+    }
+    return protocol
+
+
 READERS = {
     PROPERTY: Column("solubility", map_reading),
     STABILITY: Column("stability", map_stability, stability_protocol),
+    "pka": Column("sampl7_pka", map_pka, pka_protocol),
 }

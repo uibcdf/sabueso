@@ -1,4 +1,4 @@
-"""SAMPL7 intrinsic solubility and chemical stability with native records."""
+"""SAMPL7 solubility, chemical stability and macroscopic pKa with native records."""
 
 from smonitor import signal
 
@@ -23,6 +23,13 @@ FILES = {
         "69b568a074fdd6be32e4bc17760e95bedad24610ae9816743a6ee8e82ef4b840",
     ),
 }
+PKA_FILES = {
+    table.PKA_FILE: (
+        BASE + "pKa/analysis/macrostate_analysis/" + table.PKA_FILE,
+        2251,
+        "afea85a0a5b28cbba0acd152178a841c14db7e0f4dd1de67fed52172e978fcfc",
+    )
+}
 
 
 class OnlineSAMPL7Client(release.OnlineRelease):
@@ -31,6 +38,14 @@ class OnlineSAMPL7Client(release.OnlineRelease):
     @acquisition(table.SOURCE, "release", summarize=release.summary(table))
     def fetch_release(self):
         return self._fetch(table, FILES)
+
+    @acquisition(
+        table.SOURCE,
+        "macrostate_pka",
+        summarize=release.summary(table, count=table.PKA_ROWS),
+    )
+    def fetch_pka(self):
+        return self._fetch(table, PKA_FILES)
 
 
 class SnapshotSAMPL7Client(release.SnapshotRelease):
@@ -41,6 +56,15 @@ class SnapshotSAMPL7Client(release.SnapshotRelease):
     )
     def fetch_release(self):
         return self._fetch(FILES)
+
+    @acquisition(
+        table.SOURCE,
+        "macrostate_pka",
+        fixture=True,
+        summarize=release.summary(table, count=table.PKA_ROWS),
+    )
+    def fetch_pka(self):
+        return self._fetch(PKA_FILES)
 
 
 @signal(tags=["api", "source"])
@@ -67,3 +91,31 @@ def get_chemical_stability(compound_id, client=None, skip_digestion=False):
     return release.by_id(
         table, get_records(client=client), compound_id, key=table.STABILITY
     )
+
+
+def _with_pka(records, client):
+    files, when = release.fetch_files(client, table, PKA_FILES, "fetch_pka")
+    return {
+        **records,
+        "kind": "pka",
+        "links": table.pka_links(records, files[table.PKA_FILE]),
+        "pka_retrieved_at": when,
+        "release_files": {**records["release_files"], **release.manifest(PKA_FILES)},
+    }
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_pka_records(client=None, skip_digestion=False):
+    """Read all 22 original rows with the 20 matched macrostate records."""
+    client = online(client, OnlineSAMPL7Client)
+    return _with_pka(get_records(client=client), client)
+
+
+@signal(tags=["api", "source"])
+@arg_digest()
+@capture_acquisitions
+def get_pka(compound_id, client=None, skip_digestion=False):
+    """Read a SAMPL7 mean with SEM or a strict lower bound by exact challenge ID."""
+    return release.by_id(table, get_pka_records(client=client), compound_id, key="pka")

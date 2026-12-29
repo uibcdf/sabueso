@@ -550,7 +550,7 @@ archive policy.
 | `rotatable_bonds` | List of rotatable bond counts with the method for each count. | PubChem | — |  |
 | `logd` | Reported n-octanol/water logD readings with pH, methods and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.logd(partition_client=client, ph=7.4)` |
 | `partition_coefficients` | Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.partition_coefficients(partition_client=client)` |
-| `pka` | Reported pKa values by source row, with original acid/base labels and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.pka(partition_client=client)` |
+| `pka` | Reported pKa by source row with available labels, references, standard errors and strict limits. | PubChem, Zenodo 13208946, SAMPL7, Literature | Supply `partition_client` or `sampl7_client` | `deck.small_molecules.pka(partition_client=client)` |
 | `intrinsic_solubility` | SAMPL7 intrinsic solubility estimates from the general solubility equation in mol/L. | PubChem, SAMPL7 | Supply `sampl7_client` | `deck.small_molecules.intrinsic_solubility(sampl7_client=client)` |
 | `chemical_stability` | Percentage of test compound remaining in aqueous buffer, with exposure time and conditions. | PubChem, SAMPL7, Literature | Supply `sampl7_client` | `deck.small_molecules.chemical_stability(sampl7_client=client)` |
 | `kinetic_solubility` | OpenADMET kinetic solubility measurements and strict limits in micromolar. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.kinetic_solubility(openadmet_client=client)` |
@@ -869,7 +869,12 @@ value at `None`. The Card stays unchanged.
 
 ## Read reported pKa values
 
-Use the same client to compare the pKa and logD columns of the
+Use `pka=True` with `partition_client`, `sampl7_client` or both. Each
+client selects its own source. With both clients, the partition rows
+come first, followed by SAMPL7. Matching numbers keep separate citations.
+For a Deck, use `deck.small_molecules.pka()` with the same clients.
+
+Use the partition client to compare the pKa and logD columns of the
 [Bertsch et al. deposit](https://doi.org/10.5281/zenodo.13208946).
 The pH belongs to the logD experiment. It only filters that column.
 
@@ -917,6 +922,36 @@ print(answer.explain()["summary"])
 Row 63 labels 7.12 as `Acid`. Rows 67–69 use `Base` and leave the pKa
 reference blank. Each keeps its own label and reference. Sabueso
 reports the difference and leaves the dissociating species unknown.
+
+### Means, standard errors and lower bounds
+
+The [SAMPL7 macrostate table](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/pKa/analysis/macrostate_analysis/pKa_experimental_values.csv)
+labels 20 means and their standard errors. The
+[release table](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/experimental_data/Experimental_Properties_of_SAMPL7_Compounds.csv)
+also reports two lower bounds. You can inspect any of these by the
+original ID, even when PubChem cannot assign a CID.
+
+```python
+from sabueso.tools.db import sampl7
+
+entry = sampl7.get_pka("SM28")
+row = entry["reading"]
+print(row["relation"], row["limit"])  # > 12
+print(row["value"], row["uncertainty"])  # None None
+```
+
+For a Card, use `card.small_molecules.pka(sampl7_client=client)` or
+`card.get(pka=True, sampl7_client=client)`. The [direct example](direct_properties.md#read-sampl7-pka)
+uses the same client. SM26 has mean 4.91 and standard error 0.01.
+Both quantities are dimensionless. The measured species, microscopic
+transition and site remain unspecified. SM30 and SM39 have
+`measurement_kind="extrapolated"`. The authors [extrapolated to zero
+methanol](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=20).
+
+For combined queries, use `output="both"` and check `answer.coverage`.
+Each source has its own status and indices into `answer.value`. If a
+source fails, the other source's supported values remain available
+with `status="partial"`. Check the query scope before comparing values.
 
 ## How much compound remained in buffer?
 

@@ -64,7 +64,7 @@ def capture(subject, key, answer, filters, cache):
     target = key
     if key in SOLUBILITY_FIELDS or key in TABLES:
         source, option = (
-            (TABLES[key].SOURCE, CLIENTS[TABLES[key]])
+            (TABLES[key][0].SOURCE, CLIENTS[TABLES[key][0]])
             if key in TABLES
             else ("BigSolDB", "bigsoldb_client")
         )
@@ -74,6 +74,8 @@ def capture(subject, key, answer, filters, cache):
         if cid:
             if answer.reason != unconfigured:
                 return answer
+            if key in TABLES and len(TABLES[key]) > 1:
+                step["client_options"] = [CLIENTS[t] for t in TABLES[key]]
             return replace(
                 answer,
                 _guidance={
@@ -82,7 +84,12 @@ def capture(subject, key, answer, filters, cache):
                     "options": options,
                     "required_inputs": [option],
                     "sources": [source],
-                    "summary": f"Supply {option} to card.get for PubChem CID {cid}.",
+                    "summary": f"Supply {option} to card.get for PubChem CID {cid}."
+                    + (
+                        " You can also use sampl7_client alone or with partition_client."
+                        if key == "pka"
+                        else ""
+                    ),
                 },
             )
         target = "pubchem_cid"

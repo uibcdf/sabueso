@@ -20,7 +20,7 @@ def verified(files, name, body):
     return body
 
 
-def summary(table):
+def summary(table, *, count=None):
     def describe(result, query, fixture, requests):
         if isinstance(result, Exception):
             return {}
@@ -33,7 +33,7 @@ def summary(table):
         ).hexdigest()
         return {
             "outcome": "received",
-            "count": table.ROWS,
+            "count": table.ROWS if count is None else count,
             "retrieved_at": when,
             "source_version": {"basis": "deposit_doi", "value": table.DOI},
             "response_identity": {
@@ -98,10 +98,10 @@ class SnapshotRelease:
         return result, self.retrieved_at
 
 
-def records(client, table, files):
-    fetch = getattr(client, "fetch_release", None)
+def fetch_files(client, table, files, operation="fetch_release"):
+    fetch = getattr(client, operation, None)
     if not callable(fetch):
-        raise ConnectorError(f"{table.SOURCE} clients must implement fetch_release().")
+        raise ConnectorError(f"{table.SOURCE} clients must implement {operation}().")
     result = fetch()
     if (
         not isinstance(result, tuple)
@@ -115,6 +115,18 @@ def records(client, table, files):
     bodies, when = result
     for name, body in bodies.items():
         verified(files, name, body)
+    return bodies, when
+
+
+def manifest(files):
+    return {
+        name: {"url": url, "bytes": size, "sha256": sha}
+        for name, (url, size, sha) in files.items()
+    }
+
+
+def records(client, table, files):
+    bodies, when = fetch_files(client, table, files)
     parsed = table.parse(bodies)
     return {
         **source_record(
@@ -130,10 +142,7 @@ def records(client, table, files):
         "dataset_doi": table.DOI,
         "release_sha256": table.SHA256,
         "file": table.FILENAME,
-        "release_files": {
-            name: {"url": url, "bytes": size, "sha256": sha}
-            for name, (url, size, sha) in files.items()
-        },
+        "release_files": manifest(files),
     }
 
 
@@ -145,7 +154,7 @@ def by_id(table, release, compound_id, *, key=None):
         if row[table.ID] != compound_id:
             continue
         fact = column.assertion(release, number)
-        protocol = column.protocol() if fact and column.protocol else None
+        protocol = column.protocol(fact) if fact and column.protocol else None
         return {
             **{k: v for k, v in release.items() if k not in {"record", "links"}},
             "kind": key,

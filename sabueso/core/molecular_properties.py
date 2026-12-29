@@ -1811,7 +1811,7 @@ PROPERTIES = {
     ),
     "pka": Property(
         partial(compound_tables.read, key="pka"),
-        "Reported pKa values by source row, with original acid/base labels and reference codes.",
+        "Reported pKa by source row with available labels, references, standard errors and strict limits.",
         card_types=("small_molecule",),
         shortcut="deck.small_molecules.pka(partition_client=client)",
         client_option="partition_client",

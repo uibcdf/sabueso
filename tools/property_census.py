@@ -39,7 +39,10 @@ def render_page(page):
                         if info["enrichment"] and not added:
                             added = "Core"
                         if info["client"]:
-                            added = f"Supply `{info['client']}`"
+                            options = info.get("client_options", [info["client"]])
+                            added = "Supply " + " or ".join(
+                                f"`{option}`" for option in options
+                            )
                         row.extend(
                             [
                                 ", ".join(info["direct_sources"]) or "—",

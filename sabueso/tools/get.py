@@ -441,8 +441,9 @@ def get(
     statements, unresolved candidates and source coverage. Filter solubility
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Supply partition_client for
-    logd, partition_coefficients and pka. Only logd uses ph (one value or inclusive
-    bounds). Supply sampl7_client for intrinsic_solubility estimates or
+    logd and partition_coefficients. Only logd uses ph (one value or inclusive
+    bounds). For pka supply partition_client, sampl7_client or both.
+    Supply sampl7_client for intrinsic_solubility estimates or
     chemical_stability percentages with exposure conditions and
     openadmet_client for kinetic_solubility measurements and limits.
     Requests for ChEMBL and ChEBI

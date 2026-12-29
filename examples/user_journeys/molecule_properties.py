@@ -115,6 +115,7 @@ def walkthrough(fixtures, directory):
         pubchem_client=matches,
         intrinsic_solubility=True,
         chemical_stability=True,
+        pka=True,
         sampl7_client=challenge,
         output="both",
     )
@@ -128,6 +129,14 @@ def walkthrough(fixtures, directory):
     for source in stability.sources:
         print(source.record_id, source.locator)
     assert [s.item_indices for s in stability.sources] == [(0,), (0,)]
+
+    (ionization,) = readings["pka"]
+    print(ionization.explain()["summary"])
+    assert ionization.value[0]["reported_error"] == "0.01"
+    assert ionization.value[0]["uncertainty_kind"] == "standard_error_of_mean"
+    limit = sampl7.get_pka("SM28", client=challenge)["reading"]
+    print(limit["relation"], limit["limit"])
+    assert limit["value"] is None and limit["uncertainty"] is None
 
     card = sab.get_card("pubchem:162755169", pubchem_client=matches, unichem=False)
     bound = card.small_molecules.kinetic_solubility(

@@ -1,5 +1,17 @@
 # Sabueso — Tests and Quality Gates
 
+## SAMPL7 pKa
+
+Run the [pKa controls](../tests/core/test_sampl7_pka_offline.py)
+with the [compound tables](../tests/core/test_solubility_tables_offline.py),
+[partition controls](../tests/core/test_partition_distribution_offline.py),
+property catalogue, direct and native reads, acquisition, archive,
+fixture and documentation checks. Verify both inputs independently
+and together. Exercise a reordered table, a mismatched SEM, missing
+and changed files, an inconsistent structure lookup, partial coverage
+and citation indices. Check the 20 means, two strict limits and two
+extrapolations. Preserve the three-file path for prior properties.
+
 ## Chemical stability in buffer
 
 Run the [SAMPL7 and ExpansionRx tests](../tests/core/test_solubility_tables_offline.py)

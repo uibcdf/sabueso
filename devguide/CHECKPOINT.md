@@ -1,5 +1,19 @@
 # Sabueso — Checkpoint
 
+## SAMPL7 pKa
+
+On 2026-12-28 the existing [pKa getter](../docs/content/user/decks.md#means-standard-errors-and-lower-bounds)
+gained a second optional source. The census still has 26 small-molecule
+properties. Verified 20 mean and SEM pairs against the SAMPL7 1.1
+macrostate table and two strict lower bounds against the main CSV.
+SM30 and SM39 used cosolvent extrapolation. See the [ID and graph checks](pending_proposals/compound_properties.md#ionization-controls).
+
+One live SM26 query with response reuse and its offline replay gave
+pKa 4.91 with SEM 0.01, 91.4% remaining at five hours and an intrinsic
+estimate of 0.0865 mol/L. The original SMILES and native MolSys agreed
+on values, source citations, coverage, assignments and explanations.
+The source reader retained the SM28 and SM33 limits without a CID.
+
 ## Chemical stability in buffer
 
 On 2026-12-28 the [small-molecule census](../docs/content/user/decks.md#how-much-compound-remained-in-buffer)
@@ -13,8 +27,8 @@ one check of the deposited SMILES.
 
 All 22 stability percentages match the published table. The
 [cross-check](pending_proposals/compound_properties.md#solubility-controls)
-identified two differences in the adjacent solubility column. Keep
-those results scoped to the SAMPL7 release.
+identified two differences in the adjacent solubility column. The
+release documents the SM28 correction. SM27 remains unexplained.
 
 ## SMILES input and native copies
 

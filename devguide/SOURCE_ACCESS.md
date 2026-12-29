@@ -1,5 +1,34 @@
 # Source access (uibcdf/sabueso#49)
 
+## SAMPL7 pKa
+
+[`sampl7.get_pka("SM26")`](../sabueso/tools/db/sampl7.py) takes an
+exact SAMPL7 ID. `get_pka_records()` returns all 22 primary rows and
+their `links`. Each link retains the original experimental and logP
+input rows. For 20 IDs, `pka_row` and `pka_record` identify the
+[macrostate CSV](pending_proposals/compound_properties.md#ionization-controls)
+row in its own order. For SM28 and SM33 both fields are empty and
+the release gives a strict lower bound.
+
+The built-in clients read the original [three files](#solubility-tables)
+through `fetch_release()`. Only the pKa route calls `fetch_pka()` for
+the fourth file. Each returns a filename-to-bytes dictionary and its
+retrieval time. Both acquisitions verify sizes and hashes, including
+for injected clients. Missing analysis files leave the other readers
+available. Use `get_records()` for the unqualified original columns.
+
+The [mapping](../sabueso/mappings/sampl7.py) checks literal agreement
+on challenge ID, pKa and error. One assertion locates the value and
+error columns in both tables when present. The protocol assertion cites
+the [methods](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=20).
+For a molecular read, inspect `binding["sampl7_pka_identity"]`.
+The pKa SMILES has its own index. Requests for the three SAMPL7
+properties reuse the primary files. Different SMILES require their
+own PubChem checks. For repeated requests within a capture, use
+`RetrievalArchive.reusing` with the intended age limit to reuse one
+response per request. A plain replay selects the latest archived
+response, which can have a later timestamp even for identical bytes.
+
 ## Chemical stability in buffer
 
 Use [`sampl7.get_chemical_stability("SM26")`](../sabueso/tools/db/sampl7.py)

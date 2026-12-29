@@ -143,9 +143,11 @@ class CompoundLookup:
             sampl7_client=sampl7_client,
             openadmet_client=openadmet_client,
         )
-        self.tables["bigsoldb_client"] = shared_rows(bigsoldb_client)
+        self.tables.update(
+            dict.fromkeys(SOLUBILITY_FIELDS, shared_rows(bigsoldb_client))
+        )
         for key in TABLES.keys() & set(self.keys):
-            if self.tables[PROPERTIES[key].client_option] is None:
+            if self.tables[key] is None:
                 self.missing[key] = PropertyAnswer(
                     status="not_queried", reason=missing_reason(key)
                 )
@@ -291,8 +293,8 @@ class CompoundLookup:
                     answer = self.linked.read(definition, card, pin)
                 else:
                     options = {}
-                    if definition.client_option in self.tables:
-                        options["client"] = self.tables[definition.client_option]
+                    if key in self.tables:
+                        options["client"] = self.tables[key]
                         options["conditions"] = self.filters.get(key)
                     answer = definition.reader(card, pin, cite=True, **options)
                 self._answers[pin, key] = answer

@@ -1,5 +1,7 @@
 """Query-local compound tables with independent source and PubChem checks."""
 
+from dataclasses import replace
+
 from sabueso.mappings import openadmet, partition_distribution, sampl7
 from sabueso.mappings._compound_table import reading
 
@@ -12,29 +14,33 @@ from .errors import ConnectorError, NotArchivedError, OfflineError, RecordNotFou
 from .quantities import quantity_node
 from .source_assertion_store import generate_source_assertion_id
 
-TABLES = {
-    **dict.fromkeys(partition_distribution.ENDPOINTS, partition_distribution),
-    **dict.fromkeys(sampl7.READERS, sampl7),
-    **dict.fromkeys(openadmet.READERS, openadmet),
-}
 CLIENTS = {
     partition_distribution: "partition_client",
     sampl7: "sampl7_client",
     openadmet: "openadmet_client",
 }
+TABLES = {}
+for _table, _columns in (
+    (partition_distribution, partition_distribution.ENDPOINTS),
+    (sampl7, sampl7.READERS),
+    (openadmet, openadmet.READERS),
+):
+    for _key in _columns:
+        TABLES.setdefault(_key, []).append(_table)
 
 
 def missing_reason(key):
-    return CLIENTS[TABLES[key]].removesuffix("_client") + "_not_configured"
+    if len(TABLES[key]) > 1:
+        return f"{key}_not_configured"
+    return CLIENTS[TABLES[key][0]].removesuffix("_client") + "_not_configured"
 
 
-def _prefix(key):
-    table = TABLES[key]
+def _prefix(table, key):
     return "partition" if table is partition_distribution else table.READERS[key].family
 
 
 def _letters(text):
-    """Coarse search index only. Both pinned solubility sets preserve these
+    """Coarse search index only. The pinned ExpansionRx rows preserve these
     letters across the isomeric round trip, ignoring H counts and case.
     Always compare the full normalized graph before any identity lookup.
     """
@@ -61,9 +67,10 @@ def _representation(card, cid):
 class TableReadings:
     """Share the release and independent public structure checks within one query."""
 
-    def __init__(self, client, table):
+    def __init__(self, client, table, *, base=None):
         self.client = client
         self.table = table
+        self._base = base
         self._graphs = {}
         self._strings = {}
         self._buckets = {}
@@ -94,7 +101,11 @@ class TableReadings:
             raise kind(message)
         if self._record is None:
             try:
-                record = reader.get_records(client=self.client)
+                if self._base is None:
+                    record = reader.get_records(client=self.client)
+                else:
+                    # Use a distinct graph index for the experimental pKa SMILES.
+                    record = challenge._with_pka(self._base._load(), self.client)
             except (ConnectorError, RecordNotFoundError) as exc:
                 kind = (
                     type(exc)
@@ -105,7 +116,7 @@ class TableReadings:
                 raise
             for number, row in enumerate(record["record"], 1):
                 text = (
-                    record["links"][number - 1]["structure"][sampl7.SMILES]
+                    sampl7.lookup_smiles(record["links"][number - 1])
                     if self.table is sampl7
                     else row["SMILES"]
                 )
@@ -159,7 +170,7 @@ class TableReadings:
 
     def select(self, graph, key, bounds):
         table = self.table
-        prefix = _prefix(key)
+        prefix = _prefix(table, key)
         record = self._load()
         rows = record["record"]
         numbers, unchecked = self._candidates(graph["normalized_smiles"])
@@ -193,6 +204,8 @@ class TableReadings:
         originals = [{"row": i, "original": rows[i - 1]} for i in numbers]
         if "release_files" in record:
             scope["release_files"] = record["release_files"]
+        if "pka_retrieved_at" in record:
+            scope["pka_retrieved_at"] = record["pka_retrieved_at"]
         if table is sampl7:
             for item in originals:
                 item["link"] = record["links"][item["row"] - 1]
@@ -259,8 +272,6 @@ class TableReadings:
                 reason = f"{column.family}_not_stated"
         elif not numbers and scope["status"] == "complete":
             reason = f"{column.family}_no_matching_graph"
-        if facts and column.protocol:
-            scope["protocol_assertion"] = column.protocol()
         return facts, scope, identity, reason
 
 
@@ -270,12 +281,23 @@ def shared_readings(*, partition_client, sampl7_client, openadmet_client):
         sampl7_client=sampl7_client,
         openadmet_client=openadmet_client,
     )
-    return {
-        option: TableReadings(clients[option], table)
-        if clients[option] is not None
-        else None
+    readers = {
+        table: TableReadings(clients[option], table)
         for table, option in CLIENTS.items()
+        if clients[option] is not None
     }
+    result = {}
+    for key, tables in TABLES.items():
+        enabled = []
+        for table in tables:
+            if table not in readers:
+                continue
+            reader = readers[table]
+            if table is sampl7 and key == "pka":
+                reader = TableReadings(sampl7_client, table, base=reader)
+            enabled.append(reader)
+        result[key] = enabled or None
+    return result
 
 
 def _pka_reporting(values):
@@ -306,10 +328,8 @@ def _pka_reporting(values):
 
 
 def read(card, pin, *, key, cite, client=None, conditions=None):
-    from .molecular_properties import PropertyAnswer, _citations, _pubchem_cid
+    from .molecular_properties import PropertyAnswer, _pubchem_cid
 
-    table = TABLES[key]
-    prefix = _prefix(key)
     cid, reason = _pubchem_cid(card, pin)
     if client is None and reason in (None, "pubchem_cid_not_recorded"):
         return PropertyAnswer(status="not_queried", reason=missing_reason(key))
@@ -322,9 +342,19 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
         )
     graph = _representation(card, cid)
     if not graph:
+        prefix = _prefix(client[0].table, key)
         return PropertyAnswer(
             status="unavailable", reason=f"{prefix}_card_identity_missing"
         )
+    answers = [_read_table(reader, graph, key, cite, conditions) for reader in client]
+    return answers[0] if len(answers) == 1 else _combined(answers)
+
+
+def _read_table(client, graph, key, cite, conditions):
+    from .molecular_properties import PropertyAnswer, _citations
+
+    table = client.table
+    prefix = _prefix(table, key)
     try:
         facts, scope, identity, reason = client.select(graph, key, conditions)
     except (ConnectorError, RecordNotFoundError) as exc:
@@ -337,23 +367,32 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
             else f"{prefix}_release_unavailable",
             coverage=[{"source": table.SOURCE, "status": status, "reason": str(exc)}],
         )
-    protocol = scope.get("protocol_assertion")
+    column = None if table is partition_distribution else table.READERS[key]
     values, store, support = [], {}, {}
+    protocols, protocol_indices = {}, {}
     for i, fact in enumerate(facts):
+        protocol = column.protocol(fact) if column and column.protocol else None
+        if protocol:
+            ref = protocol["id"]
+            protocols[ref] = protocol
+            protocol_indices.setdefault(ref, []).append(i)
         values.append(reading(fact, protocol))
         store[fact["id"]] = fact
         support[fact["id"]] = [i]
+    if len(protocols) == 1:
+        scope["protocol_assertion"] = next(iter(protocols.values()))
+    elif protocols:
+        scope["protocol_assertions"] = list(protocols.values())
     sources = []
     if cite:
         sources = _citations(store, support, f"doi:{table.DOI}@sha256:{table.SHA256}")
-        if protocol:
-            ref = protocol["id"]
+        for ref, protocol in protocols.items():
             sources.extend(
                 _citations(
-                    {ref: protocol}, {ref: range(len(values))}, protocol["subject_ref"]
+                    protocols, {ref: protocol_indices[ref]}, protocol["subject_ref"]
                 )
             )
-    if key == "pka" and values:
+    if table is partition_distribution and key == "pka" and values:
         scope["reporting"] = _pka_reporting(values)
     status = scope["status"]
     if status == "complete":
@@ -365,4 +404,45 @@ def read(card, pin, *, key, cite, client=None, conditions=None):
         binding={f"{prefix}_identity": identity},
         coverage=[scope],
         reason=reason,
+    )
+
+
+def _combined(answers):
+    """Keep every requested source in order, including failures and empty searches."""
+    from .molecular_properties import PropertyAnswer
+
+    values, sources, coverage, binding = [], [], [], {}
+    for answer in answers:
+        offset = len(values)
+        values.extend(answer.value or [])
+        binding.update(answer.binding or {})
+        for citation in answer.sources:
+            indices = tuple(offset + i for i in citation.item_indices)
+            sources.append(replace(citation, item_indices=indices))
+        for scope in answer.coverage:
+            coverage.append(
+                {
+                    **scope,
+                    "item_indices": list(range(offset, len(values))),
+                    "lookup_reason": answer.reason,
+                }
+            )
+    gaps = {a.status for a in answers} - {"known", "not_stated"}
+    if not gaps:
+        status = "known" if values else "not_stated"
+    elif values or "partial" in gaps:
+        status = "partial"
+    else:
+        status = next(
+            s
+            for s in ("conflicting", "ambiguous", "unavailable", "not_queried")
+            if s in gaps
+        )
+    return PropertyAnswer(
+        values if values or status == "not_stated" else None,
+        sources,
+        status,
+        binding=binding,
+        coverage=coverage,
+        reason="pka_incomplete_sources" if gaps else None,
     )

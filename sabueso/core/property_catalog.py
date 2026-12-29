@@ -169,22 +169,26 @@ def _molecule(name, definition, info):
         info["enrichment"] = {name: True}
         info["enrichment_anchor"] = "standard InChIKey"
         info["enrichment_sources"] = [SOURCES[provider]]
-    from .compound_tables import TABLES
+    from .compound_tables import CLIENTS, TABLES
 
     if name in TABLES:
-        source = TABLES[name].SOURCE
-        sources = [source]
+        sources = [table.SOURCE for table in TABLES[name]]
+        options = [CLIENTS[table] for table in TABLES[name]]
+        if len(options) > 1:
+            info["client_options"] = options
 
         info["additional_sources"]["PubChem"] = "pubchem"
         info["requirements"].append(
-            f"Supply {definition.client_option} with a PubChem structure client. The same CID and isomeric graph must support the Card and the deposited SMILES."
+            f"Supply {' or '.join(options)} with a PubChem structure client. The same CID and isomeric graph must support the Card and the deposited SMILES."
         )
         if name == "logd":
             info["optional_inputs"].append("ph")
         elif name == "pka":
+            sources.append("Literature")
             info["requirements"].append(
-                "Read each source row separately. The deposit leaves the species, "
-                "dissociation step, method and temperature unspecified. The pH filter applies only to logD."
+                "Supply either client or both. The partition table keeps reported labels and references. "
+                "SAMPL7 separates means with standard errors from strict lower bounds. "
+                "Neither identifies the dissociating site. The pH filter applies only to logD."
             )
         elif name == "intrinsic_solubility":
             info["requirements"].append(

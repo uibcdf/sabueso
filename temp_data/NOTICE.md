@@ -2,15 +2,17 @@
 
 ## Intrinsic and kinetic solubility
 
-All four original CSVs were downloaded unchanged on 2026-12-29 UTC.
+All five original CSVs were downloaded unchanged on 2026-12-29 UTC.
 The data are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - Teresa Danielle Bergazin and colleagues, [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494),
   [data licence](https://github.com/samplchallenges/SAMPL7#license).
   The [measurements and identifiers](https://github.com/samplchallenges/SAMPL7/tree/1.1/physical_property/experimental_data)
   and the [logP challenge input](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/logP/molecule_ID_and_SMILES.csv)
-  provide the source rows and correspondence. See [Francisco et al.](https://doi.org/10.1016/j.ejmech.2021.113399)
-  for the general solubility equation.
+  provide the source rows and correspondence. The [macrostate table](https://github.com/samplchallenges/SAMPL7/blob/1.1/physical_property/pKa/analysis/macrostate_analysis/pKa_experimental_values.csv)
+  declares the 20 pKa means, their standard errors and assay SMILES.
+  See [Francisco et al.](https://doi.org/10.1016/j.ejmech.2021.113399)
+  for the general solubility equation, stability and titration methods.
 - Jon Ainsley and colleagues, [OpenADMET-ExpansionRx blind challenge data v1](https://zenodo.org/records/21504733).
   The [raw table](https://zenodo.org/records/21504733/files/expansion_data_raw.csv?download=1)
   retains strict inequality signs. The deposit states the unit of KSOL.
@@ -28,12 +30,13 @@ identifier lists follow the [NLM policy](https://www.ncbi.nlm.nih.gov/home/about
 | `solubility/expansion_data_raw.csv` | 686791 | `f674ec74cca1146bc386f832a32d4b8d921d3c312f92cb436cc005901c724a3c` |
 | `solubility/experimental_ID_and_SAMPL7_molecule_ID_table.csv` | 241 | `519195d86dd4024f8faf6a0e8fe2275c719cf147c7bcf984b923384b3fd24a49` |
 | `solubility/molecule_ID_and_SMILES.csv` | 1137 | `69b568a074fdd6be32e4bc17760e95bedad24610ae9816743a6ee8e82ef4b840` |
+| `solubility/pKa_experimental_values.csv` | 2251 | `afea85a0a5b28cbba0acd152178a841c14db7e0f4dd1de67fed52172e978fcfc` |
 | `solubility/pubchem/138650037.json` | 946 | `d1c832a2fdaa2f55d9c760a32176be1f4798d79363fcef6bd0dd67898b0196fc` |
 | `solubility/pubchem/14947392.json` | 640 | `4ea6042a65d8221369418ce1ce495c0cff2d7f19ca7586125e207da089592a7f` |
 | `solubility/pubchem/162754873.json` | 934 | `fcdab384269aaa5d62869475741a5b7c2beb3a93b1e7b40e7439d45da9849723` |
 | `solubility/pubchem/162755169.json` | 683 | `b6ed750bc6cf6d2d6901d8336adc003adcc8931e6dcea2fb80a1b650d5b5705a` |
 | `solubility/pubchem/97618792.json` | 632 | `74d47b88db08e8f0ae923934295ce0495eae9cc1d6e012a3e64b91993f40fadf` |
-| `solubility/pubchem/structures.json` | 1332 | `78533a7c4d530ebf11a0f1af78018fa7c802e56125fe168ed6e62be371e871e8` |
+| `solubility/pubchem/structures.json` | 1495 | `e24a5a17366e2b929c6595a000dae5af033d9387798ef9c3cd42c41bf8a45336` |
 
 ## Trimethoprim pKa control
 
@@ -363,6 +366,7 @@ input rights and publication/software grants remain separate. See
 | --- | --- | --- | --- | --- |
 | `solubility/expansion_data_raw.csv` | [OpenADMET ExpansionRx](#intrinsic-and-kinetic-solubility) | v1 | 2026-12-29 UTC | CC BY 4.0, Ainsley and colleagues |
 | `solubility/Experimental_Properties_of_SAMPL7_Compounds.csv`, `solubility/experimental_ID_and_SAMPL7_molecule_ID_table.csv`, `solubility/molecule_ID_and_SMILES.csv` | [SAMPL7](#intrinsic-and-kinetic-solubility) | 1.1 | 2026-12-29 UTC | CC BY 4.0, Bergazin and colleagues |
+| `solubility/pKa_experimental_values.csv` | [SAMPL7 macrostate analysis](#intrinsic-and-kinetic-solubility) | 1.1 | 2026-12-29 UTC | CC BY 4.0, Bergazin and colleagues |
 | `solubility/pubchem/*.json` | [Compound identities](#intrinsic-and-kinetic-solubility) | PubChem PUG REST | 2026-12-29 UTC | NLM public domain policy for identifiers and calculated properties |
 | `ionization/pubchem/5578.json`, `ionization/pubchem/structures.json` | [Trimethoprim pKa control](#trimethoprim-pka-control) | PubChem PUG REST | 2026-12-29 UTC | NLM public domain policy for identifiers and calculated properties |
 | `partition_distribution/LOGD_DATABASE_AUG24.csv` | [Experimental octanol/water readings](#experimental-octanolwater-readings-and-compound-identities) | 2024-08-04 | 2026-12-28 UTC | CC BY 4.0, Bertsch and colleagues |

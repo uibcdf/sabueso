@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Read pKa from each requested deposit (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), keep one
+`pka` property. Pass either source client or both. The existing
+[partition reporting rule](#preserve-reported-pka-occurrences-2026-12-28)
+applies only to the original table. Concatenate the source rows in
+partition then SAMPL7 order. Keep equal numbers, citations and selection
+decisions separate. Retain successful readings when another lookup fails.
+
+For `sampl7_pka_pubchem_identity@1`, check the graph and independently
+confirmed CID of the [pKa-specific structure](SOURCE_ACCESS.md#sampl7-pka)
+for each mean. Use the linked challenge structure for the two bounds
+without an analysis row. Never substitute a different representation
+for an unsuccessful match. Leave dissociation step, site and species
+unspecified. The macrostate CSV labels the errors as SEM. Keep the
+publication's titration conditions and extrapolation scope separate
+from the CSV assertion. Existing stability and solubility requests
+still need only the original three files.
+
 ## Bind the published exposure to the stability reading (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), keep a

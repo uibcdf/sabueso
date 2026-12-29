@@ -100,7 +100,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [Rhea](https://www.rhea-db.org/) | 1 / 2 | `rhea` | 7 / 0 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |
 | [SABIO-RK](https://sabiork.h-its.org/) | 2 / 2 | `sabio_rk` | 0 / 0 |
-| [SAMPL7 physical properties](https://github.com/samplchallenges/SAMPL7/tree/1.1/physical_property) | 3 / 2 | none declared | 3 / 0 |
+| [SAMPL7 physical properties](https://github.com/samplchallenges/SAMPL7/tree/1.1/physical_property) | 5 / 3 | none declared | 4 / 0 |
 | [SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) | 1 / 1 | none declared | 0 / 1 |
 | [SIGNOR](https://signor.uniroma2.it/) | 1 / 2 | `signor` | 3 / 0 |
 | [SKEMPI 2.0](https://life.bsc.es/pid/skempi2/) | 1 / 1 | `skempi` | 0 / 0 |

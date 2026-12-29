@@ -78,6 +78,17 @@
      ]
     }
    }
+  },
+  {
+   "kind": "smiles",
+   "query": "O=S(CCC1=CC=CC=C1)(NC(C)=O)=O",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      14947392
+     ]
+    }
+   }
   }
  ]
 }

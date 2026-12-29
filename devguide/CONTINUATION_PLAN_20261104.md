@@ -25,8 +25,9 @@ measurement inputs. The [source review](pending_proposals/compound_properties.md
 now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka),
 [four solubility readings](CHECKPOINT.md#solubility-definitions) and
 [chemical stability in buffer](CHECKPOINT.md#chemical-stability-in-buffer).
-Next check the meaning of SAMPL7 pKa errors and the two lower bounds.
-Keep microsomal clearance separate from percent remaining. Confirm
+The [second pKa source](CHECKPOINT.md#sampl7-pka) now distinguishes
+means with standard errors from lower bounds. Next assess OpenADMET
+microsomal clearance separately from percent remaining. Confirm
 the biological preparation, units and normalization before exposing it.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
