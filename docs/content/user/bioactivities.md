@@ -1415,6 +1415,54 @@ The same distinction applies to deposited instances within
 keeps its own experimental scope. For selection, fragments and missing
 residues, see [reading native positions](decks.md#reading-native-positions).
 
+### Do two sources describe the same IC50?
+
+Start with the original measurements. A count of source rows can exceed
+the number of experiments. With the protein Card and a ligand Deck,
+inspect the measured form, parent, citation and assay side by side.
+
+```python
+rows = card.ligand_table(ligand_deck=ligands, endpoint="IC50")
+context = rows.explain().get("assay_context", {})
+for group in context.get("shared_values", []):
+    print(group["pubmed"], group["identity"])
+    for i in group["row_indices"]:
+        r = rows[i]
+        print(r["molecule_ref"], r["parent_ref"], r["normalized"])
+        print(r["assay"], r["assay_description"])
+        print(r["activity_time"], r["activity_time_status"])
+```
+
+The [offline TcTIM example](https://git.uibcdf.org/MolI/sabueso/src/branch/main/examples/user_journeys/tctim_ligands.py)
+with `--assays` keeps 38 IC50 records, including one lower bound.
+For 15 pairs the article, value and complete chemical key agree.
+For two more pairs the keys differ. At 11 µM, the ChEMBL entry
+includes iodide and points to a parent. BindingDB represents the
+parent. At 13 µM the two structures differ at sulfur. Inspect the
+[source comparison](https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/GLOBAL_AUDIT_20261229.md#which-form-was-tested)
+before pooling any records.
+
+Both ligand tables offer this explanation for direct assays in one
+captured protein selection. `row_indices` refer to the original order.
+Use `relationship_ids` after sorting. `same_anchor` and `different_anchors`
+describe full chemical keys. `unresolved` means a key is uncertain or
+missing. `multiple_candidates` leaves several forms unpaired. A common
+value cannot establish a duplicate, a replication or comparable conditions.
+
+The activity and the entire assay can have different metadata.
+`activity_time` is a quantity taken from one explicit time condition on
+the activity. Read `assay_description` to check what the time means.
+The 11 and 13 µM entries both give two hours, with different descriptions
+of the timed step. A missing time can mean an earlier capture omitted the
+field (`not_retained`), the supplier returned no time in the list
+(`not_stated`) or the source route lacks it (`not_supplied`).
+The complete native statements remain accessible via
+`activity_assertion_id` and `assay_assertion_id`.
+
+For a single getter, read `m["assay_context"]` on a measurement from
+`card.get(ligand_measurements=True)`. Keep `m["assay_record"]` and
+`m["document_record"]` with it.
+
 ### Which ligand copy in my model matches a tested compound?
 
 Pass a `ligand_deck` with the exact tested records and independent CCD

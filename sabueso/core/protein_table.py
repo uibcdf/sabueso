@@ -19,6 +19,7 @@ _COLUMNS = {
         "value",
         "upper_value",
         "test_concentration",
+        "activity_time",
         "result_status",
         "molecule_ref",
         "names",
@@ -37,6 +38,7 @@ _COLUMNS = {
         "normalized",
         "normalized_upper",
         "test_concentration",
+        "activity_time",
         "result_status",
         "site_status",
         "presence",
@@ -194,6 +196,14 @@ class ProteinTable(list[dict]):
         help_text = f"Use rows[i] for all {len(self[0])} fields, .summary() for all rows and .explain() for scope."
         if len(self) > len(preview):
             help_text = f"{len(self) - len(preview)} more rows. " + help_text
+        context = self._selection.get("assay_context")
+        if context and any(
+            g["identity"] == "different_anchors" for g in context["shared_values"]
+        ):
+            help_text += (
+                "\nSome records share a PMID and value but have different chemical keys."
+                " See rows.explain()['assay_context']."
+            )
         return title, ["i", *columns], cells, help_text + self._hint()
 
     def __repr__(self):

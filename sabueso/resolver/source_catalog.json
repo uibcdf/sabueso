@@ -4778,6 +4778,7 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
+      "temp_data/assay_context/CHEMBL5834.json",
       "temp_data/rhea/chembl/molecules.json"
      ],
      "local_only": []

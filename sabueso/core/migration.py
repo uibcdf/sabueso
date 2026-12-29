@@ -90,6 +90,12 @@ SCHEMA_CHANGES: Dict[str, List[Dict[str, str]]] = {
             "entity_types": ("protein",),
         },
         {
+            "path": "source_assertion_store[].asserted_value.activity.activity_properties",
+            "filled_by": "chembl",
+            "explicit_only": True,
+            "entity_types": ("protein",),
+        },
+        {
             "path": "source_assertion_store[].source_metadata.chembl_document",
             "filled_by": "chembl",
             "explicit_only": True,

@@ -5,6 +5,13 @@ Sabueso APIs, public test systems and frozen responses declared in
 `temp_data/NOTICE.md`. These examples are development work in this
 checkout; its local validation is separate from published-package qualification.
 
+## Compare the original assay records
+
+Run `python examples/user_journeys/tctim_ligands.py --assays` offline.
+This restores and verifies a [later ChEMBL response](../../temp_data/NOTICE.md#tctim-activity-properties)
+and prints the two IC50 comparisons with different chemical keys.
+The regular `--coverage` walkthrough retains the earlier capture.
+
 ## Complete a compound reading
 
 Run `python examples/user_journeys/molecule_properties.py` from the

@@ -4,8 +4,10 @@ import argparse
 import csv
 import json
 from collections import Counter
+from hashlib import sha256
 from html import escape
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import sabueso as sab
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
@@ -20,7 +22,7 @@ from sabueso.tools.db import (
 )
 
 
-def capture(fixtures, *, complete=True):
+def capture(fixtures, *, complete=True, target_client=None):
     """Return the original Card, ligand Deck and tested-form reading."""
     fixtures = Path(fixtures)
     molecules = chembl.FixtureChEMBLClient(fixtures)
@@ -35,7 +37,7 @@ def capture(fixtures, *, complete=True):
         family_sites=True,
         interpro_client=interpro.FixtureInterProClient(fixtures),
         chembl={},
-        chembl_client=molecules,
+        chembl_client=target_client or molecules,
         bindingdb={},
         bindingdb_client=bindingdb.FixtureBindingDBClient(fixtures),
         brenda=True,
@@ -59,6 +61,52 @@ def capture(fixtures, *, complete=True):
         )
         reading = card.proteins.ligand_site_links(ligand_deck=deck, output="both")
     return card, deck, reading
+
+
+def assay_capture(fixtures, *, complete=True):
+    """Reproduce the newer response using the unchanged fields stored only once."""
+    fixtures = Path(fixtures)
+    filename = "CHEMBL5834.json"
+    base = json.loads((fixtures / "chembl" / filename).read_text())
+    extra = json.loads((fixtures / "assay_context" / filename).read_text())
+    props = extra["activity_properties"]
+    record = {
+        k: base[k]
+        for k in ("activities", "assays", "documents", "total_count", "truncated")
+    }
+    for row in record["activities"]:
+        row["activity_properties"] = props[str(row["activity_id"])]
+    payload = json.dumps(record, ensure_ascii=False, sort_keys=True).encode()
+    if sha256(payload).hexdigest() != extra["record_sha256"]:
+        raise ValueError("The restored target record differs from the public capture.")
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "chembl" / filename
+        path.parent.mkdir()
+        path.write_text(json.dumps(dict(record, version=extra["version"])))
+        client = chembl.FixtureChEMBLClient(
+            folder, retrieved_at=extra["retrieved_at_original"]
+        )
+        return capture(fixtures, complete=complete, target_client=client)
+
+
+def review_assays(reading):
+    """Read each original source row before comparing its assay context."""
+    rows = sab.ligand_table(reading, endpoint="IC50")
+    context = rows.explain()["assay_context"]
+    print("IC50 rows", context["measurements"], "PMIDs", context["supported_pmids"])
+    print("Time coverage", context["activity_time_statuses"])
+    print(
+        "Shared values", dict(Counter(g["identity"] for g in context["shared_values"]))
+    )
+    for group in context["shared_values"]:
+        if group["identity"] != "different_anchors":
+            continue
+        print("Review tested forms for PMID", group["pubmed"])
+        for i in group["row_indices"]:
+            r = rows[i]
+            print(r["molecule_ref"], r["anchors"], r["normalized"])
+            print("  Parent", r["parent_ref"], "Time", r["activity_time"])
+            print(" ", r["assay"] or "-", r["assay_description"] or "-")
 
 
 def read(fixtures, *, complete=True):
@@ -355,8 +403,12 @@ def export(report, reading, directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument(
         "--coverage", action="store_true", help="Print coverage as JSON."
+    )
+    display.add_argument(
+        "--assays", action="store_true", help="Compare IC50 rows in the newer capture."
     )
     parser.add_argument(
         "--output", type=Path, help="Write HTML and TSV files in this directory."
@@ -367,7 +419,13 @@ if __name__ == "__main__":
         help="Keep the initial ligand Deck before adding missing records.",
     )
     args = parser.parse_args()
-    card, deck, reading = capture("temp_data", complete=not args.initial)
+    build = assay_capture if args.assays else capture
+    card, deck, reading = build("temp_data", complete=not args.initial)
+    if args.assays:
+        review_assays(reading)
+        if args.output:
+            export(card.ligand_report(deck), reading, args.output)
+        raise SystemExit(0)
     report = card.ligand_report(deck)
     if args.coverage:
         print(json.dumps(coverage(report, reading, deck), indent=2))

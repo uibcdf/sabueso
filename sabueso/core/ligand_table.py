@@ -9,6 +9,8 @@ from functools import partial
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
+from .ligand_assay import columns as assay_columns
+from .ligand_assay import selection_context
 from .ligand_report import ENDPOINT_GROUPS
 from .protein_table import ProteinTable, project_table
 from .tables import (
@@ -33,8 +35,13 @@ def _selected(measurement, endpoint):
 
 def _measurement(m):
     document = m.get("document_record") or {}
+    assay = m.get("assay_record") or {}
     return {
         "molecule_ref": m["molecule_ref"],
+        "parent_ref": m.get("parent_ref"),
+        "assay_description": assay.get("description"),
+        "assay_variant": assay.get("variant_mutation"),
+        **assay_columns(m),
         "type": m["type"],
         "relation": m["relation"],
         "normalized": m["normalized"],
@@ -194,13 +201,18 @@ def _project_ligands(name, reading, project, *, explain_empty=None, **filters):
             )
         return result
 
-    return project_table(
+    rows = project_table(
         name,
         reading,
         partial(project, excluded=excluded),
         explain_empty=explain,
         **filters,
     )
+    answers = reading if isinstance(reading, (list, tuple)) else [reading]
+    if rows and len({_scope(a) for a in answers}) == 1:
+        if context := selection_context(rows):
+            rows._selection["assay_context"] = context
+    return rows
 
 
 def _rows(answers, endpoint, site, presence, *, excluded):

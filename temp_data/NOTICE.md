@@ -1,5 +1,15 @@
 # Test fixtures: sources, versions and licences
 
+## TcTIM activity properties
+
+`assay_context/CHEMBL5834.json` contains the 493 activity IDs and their
+complete `activity_properties` lists from the [ChEMBL 37 target response](https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL5834&order_by=activity_id&limit=1000)
+on 2026-12-29 UTC. Credit ChEMBL, EMBL-EBI. This projection is distributed
+under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+All other projected fields matched the earlier fixture. The example
+checks the SHA-256 of the complete new target record after restoring the
+lists. File SHA-256 `dcaa9323d4bfacb3ebe38796153b78e2ffa3f604d6bc29e3f9f53ae5c60987c2`.
+
 ## Intrinsic and kinetic solubility
 
 All five original CSVs were downloaded unchanged on 2026-12-29 UTC.
@@ -378,6 +388,7 @@ input rights and publication/software grants remain separate. See
 
 | Fixture | Source | Version | Retrieved | Licence and attribution |
 | --- | --- | --- | --- | --- |
+| `assay_context/CHEMBL5834.json` | [TcTIM activity properties](#tctim-activity-properties) | ChEMBL 37 | 2026-12-29 UTC | **CC BY-SA 3.0**, ChEMBL, EMBL-EBI |
 | `solubility/expansion_data_raw.csv` | [OpenADMET ExpansionRx](#intrinsic-and-kinetic-solubility) | v1 | 2026-12-29 UTC | CC BY 4.0, Ainsley and colleagues |
 | `solubility/Experimental_Properties_of_SAMPL7_Compounds.csv`, `solubility/experimental_ID_and_SAMPL7_molecule_ID_table.csv`, `solubility/molecule_ID_and_SMILES.csv` | [SAMPL7](#intrinsic-and-kinetic-solubility) | 1.1 | 2026-12-29 UTC | CC BY 4.0, Bergazin and colleagues |
 | `solubility/pKa_experimental_values.csv` | [SAMPL7 macrostate analysis](#intrinsic-and-kinetic-solubility) | 1.1 | 2026-12-29 UTC | CC BY 4.0, Bergazin and colleagues |

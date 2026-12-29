@@ -1,5 +1,12 @@
 # Sabueso — Canonical Field Paths
 
+On a ChEMBL activity the optional
+`source_assertion_store[].asserted_value.activity.activity_properties`
+holds the [individual measurement context](SCHEMA.md#chembl-activity-properties).
+The independent assay assertion carries `asserted_value.assay_parameters`.
+Use the activity and assay assertion IDs on a ligand table row to
+inspect the original lists.
+
 On protein Cards, `source_assertion_store[].asserted_value.rcsb_binding_affinity`
 retains [entry annotations](SCHEMA.md#rcsb-entry-measurements) on the
 RCSB structure statement. A PDB entry Tile captures

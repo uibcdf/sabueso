@@ -1,5 +1,42 @@
 # Source access (uibcdf/sabueso#49)
 
+## ChEMBL activity conditions
+
+Target and assay queries include `activity_properties` in the original
+ChEMBL activity request. The [provider schema](https://chembl.blogspot.com/2018/04/schema-changes-coming-in-chembl24.html)
+distinguishes these fields from `assay_parameters` on an entire assay.
+Keep the two arrays, their assertion IDs and their counts separate.
+The molecule query already retains complete activity records.
+
+`ligand_assay_context@1` reads a single structured TIME with integer
+`result_flag=0`, standard relation `=`, no standard text value and a
+finite nonnegative standard value. Supported units are `s`, `min`,
+`h`, `hr` and `day`. It emits a PyUnitWizard quantity. No phase,
+protocol or value is extracted from the description. Preserve null
+(`stated_null`), missing field (`not_retained`), no TIME in the list
+(`not_stated`), several TIME rows (`ambiguous`), unsupported input
+(`unsupported`), failed assertion checks (`unverified`) and other routes
+(`not_supplied`). A missing count is distinct from zero.
+
+The [replay](../tests/core/test_chembl_acquisition_offline.py) keeps
+the original field list throughout pagination. A pinned older capture
+keeps its projection even if the archive also holds a newer response.
+Unpinned replay tries the current fields first. Only an absent first
+page allows the earlier projection. Online retrieval requests the new
+fields directly.
+
+`ligand_assay_overlap@1` compares ChEMBL and BindingDB direct assay
+rows in one selected capture. Require a supported PMID, a matching
+endpoint (Kd, Ki, IC50 or EC50) and the same exact normalized point
+value in nanomolar. Skip declared copies, uncertainty ranges with an
+upper value, inequalities, deposits, roles and kinetic entries.
+Require agreement with ChEMBL's linked literature metadata or the
+original BindingDB PMID. A BindingDB DOI may identify the dataset.
+Group full supported anchors first, preserve uncertain comparisons
+and leave the measurement identity rule and all source rows intact.
+The [worked case](GLOBAL_AUDIT_20261229.md#which-form-was-tested)
+shows the limits of this comparison.
+
 ## Transport and free fractions
 
 The [ExpansionRx readers](../sabueso/tools/db/openadmet.py) use the

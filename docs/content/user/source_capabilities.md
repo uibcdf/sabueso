@@ -33,7 +33,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [CATH](https://www.cathdb.info/) | 1 / 1 | none declared | 4 / 0 |
 | [ChannelsDB 2.0](https://channelsdb2.biodata.ceitec.cz/) | 2 / 3 | none declared | 0 / 2 |
 | [ChEBI](https://www.ebi.ac.uk/chebi/) | 1 / 1 | none declared | 3 / 0 |
-| [ChEMBL](https://www.ebi.ac.uk/chembl/) | 5 / 0 | none declared | 1 / 0 |
+| [ChEMBL](https://www.ebi.ac.uk/chembl/) | 5 / 0 | none declared | 2 / 0 |
 | [CIViC](https://civicdb.org/) | 1 / 1 | none declared | 1 / 0 |
 | [ClinGen](https://clinicalgenome.org/) | 1 / 1 | none declared | 1 / 0 |
 | [ClinicalTrials.gov](https://clinicaltrials.gov/) | 2 / 2 | none declared | 0 / 0 |

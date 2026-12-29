@@ -1,5 +1,20 @@
 # Sabueso — Card Schema Notes
 
+## ChEMBL activity properties
+
+Unpublished 0.3.15 allows optional `asserted_value.activity.activity_properties`
+on a ChEMBL `relationships.has_bioactivity` assertion. Preserve the
+provider's array, including repeated rows, measurements, conditions and
+literal units. Keep absent, null and empty inputs distinct. The separate
+assay assertion keeps its own parameters. The native data stay outside
+the quantity seal. The [reading](SOURCE_ACCESS.md#chembl-activity-conditions)
+creates quantities on demand.
+
+The extra native field changes the assertion ID for new responses,
+including an explicit empty array. No migration rewrites the earlier
+assertions, reconstructs the field from text or reassigns earlier links.
+Only a new source response can supply the missing input.
+
 ## RCSB entry measurements
 
 Unpublished 0.3.15 adds optional `asserted_value.rcsb_binding_affinity`

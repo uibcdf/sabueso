@@ -6,6 +6,7 @@ from functools import cached_property
 from sabueso.mappings.uniprot import map_protein
 
 from .errors import ArgumentError
+from .ligand_assay import chembl_document_matches
 from .ligand_observations import _identity_index, _verified_measurement
 from .ligand_report import _original
 from .ligand_site_scope import equal
@@ -29,17 +30,7 @@ def _citation(card, measurement, publication):
     ]
     if len(facts) != 1:
         return False
-    fact = facts[0]
-    native = fact.get("source_metadata", {}).get("chembl_document") or {}
-    identifier = fact["asserted_value"]["activity"].get("document_chembl_id")
-    if (
-        not identifier
-        or native.get("document_chembl_id") != identifier
-        or not equal(native.get("src_id"), 1)
-        or doc.get("pubmed")
-        != (str(native["pubmed_id"]) if native.get("pubmed_id") else None)
-        or doc.get("doi") != (native.get("doi") or None)
-    ):
+    if not chembl_document_matches(facts[0], doc):
         return False
     return bool(
         (doc["pubmed"] and publication == "pubmed:" + doc["pubmed"])

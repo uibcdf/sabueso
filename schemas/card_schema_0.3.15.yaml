@@ -2,8 +2,11 @@ schema:
   name: sabueso-card
   version: 0.3.15
   created_at: 2026-02-10
-  updated_at: 2026-12-27
+  updated_at: 2026-12-29
   note: |
+    ChEMBL target reads may retain the native activity_properties
+    on asserted_value.activity. Keep the original row order, flags,
+    qualifiers and units. Earlier captures do not acquire this field.
     Optional annotations.regulatory_relations holds individual SIGNOR
     occurrences for the requested UniProt accession and organism.
     Each projected occurrence cites its native row with the original

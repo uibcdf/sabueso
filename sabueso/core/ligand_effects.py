@@ -6,6 +6,7 @@ from sabueso.mappings.chembl import map_bioactivities
 from sabueso.mappings.pdbe_kb import map_ligand_sites
 
 from .entities import _subject_ref
+from .ligand_assay import chembl_assay_matches
 from .ligand_report import _original
 from .ligand_site_scope import equal
 
@@ -55,7 +56,7 @@ def _verified_chembl(card, measurement, key):
         not target
         or not assay_id
         or target != fact["source"]["record_id"]
-        or fact["subject_ref"] != f"chembl:{target}"
+        or fact.get("subject_ref") != f"chembl:{target}"
     ):
         return None
     assays = {}
@@ -63,14 +64,7 @@ def _verified_chembl(card, measurement, key):
         if other == key:
             continue
         assay = _original(card, other, "relationships.has_bioactivity.assay")
-        if (
-            not assay
-            or assays
-            or assay["source"]["name"] != "ChEMBL"
-            or assay["source"]["record_id"] != assay_id
-            or assay["subject_ref"] != f"chembl:{assay_id}"
-            or assay["asserted_value"].get("assay_chembl_id") != assay_id
-        ):
+        if assays or not chembl_assay_matches(assay, assay_id):
             return None
         assays[assay_id] = assay["asserted_value"]
     mapped = map_bioactivities(

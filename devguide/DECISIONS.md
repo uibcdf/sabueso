@@ -1,5 +1,20 @@
 # Sabueso — Decision Log
 
+## Preserve measurement context across providers (2026-12-29)
+
+The [TcTIM review](GLOBAL_AUDIT_20261229.md#which-form-was-tested)
+found that an empty assay parameter list can coexist with structured
+properties of individual activities. Preserve both original inputs.
+Use `ligand_assay_context@1` to read a stated time without interpreting
+its stage from prose. The two existing tables expose the same fields.
+
+`ligand_assay_overlap@1` compares cited point concentrations within one
+filtered protein reading. Retain the tested form, parent, full chemical
+anchor and every source row. Neither a shared PMID and value nor a
+matching chemical key changes `measurement_identity@2`. The review
+cannot establish replication, select one chemical drawing or transfer
+conditions between records. Follow [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 ## Show PDB entry coverage with ligand site comparisons (2026-12-29)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),

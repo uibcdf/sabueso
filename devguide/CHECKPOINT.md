@@ -1,5 +1,15 @@
 # Sabueso — Checkpoint
 
+## Tested forms and assay conditions
+
+The [assay review](GLOBAL_AUDIT_20261229.md#which-form-was-tested)
+found 15 cross-source matches on a complete key and two disagreements
+among the 37 IC50 equality rows. ChEMBL supplied four structured times
+on individual activities. The [example](../examples/user_journeys/tctim_ligands.py)
+uses `--assays` to repeat the comparison offline. The 13 µM sulfur
+representation remains unresolved. Both records and the separate
+2010 citation remain available.
+
 ## Compound coverage and TcTIM
 
 On 2026-12-29 the census reached 30 small-molecule properties.

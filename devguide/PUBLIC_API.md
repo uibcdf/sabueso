@@ -12,6 +12,17 @@ filters, match count, gaps and any supported reason for an empty result.
 Keep the original detailed answer for nested records and source locators.
 Consumers requiring an exact built-in list can call `list(rows)`.
 
+### Reviewing assays across sources
+
+For a single captured input with direct assays, both ligand tables
+offer [assay context](../docs/content/user/bioactivities.md#do-two-sources-describe-the-same-ic50)
+under `rows.explain()["assay_context"]`. Counts cover the original
+filtered rows. `supported_pmids` counts distinct source-backed article
+IDs. `shared_values` preserves row positions and relationship IDs.
+It does not change `group`, `copy` or any chemical identity.
+The [reader](SOURCE_ACCESS.md#chembl-activity-conditions) retains the
+separate measurement and assay assertions for inspection.
+
 ### Planning from a result
 
 See [the affinity example](../examples/user_journeys/affinity_sites.py).

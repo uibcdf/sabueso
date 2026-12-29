@@ -142,7 +142,7 @@ def _verified_measurement(card, row):
     if (
         row["source"] != "BindingDB"
         or fact["source"]["name"] != "BindingDB"
-        or fact["subject_ref"] != subject
+        or fact.get("subject_ref") != subject
         or subject != "uniprot:" + fact["source"]["record_id"]
         or native.get("object_ref") != row["molecule_ref"]
         or not isinstance(native.get("record"), dict)

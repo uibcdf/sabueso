@@ -12,6 +12,7 @@ from sabueso.mappings.molecule_identity import (
 )
 
 from .errors import ArgumentError
+from .ligand_assay import context as assay_context
 from .ligand_enrichment import acquisitions
 from .ligand_sites import _structure_statements
 from .source_assertion_store import generate_source_assertion_id
@@ -180,16 +181,13 @@ def _identities(card, deck, records):
     return groups
 
 
-def _action(card, rel):
+def _action(facts, rel):
     """Index only explicit actions on the original, corresponding activity."""
     q = rel["qualifiers"]
     action = q["measurement"].get("action_type")
     if not isinstance(action, dict) or not isinstance(action.get("action_type"), str):
         return None
-    for key in rel["source_assertion_ids"]:
-        fact = _original(card, key, "relationships.has_bioactivity")
-        if not fact:
-            continue
+    for fact in facts:
         original = fact["asserted_value"]
         activity = original.get("activity") or {}
         if (
@@ -200,15 +198,31 @@ def _action(card, rel):
             and activity.get("activity_id") == q.get("activity_id")
             and activity.get("action_type") == action
         ):
-            return {**action, "source_assertion_id": key}
+            return {**action, "source_assertion_id": fact["id"]}
     return None
 
 
 def _measurements(card, view, relationships):
+    assays = {}
     for item in view["items"]:
         for reading in item["measurements"]:
             rel = relationships[reading["relationship_id"]]
             q = rel["qualifiers"]
+            facts = []
+            others = []
+            for key in rel["source_assertion_ids"]:
+                if fact := _original(card, key, "relationships.has_bioactivity"):
+                    facts.append(fact)
+                else:
+                    others.append(key)
+            assay = None
+            if len(others) == 1:
+                key = others[0]
+                if key not in assays:
+                    assays[key] = _original(
+                        card, key, "relationships.has_bioactivity.assay"
+                    )
+                assay = assays[key]
             yield {
                 **reading,
                 "endpoint_kind": ENDPOINT_KINDS.get(reading["type"], "other"),
@@ -217,8 +231,9 @@ def _measurements(card, view, relationships):
                 else "not_determined"
                 if reading["class"] == "not_determined"
                 else "not_quantified",
-                "reported_action": _action(card, rel),
+                "reported_action": _action(facts, rel),
                 "parent_ref": q.get("parent_molecule"),
+                "assay_context": assay_context(rel, reading["source"], facts, assay),
                 "assay_record": q.get("assay"),
                 "document_record": q.get("document"),
                 "reported_measurement": q["measurement"],

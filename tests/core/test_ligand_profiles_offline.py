@@ -254,6 +254,14 @@ def test_compact_reading_and_explanation_keep_the_original_scope(tc, chosen, rea
     why = rows.explain()
     assert why["rule"] == "protein_table_selection@1"
     assert why["matched"] == 3 and why["filters"] == {"ligand_ref": CCD}
+    # The deposit relays one value. It never makes a third direct assay.
+    assert why["assay_context"]["measurements"] == 2
+    (shared,) = why["assay_context"]["shared_values"]
+    assert shared["identity"] == "same_anchor" and shared["row_indices"] == [0, 1]
+    assert (
+        "assay_context"
+        not in sab.ligand_profile_table(reading, category="deposit").explain()
+    )
     (subject,) = why["inputs"]
     assert subject["status"] == reading.status and subject["reason"] == reading.reason
     assert subject["subject_ref"] == reading.subject_ref

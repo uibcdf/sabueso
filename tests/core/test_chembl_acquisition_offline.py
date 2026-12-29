@@ -56,6 +56,8 @@ def serve(monkeypatch, *, fail=None, empty=False):
                     }
                 ]
             )
+            if records and "activity_properties" in params["only"][0].split(","):
+                records[0]["activity_properties"] = None if offset else []
             return Response(
                 {
                     "activities": records,
@@ -111,6 +113,43 @@ def test_paginated_query_keeps_native_release_pages_and_document_metadata(monkey
     assert record["provider"]["status"] == "available"
     portable = ackredit.Attribution.from_dict(record["provider"]["attribution"])
     assert "Synthetic test document" in portable.report(format="text")
+
+
+@pytest.mark.parametrize("target", [True, False])
+def test_replay_pins_the_original_activity_columns(tmp_path, monkeypatch, target):
+    calls = serve(monkeypatch)
+    archive = sabueso.RetrievalArchive(tmp_path / "projection.db")
+
+    def fetch():
+        client = chembl.OnlineChEMBLClient()
+        if target:
+            return client.bioactivities("CHEMBL4880", limit=2)["activities"]
+        return client.assay_activities(["CHEMBL1"], limit=2)["activities"]
+
+    with (
+        monkeypatch.context() as old,
+        archive.recording(),
+        sabueso.attribution() as run,
+    ):
+        old.setattr(chembl, "ACTIVITY_FIELDS", chembl._PREVIOUS_FIELDS)
+        before = fetch()
+    previous = {
+        "records": [
+            archive.get(r["retrieval_ref"]) for r in run.acquisitions[0]["requests"]
+        ]
+    }
+    assert len(before) == 2 and all("activity_properties" not in a for a in before)
+    with archive.replaying():
+        assert fetch() == before
+    with archive.recording():
+        current = fetch()
+    assert [a["activity_properties"] for a in current] == [[], None]
+    count = len(calls)
+    with archive.replaying(of=previous):
+        assert fetch() == before
+    with archive.replaying():
+        assert fetch() == current
+    assert len(calls) == count
 
 
 @pytest.mark.parametrize("mode", ["reuse", "replay"])

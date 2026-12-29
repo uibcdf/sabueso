@@ -127,7 +127,7 @@ comparisons retained the original 510 rows, 257 identities and the
 two linked IC50 rows on one compound. The entry annotation referring
 to BindingDB is displayed separately from the direct measurements.
 
-## IC50 readings and their original articles
+## IC50 readings and cited articles
 
 The 37 equality rows cover 20 identities and four PubMed articles.
 Leave the single lower bound out of this comparison. Using the same
@@ -157,18 +157,53 @@ one BindingDB record. The other seven records have no such counterpart.
 Sabueso retains the 37 original groups. A match on these fields alone
 cannot prove a duplicate or an independent replication.
 
-In [PMID 35189560](https://pubmed.ncbi.nlm.nih.gov/35189560/), two
-further values agree across sources but the complete chemical keys differ.
-At 11 µM the records are CHEMBL5172018 and BindingDB 50597994. At 13 µM
-they are CHEMBL5198783 and BindingDB 50597991. Review the tested forms
-in the original source before drawing conclusions about either pair.
+### Which form was tested?
 
-The 20 ChEMBL rows identify seven assays with descriptions. All seven
-`assay_parameters` lists are empty in the [frozen response](../temp_data/chembl/CHEMBL5834.json).
-The 17 BindingDB rows in this capture lack assay IDs and descriptions.
-These fields cannot establish comparable conditions across articles.
-Read the original statements through `card.ligand_report(deck)` before
-deciding which results to compare.
+Both discrepancies cite [PMID 35189560](https://pubmed.ncbi.nlm.nih.gov/35189560/),
+a review. [BindingDB entry 50016873](https://ftp.bindingdb.org/rwd/jsp/dbsearch/PrimarySearch_ki.jsp?entryid=50016873&tag=entry)
+labels both records as curated by ChEMBL. The [dataset metadata](https://api.datacite.org/dois/10.7270/Q2J67MZ9)
+identifies ChEMBL and the review as its sources. This provenance
+check is separate from the REST response for P52270, which omits that
+attribution. Neither pair establishes independent replication.
+
+| IC50 | ChEMBL activity | BindingDB monomer | Comparison of the retained forms |
+| --- | --- | --- | --- |
+| 11 µM | [24815547](https://www.ebi.ac.uk/chembl/api/data/activity/24815547.json) | [50597994](../temp_data/unichem/source31__50597994.json) | CHEMBL5172018 includes iodide. Its declared parent CHEMBL5221269 has the full key of the cation represented by BindingDB. Keep the tested record and parent distinct. |
+| 13 µM | [24815544](https://www.ebi.ac.uk/chembl/api/data/activity/24815544.json) | [50597991](../temp_data/unichem/source31__50597991.json) | CHEMBL5198783 has formula C22H19N3O7S. The BindingDB SMILES agrees with CHEMBL1630897, C22H17N3O7S. They differ at sulfur. |
+
+The [2010 assay](https://bindingdb.org/rwd/jsp/dbsearch/Summary_ki.jsp?entryid=50032656&reactant_set_id=50613076&ki_result_id=50613076&icunit=nM&kiunit=nM)
+also records 13 µM on CHEMBL1630897 (BindingDB 50332793,
+[ChEMBL activity 5108671](https://www.ebi.ac.uk/chembl/api/data/activity/5108671.json),
+[PMID 20889239](https://pubmed.ncbi.nlm.nih.gov/20889239/)).
+Its different citation keeps it outside the comparison for 2022.
+The available article records did not establish which drawing the
+review intended or a direct line to that experiment. Keep both
+structures. Provider labels alone cannot override the chemical keys.
+
+### Which conditions are structured?
+
+Run `python examples/user_journeys/tctim_ligands.py --assays`.
+The 20 ChEMBL equality rows identify seven assays with descriptions.
+All seven `assay_parameters` lists are empty. The 17 BindingDB rows
+in the P52270 REST response lack assay IDs and descriptions.
+
+On 2026-12-29, a new ChEMBL 37 request for CHEMBL5834 preserved each
+activity's own `activity_properties`. All other projected fields matched
+the [previous response](../temp_data/chembl/CHEMBL5834.json).
+The [verified supplement](../temp_data/NOTICE.md#tctim-activity-properties)
+keeps four populated arrays and 489 empty ones. Socket-blocked replay
+reproduced the same 493 records. Activities 24815544 through 24815547
+state a time of two hours. [Assay CHEMBL5138432](https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL5138432.json)
+describes preincubation. [Assay CHEMBL5138433](https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL5138433.json)
+describes when a reading was taken. The phase distinction is a manual
+reading of the descriptions. Do not pool assays on a shared duration.
+
+Replaying the target into a new Card, saving it with its 262-member
+ligand Deck and reopening both gave the same 38 IC50 rows and selection
+explanation. The reconstructed fixture matched the live capture on
+chemical anchors, source assertion IDs, times and citations. As a
+historical control, the offline P60174 Card returned 28 direct assay
+rows citing five articles. All 28 time statuses were `not_retained`.
 
 ## Additional public checks
 
@@ -231,9 +266,8 @@ above.
    example supplies an inspectable baseline without adding another
    public report method.
 2. **Make the scope of a missing link visible.** The [Kd follow-up](#all-seven-pdb-entries)
-   now shows which deposits and forms were checked. The [IC50 comparison](#ic50-readings-and-their-original-articles)
-   identifies two cases for reviewing the tested forms in the original
-   article before comparing assay conditions.
+   now shows which deposits and forms were checked. The [IC50 comparison](#which-form-was-tested)
+   keeps shared citations, activity conditions and chemical differences visible.
 3. **Stop routine expansion of the property list.** Revisit the six
    recommended Sangster candidates if experimental partition evidence
    becomes a priority. A source reader should preserve qualified raw

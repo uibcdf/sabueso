@@ -7,6 +7,7 @@ from sabueso._private.argdigest import arg_digest
 
 from .enzyme_activity_table import _conditions, _readout
 from .errors import ArgumentError
+from .ligand_assay import columns as assay_columns
 from .ligand_profiles import ASSAYS, CLAIMS, DEPOSITS, KINETICS, ROLES, SITES
 from .ligand_report import ENDPOINT_GROUPS
 from .ligand_table import _project_ligands, _site_availability, _site_columns
@@ -108,6 +109,8 @@ def _observation(category, item, measurement, effect):
         "source": "RCSB PDB" if category == "deposit" else item["source"],
         "source_assertion_ids": _join(item["source_assertion_ids"]),
         "molecule_ref": item.get("molecule_ref", item.get("ligand_ref")),
+        "parent_ref": item.get("parent_ref"),
+        **assay_columns(item),
         "role": effect.get("role"),
         "effect_scope": effect.get("effect_scope"),
         "role_assertion_id": effect.get("role_assertion_id"),

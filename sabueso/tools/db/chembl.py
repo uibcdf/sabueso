@@ -11,8 +11,14 @@ from urllib.parse import urlencode
 
 from sabueso._private.argdigest import arg_digest
 from sabueso.core.chembl_acquisition import note_page, observe
-from sabueso.core.errors import ArgumentError, ConnectorError, RecordNotFoundError
+from sabueso.core.errors import (
+    ArgumentError,
+    ConnectorError,
+    NotArchivedError,
+    RecordNotFoundError,
+)
 from sabueso.core.source_acquisition import capture_acquisitions
+from sabueso.tools.db import _archive
 from sabueso.tools.db._http import stamp, urlopen
 from sabueso.tools.db._record import online, source_record
 
@@ -102,6 +108,7 @@ DOCUMENT_FIELDS = (
 
 ACTIVITY_FIELDS = (
     "activity_id",
+    "activity_properties",
     "target_chembl_id",
     "molecule_chembl_id",
     "parent_molecule_chembl_id",
@@ -126,6 +133,7 @@ ACTIVITY_FIELDS = (
     "document_year",
     "document_journal",
 )
+_PREVIOUS_FIELDS = tuple(k for k in ACTIVITY_FIELDS if k != "activity_properties")
 MOLECULE_CHUNK = 50
 #: A drug's indications (``drug_indication``), with the references ChEMBL cites for each
 #: (ClinicalTrials.gov NCT ids, ATC, FDA, EMA, DailyMed…; #81).
@@ -186,6 +194,48 @@ def _keep(record: Dict[str, Any], fields: tuple) -> Dict[str, Any]:
     return {k: record.get(k) for k in fields}
 
 
+def _activity_page(selector, limit, offset, timeout, fields):
+    """Keep one projection across all pages, respecting pinned older requests."""
+
+    def params(keys):
+        return {
+            **selector,
+            "order_by": "activity_id",
+            "only": ",".join(keys),
+            "limit": min(PAGE_SIZE, limit),
+            "offset": offset,
+        }
+
+    def fetch(keys):
+        return _chembl_get("activity.json", params(keys), timeout), keys
+
+    mode = _archive.active()
+    if fields is not None or not mode or mode.name != "replay":
+        return fetch(fields or ACTIVITY_FIELDS)
+
+    def pinned(keys):
+        query = urlencode(params(keys))
+        return mode.has_planned("GET", f"{CHEMBL_API}/activity.json?{query}", None)
+
+    if pinned(ACTIVITY_FIELDS):
+        return fetch(ACTIVITY_FIELDS)
+    if not pinned(_PREVIOUS_FIELDS):
+        try:
+            return fetch(ACTIVITY_FIELDS)
+        except NotArchivedError:
+            pass
+    return fetch(_PREVIOUS_FIELDS)
+
+
+def _activity(record, fields):
+    # Older responses may omit the whole list. Keep that distinct from a
+    # stated null or a list with no activity properties.
+    kept = _keep(record, fields)
+    if "activity_properties" not in record:
+        kept.pop("activity_properties", None)
+    return kept
+
+
 def _molecule(record: Dict[str, Any]) -> Dict[str, Any]:
     kept = _keep(record, MOLECULE_FIELDS)
     structures = dict(kept.get("molecule_structures") or {})
@@ -214,21 +264,18 @@ class OnlineChEMBLClient:
         activities: list = []
         total = 0
         offset = 0
+        fields = None
         while len(activities) < limit:
-            page = _chembl_get(
-                "activity.json",
-                {
-                    "target_chembl_id": target,
-                    "order_by": "activity_id",
-                    "only": ",".join(ACTIVITY_FIELDS),
-                    "limit": min(PAGE_SIZE, limit - len(activities)),
-                    "offset": offset,
-                },
+            page, fields = _activity_page(
+                {"target_chembl_id": target},
+                limit - len(activities),
+                offset,
                 self.timeout,
+                fields,
             )
             batch = page.get("activities", [])
             total = page.get("page_meta", {}).get("total_count", total)
-            activities.extend(_keep(a, ACTIVITY_FIELDS) for a in batch)
+            activities.extend(_activity(a, fields) for a in batch)
             offset += len(batch)
             if not batch or not page.get("page_meta", {}).get("next"):
                 break
@@ -371,23 +418,20 @@ class OnlineChEMBLClient:
         retrieval = stamp("ChEMBL")
         ids = sorted({i for i in assay_ids if i})
         activities: list = []
+        fields = None
         for i in range(0, len(ids), ASSAY_CHUNK):
             chunk = ids[i : i + ASSAY_CHUNK]
             offset = 0
             while len(activities) < limit:
-                page = _chembl_get(
-                    "activity.json",
-                    {
-                        "assay_chembl_id__in": ",".join(chunk),
-                        "order_by": "activity_id",
-                        "only": ",".join(ACTIVITY_FIELDS),
-                        "limit": min(PAGE_SIZE, limit - len(activities)),
-                        "offset": offset,
-                    },
+                page, fields = _activity_page(
+                    {"assay_chembl_id__in": ",".join(chunk)},
+                    limit - len(activities),
+                    offset,
                     self.timeout,
+                    fields,
                 )
                 batch = page.get("activities", [])
-                activities.extend(_keep(a, ACTIVITY_FIELDS) for a in batch)
+                activities.extend(_activity(a, fields) for a in batch)
                 offset += len(batch)
                 if not batch or not page.get("page_meta", {}).get("next"):
                     break

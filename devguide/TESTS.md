@@ -1,5 +1,16 @@
 # Sabueso — Tests and Quality Gates
 
+## Ligand assay context
+
+Run the [comparison](../tests/core/test_ligand_assay_offline.py)
+and [archive](../tests/core/test_chembl_acquisition_offline.py)
+controls with the protein table, ligand, site effect, measurement
+identity, schema, migration and fixture checks. Repeat the
+[TcTIM comparison](GLOBAL_AUDIT_20261229.md#which-conditions-are-structured)
+without network access. Verify empty and omitted fields, pinned old
+and new projections, altered assertions and citations, repeated copies,
+unit conversion, bounds, shared values and deposit separation.
+
 ## Compound coverage
 
 Run the [ExpansionRx](../tests/core/test_expansionrx_offline.py),

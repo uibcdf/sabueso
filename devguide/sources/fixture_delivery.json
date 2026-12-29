@@ -5,6 +5,18 @@
   "scope": "Reviewed recovery inputs, release compatibility artifacts and bounded public RCSB assembly-generation/nonpolymer-instance captures; earlier fixtures retain their notices. Public 1TCD source/coordinate correspondence inputs (#173) are separately declared. Public AlphaFold Q8WZ42-F2 archive-native control and its UniProt reference (#148) are separately declared. Public SO4 CCD formal-charge context is separately declared.",
   "files": [
     {
+      "path": "temp_data/assay_context/CHEMBL5834.json",
+      "source_id": "chembl",
+      "sha256": "dcaa9323d4bfacb3ebe38796153b78e2ffa3f604d6bc29e3f9f53ae5c60987c2",
+      "bytes": 11089,
+      "delivery": "repository",
+      "recorded_licence": "CC-BY-SA-3.0",
+      "reviewed": "2026-09-29",
+      "statement": "https://chembl.gitbook.io/chembl-interface-documentation/about",
+      "basis": "2026-12-29 public ChEMBL target activity properties by activity ID. Attribution, changes and file licence in temp_data/NOTICE.md.",
+      "terms_sha256": "e79c7cfed0a6e21702ead4a0919da6941b6bb3d88166470bc6905f09bef82f6f"
+    },
+    {
       "path": "temp_data/solubility/Experimental_Properties_of_SAMPL7_Compounds.csv",
       "source_id": "sampl7_physical",
       "sha256": "c45684d72dc095b2d999d98f5035849c80ae3ccf75c083d763e20a1015cb4121",
