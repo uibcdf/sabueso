@@ -4,7 +4,9 @@
 provides optional experimental `logd` and `partition_coefficients`
 readings and the reported `pka` column. PubChem supports identity.
 The [pKa reader](../docs/content/user/decks.md#read-reported-pka-values)
-keeps original rows, reference codes and conflicting type labels. Five other
+keeps original rows, reference codes and conflicting type labels.
+[SAMPL7 and OpenADMET](SOURCE_ACCESS.md#solubility-tables) supply
+intrinsic estimates and kinetic values and limits respectively. Three other
 [physicochemical sources](pending_proposals/compound_properties.md)
 remain under review.
 

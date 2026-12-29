@@ -23,11 +23,13 @@ from sabueso.tools.db import (
     bigsoldb,
     chebi,
     chembl,
+    openadmet,
     partition_distribution,
     pdb_ccd,
     pdbe_kb,
     pubchem,
     rcsb,
+    sampl7,
     unichem,
     uniprot,
 )
@@ -66,6 +68,8 @@ def test_compound_census_suggestions_survive_reopening_and_run_on_the_pinned_car
     snapshot = bigsoldb.FixtureBigSolDBClient(DATA / "bigsoldb/caffeine_2_0.json")
     readers = {
         "bigsoldb_client": snapshot,
+        "openadmet_client": openadmet.SnapshotOpenADMETClient(DATA / "solubility"),
+        "sampl7_client": sampl7.SnapshotSAMPL7Client(DATA / "solubility"),
         "partition_client": partition_distribution.SnapshotPartitionClient(
             DATA / "partition_distribution" / partition_distribution.FILENAME,
             pubchem_client=pubchem.FixturePubChemClient(DATA),
@@ -235,6 +239,10 @@ def test_ambiguous_or_unsupported_cids_never_read_measurements(problem):
             logd=True,
             partition_coefficients=True,
             pka=True,
+            intrinsic_solubility=True,
+            kinetic_solubility=True,
+            openadmet_client=client,
+            sampl7_client=client,
             partition_client=client,
             output="both",
             bigsoldb_client=client,

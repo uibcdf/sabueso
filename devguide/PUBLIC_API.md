@@ -39,8 +39,12 @@ Card. A `plan_enrichment` step offers property or provider options.
 For [solubility](../docs/content/user/decks.md#read-small-molecule-solubility),
 the plan targets `pubchem_cid` when applicable. Its `read_options`
 preserve the original question for the resulting Card. With the CID
-available, a `get` step requests the explicit `bigsoldb_client` through
-`required_inputs`. Pass that client alongside the returned `options`.
+available, a `get` step requests an explicit client through `required_inputs`.
+Use `bigsoldb_client` for the measured fraction or derived concentration,
+`sampl7_client` for `intrinsic_solubility` and `openadmet_client` for
+`kinetic_solubility`. Pass it alongside the returned `options`.
+The [source readers](SOURCE_ACCESS.md#solubility-tables) also take the
+original challenge compound IDs independently of a Card.
 No step retains clients, starts requests or promises coverage.
 
 For [experimental octanol/water readings](../docs/content/user/decks.md#compare-logd-at-a-given-ph)

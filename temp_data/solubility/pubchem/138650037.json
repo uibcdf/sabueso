@@ -1,0 +1,21 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 138650037,
+        "MolecularFormula": "C32H29N5O2",
+        "MolecularWeight": "515.6",
+        "SMILES": "CN1CCC[C@H]1COC2=CC=C(C=C2)C3=NC4=C(N3)C=C(C=C4)C5=CC6=C(C=C5)N=C(N6)C7=CC=C(C=C7)O",
+        "ConnectivitySMILES": "CN1CCCC1COC2=CC=C(C=C2)C3=NC4=C(N3)C=C(C=C4)C5=CC6=C(C=C5)N=C(N6)C7=CC=C(C=C7)O",
+        "InChI": "InChI=1S/C32H29N5O2/c1-37-16-2-3-24(37)19-39-26-12-6-21(7-13-26)32-34-28-15-9-23(18-30(28)36-32)22-8-14-27-29(17-22)35-31(33-27)20-4-10-25(38)11-5-20/h4-15,17-18,24,38H,2-3,16,19H2,1H3,(H,33,35)(H,34,36)/t24-/m0/s1",
+        "InChIKey": "AELDWFGFDSTYDV-DEOSSOPVSA-N",
+        "XLogP": 6.2,
+        "TPSA": 90.1,
+        "HBondDonorCount": 3,
+        "HBondAcceptorCount": 5,
+        "RotatableBondCount": 6,
+        "Title": "4-[6-[2-[4-[[(2S)-1-methylpyrrolidin-2-yl]methoxy]phenyl]-3H-benzimidazol-5-yl]-1H-benzimidazol-2-yl]phenol"
+      }
+    ]
+  }
+}

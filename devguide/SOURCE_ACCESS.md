@@ -1,5 +1,37 @@
 # Source access (uibcdf/sabueso#49)
 
+## Solubility tables
+
+Both clients below expose `get_records(client=...)` in their public
+module. It returns the original columns in native order. The focused
+readers take an exact `compound_id` and return `record`, `row`, a
+source-scoped `assertion` and a `reading` with PyUnitWizard quantities.
+For a blank cell the last two fields are `None`. An unknown ID raises
+`RecordNotFoundError`. Neither operation contacts PubChem.
+
+| Module and native getter | Online and local clients | Files |
+| --- | --- | --- |
+| [sampl7](../sabueso/tools/db/sampl7.py) · `get_intrinsic_solubility("SM26")` | `OnlineSAMPL7Client`, `SnapshotSAMPL7Client` | Physical properties, compound ID correspondence and logP inputs in release 1.1 |
+| [openadmet](../sabueso/tools/db/openadmet.py) · `get_kinetic_solubility("E-0010600")` | `OnlineOpenADMETClient`, `SnapshotOpenADMETClient` | ExpansionRx v1 raw CSV with inequalities |
+
+Snapshot clients accept the directory containing the [original files](../temp_data/NOTICE.md#intrinsic-and-kinetic-solubility).
+Each release checks the complete file set, byte lengths and SHA-256
+values, including for injected clients. The acquisition records one
+operation per release read, individual file hashes and the hash of
+the sorted manifest (`filename`, space, lowercase hex SHA-256, LF).
+The acquisition counts all table rows. Selecting an ID or a Card is
+local. The primary citation locates the measurement file, one-based
+data row and column. See the [reading decision](DECISIONS.md#distinguish-solubility-definitions-and-strict-limits-2026-12-28).
+
+Card reads need the explicit client and verified PubChem support.
+Inspect `binding["solubility_identity"]` and the matching native rows
+in `coverage`. SAMPL7 links include the original ID and structure rows.
+A failed PubChem admission leaves candidate rows under `unassigned`.
+An accepted compound with multiple rows can have both measurements and
+blank cells. Inspect `missing_value_rows` alongside the accepted values.
+For BigSolDB, `source_rows` contains all records for the supported CID
+before condition filtering.
+
 ## Experimental octanol/water readings
 
 The [source reader](../sabueso/tools/db/partition_distribution.py) exposes
@@ -11,7 +43,7 @@ SHA-256, all 15 headers and 297 data rows. This operation never requests
 compound matches. The [fixture notice](../temp_data/NOTICE.md#experimental-octanolwater-readings-and-compound-identities)
 records terms and file identities.
 
-The [measurement reader](../sabueso/core/partition.py) loads a release
+The [measurement reader](../sabueso/core/compound_tables.py) loads a release
 once per query and asks the supplied PubChem client only about matching
 original SMILES. The online measurement client provides an online PubChem
 client by default. The snapshot client defaults to no structure lookup.

@@ -37,6 +37,8 @@ COVERAGE = {
         "Q-BioLiP",
         "ROAD",
         "Zenodo 13208946",
+        "SAMPL7",
+        "OpenADMET ExpansionRx",
         "PDB CCD",
         "UniChem",
         "PDBe-KB",

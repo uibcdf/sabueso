@@ -22,10 +22,11 @@ without assistance, including why the measurement remains visible.
 The [compound controls](CHECKPOINT.md#compound-readings-and-missing-inputs)
 extend this approach to molecular identity, descriptors and explicit
 measurement inputs. The [source review](pending_proposals/compound_properties.md#acceptance-order)
-now includes pH-dependent logD and [reported pKa](CHECKPOINT.md#reported-pka).
-Next extend solubility while preserving the experimental definition,
-conditions, units, bounds and source-derived concentrations. Keep the
-SAMPL7 controls for a separate source review. Track SMILES conversions
+now includes pH-dependent logD, [reported pKa](CHECKPOINT.md#reported-pka)
+and [four solubility readings](CHECKPOINT.md#solubility-definitions).
+Next check the remaining compound stability and ionization questions
+against the original methods, observation times and error definitions.
+Track SMILES conversions
 in [MolSysMT #805](https://git.uibcdf.org/MolI/molsysmt/issues/805).
 Keep source development separate from presentation. For Tiles, examine the existing entry,
 assembly, interface and assay routes before suggesting follow-ups.

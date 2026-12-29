@@ -1,0 +1,83 @@
+{
+ "retrieved": "2026-12-29",
+ "source": "PubChem PUG REST, GET compound/smiles/<smiles>/cids/JSON",
+ "lookups": [
+  {
+   "kind": "smiles",
+   "query": "CC(=O)NS(=O)(=O)CCc1ccccc1",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      14947392
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "CC(=O)NC1(CS(=O)(=O)C1)CCc2ccccc2",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "CN1CCC[C@H]1COc1ccc(-c2nc3cc(-c4ccc5[nH]c(-c6ccc(O)cc6)nc5c4)ccc3[nH]2)cc1",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      138650037
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "Cc1c2ccnc(C(=O)N[C@H](C)CN(C)C)c2cc2c3cc(OCCCN4CCN(C)CC4)ccc3n(C)c12",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      162754873
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "COc1ccc2oc3c(C)c4ccncc4cc3c2c1",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      162755169
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "COC(=O)c1nn(C(C)C)cc1N",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      97618792
+     ]
+    }
+   }
+  },
+  {
+   "kind": "smiles",
+   "query": "NCCCn1ccc2c([nH]c3cc(F)ccc32)c1=O",
+   "response": {
+    "IdentifierList": {
+     "CID": [
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

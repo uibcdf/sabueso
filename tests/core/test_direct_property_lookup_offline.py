@@ -820,6 +820,10 @@ def test_solubility_conditions_share_rows_and_preserve_source_indices():
             assert_same_knowledge(other, answer)
         assert answer.status == "known"
         assert [source.locator[1] for source in answer.sources] == [26581, 30310]
+        rows = answer.coverage[0]["source_rows"]
+        assert len(rows) == 103 and rows[0]["row"] == 3812
+        assert rows[0]["original"]["Solvent"] == "ethanol"
+        assert "LogS(mol/L)" in rows[0]["original"]
         assert [source.item_indices for source in answer.sources] == [(0,), (1,)]
         assert answer.coverage[0]["selection"] == {
             "rule": "solubility_conditions@1",
@@ -1072,6 +1076,8 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
             "logd",
             "partition_coefficients",
             "pka",
+            "intrinsic_solubility",
+            "kinetic_solubility",
             "chembl_id",
             "aromatic_rings",
             "chebi_id",

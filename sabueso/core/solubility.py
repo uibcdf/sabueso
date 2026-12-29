@@ -22,7 +22,9 @@ def solubility_conditions(keys, solvent, temperature):
     if solvent is None and temperature is None:
         return None
     if SOLUBILITY_FIELDS.isdisjoint(keys):
-        raise ArgumentError("Solvent and temperature require a solubility property.")
+        raise ArgumentError(
+            "Solvent and temperature require solubility or molar_solubility from BigSolDB."
+        )
     return _digest_conditions(solvent, temperature)
 
 
@@ -60,6 +62,13 @@ class SolubilityRows:
             "cid": cid,
             "dataset_doi": DOI,
             "release_sha256": SHA256,
+            "source_rows": [
+                {
+                    "row": fact["source_metadata"]["record_path"][1],
+                    "original": fact["source_metadata"]["original"],
+                }
+                for fact in rows
+            ],
         }
         if filters:
             scope["selection"] = {

@@ -43,6 +43,11 @@ _REASONS = {
     ),
     "BigSolDB_not_configured": "This read requires a supported PubChem CID and a BigSolDB snapshot supplied with bigsoldb_client.",
     "partition_not_configured": "Supply partition_client and its PubChem structure client to check the experimental octanol/water table.",
+    "sampl7_not_configured": "Supply sampl7_client with its PubChem structure client to read intrinsic solubility.",
+    "openadmet_not_configured": "Supply openadmet_client with its PubChem structure client to read kinetic solubility.",
+    "solubility_release_not_queried": "The required solubility tables are absent from the offline capture.",
+    "solubility_release_unavailable": "The required solubility tables could not be read and verified.",
+    "solubility_not_stated": "The matched compound has no reported kinetic solubility.",
     "partition_card_identity_missing": "The Card lacks consistent PubChem support for the CID, standard InChIKey and isomeric SMILES.",
     "partition_identity_unchecked": "The deposited SMILES still needs a successful PubChem lookup. Candidate rows remain unassigned.",
     "partition_identity_unconfirmed": "PubChem did not confirm the Card CID alone for the deposited SMILES. Candidate rows remain unassigned.",
@@ -123,6 +128,15 @@ def _by_state(answer):
     return groups
 
 
+for _suffix in (
+    "identity_unchecked",
+    "identity_unconfirmed",
+    "card_identity_missing",
+    "no_matching_graph",
+):
+    _REASONS["solubility_" + _suffix] = _REASONS["partition_" + _suffix]
+
+
 def _pka_summary(report):
     groups = report["groups"]
     numbers = list(dict.fromkeys(g["reported_value"] for g in groups))
@@ -156,6 +170,23 @@ def explain(answer):
     summary = [_MESSAGES.get(answer.status, f"The reader returned {answer.status}.")]
     if answer.reason in _REASONS:
         summary.append(_REASONS[answer.reason])
+    if answer.property_name == "intrinsic_solubility" and answer.value:
+        summary.append(
+            "SAMPL7 reports estimates from the general solubility equation using melting point and logP."
+        )
+    if answer.property_name == "kinetic_solubility":
+        for item in answer.value or []:
+            if item.get("limit") is not None:
+                summary.append(
+                    f"{item['compound_id']} reports a strict limit of {item['reported_value'].strip()} µM."
+                )
+        for scope in answer.coverage:
+            if missing := scope.get("missing_value_rows"):
+                summary.append(
+                    "Rows without a kinetic solubility value include "
+                    + ", ".join(map(str, missing))
+                    + "."
+                )
     if answer.property_name == "pka":
         for scope in answer.coverage:
             report = scope.get("reporting") or {}
@@ -172,7 +203,13 @@ def explain(answer):
         if ("PubChem", "XLogP3") in methods:
             summary.append("PubChem XLogP3 is a calculated estimate.")
     if (
-        answer.reason in ("BigSolDB_not_configured", "partition_not_configured")
+        answer.reason
+        in (
+            "BigSolDB_not_configured",
+            "partition_not_configured",
+            "sampl7_not_configured",
+            "openadmet_not_configured",
+        )
         and answer._guidance
         and "read_options" in answer._guidance
     ):

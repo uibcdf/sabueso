@@ -2595,12 +2595,29 @@
    "name": "OpenADMET ExpansionRx",
    "url": "https://zenodo.org/records/21504733",
    "category": "chemistry_admet",
-   "status": "evaluating",
+   "status": "in_use",
    "since": "2026-12-28",
    "description": "Kinetic solubility, logD, intrinsic clearance, permeability and binding data.",
-   "access": "expansion_data_raw.csv from Zenodo.",
+   "reason": "Read kinetic solubility with original bounds and all raw assay columns by exact compound ID or a verified PubChem match.",
+   "access": "Original expansion_data_raw.csv from Zenodo or a snapshot. Supply openadmet_client for a Card or direct query.",
    "licence": "CC BY 4.0 for the deposited files.",
-   "note": "Checked 7618 raw rows. Preserve inequality signs and unknown conditions. Separate clearance by experimental system.",
+   "module": [
+    "sabueso.tools.db.openadmet",
+    "sabueso.mappings.openadmet"
+   ],
+   "note": "The release defines KSOL in micromolar. Retain missing values, strict limits and separate records for repeated structures.",
+   "terms": {
+    "source_names": [
+     "OpenADMET ExpansionRx"
+    ],
+    "licence": "CC-BY-4.0",
+    "attribution": "Jon Ainsley et al., OpenADMET-ExpansionRx blind challenge data, Zenodo v1 (2026), doi:10.5281/zenodo.21504733.",
+    "statement": "https://zenodo.org/records/21504733",
+    "reviewed": "2026-12-28",
+    "caveats": [
+     "Credit the deposit, retain the licence and indicate changes."
+    ]
+   },
    "links": [
     "https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/compound_properties.md"
    ]
@@ -3550,15 +3567,32 @@
   },
   {
    "id": "sampl7_physical",
-   "name": "SAMPL7 physical property experiments",
-   "url": "https://github.com/samplchallenges/SAMPL7/tree/master/physical_property",
+   "name": "SAMPL7 physical properties",
+   "url": "https://github.com/samplchallenges/SAMPL7/tree/1.1/physical_property",
    "category": "chemistry_admet",
-   "status": "evaluating",
+   "status": "in_use",
    "since": "2026-12-28",
-   "description": "Experimental solubility, lipophilicity, pKa, buffer stability and permeability in a small reference panel.",
-   "access": "Experimental properties CSV and separate challenge structures.",
+   "description": "Intrinsic solubility estimates, lipophilicity, pKa, buffer stability and permeability in a small reference panel.",
+   "reason": "Read source-derived intrinsic solubility estimates with the exact challenge compound and experimental identifiers.",
+   "access": "Three original CSVs at release 1.1 or a snapshot. Supply sampl7_client for a Card or direct query.",
    "licence": "CC BY 4.0 for data. The repository assigns MIT to software.",
-   "note": "Checked 22 rows including bounds and reported errors. Match challenge IDs to exact structures and recover protocol context.",
+   "module": [
+    "sabueso.tools.db.sampl7",
+    "sabueso.mappings.sampl7"
+   ],
+   "note": "Preserve all 22 rows and the challenge microstate. The paper identifies the general solubility equation as the method.",
+   "terms": {
+    "source_names": [
+     "SAMPL7"
+    ],
+    "licence": "CC-BY-4.0",
+    "attribution": "Teresa Danielle Bergazin et al., SAMPL7 1.1 (2021), doi:10.5281/zenodo.5637494. Method from Francisco et al., doi:10.1016/j.ejmech.2021.113399.",
+    "statement": "https://github.com/samplchallenges/SAMPL7#license",
+    "reviewed": "2026-12-28",
+    "caveats": [
+     "Credit the data and indicate changes. The paper has its own terms."
+    ]
+   },
    "links": [
     "https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/compound_properties.md"
    ]
@@ -6377,14 +6411,24 @@
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
    "openadmet_expansionrx": {
-    "adoption_status": "evaluating",
+    "adoption_status": "in_use",
     "via": null,
-    "get_functions": [],
-    "mapping_functions": [],
-    "client_classes": [],
+    "get_functions": [
+     "sabueso.tools.db.openadmet.get_kinetic_solubility",
+     "sabueso.tools.db.openadmet.get_records"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.openadmet.map_reading"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.openadmet.OnlineOpenADMETClient",
+     "sabueso.tools.db.openadmet.SnapshotOpenADMETClient"
+    ],
     "declared_enrichers": [],
     "recovery_inputs": {
-     "repository": [],
+     "repository": [
+      "temp_data/solubility/expansion_data_raw.csv"
+     ],
      "local_only": []
     },
     "live_health": "not_assessed_by_offline_inventory",
@@ -6970,6 +7014,12 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
+      "temp_data/solubility/pubchem/138650037.json",
+      "temp_data/solubility/pubchem/14947392.json",
+      "temp_data/solubility/pubchem/162754873.json",
+      "temp_data/solubility/pubchem/162755169.json",
+      "temp_data/solubility/pubchem/97618792.json",
+      "temp_data/solubility/pubchem/structures.json",
       "temp_data/ionization/pubchem/5578.json",
       "temp_data/ionization/pubchem/structures.json",
       "temp_data/partition_distribution/pubchem/243.json",
@@ -7299,14 +7349,26 @@
     "consumer_acceptance": "not_assessed_by_offline_inventory"
    },
    "sampl7_physical": {
-    "adoption_status": "evaluating",
+    "adoption_status": "in_use",
     "via": null,
-    "get_functions": [],
-    "mapping_functions": [],
-    "client_classes": [],
+    "get_functions": [
+     "sabueso.tools.db.sampl7.get_intrinsic_solubility",
+     "sabueso.tools.db.sampl7.get_records"
+    ],
+    "mapping_functions": [
+     "sabueso.mappings.sampl7.map_reading"
+    ],
+    "client_classes": [
+     "sabueso.tools.db.sampl7.OnlineSAMPL7Client",
+     "sabueso.tools.db.sampl7.SnapshotSAMPL7Client"
+    ],
     "declared_enrichers": [],
     "recovery_inputs": {
-     "repository": [],
+     "repository": [
+      "temp_data/solubility/Experimental_Properties_of_SAMPL7_Compounds.csv",
+      "temp_data/solubility/experimental_ID_and_SAMPL7_molecule_ID_table.csv",
+      "temp_data/solubility/molecule_ID_and_SMILES.csv"
+     ],
      "local_only": []
     },
     "live_health": "not_assessed_by_offline_inventory",
@@ -8138,9 +8200,11 @@
    "in_use": [
     "bigsoldb",
     "chebi",
+    "openadmet_expansionrx",
     "partition_distribution",
     "pdb_ccd",
     "pubchem",
+    "sampl7_physical",
     "unichem"
    ],
    "other_statuses": {
@@ -8148,8 +8212,6 @@
      "chemical_probes_portal",
      "iupac_pka",
      "mixturesoldb",
-     "openadmet_expansionrx",
-     "sampl7_physical",
      "sangster_logp",
      "tox21_toxcast"
     ],

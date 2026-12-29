@@ -1,8 +1,8 @@
 # Physicochemical properties of a small molecule
 
 Review on 2026-12-28 for [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23).
-The [registry](../sources/registry.yaml) now records one of the six
-candidates in use and five under evaluation. The
+The [registry](../sources/registry.yaml) now records three of the six
+candidates in use and three under evaluation. The
 [working example](../../examples/user_journeys/molecule_properties.py)
 uses frozen public responses. The original review used public GET
 requests. The subsequent implementation retained the August CSV and
@@ -17,7 +17,8 @@ checked public SMILES against PubChem.
 | How lipophilic? | `logp` preserves each reported method and its citations. [ChEMBL](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/drug-and-compound-questions) calculates ALogP for the parent. [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/glossary) calculates XLogP. The vincristine example retains 3.52 and 2.8 separately. Neither supplies measured logD at a specified pH. |
 | How soluble? | `solubility` reads measured solute mole fractions. `molar_solubility` reads the concentration derived by [BigSolDB 2.0](https://zenodo.org/records/15094979) with solvent densities. Both need a supported CID and a snapshot. The original `LogS(mol/L)` is available through the [source reader](../../sabueso/tools/db/bigsoldb.py). Specify the basis before comparing logarithms. |
 | Which experimental observations? | [The octanol/water reader](../SOURCE_ACCESS.md#experimental-octanolwater-readings) gives logD by pH, logPN and logPI by species and every reported pKa. It retains reference codes and blank fields. |
-| What remains open? | Step-specific dissociation constants, intrinsic or kinetic solubility and compound stability require further source work. The protein stability sources address a different subject. |
+| What about intrinsic and kinetic solubility? | [SAMPL7 estimates and OpenADMET measurements](#solubility-controls) have separate getters. |
+| What remains open? | Step-specific dissociation constants and compound stability require further source work. The protein stability sources address a different subject. |
 
 The [caffeine fixture](../../temp_data/bigsoldb/caffeine_2_0.json) contains
 103 rows, 14 distinct solvent labels and nine publication identifiers.
@@ -80,6 +81,38 @@ On 2026-12-28 five public input strings were checked with PubChem PUG REST
 This leaves both bounds without an assigned CID. Recheck identity and
 the meaning of the errors before adding a source. Preserve challenge IDs,
 original inequalities and missing errors even where identity is unresolved.
+
+### Solubility controls
+
+[SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494) gives 22 intrinsic
+solubility estimates. The [paper, table footnote c](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38)
+attributes the values to the general solubility equation using melting
+point and logP. The release notes mention logP and logD changes for SM41
+and SM43 after a [corrigendum](https://doi.org/10.1016/j.ejmech.2021.113894).
+Read the released solubility column as printed. No value is recomputed.
+SM26 (experimental ID 12) reports 8.65E-02 mol/L. Source-only SM28 and
+SM33 remain accessible despite their unresolved PubChem identities.
+
+The [ExpansionRx raw CSV](https://zenodo.org/records/21504733) has
+7,298 numeric KSOL cells, 121 strict upper bounds, four strict lower
+bounds and 195 blanks. E-0010600 reports < 1.56 µM. E-0014104 reports
+> 100 µM and was available by exact ID despite a zero CID reply.
+Rows 4 and 1211 have identical SMILES and different source IDs. The
+former leaves KSOL blank and the latter reports 237 µM. Use both when
+reporting coverage for CID 162754873. A CID alone cannot override a
+graph mismatch, as illustrated by E-0001321 and CID 138650037.
+
+For the pinned OpenADMET input, index by sorted uppercase letters
+excluding H before calling MolSysMT on candidates. This index only
+eliminates impossible matches. On 2026-12-28 the index agreed before and
+after `normalized_smiles` on every one of the 7,618 OpenADMET and 22
+SAMPL7 rows. All normalized successfully. The largest bucket contained
+113 records. Only OpenADMET needs the prefilter. To repeat this check,
+compare `_letters(text)` and `_letters(normalized_smiles(text))` in
+[compound_tables](../../sabueso/core/compound_tables.py) for all native
+SMILES including each SAMPL7 `_micro000` input. Check for failed
+conversions separately. Exact normalized graphs and independent source
+identity checks still govern assignment.
 
 ### Existing providers
 
@@ -156,9 +189,10 @@ CC BY 4.0 to its data. Linked publications retain their own terms.
    unknown methods, file integrity and original rows.
 2. Implemented logD selection, separate logPN and logPI readings and
    row-level pKa with explicit unknowns and preserved reference codes.
-3. Extend solubility with distinct definitions, original units, missing
-   values and bounds. Check the measurement contract with SAMPL7 errors and OpenADMET
-   bounds. Use distinct readers for ionization and stability. Add the
+3. Implemented the [solubility controls](#solubility-controls) with
+   separate definitions, original units, missing values and strict bounds.
+   Next check SAMPL7 errors, observation times and the limits of other
+   OpenADMET endpoints. Use distinct readers for ionization and stability. Add the
    optional IUPAC source only after the use profile and attribution checks.
 4. As each source qualifies, expose the property through the census,
    the common getter and detailed explanations. Verify reopening and

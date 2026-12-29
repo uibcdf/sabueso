@@ -7,6 +7,47 @@ Metadata sources are recorded in docs/content/user/attribution.md.
 from copy import deepcopy
 
 _DESCRIPTIONS = {
+    "SAMPL7": {
+        "id": "doi:10.5281/zenodo.5637494",
+        "type": "dataset",
+        "title": "samplchallenges/SAMPL7: Version 1.1: Update logP analysis; release PHIP2 analysis",
+        "authors": [
+            "Bergazin, Teresa Danielle",
+            "Mobley, David L.",
+            "Amezcua, Martin",
+            "Grosjean, Harold",
+            "Isik, Mehtap",
+            "Slochower, David",
+            "Chodera, John",
+            "Tielker, Nicolas",
+            "Dhiman Ray",
+            "Sukanya Sasmal",
+            "Kusuri Murakumo",
+        ],
+        "year": 2021,
+        "doi": "10.5281/zenodo.5637494",
+        "url": "https://doi.org/10.5281/zenodo.5637494",
+    },
+    "OpenADMET ExpansionRx": {
+        "id": "doi:10.5281/zenodo.21504733",
+        "type": "dataset",
+        "title": "OpenADMET-ExpansionRx blind challenge data",
+        "authors": [
+            "Ainsley, Jon",
+            "Andrew, Good",
+            "Elyse, Bourque",
+            "Lakshminarayana, Vogeti",
+            "skerlj, renato",
+            "Tiansheng, Wang",
+            "Mark, Ledeboer",
+            "Walters, W. Patrick",
+            "Castellanos, Maria",
+            "MacDermott-Opeskin, Hugo",
+        ],
+        "year": 2026,
+        "doi": "10.5281/zenodo.21504733",
+        "url": "https://doi.org/10.5281/zenodo.21504733",
+    },
     "Zenodo 13208946": {
         "id": "doi:10.5281/zenodo.13208946",
         "type": "dataset",
@@ -1048,6 +1089,28 @@ def descriptions(source):
         return deepcopy(_ALPHAFOLD_DESCRIPTIONS)
     item = _DESCRIPTIONS.get("PubChem" if source == "PubChem BioAssay" else source)
     items = [item] if item else []
+    if source == "SAMPL7":
+        items.append(
+            {
+                "id": "doi:10.1016/j.ejmech.2021.113399",
+                "type": "article-journal",
+                "title": "Structure property relationships of N-acylsulfonamides and related bioisosteres",
+                "authors": [
+                    "Francisco, Karol R.",
+                    "Varricchio, Carmine",
+                    "Paniak, Thomas J.",
+                    "Kozlowski, Marisa C.",
+                    "Brancale, Andrea",
+                    "Ballatore, Carlo",
+                ],
+                "year": 2021,
+                "doi": "10.1016/j.ejmech.2021.113399",
+                "url": "https://doi.org/10.1016/j.ejmech.2021.113399",
+                "journal": "European Journal of Medicinal Chemistry",
+                "volume": "218",
+                "pages": "113399",
+            }
+        )
     if source == "Zenodo 13208946":
         items.append(
             {

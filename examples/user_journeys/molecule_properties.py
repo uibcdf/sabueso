@@ -8,8 +8,10 @@ from sabueso.tools.db import (
     bigsoldb,
     chebi,
     chembl,
+    openadmet,
     partition_distribution,
     pubchem,
+    sampl7,
     unichem,
 )
 
@@ -103,6 +105,28 @@ def walkthrough(fixtures, directory):
     answer = trimethoprim.small_molecules.pka(partition_client=client, output="both")
     print(answer.explain()["summary"])
     assert answer.coverage[0]["reporting"]["missing_reference_rows"] == [67, 68, 69]
+
+    folder = fixtures / "solubility"
+    matches = pubchem.FixturePubChemClient(folder, retrieved_at="2026-12-29")
+    estimates = sampl7.SnapshotSAMPL7Client(folder, pubchem_client=matches)
+    measurements = openadmet.SnapshotOpenADMETClient(folder, pubchem_client=matches)
+    (estimate,) = sab.get(
+        "smiles:CC(=O)NS(=O)(=O)CCc1ccccc1",
+        pubchem_client=matches,
+        intrinsic_solubility=True,
+        sampl7_client=estimates,
+        output="both",
+    )
+    print(estimate.value[0]["method"], estimate.value[0]["value"])
+    assert estimate.value[0]["compound_id"] == "SM26"
+    card = sab.get_card("pubchem:162755169", pubchem_client=matches, unichem=False)
+    bound = card.small_molecules.kinetic_solubility(
+        openadmet_client=measurements, output="both"
+    )
+    print(bound.explain()["summary"])
+    assert bound.value[0]["value"] is None and bound.value[0]["relation"] == "<"
+    entry = openadmet.get_kinetic_solubility("E-0014104", client=measurements)
+    print(entry["reading"]["relation"], entry["reading"]["limit"])
 
 
 if __name__ == "__main__":

@@ -551,6 +551,8 @@ archive policy.
 | `logd` | Reported n-octanol/water logD readings with pH, methods and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.logd(partition_client=client, ph=7.4)` |
 | `partition_coefficients` | Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.partition_coefficients(partition_client=client)` |
 | `pka` | Reported pKa values by source row, with original acid/base labels and reference codes. | PubChem, Zenodo 13208946 | Supply `partition_client` | `deck.small_molecules.pka(partition_client=client)` |
+| `intrinsic_solubility` | SAMPL7 intrinsic solubility estimates from the general solubility equation in mol/L. | PubChem, SAMPL7 | Supply `sampl7_client` | `deck.small_molecules.intrinsic_solubility(sampl7_client=client)` |
+| `kinetic_solubility` | OpenADMET kinetic solubility measurements and strict limits in micromolar. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.kinetic_solubility(openadmet_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
@@ -909,6 +911,46 @@ reference blank. Each keeps its own label and reference. Sabueso
 reports the difference and leaves the dissociating species unknown.
 
 ## Read small-molecule solubility
+
+Choose the quantity first. The source and method affect what the number means.
+
+| Question | Property | Source and interpretation |
+| --- | --- | --- |
+| What fraction of the solution is solute? | `solubility` | BigSolDB experimental mole fraction |
+| Which concentration did the source derive? | `molar_solubility` | BigSolDB concentration in mol/L from that observation |
+| What intrinsic solubility did the authors estimate? | `intrinsic_solubility` | SAMPL7 general solubility equation, mol/L |
+| What did the kinetic assay report? | `kinetic_solubility` | OpenADMET raw concentration or strict limit, µM |
+
+For example, the public compound below has a reported upper bound.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import openadmet
+
+card = sab.get_card("pubchem:162755169", unichem=False)
+client = openadmet.OnlineOpenADMETClient()
+answer = card.get(kinetic_solubility=True, openadmet_client=client, output="both")
+print(answer.explain()["summary"])
+for row in answer.value or []:
+    if row["limit"] is not None:
+        print(row["relation"], row["limit"])
+    else:
+        print(row["value"])
+```
+
+The [raw OpenADMET table](https://doi.org/10.5281/zenodo.21504733)
+gives `< 1.56` for E-0010600. The threshold is a PyUnitWizard quantity
+in `limit`. The measured `value` is unknown. Find the original text in
+`reported_value` and the full rows in `answer.coverage[0]["source_rows"]`.
+Inspect `missing_value_rows` when a matched record has a blank cell.
+Two matching source IDs can each carry their own record.
+
+Use `deck.small_molecules.kinetic_solubility(openadmet_client=client)`
+for several Cards. [Direct reads and source identifiers](direct_properties.md#intrinsic-estimates-and-kinetic-limits)
+also work for an individual compound. The two extra sources require an
+explicit client and leave the saved Card unchanged.
+
+### BigSolDB conditions
 
 Ask for the actual conditions even before supplying the snapshot.
 

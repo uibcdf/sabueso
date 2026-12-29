@@ -1,5 +1,20 @@
 # Sabueso — Checkpoint
 
+## Solubility definitions
+
+On 2026-12-28 the [small-molecule census](../docs/content/user/decks.md#read-small-molecule-solubility)
+reached 25 properties. Direct online reads for SM26 and E-0010600
+gave 0.0865 mol/L (estimated) and < 1.56 µM (kinetic assay) respectively.
+Offline replay reproduced values, sources, identity decisions, coverage
+and explanations. The independent PubChem acquisition traces describe
+each execution. BigSolDB now retains all original rows in detailed
+coverage even with a solvent and temperature filter.
+
+The [offline example](../examples/user_journeys/molecule_properties.py)
+also recovers a strict lower bound by source ID. The
+[source review](pending_proposals/compound_properties.md#solubility-controls)
+records scope, indexing checks and unresolved identities.
+
 ## Reported pKa
 
 On 2026-12-28 the [compound example](../examples/user_journeys/molecule_properties.py)
@@ -1400,15 +1415,15 @@ database is queried when matching an existing capture.
 
 ## Direct properties and native annotation placement
 
-The [direct getter](../docs/content/user/direct_properties.md) accepts 63
-distinct properties, including 41 protein and 23 small-molecule flags.
+The [direct getter](../docs/content/user/direct_properties.md) accepts 65
+distinct properties, including 41 protein and 25 small-molecule flags.
 Both families support `name`. The protein route uses UniProt records.
 Exact RefSeq accessions and supplied FASTA sequences remain scoped to their
 own Cards. The chemical route checks the PubChem representation once and
 consults BigSolDB only for solubility. Solvent and temperature filter the
 original measurements and the source-derived concentrations separately.
 The [small-molecule Card census](../docs/content/user/decks.md#inspect-a-small-molecule)
-and the direct getter cover the same 23 properties. The
+and the direct getter cover the same 25 properties. The
 [linked record reader](SOURCE_ACCESS.md#linked-chemical-records) checks
 UniChem and only the requested ChEMBL or ChEBI records. The
 [offline controls](../tests/core/test_direct_chemical_links_offline.py)

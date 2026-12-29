@@ -71,6 +71,8 @@ def _options(
     ccd_client,
     bigsoldb_client,
     partition_client,
+    sampl7_client,
+    openadmet_client,
     pdbe_kb_client,
     brenda_client,
     signor_client,
@@ -413,6 +415,8 @@ def get(
     ccd_client=None,
     bigsoldb_client=None,
     partition_client=None,
+    sampl7_client=None,
+    openadmet_client=None,
     ph=None,
     solvent=None,
     temperature=None,
@@ -438,7 +442,9 @@ def get(
     and molar_solubility by solvent name or by an exact temperature or
     inclusive pair of temperatures with units. Supply partition_client for
     logd, partition_coefficients and pka. Only logd uses ph (one value or inclusive
-    bounds). Requests for ChEMBL and ChEBI
+    bounds). Supply sampl7_client for intrinsic_solubility estimates and
+    openadmet_client for kinetic_solubility measurements and limits.
+    Requests for ChEMBL and ChEBI
     properties follow UniChem links after PubChem identity verification.
     A PDB input or a native system with coordinate_source can identify a
     deposited ligand through its CCD record. Inspect deposited_component
@@ -494,6 +500,8 @@ def get(
         ccd_client,
         bigsoldb_client,
         partition_client,
+        sampl7_client,
+        openadmet_client,
         pdbe_kb_client,
         brenda_client,
         signor_client,
@@ -590,6 +598,8 @@ def get(
         bigsoldb_client,
         filters,
         partition_client=partition_client,
+        sampl7_client=sampl7_client,
+        openadmet_client=openadmet_client,
         unichem_client=unichem_client,
         chembl_client=chembl_client,
         chebi_client=chebi_client,

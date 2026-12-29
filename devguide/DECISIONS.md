@@ -1,5 +1,24 @@
 # Sabueso — Decision Log
 
+## Distinguish solubility definitions and strict limits (2026-12-28)
+
+For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), select the
+property before comparing concentrations. BigSolDB gives a mole fraction
+and a concentration derived from it. The [SAMPL7 paper](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38)
+attributes intrinsic solubility to the general solubility equation.
+[OpenADMET](https://doi.org/10.5281/zenodo.21504733) reports kinetic
+solubility in micromolar. Keep any strict inequality on a quantity in
+`limit` with `value=None`. A blank supplies no assertion. No adjacent
+column or measurement supplies missing conditions.
+
+Use `solubility_pubchem_identity@1` for the two added sources. Require
+the [same Card and source checks](#read-experimental-partition-and-distribution-on-demand-2026-12-28)
+as the partition reader. Preserve the source compound, original columns
+and any exact ID joins. An ID lookup alone stays scoped to its source.
+These query inputs do not enrich stored Cards. This preserves the user's
+choice of sources, prevents incidental network requests and keeps
+previous snapshots readable.
+
 ## Preserve reported pKa occurrences (2026-12-28)
 
 For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), the pKa column

@@ -1,0 +1,21 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 162754873,
+        "MolecularFormula": "C31H42N6O2",
+        "MolecularWeight": "530.7",
+        "SMILES": "CC1=C2C=CN=C(C2=CC3=C1N(C4=C3C=C(C=C4)OCCCN5CCN(CC5)C)C)C(=O)N[C@H](C)CN(C)C",
+        "ConnectivitySMILES": "CC1=C2C=CN=C(C2=CC3=C1N(C4=C3C=C(C=C4)OCCCN5CCN(CC5)C)C)C(=O)NC(C)CN(C)C",
+        "InChI": "InChI=1S/C31H42N6O2/c1-21(20-34(3)4)33-31(38)29-26-19-27-25-18-23(39-17-7-12-37-15-13-35(5)14-16-37)8-9-28(25)36(6)30(27)22(2)24(26)10-11-32-29/h8-11,18-19,21H,7,12-17,20H2,1-6H3,(H,33,38)/t21-/m1/s1",
+        "InChIKey": "ZVYPELPRZOTIDV-OAQYLSRUSA-N",
+        "XLogP": 4.1,
+        "TPSA": 65.9,
+        "HBondDonorCount": 1,
+        "HBondAcceptorCount": 6,
+        "RotatableBondCount": 9,
+        "Title": "N-[(2R)-1-(dimethylamino)propan-2-yl]-5,6-dimethyl-9-[3-(4-methylpiperazin-1-yl)propoxy]pyrido[4,3-b]carbazole-1-carboxamide"
+      }
+    ]
+  }
+}

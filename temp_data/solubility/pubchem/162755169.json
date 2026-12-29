@@ -1,0 +1,21 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 162755169,
+        "MolecularFormula": "C17H13NO2",
+        "MolecularWeight": "263.29",
+        "SMILES": "CC1=C2C=CN=CC2=CC3=C1OC4=C3C=C(C=C4)OC",
+        "ConnectivitySMILES": "CC1=C2C=CN=CC2=CC3=C1OC4=C3C=C(C=C4)OC",
+        "InChI": "InChI=1S/C17H13NO2/c1-10-13-5-6-18-9-11(13)7-15-14-8-12(19-2)3-4-16(14)20-17(10)15/h3-9H,1-2H3",
+        "InChIKey": "NXBXSTINAJINGK-UHFFFAOYSA-N",
+        "XLogP": 4.2,
+        "TPSA": 35.3,
+        "HBondDonorCount": 0,
+        "HBondAcceptorCount": 3,
+        "RotatableBondCount": 1,
+        "Title": "9-Methoxy-5-methyl-[1]benzofuro[2,3-g]isoquinoline"
+      }
+    ]
+  }
+}

@@ -222,6 +222,14 @@ The reader credits both works using [DataCite](https://api.datacite.org/dois/10.
 and [PubMed](https://pubmed.ncbi.nlm.nih.gov/37788220/) metadata checked
 on 2026-12-28. Original per-measurement reference codes remain separate.
 
+[Intrinsic and kinetic solubility](direct_properties.md#intrinsic-estimates-and-kinetic-limits)
+credit the datasets by [Bergazin et al., SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494)
+and [Ainsley et al., OpenADMET ExpansionRx v1](https://doi.org/10.5281/zenodo.21504733).
+Both use CC BY 4.0 for the data. SAMPL7 also credits the method in
+[Francisco et al.](https://doi.org/10.1016/j.ejmech.2021.113399).
+The offline descriptions use DataCite and Crossref metadata reviewed
+on 2026-12-28. The table values, limits and missing cells remain distinct.
+
 ROAD site records credit Wei-Ven Tee and colleagues,
 [Protein Science (2026)](https://doi.org/10.1002/pro.70845). The
 [repository](https://github.com/WeiVen-Tee/ROAD-database) declares GPL-3.0.

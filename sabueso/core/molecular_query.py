@@ -312,6 +312,8 @@ class MolecularQuery:
         rcsb_client=None,
         bigsoldb_client=None,
         partition_client=None,
+        sampl7_client=None,
+        openadmet_client=None,
         ligand_deck=None,
         skip_digestion=False,
         _detach=True,
@@ -335,15 +337,23 @@ class MolecularQuery:
         from sabueso._private.argdigest.argument.bigsoldb_client import (
             digest_bigsoldb_client,
         )
+        from sabueso._private.argdigest.argument.openadmet_client import (
+            digest_openadmet_client,
+        )
         from sabueso._private.argdigest.argument.partition_client import (
             digest_partition_client,
         )
+        from sabueso._private.argdigest.argument.sampl7_client import (
+            digest_sampl7_client,
+        )
 
-        from .partition import shared_readings
+        from .compound_tables import shared_readings
 
         self._bigsoldb_client = shared_rows(digest_bigsoldb_client(bigsoldb_client))
-        self._partition_client = shared_readings(
-            digest_partition_client(partition_client)
+        self._tables = shared_readings(
+            partition_client=digest_partition_client(partition_client),
+            sampl7_client=digest_sampl7_client(sampl7_client),
+            openadmet_client=digest_openadmet_client(openadmet_client),
         )
         from .effect_properties import EffectReadings
 
@@ -766,7 +776,9 @@ class MolecularQuery:
                 answer = PropertyAnswer(status="not_applicable")
             else:
                 options = {}
-                if definition.client_option is not None:
+                if definition.client_option in self._tables:
+                    options["client"] = self._tables[definition.client_option]
+                elif definition.client_option is not None:
                     options["client"] = getattr(self, f"_{definition.client_option}")
                 if filters is not None:
                     options["conditions"] = filters
@@ -1224,6 +1236,14 @@ class SmallMoleculeQueries(_FamilyQueries):
         """Read the reported pKa values and references in original row order."""
         return self._get("pka", options)
 
+    def intrinsic_solubility(self, **options):
+        """Read intrinsic solubility estimates reported by SAMPL7."""
+        return self._get("intrinsic_solubility", options)
+
+    def kinetic_solubility(self, **options):
+        """Read kinetic solubility values and limits reported by OpenADMET."""
+        return self._get("kinetic_solubility", options)
+
     def molar_solubility(self, **options):
         """Read the concentrations derived by BigSolDB, preserving the row conditions."""
         return self._get("molar_solubility", options)
@@ -1244,6 +1264,8 @@ def get(
     rcsb_client=None,
     bigsoldb_client=None,
     partition_client=None,
+    sampl7_client=None,
+    openadmet_client=None,
     ligand_deck=None,
     solvent=None,
     temperature=None,
@@ -1270,6 +1292,8 @@ def get(
         rcsb_client=rcsb_client,
         bigsoldb_client=bigsoldb_client,
         partition_client=partition_client,
+        sampl7_client=sampl7_client,
+        openadmet_client=openadmet_client,
         ligand_deck=ligand_deck,
         skip_digestion=skip_digestion,
         _detach=False,

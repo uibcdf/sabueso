@@ -533,6 +533,52 @@ original record. A native system read from an SDF with explicit orders
 or an independently supported identity assignment can supply the
 missing information.
 
+## Intrinsic estimates and kinetic limits
+
+For [SAMPL7 1.1](https://doi.org/10.5281/zenodo.5637494), the authors
+used the [general solubility equation](https://escholarship.org/content/qt3k75582x/qt3k75582x.pdf#page=38)
+with melting point and logP. Sabueso reads the published estimate.
+
+```python
+import sabueso as sab
+from sabueso.tools.db import sampl7
+
+(answer,) = sab.get(
+    "smiles:CC(=O)NS(=O)(=O)CCc1ccccc1",
+    intrinsic_solubility=True,
+    sampl7_client=sampl7.OnlineSAMPL7Client(),
+    output="both",
+)
+print(answer.explain()["summary"])
+for row in answer.value or []:
+    print(row["compound_id"], row["value"], row["method"])
+```
+
+SM26 reports 0.0865 mol/L. For [kinetic solubility](decks.md#read-small-molecule-solubility)
+use `kinetic_solubility=True` with `openadmet_client`. Each lookup checks the
+input and the corresponding public source SMILES separately against
+PubChem. A missing or ambiguous identity leaves candidate rows unassigned.
+
+To inspect a source record by its own ID without asking PubChem, use
+the source reader directly.
+
+```python
+from sabueso.tools.db import openadmet, sampl7
+
+entry = openadmet.get_kinetic_solubility("E-0014104")
+print(entry["reading"]["relation"], entry["reading"]["limit"])
+print(sampl7.get_intrinsic_solubility("SM28")["record"])
+```
+
+`get_records()` on each module returns the full native tables and file
+identities. For local reads, point `SnapshotSAMPL7Client` or
+`SnapshotOpenADMETClient` at a directory with the original CSVs.
+Supply a local `pubchem_client` to the snapshot for Card matching and to
+`sab.get` for the input. Without the measurement client the property
+stays unqueried. The `solvent` and `temperature` filters apply only to
+BigSolDB. A pH stated for stability or distribution cannot qualify
+solubility in these tables.
+
 ## Solubility measurements
 
 Download the original `BigSolDBv2.0.csv` from the [BigSolDB 2.0 deposit](https://zenodo.org/records/15094979).
@@ -569,7 +615,7 @@ with mirrors.using("source-mirrors", releases={"bigsoldb": "2.0"}):
     )
     for key in ("solubility", "molar_solubility"):
         answer = water[key][0]
-        print(answer.status, answer.coverage)
+        print(answer.status, answer.coverage[0].get("selection"))
         for citation in answer.sources:
             row = answer.value[citation.item_indices[0]]
             print(citation.locator, row["temperature"], row["value"])
@@ -591,7 +637,8 @@ The reason distinguishes `no_matching_conditions` from
 missing. With some concentrations available, the answer is `partial` and
 `coverage[0]["missing_molar_values"]` lists the omitted row locators.
 Join the two readings by citation locator within a release. The two lists
-can have different lengths.
+can have different lengths. The original rows, including those outside the
+filter and the source's LogS column, remain in `coverage[0]["source_rows"]`.
 
 For a PDB input, Sabueso can read the Chemical Component Dictionary entry
 for an explicitly deposited nonpolymer component. Its stereochemical

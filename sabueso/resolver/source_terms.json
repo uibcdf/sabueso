@@ -511,6 +511,16 @@
     "Third-party sources inside keep their terms; Open Targets states they agreed to unrestricted use by its users."
    ]
   },
+  "OpenADMET ExpansionRx": {
+   "registry_id": "openadmet_expansionrx",
+   "licence": "CC-BY-4.0",
+   "attribution": "Jon Ainsley et al., OpenADMET-ExpansionRx blind challenge data, Zenodo v1 (2026), doi:10.5281/zenodo.21504733.",
+   "statement": "https://zenodo.org/records/21504733",
+   "reviewed": "2026-12-28",
+   "caveats": [
+    "Credit the deposit, retain the licence and indicate changes."
+   ]
+  },
   "OpenPLBind": {
    "registry_id": "openplbind",
    "licence": "NOT-STATED",
@@ -682,6 +692,16 @@
    "reviewed": "2026-12-15",
    "caveats": [
     "Internal non-commercial research and academic use only. Check with HITS before redistribution or commercial use. Cite SABIO-RK in publications and presentations."
+   ]
+  },
+  "SAMPL7": {
+   "registry_id": "sampl7_physical",
+   "licence": "CC-BY-4.0",
+   "attribution": "Teresa Danielle Bergazin et al., SAMPL7 1.1 (2021), doi:10.5281/zenodo.5637494. Method from Francisco et al., doi:10.1016/j.ejmech.2021.113399.",
+   "statement": "https://github.com/samplchallenges/SAMPL7#license",
+   "reviewed": "2026-12-28",
+   "caveats": [
+    "Credit the data and indicate changes. The paper has its own terms."
    ]
   },
   "SAbDab": {

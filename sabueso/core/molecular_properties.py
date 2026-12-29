@@ -7,7 +7,7 @@ from functools import partial
 from math import isfinite
 from typing import Any
 
-from . import partition, quaternary_properties
+from . import compound_tables, quaternary_properties
 from .errors import StorageError
 from .snapshot import canonical_json
 from .source_assertion_store import assertion_value
@@ -1794,7 +1794,7 @@ PROPERTIES = {
         direct=True,
     ),
     "logd": Property(
-        partial(partition.read, key="logd"),
+        partial(compound_tables.read, key="logd"),
         "Reported n-octanol/water logD readings with pH, methods and reference codes.",
         card_types=("small_molecule",),
         shortcut="deck.small_molecules.logd(partition_client=client, ph=7.4)",
@@ -1802,7 +1802,7 @@ PROPERTIES = {
         direct=True,
     ),
     "partition_coefficients": Property(
-        partial(partition.read, key="partition_coefficients"),
+        partial(compound_tables.read, key="partition_coefficients"),
         "Reported n-octanol/water logPN and logPI for neutral and ionized species, respectively.",
         card_types=("small_molecule",),
         shortcut="deck.small_molecules.partition_coefficients(partition_client=client)",
@@ -1810,11 +1810,27 @@ PROPERTIES = {
         direct=True,
     ),
     "pka": Property(
-        partial(partition.read, key="pka"),
+        partial(compound_tables.read, key="pka"),
         "Reported pKa values by source row, with original acid/base labels and reference codes.",
         card_types=("small_molecule",),
         shortcut="deck.small_molecules.pka(partition_client=client)",
         client_option="partition_client",
+        direct=True,
+    ),
+    "intrinsic_solubility": Property(
+        partial(compound_tables.read, key="intrinsic_solubility"),
+        "SAMPL7 intrinsic solubility estimates from the general solubility equation in mol/L.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.intrinsic_solubility(sampl7_client=client)",
+        client_option="sampl7_client",
+        direct=True,
+    ),
+    "kinetic_solubility": Property(
+        partial(compound_tables.read, key="kinetic_solubility"),
+        "OpenADMET kinetic solubility measurements and strict limits in micromolar.",
+        card_types=("small_molecule",),
+        shortcut="deck.small_molecules.kinetic_solubility(openadmet_client=client)",
+        client_option="openadmet_client",
         direct=True,
     ),
     "molar_solubility": Property(

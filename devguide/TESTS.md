@@ -1,5 +1,17 @@
 # Sabueso — Tests and Quality Gates
 
+## Solubility tables
+
+Run the [solubility checks](../tests/core/test_solubility_tables_offline.py)
+alongside the partition, property census, direct lookup, small-molecule
+enrichment and native recognition controls. Check both inequalities,
+blank and repeated rows, exact joins, independent source access,
+corrupted input files, source citations, failed admission and offline
+replay. Verify acquisition and attribution, fixture delivery, quantities,
+schema and documentation. The [example](../examples/user_journeys/molecule_properties.py)
+uses frozen data. Repeat the [index comparison](pending_proposals/compound_properties.md#solubility-controls)
+when changing the screening rule, provider normalization or source bytes.
+
 ## Experimental partition and distribution
 
 Run the [partition controls](../tests/core/test_partition_distribution_offline.py)

@@ -2,9 +2,8 @@
 
 from dataclasses import replace
 
-from sabueso.mappings.partition_distribution import ENDPOINTS, SOURCE
-
 from .card_enrichment import plan
+from .compound_tables import CLIENTS, TABLES, missing_reason
 from .errors import ArgumentError, StorageError
 from .molecule_enrichment import RULE as ENRICHMENT_RULE
 from .molecule_enrichment import SOURCES
@@ -17,7 +16,7 @@ RULE = "molecule_query_guidance@1"
 
 def _read_options(key, filters):
     options = {key: True, "output": "both"}
-    if key in ENDPOINTS:
+    if key in TABLES:
         if filters:
             options["ph"] = [quantity_node(x, "dimensionless") for x in filters]
         return options
@@ -58,29 +57,22 @@ def capture(subject, key, answer, filters, cache):
     """Summarize prerequisites only for a detailed, incomplete Card or Deck cell."""
     if answer.status not in {"unknown_coverage", "not_queried", "unavailable"}:
         return answer
-    if answer.reason not in (
-        None,
-        "BigSolDB_not_configured",
-        "partition_not_configured",
-        "pubchem_cid_not_recorded",
-    ):
+    unconfigured = missing_reason(key) if key in TABLES else "BigSolDB_not_configured"
+    if answer.reason not in (None, unconfigured, "pubchem_cid_not_recorded"):
         return answer
     step = {"rule": RULE, "subject_ref": subject.ref, "input_indices": [0]}
     target = key
-    if key in SOLUBILITY_FIELDS or key in ENDPOINTS:
+    if key in SOLUBILITY_FIELDS or key in TABLES:
         source, option = (
-            (SOURCE, "partition_client")
-            if key in ENDPOINTS
+            (TABLES[key].SOURCE, CLIENTS[TABLES[key]])
+            if key in TABLES
             else ("BigSolDB", "bigsoldb_client")
         )
         options = _read_options(key, filters)
         # The reader already checked support and withheld contradictory CIDs.
         cid = (subject.value.get("identifiers.pubchem") or {}).get("value")
         if cid:
-            if answer.reason not in (
-                "BigSolDB_not_configured",
-                "partition_not_configured",
-            ):
+            if answer.reason != unconfigured:
                 return answer
             return replace(
                 answer,

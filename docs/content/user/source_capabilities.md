@@ -78,6 +78,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [OMA (Orthologous MAtrix)](https://omabrowser.org/) | 1 / 1 | `oma` | 0 / 0 |
 | [OmniPath](https://omnipathdb.org/) | 1 / 1 | none declared | 1 / 0 |
 | [Open Targets Platform](https://platform.opentargets.org/) | 1 / 1 | `open_targets` | 0 / 0 |
+| [OpenADMET ExpansionRx](https://zenodo.org/records/21504733) | 2 / 1 | none declared | 1 / 0 |
 | [OpenPLBind](https://scinetics.ai/OpenPLBind/) | 1 / 1 | none declared | 0 / 0 |
 | [Orphadata (Orphanet)](https://www.orphadata.com/) | 1 / 1 | `orphadata` | 0 / 0 |
 | [OrthoDB](https://www.orthodb.org/) | 0 / 1; via `uniprot` | none declared | 0 / 0 |
@@ -90,7 +91,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [PHI-base](https://phi-base.org/) | 1 / 1 | `phi_base` | 0 / 0 |
 | [PRIDE Archive](https://www.ebi.ac.uk/pride/archive/) | 1 / 1 | none declared | 1 / 0 |
 | [ProBiS-Database](http://probis.cmm.ki.si/?what=database) | 1 / 1 | none declared | 0 / 1 |
-| [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 7 / 0 |
+| [PubChem (compounds)](https://pubchem.ncbi.nlm.nih.gov/) | 2 / 0 | none declared | 13 / 0 |
 | [PubChem BioAssay](https://pubchem.ncbi.nlm.nih.gov/) | 1 / 1 | none declared | 0 / 0 |
 | [Q-BioLiP](https://yanglab.qd.sdu.edu.cn/Q-BioLiP/) | 1 / 1 | `q_biolip` | 0 / 0 |
 | [RCSB PDB](https://www.rcsb.org/) | 7 / 0 | none declared | 69 / 0 |
@@ -99,6 +100,7 @@ function/class names and file scopes under `source_capability_inventory@1`.
 | [Rhea](https://www.rhea-db.org/) | 1 / 2 | `rhea` | 7 / 0 |
 | [SAbDab / Thera-SAbDab](https://opig.stats.ox.ac.uk/webapps/sabdab/) | 1 / 1 | `sabdab` | 0 / 0 |
 | [SABIO-RK](https://sabiork.h-its.org/) | 2 / 2 | `sabio_rk` | 0 / 0 |
+| [SAMPL7 physical properties](https://github.com/samplchallenges/SAMPL7/tree/1.1/physical_property) | 2 / 1 | none declared | 3 / 0 |
 | [SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) | 1 / 1 | none declared | 0 / 1 |
 | [SIGNOR](https://signor.uniroma2.it/) | 1 / 2 | `signor` | 3 / 0 |
 | [SKEMPI 2.0](https://life.bsc.es/pid/skempi2/) | 1 / 1 | `skempi` | 0 / 0 |

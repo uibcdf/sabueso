@@ -169,12 +169,14 @@ def _molecule(name, definition, info):
         info["enrichment"] = {name: True}
         info["enrichment_anchor"] = "standard InChIKey"
         info["enrichment_sources"] = [SOURCES[provider]]
-    if definition.client_option == "partition_client":
-        from sabueso.mappings.partition_distribution import SOURCE
+    from .compound_tables import TABLES
+
+    if name in TABLES:
+        source = TABLES[name].SOURCE
 
         info["additional_sources"]["PubChem"] = "pubchem"
         info["requirements"].append(
-            "Supply partition_client with a PubChem structure client. The same CID and isomeric graph must support the Card and the deposited SMILES."
+            f"Supply {definition.client_option} with a PubChem structure client. The same CID and isomeric graph must support the Card and the deposited SMILES."
         )
         if name == "logd":
             info["optional_inputs"].append("ph")
@@ -183,8 +185,16 @@ def _molecule(name, definition, info):
                 "Read each source row separately. The deposit leaves the species, "
                 "dissociation step, method and temperature unspecified. The pH filter applies only to logD."
             )
-        info["direct_sources"].extend(("PubChem", SOURCE))
-        return [SOURCE]
+        elif name == "intrinsic_solubility":
+            info["requirements"].append(
+                "Read the published GSE estimates. No solvent, pH or temperature filter applies."
+            )
+        elif name == "kinetic_solubility":
+            info["requirements"].append(
+                "Read strict thresholds in limit with their relation. A blank KSOL cell supplies no measurement."
+            )
+        info["direct_sources"].extend(("PubChem", source))
+        return [source]
     if definition.client_option:
         info["additional_sources"]["PubChem"] = "pubchem"
         info["requirements"].append(

@@ -1,0 +1,21 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 14947392,
+        "MolecularFormula": "C10H13NO3S",
+        "MolecularWeight": "227.28",
+        "SMILES": "CC(=O)NS(=O)(=O)CCC1=CC=CC=C1",
+        "ConnectivitySMILES": "CC(=O)NS(=O)(=O)CCC1=CC=CC=C1",
+        "InChI": "InChI=1S/C10H13NO3S/c1-9(12)11-15(13,14)8-7-10-5-3-2-4-6-10/h2-6H,7-8H2,1H3,(H,11,12)",
+        "InChIKey": "ZYPZFMNTSASEKA-UHFFFAOYSA-N",
+        "XLogP": 1.1,
+        "TPSA": 71.6,
+        "HBondDonorCount": 1,
+        "HBondAcceptorCount": 3,
+        "RotatableBondCount": 4,
+        "Title": "N-(2-phenylethylsulfonyl)acetamide"
+      }
+    ]
+  }
+}
