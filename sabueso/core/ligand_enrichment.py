@@ -16,8 +16,13 @@ RULE = "ligand_deck_enrichment@1"
 
 def acquisitions(deck):
     """Read the initial ligand selection and each explicit supplement in order."""
-    yield deck.meta
-    for step in deck.meta.get("operations") or ():
+    yield from acquisition_history(deck.meta)
+
+
+def acquisition_history(meta):
+    """Allow planning from stored intake metadata without reconstructing any Cards."""
+    yield meta
+    for step in meta.get("operations") or ():
         if not isinstance(step, dict) or step.get("operation") != "enrich_ligand_deck":
             continue
         params = step.get("parameters")
@@ -158,6 +163,8 @@ def _acquire(protein_card, result, preview, clients):
         "unanchored": supplement.meta["unanchored"],
         "changes": _incorporate(result, supplement),
     }
+    if "reading_scope" in preview:
+        params["reading_scope"] = deepcopy(preview["reading_scope"])
     result.meta.setdefault("operations", []).append(
         {"operation": "enrich_ligand_deck", "parameters": params}
     )

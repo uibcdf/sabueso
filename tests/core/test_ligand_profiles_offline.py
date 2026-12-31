@@ -732,6 +732,14 @@ def test_damaged_and_conflicting_anchors_never_transfer_a_site(modulated):
         modulated, ligand_refs=BRENDA, brenda_client=Different()
     )
     conflict = Deck([molecule, alternative.cards[0]])
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        modulated, ligand_profiles=True, ligand_deck=conflict
+    )
+    plan = reading.plan_ligand_deck(
+        ligand_scope="enzyme", ligand_refs=BRENDA, retry=True
+    )
+    assert plan["counts"] == {"conflicting": 1} and plan["acquire"] is None
+    assert len(plan["records"][BRENDA]["roles"]["subject"]["anchors"]) == 2
     restricted = modulated.get(
         ligand=molecule, ligand_deck=conflict, ligand_profiles=True, output="both"
     )

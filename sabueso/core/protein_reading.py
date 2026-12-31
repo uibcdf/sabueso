@@ -190,6 +190,7 @@ def capture(
     molecular_system,
     coordinate_source,
     group_indices,
+    previous=None,
 ):
     from .ligand_selection import check, prepare
 
@@ -213,11 +214,37 @@ def capture(
             ligand_deck,
         )
     )
-    packet = compose_packet(query, *cards)
-    answers, types = {}, {}
+    if previous is None:
+        packet = compose_packet(query, *cards)
+        answers = {role: {} for role in packet.entities}
+        types = {role: {} for role in packet.entities}
+        refresh = keys
+    else:
+        from .effect_properties import REPORTS
+
+        packet = previous.packet
+        answers = previous.answers
+        types = deepcopy(previous._deck.meta["answer_types"])
+        refresh = [key for key in keys if key in REPORTS or key == "site_effects"]
+        if groups is not None:
+            axes = (
+                "group_index",
+                "molecule_index",
+                "chain_index",
+                "reference",
+                "reference_position",
+                "role",
+                "protein_ref",
+                "coordinate",
+                "status",
+            )
+            for old, new in zip(previous._deck.meta["groups"], groups, strict=True):
+                if any(old.get(k) != new.get(k) for k in axes):
+                    raise ArgumentError(
+                        "Native observations no longer match the captured positions."
+                    )
     for role, card in zip(ROLES, cards):
-        answers[role], types[role] = {}, {}
-        for key, answer in _read(card, ligand_deck, keys, ligand).items():
+        for key, answer in _read(card, ligand_deck, refresh, ligand).items():
             answers[role][key], types[role][key] = encode(answer)
     comparison = (
         _comparison(cards, query, answers, mapping) if len(cards) == 2 else None
@@ -260,6 +287,15 @@ def capture(
         "tiles": records,
         "related_tiles": [tile.pinned_ref() for tile in tiles],
     }
+    if previous is not None:
+        from .reading_ligands import changes
+
+        meta["attribution"] = previous.attribution
+        for key in ("proteins", "input_deck"):
+            meta["acquisitions"][key] = deepcopy(
+                previous._deck.meta["acquisitions"][key]
+            )
+        meta["ligand_changes"] = changes(previous, answers)
     return ProteinReading(Deck([c._detached_copy() for c in members], meta), packet)
 
 
@@ -449,6 +485,85 @@ class ProteinReading:
         return tuple(
             Tile.from_dict(data["tiles"][pin]) for pin in data["related_tiles"]
         )
+
+    def plan_ligand_deck(
+        self,
+        *,
+        role=None,
+        ligand_scope="tested_and_sites",
+        endpoint=None,
+        ligand_refs=None,
+        limit=None,
+        retry=False,
+    ):
+        """Preview unique chemical records for the captured ligand profiles without I/O.
+
+        Select tested forms, reported site components or both. Choose "enzyme"
+        separately for BRENDA and SABIO-RK compounds. The limit counts
+        distinct provider records across the selected roles. Previously unsuccessful
+        lookups require an explicit retry.
+        """
+        from .reading_ligands import plan_for
+
+        return plan_for(
+            self,
+            role=role,
+            ligand_scope=ligand_scope,
+            endpoint=endpoint,
+            ligand_refs=ligand_refs,
+            limit=limit,
+            retry=retry,
+        )
+
+    @arg_digest()
+    def enrich_ligand_deck(
+        self,
+        *,
+        plan,
+        chembl_client=None,
+        ccd_client=None,
+        unichem_client=None,
+        brenda_client=None,
+        sabio_rk_client=None,
+        skip_digestion=False,
+    ):
+        """Return an independent ligand Deck after acquiring just the reviewed records."""
+        from .reading_ligands import enrich
+
+        return enrich(
+            self,
+            plan,
+            dict(
+                chembl_client=chembl_client,
+                ccd_client=ccd_client,
+                unichem_client=unichem_client,
+                brenda_client=brenda_client,
+                sabio_rk_client=sabio_rk_client,
+            ),
+        )
+
+    @arg_digest()
+    def with_ligand_deck(
+        self,
+        ligand_deck,
+        *,
+        molecular_system=None,
+        coordinate_source=None,
+        skip_digestion=False,
+    ):
+        """Read the same protein questions with a new ligand Deck, keeping the packet.
+
+        Recheck native groups on the original molecular system when present.
+        The original reading remains available. No source is contacted.
+        """
+        from .reading_ligands import recapture
+
+        return recapture(self, ligand_deck, molecular_system, coordinate_source)
+
+    @property
+    def ligand_changes(self):
+        """Identity and site associations that changed since the last ligand update."""
+        return deepcopy(self._deck.meta.get("ligand_changes"))
 
     @arg_digest()
     def source_assertion(self, source_citation, skip_digestion=False):

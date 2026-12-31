@@ -31,6 +31,17 @@ the result of `reading.to_jsonl(path)` separately. It equals
 `store.import_reading(path, deck_name, expected_digest=...)`. The
 returned pin works with `load_reading`.
 
+To [complete a reading](../docs/content/user/protein_questions.md#how-can-i-fill-in-missing-ligand-identities)
+that includes ligand profiles, start with `reading.plan_ligand_deck()`.
+Check `coverage`, `records`, `records_by_source`, `acquire` and
+`deferred`. `reading.enrich_ligand_deck(plan=plan)` returns a
+separate ligand Deck. It can use the same ChEMBL, CCD, UniChem,
+BRENDA and SABIO-RK clients as the Card route.
+`updated = reading.with_ligand_deck(support)` applies a Deck locally.
+`updated.ligand_changes` identifies the preceding snapshot, both
+denominators and changed provider references by role. Save both
+revisions for later review. Only typed readings support this workflow.
+
 ## Find and read a protein table
 
 See [Choose a protein table](../docs/content/user/bioactivities.md#choose-a-protein-table).

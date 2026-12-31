@@ -1985,3 +1985,55 @@ def test_mixed_inventory_reading_keeps_native_groups_and_tiles(deck, model, tmp_
     for bad in (np.array([True]), np.array([[1, 2]]), np.array([3.0])):
         with pytest.raises(ArgumentError):
             panel.query(molecular_system=model).proteins.at_groups(bad)
+
+
+def test_reading_ligand_update_rechecks_native_axis(deck, model):
+    from sabueso.tools.db import pdb_ccd, pdbe_kb
+
+    panel = deck.enrich(
+        card_type="protein",
+        ligand_sites=True,
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+    )
+    query = sab.KnowledgeQuery("P52270", aspects=["identity"])
+    native = dict(molecular_system=model, coordinate_source=COORDINATES)
+    reading = query.capture(
+        deck=panel,
+        **native,
+        group_indices=[341, 92, 341],
+        ligand_profiles=True,
+        reported_sites=True,
+    )
+    plan = reading.plan_ligand_deck(ligand_scope="sites", ligand_refs="pdb.ligand:BTS")
+    ligands = reading.enrich_ligand_deck(
+        plan=plan, ccd_client=pdb_ccd.FixtureCCDClient(DATA)
+    )
+    with pytest.raises(ArgumentError, match="original molecular system"):
+        reading.with_ligand_deck(ligands)
+    msm = pytest.importorskip("molsysmt")
+    fragment = msm.extract(model, selection="molecule_index == 0")
+    with pytest.raises(ArgumentError, match="captured positions"):
+        reading.with_ligand_deck(
+            ligands, molecular_system=fragment, coordinate_source=COORDINATES
+        )
+    updated = reading.with_ligand_deck(ligands, **native)
+    assert updated.input_deck.snapshot_id() == panel.snapshot_id()
+    assert updated.packet.snapshot_id() == reading.packet.snapshot_id()
+    assert [r["group_index"] for r in updated.groups] == [341, 92, 341]
+    assert [r["reference_position"] for r in updated.groups] == [96] * 3
+    before, after = reading.get(reported_sites=True), updated.get(reported_sites=True)
+    for original, revised in zip(before, after, strict=True):
+        for field in (
+            "site_ligand_ref",
+            "source_assertion_ids",
+            "reference",
+            "positions",
+            "recorded_residues",
+        ):
+            assert original.get(field) == revised.get(field)
+    assert any(
+        r["site_ligand_ref"] == "pdb.ligand:BTS" and r["identity"] for r in after
+    )
+    assert updated.plan_ligand_deck(ligand_refs="pdb.ligand:BTS")["counts"] == {
+        "anchored": 1
+    }

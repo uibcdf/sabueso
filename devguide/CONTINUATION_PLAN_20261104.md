@@ -7,6 +7,18 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Complete the ligand identities needed for a comparison
+
+The [paired coverage example](CHECKPOINT.md#chemical-coverage-of-paired-protein-readings-2026-12-31)
+now measures records and observations, separates scopes, reuses
+verified forms, batches exact requests and preserves prior outcomes.
+Review changes by original identifier after reopening. For
+[#23](https://git.uibcdf.org/MolI/sabueso/issues/23), use the two shared
+forms to check whether a reader distinguishes a component observed
+in sites from an endpoint on both proteins. Leave the five unmatched
+monomers open to exact source support. Revisit them when a new
+mapping or an authorized original becomes available.
+
 ### Complete a reading from the original Deck
 
 The [transfer check](CHECKPOINT.md#transfer-of-a-protein-reading-2026-12-31)

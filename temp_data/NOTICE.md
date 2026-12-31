@@ -1,5 +1,17 @@
 # Test fixtures: sources, versions and licences
 
+## Human TIM component identities
+
+`tim_comparison/pdb_ccd/{BR,CA,DXX,IPA,K,NA,PO4}.json` contains the
+seven original [RCSB PDB REST chemical component](https://data.rcsb.org/rest/v1/core/chemcomp/DXX)
+responses retrieved on 2026-12-31 UTC. Replace the final code in the URL
+with the file stem. Component revisions are in `chem_comp.pdbx_modified_date`.
+Credit RCSB PDB and the wwPDB Chemical Component Dictionary, CC0 1.0
+under the [RCSB usage policy](https://www.rcsb.org/pages/usage-policy).
+The [delivery inventory](../devguide/sources/fixture_delivery.json) records
+the SHA-256 of each original.
+Keep these additional records separate from the earlier partial capture.
+
 ## TcTIM activity properties
 
 `assay_context/CHEMBL5834.json` contains the 493 activity IDs and their
@@ -552,6 +564,7 @@ do not regenerate it to satisfy a later reader.
 | `bindingdb/*.json` | BindingDB, REST `getLigandsByUniprots` responses for P52270 and P60174 | — | 2026-09-25 | **CC BY-SA 3.0** handling retained for rows of unstated origin. The original review recorded CC BY 3.0 for curation. [BindingDB](https://www.bindingdb.org/rwd/bind/info.jsp) now lists CC BY 4.0 for its curation and CC BY-SA 3.0 for ChEMBL imports. |
 | `pubchem_bioassay/*.json` | PubChem BioAssay (NCBI/NLM): assays linked to P52270 and P60174, their summaries, concise tables and the InChIKeys of their compounds | — | 2026-09-25 | US public domain (NLM policy); deposited data keeps its depositor's terms: these assays were deposited by ChEMBL (**CC BY-SA 3.0**) and BindingDB |
 | `rcsb/*.json` | RCSB PDB (wwPDB archive), GraphQL entry data; assemblies added and 3Q37 retrieved 2026-09-24; all refetched with mutations, tags, unobserved residues, refinement and dates, and 2OMA, 2VOM, 4HHP and 4UNK added, 2026-09-25; refetched with author numbering, and 2V5B and 1WYI added, 2026-09-26 (1KLG kept from 2026-09-25: RCSB answered it only partially that day); all refetched with the program that assigned each instance feature (`provenance_source`), 2026-09-27, each answered completely, 1KLG included; 1BRS (barnase–barstar) added 2026-09-29; 2BUJ (STK16) and 6LI0 (GPR52, with OPM's and PDBTM's membrane segments) added 2026-09-30 | — | 2026-09-23 | CC0 1.0 |
+| `tim_comparison/pdb_ccd/*.json` | [Human TIM component identities](#human-tim-component-identities), seven original RCSB REST responses | Individual CCD revisions in the responses | 2026-12-31 UTC | CC0 1.0, RCSB PDB and wwPDB CCD |
 | `pdb_ccd/BTS.json`, `pdb_ccd/PGA.json`, `pdb_ccd/SO4.json` | wwPDB Chemical Component Dictionary, served by RCSB PDB | — | 2026-09-23 | CC0 1.0 |
 | `pdb_ccd/HEM.json` | wwPDB Chemical Component Dictionary, original RCSB chemical component response in the deposited entity inventory control above. | — | 2026-12-06 UTC | CC0 1.0 |
 | `coordinates/4hhb.bcif.gz`, `pdb_ccd/G3P.json`, `pdb_ccd/HEM.cif`, `pdb_ccd/G3P.cif` | Original RCSB PDB coordinates, component response and wwPDB CCD files for the deposited ligand controls above | 4HHB 4.3, HEM 2026-11-20, G3P 2024-09-27 | 2026-12-27 UTC | CC0 1.0 |

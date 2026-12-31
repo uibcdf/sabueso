@@ -321,6 +321,8 @@ def test_legacy_json_is_readable_without_inventing_types(inputs, tmp_path):
     )
     with pytest.raises(StorageError, match="legacy"):
         saved.get(canonical_sequence=True)
+    with pytest.raises(StorageError, match="legacy"):
+        saved.plan_ligand_deck()
 
 
 def test_typed_restore_preserves_source_shapes_and_alternatives():

@@ -1,5 +1,36 @@
 # Sabueso — Checkpoint
 
+## Chemical coverage of paired protein readings (2026-12-31)
+
+The [offline comparison](../examples/user_journeys/ligand_coverage.py)
+starts with the three BTS references. It selects 306 additional
+records across both roles, including shared GOL just once. The first
+assay and site pass covers 296 of the 309 distinct references.
+The [seven CCD responses](../temp_data/NOTICE.md#human-tim-component-identities)
+and an existing ChEMBL response for CHEMBL5172018 bring this to 304.
+Five human TIM monomers (BindingDB 50664044 through 50664048)
+retain their assays without a UniChem mapping.
+
+| Captured protein | Tested records with a key | Measurements with a key | Site components with a key | Site observations with a key |
+| --- | ---: | ---: | ---: | ---: |
+| P52270 | 272/272 | 510/510 | 6/6 | 14/14 |
+| P60174 | 17/22 | 18/23 | 10/10 | 10/10 |
+
+The two shared forms describe distinct contexts. GOL occurs in sites.
+The second form has IC50 observations on both proteins. Its separate
+Inhibition observations occur on P52270. No potency comparison follows
+from this indexing. The separate BRENDA pass links 80996 and leaves
+three multi-structure records unresolved. Both revisions reopen with
+the same packet. Independent user review remains pending.
+
+A separate transfer control added GOL to the original mixed reading,
+exported it and serialized the next plan for NA. Outside the checkout,
+a second interpreter imported the reading into an empty store and
+applied that plan. The verified snapshot matched. It retained the
+first two acquisition traces, added the third, recovered the human
+UniProt citation and kept the same packet, role indices and PDB Tile.
+Both processes blocked network access.
+
 ## Transfer of a protein reading (2026-12-31)
 
 The [public example](../examples/user_journeys/protein_questions.py)

@@ -496,6 +496,22 @@ For an accepted identity, retain the original bindings on the molecular
 rule and response hash on local comparison. Use the full standard key for
 the [identity decision](DECISIONS.md#identify-a-brenda-role-through-its-stated-structure-2026-12-27).
 
+### Acquire chemical records for a protein reading
+
+[Planning](../sabueso/core/reading_ligands.py) starts from the saved
+profiles and their original identifiers. The default scope uses the
+selected ChEMBL forms, UniChem lookups of BindingDB monomers and
+eligible CCD records. The enzyme scope uses native BRENDA and SABIO-RK
+compound lookups without a PubChem fallback. Check applicable terms
+before use. Planning and re-reading are local.
+
+For a reviewed plan, send each distinct record through the existing
+selective ligand Deck reader on the first eligible protein. Keep every
+selected role pin in the supplement. A limit bounds the number of
+provider records. Transport batches and HTTP retries are client
+decisions. An unsuccessful lookup is specific to that capture.
+A new selection can explicitly retry the unresolved reference.
+
 ### Select a BindingDB monomer
 
 In `sabueso.ligand_deck`, preflight the entire `ligand_refs` selection

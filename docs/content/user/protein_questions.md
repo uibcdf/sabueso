@@ -309,6 +309,80 @@ source before drawing a comparison. The index keeps IC50, Ki and Kd
 separate. Unlabelled measurements stay under `unknown_endpoint`.
 Records without a unique chemical key remain under `unresolved`.
 
+## How can I fill in missing ligand identities?
+
+Start with a reading that includes `ligand_profiles=True`. Count the
+original records and the observations they support before comparing
+proteins. Planning reads the saved answers locally.
+
+```python
+plan = saved.plan_ligand_deck(limit=10)
+for role, coverage in plan["coverage"].items():
+    print(role, coverage["measurements"], coverage["sites"])
+print(plan["counts"], plan["records_by_source"])
+print(plan["acquire"], len(plan["deferred"]))
+```
+
+A ligand can have several measurements or appear in several sites.
+The limit applies to distinct **provider records** across both roles.
+Shared references come first. A provider may handle several records
+in one request. For a single question, narrow the plan first.
+
+```python
+affinity = saved.plan_ligand_deck(
+    role="subject", ligand_scope="tested", endpoint="affinity"
+)
+print(affinity["acquire"])
+sites = saved.plan_ligand_deck(ligand_scope="sites")
+print(sites["coverage"]["comparator"]["sites"])
+```
+
+The default `"tested_and_sites"` includes original ChEMBL forms,
+BindingDB monomers and site components. An endpoint such as `"IC50"`
+or `"affinity"` (Ki and Kd) filters measurements only. Choose
+`ligand_scope="enzyme"` separately to inspect BRENDA compounds and
+SABIO-RK participants. Check the source terms before acquiring records.
+
+Only `enrich_ligand_deck` below may contact providers. It uses the
+reviewed plan and returns a separate Deck. Each lookup uses the
+record identifier. No protein sequence is sent. Reapplying the
+chemical support to all captured roles is local.
+
+```python
+if plan["acquire"] is not None:
+    support = saved.enrich_ligand_deck(plan=plan)
+    updated = saved.with_ligand_deck(support)
+    changes = updated.ligand_changes["roles"]["subject"]
+    print(changes["before"]["measurements"], changes["after"]["measurements"])
+    print(changes["changes"].keys())
+    new_pin = updated.save(store, "tim-proteins")
+    assert store.load_reading(pin).snapshot_id() == saved.snapshot_id()
+    print(updated.plan_ligand_deck(limit=10)["acquire"])
+```
+
+Use the original molecular system and coordinate source again with
+`with_ligand_deck` if the reading includes local groups. Follow a
+change by provider reference. The profile index can move when two
+records turn out to describe the same chemical form. A linked site
+describes that form. The assay remains a measurement on the ligand
+unless a source also identifies its site.
+
+Inspect `plan["records"][ref]` for the role, row indices, keys and
+previous unsuccessful lookup. A failed request (`error`), a missing
+mapping (`not_found`) and an unresolved form (`unanchored`) stay
+visible. To retry a particular reference after checking the source,
+use `updated.plan_ligand_deck(ligand_refs=ref, retry=True)`.
+Conflicting identities stay separate even with a retry.
+
+From a source checkout, run the full offline example with
+`python -m examples.user_journeys.ligand_coverage`. It starts with the
+three records linked to BTS. The first pass covers 296 of 309 distinct
+assay and site references. The second pass uses seven additional CCD
+records and one ChEMBL form. Five human TIM BindingDB records still
+lack a UniChem mapping in the capture. Their measurements remain
+available. The separate enzyme pass leaves three BRENDA records with
+more than one candidate structure.
+
 ## How can I move the reading to another workspace?
 
 Review the intended use and the recipient's permissions first. A

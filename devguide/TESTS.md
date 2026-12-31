@@ -1,5 +1,30 @@
 # Sabueso — Tests and Quality Gates
 
+## Compare chemical coverage before and after acquisition
+
+Run [reading ligand tests](../tests/core/test_reading_ligands_offline.py),
+the protein reading, molecular query, ligand profile and enrichment
+modules and both enzyme compound modules. Cover conflicting full
+keys, failed and missing records, repeat protection, group order,
+position pairs and revision pins. Validate the fixture inventory
+and source catalogue when modifying the component inputs.
+
+```bash
+python -m examples.user_journeys.ligand_coverage
+```
+
+This [two-pass example](../examples/user_journeys/ligand_coverage.py)
+blocks sockets. Expect partial provider warnings on the first pass
+and three unresolved BRENDA compounds. Check the [denominators](CHECKPOINT.md#chemical-coverage-of-paired-protein-readings-2026-12-31)
+on the reopened revision. The original revision must retain its packet
+and role indices. Repeat the independent transfer below with one
+additional shared CCD record (GOL). Serialize a second plan for
+`pdb.ligand:NA` as JSON. In the second process, apply that plan to the
+verified import using `FixtureCCDClient("temp_data/tim_comparison")`
+with the path resolved from the checkout. Check the prior snapshot
+in `ligand_changes`, the acquisition trace prefix and the recovered
+human TIM citation.
+
 ## Transfer and reopen an original protein reading
 
 Run [the composite reading controls](../tests/core/test_protein_reading_offline.py)

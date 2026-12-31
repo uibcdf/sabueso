@@ -449,3 +449,33 @@ def test_both_providers_must_remain_intact_and_unambiguous(tmp_path):
         with pytest.raises(StorageError):
             member.plan_enrichment(pubchem=True)
         fact["asserted_value"] = value
+
+
+def test_reading_selects_native_compound_without_pubchem_fallback(tmp_path):
+    card = example(tmp_path)
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        card, ligand_profiles=True
+    )
+    assert REF not in reading.plan_ligand_deck()["records"]
+    selection = dict(ligand_scope="enzyme", ligand_refs=REF)
+    plan = reading.plan_ligand_deck(**selection)
+    assert plan["records_by_source"] == {"SABIO-RK": 1}
+    assert plan["coverage"]["subject"]["kinetic_participants"]["observations"] >= 1
+    with pytest.warns(UnanchoredRecordsWarning):
+        support = reading.enrich_ligand_deck(
+            plan=plan, sabio_rk_client=client(tmp_path)
+        )
+    first = reading.with_ligand_deck(support)
+    unresolved = first.plan_ligand_deck(**selection)
+    assert unresolved["acquire"] is None
+    assert (
+        unresolved["records"][REF]["previous_attempt"]["detail"]
+        == "pubchem_not_queried"
+    )
+    retry = first.plan_ligand_deck(**selection, retry=True)
+    second = first.with_ligand_deck(
+        first.enrich_ligand_deck(
+            plan=retry, sabio_rk_client=client(tmp_path, inchi_key=[KEY])
+        )
+    )
+    assert second.plan_ligand_deck(**selection)["counts"] == {"anchored": 1}

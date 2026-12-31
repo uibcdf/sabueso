@@ -6584,6 +6584,13 @@
     "declared_enrichers": [],
     "recovery_inputs": {
      "repository": [
+      "temp_data/tim_comparison/pdb_ccd/BR.json",
+      "temp_data/tim_comparison/pdb_ccd/CA.json",
+      "temp_data/tim_comparison/pdb_ccd/DXX.json",
+      "temp_data/tim_comparison/pdb_ccd/IPA.json",
+      "temp_data/tim_comparison/pdb_ccd/K.json",
+      "temp_data/tim_comparison/pdb_ccd/NA.json",
+      "temp_data/tim_comparison/pdb_ccd/PO4.json",
       "temp_data/pdb_ccd/G3P.cif",
       "temp_data/pdb_ccd/G3P.json",
       "temp_data/pdb_ccd/HEM.cif",

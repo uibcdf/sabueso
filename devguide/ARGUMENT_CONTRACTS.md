@@ -31,6 +31,19 @@ Use the existing `use`, `path`, `deck_name` and `expected_digest`
 contracts for terms and transfer. An import requires the whole logical
 snapshot digest in `sha256:<64 hex>` form.
 
+A typed reading with `ligand_profiles` accepts an optional `role` on
+`plan_ligand_deck`. Omission selects all captured roles. The
+`ligand_scope` choices are `tested_and_sites` (default), `tested`,
+`sites` and `enzyme`. Use the ligand table's exact `endpoint` or
+endpoint group only in a scope that includes measurements. Every
+`ligand_refs` entry must be present after filtering. `limit` is a
+positive count of distinct provider records. `retry` is Boolean and
+defaults to false. The reading's `enrich_ligand_deck` requires a
+`reading_ligand_plan@1`. A Card's plan is scoped to a different
+input. Recompute the selection and compare the complete plan before
+any provider call. `with_ligand_deck` requires a molecular ligand Deck.
+Supply the native inputs again when replaying group observations.
+
 Both ligand tables accept `rows.review_assays(pubmed=...)`. The
 [digester](../sabueso/_private/argdigest/argument/pubmed.py) accepts
 a positive integer, ASCII digits or `pubmed:<digits>` and strips

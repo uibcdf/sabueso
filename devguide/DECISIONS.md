@@ -1,5 +1,29 @@
 # Sabueso — Decision Log
 
+## Extend chemical support across a reading (2026-12-31)
+
+A `reading_ligand_plan@1` binds the selected provider references to a
+complete reading snapshot. Count unique records across roles. Count
+observations within each role. Keep enzyme participants separate
+from the default tested forms and components. Select shared records
+first and preserve role pins through acquisition. Reuse previously
+supported identities. Do not repeat a failed or unresolved request
+unless the user explicitly requests a retry. Keep conflicts visible.
+
+Use `reading_ligands@1` when adding support across a reading.
+A single-protein Deck retains its initial selection and protein ID
+when extended. Each supplement keeps its own source outcomes, pinned
+requesting protein and selected origins. Only the original supported
+statements can justify an identity. A shared full key does not place
+the measurement at a particular site or establish comparable conditions.
+
+Re-evaluate the dependent answers with the current reader on the
+retained protein inputs. Preserve the packet, citations for unchanged
+answers, role order, explicit residue pairs and original native axes.
+`reading_ligand_changes@1` compares original records even when
+profiles merge and indices move. Record it on the new reading, outside
+the packet and molecular Cards. See the [controls](../tests/core/test_reading_ligands_offline.py).
+
 ## Reopen a typed reading with its whole inventory (2026-12-31)
 
 `sabueso.protein_reading@2` holds the original JSON projection and sparse
