@@ -66,7 +66,9 @@ def _order(accession: str, cell: Dict[str, str]) -> tuple:
     return (rank, int(cell.get("AID") or 0), int(cell.get("SID") or 0))
 
 
-def keep_rows(record: Dict[str, Any], accession: str, limit: int) -> Dict[str, Any]:
+def keep_rows(
+    record: Dict[str, Any], accession: str, limit: int, *, ligand_ref=None
+) -> Dict[str, Any]:
     """The record with the protein's rows cut to ``limit`` by ``pubchem_row_order@1``,
     and its summaries and InChIKeys cut to the assays and compounds kept."""
     rows = []
@@ -79,7 +81,17 @@ def keep_rows(record: Dict[str, Any], accession: str, limit: int) -> Dict[str, A
                 continue  # a row of a multi-target assay about another protein
             rows.append((columns, row, cell))
     rows.sort(key=lambda r: _order(accession, r[2]))
-    kept = rows[:limit]
+    matches = rows
+    coverage = {}
+    if ligand_ref is not None:
+        cid = ligand_ref.split(":")[1]
+        matches = [r for r in rows if str(r[2].get("CID")) == cid]
+        coverage = {
+            "matched_count": len(matches),
+            "selection_truncated": len(matches) > limit,
+            "ligand_ref": ligand_ref,
+        }
+    kept = matches[:limit]
     concise: Dict[str, Dict[str, Any]] = {}
     for columns, row, cell in sorted(kept, key=lambda r: _order("", r[2])[1:]):
         table = concise.setdefault(
@@ -99,6 +111,7 @@ def keep_rows(record: Dict[str, Any], accession: str, limit: int) -> Dict[str, A
         },
         "rows": len(kept),
         "total_rows": len(rows),
+        **coverage,
         "row_order": ROW_ORDER,
     }
 
@@ -128,7 +141,9 @@ class OnlinePubChemBioAssayClient:
         return data
 
     @observe("assays")
-    def assays(self, accession: str, limit: int = DEFAULT_LIMIT) -> Dict[str, Any]:
+    def assays(
+        self, accession: str, limit: int = DEFAULT_LIMIT, *, ligand_ref=None
+    ) -> Dict[str, Any]:
         retrieval = stamp("PubChem BioAssay")
         # One request for every result of the target, in every assay (#98).
         text = self._get(f"assay/target/accession/{accession}/concise/CSV", True)
@@ -143,8 +158,10 @@ class OnlinePubChemBioAssayClient:
             table["Row"].append({"Cell": cells})
         if not concise:
             raise RecordNotFoundError(f"PubChem links no assay to {accession}")
-        record = keep_rows({"concise": concise}, accession, limit)
-        if not record["concise"]:
+        record = keep_rows(
+            {"concise": concise}, accession, limit, ligand_ref=ligand_ref
+        )
+        if not record["total_rows"]:
             raise RecordNotFoundError(f"PubChem states no result for {accession}")
         aids = sorted(record["concise"], key=int)
         summaries = []
@@ -187,7 +204,9 @@ class FixturePubChemBioAssayClient:
         self.failing = set(failing or ())
 
     @observe("assays", fixture=True)
-    def assays(self, accession: str, limit: int = DEFAULT_LIMIT) -> Dict[str, Any]:
+    def assays(
+        self, accession: str, limit: int = DEFAULT_LIMIT, *, ligand_ref=None
+    ) -> Dict[str, Any]:
         if accession in self.failing:
             raise ConnectorError(f"PubChem request for {accession} failed (simulated)")
         path = self.directory / "pubchem_bioassay" / f"{accession}.json"
@@ -198,7 +217,7 @@ class FixturePubChemBioAssayClient:
         return {
             "accession": accession,
             "retrieved_at": self.retrieved_at,
-            "record": keep_rows(record, accession, limit),
+            "record": keep_rows(record, accession, limit, ligand_ref=ligand_ref),
         }
 
 
@@ -212,15 +231,20 @@ def get_assays(
     limit: int = DEFAULT_LIMIT,
     client: Any = None,
     skip_digestion: bool = False,
+    *,
+    ligand_ref=None,
 ):
     """PubChem's results for a UniProt protein, with their assays and depositors, up to
     ``limit`` rows (``pubchem_row_order@1``)."""
-    response = online(client, OnlinePubChemBioAssayClient).assays(identifier, limit)
+    selection = {"ligand_ref": ligand_ref} if ligand_ref is not None else {}
+    response = online(client, OnlinePubChemBioAssayClient).assays(
+        identifier, limit, **selection
+    )
     record = response.get("record") or {}
     return source_record(
         "PubChem BioAssay",
         "assays",
-        {"accession": identifier, "limit": limit},
+        {"accession": identifier, "limit": limit, **selection},
         response.get("retrieved_at"),
         None,
         record,

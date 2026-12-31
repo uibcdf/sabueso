@@ -472,7 +472,9 @@ def resolve_protein_card(
         }
         try:
             response = client.assays(
-                anchor, pubchem_options.get("limit", PUBCHEM_LIMIT)
+                anchor,
+                pubchem_options.get("limit", PUBCHEM_LIMIT),
+                **{k: v for k, v in pubchem_options.items() if k != "limit"},
             )
         except RecordNotFoundError:
             enrichments.append({**record, "status": "not_found"})
@@ -523,6 +525,11 @@ def resolve_protein_card(
                     # Rows of the protein PubChem states, and the rule that chose
                     # which to keep (#88, #98).
                     "total_count": response["record"].get("total_rows"),
+                    **{
+                        k: response["record"][k]
+                        for k in ("matched_count", "selection_truncated")
+                        if k in response["record"]
+                    },
                     "truncated": response["record"].get("total_rows", 0)
                     > response["record"].get("rows", 0),
                     "row_order": response["record"].get("row_order"),
@@ -567,7 +574,11 @@ def resolve_protein_card(
                 }
                 - on_card
             )
-            if named:
+            if named and "ligand_ref" in pubchem_options:
+                # A PubChem assay pointer can address thousands of unrelated forms.
+                # Keep the pointer, without widening a CID-scoped request.
+                enrichments[-1]["deferred_copy_assays"] = named
+            elif named:
                 pointer = {
                     "source": "ChEMBL",
                     "data": "assays named by PubChem copies",
@@ -855,6 +866,15 @@ def _chembl(anchor, entry, chembl, chembl_client, mappings, enrichments):
                 "count": len(mapped["relationships"]),
                 "total_count": response.get("total_count"),
                 "truncated": response.get("truncated"),
+                **{
+                    k: response[k]
+                    for k in (
+                        "matched_count",
+                        "selection_truncated",
+                        "incomplete_input",
+                    )
+                    if k in response
+                },
             }
         )
 

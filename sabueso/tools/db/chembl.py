@@ -244,6 +244,40 @@ def _molecule(record: Dict[str, Any]) -> Dict[str, Any]:
     return kept
 
 
+def _selection(ligand_ref, endpoint):
+    return {
+        k: v
+        for k, v in (("ligand_ref", ligand_ref), ("endpoint", endpoint))
+        if v is not None
+    }
+
+
+def _filters(target, ligand_ref, endpoint):
+    selector = {"target_chembl_id": target}
+    if ligand_ref is not None:
+        selector["molecule_chembl_id"] = ligand_ref.split(":")[1]
+    if endpoint is not None:
+        selector["standard_type"] = endpoint
+    return selector
+
+
+def _matches(row, selector):
+    return all(row.get(k) == v for k, v in selector.items())
+
+
+def _coverage(total, rows, matched=None, *, incomplete=False):
+    result = {"total_count": total, "truncated": total > len(rows)}
+    if matched is not None:
+        if not len(rows) <= matched <= total:
+            raise ConnectorError("Inconsistent counts in selected ChEMBL activities.")
+        result.update(
+            matched_count=matched, selection_truncated=incomplete or matched > len(rows)
+        )
+        if incomplete:
+            result["incomplete_input"] = True
+    return result
+
+
 class OnlineChEMBLClient:
     def __init__(self, timeout: float = 60.0) -> None:
         self.timeout = timeout
@@ -257,7 +291,12 @@ class OnlineChEMBLClient:
 
     @observe("bioactivities")
     def bioactivities(
-        self, target: str, limit: int = DEFAULT_ACTIVITY_LIMIT
+        self,
+        target: str,
+        limit: int = DEFAULT_ACTIVITY_LIMIT,
+        *,
+        ligand_ref=None,
+        endpoint=None,
     ) -> Dict[str, Any]:
         retrieval = stamp("ChEMBL")
         _chembl_get(f"target/{target}.json", {"only": "target_chembl_id"}, self.timeout)
@@ -265,27 +304,54 @@ class OnlineChEMBLClient:
         total = 0
         offset = 0
         fields = None
+        selection = _selection(ligand_ref, endpoint)
+        selector = _filters(target, ligand_ref, endpoint)
+        if selection:
+            inventory, fields = _activity_page(
+                {"target_chembl_id": target}, 1, 0, self.timeout, fields
+            )
+            total = inventory.get("page_meta", {}).get("total_count")
+            if type(total) is not int or total < 0:
+                raise ConnectorError("Missing ChEMBL target count.")
+        matched = None
         while len(activities) < limit:
             page, fields = _activity_page(
-                {"target_chembl_id": target},
+                selector,
                 limit - len(activities),
                 offset,
                 self.timeout,
                 fields,
             )
             batch = page.get("activities", [])
-            total = page.get("page_meta", {}).get("total_count", total)
+            count = page.get("page_meta", {}).get("total_count")
+            if selection:
+                if (
+                    type(count) is not int
+                    or not 0 <= count <= total
+                    or (matched is not None and count != matched)
+                    or not isinstance(batch, list)
+                    or len(batch) > min(limit, count) - offset
+                    or any(
+                        not isinstance(row, dict) or not _matches(row, selector)
+                        for row in batch
+                    )
+                ):
+                    raise ConnectorError(
+                        "ChEMBL returned activities outside the requested selection."
+                    )
+                matched = count
+            elif count is not None:
+                total = count
             activities.extend(_activity(a, fields) for a in batch)
             offset += len(batch)
             if not batch or not page.get("page_meta", {}).get("next"):
                 break
         assays, documents = self._context(activities)
         return {
-            "query": {"target_chembl_id": target, "limit": limit},
+            "query": {"target_chembl_id": target, "limit": limit, **selection},
             "version": self.version(),
             "retrieved_at": retrieval.value,
-            "total_count": total,
-            "truncated": total > len(activities),
+            **_coverage(total, activities, matched),
             "activities": activities,
             "assays": assays,
             "documents": documents,
@@ -595,7 +661,12 @@ class FixtureChEMBLClient:
 
     @observe("bioactivities", fixture=True)
     def bioactivities(
-        self, target: str, limit: int = DEFAULT_ACTIVITY_LIMIT
+        self,
+        target: str,
+        limit: int = DEFAULT_ACTIVITY_LIMIT,
+        *,
+        ligand_ref=None,
+        endpoint=None,
     ) -> Dict[str, Any]:
         if target in self.failing:
             raise ConnectorError(f"ChEMBL request for {target} failed (simulated)")
@@ -603,12 +674,29 @@ class FixtureChEMBLClient:
         if not path.is_file():
             raise RecordNotFoundError(f"ChEMBL has no target {target}")
         saved = json.loads(path.read_text(encoding="utf-8"))
-        activities = saved["activities"][:limit]
+        selection = _selection(ligand_ref, endpoint)
+        data = saved["activities"]
+        matched = None
+        incomplete = False
+        if selection:
+            selector = _filters(target, ligand_ref, endpoint)
+            incomplete = len(data) < saved["total_count"]
+            data = [r for r in data if _matches(r, selector)]
+            matched = len(data)
+            for section, key in (
+                ("assays", "assay_chembl_id"),
+                ("documents", "document_chembl_id"),
+            ):
+                ids = {r.get(key) for r in data[:limit]}
+                saved[section] = {k: v for k, v in saved[section].items() if k in ids}
+        activities = data[:limit]
         return {
             **saved,
-            "query": {"target_chembl_id": target, "limit": limit},
+            "query": {"target_chembl_id": target, "limit": limit, **selection},
             "retrieved_at": self.retrieved_at,
-            "truncated": saved["total_count"] > len(activities),
+            **_coverage(
+                saved["total_count"], activities, matched, incomplete=incomplete
+            ),
             "activities": activities,
         }
 
@@ -822,18 +910,38 @@ def get_target_assay_records(
     limit: int = DEFAULT_ACTIVITY_LIMIT,
     client: Any = None,
     skip_digestion: bool = False,
+    *,
+    ligand_ref=None,
+    endpoint=None,
 ):
     """The captured activity, assay and document sections for one target."""
-    response = online(client, OnlineChEMBLClient).bioactivities(identifier, limit=limit)
+    selection = _selection(ligand_ref, endpoint)
+    response = online(client, OnlineChEMBLClient).bioactivities(
+        identifier, limit=limit, **selection
+    )
+    coverage = {
+        k: response[k]
+        for k in ("matched_count", "selection_truncated", "incomplete_input")
+        if k in response
+    }
     return source_record(
         "ChEMBL",
         "target_assay_records",
-        {"target": identifier, "limit": limit},
+        {"target": identifier, "limit": limit, **selection},
         response.get("retrieved_at"),
         response.get("version"),
         {
-            key: response[key]
-            for key in ("activities", "assays", "documents", "total_count", "truncated")
+            **{
+                key: response[key]
+                for key in (
+                    "activities",
+                    "assays",
+                    "documents",
+                    "total_count",
+                    "truncated",
+                )
+            },
+            **coverage,
         },
         truncated=response.get("truncated"),
     )
@@ -846,19 +954,31 @@ def get_bioactivities(
     limit: int = DEFAULT_ACTIVITY_LIMIT,
     client: Any = None,
     skip_digestion: bool = False,
+    *,
+    ligand_ref=None,
+    endpoint=None,
 ):
     """The activity records of a ChEMBL target (``identifier`` is its ChEMBL id)."""
-    response = online(client, OnlineChEMBLClient).bioactivities(identifier, limit=limit)
+    selection = _selection(ligand_ref, endpoint)
+    response = online(client, OnlineChEMBLClient).bioactivities(
+        identifier, limit=limit, **selection
+    )
+    coverage = {
+        k: response[k]
+        for k in ("matched_count", "selection_truncated", "incomplete_input")
+        if k in response
+    }
     return source_record(
         "ChEMBL",
         "bioactivities",
-        {"target": identifier, "limit": limit},
+        {"target": identifier, "limit": limit, **selection},
         response.get("retrieved_at"),
         response.get("version"),
         {
             "total_count": response.get("total_count"),
             "truncated": response.get("truncated"),
             "activities": response.get("activities"),
+            **coverage,
         },
     )
 

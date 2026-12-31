@@ -184,7 +184,14 @@ def summarize(result, query, fixture, requests, operation, pages, client):
             "client_reported_release_not_verified_per_page"
         )
     if not failed:
-        for key in ("total_count", "truncated", "missing"):
+        for key in (
+            "total_count",
+            "matched_count",
+            "selection_truncated",
+            "incomplete_input",
+            "truncated",
+            "missing",
+        ):
             if key in result:
                 metadata[key] = deepcopy(result[key])
     else:

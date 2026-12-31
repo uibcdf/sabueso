@@ -225,6 +225,11 @@ def summarize(result, query, fixture, requests, operation, responses):
             record = result.get("record") or {}
             metadata.update(
                 total_count=record.get("total_rows"),
+                **{
+                    k: record[k]
+                    for k in ("matched_count", "selection_truncated")
+                    if k in record
+                },
                 truncated=record.get("total_rows", 0) > count,
                 row_order=record.get("row_order"),
                 aids=deepcopy(record.get("aids") or []),

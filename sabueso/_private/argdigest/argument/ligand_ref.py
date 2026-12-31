@@ -11,8 +11,16 @@ def digest_ligand_ref(ligand_ref, caller=None, view=None):
 
     if ligand_ref is None:
         return None
-    if caller == "sabueso.tools.db.bindingdb.get_affinities":
-        from .bindingdb import _ligand
+    from . import bindingdb, chembl, pubchem_bioassay
+
+    source = {
+        "sabueso.tools.db.bindingdb.get_affinities": bindingdb,
+        "sabueso.tools.db.chembl.get_bioactivities": chembl,
+        "sabueso.tools.db.chembl.get_target_assay_records": chembl,
+        "sabueso.tools.db.pubchem_bioassay.get_assays": pubchem_bioassay,
+    }.get(caller)
+    if source is not None:
+        _ligand = source._ligand
 
         if reason := _ligand(ligand_ref):
             raise refuse("ligand_ref", ligand_ref, caller, reason)

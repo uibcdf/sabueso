@@ -260,7 +260,11 @@ def acquisition(source, operation, *, fixture=False, summarize=None, aggregate=F
                 for key, value in bound.arguments.items()
                 if key != "self"
             }
-            if source == "BindingDB" and operation == "affinities":
+            if (source, operation) in {
+                ("BindingDB", "affinities"),
+                ("ChEMBL", "bioactivities"),
+                ("PubChem BioAssay", "assays"),
+            }:
                 for key in ("ligand_ref", "endpoint"):
                     if query.get(key) is None:
                         query.pop(key, None)
@@ -751,6 +755,7 @@ def _credit(record):
             "total_count",
             "matched_count",
             "selection_truncated",
+            "incomplete_input",
             "selection_basis",
             "truncated",
             "missing",

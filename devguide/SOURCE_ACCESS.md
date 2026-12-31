@@ -1,5 +1,26 @@
 # Source access (uibcdf/sabueso#49)
 
+## Select a tested form before expanding assay context
+
+For focused requests,
+ChEMBL uses a one-row target inventory request and the existing paged
+projection with exact `molecule_chembl_id` and/or `standard_type`.
+Check each selected row and page count before reading assay or
+publication details. Reject an inconsistent response. An incomplete
+fixture marks the input and selection incomplete. PubChem BioAssay
+requires the target CSV. Retain target rows first, select CID, apply
+the existing order and limit, then fetch only the corresponding AID
+summaries and compound records. A scoped CID request retains any
+ChEMBL pointers in `deferred_copy_assays` without following the
+whole assay. Unscoped acquisition keeps its original request shape
+and copy expansion.
+
+`matched_count` counts the selection before the limit and
+`selection_truncated` reports incomplete selection. Preserve the
+target denominator and its truncation separately. The reverse lookup
+uses the existing molecule activities client and checks exact form
+support independently of a parent or structure name.
+
 ## ChEMBL activity conditions
 
 Target and assay queries include `activity_properties` in the original
