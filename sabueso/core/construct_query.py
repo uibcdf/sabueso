@@ -13,6 +13,7 @@ _COLUMNS = {
     "struct_ref": "id entity_id db_name pdbx_db_accession pdbx_db_sequence_version pdbx_align_begin pdbx_seq_one_letter_code pdbx_db_isoform",
     "struct_ref_seq": "align_id ref_id pdbx_PDB_id_code pdbx_strand_id pdbx_db_accession seq_align_beg seq_align_end db_align_beg db_align_end",
     "struct_ref_seq_dif": "align_id seq_num mon_id pdbx_seq_db_seq_num db_mon_id details",
+    "pdbx_struct_mod_residue": "label_asym_id label_seq_id label_comp_id auth_asym_id auth_seq_id auth_comp_id parent_comp_id",
 }
 
 
@@ -121,7 +122,7 @@ def projections(tile, container, atoms, by_id, selected, card_for):
                     if row["reference_position"] is not None
                 },
                 "construct": {
-                    "rule": RULE,
+                    "rule": chain.get("segment_rule", RULE),
                     "card_ref": card.pinned_ref(),
                     "reference_sha256": target["sequence_sha256"],
                     "sequence_version": target["sequence_version"],

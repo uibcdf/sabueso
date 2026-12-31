@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Split references and targeted ligand readings
+
+Run the [2V5B tests](../tests/core/test_card_find_in_offline.py) with
+construct comparison and molecular query tests when changing the native
+axis. Check the complete model, exact fragment, conflicting declarations
+and reopening. For ligand changes run the assay, profile, report, site
+and placement tests. Check source text and units on both tables, including
+excluded rows, and agreement across native copies.
+
+For the large target and the separate recurrence evaluation, verify the
+[shared inputs](README.md#shared-development-data) and follow the
+[TTR replay](TTR_LIGANDS_20261229.md#reproduce-the-comparison) and
+[ProtCID check](pending_proposals/protcid.md#tim-chain-cluster-replay).
+The TTR control compares the focused result with both the full Deck and
+its retained Card. The ProtCID check uses only the pinned TIM download.
+
 ## PyUnitWizard adoption
 
 Use the [quantity tests](../tests/core/test_quantities_offline.py)

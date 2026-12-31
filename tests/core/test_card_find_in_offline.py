@@ -127,6 +127,78 @@ def test_2v5b_requires_consistent_accession_coverage(
         "target_correspondence_unverified",
         [],
     )
+    conflicting = sab.get_deck(
+        "2V5B", rcsb_client=client, uniprot_client=uniprot.FixtureUniProtClient(DATA)
+    )
+    rows = conflicting.proteins.site_table(
+        molecular_system=model,
+        coordinate_source=ALTERNATIVES / "coordinates/2v5b.bcif.gz",
+    )
+    assert not rows.placements()
+
+
+def test_2v5b_common_segments_and_fragment_reopen(alternative_assemblies, tmp_path):
+    import molsysmt as msm
+
+    deck, model, _ = alternative_assemblies
+    source = ALTERNATIVES / "coordinates/2v5b.bcif.gz"
+    report = deck.cards[0].compare_constructs(
+        deck.tile(), molecular_system=model, coordinate_source=source
+    )
+    (chain,) = report["chains"]
+    assert chain["segment_rule"] == "deposited_common_segments@1"
+    assert chain["graph_alignment_status"] == "different_spans"
+    assert chain["unmapped_reference_ranges"] == [[69, 83]]
+    assert chain["unmapped_construct_ranges"] == [[69, 76]]
+    assert chain["coordinates"]["unobserved_reference_ranges"] == [[1, 2], [16, 20]]
+    assert all(
+        row["reference_position"] is None
+        for row in chain["coordinates"]["groups"]
+        if 69 <= row["construct_position"] <= 76
+    )
+    assert {
+        fact["field_path"]
+        for fact in report["source_assertions"]
+        if fact["id"] in chain["source_assertion_ids"]
+    } >= {"pdb_entry.struct_ref_seq", "pdb_entry.pdbx_struct_mod_residue"}
+    saved = tmp_path / "2v5b.jsonl"
+    deck.to_jsonl(saved)
+    reopened = type(deck).from_jsonl(saved)
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    for system, expected in (
+        (model, [9, 11, 81, 153]),
+        (
+            msm.extract(model, element="group", selection=list(range(79, 84))),
+            [None, None, 2, None],
+        ),
+    ):
+        options = dict(molecular_system=system, coordinate_source=source)
+        points = deck.proteins.site_table(**options).placements()
+        assert reopened.proteins.site_table(**options).placements() == points
+        assert [row["residue_label"] for row in points] == ["N12", "K14", "H96", "E168"]
+        assert [row["group_index"] for row in points] == expected
+        assert [row["status"] for row in points] == [
+            "placed" if i is not None else "outside_fragment" for i in expected
+        ]
+        assert all(row["rule"] == chain["segment_rule"] for row in points)
+        assert all(
+            row["construct_assertion_ids"] and row["card_assertion_ids"]
+            for row in points
+        )
+        groups = [i for i in expected if i is not None]
+        assert msm.get(system, element="group", selection=groups, group_name=True) == (
+            ["ASN", "LYS", "HIS", "GLU"] if system is model else ["HIS"]
+        )
+    # The original contains alternate sites at group 84. Exclude any fragment
+    # that would require a choice between the retained conformations.
+    fragment = msm.extract(model, element="group", selection=list(range(80, 85)))
+    rejected = deck.proteins.site_table(
+        molecular_system=fragment, coordinate_source=source
+    )
+    assert not rejected.placements()
+    assert rejected.explain()["inputs"][0]["native"]["coordinate_status"] == (
+        "unsupported_fragment_alternate_locations"
+    )
 
 
 def test_copy_only_ranges_cannot_place_residues(alternative_assemblies):

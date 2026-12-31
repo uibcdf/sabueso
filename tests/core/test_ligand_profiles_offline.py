@@ -239,6 +239,26 @@ def test_profile_table_keeps_all_observations_and_site_only_ligands(reading):
     assert original.units == units
 
 
+def test_single_ligand_selection_flattens_only_the_matching_profile(
+    reading, monkeypatch
+):
+    from sabueso.core import ligand_profile_table as module
+
+    full = sab.ligand_profile_table(reading)
+    expected = [r for r in full if r["ligand_ref"] == full[0]["ligand_ref"]]
+    calls = []
+    original = module._profile
+
+    def count(profile):
+        calls.append(profile["ligand_ref"])
+        return original(profile)
+
+    monkeypatch.setattr(module, "_profile", count)
+    selected = sab.ligand_profile_table(reading, ligand_ref=full[0]["ligand_ref"])
+    assert selected == expected
+    assert calls == [full[0]["ligand_ref"]]
+
+
 def test_compact_reading_and_explanation_keep_the_original_scope(tc, chosen, reading):
     pins = tc.pinned_ref(), chosen.snapshot_id()
     rows = sab.ligand_profile_table(reading, ligand_ref=CCD)

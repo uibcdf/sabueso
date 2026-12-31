@@ -101,13 +101,40 @@ interactions on their own.
 On the full capture, the two tables returned matching review fields
 for all 3,052 relationship IDs, including after reopening. The 2,374
 ChEMBL rows have text. The 678 BindingDB rows have none in this route.
-One discrepancy arose in 534 rows with a numeric source reading outside
-the supported concentration and percentage conversions. The tested-form
-table records a measured number and the profile table reports the unit
-limitation. In either review, `source_readout` retains the source text,
-`value` is unset and `result_status` is `unsupported_unit`. Examples
+The December 31 replay checked both tables by relationship ID. All
+3,052 rows agree on the reported number, unit, source text, result
+status and citation. For 534 numeric readings outside the supported
+conversions, both tables report `unsupported_unit`. The example checks
+each number and unit against the original activity assertion. These
 include 45 free energy readings in kcal/mol and 288 activity indices
-without a stated unit.
+without a stated unit. The review keeps `reported_value`,
+`reported_unit` and `source_readout` with an empty normalized value.
+
+## Read only the tafamidis profiles
+
+With the protein Card already available, the example replays one
+UniChem lookup for `bindingdb:50197883`. That record links the tested
+form to `chembl:CHEMBL2103837` and `pdb.ligand:3MI`. The original
+ChEMBL and CCD requests used batches. This single request supplies
+one identity assertion. The full Deck supplies three.
+
+```python
+with archive.replaying():
+    chosen = sab.ligand_deck(
+        card, structure_ligands=None, ligand_refs="bindingdb:50197883"
+    )
+kd = card.ligand_profile_table(
+    ligand_deck=chosen, ligand_ref="pdb.ligand:3MI", category="assay", endpoint="Kd"
+)
+```
+
+All 30 rows retain the same assay and site statements, citations and
+comparison context. The profile indices and coverage describe the
+selected Deck. When the full Deck is available, filter it by the
+anchored Card ID to preserve its original pin and all three identity
+assertions without a new request. The example verifies both routes.
+The two 3TCT instances reopen from one source assertion using the
+individual ligand asym IDs C and D.
 
 ## Identity checks exposed by the replay
 

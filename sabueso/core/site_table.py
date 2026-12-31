@@ -237,11 +237,32 @@ def _rows(answers, site, position, ligand_ref, *, by_input):
                 continue
             if ligand_ref and first["site_ligand_ref"] != ligand_ref:
                 continue
+            # One deposit assertion can support several distinct ligand copies.
+            # Retain its exact reference alongside the instance's asym_id.
+            source_ref = None
+            if (
+                first["kind"] == "instance"
+                and first["support_status"] == "supported"
+                and first["contact_status"] == "verified"
+                and observation["asym_id"]
+                and len(first["source_assertion_ids"]) == 1
+                and any(
+                    s.capture_ref == original.subject_ref
+                    and s.assertion_id == first["source_assertion_ids"][0]
+                    and index in s.item_indices
+                    for s in original.sources
+                )
+            ):
+                source_ref = (
+                    f"{original.subject_ref}#{first['source_assertion_ids'][0]}"
+                )
             for (i, answer), item in zip(indexed, copies, strict=True):
                 if item.get("placements"):
                     by_input[i].append(_copy(i, answer, item, observation, index))
             yield {
                 "site_index": index,
+                "source_ref": source_ref,
+                "relationship_id": first.get("relationship_id"),
                 **observation,
                 **_native(copies),
                 **context,

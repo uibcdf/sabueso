@@ -78,6 +78,23 @@ def find(report, record):
     return item
 
 
+def test_one_report_uses_one_pin_and_a_new_read_checks_the_card_again(tc, monkeypatch):
+    card = Card.from_dict(tc.to_dict())
+    original = card.pinned_ref
+    pins = []
+
+    def count():
+        pins.append(original())
+        return pins[-1]
+
+    monkeypatch.setattr(card, "pinned_ref", count)
+    report = card.ligand_report()
+    assert pins == [report["card_ref"]]
+    card.meta["review_note"] = "changed"
+    assert card.ligand_report()["card_ref"] != report["card_ref"]
+    assert len(pins) == 2
+
+
 def test_plan_only_the_affinity_comparison_and_recheck_without_other_assays(tc):
     from unittest.mock import Mock
 

@@ -14,12 +14,76 @@ from sabueso.tools.db._rcsb_entry import REVISION_MISMATCH
 from .assembly_candidates import _describe_entry
 from .assembly_requests import budget
 from .construct_reference import reference
-from .construct_segments import Unsupported, compare, observations
+from .construct_segments import Unsupported, _spans, compare, observations
 from .errors import ArgumentError
 from .snapshot import canonical_json, digest
 from .source_assertion_store import make_source_assertion
 
 RULE = "deposited_construct_correspondence@1"
+SEGMENT_RULE = "deposited_common_segments@1"
+
+
+def _common_segments(
+    chain, data, ref, local, graph, query, sequence, alignments, cited
+):
+    """Verify only the shared UniProt spans around a separately declared PDB segment."""
+    from .molecular_query_native import _accession_coverage
+
+    author = chain["auth_asym_ids"][0]
+    if (
+        local.get("db_name") != "PDB"
+        or local.get("pdbx_db_accession") != data.entry
+        or not local.get("id")
+        or data.references[local.get("id")] != 1
+        or ref.get("pdbx_seq_one_letter_code")
+        or ref.get("pdbx_align_begin")
+        or len(graph["regions"]) != 1
+        or len(chain["graph_alignments"]) != 1
+    ):
+        raise Unsupported("multiple_reference_rows", "ambiguous")
+    other = cited("struct_ref_seq", (local["id"], author))
+    chain["local_alignments"] = other
+    if not other or any(
+        row.get("pdbx_db_accession") != data.entry
+        or row.get("pdbx_PDB_id_code") != data.entry
+        or data.alignments[row.get("align_id")] != 1
+        or row.get("align_id") in data.changes
+        for row in other
+    ):
+        raise Unsupported("unverified_local_segment")
+    spans = _spans(alignments, len(query), len(sequence))
+    middle = _spans(other, len(query), len(query))
+    if any(right - left != end - start for left, right, start, end, _ in middle):
+        raise Unsupported("local_segment_length_mismatch", "conflicting")
+    covered = sorted((left, right) for left, right, *_ in spans + middle)
+    if (
+        covered[0][0] != 1
+        or covered[-1][1] != len(query)
+        or any(a[1] + 1 != b[0] for a, b in zip(covered, covered[1:]))
+    ):
+        raise Unsupported("local_segment_coverage_mismatch", "conflicting")
+    regions = graph["regions"].get(ref["pdbx_db_accession"], [])
+    shared = [(left, start, right - left + 1) for left, right, start, *_ in spans]
+    alignment = chain["graph_alignments"][0]
+    if (
+        alignment.get("reference_database_name") != "UniProt"
+        or alignment.get("reference_database_accession") != ref["pdbx_db_accession"]
+        or not _accession_coverage(shared, regions, alignment.get("aligned_regions"))
+    ):
+        raise Unsupported("deposited_span_disagrees", "conflicting")
+    if any(
+        q + length - 1 > len(query) or r + length - 1 > len(sequence)
+        for q, r, length in regions
+    ):
+        raise Unsupported("graph_span_out_of_bounds", "conflicting")
+    result, positions = compare(query, sequence, alignments, [])
+    chain["reference_interval"] = {
+        "rule": SEGMENT_RULE,
+        "scope": "verified_segments",
+        "ranges": [row["reference"] for row in result["segments"]],
+    }
+    chain["segment_rule"] = SEGMENT_RULE
+    return result, positions
 
 
 def _unique(rows, name):
@@ -110,7 +174,13 @@ def _verify(chain, entity, data, target, sequence):
     if not graph["sequence"] or "".join(graph["sequence"].split()) != query:
         raise Unsupported("construct_sequence_disagrees", "conflicting")
 
-    ref = _unique(cited("struct_ref", number), "reference_rows")
+    refs = cited("struct_ref", number)
+    local = None
+    if not is_refseq and len(refs) == 2:
+        ref = _unique([r for r in refs if r.get("db_name") == "UNP"], "reference_rows")
+        local = next(r for r in refs if r is not ref)
+    else:
+        ref = _unique(refs, "reference_rows")
     accession = ref.get("pdbx_db_accession")
     chain["deposited_reference"] = {
         "database": ref.get("db_name"),
@@ -149,8 +219,10 @@ def _verify(chain, entity, data, target, sequence):
         and str(target["sequence_version"]) != stated_version
     ):
         raise Unsupported("reference_version_mismatch", "conflicting")
-    interval = _reference_interval(ref, sequence, alignments, is_refseq)
-    chain["reference_interval"] = interval
+    if local is None:
+        chain["reference_interval"] = _reference_interval(
+            ref, sequence, alignments, is_refseq
+        )
     changes = []
     if data.claims_by_author[author] - ids:
         raise Unsupported("unbound_chain_difference", "conflicting")
@@ -165,7 +237,14 @@ def _verify(chain, entity, data, target, sequence):
                 raise Unsupported("unbound_difference", "conflicting")
             changes.append(claim["asserted_value"])
             chain["source_assertion_ids"].append(item["source_assertion_id"])
-    result, positions = compare(query, sequence, alignments, changes)
+    if local is None:
+        result, positions = compare(query, sequence, alignments, changes)
+    else:
+        if changes:
+            raise Unsupported("unsupported_segment_differences")
+        result, positions = _common_segments(
+            chain, data, ref, local, graph, query, sequence, alignments, cited
+        )
     graph_spans = graph["regions"].get(accession, [])
     segments = [
         (
@@ -175,7 +254,7 @@ def _verify(chain, entity, data, target, sequence):
         )
         for row in result["segments"]
     ]
-    partial = interval["scope"] == "partial"
+    partial = chain["reference_interval"]["scope"] == "partial"
     if partial and not graph_spans:
         raise Unsupported("missing_partial_graph_alignment")
     if partial and graph_spans != segments:
@@ -191,14 +270,18 @@ def _verify(chain, entity, data, target, sequence):
         **result,
         basis="mmdb_taxon_locus_and_full_reference"
         if is_refseq
+        else "uniprot_accession_and_common_segments"
+        if local is not None
         else "uniprot_accession_and_reference_interval"
         if partial
         else "uniprot_accession_and_full_reference",
     )
     try:
-        chain["scheme"] = observations(
-            cited("pdbx_poly_seq_scheme", label), query, positions, author
+        scheme = cited("pdbx_poly_seq_scheme", label)
+        modifications = (
+            cited("pdbx_struct_mod_residue", label) if local is not None else ()
         )
+        chain["scheme"] = observations(scheme, query, positions, author, modifications)
     except Unsupported as exc:
         chain["scheme"] = {"status": exc.status, "reason": exc.reason}
     return positions
@@ -236,6 +319,7 @@ class _Declarations:
             "struct_ref": "entity_id",
             "struct_ref_seq": "ref_id",
             "pdbx_poly_seq_scheme": "asym_id",
+            "pdbx_struct_mod_residue": "label_asym_id",
         }
         for category, key in keys.items():
             grouped = defaultdict(list)

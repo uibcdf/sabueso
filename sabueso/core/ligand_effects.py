@@ -6,7 +6,7 @@ from sabueso.mappings.chembl import map_bioactivities
 from sabueso.mappings.pdbe_kb import map_ligand_sites
 
 from .entities import _subject_ref
-from .ligand_assay import chembl_assay_matches
+from .ligand_assay import chembl_assay_matches, result_status
 from .ligand_report import _original
 from .ligand_site_scope import equal
 
@@ -123,9 +123,7 @@ def _chembl_context(card, measurement):
                 "relation": measurement["relation"],
                 "value": measurement["normalized"],
                 "upper_value": measurement["normalized_upper"],
-                "status": measurement["result_status"]
-                if measurement["normalized"] is not None or measurement["value"] is None
-                else "unsupported_unit",
+                "status": result_status(measurement),
                 "reported_unit": fields["measurement"]["units"],
                 "comment": fields["measurement"]["activity_comment"],
                 "text_value": fields["measurement"]["text_value"],

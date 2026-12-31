@@ -25,8 +25,8 @@ def validate_rule(value):
     )
 
 
-def derivation(card, *related_pins, rule=RULE):
-    pins = (card.pinned_ref(), *related_pins) if card.id else related_pins
+def derivation(card, *related_pins, rule=RULE, _pin=None):
+    pins = (_pin or card.pinned_ref(), *related_pins) if card.id else related_pins
     return make_derivation(
         rule,
         inputs=list(pins),
@@ -167,17 +167,17 @@ def _unsupported_qualifiers(relationship, supported):
                 yield (*path, index), row
 
 
-def declarations_by_component(card, *, rule=RULE):
+def declarations_by_component(card, *, rule=RULE, _pin=None):
     """Index admitted declarations by exact CCD component and structure."""
     if rule == INSTANCE_RULE:
         from . import ligand_investigation_v2
 
-        return ligand_investigation_v2.declarations_by_component(card)
+        return ligand_investigation_v2.declarations_by_component(card, _pin=_pin)
     groups = defaultdict(lambda: defaultdict(list))
     relationships = tuple(_structure_relationships(card))
     if not relationships:
         return groups
-    pin = card.pinned_ref()
+    pin = _pin or card.pinned_ref()
     for relationship in relationships:
         structure = relationship["object_ref"]
         supported = set()

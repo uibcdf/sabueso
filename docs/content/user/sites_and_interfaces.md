@@ -568,6 +568,37 @@ at the same offset. Inspect `dimer.binding["accession_coverage"]["A"]` for
 both declarations. The `molecule_only` scope supports counting copies.
 Locating a canonical residue requires its own coordinate correspondence.
 
+### Locate 2V5B sites across two reference intervals
+
+Use the original BinaryCIF for both the whole model and the fragment.
+The example uses the archived revision 1.5. Keep the file available
+when reopening the Deck.
+
+```python
+source = "2v5b.bcif.gz"
+model = msm.convert(source)
+deck = sab.get_deck("2V5B")
+fragment = msm.extract(model, element="group", selection=list(range(79, 84)))
+for system in (model, fragment):
+    table = deck.proteins.site_table(molecular_system=system, coordinate_source=source)
+    for row in table.placements():
+        print(row["residue_label"], row["status"], row["group_index"])
+```
+
+The deposited UniProt intervals 1–68 and 84–251 fit the RCSB intervals
+1–71 and 80–251 at the same offsets. The deposited sequence and the
+Card agree within the shorter intervals. The separate PDB segment at
+construct positions 69–76 leaves reference positions 69–83 unmapped.
+The deposited modification identifies CYS as the parent of CSO.
+Positions 1–2 and 16–20 lack coordinates. Of the 236 shared positions,
+229 have observed groups.
+
+The full model gives zero-based groups 9, 11, 81 and 153 for N12, K14,
+H96 and E168. The fragment gives H96 at local group 2 and marks the
+other three sites `outside_fragment`. A fragment containing alternate
+locations remains unresolved. Use `row["construct_assertion_ids"]` and
+`row["card_assertion_ids"]` to inspect the two sets of declarations.
+
 ### Compare local sequences when the origin is unknown
 
 See [locating binding sites in an extracted fragment](#locate-binding-sites-in-an-extracted-fragment)

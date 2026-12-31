@@ -189,16 +189,32 @@ def compare(query, reference, alignments, differences):
     }, positions
 
 
-def observations(rows, query, positions, author):
+def observations(rows, query, positions, author, modifications=()):
     """Read the per-chain coordinate declaration independently of the alignment."""
     labels = {}
+    parents = {}
+    for row in modifications:
+        index = _number(row.get("label_seq_id"), len(query))
+        if index in parents or row.get("auth_asym_id") != author:
+            raise Unsupported("ambiguous_modified_residue", "ambiguous")
+        parents[index] = row
     for row in rows:
         index = _number(row.get("seq_id"), len(query))
         if index in labels:
             raise Unsupported("ambiguous_coordinate_scheme", "ambiguous")
+        code = row.get("mon_id")
+        if index in parents:
+            mod = parents[index]
+            if (
+                mod.get("label_comp_id") != code
+                or mod.get("auth_comp_id") != row.get("auth_mon_id")
+                or mod.get("auth_seq_id") != row.get("auth_seq_num")
+            ):
+                raise Unsupported("modified_residue_disagrees", "conflicting")
+            code = mod.get("parent_comp_id")
         if (
             row.get("pdb_strand_id") != author
-            or _THREE_TO_ONE.get(row.get("mon_id")) != query[index - 1]
+            or _THREE_TO_ONE.get(code) != query[index - 1]
         ):
             raise Unsupported("scheme_disagrees", "conflicting")
         labels[index] = row

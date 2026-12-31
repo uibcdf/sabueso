@@ -303,14 +303,21 @@ def _site_status(item, coverage):
     return "not_linked" if state == "known" else state
 
 
-def ligand_report(card, deck):
+def ligand_report(card, deck, *, _pin=None):
     """Combine retained observations on one protein, without acquiring related Cards."""
     digest_ligand_deck(deck)
     if card.meta.get("entity_type") != "protein":
         raise ArgumentError(
             "A ligand report requires a protein Card.", argument="protein_card"
         )
-    sites = card.ligand_sites()
+    from .ligand_investigation import RULE as INVESTIGATION_RULE
+    from .ligand_sites import ligand_sites_view
+
+    # Use the capture's pin only within this reading. Cards are mutable.
+    pin = _pin or card.pinned_ref()
+    sites = ligand_sites_view(
+        card, investigation_flag_rule=INVESTIGATION_RULE, _pin=pin
+    )
     bio = card.bioactivities()
     relationships = {r["id"]: r for r in card.relationships()}
     coverage = [r for r in card.knowledge_state()["rows"] if r["area"] in _AREAS]
@@ -424,7 +431,7 @@ def ligand_report(card, deck):
             if extra
             else RULE,
             **extra,
-            "card_ref": card.pinned_ref(),
+            "card_ref": pin,
             "ligand_deck_snapshot": deck.snapshot_id() if deck is not None else None,
             "identity_sources": [
                 outcome

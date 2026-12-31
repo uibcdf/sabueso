@@ -394,7 +394,9 @@ def _fragment_groups(scope, system, original, atoms, parent_atoms):
         system, element="atom", atom_type=True
     ) != msm.get(expected, element="atom", atom_type=True):
         return None, "coordinate_atom_scope_mismatch"
-    if any(msm.get(system, element="atom", alternate_location=True) or []):
+    if any(msm.get(system, element="atom", alternate_location=True) or []) or any(
+        msm.get(expected, element="atom", alternate_location=True) or []
+    ):
         return None, "unsupported_fragment_alternate_locations"
     if not _same_positions(msm, system, expected):
         return None, "coordinate_positions_mismatch"
@@ -473,7 +475,7 @@ def _archive_bindings(
     different_topology = original is not system and topology_signature(
         msm, original, molecule_topology(msm, original)
     ) != topology_signature(msm, system, scope.topology)
-    if different_topology and (not allow_fragment or alternate):
+    if different_topology and not allow_fragment:
         return {}, "coordinate_topology_mismatch"
     native = _atom_scope(msm, system)
     original_atoms = native if original is system else _atom_scope(msm, original)
@@ -500,8 +502,15 @@ def _archive_bindings(
             if field != "atom_id"
         ):
             return {}, "coordinate_atom_scope_mismatch"
+        # A fragment has already been checked against the default extraction.
+        # Verify the complete parent inventory, including sites outside it.
         reason = check_active_observations(
-            msm, system, original, native["atom_id"], original_atoms["atom_id"], by_id
+            msm,
+            original if fragment is not None else system,
+            original,
+            native["atom_id"],
+            original_atoms["atom_id"],
+            by_id,
         )
         if reason is not None:
             return {}, reason

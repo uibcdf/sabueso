@@ -382,7 +382,14 @@ def test_review_retains_source_text_for_unsupported_measurements(unit):
         {"standard_type": "deltaG", "standard_value": "-3.450", "standard_units": unit}
     )
     for rows in (card.ligand_table(), card.ligand_profile_table(category="assay")):
+        (row,) = rows
+        assert row["result_status"] == "unsupported_unit"
+        assert row["reported_value"] == -3.45 and row["reported_unit"] == unit
+        assert row["pubmed"] and row["activity_assertion_id"]
+        assert row["source_readout"] in repr(rows)
         (reading,) = rows.review_assays()
+        assert reading["reported_value"] == row["reported_value"]
+        assert reading["reported_unit"] == unit
         assert reading["value"] is None
         assert reading["result_status"] == "unsupported_unit"
         assert reading["source_readout"] == "= -3.450 " + (unit or "(unit unspecified)")

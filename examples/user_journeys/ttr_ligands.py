@@ -25,6 +25,121 @@ def capture():
     return card, deck
 
 
+def focused(card, archive):
+    """Use the retained source-31 lookup, which explicitly identifies all three records."""
+    with archive.replaying():
+        result = sab.ligand_deck(
+            card, structure_ligands=None, ligand_refs="bindingdb:50197883"
+        )
+    (molecule,) = result.cards
+    refs = {r["subject_ref"] for r in molecule.relationships("same_as")}
+    if not {LIGAND, "chembl:CHEMBL2103837", "bindingdb:50197883"} <= refs:
+        raise ValueError("The captured UniChem record lacks a required identifier.")
+    return result
+
+
+def verify_focused(card, full, selected):
+    """Compare the scientific rows while preserving each Deck's own provenance."""
+    options = dict(ligand_ref=LIGAND, category="assay", endpoint="Kd")
+    baseline = card.ligand_profile_table(ligand_deck=full, **options)
+    reading = card.get(ligand_profiles=True, ligand_deck=selected, output="both")
+    rows = sab.ligand_profile_table(reading, **options)
+    if len(rows) != 30 or len(baseline) != len(rows):
+        raise ValueError("Expected 30 Kd records across both providers.")
+    # The selected reading has its own membership, coverage and profile indices.
+    context = {
+        "profile_index",
+        "ligand_deck_snapshot",
+        "reading_status",
+        "reading_reason",
+        "identity_assertion_ids",
+    }
+    for expected, actual in zip(baseline, rows, strict=True):
+        # A single UniChem lookup supports all three identifiers. The full
+        # Deck also supplies independent ChEMBL and CCD identity statements.
+        support = set(actual["identity_assertion_ids"].split("; "))
+        if not actual["identity_assertion_ids"] or not support <= set(
+            expected["identity_assertion_ids"].split("; ")
+        ):
+            raise ValueError("The identity support was not retained in the full Deck.")
+        if any(expected[k] != actual[k] for k in expected.keys() - context):
+            raise ValueError(f"Different assay context for {actual['relationship_id']}")
+        if not actual["activity_assertion_id"] or not actual["source_assertion_ids"]:
+            raise ValueError("The focused reading lost source support.")
+    if baseline.explain()["assay_context"] != rows.explain()["assay_context"]:
+        raise ValueError("Different assay comparison.")
+    # For an exact local reading, keep the complete original Card.
+    anchor = rows[0]["anchors"]
+    retained = full.filter(lambda c: c.id == f"sabueso:small_molecule:{anchor}")
+    (molecule,) = retained.cards
+    if molecule.pinned_ref() != next(
+        c.pinned_ref() for c in full.cards if c.id == molecule.id
+    ):
+        raise ValueError("The retained molecular Card changed.")
+    local = card.ligand_profile_table(ligand_deck=retained, **options)
+    if len(local) != len(baseline) or any(
+        a["identity_assertion_ids"] != b["identity_assertion_ids"]
+        or any(a[k] != b[k] for k in a.keys() - context)
+        for a, b in zip(baseline, local, strict=True)
+    ):
+        raise ValueError("The retained Card failed to reproduce the original evidence.")
+    return rows
+
+
+def verify_readouts(card, deck):
+    """Match source numbers and interpretation by relationship, including raw units."""
+    tested = card.ligand_table(ligand_deck=deck)
+    profiles = card.ligand_profile_table(ligand_deck=deck, category="assay")
+    by_id = {r["relationship_id"]: r for r in profiles}
+    if len(by_id) != len(profiles) or len(tested) != len(by_id):
+        raise ValueError("The assay tables disagree on membership.")
+    counts = Counter()
+    for row in tested:
+        other = by_id.pop(row["relationship_id"])
+        for key in (
+            "source_readout",
+            "reported_value",
+            "reported_unit",
+            "result_status",
+            "source_assertion_ids",
+            "pubmed",
+            "activity_assertion_id",
+        ):
+            if row[key] != other[key]:
+                raise ValueError(f"Different {key} for {row['relationship_id']}")
+        if row["result_status"] == "unsupported_unit":
+            if row["normalized"] is not None or other["value"] is not None:
+                raise ValueError("An unconverted assay acquired a normalized value.")
+            counts[row["type"], row["reported_unit"]] += 1
+            fact = card.source_assertion_store.get(row["activity_assertion_id"])
+            raw = fact["asserted_value"]["activity"]
+            if (
+                float(raw["standard_value"]) != row["reported_value"]
+                or raw.get("standard_units") != row["reported_unit"]
+            ):
+                raise ValueError("The reported number differs from the source.")
+    return counts
+
+
+def verify_instances(store, pin):
+    """A source assertion plus a component and asym ID locates one contact set."""
+    card = store.load(pin)
+    rows = card.site_table(ligand_ref=LIGAND)
+    sites = card.get(reported_sites=True, output="both")
+    instances = [r for r in rows if r["kind"] == "instance"]
+    if {r["asym_id"] for r in instances} != {"C", "D"} or len(instances) != 2:
+        raise ValueError("Expected two separate deposited instances.")
+    for row in instances:
+        fact = store.source_assertion(row["source_ref"])
+        if fact["source"]["record_id"] != "3TCT":
+            raise ValueError("Unexpected instance source.")
+        site = sites.value[row["site_index"]]
+        if site["ligand"]["asym_id"] != row["asym_id"] or not site["residues"]:
+            raise ValueError("The instance locator did not recover the contacts.")
+        print("3TCT", row["asym_id"], site["positions"], row["source_ref"])
+    return instances
+
+
 def review(card, deck):
     profiles = card.get(ligand_profiles=True, ligand_deck=deck, output="both")
     assays = sab.ligand_profile_table(profiles, category="assay")
@@ -105,7 +220,8 @@ def main():
         with archive.replaying():
             card, deck = capture()
         store = sab.KnowledgeStore(path / "reading.sqlite")
-        reopened = store.load(store.save(card))
+        pin = store.save(card)
+        reopened = store.load(pin)
         ligands = store.load_deck(store.save_deck(deck, "ligands"))
         if (
             card.pinned_ref() != reopened.pinned_ref()
@@ -113,6 +229,10 @@ def main():
         ):
             raise ValueError("The protein or ligand collection changed on reopening.")
         review(reopened, ligands)
+        verify_instances(store, pin)
+        print("Unconverted source readings", verify_readouts(reopened, ligands))
+        selected = focused(reopened, archive)
+        print("Focused Kd rows", len(verify_focused(reopened, ligands, selected)))
 
 
 if __name__ == "__main__":

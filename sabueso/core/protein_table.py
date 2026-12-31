@@ -124,6 +124,8 @@ def _columns(name, rows):
     if name == "ligand_profiles" and any(not r.get("molecule_ref") for r in rows):
         fields.insert(2, "ligand_ref")
     if name in {"ligand_profiles", "ligand_site_links"}:
+        if any(r.get("result_status") == "unsupported_unit" for r in rows):
+            fields.insert(fields.index("result_status"), "source_readout")
         fields.extend(("assay_variant", "assay", "pubmed"))
         if any(r.get("pubmed") and r.get("pubmed_supported") is False for r in rows):
             fields.append("pubmed_supported")

@@ -1,5 +1,28 @@
 # Sabueso — Decision Log
 
+## Keep deposited site instances on the protein Card (2026-12-31)
+
+The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)
+recovers an exact assertion and the ligand instance within that record.
+The 1SUX and 3TCT examples lack an independent source site identifier.
+The two 3TCT copies even share the same assertion and position list.
+Keep the copy, relationship and reading index together. Revisit a
+BindingSiteTile under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23)
+when a provider supplies a stable site record with its own participant
+scope and numbering.
+
+## Verify only common deposited segments (2026-12-31)
+
+For a split UniProt reference with a separately declared PDB segment,
+use `deposited_common_segments@1` when both declarations cover the
+construct without overlap, the deposited UniProt intervals fit their
+RCSB counterparts at identical offsets and the letters match the Card.
+Keep both sets of spans and leave the intervening reference gap unmapped.
+Check the deposited parent of a modified residue against its chain and
+coordinate declaration. A verified fragment must match the parent
+extraction exactly and exclude alternate locations. See
+[#128](https://git.uibcdf.org/MolI/sabueso/issues/128).
+
 ## Require PyUnitWizard 0.29.8 or later (2026-12-30)
 
 Adopt the [provider minimum](https://git.uibcdf.org/MolI/pyunitwizard/src/commit/0185077ff7654830a2f58be71b4d999e76f034a1/standards/PYUNITWIZARD_GUIDE.md#client-version-and-data-checks)

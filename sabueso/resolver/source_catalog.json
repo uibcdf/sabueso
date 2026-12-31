@@ -3201,7 +3201,7 @@
    "description": "Recurrence of chain and domain interfaces across PDB entries and crystal forms.",
    "access": "Group-specific cluster metadata via the Dunbrack download API.",
    "licence": "Separate reuse terms for cluster data remain unverified.",
-   "note": "The TIM chain-cluster probes returned HTTP 522 from Ixtlilton. Coverage of 1TCD is unknown. Check an original table and distinguish PDB entries, crystal forms and interfaces before adoption.",
+   "note": "The 2026-12-31 TIM chain-cluster download includes two 1TCD interfaces in different clusters. An internal replay verified the entry and crystal-form counts for all 75 clusters. Confirm data terms before distribution.",
    "links": [
     "https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/pending_proposals/protcid.md",
     "https://dunbrack2.fccc.edu/protcid/Help/HelpDownload.aspx"

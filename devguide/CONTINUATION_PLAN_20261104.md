@@ -2,12 +2,18 @@
 
 ## Current priorities
 
-Updated 2026-12-29. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2026-12-31. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
 ### Consolidate the research workflow
+
+The [December 31 checks](CHECKPOINT.md#residue-placement-ligand-readings-and-recurrence-2026-12-31)
+cover 2V5B placements, unconverted TTR assays, deposited ligand copies,
+the focused tafamidis query and ProtCID recurrence. Keep the original
+identity support when narrowing a local Deck. The outstanding decisions
+concern independent reader observations and the terms for ProtCID data.
 
 The December 29 review under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23)
 prioritizes using the retained knowledge. Add a source or property when
@@ -228,9 +234,9 @@ The [1TCD EPPIC comparison](CHECKPOINT.md#eppic-and-pdbepisa-on-1tcd)
 checks candidate pairs in the asymmetric unit. The [residue comparison](CHECKPOINT.md#residue-correspondence-and-active-sites)
 uses a separate chain mapping and a verified UniProt Card. For a broader rule require
 verified transformations and independently supported residue axes.
-Resume the [ProtCID review](pending_proposals/protcid.md) with a real
-chain-cluster table and a data terms check. Count entries and distinct
-crystal forms separately. The [PPI3D control](pending_proposals/protcid.md#ppi3d-numbering-control)
+The [ProtCID review](pending_proposals/protcid.md#tim-chain-cluster-replay)
+verified the TIM chain-cluster table. Resolve the reuse terms before
+distribution. The [PPI3D control](pending_proposals/protcid.md#ppi3d-numbering-control)
 found inconsistent residue numbering between tables. Keep assignment
 unresolved until a provider clarification and an independent test.
 Track local contact areas in

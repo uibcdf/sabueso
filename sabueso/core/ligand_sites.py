@@ -222,7 +222,9 @@ def _chain_spans(instances):
     return spans if spans or instances and len(identified) == len(instances) else None
 
 
-def ligand_sites_view(card: Any, *, investigation_flag_rule=None) -> Dict[str, Any]:
+def ligand_sites_view(
+    card: Any, *, investigation_flag_rule=None, _pin=None
+) -> Dict[str, Any]:
     """Each ligand site of the card next to the card's annotated sites.
 
     Returns ``{"items", "curated_engagements", "annotated_sites", "classification"}``. Each item holds the
@@ -239,7 +241,7 @@ def ligand_sites_view(card: Any, *, investigation_flag_rule=None) -> Dict[str, A
     )
     declarations = (
         ligand_investigation.declarations_by_component(
-            card, rule=investigation_flag_rule
+            card, rule=investigation_flag_rule, _pin=_pin
         )
         if investigation_flag_rule
         else None
@@ -394,7 +396,7 @@ def ligand_sites_view(card: Any, *, investigation_flag_rule=None) -> Dict[str, A
         **(
             {
                 "investigation_flag_aggregation": ligand_investigation.derivation(
-                    card, rule=investigation_flag_rule
+                    card, rule=investigation_flag_rule, _pin=_pin
                 )
             }
             if investigation_flag_rule

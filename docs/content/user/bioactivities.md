@@ -538,6 +538,23 @@ Use `ligand_ref` for the exact record cited by the site, such as
 `identity_ref` can change when a ligand Deck supplies identity links.
 For assays on the tested form, use [ligand site links](#which-tested-ligands-have-a-reported-binding-site).
 
+For a verified deposited instance with one supporting assertion,
+`source_ref` locates that assertion in the knowledge store. Use
+`site_index` on the same reading to inspect the individual contacts.
+For example, after saving `rich` in `store` with `store.save(rich)`:
+
+```python
+for row in sab.site_table(answer, ligand_ref="pdb.ligand:BTS"):
+    if row["source_ref"]:
+        fact = store.source_assertion(row["source_ref"])
+        site = answer.value[row["site_index"]]
+        print(fact["source"]["record_id"], row["asym_id"], site["residues"])
+```
+
+The 1SUX BTS instance has asym ID J. The aggregate has no single
+instance locator. In 3TCT the tafamidis copies C and D share one
+assertion. Keep the ligand asym ID with the assertion reference.
+
 | Table columns | Scope |
 | --- | --- |
 | `positions`, `residue_labels` | Verified canonical positions and one-letter amino acid labels. Unplaced observations remain visible in the unfiltered reading. |
@@ -1386,6 +1403,14 @@ before counting quantified results. An undetermined result has no numeric
 value. A measured zero retains its quantity. Keep `relation`,
 `normalized_upper`, uncertainty and `test_concentration` with the reading.
 Convert concentrations and percentages separately.
+
+Both ligand tables and `review_assays()` expose `reported_value`,
+`reported_unit` and `source_readout`. For a numeric reading outside
+the supported conversions, `result_status` is `unsupported_unit`.
+An absent unit stays `None`. For example, a free energy of −8.1
+kcal/mol keeps its number, unit and citation. The normalized quantity
+is empty. Use `normalized` in the tested-form table and `value` in
+the profile table or assay review for the converted result.
 
 `site_positions` lists the distinct reference positions across linked
 sites. The detailed answer keeps the individual sites and their citations.

@@ -155,6 +155,18 @@ def test_tc_reuses_original_observations_and_keeps_independent_site_definitions(
     reopened = store.load(store.save(card))
     assert reopened.proteins.reported_sites(output="both") == answer
     assert reopened.site_table() == rows
+    aggregate, instance = reopened.site_table(ligand_ref=BTS)
+    assert aggregate["source_ref"] is None
+    assert (
+        instance["source_ref"]
+        == f"{card.pinned_ref()}#{instance['source_assertion_ids']}"
+    )
+    fact = store.source_assertion(instance["source_ref"])
+    assert fact["source"]["record_id"] == "1SUX"
+    assert (
+        instance["relationship_id"]
+        == answer.value[instance["site_index"]]["relationship_id"]
+    )
     assert (
         reopened.prune(
             reported_sites=True, structures=True, family_sites=True

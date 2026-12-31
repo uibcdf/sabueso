@@ -12,10 +12,6 @@ RULE = "assay_description_review@1"
 def _observation(index, row):
     """Both projections already carry normalized quantities and exact source links."""
     value = row.get("normalized", row["value"])
-    status = row["result_status"]
-    # The tested-form table also carries an unconverted number in value.
-    if value is None and row["value"] is not None:
-        status = "unsupported_unit"
     return {
         "row_index": index,
         **{
@@ -37,6 +33,8 @@ def _observation(index, row):
                 "activity_id",
                 "relation",
                 "source_readout",
+                "reported_value",
+                "reported_unit",
                 "activity_time",
                 "activity_time_status",
                 "test_concentration",
@@ -53,7 +51,7 @@ def _observation(index, row):
         },
         "endpoint": row.get("type", row.get("endpoint")),
         "value": value,
-        "result_status": status,
+        "result_status": row["result_status"],
         "upper_value": row.get("normalized_upper", row.get("upper_value")),
         "compared_assay": None,
         "marked_description": None,

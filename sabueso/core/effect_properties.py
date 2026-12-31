@@ -89,7 +89,7 @@ class EffectReadings:
 
     def report(self, card, pin, key):
         if pin not in self._ligands:
-            self._ligands[pin] = ligand_report(card, self.deck)
+            self._ligands[pin] = ligand_report(card, self.deck, _pin=pin)
         if key in LIGANDS or key in SITES:
             return self._ligands[pin]
         if key == "functional_effects":

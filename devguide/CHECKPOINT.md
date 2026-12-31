@@ -1,5 +1,28 @@
 # Sabueso — Checkpoint
 
+## Residue placement, ligand readings and recurrence (2026-12-31)
+
+1. [2V5B](../docs/content/user/sites_and_interfaces.md#locate-2v5b-sites-across-two-reference-intervals)
+   reopens with four placements on the full model and one in the
+   fragment. The [offline control](../tests/core/test_card_find_in_offline.py)
+   preserves the gap, checks the modified residue and rejects inconsistent
+   spans. Follow [#128](https://git.uibcdf.org/MolI/sabueso/issues/128).
+2. Both assay tables reproduce the original text, units and support
+   for the [3,052 TTR readings](TTR_LIGANDS_20261229.md#compare-the-assay-descriptions).
+   The 534 unconverted numbers remain available with their status.
+3. The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)
+   resolves BTS in 1SUX and the two 3TCT instances to their original
+   assertion and ligand copy. Keep these observations on the Card.
+4. The [focused tafamidis reading](TTR_LIGANDS_20261229.md#read-only-the-tafamidis-profiles)
+   reproduces the 30 Kd records with one archived UniChem request.
+   Filtering the original Deck preserves all three identity statements.
+   Track the ligand work in [#23](https://git.uibcdf.org/MolI/sabueso/issues/23)
+   and [#19](https://git.uibcdf.org/MolI/sabueso/issues/19).
+5. [ProtCID](pending_proposals/protcid.md#tim-chain-cluster-replay)
+   supplies two distinct 1TCD observations. The internal check verifies
+   75 clusters. Distribution terms remain open in
+   [#10](https://git.uibcdf.org/MolI/sabueso/issues/10).
+
 ## PyUnitWizard 0.29.8 quantity checks
 
 The editable `MolI_dev@3.14` installation imported

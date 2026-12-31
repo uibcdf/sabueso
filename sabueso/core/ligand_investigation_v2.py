@@ -127,13 +127,13 @@ def _assertion_rows(pin, relationship, source, stated, supported):
             yield _fallback(pin, relationship, source, (*path, index), row, state)
 
 
-def declarations_by_component(card):
+def declarations_by_component(card, *, _pin=None):
     """Keep one decision input per retained score or unresolved input."""
     groups = defaultdict(lambda: defaultdict(list))
     relationships = tuple(_structure_relationships(card))
     if not relationships:
         return groups
-    pin = card.pinned_ref()
+    pin = _pin or card.pinned_ref()
     for relationship in relationships:
         structure = relationship["object_ref"]
         supported = set()

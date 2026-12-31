@@ -197,10 +197,17 @@ def context(rel, source, facts, assay):
     return result
 
 
+def result_status(measurement):
+    """Distinguish a reported number from a supported quantity in both tables."""
+    if measurement["normalized"] is None and measurement["value"] is not None:
+        return "unsupported_unit"
+    return measurement["result_status"]
+
+
 def columns(item):
     """Keep one column layout, including profile rows without an assay."""
     ctx = item.get("assay_context") or {}
-    return {
+    result = {
         key: ctx.get(key)
         for key in (
             "assay_context_rule",
@@ -217,6 +224,12 @@ def columns(item):
             "pubmed_supported",
         )
     }
+    if "reported_measurement" in item:
+        result["reported_value"] = item["value"]
+        result["reported_unit"] = item["units"]
+    else:
+        result["reported_value"] = result["reported_unit"] = None
+    return result
 
 
 def _reading_key(row):

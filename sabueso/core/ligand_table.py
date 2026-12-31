@@ -9,7 +9,7 @@ from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
 from .ligand_assay import columns as assay_columns
-from .ligand_assay import selection_context
+from .ligand_assay import result_status, selection_context
 from .ligand_report import ENDPOINT_GROUPS
 from .protein_table import LigandTable, project_table
 from .tables import (
@@ -46,7 +46,7 @@ def _measurement(m):
         "normalized": m["normalized"],
         "normalized_upper": m["normalized_upper"],
         "test_concentration": m.get("test_concentration"),
-        "result_status": m["result_status"],
+        "result_status": result_status(m),
         "reported_action": (m["reported_action"] or {}).get("action_type"),
         "source": m["source"],
         "activity_id": m["activity_id"],

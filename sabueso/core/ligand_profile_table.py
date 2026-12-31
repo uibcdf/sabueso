@@ -7,6 +7,7 @@ from sabueso._private.argdigest import arg_digest
 from .enzyme_activity_table import _conditions, _readout
 from .errors import ArgumentError
 from .ligand_assay import columns as assay_columns
+from .ligand_assay import result_status
 from .ligand_profiles import ASSAYS, CLAIMS, DEPOSITS, KINETICS, ROLES, SITES
 from .ligand_report import ENDPOINT_GROUPS
 from .ligand_table import _project_ligands, _site_availability, _site_columns
@@ -56,15 +57,12 @@ def _profile(profile):
 
 def _assay(m):
     # Keep the tested form and the source's qualifiers even for a missing readout.
-    status = m["result_status"]
-    if m["normalized"] is None and m["value"] is not None:
-        status = "unsupported_unit"
     return {
         "type": m["type"],
         "relation": m["relation"],
         "value": m["normalized"],
         "upper_value": m["normalized_upper"],
-        "status": status,
+        "status": result_status(m),
         "reported_unit": m["units"],
         "uncertainty": m.get("uncertainty"),
     }
@@ -148,8 +146,10 @@ def _observation(category, item, measurement, effect):
     }
 
 
-def _project(answer):
+def _project(answer, ligand_ref=None):
     for index, profile in enumerate(answer.value):
+        if not _member(profile, ligand_ref):
+            continue
         context = {"profile_index": index, **_profile(profile)}
         emitted = False
         for observation in _observations(profile):
@@ -333,7 +333,10 @@ def _rows(answers, ligand_ref, endpoint, **filters):
         context = _protein_context(group)
         # Check even observations outside the requested filters. Placements
         # can vary by copy, the source observations and their order cannot.
-        for row, *copies in zip_longest(*(_project(a) for a in group)):
+        # A single input has no copy agreement to check. Avoid flattening
+        # unrelated profiles, keeping the original unfiltered indices.
+        selected = ligand_ref if len(group) == 1 else None
+        for row, *copies in zip_longest(*(_project(a, selected) for a in group)):
             if any(copy != row for copy in copies):
                 raise ArgumentError(
                     argument="profile_reading",

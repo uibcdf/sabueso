@@ -39,6 +39,47 @@ after 13 seconds each with zero response bytes. No table, provider
 absence claim or changed data terms could be verified. The separate
 [PPI3D control](#ppi3d-numbering-control) supplies no ProtCID observation.
 
+## TIM chain-cluster replay
+
+On 2026-12-31 UTC the [TIM download](https://dunbrack2.fccc.edu/downloadapi/api/download/ChainCluster/%28TIM%29)
+returned HTTP 200. The [API instructions](https://dunbrack2.fccc.edu/protcid/download/downloadAPI_instructions.html)
+use one family name for a homomer. The gzip file contains 19,210 bytes
+and expands to 136,727 bytes. Its SHA-256 is
+`6854d7caa31cee8e819f9c842997c79b84ead4623832d1abe6b064a975b6853c`.
+The file declares no revision. The [database page](https://dunbrack2.fccc.edu/ProtCID/default.aspx)
+reported an update on 2026-12-23. Pin this particular download by hash.
+
+The [local check](../../devtools/qualify_protcid.py) retains the native
+rows and physical line numbers. The 75 summaries for supergroup 105522
+end at `MediumSurfaceArea`. The 864 observations also have `Name` and
+`Species`. All observations have supergroup `(TIM)`. Ten carry the
+more specific group `(TIM);(TIM)`.
+
+```bash
+python devtools/qualify_protcid.py local_data/sources/protcid-tim-2026-12-31/tim.txt.gz
+```
+
+Under `protcid_tim_recurrence@1`, count distinct `PdbID` and `CfGroupID`
+within each cluster. All 75 counts agree with the summaries, including
+the distinct entries marked by each membership flag. The observations
+cover 253 entries and 139 form IDs. The family denominators are 265
+and 143. Cluster 1 contains 321 observations, 320 entry/interface pairs,
+231 entries and 129 form IDs. The 71 literal `CrystForm` labels would
+undercount these forms. Lines 217 and 220 both identify 4IOT interface 1
+with form ID 23 and different labels. Retain both rows.
+
+| 1TCD line | Cluster | Interface | Form ID | InASU | InPDB | InPisa | Entries | Forms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 250 | 1 | 1 | 19 | 1 | 1 | 1 | 231 | 129 |
+| 672 | 25 | 7 | 19 | 0 | 0 | 0 | 6 | 3 |
+
+The flags describe the particular interface observation. A match to a
+PDBePISA report still requires a verified copy and operator mapping.
+The [shared capture](../README.md#shared-development-data) is for internal
+evaluation. The public download pages and software licence leave the
+terms for redistributing the table unresolved. Keep the source under
+evaluation in [#10](https://git.uibcdf.org/MolI/sabueso/issues/10).
+
 ## PPI3D numbering control
 
 The [download help](https://bioinformatics.lt/ppi3d/clusters/help)
@@ -78,7 +119,7 @@ rejects changed input hashes before interpretation.
 python devtools/qualify_ppi3d.py local_data/sources/ppi3d-1tcd-2026-12-15
 ```
 
-## Next receiving check
+## Receiving criteria
 
 1. Obtain the exact group link from the public entry search or an original
    chain-cluster text download. Record its URL, retrieval date, compression,
