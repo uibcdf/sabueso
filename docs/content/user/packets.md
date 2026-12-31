@@ -1,5 +1,8 @@
 # Knowledge packets
 
+To preserve input Cards, supporting Tiles, the ligand Deck and selected
+getter answers together, [save a composite reading](protein_questions.md#how-can-i-reopen-the-comparison).
+
 A knowledge packet answers a declared question in one call. It resolves the proteins,
 composes what Sabueso's views say about the aspects asked, states what is not known,
 and pins every card state it read, so that the answer can be cited and read back

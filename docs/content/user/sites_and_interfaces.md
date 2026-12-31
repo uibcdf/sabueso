@@ -1,5 +1,8 @@
 # Sites and interfaces
 
+Start with [local groups and their annotations](protein_questions.md#which-local-protein-groups-have-reported-observations)
+to read both copies of a protein or review a PISA interface with EPPIC.
+
 Where ligands bind and where chains meet, as the sources state it: PDBe-KB from the
 protein's structures, UniProt and InterPro from its sequence, and RCSB from each
 structure's assemblies. Sabueso does not compute contacts from coordinates; that is

@@ -1,5 +1,21 @@
 # Sabueso — Argument contracts (ArgDigest)
 
+For [protein questions](../docs/content/user/protein_questions.md),
+`ligand` accepts an exact provider record, standard InChIKey reference
+or source-supported small-molecule Card. When both are given the Card
+must be pinned in `ligand_deck`. `target_deck` contains only proteins
+and requests captured measurements. A ChEMBL client on a captured
+molecule requires `source_policy="acquire_missing"`. The direct
+molecular getter uses the original provider clients.
+
+The acquisition digesters accept `chembl:CHEMBL<digits>` for ChEMBL
+and `pubchem:<CID>` for PubChem BioAssay. The optional ChEMBL
+`endpoint` takes Ki, Kd, IC50 or EC50 with that spelling.
+`group_indices` takes nonnegative local indices, preserving repeats.
+`KnowledgeQuery.capture` digests the two protein inputs, optional
+ligand Deck, related Tiles and residue map before composition. It
+uses the molecular property flag contract for the supplemental answers.
+
 Both ligand tables accept `rows.review_assays(pubmed=...)`. The
 [digester](../sabueso/_private/argdigest/argument/pubmed.py) accepts
 a positive integer, ASCII digits or `pubmed:<digits>` and strips

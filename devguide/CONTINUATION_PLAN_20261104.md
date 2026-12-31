@@ -7,6 +7,17 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Reopen the scientific question
+
+The [paired reading](CHECKPOINT.md#protein-readings-in-both-directions-2026-12-31)
+joins the ligand and target questions, activity context, local
+groups, two reference axes and selective source controls. Preserve
+the separate [independent review](pending_proposals/python_researcher_review.md)
+for an available session. Repeat the [three retained provider queries](../examples/user_journeys/selected_assays.py)
+when the projections change. ProtCID still needs an
+operator mapping and confirmed data terms. Keep text interpretation
+and any new mirror as separate decisions.
+
 ### Consolidate the research workflow
 
 The [three questions](CHECKPOINT.md#protein-questions-and-large-target-access-2026-12-31)

@@ -1,5 +1,35 @@
 # Sabueso — Decision Log
 
+## Preserve the question and the scope of each input (2026-12-31)
+
+`tested_ligand_selection@1` narrows already acquired observations by
+exact source record or source-supported chemical key. Keep the original
+indices and support, exclude conflicting records and index citations
+against the selected values. A provider selection has a different
+denominator. Bound the context lookups and preserve both counts.
+The reverse `tested_targets@1` requires a captured panel or an explicit
+ChEMBL request for the exact tested form. Keep provider target IDs.
+
+`assay_source_dependence@1` distinguishes imported curation from a
+shared measurement. A declared ChEMBL import in BindingDB leaves the
+experiment unresolved without explicit measurement support.
+`catalytic_construct_ratio@1` applies only to an explicitly curated
+pair with compatible point values. Topic columns show literal passages.
+
+`native_protein_region@1` follows checked coordinates and canonical
+references. `interface_observation_overlap@1` joins annotations to
+a matched residue with positive burial in either report. Preserve
+the full complex, construct, operator and publication scope on each
+original observation. Never assign a mutation to every residue in
+an overlapping site.
+
+Keep `protein_property_comparison@1` and the complete typed difference
+in a local `sabueso.protein_reading@1` Deck revision. It holds the
+existing packet, original getter results, execution sidecars and the
+input pins together. Packet formats, hashes, stored historical readings
+and Card schema remain unchanged. A saved reading can include a
+user-supplied position map. Index checks cannot validate an alignment.
+
 ## Retain the exact direct report and the full acquisition (2026-12-31)
 
 Allow `sab.get` to save supporting protein Cards explicitly through

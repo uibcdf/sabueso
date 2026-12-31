@@ -888,6 +888,13 @@ class KnowledgeStore:
         return Deck([self.load(ref) for ref in members], meta=meta)
 
     @arg_digest()
+    def load_reading(self, deck_name: str, skip_digestion: bool = False):
+        """Open the exact composite protein reading saved under this Deck name or pin."""
+        from .protein_reading import ProteinReading
+
+        return ProteinReading(self.load_deck(deck_name))
+
+    @arg_digest()
     def deck_history(
         self, deck_name: str, skip_digestion: bool = False
     ) -> List[Dict[str, Any]]:

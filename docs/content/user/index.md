@@ -6,6 +6,7 @@ working with decks, curating the literature, and keeping knowledge so it can be 
 **Getting started**
 - {doc}`overview`
 - {doc}`quickstart`
+- {doc}`protein_questions`
 - {doc}`resolving`
 - {doc}`sequence_candidates`
 - {doc}`direct_properties`
@@ -44,6 +45,7 @@ working with decks, curating the literature, and keeping knowledge so it can be 
 
 overview
 quickstart
+protein_questions
 resolving
 sequence_candidates
 direct_properties

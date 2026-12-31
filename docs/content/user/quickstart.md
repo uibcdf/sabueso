@@ -4,6 +4,9 @@ Use the development walkthrough for direct queries, molecular Cards and
 shared Tiles. The public 0.14.0 package supports the separate protein
 resolution and storage examples below.
 
+For an offline example, [follow a protein question through its sources](protein_questions.md).
+Read one tested form, inspect the two TIMs and reopen the exact comparison.
+
 ## Development walkthrough
 
 ### Your first Card

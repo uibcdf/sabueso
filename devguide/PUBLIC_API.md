@@ -1,5 +1,22 @@
 # Sabueso — Public API
 
+## Ask about a protein and one tested form
+
+Use the [protein questions guide](../docs/content/user/protein_questions.md)
+and [executable example](../examples/user_journeys/protein_questions.py).
+`ligand` applies to the four relevant Card tables and the corresponding
+getter properties. Discover them with `describe_property` and check
+`optional_inputs`. On a reusable query, supply the ligand, molecular
+system, source policy or target Deck when binding the query.
+
+`proteins.at_groups` preserves requested local order and gaps.
+`Tile.review_interface` requires the selected PISA Tile, exact parent
+entry, checked protein and the three original EPPIC responses.
+`KnowledgeQuery.capture` composes locally on UniProt Cards. Each role's
+detailed answers use packet notation. `reading.save(store, name)`
+returns a Deck pin for `store.load_reading(pin)`. An ordinary packet
+continues to use `store.save_packet` and `store.load_packet`.
+
 ## Find and read a protein table
 
 See [Choose a protein table](../docs/content/user/bioactivities.md#choose-a-protein-table).

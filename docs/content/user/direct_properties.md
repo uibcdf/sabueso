@@ -1,5 +1,8 @@
 # Read properties directly from molecular inputs
 
+For the reverse direction from a small molecule or SMILES, see
+[What other targets were tested?](protein_questions.md#what-other-targets-were-tested).
+
 Use `sabueso.get` to ask for named properties of a molecular system or a source
 record. The direct getter shares the property names and readers used by Cards
 and Decks. It consults the sources needed for the requested properties.

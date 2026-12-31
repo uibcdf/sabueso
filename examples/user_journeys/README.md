@@ -1,5 +1,16 @@
 # Independent scientific user journeys
 
+Run `python -m examples.user_journeys.protein_questions` from the
+repository root to follow BTS in both directions, compare the two
+TIMs and reopen the supporting Cards and Tile with source transport
+blocked. The [guide](../../docs/content/user/protein_questions.md)
+explains the selection, coverage and comparison rules.
+
+With the verified [shared archive](../../devguide/README.md#shared-development-data)
+run `python -m examples.user_journeys.selected_assays` to replay
+the three provider requests. The captured PubChem CID and ChEMBL
+molecule are separate examples.
+
 These examples exercise the approved roadmap after 0.13.0 (#112). They use public
 Sabueso APIs, public test systems and frozen responses declared in
 [the fixture notice](../../temp_data/NOTICE.md) or the

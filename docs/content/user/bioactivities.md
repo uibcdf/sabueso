@@ -7,6 +7,7 @@ the captured observations. Printing a table previews up to five rows.
 
 | Question | Start here | Go deeper |
 | --- | --- | --- |
+| Which records concern one tested form? | `card.ligand_table(ligand=ligand)` | [Select a ligand and inspect its papers](protein_questions.md#which-measurements-and-sites-belong-to-this-ligand) |
 | Which ligands have sites, reported roles or measurements? | `card.ligand_profile_table()` | [Ligand profiles and source records](#filter-the-ligand-profile-table) |
 | Which tested forms have a Kd or Ki? | `card.ligand_table(endpoint="affinity")` | [Assays, molecular copies and contacts](#filter-the-ligand-table) |
 | Which residues define the active site? | `card.site_table(site="active")` | [Source definitions and residue numbering](#filter-the-site-table) |

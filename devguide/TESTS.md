@@ -1,5 +1,28 @@
 # Sabueso — Tests and Quality Gates
 
+## Questions crossing molecular inputs
+
+Run [the paired reading](../tests/core/test_protein_reading_offline.py),
+[scoped provider controls](../tests/core/test_scoped_assays_offline.py)
+and [reverse lookup](../tests/core/test_direct_chemical_links_offline.py).
+Check packet and Card differences, tile and store pins, enrichment and
+refresh, provider traces, the public property census and both ligand
+tables. Include native group order, unsupported chemistry, site
+changes, interface correspondence and catalytic comparisons.
+
+```bash
+python -m examples.user_journeys.protein_questions
+python devtools/verify_shared_data.py
+python -m devtools.qualify_tim_interface
+python -m examples.user_journeys.selected_assays
+```
+
+The first command needs only the checkout fixtures. The last two require
+the verified local sources. Check the two target denominators,
+selected AIDs, reverse target IDs and original activity digest. Confirm 248 and 249 matched positions on
+the two chains, six overlapping chain-position observations and both
+entry-level recurrence candidates. Leave the operator gap explicit.
+
 ## Three protein questions and selective acquisition
 
 Run the [assay](../tests/core/test_ligand_assay_offline.py),

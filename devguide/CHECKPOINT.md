@@ -1,5 +1,40 @@
 # Sabueso — Checkpoint
 
+## Protein readings in both directions (2026-12-31)
+
+The [offline example](../examples/user_journeys/protein_questions.py)
+follows BTS from TcTIM and from the small-molecule Card. Both IC50
+records cite PMID 35189560. The two site observations and the Kd
+of a different form remain distinct. Reverse lookup preserves both
+protein coverage entries. The ChEMBL molecule response in the
+[direct control](../tests/core/test_direct_chemical_links_offline.py)
+is synthetic. The native input in that control requires an explicit
+assignment. For conditional imports see the
+[BindingDB mirror](BINDINGDB_EGFR_20261231.md#compare-the-mirror-with-the-service).
+
+The [two-protein reading](../docs/content/user/protein_questions.md#how-can-i-reopen-the-comparison)
+reopened in a separate Python process with sockets blocked. It
+retained 21 and 14 site observations, 13 and 1 enzyme activity
+observations and both homodimer statements. Both ligand profile
+readings have partial coverage. The HsTIM Card has eight site mutation
+records. The corresponding TcTIM status is `not_stated`. The two
+sequence axes remain independent.
+
+The [1TCD check](../devtools/qualify_tim_interface.py) covers the
+assembly, PISA, EPPIC and overlapping reference annotations.
+The two ProtCID observations remain entry candidates pending
+operator correspondence and data terms under [#10](https://git.uibcdf.org/MolI/sabueso/issues/10).
+The [source selection controls](../tests/core/test_scoped_assays_offline.py)
+use retained data and simulated transports. The separate
+[original-response replay](../examples/user_journeys/selected_assays.py)
+reproduced all three live queries with sockets blocked. ChEMBL 37
+returned activity 24815542 for CHEMBL1161789 on CHEMBL5834, one
+of 493 target rows. PubChem returned AIDs 548112 and 548113 for CID
+637760, two of 493 rows for P52270. The reverse ChEMBL query for
+CHEMBL1161789 retained CHEMBL2026 and CHEMBL5834 with both assays
+and documents. The 14 GET responses are in the
+[shared inventory](README.md#shared-development-data).
+
 ## Protein questions and large-target access (2026-12-31)
 
 The [Python and Jupyter questions](../examples/user_journeys/research_questions.ipynb)

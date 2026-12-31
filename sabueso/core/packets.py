@@ -308,6 +308,37 @@ class KnowledgeQuery:
         if subject == comparator:
             raise ValueError("A subject is not its own comparator.")
 
+    def capture(
+        self,
+        protein_card,
+        comparator_card=None,
+        *,
+        ligand=None,
+        ligand_deck=None,
+        related_tiles=(),
+        residue_map=None,
+        **properties,
+    ):
+        """Freeze the packet, selected getter answers and their input states together.
+
+        Give the Cards in query order. With a comparator, include the typed Card
+        comparison. Only a supplied one-to-one map pairs reference positions.
+        A ligand selects only the supplemental answers. The packet keeps its
+        full declared scope. Related Tiles remain independent.
+        """
+        from .protein_reading import capture
+
+        return capture(
+            self,
+            protein_card,
+            comparator_card,
+            ligand,
+            ligand_deck,
+            related_tiles,
+            residue_map,
+            properties,
+        )
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "format": QUERY_FORMAT,
@@ -1140,6 +1171,8 @@ def compose_packet(
     Composition attaches a detached attribution record; active contexts collect it.
     """
     roles: List[Tuple[str, Any]] = [("subject", subject)]
+    if comparator is not None and knowledge_query.comparator is None:
+        raise ValueError("The query does not name a comparator.")
     if comparator is not None:
         roles.append(("comparator", comparator))
     elif knowledge_query.comparator is not None:
