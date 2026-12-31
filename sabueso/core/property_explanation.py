@@ -37,6 +37,10 @@ _REASONS = {
         "The retained annotations do not identify a ligand that can be listed. "
         "Read annotated_binding_sites for the reported labels."
     ),
+    "tested_targets_require_scope": "Pass a protein target_deck or request source_policy='acquire_missing' for ChEMBL.",
+    "no_matching_target_in_deck": "No direct measurement matched in the supplied protein Deck. Check its per-target coverage.",
+    "no_matching_ligand_in_capture": "No matching rows in this capture. Check the tested form and available identity links.",
+    "conflicting_ligand_identity": "The supplied chemical records disagree. Review ligand_selection before comparing measurements.",
     "no_kd_or_ki_in_retained_measurements": (
         "None of the retained measurements reports Kd or Ki. "
         "Read ligand_measurements for the reported endpoints."

@@ -74,6 +74,10 @@ def test_matching_values_do_not_supply_a_pair_and_curated_pairs_keep_all_three_s
     assert pair["reference_value"] == row["reference"]["parameter"]["start"]
     assert pair["variant_value"] == row["variant"]["parameter"]["start"]
     assert pair["value"] is None and pair["description"] == row["claim"]["text"]
+    assert pair["ratio_status"] == "computed"
+    assert puw.get_value(pair["variant_reference_ratio"]) == pytest.approx(
+        puw.get_value(pair["variant_value"]) / puw.get_value(pair["reference_value"])
+    )
     assert pair["locator"] == "Synthetic table, row 2"
     assert set(row["source_assertion_ids"]) == {
         s.assertion_id
@@ -210,3 +214,16 @@ def test_legacy_links_to_dimensionally_incompatible_measurements_stay_readable(
     assert row["claim"]["about"] == refs
     assert row["source_assertion_ids"] == [claim["source_assertion_id"]]
     assert "reference" not in row and "variant" not in row
+
+
+def test_ratio_refuses_bounds_limits_and_zero_reference():
+    from sabueso.core.enzyme_activity_table import _comparison_columns
+
+    def sample(value, **fields):
+        return {"parameter": {"start": puw.quantity(value, "second"), **fields}}
+
+    assert _comparison_columns(sample(0), sample(2))["ratio_status"] == "invalid_values"
+    for fields in (dict(relation=">"), dict(end=puw.quantity(4, "second"))):
+        result = _comparison_columns(sample(1), sample(2, **fields))
+        assert result["ratio_status"] == "not_point_values"
+        assert result["variant_reference_ratio"] is None

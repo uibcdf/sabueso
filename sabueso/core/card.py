@@ -1423,6 +1423,7 @@ class Card:
         self,
         *,
         ligand_deck=None,
+        ligand=None,
         ligand_ref=None,
         endpoint=None,
         construct=None,
@@ -1434,7 +1435,9 @@ class Card:
         """Filter ligand profiles by identity, observation, construct and site availability."""
         from .ligand_profile_table import ligand_profile_table
 
-        reading = self.proteins.ligand_profiles(ligand_deck=ligand_deck, output="both")
+        reading = self.proteins.ligand_profiles(
+            ligand_deck=ligand_deck, ligand=ligand, output="both"
+        )
         return ligand_profile_table(
             reading,
             ligand_ref=ligand_ref,
@@ -1450,6 +1453,7 @@ class Card:
         self,
         *,
         ligand_deck=None,
+        ligand=None,
         endpoint=None,
         site=None,
         presence=None,
@@ -1462,7 +1466,7 @@ class Card:
         from .ligand_table import ligand_table
 
         reading = self.proteins.ligand_site_links(
-            ligand_deck=ligand_deck, output="both"
+            ligand_deck=ligand_deck, ligand=ligand, output="both"
         )
         return ligand_table(reading, endpoint=endpoint, site=site, presence=presence)
 
@@ -1474,12 +1478,15 @@ class Card:
         position=None,
         ligand_ref=None,
         ligand_deck=None,
+        ligand=None,
         skip_digestion=False,
     ) -> SiteTable:
         """Filter reported sites by category, canonical position or exact source ligand."""
         from .site_table import site_table
 
-        reading = self.proteins.reported_sites(ligand_deck=ligand_deck, output="both")
+        reading = self.proteins.reported_sites(
+            ligand_deck=ligand_deck, ligand=ligand, output="both"
+        )
         return site_table(reading, site=site, position=position, ligand_ref=ligand_ref)
 
     @arg_digest()
@@ -1488,6 +1495,7 @@ class Card:
         *,
         category=None,
         ligand_deck=None,
+        ligand=None,
         skip_digestion=False,
     ) -> ProteinTable:
         """Read retained enzyme activity observations, optionally by category.
@@ -1498,7 +1506,9 @@ class Card:
         """
         from .enzyme_activity_table import enzyme_activity_table
 
-        reading = self.proteins.enzyme_activity(ligand_deck=ligand_deck, output="both")
+        reading = self.proteins.enzyme_activity(
+            ligand_deck=ligand_deck, ligand=ligand, output="both"
+        )
         return enzyme_activity_table(reading, category=category)
 
     @arg_digest()

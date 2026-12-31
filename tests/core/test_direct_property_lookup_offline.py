@@ -1083,6 +1083,7 @@ def test_direct_compound_fields_share_chemistry_and_keep_measurements_optional(
             "caco2_permeability",
             "caco2_efflux_ratio",
             "fraction_unbound",
+            "tested_targets",
             "chembl_id",
             "aromatic_rings",
             "chebi_id",

@@ -80,6 +80,11 @@ evaluation. The public download pages and software licence leave the
 terms for redistributing the table unresolved. Keep the source under
 evaluation in [#10](https://git.uibcdf.org/MolI/sabueso/issues/10).
 
+Run `python -m devtools.qualify_tim_interface` to inspect both
+recurrence observations alongside the 1TCD assembly, PDBePISA and
+EPPIC correspondence and protein annotations. This local check
+verifies the entry identifier and leaves the operator link unassigned.
+
 ## PPI3D numbering control
 
 The [download help](https://bioinformatics.lt/ppi3d/clusters/help)

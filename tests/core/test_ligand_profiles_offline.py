@@ -732,6 +732,14 @@ def test_damaged_and_conflicting_anchors_never_transfer_a_site(modulated):
         modulated, ligand_refs=BRENDA, brenda_client=Different()
     )
     conflict = Deck([molecule, alternative.cards[0]])
+    restricted = modulated.get(
+        ligand=molecule, ligand_deck=conflict, ligand_profiles=True, output="both"
+    )
+    assert restricted.status in {"partial", "conflicting"}
+    selected = restricted.binding["ligand_selection"]
+    assert selected["conflicting_indices"]
+    assert len(selected["identity_support"][BRENDA]) == 2
+    assert all(BRENDA not in row["records"] for row in restricted.value)
     answers = modulated.get(
         ligand_profiles=True, ligand_effects=True, ligand_deck=conflict, output="both"
     )
@@ -1033,3 +1041,82 @@ def test_direct_profiles_read_kinetics_only_on_request(tmp_path):
         assert not participant["measurements"] and not profile["ligand_effects"]
     client.fetch_page.assert_called_once_with("P52270", 1)
     client.fetch_compound.assert_not_called()
+
+
+def test_exact_pair_reuses_a_verified_member_across_properties(tc, chosen, tmp_path):
+    ligand = chosen.cards[0]
+    options = dict(ligand=ligand, output="both")
+    answers = tc.get(
+        **options,
+        ligand_measurements=True,
+        binding_affinities=True,
+        binding_sites=True,
+        enzyme_activity=True,
+        ligand_profiles=True,
+    )
+    measurements = answers["ligand_measurements"]
+    assert {m["molecule_ref"] for m in measurements.value} == {BDB, CHEMBL}
+    assert {m["type"] for m in measurements.value} == {"IC50"}
+    assert len(answers["binding_sites"].value) == 2
+    assert answers["enzyme_activity"].value[0]["role"] == "inhibitor"
+    assert answers["binding_affinities"].value == []
+    assert answers["binding_affinities"].reason == "no_matching_ligand_in_capture"
+    assert all(set(s.item_indices) <= {0, 1} for s in measurements.sources)
+    assert len(answers["ligand_profiles"].value) == 1
+    assert len(tc.proteins.ligand_profile_table(ligand=ligand)) == 3
+    assert len(tc.ligand_profile_table(ligand=ligand)) == 3
+    assert len(tc.ligand_table(ligand=ligand)) == 2
+    assert len(tc.site_table(ligand=ligand)) == 2
+    assert tc.enzyme_activity_table(ligand=ligand)[0]["role"] == "inhibitor"
+    support = measurements.binding["ligand_selection"]["identity_support"]
+    assert set(support) >= {CHEMBL, BDB, CCD}
+    for record in support.values():
+        for claim in record[0]["source_assertion_ids"]:
+            assert ligand.source_assertion_store.get(claim)
+    assert "ligand" in tc.describe_property("binding_affinities")["optional_inputs"]
+    assert tc.query(ligand=ligand).proteins.ligand_measurements() == measurements.value
+    assert len(tc.get(ligand=CHEMBL, ligand_measurements=True)) == 1
+    assert len(tc.get(ligand=CHEMBL, ligand_deck=chosen, ligand_measurements=True)) == 2
+    assert len(tc.get(binding_affinities=True)) == 1
+    store = sab.KnowledgeStore(tmp_path / "pair.sqlite")
+    (direct,) = sab.get(
+        "P52270",
+        **options,
+        ligand_measurements=True,
+        store=store,
+        uniprot_client=FixtureUniProtClient(DATA),
+        **clients(),
+    )
+    assert len(direct.value) == 2
+    assert (
+        store.load(direct.subject_ref).get(ligand=ligand, ligand_measurements=True)
+        == direct.value
+    )
+
+
+def test_target_deck_has_its_own_scope_and_keeps_empty_members(tc, chosen):
+    ligand = chosen.cards[0]
+    empty = protein()
+    deck = Deck([empty, tc])
+    info = ligand.describe_property("tested_targets")
+    assert info["client"] is None and "target_deck" in info["optional_inputs"]
+    assert ligand.get(tested_targets=True, output="both").status == "not_queried"
+    answer = ligand.small_molecules.tested_targets(target_deck=deck, output="both")
+    assert answer.binding["target_deck_snapshot"] == deck.snapshot_id()
+    assert len(answer.coverage) == 2
+    assert answer.status == "partial"
+    (target,) = answer.value
+    assert target["member_index"] == 1 and target["target_ref"] == tc.pinned_ref()
+    assert {m["molecule_ref"] for m in target["measurements"]} == {BDB, CHEMBL}
+    assert {s.capture_ref for s in answer.sources} >= {
+        tc.pinned_ref(),
+        ligand.pinned_ref(),
+    }
+    assert ligand.get(tested_targets=True, target_deck=deck) == answer.value
+    with pytest.raises(ArgumentError):
+        ligand.get(tested_targets=True, target_deck=chosen)
+    for invalid in (True, tc, "BTS", "chembl:"):
+        with pytest.raises(ArgumentError):
+            tc.get(ligand=invalid, binding_sites=True)
+    with pytest.raises(ArgumentError):
+        tc.get(ligand=ligand, canonical_sequence=True)

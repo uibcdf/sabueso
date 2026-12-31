@@ -18,6 +18,20 @@ from .tables import (
 RULE = "protein_mutation_table@1"
 
 
+def topic_columns(change):
+    """Project the exact passages selected by the reported topic rule."""
+    parts = change.get("description_parts") or []
+    source = change.get("description_topics") or {}
+    topics = source.get("part_indices") or {}
+    return {
+        **{
+            topic + "_text": "; ".join(parts[i] for i in topics.get(topic, ())) or None
+            for topic in ("activity", "oligomerization", "stability")
+        },
+        "topic_rule": source.get("rule"),
+    }
+
+
 def _feature(change):
     annotation = change["annotation"]
     sequence = (annotation.get("location") or {}).get("sequence") or {}
@@ -25,7 +39,6 @@ def _feature(change):
     support = change["support"]
     evidence = [ref for item in support for ref in item["eco"]]
     topics = change["description_topics"]["part_indices"]
-    parts = change["description_parts"]
     return {
         "kind": change["kind"],
         "feature_id": annotation.get("feature_id"),
@@ -40,15 +53,7 @@ def _feature(change):
         "alternatives": _join(substitution.get("alternatives")),
         "description": annotation.get("description"),
         "effect_topics": _join(list(topics)),
-        "activity_text": "; ".join(parts[i] for i in topics.get("activity", ()))
-        or None,
-        "oligomerization_text": "; ".join(
-            parts[i] for i in topics.get("oligomerization", ())
-        )
-        or None,
-        "stability_text": "; ".join(parts[i] for i in topics.get("stability", ()))
-        or None,
-        "topic_rule": change["description_topics"]["rule"],
+        **topic_columns(change),
         "source": _unique(item["source"]["name"] for item in support),
         "source_records": _unique(item["source"].get("record_id") for item in support),
         "source_locators": _unique(item["locator"] for item in support),

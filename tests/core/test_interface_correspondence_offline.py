@@ -553,3 +553,21 @@ def test_wrong_representative_number_does_not_renumber_the_second_chain(
         "no_verified_counterpart",
     }
     assert [m["position"] for m in second["matched"]] == [4]
+
+
+def test_interface_review_retains_both_axes_and_unqueried_mutations(
+    interface, entry, protein
+):
+    inputs = Numbering(interface, protein).inputs()
+    review = interface.review_interface(*inputs, pdb_entry=entry, protein_card=protein)
+    assert review["interface_ref"] == interface.pinned_ref()
+    assert review["comparison"]["status"] == "complete"
+    assert review["scope"] == "reference_position_only"
+    assert review["assembly"].value == entry.assembly("1").get(assembly_details=True)
+    assert review["observations"]["interface_mutations"].status == "not_queried"
+    assert review["overlaps"]
+    for hit in review["overlaps"]:
+        assert hit["positive_burial"] == "both"
+        for item in hit["items"]:
+            row = review["observations"][item["property"]].value[item["item_index"]]
+            assert hit["position"] in row["positions"]

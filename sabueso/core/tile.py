@@ -296,6 +296,33 @@ class Tile:
         )
 
     @arg_digest()
+    def review_interface(
+        self,
+        eppic_annotations,
+        eppic_residues,
+        eppic_sequences,
+        *,
+        pdb_entry,
+        protein_card,
+        skip_digestion=False,
+    ):
+        """Review a selected PISA interface with EPPIC and mapped protein observations.
+
+        The overlap is positional on the same reference. Mutational effects
+        stay on their source constructs, irrespective of the overlapping copy.
+        """
+        from .protein_regions import review_interface
+
+        comparison = self.compare_eppic_residues(
+            eppic_annotations,
+            eppic_residues,
+            eppic_sequences,
+            pdb_entry=pdb_entry,
+            protein_card=protein_card,
+        )
+        return review_interface(self, pdb_entry, protein_card, comparison)
+
+    @arg_digest()
     def plddt(self, chain_id, *, region=None, skip_digestion=False):
         """Read pLDDT on the source atom or coordinate-residue axis."""
         from sabueso._private.argdigest.argument.chain_id import digest_chain_id

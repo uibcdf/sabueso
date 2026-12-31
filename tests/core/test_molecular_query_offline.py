@@ -200,6 +200,7 @@ def test_property_census_matches_types_and_generated_reference(deck):
                 "caco2_efflux_ratio",
                 "fraction_unbound",
                 "molar_solubility",
+                "tested_targets",
                 "chembl_id",
                 "aromatic_rings",
                 "chebi_id",
@@ -1897,3 +1898,33 @@ def test_direct_property_census_tracks_the_getter_and_never_acquires():
         sab.list_properties(direct=True, tile_type="pdb_entry")
     with pytest.raises(ArgumentError):
         sab.list_properties(direct="yes")
+
+
+def test_native_groups_read_each_copy_and_never_project_without_a_binding(deck, model):
+    from sabueso.tools.db import pdbe_kb
+
+    expanded = deck.enrich(
+        card_type="protein",
+        interfaces=True,
+        ligand_sites=True,
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+    )
+    query = expanded.query(molecular_system=model, coordinate_source=COORDINATES)
+    rows = query.proteins.at_groups([341, 92, 67, 8, 92])
+    assert [r["reference_position"] for r in rows] == [96, 96, 71, 12, 96]
+    assert [r["molecule_index"] for r in rows] == [1, 0, 0, 0, 0]
+    assert rows[1] == rows[4] and rows[1] is not rows[4]
+    assert rows[1]["reported_sites"].value[0]["site"] == "active"
+    assert rows[3]["interfaces"] and 12 in rows[3]["interfaces"][0]["positions"]
+    (site,) = rows[2]["reported_sites"].value
+    assert site["site_ligand_ref"] == "pdb.ligand:BTS"
+    assert site["structures"] == ["pdb:1SUX"]
+    assert rows[2]["ligand_site_links"].status != "known"
+    assert rows[0]["interface_mutations"].status == "not_queried"
+    assert (
+        expanded.cards[0].proteins.at_groups(92, molecular_system=model)[0]["status"]
+        == "unmapped"
+    )
+    for bad in (True, -1, [], [4.1], [0, False]):
+        with pytest.raises(ArgumentError):
+            query.proteins.at_groups(bad)

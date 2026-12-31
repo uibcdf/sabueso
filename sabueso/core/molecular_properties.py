@@ -1245,6 +1245,13 @@ CCD_PROPERTIES = frozenset(
     {"inchikey", "inchi", "molecular_formula", "molecular_weight"}
 )
 
+
+def _tested_targets(card, pin, *, cite, client=None):
+    from .tested_targets import read
+
+    return read(card, pin, cite=cite, client=client)
+
+
 PROPERTIES = {
     "canonical_sequence": Property(
         canonical_sequence,
@@ -1880,6 +1887,15 @@ PROPERTIES = {
         shortcut="deck.small_molecules.molar_solubility(bigsoldb_client=client)",
         client_option="bigsoldb_client",
         direct=True,
+    ),
+    "tested_targets": Property(
+        _tested_targets,
+        "Targets with measurements of this exact tested form, grouped by target record.",
+        card_types=("small_molecule",),
+        client_option="target_lookup",
+        shortcut="deck.small_molecules.tested_targets(target_deck=proteins)",
+        direct=True,
+        linked_source="ChEMBL",
     ),
     "chembl_id": Property(
         partial(_card_field, path="identifiers.chembl", project=_card_text),

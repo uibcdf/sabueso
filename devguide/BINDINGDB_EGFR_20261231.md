@@ -53,6 +53,13 @@ independence.
 | P00533, monomer 50029668, IC50 | 285 | 285 | 285 | 0 | 0 |
 | P52270, fixture and mirror | 17 | 17 | 17 | 0 | 0 |
 
+In the TcTIM mirror, all 17 records state `data_source=ChEMBL`.
+The assay table marks the shared groups as imported from ChEMBL.
+The molecular fixture set used without the supplemental Rhea lookup
+resolves 15 common keys, one different key and one unresolved pair
+(CHEMBL5172018 missing). None of these counts establishes independent
+replication or a specific copied experiment.
+
 For the selected IC50 rows the REST response supplies 285 DOIs and
 the mirror supplies 160. The remaining 125 REST DOIs have prefix
 10.7270. The target comparison includes a 112 versus 112.4 nM pair

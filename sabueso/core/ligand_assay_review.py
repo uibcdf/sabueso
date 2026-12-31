@@ -25,6 +25,8 @@ def _observation(index, row):
                 "anchors",
                 "parent_ref",
                 "source",
+                "curation_source",
+                "reported_chembl_id",
                 "target_ref",
                 "assay_target_ref",
                 "assay",

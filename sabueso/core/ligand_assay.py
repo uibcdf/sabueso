@@ -151,6 +151,8 @@ def context(rel, source, facts, assay):
                 affinity = f"{affinity} nM"
             result.update(
                 activity_assertion_id=fact["id"],
+                curation_source=record.get("data_source"),
+                reported_chembl_id=record.get("chembl_id"),
                 activity_time_status="not_supplied",
                 assay_description_status="not_supplied",
                 assay_target_ref=fact["subject_ref"],
@@ -211,6 +213,8 @@ def columns(item):
         key: ctx.get(key)
         for key in (
             "assay_context_rule",
+            "curation_source",
+            "reported_chembl_id",
             "activity_time",
             "activity_time_status",
             "activity_property_count",
@@ -288,6 +292,8 @@ def _comparison(rows, group):
     fields = (
         "source",
         "molecule_ref",
+        "curation_source",
+        "reported_chembl_id",
         "parent_ref",
         "anchors",
         "assay",
@@ -301,6 +307,16 @@ def _comparison(rows, group):
         "records": [{key: row.get(key) for key in fields} for row in members],
         "shared_group": len({row["group"] for row in members}) == 1,
         "declared_copy": any(row["copy"] for row in members),
+        "source_dependence": (
+            "declared_import"
+            if any(
+                row.get("curation_source") == "ChEMBL" and row["source"] == "BindingDB"
+                for row in members
+            )
+            and any(row["source"] == "ChEMBL" for row in members)
+            else "unresolved"
+        ),
+        "source_dependence_rule": "assay_source_dependence@1",
         "independence": "unresolved",
     }
 

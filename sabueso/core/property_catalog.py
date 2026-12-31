@@ -19,9 +19,12 @@ _TILE_SOURCES = {
 def _protein(name, info):
     from .card_enrichment import CONCEPTS, SOURCES
     from .effect_properties import MEASUREMENTS, REPORTS, ROLES, SITES
+    from .ligand_selection import PROPERTIES as FILTERABLE
     from .tables import _table_description
 
     info["table"] = _table_description(name)
+    if name in FILTERABLE:
+        info["optional_inputs"].append("ligand")
     # A provider switch can itself be a getter name (interfaces).
     providers = CONCEPTS.get(name, (name,) if name in SOURCES else None)
     if providers is not None:
@@ -159,6 +162,16 @@ def _protein(name, info):
 def _molecule(name, definition, info):
     from .molecule_enrichment import CONCEPTS, SOURCES
 
+    if name == "tested_targets":
+        info["optional_inputs"].extend(
+            ("target_deck", "source_policy", "chembl_client")
+        )
+        info["direct_sources"].extend(("PubChem", "UniChem", "ChEMBL"))
+        info["requirements"].append(
+            "Supply a protein target_deck for local measurements or choose "
+            "source_policy='acquire_missing' with a verified ChEMBL form."
+        )
+        return ["ChEMBL", "BindingDB"]
     if name == "logp":
         info["requirements"].append(
             "Compare methods separately. ChEMBL calculates ALogP on the parent compound. "
@@ -296,7 +309,7 @@ def describe(property_name, category=None, kind=None):
         "enrichment_sources": [],
         "additional_sources": {},
         "client": None
-        if definition.client_option == "effect_readings"
+        if definition.client_option in {"effect_readings", "target_lookup"}
         else definition.client_option,
         "requirements": [],
         "optional_inputs": [],

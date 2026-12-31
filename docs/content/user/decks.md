@@ -608,6 +608,7 @@ archive policy.
 | `caco2_efflux_ratio` | Dimensionless Caco-2 efflux ratios and strict limits. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.caco2_efflux_ratio(openadmet_client=client)` |
 | `fraction_unbound` | Percent unbound in mouse plasma, brain and gastrocnemius muscle, by matrix. | PubChem, OpenADMET ExpansionRx | Supply `openadmet_client` | `deck.small_molecules.fraction_unbound(openadmet_client=client)` |
 | `molar_solubility` | Source-derived solute concentrations in mole per liter with original conditions and citations. | PubChem, BigSolDB | Supply `bigsoldb_client` | `deck.small_molecules.molar_solubility(bigsoldb_client=client)` |
+| `tested_targets` | Targets with measurements of this exact tested form, grouped by target record. | PubChem, UniChem, ChEMBL | — | `deck.small_molecules.tested_targets(target_deck=proteins)` |
 | `chembl_id` | The retained ChEMBL molecule identifier. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `aromatic_rings` | The reported aromatic ring count. | PubChem, UniChem, ChEMBL | ChEMBL |  |
 | `chebi_id` | The retained ChEBI accession. | PubChem, UniChem, ChEBI | ChEBI |  |

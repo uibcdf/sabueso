@@ -431,6 +431,7 @@ def get(
     bindingdb_client=None,
     skempi_client=None,
     ligand_deck=None,
+    ligand=None,
     store=None,
     skip_digestion=False,
     **flags,
@@ -524,6 +525,10 @@ def get(
         skip_digestion=skip_digestion,
     )
     from sabueso.core.effect_properties import REPORTS, check_ligand_deck
+    from sabueso.core.ligand_selection import check, prepare
+
+    check(keys, ligand)
+    ligand, ligand_deck = prepare(ligand, ligand_deck)
 
     if store is not None:
         from sabueso._private.argdigest.argument.store import digest_store
@@ -541,6 +546,7 @@ def get(
         signor_client=signor_client,
         rhea_client=rhea_client,
         ligand_deck=check_ligand_deck(ligand_deck, keys),
+        ligand=ligand,
         chembl_client=chembl_client,
         bindingdb_client=bindingdb_client,
         skempi_client=skempi_client,

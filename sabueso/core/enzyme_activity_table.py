@@ -5,6 +5,7 @@ from copy import deepcopy
 from sabueso._private.argdigest import arg_digest
 
 from .errors import ArgumentError
+from .mutation_table import topic_columns
 from .protein_table import ProteinTable, project_table, unchecked_section
 from .tables import (
     _identity_assertions,
@@ -44,6 +45,38 @@ def _observations(items):
                 yield index, m, {}
 
 
+def _comparison_columns(reference, variant):
+    """Compute a ratio only for the two positive-scope point readings of a curated pair."""
+    from math import isfinite
+
+    import pyunitwizard as puw
+
+    from .quantities import quantity_node, to_quantity
+
+    result = dict(
+        variant_reference_ratio=None,
+        ratio_status="not_applicable",
+        ratio_rule="catalytic_construct_ratio@1",
+    )
+    if not reference or not variant:
+        return result
+    a, b = (record["parameter"] for record in (reference, variant))
+    if any(
+        p.get("end") is not None or p.get("relation") not in (None, "=") for p in (a, b)
+    ):
+        return dict(result, ratio_status="not_point_values")
+    unit = str(puw.get_unit(a["start"]))
+    x, y = (float(puw.get_value(p["start"], to_unit=unit)) for p in (a, b))
+    if x <= 0 or y < 0 or not all(map(isfinite, (x, y, y / x))):
+        # A zero reference would make the ratio undefined.
+        return dict(result, ratio_status="invalid_values")
+    return dict(
+        result,
+        variant_reference_ratio=to_quantity(quantity_node(y / x, "dimensionless")),
+        ratio_status="computed",
+    )
+
+
 def _experiment(item, measurement):
     # A curated comparison has two recorded constructs and one checked context.
     reference, variant = item.get("reference"), item.get("variant")
@@ -54,6 +87,7 @@ def _experiment(item, measurement):
         "ec_number": experiment.get("ec_number"),
         "entry_id": experiment.get("entry_id"),
         "reference_entry_id": reference.get("entry_id"),
+        **_comparison_columns(reference, variant),
         "reference_value": reference.get("parameter", {}).get("start"),
         "variant_value": variant.get("parameter", {}).get("start"),
         **_conditions(experiment, item.get("assay")),
@@ -164,6 +198,7 @@ def _statement(item, effect):
         "description": claim.get("text")
         or annotation.get("description")
         or item.get("text"),
+        **topic_columns(item),
         "molecule": item.get("molecule"),
         "original": substitution.get("original"),
         "positions": _join(item.get("positions")) or None,

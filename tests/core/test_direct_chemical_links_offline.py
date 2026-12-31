@@ -522,3 +522,77 @@ def test_linked_properties_replay_exact_citations_and_preserve_archive_gaps(
     assert answers["chembl_id"][0].value == "CHEMBL90555"
     for key in CHEBI:
         assert answers[key][0].status == "not_queried"
+
+
+def test_tested_targets_follow_the_exact_form_with_original_support(
+    smiles, clients, monkeypatch
+):
+    calls, options = clients
+
+    def activities(identifier, limit):
+        calls.append(("activities", identifier))
+        return {
+            "query": {"molecule_chembl_id": identifier, "limit": limit},
+            "total_count": 3,
+            "truncated": False,
+            "pages": [{"total_count": 3, "offset": 0}],
+            "activities": [
+                {
+                    "molecule_chembl_id": identifier,
+                    "activity_id": i,
+                    "target_chembl_id": target,
+                    "parent_molecule_chembl_id": "CHEMBL1",
+                    "value": "42",
+                    "units": "nM",
+                    "relation": "=",
+                }
+                for i, target in enumerate(["CHEMBL2", "CHEMBL3", "CHEMBL2"], start=1)
+            ],
+            "assays": {},
+            "documents": {},
+            "version": "synthetic",
+        }
+
+    monkeypatch.setattr(options["chembl_client"], "molecule_activities", activities)
+    a, b = sab.get(
+        "smiles:" + smiles,
+        tested_targets=True,
+        output="both",
+        selection=[0, 0],
+        **options,
+    )
+    assert calls.count(("activities", "CHEMBL90555")) == 1
+    assert a.status == "known" and a.value == b.value
+    assert [r["target_id"] for r in a.value] == ["CHEMBL2", "CHEMBL3"]
+    assert [m["activity_id"] for m in a.value[0]["measurements"]] == [1, 3]
+    assert a.binding["tested_form"] == "chembl:CHEMBL90555"
+    assert a.sources[0].capture_ref == a.binding["activity_capture"]
+    assert a.sources[0].assertion_id == a.value[0]["measurements"][0]["assertion"]["id"]
+    card = single_molecule_card(
+        chembl=options["chembl_client"].molecules(["CHEMBL90555"])
+    )
+    answer = card.get(
+        tested_targets=True,
+        source_policy="acquire_missing",
+        chembl_client=options["chembl_client"],
+        output="both",
+    )
+    assert answer.value == a.value
+    import molsysmt as msm
+
+    native = msm.convert("smiles:" + smiles)
+    observed = sab.get(native, tested_targets=True, output="both", **options)
+    assert observed[0].reason == "insufficient_chemical_state"
+    assignment = dict(
+        identifier="pubchem:5978", source="fixture", record="5978", locator="molecule 0"
+    )
+    assigned = sab.get(
+        native,
+        tested_targets=True,
+        output="both",
+        entity_assignments={0: assignment},
+        **options,
+    )
+    assert assigned[0].value == a.value
+    with pytest.raises(ArgumentError):
+        card.get(tested_targets=True, chembl_client=options["chembl_client"])

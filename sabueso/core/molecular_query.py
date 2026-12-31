@@ -323,6 +323,9 @@ class MolecularQuery:
         sampl7_client=None,
         openadmet_client=None,
         ligand_deck=None,
+        ligand=None,
+        target_deck=None,
+        chembl_client=None,
         skip_digestion=False,
         _detach=True,
         _capture_groups=True,
@@ -364,7 +367,38 @@ class MolecularQuery:
             openadmet_client=digest_openadmet_client(openadmet_client),
         )
         from .effect_properties import EffectReadings
+        from .ligand_selection import prepare
 
+        self._ligand, ligand_deck = prepare(ligand, ligand_deck)
+        from sabueso._private.argdigest.argument.chembl_client import (
+            digest_chembl_client,
+        )
+        from sabueso._private.argdigest.argument.target_deck import digest_target_deck
+
+        if chembl_client is not None and source_policy != "acquire_missing":
+            raise ArgumentError(
+                argument="chembl_client", reason="use source_policy='acquire_missing'"
+            )
+        if target_deck is not None and source_policy != "captured":
+            raise ArgumentError(
+                argument="target_deck",
+                reason="a target Deck is a captured search scope",
+            )
+        targets = digest_target_deck(target_deck)
+        from .tested_targets import ChEMBLSearch
+
+        self._target_lookup = (
+            ChEMBLSearch(digest_chembl_client(chembl_client))
+            if source_policy == "acquire_missing"
+            else (
+                Deck(
+                    [c._detached_copy() for c in targets.cards], deepcopy(targets.meta)
+                )
+                if targets is not None and _detach
+                else targets
+            )
+        )
+        self._ligand_selections = {}
         self._effect_readings = EffectReadings(ligand_deck, detach=_detach)
         self._source_cache = {}
         self._properties = {}
@@ -680,6 +714,9 @@ class MolecularQuery:
         return SmallMoleculeQueries(self)
 
     def _evaluate(self, family, output, return_indices, keys, filters):
+        from .ligand_selection import check
+
+        check(keys, self._ligand)
         output, return_indices = _query_options(
             output, return_indices, skip_digestion=self._skip
         )
@@ -777,6 +814,8 @@ class MolecularQuery:
         return self._sequence_candidates[index]
 
     def _read(self, key, subject, cite, filters=None):
+        from .ligand_selection import PROPERTIES as FILTERABLE
+
         definition = PROPERTIES[key]
         reader = definition.reader
         cite = cite or self._capture_support
@@ -799,6 +838,18 @@ class MolecularQuery:
                 and self._policy == "acquire_missing"
             ):
                 answer = self._acquire_pdb_entry(subject, reader, cite)
+            if (
+                self._ligand is not None
+                and subject.kind == "protein"
+                and key in FILTERABLE
+            ):
+                from .ligand_selection import LigandSelection
+
+                if subject.ref not in self._ligand_selections:
+                    self._ligand_selections[subject.ref] = LigandSelection(
+                        subject.value, self._effect_readings.deck, self._ligand
+                    )
+                answer = self._ligand_selections[subject.ref].select(key, answer)
             if cite and answer.coverage and subject.kind == "protein":
                 from .property_explanation import request_gaps
 
@@ -1001,6 +1052,19 @@ class ProteinQueries(_FamilyQueries):
     """Discoverable protein properties on a Card, Deck or bound query."""
 
     family = "protein"
+
+    def at_groups(self, group_indices, **options):
+        """Locate reported protein observations for each selected local group."""
+        from .protein_regions import at_groups
+
+        parent = self._parent
+        if not isinstance(parent, MolecularQuery):
+            parent = MolecularQuery(parent, **options)
+        elif options:
+            raise ArgumentError(
+                "Supply the molecular system and options when binding the query."
+            )
+        return at_groups(parent, group_indices)
 
     def canonical_sequences(self, **options):
         """Read the complete canonical sequence for each selected protein."""
@@ -1219,6 +1283,10 @@ class SmallMoleculeQueries(_FamilyQueries):
 
     family = "small_molecule"
 
+    def tested_targets(self, **options):
+        """Read tested targets from a protein Deck or a requested ChEMBL lookup."""
+        return self._get("tested_targets", options)
+
     def inchikey(self, **options):
         """Read the reported InChIKey of each compound."""
         return self._get("inchikey", options)
@@ -1302,6 +1370,9 @@ def get(
     sampl7_client=None,
     openadmet_client=None,
     ligand_deck=None,
+    ligand=None,
+    target_deck=None,
+    chembl_client=None,
     solvent=None,
     temperature=None,
     ph=None,
@@ -1317,6 +1388,10 @@ def get(
     from .effect_properties import check_ligand_deck
 
     check_ligand_deck(ligand_deck, keys)
+    if (
+        target_deck is not None or chembl_client is not None
+    ) and "tested_targets" not in keys:
+        raise ArgumentError("A target scope requires tested_targets=True.")
     query = MolecularQuery(
         query_input,
         molecular_system=molecular_system,
@@ -1331,6 +1406,9 @@ def get(
         sampl7_client=sampl7_client,
         openadmet_client=openadmet_client,
         ligand_deck=ligand_deck,
+        ligand=ligand,
+        target_deck=target_deck,
+        chembl_client=chembl_client,
         skip_digestion=skip_digestion,
         _detach=False,
         _capture_groups=any(PROPERTIES[key].positional for key in keys),

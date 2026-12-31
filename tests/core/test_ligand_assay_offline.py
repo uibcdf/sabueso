@@ -60,6 +60,7 @@ def test_the_two_projections_keep_all_assays_and_independent_origins(panel):
             "different_anchors": 2,
         }
         differences = set()
+        assert all(g["source_dependence"] == "unresolved" for g in groups)
         for group in groups:
             a, b = [rows[i] for i in group["row_indices"]]
             assert group["relationship_ids"] == [
@@ -491,3 +492,36 @@ def test_assertions_reopening_and_untrusted_citations(tmp_path):
     assert m["assay_context"]["activity_time"] is None
     assert m["assay_context"]["assay_description_status"] == "unverified"
     assert m["assay_context"]["source_readout"] is None
+
+
+def test_declared_import_is_not_an_experimental_copy(panel):
+    from pathlib import Path
+
+    from sabueso.tools.db import bindingdb, unichem
+
+    class Imported(bindingdb.FixtureBindingDBClient):
+        def ligands(self, *args, **kwargs):
+            result = super().ligands(*args, **kwargs)
+            for row in result["record"]:
+                row["data_source"] = "ChEMBL"
+            return result
+
+    data = Path("temp_data")
+    card = sab.get_card(
+        "P52270",
+        resolver=EntityResolver(FixtureUniProtClient(data)),
+        chembl={},
+        chembl_client=chembl.FixtureChEMBLClient(data),
+        bindingdb={},
+        bindingdb_client=Imported(data),
+        unichem_client=unichem.FixtureUniChemClient(data),
+    )
+    rows = card.ligand_table(ligand_deck=panel[1], endpoint="IC50")
+    groups = rows.explain()["assay_context"]["shared_values"]
+    assert len(groups) == 17
+    assert all(
+        g["source_dependence"] == "declared_import"
+        and g["independence"] == "unresolved"
+        and not g["declared_copy"]
+        for g in groups
+    )

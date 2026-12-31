@@ -116,6 +116,7 @@ class ProteinLookup:
         *,
         keys=(),
         ligand_deck=None,
+        ligand=None,
         store=None,
         chembl_client=None,
         bindingdb_client=None,
@@ -167,6 +168,7 @@ class ProteinLookup:
                 }
             )
         self._ligand_deck = ligand_deck
+        self._ligand = ligand
         self._assay_clients = dict(
             chembl_client=chembl_client,
             bindingdb_client=bindingdb_client,
@@ -299,7 +301,10 @@ class ProteinLookup:
             # Other columns keep their own acquisition and placement scopes.
             profile = self.profile_card(accession, tile)
             answers["ligand_profiles"] = profile.get(
-                ligand_profiles=True, output="both", ligand_deck=self._ligand_deck
+                ligand_profiles=True,
+                output="both",
+                ligand_deck=self._ligand_deck,
+                ligand=self._ligand,
             )
             if self._store is not None:
                 self._store.save(profile)
@@ -310,6 +315,7 @@ class ProteinLookup:
             **dict.fromkeys(keys, True),
             output="both",
             ligand_deck=self._ligand_deck if keys & REPORTS else None,
+            ligand=self._ligand,
         )
         answers.update({next(iter(keys)): answer} if len(keys) == 1 else answer)
         if self._store is not None:

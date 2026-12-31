@@ -94,6 +94,7 @@ class LinkedCompounds:
     """Cache identity links and source-specific Cards for one direct query."""
 
     def __init__(self, unichem_client, chembl_client, chebi_client):
+        self._chembl_client = chembl_client
         readers = {
             "ChEMBL": (chembl.get_molecules, chembl_client),
             "ChEBI": (chebi.get_compounds, chebi_client),
@@ -149,8 +150,17 @@ class LinkedCompounds:
         if isinstance(result, PropertyAnswer):
             answer = result
         else:
-            answer = definition.reader(result, link["source_ref"], cite=True)
+            options = {}
+            if definition.client_option == "target_lookup":
+                from .tested_targets import ChEMBLSearch
+
+                options["client"] = ChEMBLSearch(self._chembl_client)
+            answer = definition.reader(result, link["source_ref"], cite=True, **options)
         ids = [source.assertion_id for source in anchor.sources]
         return replace(
-            answer, binding={"chemical_link": {**link, "anchor_assertion_ids": ids}}
+            answer,
+            binding={
+                **(answer.binding or {}),
+                "chemical_link": {**link, "anchor_assertion_ids": ids},
+            },
         )
