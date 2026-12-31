@@ -1928,3 +1928,60 @@ def test_native_groups_read_each_copy_and_never_project_without_a_binding(deck, 
     for bad in (True, -1, [], [4.1], [0, False]):
         with pytest.raises(ArgumentError):
             query.proteins.at_groups(bad)
+
+
+def test_mixed_inventory_reading_keeps_native_groups_and_tiles(deck, model, tmp_path):
+    import numpy as np
+
+    from sabueso.tools.db import pdbe_kb
+
+    panel = deck.enrich(
+        card_type="protein",
+        interfaces=True,
+        ligand_sites=True,
+        pdbe_kb_client=pdbe_kb.FixturePDBeKBClient(DATA),
+    )
+    query = sab.KnowledgeQuery("P52270", aspects=["identity"])
+    indices = np.array([341, 92, 341, 67, 8, 99999], dtype=np.int32)
+    reading = query.capture(
+        deck=panel,
+        molecular_system=model,
+        coordinate_source=COORDINATES,
+        group_indices=indices,
+        canonical_sequence=True,
+    )
+    store = sab.KnowledgeStore(tmp_path / "native.sqlite")
+    again = store.load_reading(reading.save(store, "native"))
+    assert again.role_indices == {"subject": [0]}
+    assert again.input_deck.snapshot_id() == panel.snapshot_id()
+    assert again.input_deck.tile().pinned_ref() == panel.tile().pinned_ref()
+    assert (
+        store.load_tile(panel.tile().pinned_ref()).pinned_ref()
+        == panel.tile().pinned_ref()
+    )
+    assert again.ligand_deck is None and again.tiles == ()
+    assert again.get(canonical_sequence=True) == panel.cards[0].get(
+        canonical_sequence=True
+    )
+    rows = again.groups
+    assert [r["group_index"] for r in rows] == indices.tolist()
+    assert [r["role"] for r in rows] == ["subject"] * 5 + [None]
+    assert [r["molecule_index"] for r in rows[:3]] == [1, 0, 1]
+    assert [r["reference_position"] for r in rows[:3]] == [96] * 3
+    assert rows[0] == rows[2] and rows[0] is not rows[2]
+    assert rows[3]["reported_sites"].value[0]["site_ligand_ref"] == "pdb.ligand:BTS"
+    cite = rows[3]["reported_sites"].sources[0]
+    assert again.source_assertion(cite)["id"] == cite.assertion_id
+    assert rows[4]["interfaces"] and rows[-1]["status"] == "unmapped"
+    assert again.summary()["groups"][-1]["status"] == "unmapped"
+    assert again.groups == reading.groups
+    for args in (
+        dict(molecular_system=model),
+        dict(coordinate_source=COORDINATES),
+        dict(group_indices=indices),
+    ):
+        with pytest.raises(ArgumentError):
+            query.capture(deck=panel, **args)
+    for bad in (np.array([True]), np.array([[1, 2]]), np.array([3.0])):
+        with pytest.raises(ArgumentError):
+            panel.query(molecular_system=model).proteins.at_groups(bad)

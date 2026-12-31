@@ -3,8 +3,9 @@
 For [protein questions](../docs/content/user/protein_questions.md),
 `ligand` accepts an exact provider record, standard InChIKey reference
 or source-supported small-molecule Card. When both are given the Card
-must be pinned in `ligand_deck`. `target_deck` contains only proteins
-and requests captured measurements. A ChEMBL client on a captured
+must be pinned in `ligand_deck`. A `target_deck` can mix molecular types
+and must contain a protein. It requests captured measurements for
+each protein member. A ChEMBL client on a captured
 molecule requires `source_policy="acquire_missing"`. The direct
 molecular getter uses the original provider clients.
 
@@ -15,6 +16,20 @@ and `pubchem:<CID>` for PubChem BioAssay. The optional ChEMBL
 `KnowledgeQuery.capture` digests the two protein inputs, optional
 ligand Deck, related Tiles and residue map before composition. It
 uses the molecular property flag contract for the supplemental answers.
+
+`deck` and explicit protein Cards are mutually exclusive. An exact
+UniProt state can occur repeatedly in a Deck. Group readings require
+`deck`, `molecular_system` and `group_indices` together. Accept a
+one-dimensional array of integers as well as individual indices or a
+list. Reject Boolean indices, negative values and higher dimensions.
+Keep `ligand` separate from the full group observation.
+
+`ProteinReading.get` uses the same flag and `output` digesters.
+`role` selects `subject` or a present `comparator`. Only saved properties
+are available. `source_citation` must be a captured SourceCitation.
+Use the existing `use`, `path`, `deck_name` and `expected_digest`
+contracts for terms and transfer. An import requires the whole logical
+snapshot digest in `sha256:<64 hex>` form.
 
 Both ligand tables accept `rows.review_assays(pubmed=...)`. The
 [digester](../sabueso/_private/argdigest/argument/pubmed.py) accepts

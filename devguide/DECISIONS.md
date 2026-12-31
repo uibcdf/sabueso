@@ -1,5 +1,32 @@
 # Sabueso — Decision Log
 
+## Reopen a typed reading with its whole inventory (2026-12-31)
+
+`sabueso.protein_reading@2` holds the original JSON projection and sparse
+type information. Restore only declared record classes and tagged types.
+The @1 payload remains readable as JSON. Never reconstruct old answers
+by executing a newer getter. Packet and Card formats retain their own
+versions. A reading's logical digest covers the original ordered members,
+the two independent Deck scopes, Tiles, metadata, answers and type
+information. Verify this digest before importing into another store.
+
+An exact UniProt role can cover many occurrences of one pin.
+Preserve the other members and refuse ambiguous revisions. A native
+group keeps its own copy, map status and position. Keep groups outside
+the selected roles separate. `tested_targets@2` traverses the protein
+members of a mixed Deck in input order. The provider search retains
+`tested_targets@1`. `property_explanation@2` separates whole-target
+coverage from completeness of the requested subset.
+
+`protein_property_comparison@2` groups measurement pointers by unique
+source-backed chemical key and reported endpoint. Separate unresolved
+forms and unknown endpoints. Reuse the original records for relations,
+quantities and assay context. Shared labels alone establish neither
+independence nor comparability. `protein_reading_terms@1` checks current
+terms for the packet's support, molecular knowledge and original
+statements separately. A recipient must also review the other contents
+of the file. Attribution remains the recorded composition sidecar.
+
 ## Preserve the question and the scope of each input (2026-12-31)
 
 `tested_ligand_selection@1` narrows already acquired observations by

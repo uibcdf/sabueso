@@ -1,5 +1,32 @@
 # Sabueso — Checkpoint
 
+## Transfer of a protein reading (2026-12-31)
+
+The [public example](../examples/user_journeys/protein_questions.py)
+selects TcTIM at member 2 and human TIM at member 1 in a mixed Deck.
+The reverse lookup keeps both protein members and identifies the
+excluded small molecule at index 0. In a separate
+[1TCD check](../tests/core/test_molecular_query_offline.py), groups
+341 and 92 mapped to reference position 96 in copies 1 and 0. The
+repeated group retained its position and an unknown index stayed unmapped.
+
+A second Python process outside the checkout imported the paired
+reading into a clean store with network access blocked. The logical
+digest matched. The [typed reader](../tests/core/test_protein_reading_offline.py)
+returned the 21 and 14 site observations and recovered a cited
+UniProt assertion. The retained chemical support covers BTS only.
+Of 280 and 32 profiles, respectively, one and zero carry a unique
+supported key in this example. ChEMBL and BindingDB retain separate
+IC50 reports of 33000 nM for BTS with the same PMID. The scope on
+human TIM is insufficient to infer selectivity.
+
+The [coverage check](../tests/core/test_scoped_assays_offline.py)
+distinguishes one complete match in ChEMBL from one of two retained
+PubChem matches under a smaller limit. Current source terms for the
+packet, Cards and statements are separate from original attribution.
+The entire file still needs a recipient-specific review before sharing.
+See the [transfer example](../docs/content/user/protein_questions.md#how-can-i-move-the-reading-to-another-workspace).
+
 ## Protein readings in both directions (2026-12-31)
 
 The [offline example](../examples/user_journeys/protein_questions.py)

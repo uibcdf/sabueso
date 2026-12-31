@@ -38,9 +38,9 @@ def record(store, fixtures):
             row["type"],
             (row["document_record"] or {}).get("pubmed"),
         )
-    targets = ligand.get(
-        tested_targets=True, target_deck=Deck([tc, human]), output="both"
-    )
+    panel = Deck([ligand, human, tc])
+    targets = ligand.get(tested_targets=True, target_deck=panel, output="both")
+    assert [row["member_index"] for row in targets.coverage] == [1, 2]
     print(
         "Target coverage",
         [(item["member_index"], item["state"]) for item in targets.coverage],
@@ -56,8 +56,7 @@ def record(store, fixtures):
         constraints={"bioactivity_sources": ["ChEMBL", "BindingDB"]},
     )
     reading = question.capture(
-        tc,
-        human,
+        deck=panel,
         ligand_deck=ligands,
         related_tiles=[tile],
         reported_sites=True,
@@ -66,6 +65,7 @@ def record(store, fixtures):
         enzyme_activity=True,
         oligomeric_state=True,
     )
+    assert reading.role_indices == {"subject": [2], "comparator": [1]}
     return reading.save(store, "tim-proteins")
 
 
@@ -76,9 +76,22 @@ def inspect(store, pin):
     for key, roles in pair["properties"].items():
         print(key, roles["subject"], roles["comparator"])
     (ligand,) = reading.ligand_deck.cards
-    tc = reading.proteins["subject"]
-    assert len(tc.get(ligand=ligand, ligand_measurements=True)) == 2
-    sites = reading.answers["subject"]["reported_sites"]["value"]
+    assert reading.input_deck.cards[0].pinned_ref() == ligand.pinned_ref()
+    print(reading, reading.role_indices)
+    key = ligand.id.removeprefix("sabueso:small_molecule:")
+    (form,) = [row for row in pair["ligands"]["profiles"] if row["anchor"] == key]
+    profiles = reading.get(ligand_profiles=True, output="both")
+    (ic50,) = [row for row in form["endpoints"] if row["endpoint"] == "IC50"]
+    assert len(ic50["subject"]) == 2
+    for pointer in ic50["subject"]:
+        profile = profiles.value[pointer["profile_index"]]
+        measurement = profile["ligand_measurements"][pointer["measurement_index"]]
+        print(measurement["source"], measurement["relation"], measurement["normalized"])
+    print("IC50 coverage", ic50["scope"])
+    print("Human sites", len(reading.get(role="comparator", reported_sites=True)))
+    sites = reading.get(reported_sites=True)
+    citation = reading.get(reported_sites=True, output="source")[0]
+    assert reading.source_assertion(citation)["id"] == citation.assertion_id
     fact = reading.packet.item("subject", sites[0]["source_assertion_ids"][0], store)
     print(reading.tiles[0].id, fact["source"]["name"], fact["id"])
 
@@ -90,4 +103,11 @@ if __name__ == "__main__":
     ):
         path = Path(directory) / "questions.sqlite"
         pin = record(sab.KnowledgeStore(path), Path("temp_data"))
-        inspect(sab.KnowledgeStore(path), pin)
+        saved = sab.KnowledgeStore(path).load_reading(pin)
+        print("Check separately", saved.terms("internal_research")["unassessed"])
+        transfer = Path(directory) / "questions.jsonl"
+        expected = saved.to_jsonl(transfer)
+        destination = sab.KnowledgeStore(Path(directory) / "receiver.sqlite")
+        ref = destination.import_reading(transfer, "received", expected_digest=expected)
+        assert destination.load_reading(ref).snapshot_id() == expected
+        inspect(destination, ref)

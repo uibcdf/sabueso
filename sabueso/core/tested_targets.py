@@ -1,5 +1,6 @@
 """Reverse activity lookups. Target records, including non-proteins, retain their scope."""
 
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from hashlib import sha256
 
@@ -18,8 +19,25 @@ class ChEMBLSearch:
 
 def _captured(card, targets, cite):
     rows, sources, coverage = [], [], []
+    by_pin = {}
+    skipped = []
+    targets.validate_entity_inventory()
     for member, protein in enumerate(targets.cards):
-        answer = protein.get(ligand=card, ligand_measurements=True, output="both")
+        if protein.meta.get("entity_type") != "protein":
+            skipped.append(
+                {
+                    "member_index": member,
+                    "card_type": protein.meta.get("entity_type"),
+                    "ref": protein.pinned_ref(),
+                }
+            )
+            continue
+        pin = protein.pinned_ref()
+        if pin not in by_pin:
+            by_pin[pin] = protein.get(
+                ligand=card, ligand_measurements=True, output="both"
+            )
+        answer = deepcopy(by_pin[pin])
         coverage.append(
             {
                 "source": "target_deck",
@@ -29,6 +47,7 @@ def _captured(card, targets, cite):
                 "state": answer.status,
                 "reason": answer.reason,
                 "coverage": answer.coverage,
+                "request_gaps": list(answer.request_gaps),
                 "selection": answer.binding,
             }
         )
@@ -52,8 +71,15 @@ def _captured(card, targets, cite):
         sources,
         "partial" if incomplete else "known" if rows else "not_stated",
         coverage=coverage,
-        binding={"target_deck_snapshot": targets.snapshot_id()},
-        selection_rule=RULE,
+        binding={
+            "target_deck_snapshot": targets.snapshot_id(),
+            "target_scope": {
+                "protein_members": len(coverage),
+                "distinct_protein_pins": len(by_pin),
+                "excluded_members": skipped,
+            },
+        },
+        selection_rule="tested_targets@2",
         reason=None if rows else "no_matching_target_in_deck",
     )
 

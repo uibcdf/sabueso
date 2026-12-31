@@ -74,14 +74,19 @@ Choose the scope explicitly for a captured Card.
 ```python
 from sabueso.core.deck import Deck
 
-proteins = Deck([tc, human])
-targets = ligand.get(tested_targets=True, target_deck=proteins, output="both")
+panel = Deck([ligand, human, tc])
+targets = ligand.get(tested_targets=True, target_deck=panel, output="both")
+print(targets.binding["target_scope"])
 print(targets.coverage)
 for target in targets.value or []:
     print(target["member_index"], target["target_ref"], target["measurements"])
 ```
 
-Each protein has a coverage entry, even when it lacks observations.
+Each protein occurrence has a coverage entry, even when it lacks
+observations. Here human TIM retains index 1 and TcTIM retains index 2.
+The excluded ligand at index 0 is listed under `excluded_members`.
+A repeated protein appears at each of its original indices. A Deck
+needs at least one protein to serve as a target panel.
 For a verified ChEMBL form, use
 `ligand.get(tested_targets=True, source_policy="acquire_missing", output="both")`
 to consult ChEMBL. Unscoped local reads report `not_queried`. The direct
@@ -136,6 +141,18 @@ assay pointers left for a separate, broader lookup. `truncated` refers
 to the whole target and `selection_truncated` to the requested subset.
 Keep the original Card when you need the broader reading later.
 
+```python
+answer = card.get(ligand_measurements=True, output="both")
+print(answer.explain()["summary"])
+for gap in answer.request_gaps:
+    if "selection" in gap:
+        print(gap["source"], gap["selection"])
+```
+
+A complete selection can still cover one of 493 target records.
+A limit of one on a selection with two matches leaves that selection
+incomplete. A deferred original assay still needs a separate check.
+
 ## Which local protein groups have reported observations?
 
 With a 1TCD Deck, a MolSys and its original coordinate file, look up
@@ -161,6 +178,30 @@ with the [EPPIC responses](sites_and_interfaces.md). The result retains
 the assembly, the interface, verified pairs, unmatched rows, sites and
 changes. Its overlaps index observations on the original Card axis.
 
+To retain the original answers for these groups, capture them with the
+inventory. Use local indices from the same model, including the order
+returned by a MolSysMT selection.
+
+```python
+local = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+    deck=deck,
+    molecular_system=molsys,
+    coordinate_source=path,
+    group_indices=[341, 92, 341],
+    canonical_sequence=True,
+)
+print(local.summary()["groups"])
+for row in local.groups:
+    if row["status"] == "mapped":
+        print(row["role"], row["molecule_index"], row["reported_sites"].value)
+```
+
+The reading retains the observations and mapping context. Keep the
+original coordinates separately for later calculations. Groups without
+a verified map stay unassigned. A mapped group from a different protein
+has status `outside_roles`. Group observations use the full protein
+scope. Capture a focused `ligand=` question separately.
+
 ## How can I reopen the comparison?
 
 A KnowledgeQuery specifies the packet. Select additional property answers
@@ -175,8 +216,7 @@ question = sab.KnowledgeQuery(
     constraints={"bioactivity_sources": ["ChEMBL", "BindingDB"]},
 )
 reading = question.capture(
-    tc,
-    human,
+    deck=panel,
     ligand_deck=ligands,
     related_tiles=[entry],
     ligand_profiles=True,
@@ -188,9 +228,17 @@ reading = question.capture(
 store = sab.KnowledgeStore("tim.sqlite")
 pin = reading.save(store, "tim-proteins")
 saved = store.load_reading(pin)
-print(saved.comparison["properties"])
-print(saved.answers["subject"]["reported_sites"]["status"])
+print(saved.role_indices)
+print(saved.list_properties())
+print(saved.summary()["properties"])
 ```
+
+Pass the panel from the reverse lookup or give the two protein Cards
+in query order. A panel must contain one exact Card state for each
+UniProt role. Repeated copies of that state retain all their member
+indices. If several revisions match, pass the intended Cards explicitly.
+`saved.input_deck` restores the entire panel. Only `ligand_deck` supplies
+the optional set of verified form links.
 
 To store a focused reading, use
 `question.capture(tc, human, ligand=ligand, ligand_measurements=True)`.
@@ -205,8 +253,23 @@ creates no new acquisition. The Deck pin covers the whole reading,
 including those records. Use the pin to reopen an earlier revision.
 
 `saved.answers` preserves detailed answers in packet notation, including
-quantities as `{value, unit}`. Use `saved.proteins["subject"].get(...)`
-for live PyUnitWizard quantities under the installed reader.
+quantities as `{value, unit}`. New readings also retain the original
+types. Use `saved.get` to reopen a captured value, its sources or a
+complete answer without running the getter again.
+
+```python
+sites = saved.get(role="comparator", reported_sites=True)
+profiles = saved.get(ligand_profiles=True, output="both")
+rows = sab.ligand_profile_table(profiles, endpoint="IC50")
+citation = saved.get(reported_sites=True, output="source")[0]
+original = saved.source_assertion(citation)
+print(len(sites), len(rows), original["source"])
+```
+
+`output="both"` keeps PyUnitWizard quantities, alternatives, coverage
+and the citations needed by the tables. To ask a new question under
+the installed reader, use `saved.proteins["subject"].get(...)`.
+Legacy readings without type information retain their JSON answers.
 `saved.ligand_deck` and `saved.tiles` reopen the supplied support.
 
 `comparison["ligands"]` pairs profile indices only by verified full
@@ -216,3 +279,65 @@ axes remain separate unless you supply a one-to-one `residue_map` to
 Sabueso checks indices and records the mapping basis. The typed
 `card_diff` retains the complete comparison even when the selected
 summary covers only a few properties.
+
+
+## Which assays can I inspect side by side?
+
+In a comparison with `ligand_profiles=True`, each verified form
+has one group per reported endpoint. Use the pointers into the original
+answers to recover each record and its qualifiers.
+
+```python
+for form in saved.comparison["ligands"]["profiles"]:
+    for group in form["endpoints"]:
+        print(form["anchor"], group["endpoint"], group["scope"])
+        for pointer in group["subject"]:
+            profile = profiles.value[pointer["profile_index"]]
+            row = profile["ligand_measurements"][pointer["measurement_index"]]
+            print(row["source"], row["relation"], row["normalized"])
+```
+
+Check `saved.summary()["properties"]` for `anchored_profiles` and
+`unresolved_profiles`. The example supplies chemical support for BTS
+only. One of 280 TcTIM profiles and none of 32 human TIM profiles have
+an exact key in this reading. The human side cannot establish selectivity.
+
+`subject_only` and `comparator_only` describe these captures.
+`both` means the same form and endpoint were reported for both
+proteins. Check the assay conditions, construct and possible common
+source before drawing a comparison. The index keeps IC50, Ki and Kd
+separate. Unlabelled measurements stay under `unknown_endpoint`.
+Records without a unique chemical key remain under `unresolved`.
+
+## How can I move the reading to another workspace?
+
+Review the intended use and the recipient's permissions first. A
+reading contains the **entire** original Deck, its metadata and linked
+Tiles, including Cards outside the two displayed roles.
+
+```python
+report = saved.terms("internal_research")
+for scope in ("packet", "cards", "statements"):
+    print(scope, report[scope]["restricted"], report[scope]["unknown"])
+print(report["unassessed"])
+```
+
+The [terms report](terms.md) uses the current packaged registry. The
+original attribution remains under `saved.attribution`. Check acquisition
+traces, other metadata and permission to share the whole file separately.
+For an authorized transfer, use a new file and retain the returned digest
+independently of it.
+
+```python
+digest = saved.to_jsonl("tim-reading.jsonl")
+receiver = sab.KnowledgeStore("receiver.sqlite")
+ref = receiver.import_reading("tim-reading.jsonl", "received", expected_digest=digest)
+received = receiver.load_reading(ref)
+assert received.snapshot_id() == digest
+```
+
+The digest identifies the logical reading, including member order, answers,
+types and original execution records. Verify it against a trusted copy.
+Import checks the reading before saving a Deck revision and its member
+Cards and Tiles. Use a separate store to keep another project's latest
+revisions unchanged.

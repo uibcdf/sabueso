@@ -183,11 +183,15 @@ def _items(card: Any, facts: dict, role: str, conflicts: list) -> list[dict]:
 
 
 def packet_terms(packet: Any, use: str, store: Any) -> dict:
-    """Same support scope for full and index, from exact saved cards at mappings @6–@14.
+    """Same support scope for full and index, from exact saved cards at mappings @6–@18.
 
     Historical mappings remain readable but require their own scope adapter. Never
     substitute current areas or rules for a mapping the packet actually recorded.
     """
+    return _with_loader(packet, use, store.load if store is not None else None)
+
+
+def _with_loader(packet, use, load):
     from .packets import _facts, full_rules
 
     mapping = packet.to_dict().get("aspect_mapping")
@@ -195,13 +199,13 @@ def packet_terms(packet: Any, use: str, store: Any) -> dict:
         raise StorageError(
             f"{RULE} has no scope adapter for {mapping!r}; the packet remains readable."
         )
-    if store is None:
+    if load is None:
         raise StorageError(
             "Packet terms require a KnowledgeStore containing the pinned cards."
         )
     groups, scopes = [], {}
     for role, entity in sorted(packet.entities.items()):
-        card = store.load(entity["ref"])
+        card = load(entity["ref"])
         if card.pinned_ref() != entity["ref"]:
             raise StorageError(
                 f"Packet terms require an exact card pin: {entity['ref']}."

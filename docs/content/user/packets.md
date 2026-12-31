@@ -218,9 +218,9 @@ applies the recipient's disclosure policy (uibcdf/moli#22).
 `packet.terms("redistribution", store)` follows represented statement support at
 the exact saved card pins. It reports source-stated terms, attribution, restrictions
 and unknowns, including publication terms for article fragments. Full and index
-support `packet_aspects@6/@7`; @6 index scope retains historical disease
-grouping @2, while @7 includes grouping @3 and identity coverage @1. Other mappings
-need a scope adapter. The
+support `packet_aspects@6` through `@18`. The @6 index scope retains
+historical disease grouping @2. Mapping @7 includes grouping @3 and
+identity coverage @1. Other mappings need a scope adapter. The
 detached report uses the current packaged registry with review dates and does not
 change the packet. See [terms](terms.md) for its scope and lineage limits.
 

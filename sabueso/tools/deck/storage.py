@@ -58,6 +58,11 @@ def _unwrap_value(node: Any) -> Any:
 
 def save_deck_jsonl(deck: Any, path: str | Path) -> None:
     """Save a Deck to JSONL: a header line with the deck meta, then one card per line."""
+    _save_deck_jsonl(deck, path, replace=True)
+
+
+def _save_deck_jsonl(deck, path, *, replace):
+    """Publish a complete file, with exclusive creation for reading transfers."""
     out = Path(path)
     deck.validate_entity_inventory()
     header = {DECK_HEADER: {"format": _deck_format(deck.meta), "meta": deck.meta}}
@@ -70,7 +75,15 @@ def save_deck_jsonl(deck: Any, path: str | Path) -> None:
             f.write(json.dumps(header) + "\n")
             for card in deck.cards:
                 f.write(json.dumps(card.to_dict()) + "\n")
-        os.replace(staged, out)
+        if replace:
+            os.replace(staged, out)
+        else:
+            try:
+                os.link(staged, out)
+            except FileExistsError as exc:
+                raise StorageError(
+                    "Choose a new destination for this reading."
+                ) from exc
     finally:
         if staged is not None:
             staged.unlink(missing_ok=True)

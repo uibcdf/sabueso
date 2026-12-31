@@ -1,5 +1,26 @@
 # Sabueso — Tests and Quality Gates
 
+## Transfer and reopen an original protein reading
+
+Run [the composite reading controls](../tests/core/test_protein_reading_offline.py)
+and the mixed Deck cases in [molecular queries](../tests/core/test_molecular_query_offline.py)
+and [ligand profiles](../tests/core/test_ligand_profiles_offline.py).
+Keep [packet scope](../tests/core/test_packet_terms_offline.py),
+[terms](../tests/core/test_terms_offline.py), [knowledge storage](../tests/core/test_knowledge_store_offline.py)
+and [request coverage](../tests/core/test_scoped_assays_offline.py)
+in the focused run.
+
+Repeat the protein example below with sockets blocked. For an independent
+transfer, call `record(store, Path("temp_data"))`, load the returned pin
+and export with `to_jsonl`. Start another interpreter outside the checkout.
+Import the file with its independently retained logical digest into a new
+store. Check the whole digest, role indices, separate assay records, units
+and original statement. Reject a changed answer or member order before
+writing. Confirm that JSON values from the older format still open.
+The [user guide](../docs/content/user/protein_questions.md#how-can-i-move-the-reading-to-another-workspace)
+has the public calls. Remove both disposable stores and the export after
+the check.
+
 ## Questions crossing molecular inputs
 
 Run [the paired reading](../tests/core/test_protein_reading_offline.py),

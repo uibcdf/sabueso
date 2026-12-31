@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from copy import deepcopy
-from dataclasses import fields, is_dataclass
+from html import escape
 
 from sabueso._private.argdigest import arg_digest
 
@@ -11,25 +11,14 @@ from .errors import ArgumentError, StorageError
 from .molecular_properties import property_names
 from .molecular_query import _properties
 from .packets import KnowledgePacket, as_stated, compose_packet
+from .reading_inputs import capture_groups, inventory, select_roles, validate_inventory
+from .reading_values import encode, restore
+from .snapshot import deck_snapshot_id
 from .tile import Tile
 
-FORMAT = "sabueso.protein_reading@1"
+LEGACY = "sabueso.protein_reading@1"
+FORMAT = "sabueso.protein_reading@2"
 ROLES = ("subject", "comparator")
-
-
-def _answer_data(value):
-    """Keep public answer fields and citations. Quantities use packet notation."""
-    if is_dataclass(value):
-        return {
-            f.name: _answer_data(getattr(value, f.name))
-            for f in fields(value)
-            if not f.name.startswith("_")
-        }
-    if isinstance(value, (list, tuple)):
-        return [_answer_data(v) for v in value]
-    if isinstance(value, dict):
-        return {str(k): _answer_data(v) for k, v in value.items()}
-    return as_stated(value)
 
 
 def _read(card, deck, keys, ligand):
@@ -43,7 +32,7 @@ def _read(card, deck, keys, ligand):
     )
     if len(keys) == 1:
         answers = {keys[0]: answers}
-    return _answer_data(answers)
+    return answers
 
 
 def _profile_index(rows):
@@ -56,6 +45,38 @@ def _profile_index(rows):
         else:
             unresolved.append(i)
     return index, unresolved
+
+
+def _assay_pairs(answers, profile_indices):
+    """Only align the source-backed form and reported endpoint, never assay conditions."""
+    endpoints = {}
+    unknown = {role: [] for role in ROLES}
+    for role in ROLES:
+        answer = answers[role]["ligand_profiles"]
+        for i in profile_indices[role]:
+            for j, row in enumerate(answer["value"][i]["ligand_measurements"]):
+                pointer = {"profile_index": i, "measurement_index": j}
+                endpoint = row.get("type")
+                if not isinstance(endpoint, str) or not endpoint.strip():
+                    unknown[role].append(pointer)
+                    continue
+                sides = endpoints.setdefault(endpoint, {key: [] for key in ROLES})
+                sides[role].append(pointer)
+    return {
+        "endpoints": [
+            {
+                "endpoint": endpoint,
+                **sides,
+                "scope": "both"
+                if all(sides.values())
+                else "subject_only"
+                if sides["subject"]
+                else "comparator_only",
+            }
+            for endpoint, sides in sorted(endpoints.items())
+        ],
+        "unknown_endpoint": unknown,
+    }
 
 
 def _positions(answers, identifier):
@@ -79,6 +100,10 @@ def _summary(answer):
     summary = {"status": answer["status"], "reason": answer["reason"]}
     if isinstance(value, list):
         summary["items"] = len(value)
+    if answer["property_name"] == "ligand_profiles" and isinstance(value, list):
+        _, unresolved = _profile_index(value)
+        summary["unresolved_profiles"] = len(unresolved)
+        summary["anchored_profiles"] = len(value) - len(unresolved)
     if answer["property_name"] == "oligomeric_state":
         summary["states"] = [row["state"] for row in value or []]
     return summary
@@ -90,7 +115,7 @@ def _comparison(cards, query, answers, mapping):
         cards[1], residue_map=mapping, comparison_rule="card_knowledge_diff@2"
     )
     result = {
-        "rule": "protein_property_comparison@1",
+        "rule": "protein_property_comparison@2",
         "card_diff": as_stated(diff),
         "properties": {
             name: {role: _summary(answers[role][name]) for role in ROLES}
@@ -114,7 +139,10 @@ def _comparison(cards, query, answers, mapping):
                 for key in anchors
             ],
             "unresolved": {role: profiles[role][1] for role in ROLES},
+            "assay_scope": "reported_endpoint_only",
         }
+        for pair in result["ligands"]["profiles"]:
+            pair.update(_assay_pairs(answers, pair))
     if mapping is not None:
         if None in diff["residue_map"]["sequence_lengths"]:
             raise ArgumentError("A positional comparison requires both sequence axes.")
@@ -148,24 +176,64 @@ def _inputs(
     return cards, ligand_deck, related_tiles, residue_map
 
 
-def capture(query, first, second, ligand, deck, tiles, mapping, flags):
+def capture(
+    query,
+    first,
+    second,
+    flags,
+    *,
+    ligand,
+    ligand_deck,
+    tiles,
+    mapping,
+    input_deck,
+    molecular_system,
+    coordinate_source,
+    group_indices,
+):
     from .ligand_selection import check, prepare
 
-    cards, deck, tiles, mapping = _inputs(first, second, deck, tiles, mapping)
+    first, second, roles = select_roles(query, input_deck, first, second)
+    cards, ligand_deck, tiles, mapping = _inputs(
+        first, second, ligand_deck, tiles, mapping
+    )
     keys = (
         _properties("cards", property_names("cards", "protein"), flags) if flags else ()
     )
     check(keys, ligand)
-    ligand, deck = prepare(ligand, deck)
+    ligand, ligand_deck = prepare(ligand, ligand_deck)
+    groups, group_types = encode(
+        capture_groups(
+            input_deck,
+            cards,
+            molecular_system,
+            coordinate_source,
+            group_indices,
+            ligand,
+            ligand_deck,
+        )
+    )
     packet = compose_packet(query, *cards)
-    answers = {
-        role: _read(card, deck, keys, ligand) for role, card in zip(ROLES, cards)
-    }
+    answers, types = {}, {}
+    for role, card in zip(ROLES, cards):
+        answers[role], types[role] = {}, {}
+        for key, answer in _read(card, ligand_deck, keys, ligand).items():
+            answers[role][key], types[role][key] = encode(answer)
     comparison = (
         _comparison(cards, query, answers, mapping) if len(cards) == 2 else None
     )
+    members = cards + ([] if ligand_deck is None else list(ligand_deck.cards))
+    records = {tile.pinned_ref(): tile.to_dict() for tile in tiles}
+    for source in (input_deck, ligand_deck):
+        if source is not None:
+            for pin in source.meta.get("tiles", {}):
+                records[pin] = source.tile(pin).to_dict()
     meta = {
         "kind": FORMAT,
+        "input_deck": inventory(input_deck, roles, members),
+        "groups": groups,
+        "group_types": group_types,
+        "answer_types": types,
         "packet": packet.to_dict(),
         "packet_snapshot": packet.snapshot_id(),
         "properties": list(keys),
@@ -175,15 +243,23 @@ def capture(query, first, second, ligand, deck, tiles, mapping, flags):
         "attribution": packet.attribution,
         "acquisitions": {
             "proteins": {role: c.acquisition_trace for role, c in zip(ROLES, cards)},
-            "ligand_deck": deck.acquisition_traces if deck is not None else [],
+            "ligand_deck": ligand_deck.acquisition_traces
+            if ligand_deck is not None
+            else [],
+            "input_deck": input_deck.acquisition_traces
+            if input_deck is not None
+            else [],
         },
         "ligands": None
-        if deck is None
-        else {"meta": deepcopy(deck.meta), "snapshot": deck.snapshot_id()},
-        "tiles": {tile.pinned_ref(): tile.to_dict() for tile in tiles},
+        if ligand_deck is None
+        else {
+            "meta": deepcopy(ligand_deck.meta),
+            "snapshot": ligand_deck.snapshot_id(),
+            "count": len(ligand_deck.cards),
+        },
+        "tiles": records,
         "related_tiles": [tile.pinned_ref() for tile in tiles],
     }
-    members = cards + ([] if deck is None else list(deck.cards))
     return ProteinReading(Deck([c._detached_copy() for c in members], meta), packet)
 
 
@@ -192,7 +268,7 @@ class ProteinReading:
 
     def __init__(self, deck, packet=None):
         data = deck.meta
-        if data.get("kind") != FORMAT:
+        if data.get("kind") not in (LEGACY, FORMAT):
             raise StorageError("Expected a saved protein reading.")
         self._deck = deck
         self._packet = packet or KnowledgePacket(data["packet"])
@@ -202,21 +278,127 @@ class ProteinReading:
         n = len(entities)
         if n not in (1, 2) or len(deck.cards) < n or set(entities) != set(ROLES[:n]):
             raise StorageError("Missing protein role in a saved reading.")
+        pins = [card.pinned_ref() for card in deck.cards]
+        self._cards_by_pin = dict(zip(pins, deck.cards))
         for i, role in enumerate(ROLES[:n]):
-            if deck.cards[i].pinned_ref() != entities[role]["ref"]:
+            if pins[i] != entities[role]["ref"]:
                 raise StorageError("A protein does not match its packet role.")
         ligands = data["ligands"]
-        if ligands is None:
-            if len(deck.cards) != n:
-                raise StorageError("Unexpected Cards in a protein reading.")
-        elif Deck(deck.cards[n:], ligands["meta"]).snapshot_id() != ligands["snapshot"]:
+        legacy = data["kind"] == LEGACY
+        count = (
+            0
+            if ligands is None
+            else len(deck.cards) - n
+            if legacy
+            else ligands["count"]
+        )
+        self._end = n + count
+        if (
+            count < 0
+            or self._end > len(deck.cards)
+            or (
+                ligands is not None
+                and deck_snapshot_id(ligands["meta"], pins[n : self._end])
+                != ligands["snapshot"]
+            )
+        ):
             raise StorageError("The ligand Deck does not match its snapshot.")
-        for pin in data["related_tiles"]:
+        validate_inventory(pins, data.get("input_deck"), entities, self._end)
+        self._roles = ROLES[:n]
+        if set(data["answers"]) != set(entities) or len(data["properties"]) != len(
+            set(data["properties"])
+        ):
+            raise StorageError(
+                "The reading and packet have different roles or repeated properties."
+            )
+        for group in data.get("groups") or ():
+            role = group.get("role")
+            if group["status"] == "mapped":
+                if (
+                    role not in entities
+                    or group["protein_ref"] != entities[role]["ref"]
+                ):
+                    raise StorageError(
+                        "A local observation does not match its protein role."
+                    )
+            elif role is not None:
+                raise StorageError(
+                    "An unassigned group cannot identify a protein role."
+                )
+        for pin in set(data["related_tiles"]) | set(data["tiles"]):
             if (
                 pin not in data["tiles"]
                 or Tile.from_dict(data["tiles"][pin]).pinned_ref() != pin
             ):
                 raise StorageError("A related Tile does not match its pin.")
+        for role, entity in entities.items():
+            cells = data["answers"][role]
+            if set(cells) != set(data["properties"]) or any(
+                answer["property_name"] != key or answer["subject_ref"] != entity["ref"]
+                for key, answer in cells.items()
+            ):
+                raise StorageError(
+                    "A saved answer does not match its property and protein role."
+                )
+            if not legacy:
+                kinds = data["answer_types"][role]
+                if set(kinds) != set(cells) or any(
+                    not tag or tag[0] != "PropertyAnswer" for tag in kinds.values()
+                ):
+                    raise StorageError("Missing types for a saved answer.")
+
+    @property
+    def input_deck(self):
+        """The original inventory, including all non-role members and its Tiles."""
+        original = self._deck.meta.get("input_deck")
+        if original is not None:
+            return Deck(
+                [self._deck.cards[i]._detached_copy() for i in original["members"]],
+                deepcopy(original["meta"]),
+            )
+
+    @property
+    def role_indices(self):
+        """Original zero-based member indices for each role, including repeats."""
+        original = self._deck.meta.get("input_deck")
+        return deepcopy(original["roles"]) if original else None
+
+    @property
+    def groups(self):
+        """Detached observations in requested local group order, or None if unasked."""
+        data = self._deck.meta
+        return restore(data.get("groups"), data.get("group_types"))
+
+    def list_properties(self):
+        """Property names recorded for each protein role."""
+        return tuple(self._deck.meta["properties"])
+
+    def get(self, *, role="subject", output="value", **properties):
+        """Read only captured answers without invoking a source or a Card reader."""
+        from sabueso._private.argdigest.argument.output import digest_output
+        from sabueso._private.argdigest.argument.role import digest_role
+
+        role = digest_role(role)
+        output = digest_output(output)
+        data = self._deck.meta
+        if role not in self._packet.entities:
+            raise ArgumentError("No comparator was captured.")
+        if data["kind"] == LEGACY:
+            raise StorageError(
+                "This legacy reading lacks type annotations. Use reading.answers for the original JSON values."
+            )
+        keys = _properties("cards", property_names("cards", "protein"), properties)
+        results = {}
+        for key in keys:
+            if key not in data["answers"][role]:
+                raise ArgumentError(
+                    f"{key} was not captured. Check reading.list_properties()."
+                )
+            cell = restore(data["answers"][role][key], data["answer_types"][role][key])
+            results[key] = {"both": cell, "value": cell.value, "source": cell.sources}[
+                output
+            ]
+        return results[keys[0]] if len(keys) == 1 else results
 
     @property
     def packet(self):
@@ -258,7 +440,7 @@ class ProteinReading:
     def ligand_deck(self):
         data = self._deck.meta["ligands"]
         if data is not None:
-            members = self._deck.cards[len(self._packet.entities) :]
+            members = self._deck.cards[len(self._packet.entities) : self._end]
             return Deck([c._detached_copy() for c in members], deepcopy(data["meta"]))
 
     @property
@@ -267,6 +449,98 @@ class ProteinReading:
         return tuple(
             Tile.from_dict(data["tiles"][pin]) for pin in data["related_tiles"]
         )
+
+    @arg_digest()
+    def source_assertion(self, source_citation, skip_digestion=False):
+        """Follow a citation through its exact recorded Card or Tile pin."""
+        from .reading_support import recover
+
+        return recover(self._deck, self._cards_by_pin, source_citation)
+
+    @arg_digest()
+    def terms(self, use, skip_digestion=False):
+        """Inspect current source terms for packet support, Cards and full statements."""
+        from .reading_support import terms
+
+        return terms(self._deck, self._cards_by_pin, self._packet, use)
+
+    def summary(self):
+        """Overview of the captured scope without recomputing any knowledge."""
+        data = self._deck.meta
+        return {
+            "roles": {role: self._packet.entities[role]["ref"] for role in self._roles},
+            "role_indices": self.role_indices,
+            "properties": {
+                role: {
+                    key: _summary(data["answers"][role][key])
+                    for key in self.list_properties()
+                }
+                for role in self._roles
+            },
+            "ligand_ref": self.ligand_ref,
+            "groups": None
+            if data.get("groups") is None
+            else [
+                {
+                    k: row.get(k)
+                    for k in (
+                        "group_index",
+                        "role",
+                        "molecule_index",
+                        "reference_position",
+                        "status",
+                    )
+                }
+                for row in data["groups"]
+            ],
+            "tiles": len(data["tiles"]),
+            "typed": data["kind"] == FORMAT,
+        }
+
+    def __repr__(self):
+        data = self._deck.meta
+        roles = ", ".join(
+            self._packet.entities[role]["ref"]
+            .split("@")[0]
+            .removeprefix("sabueso:protein:")
+            for role in self._roles
+        )
+        return f"ProteinReading({roles}, properties={len(self.list_properties())}, groups={len(data.get('groups') or [])}, tiles={len(data['tiles'])})"
+
+    def _repr_html_(self):
+        scope = self.summary()
+        header = "".join(f"<th>{escape(role)}</th>" for role in scope["roles"])
+        rows = []
+        for key in self.list_properties():
+            cells = []
+            for properties in scope["properties"].values():
+                detail = properties[key]
+                count = f" ({detail['items']})" if "items" in detail else ""
+                if "anchored_profiles" in detail:
+                    count = f" ({detail['anchored_profiles']} of {detail['items']} with an exact key)"
+                cells.append(f"<td>{escape(detail['status'])}{count}</td>")
+            rows.append(f"<tr><th>{escape(key)}</th>{''.join(cells)}</tr>")
+        caption = escape(repr(self))
+        if scope["ligand_ref"] is not None:
+            caption += f"<br>Selected form {escape(scope['ligand_ref'])}"
+        return (
+            f"<table><caption>{caption}</caption>"
+            f"<thead><tr><th>Property</th>{header}</tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>"
+        )
+
+    def snapshot_id(self):
+        """Content address of the complete reading, independent of its storage name."""
+        return self._deck.snapshot_id()
+
+    @arg_digest()
+    def to_jsonl(self, path, skip_digestion=False):
+        """Write the complete reading to a new file. Return its logical snapshot ID."""
+        from sabueso.tools.deck.storage import _save_deck_jsonl
+
+        snapshot = self.snapshot_id()
+        _save_deck_jsonl(self._deck, path, replace=False)
+        return snapshot
 
     @arg_digest()
     def save(self, store, deck_name, skip_digestion=False):

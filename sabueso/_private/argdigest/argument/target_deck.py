@@ -6,6 +6,11 @@ def digest_target_deck(target_deck, caller=None):
     if target_deck is None:
         return None
     deck = a_deck("target_deck", target_deck, caller)
-    if any(card.meta.get("entity_type") != "protein" for card in deck.cards):
-        raise refuse("target_deck", deck, caller, "expected only protein Cards")
+    if not any(card.meta.get("entity_type") == "protein" for card in deck.cards):
+        raise refuse(
+            "target_deck",
+            deck,
+            caller,
+            "expected a Deck with at least one protein Card",
+        )
     return deck

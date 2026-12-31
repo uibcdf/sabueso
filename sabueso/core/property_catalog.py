@@ -168,7 +168,7 @@ def _molecule(name, definition, info):
         )
         info["direct_sources"].extend(("PubChem", "UniChem", "ChEMBL"))
         info["requirements"].append(
-            "Supply a protein target_deck for local measurements or choose "
+            "Supply a target_deck containing protein Cards for local measurements or choose "
             "source_policy='acquire_missing' with a verified ChEMBL form."
         )
         return ["ChEMBL", "BindingDB"]

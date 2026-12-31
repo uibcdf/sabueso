@@ -129,3 +129,36 @@ def test_pubchem_fetches_only_retained_summaries_and_compounds(monkeypatch):
         "record"
     ]
     assert empty["matched_count"] == 0 and empty["total_rows"] == 2 and len(paths) == 4
+
+
+def test_whole_target_and_selection_have_distinct_coverage(tmp_path):
+    from sabueso._private.smonitor.warnings import EnrichmentTruncatedWarning
+    from sabueso.core.property_explanation import _selection_details
+
+    with pytest.warns(EnrichmentTruncatedWarning):
+        card = sab.get_card(
+            "P52270",
+            resolver=EntityResolver(FixtureUniProtClient(DATA)),
+            chembl=BTS,
+            chembl_client=chembl.FixtureChEMBLClient(DATA),
+            pubchem_bioassay={**CID, "limit": 1},
+            pubchem_bioassay_client=pubchem.FixturePubChemBioAssayClient(DATA),
+        )
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        card, ligand_measurements=True
+    )
+    store = sab.KnowledgeStore(tmp_path / "scope.sqlite")
+    answer = store.load_reading(reading.save(store, "scope")).get(
+        ligand_measurements=True, output="both"
+    )
+    assert answer.status == "partial"
+    scoped = {r["source"]: r["selection"] for r in answer.request_gaps}
+    assert scoped["ChEMBL"]["state"] == "complete"
+    assert scoped["ChEMBL"]["request_options"] == BTS
+    assert scoped["PubChem BioAssay"]["state"] == "incomplete"
+    assert scoped["PubChem BioAssay"]["deferred_copy_assays"]
+    summary = answer.explain()["summary"]
+    assert "ChEMBL selection is complete" in summary
+    assert "Retained 1 of 2 matches among 493 target records" in summary
+    assert "had gaps for PubChem BioAssay" in summary
+    assert _selection_details({"matched_count": 1})["selection"]["state"] == "unknown"

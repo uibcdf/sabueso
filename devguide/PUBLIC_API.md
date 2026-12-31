@@ -17,6 +17,20 @@ detailed answers use packet notation. `reading.save(store, name)`
 returns a Deck pin for `store.load_reading(pin)`. An ordinary packet
 continues to use `store.save_packet` and `store.load_packet`.
 
+`capture(deck=...)` accepts a mixed inventory. Inspect `input_deck`,
+`role_indices` and `groups` on the result. The optional `ligand_deck`
+and independent `tiles` keep their own scope. Reopen a property with
+`reading.get(role="subject", ligand_profiles=True, output="both")`.
+`list_properties()` lists the captured names. `summary()` shows status
+and counts by role. The comparison's endpoint indices point into
+the captured profiles. `source_assertion(source_citation)` follows
+an original citation. `terms(use)` separates packet support, molecular
+Cards and original assertions. For an authorized transfer, retain
+the result of `reading.to_jsonl(path)` separately. It equals
+`reading.snapshot_id()`. Pass it as `expected_digest` to
+`store.import_reading(path, deck_name, expected_digest=...)`. The
+returned pin works with `load_reading`.
+
 ## Find and read a protein table
 
 See [Choose a protein table](../docs/content/user/bioactivities.md#choose-a-protein-table).
@@ -856,9 +870,9 @@ not promise card enrichment, live availability or public-package delivery.
   `cite(role, item_id)`, `item(role, item_id, store)`, `to_dict()`.
   `terms(use, store)` reads exact saved card pins and reports represented statement
   support, conflicts and stored dependencies (`packet_terms@1`, since 0.12.0).
-  Full/index support `packet_aspects@6/@7`; @6 reconstructs historical disease
-  grouping @2, while development @7 retains coverage @1/grouping @3. Other mappings
-  need an adapter.
+  Full and index support `packet_aspects@6` through `@18`. The @6 mapping
+  reconstructs historical disease grouping @2. Mapping @7 retains
+  coverage @1 and grouping @3. Other mappings need an adapter.
   It uses the current packaged terms registry with review dates, without changing
   packet hashes/payloads or reconstructing a historical terms-registry snapshot.
 

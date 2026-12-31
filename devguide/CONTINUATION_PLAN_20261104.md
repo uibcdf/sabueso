@@ -7,6 +7,19 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Complete a reading from the original Deck
+
+The [transfer check](CHECKPOINT.md#transfer-of-a-protein-reading-2026-12-31)
+covers role selection, native groups, reverse target lookup, selection
+coverage and typed reopening. Its second half follows original citations,
+compares endpoints, separates attribution and terms, verifies import and
+exercises the [researcher's example](../examples/user_journeys/protein_questions.py).
+For [#9](https://git.uibcdf.org/MolI/sabueso/issues/9) keep the packet
+and the composite reading independently verifiable. Under
+[#23](https://git.uibcdf.org/MolI/sabueso/issues/23), check whether an
+independent reader notices the chemical identity coverage before
+interpreting a one-sided assay. Keep the manual session deferred.
+
 ### Reopen the scientific question
 
 The [paired reading](CHECKPOINT.md#protein-readings-in-both-directions-2026-12-31)

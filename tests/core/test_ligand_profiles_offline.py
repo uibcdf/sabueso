@@ -1120,3 +1120,28 @@ def test_target_deck_has_its_own_scope_and_keeps_empty_members(tc, chosen):
             tc.get(ligand=invalid, binding_sites=True)
     with pytest.raises(ArgumentError):
         tc.get(ligand=ligand, canonical_sequence=True)
+
+
+def test_reverse_lookup_retains_positions_in_a_mixed_target_deck(tc, chosen):
+    ligand = chosen.cards[0]
+    empty = protein()
+    deck = Deck([ligand, tc, tc, empty])
+    answer = ligand.get(tested_targets=True, target_deck=deck, output="both")
+    assert answer.selection_rule == "tested_targets@2"
+    assert answer.binding["target_scope"] == {
+        "protein_members": 3,
+        "distinct_protein_pins": 2,
+        "excluded_members": [
+            {
+                "member_index": 0,
+                "card_type": "small_molecule",
+                "ref": ligand.pinned_ref(),
+            }
+        ],
+    }
+    assert [r["member_index"] for r in answer.value] == [1, 2]
+    assert [r["member_index"] for r in answer.coverage] == [1, 2, 3]
+    assert {s.item_indices for s in answer.sources} == {(0,), (1,)}
+    assert "3 protein members" in answer.explain()["summary"]
+    answer.value[0]["measurements"].clear()
+    assert answer.value[1]["measurements"]

@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-RULE = "property_explanation@1"
+RULE = "property_explanation@2"
 
 _MESSAGES = {
     "known": "The value is supported in the checked scope.",
@@ -81,6 +81,33 @@ _REASONS = {
 }
 
 
+def _selection_details(request):
+    if "matched_count" not in request:
+        return {}
+    scope = {
+        k: deepcopy(request[k])
+        for k in (
+            "request_options",
+            "count",
+            "total_count",
+            "matched_count",
+            "selection_truncated",
+            "incomplete_input",
+            "deferred_copy_assays",
+            "record_order",
+            "row_order",
+        )
+        if k in request
+    }
+    if scope.get("incomplete_input") or scope.get("selection_truncated"):
+        scope["state"] = "incomplete"
+    elif scope.get("selection_truncated") is False and request.get("status") == "added":
+        scope["state"] = "complete"
+    else:
+        scope["state"] = "unknown"
+    return {"selection": scope}
+
+
 def request_gaps(card, coverage):
     """Match unsuccessful requests to their area, including multi-route sources."""
     from .knowledge_state import _protein_enrichments
@@ -90,6 +117,7 @@ def request_gaps(card, coverage):
         for r in card.quality.get("enrichments") or ()
         if r.get("status") in {"not_queried", "not_applicable", "error", "partial"}
         or r.get("truncated")
+        or r.get("selection_truncated")
     ]
     if not missed:
         return ()
@@ -106,6 +134,7 @@ def request_gaps(card, coverage):
                 gaps.append(
                     {
                         "coverage_index": i,
+                        **_selection_details(request),
                         "area": row["area"],
                         "source": row["source"],
                         "status": request.get("status"),
@@ -280,6 +309,18 @@ def explain(answer):
     groups = _by_state(answer)
     unchecked = groups.get("not_queried", [])
     summary = [_MESSAGES.get(answer.status, f"The reader returned {answer.status}.")]
+    if panel := (answer.binding or {}).get("target_scope"):
+        members = panel["protein_members"]
+        states = panel["distinct_protein_pins"]
+        excluded = len(panel["excluded_members"])
+        summary.append(
+            f"The target Deck covers {members} protein member{'s' if members != 1 else ''} "
+            f"from {states} distinct Card state{'s' if states != 1 else ''}."
+        )
+        if excluded:
+            summary.append(
+                f"Excluded {excluded} non-protein member{'s' if excluded != 1 else ''}."
+            )
     if answer.reason in _REASONS:
         summary.append(_REASONS[answer.reason])
     if answer.property_name == "intrinsic_solubility" and answer.value:
@@ -414,11 +455,27 @@ def explain(answer):
         summary.append("This leaves the question open beyond the checked scope.")
     if answer.request_gaps:
         names = dict.fromkeys(
-            gap["source"] for gap in answer.request_gaps if gap["status"] != "not_found"
+            gap["source"]
+            for gap in answer.request_gaps
+            if gap["status"] != "not_found"
+            and gap.get("selection", {}).get("state") != "complete"
         )
         if names:
             summary.append(f"Recorded requests had gaps for {', '.join(names)}.")
         for gap in answer.request_gaps:
+            if selection := gap.get("selection"):
+                matched = selection["matched_count"]
+                total = selection.get("total_count")
+                retained = selection.get("count")
+                summary.append(f"{gap['source']} selection is {selection['state']}.")
+                if None not in (retained, matched, total):
+                    summary.append(
+                        f"Retained {retained} of {matched} matches among {total} target records."
+                    )
+                if selection.get("deferred_copy_assays"):
+                    summary.append(
+                        "Original assays named by the selected copies remain deferred."
+                    )
             if gap["status"] == "not_found":
                 summary.append(
                     f"The recorded {gap['source']} lookup found no matching record."

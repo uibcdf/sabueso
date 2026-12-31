@@ -895,6 +895,19 @@ class KnowledgeStore:
         return ProteinReading(self.load_deck(deck_name))
 
     @arg_digest()
+    def import_reading(self, path, deck_name, *, expected_digest, skip_digestion=False):
+        """Verify a whole reading against its independently retained snapshot before saving."""
+        from .deck import Deck
+        from .protein_reading import ProteinReading
+
+        if expected_digest is None:
+            raise StorageError("Import requires the expected reading snapshot.")
+        deck = Deck.from_jsonl(path)
+        if deck.snapshot_id() != expected_digest:
+            raise StorageError("The reading does not match the expected snapshot.")
+        return ProteinReading(deck).save(self, deck_name)
+
+    @arg_digest()
     def deck_history(
         self, deck_name: str, skip_digestion: bool = False
     ) -> List[Dict[str, Any]]:

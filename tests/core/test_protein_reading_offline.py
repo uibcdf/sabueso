@@ -66,7 +66,13 @@ def test_pin_every_role_under_one_name_and_reopen_original_citations(inputs, tmp
         r["states"] == ["homodimer"]
         for r in pair["properties"]["oligomeric_state"].values()
     )
+    assert pair["rule"] == "protein_property_comparison@2"
     assert pair["ligands"]["profiles"] and pair["ligands"]["unresolved"]["subject"]
+    anchor = ligands.cards[0].id.removeprefix("sabueso:small_molecule:")
+    (form,) = [p for p in pair["ligands"]["profiles"] if p["anchor"] == anchor]
+    (ic50,) = [r for r in form["endpoints"] if r["endpoint"] == "IC50"]
+    assert len(ic50["subject"]) == 2 and ic50["scope"] == "subject_only"
+    assert not ic50["comparator"]
     saved = reading.answers
     for role in ("subject", "comparator"):
         indices = [i for item in pair["ligands"]["profiles"] for i in item[role]]
@@ -90,6 +96,12 @@ def test_pin_every_role_under_one_name_and_reopen_original_citations(inputs, tmp
     )
     assert again.acquisitions == reading.acquisitions
     assert again.answers == saved and again.comparison == pair
+    assert again.summary() == reading.summary() and repr(again) == repr(reading)
+    assert list(again.summary()["roles"]) == ["subject", "comparator"]
+    details = again.summary()["properties"]
+    assert details["subject"]["ligand_profiles"]["anchored_profiles"] == 1
+    assert details["comparator"]["ligand_profiles"]["anchored_profiles"] == 0
+    assert "1 of 280 with an exact key" in again._repr_html_()
     assert again.ligand_deck.snapshot_id() == ligands.snapshot_id()
     assert [item.pinned_ref() for item in again.tiles] == [tile.pinned_ref()] * 2
     assert store.load_tile(tile.pinned_ref()).pinned_ref() == tile.pinned_ref()
@@ -146,3 +158,251 @@ def test_plain_deck_is_not_a_reading(tmp_path):
     store = sab.KnowledgeStore(tmp_path / "s.sqlite")
     with pytest.raises(StorageError):
         store.load_reading(store.save_deck(Deck([]), "plain"))
+
+
+def test_mixed_deck_roles_are_pinned_by_identity_not_order(inputs, tmp_path):
+    from sabueso.tools.db import uniprot
+
+    query, tc, human, ligands, tile = inputs
+    ligand = ligands.cards[0]
+    panel = Deck([ligand, human, tc, tc], meta={"notes": "four original members"})
+    reading = query.capture(
+        deck=panel, ligand_deck=ligands, canonical_sequence=True, reported_sites=True
+    )
+    assert reading.role_indices == {"subject": [2, 3], "comparator": [1]}
+    assert reading.groups is None
+    assert reading.input_deck.snapshot_id() == panel.snapshot_id()
+    assert reading.ligand_deck.snapshot_id() == ligands.snapshot_id()
+    assert set(reading.list_properties()) == {"canonical_sequence", "reported_sites"}
+    values = reading.get(
+        role="comparator", canonical_sequence=True, reported_sites=True
+    )
+    assert values == human.get(canonical_sequence=True, reported_sites=True)
+    assert reading.summary()["properties"]["subject"]["reported_sites"]["items"] == 21
+    assert (
+        "uniprot:P52270" in repr(reading) and "reported_sites" in reading._repr_html_()
+    )
+    store = sab.KnowledgeStore(tmp_path / "mixed.sqlite")
+    again = store.load_reading(reading.save(store, "mixed"))
+    assert again.role_indices == reading.role_indices
+    assert again.input_deck.snapshot_id() == panel.snapshot_id()
+    assert again.get(canonical_sequence=True) == tc.get(canonical_sequence=True)
+    assert again.acquisitions == reading.acquisitions
+    fresh = sab.get_deck(
+        "1TCD",
+        rcsb_client=rcsb.FixtureRCSBClient(DATA / "rcsb_structural_context"),
+        uniprot_client=uniprot.FixtureUniProtClient(DATA),
+    ).cards[0]
+    assert fresh.id == tc.id and fresh.pinned_ref() != tc.pinned_ref()
+    for invalid in (Deck([human, ligand]), Deck([tc, human, fresh]), tc):
+        with pytest.raises(ArgumentError):
+            query.capture(deck=invalid)
+    with pytest.raises(ArgumentError):
+        query.capture(tc, deck=panel)
+    for kwargs in [
+        dict(role="other", reported_sites=True),
+        dict(output="text", reported_sites=True),
+        dict(oligomeric_state=True),
+        dict(reported_sites=False),
+    ]:
+        with pytest.raises(ArgumentError):
+            again.get(**kwargs)
+
+
+def test_move_typed_reading_and_recover_all_citations_without_a_getter(
+    inputs, tmp_path, monkeypatch
+):
+    from dataclasses import replace
+
+    import pyunitwizard as puw
+
+    from sabueso.core.card import Card
+    from sabueso.core.molecular_properties import PropertyAnswer, SourceCitation
+
+    _, tc, _, ligands, tile = inputs
+    ligand = ligands.cards[0]
+    query = sab.KnowledgeQuery("P52270", aspects=["bioactivities"])
+    direct = tc.get(ligand=ligand, ligand_profiles=True, output="both")
+    reading = query.capture(
+        tc, ligand=ligand, ligand_profiles=True, related_tiles=[tile]
+    )
+    path = tmp_path / "portable.jsonl"
+    digest = reading.to_jsonl(path)
+    assert digest == reading.snapshot_id()
+    with pytest.raises(StorageError):
+        reading.to_jsonl(path)
+    store = sab.KnowledgeStore(tmp_path / "elsewhere.sqlite")
+    pin = store.import_reading(path, "elsewhere", expected_digest=digest)
+    assert pin == "sabueso:deck:elsewhere@" + digest
+    again = store.load_reading(pin)
+    assert (
+        again.attribution == reading.attribution
+        and again.acquisitions == reading.acquisitions
+    )
+    report = again.terms("internal_research")
+    assert report["packet"]["packet_snapshot_id"] == reading.packet.snapshot_id()
+    assert set(report["cards"]["sources"]) >= {"UniProt", "ChEMBL"}
+    assert "redistribution_of_the_complete_file" in report["unassessed"]
+    assert tile.pinned_ref() in {c["card_id"] for c in report["statements"]["cards"]}
+    with pytest.raises(ArgumentError):
+        again.terms("always")
+    pins = {tc.pinned_ref(), ligand.pinned_ref()}
+    monkeypatch.setattr(Card, "get", lambda *_a, **_k: pytest.fail("reran the getter"))
+    result = again.get(ligand_profiles=True, output="both")
+    assert isinstance(result, PropertyAnswer)
+    assert result == direct
+    assert sab.ligand_profile_table(result) == sab.ligand_profile_table(direct)
+    measures = result.value[0]["ligand_measurements"]
+    assert len(measures) == 2 and all(
+        puw.is_quantity(r["normalized"]) for r in measures
+    )
+    assert {r["source"] for r in measures} == {"BindingDB", "ChEMBL"}
+    citations = again.get(ligand_profiles=True, output="source")
+    assert {s.capture_ref for s in citations} == pins
+    for cite in citations:
+        assert isinstance(cite, SourceCitation) and isinstance(cite.item_indices, tuple)
+        statement = again.source_assertion(cite)
+        assert (
+            statement["id"] == cite.assertion_id
+            and statement["source"]["record_id"] == cite.record_id
+        )
+    statement.clear()
+    assert again.source_assertion(cite)
+    with pytest.raises(StorageError):
+        again.source_assertion(replace(cite, record_id="unrelated"))
+    with pytest.raises(ArgumentError):
+        again.source_assertion(cite.assertion_id)
+    with pytest.raises(ArgumentError):
+        again.get(role="comparator", ligand_profiles=True)
+    result.value.clear()
+    assert again.get(ligand_profiles=True) == direct.value
+
+
+def test_import_refuses_changed_answers_and_member_order_before_writes(
+    inputs, tmp_path
+):
+    import json
+
+    query, tc, human, _, _ = inputs
+    path = tmp_path / "reading.jsonl"
+    digest = query.capture(tc, human, canonical_sequence=True).to_jsonl(path)
+    lines = path.read_text().splitlines()
+    store = sab.KnowledgeStore(tmp_path / "receiver.sqlite")
+    header = json.loads(lines[0])
+    next(iter(header.values()))["meta"]["answers"]["subject"]["canonical_sequence"][
+        "value"
+    ] = "changed"
+    for payload in ([json.dumps(header), *lines[1:]], [lines[0], lines[2], lines[1]]):
+        path.write_text("\n".join(payload) + "\n")
+        with pytest.raises(StorageError):
+            store.import_reading(path, "pair", expected_digest=digest)
+    with pytest.raises(StorageError):
+        store.import_reading(path, "pair", expected_digest=None)
+    assert not store.deck_history("pair")
+    assert not store.history(tc.id)
+
+
+def test_legacy_json_is_readable_without_inventing_types(inputs, tmp_path):
+    from sabueso.core.protein_reading import LEGACY
+
+    _, tc, _, _, _ = inputs
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        tc, canonical_sequence=True
+    )
+    deck = reading._deck
+    deck.meta["kind"] = LEGACY
+    for k in ("answer_types", "input_deck", "group_types", "groups"):
+        del deck.meta[k]
+    store = sab.KnowledgeStore(tmp_path / "legacy.sqlite")
+    saved = store.load_reading(store.save_deck(deck, "legacy"))
+    assert not saved.summary()["typed"]
+    assert saved.answers["subject"]["canonical_sequence"]["value"] == tc.get(
+        canonical_sequence=True
+    )
+    with pytest.raises(StorageError, match="legacy"):
+        saved.get(canonical_sequence=True)
+
+
+def test_typed_restore_preserves_source_shapes_and_alternatives():
+    import pyunitwizard as puw
+
+    from sabueso.core.molecular_properties import Alternative, PropertyAnswer
+    from sabueso.core.reading_values import encode, restore
+
+    raw = {"value": 1, "unit": "nM"}
+    original = PropertyAnswer(
+        value={2: (raw, puw.quantity(1, "nM"))}, alternatives=[Alternative(raw, [])]
+    )
+    data, shape = encode(original)
+    result = restore(data, shape)
+    assert result == original
+    assert result.value[2][0] == raw and puw.is_quantity(result.value[2][1])
+    assert isinstance(result.alternatives[0], Alternative)
+    with pytest.raises(StorageError):
+        encode({"2": "a", 2: "b"})
+    with pytest.raises(StorageError):
+        restore({}, ["other", {}])
+
+
+def test_compare_only_exact_form_and_endpoint_keep_all_assays_separate():
+    from sabueso.core.protein_reading import _assay_pairs
+
+    def profile(*endpoints):
+        return {
+            "ligand_measurements": [
+                {"type": endpoint, "relation": relation}
+                for endpoint, relation in endpoints
+            ]
+        }
+
+    answers = {
+        role: {"ligand_profiles": {"value": [first, second]}}
+        for role, first, second in [
+            (
+                "subject",
+                profile(("IC50", "<"), ("IC50", "="), ("Ki", "=")),
+                profile((None, ">")),
+            ),
+            (
+                "comparator",
+                profile(("IC50", ">"), ("Kd", "="), (None, "=")),
+                profile(("Ki", "=")),
+            ),
+        ]
+    }
+    result = _assay_pairs(answers, {"subject": [0, 1], "comparator": [0]})
+    assert {r["endpoint"]: r["scope"] for r in result["endpoints"]} == {
+        "IC50": "both",
+        "Ki": "subject_only",
+        "Kd": "comparator_only",
+    }
+    ic50 = result["endpoints"][0]
+    assert [r["measurement_index"] for r in ic50["subject"]] == [0, 1]
+    assert len(ic50["comparator"]) == 1
+    assert result["unknown_endpoint"]["subject"] == [
+        {"profile_index": 1, "measurement_index": 0}
+    ]
+    assert result["unknown_endpoint"]["comparator"] == [
+        {"profile_index": 0, "measurement_index": 2}
+    ]
+
+
+def test_export_refuses_a_destination_created_during_write(
+    tmp_path, monkeypatch, inputs
+):
+    from sabueso.tools.deck import storage
+
+    _, tc, _, _, _ = inputs
+    saved = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(tc)
+    out = tmp_path / "reading.jsonl"
+    link = storage.os.link
+
+    def concurrent(staged, destination):
+        destination.write_text("other reading")
+        link(staged, destination)
+
+    monkeypatch.setattr(storage.os, "link", concurrent)
+    with pytest.raises(StorageError, match="new destination"):
+        saved.to_jsonl(out)
+    assert out.read_text() == "other reading"
+    assert list(tmp_path.iterdir()) == [out]

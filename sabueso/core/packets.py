@@ -310,9 +310,13 @@ class KnowledgeQuery:
 
     def capture(
         self,
-        protein_card,
+        protein_card=None,
         comparator_card=None,
         *,
+        deck=None,
+        molecular_system=None,
+        coordinate_source=None,
+        group_indices=None,
         ligand=None,
         ligand_deck=None,
         related_tiles=(),
@@ -321,8 +325,10 @@ class KnowledgeQuery:
     ):
         """Freeze the packet, selected getter answers and their input states together.
 
-        Give the Cards in query order. With a comparator, include the typed Card
-        comparison. Only a supplied one-to-one map pairs reference positions.
+        Give the Cards in query order or a Deck with one exact state per role.
+        With a Deck, molecular_system and group_indices retain local observations.
+        A comparator adds a typed Card comparison. Only a supplied
+        one-to-one map pairs reference positions.
         A ligand selects only the supplemental answers. The packet keeps its
         full declared scope. Related Tiles remain independent.
         """
@@ -332,11 +338,15 @@ class KnowledgeQuery:
             self,
             protein_card,
             comparator_card,
-            ligand,
-            ligand_deck,
-            related_tiles,
-            residue_map,
             properties,
+            ligand=ligand,
+            ligand_deck=ligand_deck,
+            tiles=related_tiles,
+            mapping=residue_map,
+            input_deck=deck,
+            molecular_system=molecular_system,
+            coordinate_source=coordinate_source,
+            group_indices=group_indices,
         )
 
     def to_dict(self) -> Dict[str, Any]:
