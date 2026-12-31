@@ -1,5 +1,14 @@
 # Sabueso — Checkpoint
 
+## Python review preparation
+
+The [participant sheet](../examples/researcher_review/tasks.md) uses
+public TcTIM, BTS, 1TCD and human TIM captures. The
+[observer guide](pending_proposals/python_researcher_review.md)
+covers scientific interpretation, source recovery and assistance.
+The offline rehearsal checks input integrity and reopening.
+Independent reader observations remain pending.
+
 ## Reusing the 1TCD responses
 
 The [direct query and Deck](../docs/content/user/quickstart.md#reuse-responses-when-building-a-deck)

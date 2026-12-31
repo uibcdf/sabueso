@@ -32,9 +32,10 @@ source coverage, alternatives and units independently of presentation.
    now covers direct access, Deck reuse and exact reopening. The
    [offline transport tests](../tests/core/test_molecular_system_query_journey_offline.py)
    check four retained responses, provider recovery and explicit refresh.
-5. **Independent acceptance.** Have readers explore one protein and
-   one compound, interpret a molecular system, compare two subjects
-   and reopen a cited reading unaided. Keep independent Explorer
+5. **Independent acceptance.** Use the [three Python questions](../examples/researcher_review/tasks.md)
+   and [observer guide](pending_proposals/python_researcher_review.md)
+   to check unaided interpretation, source recovery and obstacles.
+   The independent reader session remains pending. Keep independent Explorer
    acceptance under [#153](https://git.uibcdf.org/MolI/sabueso/issues/153).
 
 ### Reading a rich capture

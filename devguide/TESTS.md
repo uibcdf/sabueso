@@ -1,5 +1,14 @@
 # Sabueso — Tests and Quality Gates
 
+## Independent Python review
+
+Run [the public input rehearsal](../tests/core/test_python_researcher_review_offline.py)
+with ligand profile and molecular system journey controls. Verify the
+manifest and load from a separate working directory with sockets blocked.
+Check both IC50 records, the Kd, the two copies, exact source reopening
+and file tampering. Use the [observer guide](pending_proposals/python_researcher_review.md)
+for the pending human session.
+
 ## From a direct query to a saved Deck
 
 Run the [1TCD journey](../tests/core/test_molecular_system_query_journey_offline.py)
