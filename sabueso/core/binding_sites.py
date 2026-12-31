@@ -266,6 +266,32 @@ def _annotation_supported(card, annotation):
     return bool(key and _original(card, key, annotation["scope"]["field_path"]))
 
 
+def instance_source(card, site):
+    """Bind an occurrence and its publication to the same deposited assertion."""
+    from .entities import _subject_ref
+    from .ligand_site_scope import equal
+
+    keys = site["source_assertion_ids"]
+    if (
+        not site["ligand"]["asym_id"]
+        or len(keys) != 1
+        or site["contact_status"] != "verified"
+    ):
+        return None
+    fact = card.source_assertion_store.get(keys[0])
+    raw = fact["asserted_value"]
+    rel = card.relationship_store.get(site["relationship_id"])
+    if (
+        raw.get("subject_ref") != _subject_ref(card)
+        or site["structures"] != ["pdb:" + fact["source"]["record_id"].upper()]
+        or not equal(
+            raw.get("primary_citation"), rel["qualifiers"].get("primary_citation")
+        )
+    ):
+        return None
+    return fact
+
+
 def reported_sites(card, report, bindings):
     """Read each source definition on its own, including unplaced observations."""
     from .ligand_observations import _site_record, _verified_site
@@ -326,6 +352,10 @@ def reported_sites(card, report, bindings):
         else:
             supported = _verified_site(card, row)
         row["support_status"] = "supported" if supported else "unverified"
+        if supported and row["kind"] == "instance":
+            fact = instance_source(card, row)
+            if fact and (citation := fact["asserted_value"].get("primary_citation")):
+                row["primary_citation"] = deepcopy(citation)
         if not supported:
             # A failed check remains inspectable without crediting that
             # assertion as support for a molecular or positional match.

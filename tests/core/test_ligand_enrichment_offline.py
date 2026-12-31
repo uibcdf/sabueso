@@ -235,6 +235,10 @@ def test_explicit_entry_plan_reuses_captures_and_keeps_the_kd(
         html = rows._repr_html_()
         assert "PDB component records (7)" in html and "not_requested" not in html
         assert "BTS, SO4" in html and "stated_null" in html
+        terminal = repr(rows)
+        assert "PDB component records (7)" in terminal and "PMID 19733070" in terminal
+        assert all(pdb in terminal for pdb in PDB_COMPONENTS)
+        assert "BTS, SO4" in terminal and "stated_null" in terminal
         scope = checked["inputs"][0]["pdb_entry_scope"]
         assert scope == answer[key].binding["pdb_entry_scope"]
         assert {

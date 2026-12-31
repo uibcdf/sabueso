@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Retain the exact direct report and the full acquisition (2026-12-31)
+
+Allow `sab.get` to save supporting protein Cards explicitly through
+`store` for direct protein reports. The caller names any supplied
+ligand Deck separately. Reopening a citation requires the original
+pin, including its retrieval history. A second acquisition can yield
+the same scientific statement under a different pin.
+
+Keep the ordered BindingDB origins and publication pointers in the
+acquisition and in the Ackredit capture. Identify them from each use
+by the acquisition ID and response identity. The [EGFR measurements](BINDINGDB_EGFR_20261231.md)
+show the cost of repeating that inventory for every citation.
+Keep deliberate selection and truncation within the selection
+separately visible. Defer a new ChEMBL mirror pending a concrete
+cross-target requirement.
+
 ## Keep deposited site instances on the protein Card (2026-12-31)
 
 The [site table](../docs/content/user/bioactivities.md#filter-the-site-table)

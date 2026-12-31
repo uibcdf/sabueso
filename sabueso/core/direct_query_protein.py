@@ -116,6 +116,7 @@ class ProteinLookup:
         *,
         keys=(),
         ligand_deck=None,
+        store=None,
         chembl_client=None,
         bindingdb_client=None,
         skempi_client=None,
@@ -140,6 +141,7 @@ class ProteinLookup:
         self._values = {}
         self._interface_cards = {}
         self._effect_card = cache(self._capture_effects)
+        self._store = store
         self.profile_card = cache(self._profile_card)
         self._effects = cache(self._effect_answers)
         self.skempi_client = skempi_client
@@ -295,9 +297,12 @@ class ProteinLookup:
         answers = {}
         if tile is not None and "ligand_profiles" in keys:
             # Other columns keep their own acquisition and placement scopes.
-            answers["ligand_profiles"] = self.profile_card(accession, tile).get(
+            profile = self.profile_card(accession, tile)
+            answers["ligand_profiles"] = profile.get(
                 ligand_profiles=True, output="both", ligand_deck=self._ligand_deck
             )
+            if self._store is not None:
+                self._store.save(profile)
             keys = keys - answers.keys()
             if not keys:
                 return answers
@@ -307,6 +312,8 @@ class ProteinLookup:
             ligand_deck=self._ligand_deck if keys & REPORTS else None,
         )
         answers.update({next(iter(keys)): answer} if len(keys) == 1 else answer)
+        if self._store is not None:
+            self._store.save(card)
         return answers
 
     def _linked_annotation(self, key, accession, envelope):

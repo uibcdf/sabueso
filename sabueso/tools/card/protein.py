@@ -933,6 +933,15 @@ def _bindingdb(
                 # Records BindingDB returned, and the rule that chose which to
                 # keep (#88, #98).
                 "total_count": response.get("total_count"),
+                **(
+                    {
+                        "matched_count": response["matched_count"],
+                        "selection_truncated": response["matched_count"]
+                        > len(response["record"]),
+                    }
+                    if "matched_count" in response
+                    else {}
+                ),
                 "truncated": (response.get("total_count") or 0)
                 > len(response["record"]),
                 "record_order": response.get("record_order"),

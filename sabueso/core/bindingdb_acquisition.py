@@ -137,6 +137,12 @@ def summarize(result, query, fixture, requests, responses, client, mirror):
             truncated=result.get("total_count", 0) > len(records),
             record_order=result.get("record_order"),
         )
+        if "matched_count" in result:
+            metadata.update(
+                matched_count=result["matched_count"],
+                selection_truncated=result["matched_count"] > len(records),
+                selection_basis="local_selection_before_record_limit",
+            )
     elif pages:
         metadata.update(
             retrieved_at=client.installed_at

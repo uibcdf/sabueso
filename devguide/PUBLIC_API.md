@@ -148,12 +148,15 @@ rebuilds from the recorded source requests under the existing
   project the detailed reading through `sabueso.mutation_table`,
   `Card.mutation_table`, `Card.table("site_mutations")` or
   `proteins.mutation_table` on a Card, Deck or bound query.
+  Select a verified reference position and read the original topic passages
+  alongside the complete annotation and its citations.
 
 - [Reported sites](../docs/content/user/bioactivities.md#filter-the-site-table)
   use `reported_sites=True` and `proteins.reported_sites()`. Each source
   definition retains its own grouping, residue axis and ligand record.
   Project a detailed reading with `sabueso.site_table` or use
   `Card.site_table`, `Card.table("reported_sites")` or `proteins.site_table`.
+  Verified deposited instances expose the entry citation and copy ID.
   The existing `binding_sites` property retains its binding-only scope.
 - [Ligand profiles](../docs/content/user/bioactivities.md#read-one-profile-per-ligand)
   use `ligand_profiles=True` and `proteins.ligand_profiles()` on captured
@@ -169,6 +172,11 @@ rebuilds from the recorded source requests under the existing
   `proteins.ligand_profile_table`. Use `sabueso.ligand_profile_table`
   on a detailed reading to filter it repeatedly. Each row retains the
   original observation and the index of its complete profile.
+  Use `review_assays(assay_description=..., assay_variant=...)` for a
+  literal substring and an exact label. Read shared values with their
+  original record IDs in `rows.explain()["assay_context"]`.
+  For direct protein reports pass `store` to `sab.get` to retain
+  the precise protein Card. Save the supplied ligand Deck by name.
 - [Site effects](../docs/content/user/bioactivities.md#which-paper-reports-an-effect-at-a-deposited-site)
   use `card.get(site_effects=True)` and the corresponding protein shortcuts
   on captured Cards and Decks. `Card.add_site_effect` records a located

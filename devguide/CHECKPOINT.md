@@ -1,5 +1,24 @@
 # Sabueso — Checkpoint
 
+## Protein questions and large-target access (2026-12-31)
+
+The [Python and Jupyter questions](../examples/user_journeys/research_questions.ipynb)
+recover the TcTIM Kd from a site exclusion, follow BTS on both 1TCD
+copies, compare two TIMs and read the tafamidis assay descriptions.
+The [TIM packet](../examples/user_journeys/tim_comparison.py) reopens
+both reference axes, the complete E105D annotation, assay groups,
+coverage and citations. The [tafamidis trace](../examples/user_journeys/tafamidis_trace.py)
+uses the direct report's own protein pin, a separate ligand Deck and
+the captured ChEMBL bibliography. The [independent session](pending_proposals/python_researcher_review.md)
+remains open in [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
+The [EGFR replay](BINDINGDB_EGFR_20261231.md) checks a selective
+BindingDB request against the full response. It retains 285 source
+rows and 270 distinct relationships. The monthly mirror gives the
+same 285 values with their PMIDs. The TcTIM control uses 17 mirror
+rows and 15 molecular Cards. Keep the full native inventory on the
+capture and the acquisition reference on each bibliographic use.
+
 ## Residue placement, ligand readings and recurrence (2026-12-31)
 
 1. [2V5B](../docs/content/user/sites_and_interfaces.md#locate-2v5b-sites-across-two-reference-intervals)

@@ -11,6 +11,12 @@ def digest_ligand_ref(ligand_ref, caller=None, view=None):
 
     if ligand_ref is None:
         return None
+    if caller == "sabueso.tools.db.bindingdb.get_affinities":
+        from .bindingdb import _ligand
+
+        if reason := _ligand(ligand_ref):
+            raise refuse("ligand_ref", ligand_ref, caller, reason)
+        return ligand_ref
     profile = is_profile_table(caller, view)
     if profile and is_ligand_ref(ligand_ref):
         return ligand_ref

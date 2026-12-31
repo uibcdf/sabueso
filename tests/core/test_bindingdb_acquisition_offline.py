@@ -164,6 +164,23 @@ def mirror(tmp_path):
     return MirrorBindingDBClient(directory), info
 
 
+def test_select_before_limiting_and_distinguish_target_and_selection(monkeypatch):
+    calls = serve(monkeypatch)
+    options = {"ligand_ref": "bindingdb:12", "endpoint": "IC50", "limit": 1}
+    result = bindingdb.get_affinities("P60174", **options)
+    assert result["record"] == [ROWS[0]]
+    assert result["total_count"] == 3 and result["matched_count"] == 1
+    assert result["truncated"] and not result["selection_truncated"]
+    observed = record(result)
+    assert observed["selection_basis"] == "local_selection_before_record_limit"
+    assert len(calls) == 1 and "bindingdb:12" not in calls[0].full_url
+    missing = bindingdb.get_affinities("P60174", **dict(options, endpoint="Kd"))
+    assert missing["record"] == [] and missing["matched_count"] == 0
+    cut = bindingdb.get_affinities("P60174", endpoint="IC50", limit=1)
+    assert cut["matched_count"] == 2 and cut["selection_truncated"]
+    assert cut["record"] == [ROWS[2]]
+
+
 def test_rest_query_caps_original_pointers_and_citation_roles(monkeypatch):
     calls = serve(monkeypatch)
     result = bindingdb.get_affinities("P60174", limit=1)
@@ -194,6 +211,13 @@ def test_rest_query_caps_original_pointers_and_citation_roles(monkeypatch):
     assert observed["publications"] == [{"doi": "10.1234/synthetic", "pmid": "1"}]
     assert "measurement_origin_not_stated" in observed["bibliography_gaps"]
     portable = ackredit.Attribution.from_dict(observed["provider"]["attribution"])
+    capture = portable.to_dict()
+    assert capture["context"]["record_origins"] == observed["record_origins"]
+    assert capture["context"]["publications"] == observed["publications"]
+    for use in capture["uses"]:
+        assert use["context"]["id"] == observed["id"]
+        assert use["context"]["response_identity"] == observed["response_identity"]
+        assert "record_origins" not in use["context"]
     assert "BindingDB in 2024" in portable.report(format="bibtex")
     roles = [role for use in portable.to_dict()["uses"] for role in use["roles"]]
     assert {

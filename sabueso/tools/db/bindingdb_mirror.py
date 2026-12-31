@@ -238,7 +238,13 @@ class MirrorBindingDBClient:
 
     @observe(mirror=True)
     def ligands(
-        self, accession: str, cutoff: float | None = None, limit: int | None = None
+        self,
+        accession: str,
+        cutoff: float | None = None,
+        limit: int | None = None,
+        *,
+        ligand_ref=None,
+        endpoint=None,
     ) -> Dict[str, Any]:
         from sabueso.tools.db.bindingdb import (
             DEFAULT_CUTOFF,
@@ -292,5 +298,12 @@ class MirrorBindingDBClient:
                 f"BindingDB {self.release} has no affinities for {accession}",
                 version=self.release,
             )
-        kept = _kept(accession, self.installed_at, records, limit or DEFAULT_LIMIT)
+        kept = _kept(
+            accession,
+            self.installed_at,
+            records,
+            limit or DEFAULT_LIMIT,
+            ligand_ref=ligand_ref,
+            endpoint=endpoint,
+        )
         return {**kept, "version": self.release, "access": "mirror"}

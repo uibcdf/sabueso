@@ -69,6 +69,13 @@ def test_the_two_projections_keep_all_assays_and_independent_origins(panel):
             assert a["relation"] == b["relation"] == "="
             assert a["pubmed"] == b["pubmed"] == group["pubmed"]
             assert {a["source"], b["source"]} == {"ChEMBL", "BindingDB"}
+            assert not group["shared_group"] and not group["declared_copy"]
+            assert group["independence"] == "unresolved"
+            assert [r["molecule_ref"] for r in group["records"]] == [
+                a["molecule_ref"],
+                b["molecule_ref"],
+            ]
+            assert all(r["activity_assertion_id"] for r in group["records"])
             if group["identity"] == "different_anchors":
                 assert a["anchors"] != b["anchors"]
                 differences.add(tuple(sorted([a["molecule_ref"], b["molecule_ref"]])))
@@ -207,6 +214,12 @@ def test_labels_beyond_the_preview_stay_visible_in_both_tables(panel):
         context = mixed.explain()["assay_context"]
         assert context["variant_labels"] == {"V50M": 1}
         assert context["without_variant_label"] == 37
+        (variant,) = mixed.review_assays(assay_variant="V50M")
+        assert variant["relationship_id"] == target["relationship_id"]
+        assert not mixed.review_assays(assay_variant="V30M")
+        assert "structured variant labels for 1" in repr(
+            mixed.review_assays(assay_variant="V30M")
+        )
         assert (
             context["shared_values"] == rows.explain()["assay_context"]["shared_values"]
         )
@@ -319,6 +332,11 @@ def test_review_marks_words_without_assigning_an_interaction_or_site(tmp_path):
         ):
             review = rows.review_assays(pubmed="35189560")
             assert len(review) == 2
+            (first,) = rows.review_assays(assay_description="FIRST")
+            assert "first" in first["assay_description"]
+            assert not rows.review_assays(
+                assay_description="first", assay_variant="V50M"
+            )
             a, b = sorted(review, key=lambda r: r["activity_id"])
             assert a["rule"] == "assay_description_review@1"
             assert (

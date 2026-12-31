@@ -94,14 +94,16 @@ def report_outcomes(records: Iterable[Dict[str, Any]], subject: str) -> None:
                 ),
                 stacklevel=_user_stacklevel(),
             )
-        if record.get("truncated"):
+        # A deliberate selection narrows coverage. Only a cut within it
+        # can be recovered by raising the record limit.
+        if record.get("selection_truncated", record.get("truncated")):
             warn(
                 EnrichmentTruncatedWarning(
                     source=source,
                     subject=subject,
                     count=record.get("count"),
                     # A source that states no total (STRING) is cut at "more than".
-                    total=record.get("total_count")
+                    total=record.get("matched_count", record.get("total_count"))
                     if record.get("total_count") is not None
                     else f"more than {record.get('count')}",
                 ),

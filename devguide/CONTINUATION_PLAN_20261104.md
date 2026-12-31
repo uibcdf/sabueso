@@ -9,6 +9,13 @@ B0–B8 dependencies. Its version targets and estimates are historical.
 
 ### Consolidate the research workflow
 
+The [three questions](CHECKPOINT.md#protein-questions-and-large-target-access-2026-12-31)
+now connect the Python examples, the direct getter, the saved Card
+and the individual source records. The [EGFR check](BINDINGDB_EGFR_20261231.md)
+provides a bounded comparison for [#19](https://git.uibcdf.org/MolI/sabueso/issues/19).
+Retain the full target denominator when narrowing a request. Revisit
+the ChEMBL mirror when a concrete workload calls for it.
+
 The [December 31 checks](CHECKPOINT.md#residue-placement-ligand-readings-and-recurrence-2026-12-31)
 cover 2V5B placements, unconverted TTR assays, deposited ligand copies,
 the focused tafamidis query and ProtCID recurrence. Keep the original

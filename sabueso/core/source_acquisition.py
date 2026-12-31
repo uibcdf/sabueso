@@ -260,6 +260,10 @@ def acquisition(source, operation, *, fixture=False, summarize=None, aggregate=F
                 for key, value in bound.arguments.items()
                 if key != "self"
             }
+            if source == "BindingDB" and operation == "affinities":
+                for key in ("ligand_ref", "endpoint"):
+                    if query.get(key) is None:
+                        query.pop(key, None)
             record = {
                 "format": FORMAT,
                 "id": "sabueso:source-acquisition:" + str(uuid4()),
@@ -745,6 +749,9 @@ def _credit(record):
             "pages",
             "completed_pages",
             "total_count",
+            "matched_count",
+            "selection_truncated",
+            "selection_basis",
             "truncated",
             "missing",
             "incomplete",
@@ -792,6 +799,15 @@ def _credit(record):
         )
         with backend.capture("sabueso.source_access", context=context) as capture:
             with backend.scope("sabueso.source_access"):
+                if record["source"] == "BindingDB" and "record_origins" in context:
+                    # Keep the complete ordered inventory on the capture. Repeating
+                    # it for every article makes memory grow with rows times citations.
+                    context = {
+                        k: v
+                        for k, v in context.items()
+                        if k not in {"record_origins", "publications"}
+                    }
+                    context["response_identity"] = deepcopy(record["response_identity"])
                 for item in record["bibliography"]:
                     backend.register_item(**item)
                 backend.register_item(

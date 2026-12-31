@@ -7,6 +7,19 @@ Sabueso APIs, public test systems and frozen responses declared in
 These examples exercise the development checkout. Published packages
 undergo separate qualification.
 
+## Three questions about protein activity
+
+Run [research_questions.ipynb](research_questions.ipynb) from the
+checkout root with the shared inputs. The notebook calls the verified
+Python examples for the [TcTIM affinity](affinity_sites.py),
+[two TIMs](tim_comparison.py) and [tafamidis](tafamidis_trace.py).
+The latter uses the December 29 archive and checks the bibliography
+in the captured source operations. Keep worked examples separate from
+the [independent review questions](../researcher_review/ligand_questions.md).
+
+For a large target, use the [EGFR comparison](egfr_bindingdb.py)
+with the [BindingDB mirror and archived responses](../../devguide/BINDINGDB_EGFR_20261231.md).
+
 ## Read a Card, a Deck and a Tile
 
 Run [first_look.ipynb](first_look.ipynb) in Jupyter inside this checkout.

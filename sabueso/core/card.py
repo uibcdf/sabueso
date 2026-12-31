@@ -1507,6 +1507,7 @@ class Card:
         *,
         site=None,
         effect=None,
+        position=None,
         ligand_deck=None,
         skip_digestion=False,
     ) -> ProteinTable:
@@ -1518,7 +1519,7 @@ class Card:
         from .mutation_table import mutation_table
 
         reading = self.proteins.site_mutations(ligand_deck=ligand_deck, output="both")
-        return mutation_table(reading, site=site, effect=effect)
+        return mutation_table(reading, site=site, effect=effect, position=position)
 
     @arg_digest()
     def ligand_report(

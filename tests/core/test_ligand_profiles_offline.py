@@ -121,6 +121,28 @@ def reading(tc, chosen):
     return tc.get(ligand_profiles=True, ligand_deck=chosen, output="both")
 
 
+def test_direct_report_saves_exact_supporting_card(tmp_path, chosen):
+    store = sab.KnowledgeStore(tmp_path / "direct.sqlite")
+    (answer,) = sab.get(
+        "P52270",
+        ligand_site_links=True,
+        output="both",
+        ligand_deck=chosen,
+        store=store,
+        uniprot_client=FixtureUniProtClient(DATA),
+        **clients(),
+    )
+    card = store.load(answer.subject_ref)
+    assert card.pinned_ref() == answer.subject_ref
+    original = card.get(ligand_site_links=True, output="both", ligand_deck=chosen)
+    assert original.value == answer.value
+    row = sab.ligand_table(answer)[0]
+    assertion = store.source_assertion(
+        f"{answer.subject_ref}#{row['activity_assertion_id']}"
+    )
+    assert assertion["asserted_value"]["object_ref"] == row["molecule_ref"]
+
+
 def test_one_profile_per_exact_form_includes_sites_without_assays(reading, chosen):
     assert (
         reading.status == "partial" and reading.reason == "unresolved_ligand_profiles"

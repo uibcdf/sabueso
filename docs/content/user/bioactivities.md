@@ -747,6 +747,7 @@ including all its alternatives, conditions and references.
 | `site="binding"` | Shares a verified position with a reported binding site. A source can use a generic ligand name. |
 | `site="active"` | Shares a verified position with an active site. |
 | `site="family"` | Shares a verified position with a family annotation. |
+| `position=105` | Includes this one-based position on the verified reference. |
 | `effect` | Selects a literal mention of `activity`, `binding`, `expression`, `oligomerization` or `stability` in the description. |
 
 Use `site="binding"` for location and `effect="binding"` for wording.
@@ -756,11 +757,17 @@ The human TIM entry illustrates this distinction.
 
 ```python
 human = sab.get("P60174", site_mutations=True, output="both")[0]
-for row in sab.mutation_table(human, effect="activity"):
+for row in sab.mutation_table(human, position=105, effect="activity"):
     print(row["description"], row["pubmed"])
+    print(row["activity_text"], row["oligomerization_text"], row["stability_text"])
     change = human.value[row["change_index"]]
     print(change["support"])
 ```
+
+For E105D, the text includes a statement of no effect on activity,
+changed homodimerization and temperature-dependent homodimer stability
+affecting activity. The three columns repeat the original passages
+under each topic they mention. The complete feature carries the citations.
 
 The direct getter can acquire site records. Filtering the same answer
 again makes no requests. `sab.mutation_table` also accepts the full
@@ -1398,6 +1405,30 @@ pending = sab.ligand_table(reading, site="unresolved")
 print(reading.status, reading.reason)
 ```
 
+To retain the precise protein Card behind a direct report, pass an
+existing knowledge store or its path. Save a supplied ligand Deck
+under the name you want to use later.
+
+```python
+store = sab.KnowledgeStore("reading.sqlite")
+deck_pin = store.save_deck(chosen, "ligands")
+(answer,) = sab.get(
+    "P52270", ligand_site_links=True, ligand_deck=chosen, output="both", store=store
+)
+protein = store.load(answer.subject_ref)
+ligands = store.load_deck(deck_pin)
+for row in sab.ligand_table(answer, endpoint="Kd"):
+    if row["activity_assertion_id"]:
+        source = store.source_assertion(
+            f"{answer.subject_ref}#{row['activity_assertion_id']}"
+        )
+        print(row["pubmed"], source["source"]["name"])
+```
+
+The direct report's pin includes its own retrieval history. Use
+that reference for the exact reading. A fresh acquisition can carry
+the same measurement under a different Card pin.
+
 Each row represents a supported source measurement. Check `result_status`
 before counting quantified results. An undetermined result has no numeric
 value. A measured zero retains its quantity. Keep `relation`,
@@ -1495,7 +1526,8 @@ inspect the measured form, parent, citation and assay side by side.
 rows = card.ligand_table(ligand_deck=ligands, endpoint="IC50")
 context = rows.explain().get("assay_context", {})
 for group in context.get("shared_values", []):
-    print(group["pubmed"], group["identity"])
+    print(group["pubmed"], group["identity"], group["shared_group"])
+    print(group["declared_copy"], group["independence"], group["records"])
     for i in group["row_indices"]:
         r = rows[i]
         print(r["molecule_ref"], r["parent_ref"], r["normalized"])
@@ -1511,6 +1543,12 @@ includes iodide and points to a parent. BindingDB represents the
 parent. At 13 µM the two structures differ at sulfur. Inspect the
 [source comparison](https://git.uibcdf.org/MolI/sabueso/src/branch/main/devguide/GLOBAL_AUDIT_20261229.md#which-form-was-tested)
 before pooling any records.
+
+The comparison lists the source records and their assertion IDs.
+The shared group flag describes the retained grouping. The candidate
+screen uses direct equality rows and excludes designated copies.
+For the 17 TcTIM comparisons the rows have distinct groups and no
+declared copy. Their experimental independence remains unresolved.
 
 Both ligand tables offer this explanation for direct assays in one
 captured protein selection. `row_indices` refer to the original order.
@@ -1550,8 +1588,16 @@ if kd:
     print(context["variant_labels"], context["without_variant_label"])
     print(kd.review_assays(pubmed=27020050))
     print(kd.review_assays(pubmed=32124607))
+    print(kd.review_assays(assay_description="amyloid beta"))
+    print(kd.review_assays(assay_variant="V50M", assay_description="V30M"))
     print(card.site_table(ligand_ref="pdb.ligand:3MI"))
 ```
+
+Use a literal, case-insensitive substring for `assay_description` and
+an exact structured label for `assay_variant`. The two filters intersect.
+The archived tafamidis reading gives two descriptions mentioning amyloid
+beta and three V50M labels with V30M in the text. The preview reports
+description and label coverage. Read each statement before interpreting it.
 
 Start with `kd.review_assays()` if you have no article in mind.
 The preview shows up to six observations, starting with paired
@@ -2814,6 +2860,24 @@ alone leaves the groups separate. Each item lists `measurement_count`,
 - Up to 5000 records are asked by default, ordered by monomer id, type and value
   (`bindingdb_record_order@1`), and a cut is reported. `bindingdb={"limit": n}` asks
   for another number. Each kept monomer needs one UniChem lookup for its identity.
+
+To read one tested form on EGFR, apply both filters before the limit.
+
+```python
+selection = {"ligand_ref": "bindingdb:50029668", "endpoint": "IC50"}
+card = sab.get_card("P00533", bindingdb=selection)
+rows = card.ligand_table(endpoint="IC50")
+print(card.quality["enrichments"][-1])
+```
+
+The REST request still retrieves the target response. The selection
+limits the records mapped and the identity lookups. `total_count`
+describes the target, `matched_count` the selected records before the
+limit, and `selection_truncated` any cut within that selection.
+`truncated` still marks incomplete coverage of the target. The
+archived example has 285 selected entries and 270 distinct relationships.
+Use `sabueso.tools.db.bindingdb.get_affinities("P00533", **selection)`
+to retain the source rows including repetitions.
 
 ## A third source: PubChem BioAssay
 

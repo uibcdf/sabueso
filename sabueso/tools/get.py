@@ -431,6 +431,7 @@ def get(
     bindingdb_client=None,
     skempi_client=None,
     ligand_deck=None,
+    store=None,
     skip_digestion=False,
     **flags,
 ):
@@ -483,6 +484,9 @@ def get(
     Request enzyme_kinetics for SABIO-RK entries under the HITS terms for
     internal non-commercial research. Check each experimental construct.
     Request road_sites to read the ROAD nonredundant table (14.5 MB online).
+    For direct protein reports such as ligand_site_links, supply a KnowledgeStore
+    or its path as store to retain the exact supporting protein Cards. Save a
+    supplied ligand Deck separately under the name of your choice.
     """
     keys = _properties("cards", property_names("cards", direct=True), flags)
     filters = _conditions(keys, solvent, temperature, ph, assay_species)
@@ -519,9 +523,20 @@ def get(
         ligand_deck,
         skip_digestion=skip_digestion,
     )
-    from sabueso.core.effect_properties import check_ligand_deck
+    from sabueso.core.effect_properties import REPORTS, check_ligand_deck
+
+    if store is not None:
+        from sabueso._private.argdigest.argument.store import digest_store
+
+        if not set(keys) <= REPORTS:
+            raise ArgumentError(
+                argument="store",
+                reason="Use store with direct protein report properties.",
+            )
+        store = digest_store(store, caller=__name__ + ".get")
 
     effect_options = dict(
+        store=store,
         keys=keys,
         signor_client=signor_client,
         rhea_client=rhea_client,

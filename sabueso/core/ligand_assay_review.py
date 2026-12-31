@@ -22,6 +22,7 @@ def _observation(index, row):
                 "protein_indices",
                 "member_indices",
                 "molecule_ref",
+                "anchors",
                 "parent_ref",
                 "source",
                 "target_ref",
@@ -29,6 +30,8 @@ def _observation(index, row):
                 "assay",
                 "assay_type",
                 "assay_variant",
+                "assay_parameter_count",
+                "activity_property_count",
                 "reported_action",
                 "activity_id",
                 "relation",
@@ -45,6 +48,7 @@ def _observation(index, row):
                 "doi",
                 "copy",
                 "relationship_id",
+                "source_assertion_ids",
                 "activity_assertion_id",
                 "assay_assertion_id",
             )
@@ -175,11 +179,13 @@ class AssayReview(list[dict]):
 
     def __repr__(self):
         if not self:
-            return "No direct assay rows matched this selection."
+            return "No direct assay rows matched this selection." + self._coverage
         described = sum(r["assay_description_status"] == "reported" for r in self)
         lines = [
             f"Descriptions for {described} of {len(self)} assay rows. Check which partners were measured."
         ]
+        if self._coverage:
+            lines.append(self._coverage.strip())
         for row in self[:6]:
             lines.extend(_lines(row))
         if len(self) > 6:
@@ -195,13 +201,33 @@ class AssayReview(list[dict]):
         printer.text("..." if cycle else repr(self))
 
 
-def review(rows, pubmed, *, compare):
-    selected = AssayReview(
-        deepcopy(_observation(index, row))
+def review(rows, pubmed, *, compare, assay_description=None, assay_variant=None):
+    candidates = [
+        (index, row)
         for index, row in enumerate(rows)
         if row.get("category", "assay") == "assay"
         and (pubmed is None or (row["pubmed_supported"] and row["pubmed"] == pubmed))
-    )
+    ]
+    selected = AssayReview()
+    for index, row in candidates:
+        if assay_variant and row["assay_variant"] != assay_variant:
+            continue
+        if assay_description and (
+            row["assay_description_status"] != "reported"
+            or assay_description.casefold() not in row["assay_description"].casefold()
+        ):
+            continue
+        selected.append(deepcopy(_observation(index, row)))
+    selected._coverage = ""
+    if assay_description or assay_variant:
+        descriptions = sum(
+            r["assay_description_status"] == "reported" for _, r in candidates
+        )
+        variants = sum(bool(r["assay_variant"]) for _, r in candidates)
+        selected._coverage = (
+            f"\nMatched {len(selected)} of {len(candidates)} assays. "
+            f"Descriptions available for {descriptions}, structured variant labels for {variants}."
+        )
     if compare:
         _compare(selected)
     # Keep the measured descriptions in reach even if a provider with no

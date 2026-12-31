@@ -24,6 +24,8 @@ def _feature(change):
     substitution = annotation.get("substitution") or {}
     support = change["support"]
     evidence = [ref for item in support for ref in item["eco"]]
+    topics = change["description_topics"]["part_indices"]
+    parts = change["description_parts"]
     return {
         "kind": change["kind"],
         "feature_id": annotation.get("feature_id"),
@@ -37,7 +39,15 @@ def _feature(change):
         "original": substitution.get("original"),
         "alternatives": _join(substitution.get("alternatives")),
         "description": annotation.get("description"),
-        "effect_topics": _join(list(change["description_topics"]["part_indices"])),
+        "effect_topics": _join(list(topics)),
+        "activity_text": "; ".join(parts[i] for i in topics.get("activity", ()))
+        or None,
+        "oligomerization_text": "; ".join(
+            parts[i] for i in topics.get("oligomerization", ())
+        )
+        or None,
+        "stability_text": "; ".join(parts[i] for i in topics.get("stability", ()))
+        or None,
         "topic_rule": change["description_topics"]["rule"],
         "source": _unique(item["source"]["name"] for item in support),
         "source_records": _unique(item["source"].get("record_id") for item in support),
@@ -89,7 +99,7 @@ def _sites(change):
     }
 
 
-def _rows(answers, site, effect):
+def _rows(answers, site, effect, position):
     for group in _protein_groups(answers):
         context = _protein_context(group)
         # Feature order belongs to this snapshot. Equal positions and substitutions
@@ -114,6 +124,8 @@ def _rows(answers, site, effect):
                 )
             if site and not sites[f"{site}_positions"]:
                 continue
+            if position is not None and position not in (change["positions"] or ()):
+                continue
             if effect and effect not in change["description_topics"]["part_indices"]:
                 continue
             yield {
@@ -128,11 +140,11 @@ def _rows(answers, site, effect):
 
 @arg_digest()
 def mutation_table(
-    mutation_reading, *, site=None, effect=None, skip_digestion=False
+    mutation_reading, *, site=None, effect=None, position=None, skip_digestion=False
 ) -> ProteinTable:
     """Tabulate one site_mutations reading obtained with ``output="both"``.
 
-    Select a verified positional overlap with a binding, active or family
+    Select a one-based verified reference position or an overlap with a binding, active or family
     site. The effect filter selects mentions of activity, binding, expression,
     oligomerization or stability, including null and conditional statements.
     The full source feature remains the unit of interpretation. Use the
@@ -140,13 +152,19 @@ def mutation_table(
     This projection makes no requests.
     """
     return project_table(
-        "site_mutations", mutation_reading, _rows, site=site, effect=effect
+        "site_mutations",
+        mutation_reading,
+        _rows,
+        site=site,
+        effect=effect,
+        position=position,
     )
 
 
-def protein_table(proteins, site, effect, options):
+def protein_table(proteins, site, effect, position, options):
     """Validate filters before constructing a query."""
     from sabueso._private.argdigest.argument.effect import digest_effect
+    from sabueso._private.argdigest.argument.position import digest_position
     from sabueso._private.argdigest.argument.site import digest_site
 
     for key in ("output", "return_indices"):
@@ -157,5 +175,6 @@ def protein_table(proteins, site, effect, options):
     caller = __name__ + ".mutation_table"
     site = digest_site(site, caller=caller)
     effect = digest_effect(effect, caller=caller)
+    position = digest_position(position, caller=caller)
     reading = proteins.site_mutations(output="both", **options)
-    return mutation_table(reading, site=site, effect=effect)
+    return mutation_table(reading, site=site, effect=effect, position=position)

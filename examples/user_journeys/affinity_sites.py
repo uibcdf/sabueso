@@ -84,11 +84,9 @@ def walkthrough(fixtures, directory):
     rows = sab.ligand_profile_table(final, **question)
     why = rows.explain()
     assert not rows and why["reason"] == "not_linked" and not why["next_steps"]
-    print(why["summary"])
+    print(rows)
     entries = why["inputs"][0]["pdb_entry_scope"]["entries"]
     assert len(entries) == 7
-    for entry in entries:
-        print(entry["pdb_id"], entry["component_status"], *entry["component_ids"])
 
     # A reported component need not have any site or identity support.
     codes = {code for entry in entries for code in entry["component_ids"]}
@@ -107,6 +105,12 @@ def walkthrough(fixtures, directory):
     assert why["site_filter"]["examples"] == [confirmed]
     assert confirmed["source_assertion_ids"] == assay["source_assertion_ids"]
     assert confirmed["value"] == assay["value"]
+    assert confirmed["pubmed_supported"] and confirmed["pubmed"] == "19733070"
+    fact = store.source_assertion(
+        f"{reviewed.pinned_ref()}#{confirmed['activity_assertion_id']}"
+    )
+    assert fact["asserted_value"]["object_ref"] == confirmed["molecule_ref"]
+    print(confirmed["source_readout"], "PMID", confirmed["pubmed"], fact["id"])
     return assay
 
 

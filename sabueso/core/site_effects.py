@@ -13,11 +13,10 @@ from sabueso._private.argdigest.argument.publication import (
     digest_publication,
 )
 
-from .binding_sites import _deposited_contacts
+from .binding_sites import _deposited_contacts, instance_source
 from .curation import curated_id
 from .entities import _subject_ref
 from .errors import ArgumentError, ConnectorError
-from .ligand_site_scope import equal
 from .molecular_properties import PropertyAnswer, _add_support, _citations
 from .site_effect_context import MEASUREMENT, MUTATION, SiteContext
 from .source_assertion_store import acquisition_of
@@ -59,19 +58,11 @@ def _instance(card, site):
     )
     # binding_sites reproduces the full instance list from the hashed native
     # contact inputs. Keep ambiguous or unidentified copies outside curation.
+    fact = instance_source(card, site)
+    if not fact:
+        return row
     keys = site["source_assertion_ids"]
-    if not label or len(keys) != 1 or site["contact_status"] != "verified":
-        return row
-    fact = card.source_assertion_store.get(keys[0])
-    raw = fact["asserted_value"]
-    citation = raw.get("primary_citation")
-    rel = card.relationship_store.get(site["relationship_id"])
-    if (
-        raw.get("subject_ref") != _subject_ref(card)
-        or structure != "pdb:" + fact["source"]["record_id"].upper()
-        or not equal(citation, rel["qualifiers"].get("primary_citation"))
-    ):
-        return row
+    citation = fact["asserted_value"].get("primary_citation")
     row.update(
         site_status="verified",
         effect_status="not_curated",

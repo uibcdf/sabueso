@@ -1,5 +1,24 @@
 # Sabueso — Tests and Quality Gates
 
+## Three protein questions and selective acquisition
+
+Run the [assay](../tests/core/test_ligand_assay_offline.py),
+[site](../tests/core/test_reported_sites_offline.py),
+[mutation](../tests/core/test_site_mutations_offline.py) and
+[direct report](../tests/core/test_ligand_profiles_offline.py)
+controls for the table and persistence routes. Check the original
+reading before and after reopening. For a change in provider access
+include [BindingDB](../tests/core/test_bindingdb_acquisition_offline.py),
+mirror, refresh and attribution checks. Preserve the complete
+inventory in the capture and the acquisition ID on each use.
+
+Verify the [shared files](README.md#shared-development-data) before
+replaying [EGFR](BINDINGDB_EGFR_20261231.md) and the [three questions](../examples/user_journeys/research_questions.ipynb).
+Use a fresh kernel with source transport blocked. Inspect the
+reopened source assertions and the bibliographic use for the 9.3 nM
+reading. The worked example and the independent review have separate
+acceptance criteria.
+
 ## Split references and targeted ligand readings
 
 Run the [2V5B tests](../tests/core/test_card_find_in_offline.py) with

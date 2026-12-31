@@ -114,6 +114,10 @@ _COLUMNS = {
 
 def _columns(name, rows):
     fields = list(_COLUMNS[name])
+    if name == "reported_sites" and any(row.get("asym_id") for row in rows):
+        fields.insert(fields.index("structures") + 1, "asym_id")
+        if any(row.get("publication") for row in rows):
+            fields.insert(fields.index("asym_id") + 1, "publication")
     if name == "site_placements":
         if any(not row["residue_label"] for row in rows):
             fields.insert(5, "reference_position")
@@ -348,18 +352,34 @@ class LigandTable(ProteinTable):
     """Ligand observations with a local reading of the individual assays."""
 
     @arg_digest()
-    def review_assays(self, *, pubmed=None, skip_digestion=False) -> list[dict]:
+    def review_assays(
+        self,
+        *,
+        pubmed=None,
+        assay_description=None,
+        assay_variant=None,
+        skip_digestion=False,
+    ) -> list[dict]:
         """Read direct assay descriptions beside their values, optionally by PMID.
 
         Pass a positive PMID as an integer, digits or "pubmed:<id>" to select
         a supported citation. Return detached rows with their original table
         index. Highlight literal differences between two assays of the same
         reported form and endpoint in one paper.
+        Use assay_description for a case-insensitive literal substring and
+        assay_variant for an exact structured label. Both filters may be
+        combined. Missing descriptions and labels remain visible in coverage.
         No participants or binding sites are inferred from text or target assignment.
         """
         from .ligand_assay_review import review
 
-        return review(self, pubmed, compare="assay_context" in self._selection)
+        return review(
+            self,
+            pubmed,
+            compare="assay_context" in self._selection,
+            assay_description=assay_description,
+            assay_variant=assay_variant,
+        )
 
     def _hint(self):
         hint = super()._hint()
@@ -389,23 +409,46 @@ class LigandTable(ProteinTable):
             hint += "\nCheck the measured interaction with rows.review_assays() or rows.review_assays(pubmed=...)."
         return hint
 
-    def _repr_html_(self):
-        preview = super()._repr_html_()
-        # Only unfold a common entry inventory. Distinct captures have distinct
-        # coverage, even for two readings of the same accession.
+    def _component_entries(self):
+        """Show a common inventory only for a single, unchanged capture."""
         if (
             self
+            or self._selection["matched"]
             or self._selection["reason"] != "not_linked"
             or not self._selection.get("site_filter", {}).get("same_capture")
         ):
-            return preview
+            return []
         inputs = self._selection["inputs"]
         scope = inputs[0].get("pdb_entry_scope")
         if not scope or any(
             item.get("pdb_entry_scope") != scope for item in inputs[1:]
         ):
+            return []
+        return scope["entries"]
+
+    def __repr__(self):
+        preview = super().__repr__()
+        entries = self._component_entries()
+        if not entries:
             return preview
-        entries = scope["entries"]
+        lines = [
+            f"PDB component records ({len(entries)})",
+            "A deposited component alone cannot establish a binding site.",
+        ]
+        for entry in entries[:10]:
+            codes = ", ".join(entry["component_ids"])
+            lines.append(
+                f"  {entry['pdb_id']}  {entry['component_status']}  {codes}".rstrip()
+            )
+        if len(entries) > 10:
+            lines.append("See rows.explain()['inputs'] for the full inventory.")
+        return preview + "\n" + "\n".join(lines)
+
+    def _repr_html_(self):
+        preview = super()._repr_html_()
+        entries = self._component_entries()
+        if not entries:
+            return preview
         body = "".join(
             f'<tr><th scope="row">{escape(entry["pdb_id"])}</th>'
             f"<td>{escape(entry['component_status'])}</td>"

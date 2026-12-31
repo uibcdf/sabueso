@@ -10,6 +10,15 @@ own tasks under [#153](https://git.uibcdf.org/MolI/sabueso/issues/153).
 
 ## Before the session
 
+The [three ligand questions](../../examples/researcher_review/ligand_questions.md)
+provide an additional task sheet for TcTIM, human TIM and transthyretin.
+Use the same verified kit and the separate TTR archive. Leave the worked
+[notebook](../../examples/user_journeys/research_questions.ipynb) for the
+discussion. For the tafamidis question, check whether the reader finds
+the two complex descriptions and three variant discrepancies, distinguishes
+missing descriptions from a negative result and recovers an exact citation.
+Record these observations separately from the original session.
+
 Use the editable checkout and MolSysMT in the prepared environment.
 Check the actual imports and revisions. The distribution version can
 reflect an earlier editable installation. Use the recorded source commit

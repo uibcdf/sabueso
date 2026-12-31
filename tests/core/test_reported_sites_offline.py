@@ -163,6 +163,14 @@ def test_tc_reuses_original_observations_and_keeps_independent_site_definitions(
     )
     fact = store.source_assertion(instance["source_ref"])
     assert fact["source"]["record_id"] == "1SUX"
+    assert instance["publication"] == "pubmed:15321726"
+    assert instance["doi"] == "10.1016/j.jmb.2004.06.056"
+    assert aggregate["publication"] is None
+    assert "pubmed:15321726" in repr(reopened.site_table(ligand_ref=BTS))
+    assert (
+        answer.value[instance["site_index"]]["primary_citation"]
+        == (fact["asserted_value"]["primary_citation"])
+    )
     assert (
         instance["relationship_id"]
         == answer.value[instance["site_index"]]["relationship_id"]

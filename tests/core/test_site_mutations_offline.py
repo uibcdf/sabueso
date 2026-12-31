@@ -91,6 +91,14 @@ def test_activity_filter_keeps_negation_temperature_and_feature_level_references
     assert "18562316" in row["pubmed"] and row["eco_codes"] == "ECO:0000269"
     assert row in card.mutation_table(effect="oligomerization")
     assert row in card.mutation_table(effect="stability")
+    assert card.mutation_table(position=105) == [row]
+    assert card.table("site_mutations", position=105, effect="activity") == [row]
+    assert card.to_deck().proteins.mutation_table(position=105) == [row]
+    assert not card.mutation_table(position=106, effect="activity")
+    assert "no effect" in row["activity_text"]
+    assert "changed protein homodimerization" in row["oligomerization_text"]
+    assert "temperature-dependent" in row["stability_text"]
+    assert row["stability_text"] in row["activity_text"]
     assert not card.mutation_table(site="binding", effect="activity")
     assert not protein("P52270").mutation_table()
 
@@ -143,6 +151,8 @@ def test_table_requires_detailed_consistent_readings_and_keeps_different_snapsho
         {"effect": "inhibition"},
         {"effect": "increased"},
         {"effect": ["activity"]},
+        {"position": 0},
+        {"position": True},
     ],
 )
 def test_mutation_table_filters_are_scoped_and_checked_before_reading(bad, monkeypatch):

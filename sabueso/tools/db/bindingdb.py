@@ -66,10 +66,24 @@ def _affinities(data: Any) -> list:
 
 
 def _kept(
-    accession: str, retrieved_at: str, records: list, limit: int
+    accession: str,
+    retrieved_at: str,
+    records: list,
+    limit: int,
+    *,
+    ligand_ref=None,
+    endpoint=None,
 ) -> Dict[str, Any]:
     """``bindingdb_record_order@1``: by monomer id, affinity type and value; the first
     ``limit``."""
+    total = len(records)
+    if ligand_ref is not None or endpoint is not None:
+        records = [
+            r
+            for r in records
+            if (ligand_ref is None or ligand_ref == f"bindingdb:{r.get('monomerid')}")
+            and (endpoint is None or endpoint == r.get("affinity_type"))
+        ]
     ordered = sorted(
         records,
         key=lambda r: (
@@ -82,7 +96,8 @@ def _kept(
         "accession": accession,
         "retrieved_at": retrieved_at,
         "record": ordered[:limit],
-        "total_count": len(records),
+        "total_count": total,
+        **({"matched_count": len(records)} if ligand_ref or endpoint else {}),
         "record_order": RECORD_ORDER,
     }
 
@@ -97,6 +112,9 @@ class OnlineBindingDBClient:
         accession: str,
         cutoff: float = DEFAULT_CUTOFF,
         limit: int = DEFAULT_LIMIT,
+        *,
+        ligand_ref=None,
+        endpoint=None,
     ) -> Dict[str, Any]:
         query = urlencode(
             {"uniprot": accession, "cutoff": cutoff, "response": "application/json"}
@@ -123,7 +141,14 @@ class OnlineBindingDBClient:
         records = _affinities(data)
         if not records:
             raise RecordNotFoundError(f"BindingDB has no affinities for {accession}")
-        return _kept(accession, retrieval.value, records, limit)
+        return _kept(
+            accession,
+            retrieval.value,
+            records,
+            limit,
+            ligand_ref=ligand_ref,
+            endpoint=endpoint,
+        )
 
 
 class FixtureBindingDBClient:
@@ -143,6 +168,9 @@ class FixtureBindingDBClient:
         accession: str,
         cutoff: float = DEFAULT_CUTOFF,
         limit: int = DEFAULT_LIMIT,
+        *,
+        ligand_ref=None,
+        endpoint=None,
     ) -> Dict[str, Any]:
         if accession in self.failing:
             raise ConnectorError(
@@ -156,7 +184,14 @@ class FixtureBindingDBClient:
             records = _affinities(data)
         if not records:
             raise RecordNotFoundError(f"BindingDB has no affinities for {accession}")
-        return _kept(accession, self.retrieved_at, records, limit)
+        return _kept(
+            accession,
+            self.retrieved_at,
+            records,
+            limit,
+            ligand_ref=ligand_ref,
+            endpoint=endpoint,
+        )
 
 
 # --- Public source access (uibcdf/sabueso#49) -----------------------------------------
@@ -169,16 +204,31 @@ def get_affinities(
     limit: int = DEFAULT_LIMIT,
     client: Any = None,
     skip_digestion: bool = False,
+    *,
+    ligand_ref=None,
+    endpoint=None,
 ):
     """The affinities BindingDB holds for a UniProt protein, up to ``limit`` records
     (``bindingdb_record_order@1``)."""
-    response = online(client, OnlineBindingDBClient).ligands(identifier, limit=limit)
-    return source_record(
+    query = {"limit": limit}
+    if ligand_ref is not None:
+        query["ligand_ref"] = ligand_ref
+    if endpoint is not None:
+        query["endpoint"] = endpoint
+    response = online(client, OnlineBindingDBClient).ligands(identifier, **query)
+    result = source_record(
         "BindingDB",
         "affinities",
-        {"accession": identifier, "limit": limit},
+        {"accession": identifier, **query},
         response.get("retrieved_at"),
-        None,
+        response.get("version"),
         response.get("record"),
         truncated=response.get("total_count", 0) > len(response.get("record") or []),
     )
+    if "matched_count" in response:
+        result["total_count"] = response["total_count"]
+        result["matched_count"] = response["matched_count"]
+        result["selection_truncated"] = response["matched_count"] > len(
+            result["record"]
+        )
+    return result

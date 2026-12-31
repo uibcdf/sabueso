@@ -1135,11 +1135,13 @@ class ProteinQueries(_FamilyQueries):
         """Read reported changes and sites sharing canonical positions."""
         return self._get("site_mutations", options)
 
-    def mutation_table(self, *, site=None, effect=None, **options) -> ProteinTable:
+    def mutation_table(
+        self, *, site=None, effect=None, position=None, **options
+    ) -> ProteinTable:
         """Tabulate changes once across selected copies by site and description topic."""
         from .mutation_table import protein_table
 
-        return protein_table(self, site, effect, options)
+        return protein_table(self, site, effect, position, options)
 
     def interface_mutations(self, **options):
         """Read the reported mutant and reference values for each binding experiment."""

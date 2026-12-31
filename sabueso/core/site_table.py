@@ -42,6 +42,7 @@ def _observation(row):
     axis = location.get("sequence") if isinstance(location, dict) else None
     bounds = axis if isinstance(axis, dict) else {}
     identity = row.get("identity") or {}
+    citation = row.get("primary_citation") or {}
     return {
         "site": row["site"],
         "kind": row["kind"],
@@ -49,7 +50,9 @@ def _observation(row):
         "support_status": row["support_status"],
         "site_id": row.get("site_id"),
         "description": record.get("description"),
-        "publication": record.get("publication"),
+        "publication": record.get("publication")
+        or ("pubmed:" + str(citation["pubmed"]) if citation.get("pubmed") else None),
+        "doi": citation.get("doi"),
         "signature": record.get("signature"),
         "eco_codes": _join(record.get("evidence")),
         "reference": row["reference"],

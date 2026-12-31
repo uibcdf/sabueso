@@ -282,6 +282,29 @@ def _shared(rows, indices):
         yield "multiple_candidates", remaining
 
 
+def _comparison(rows, group):
+    """Expose the original records, keeping agreement separate from copy evidence."""
+    members = [rows[i] for i in group]
+    fields = (
+        "source",
+        "molecule_ref",
+        "parent_ref",
+        "anchors",
+        "assay",
+        "assay_description_status",
+        "activity_time_status",
+        "activity_id",
+        "activity_assertion_id",
+        "assay_assertion_id",
+    )
+    return {
+        "records": [{key: row.get(key) for key in fields} for row in members],
+        "shared_group": len({row["group"] for row in members}) == 1,
+        "declared_copy": any(row["copy"] for row in members),
+        "independence": "unresolved",
+    }
+
+
 def selection_context(rows):
     """Describe the original selection without collapsing any measurement groups."""
     assays = {i: r for i, r in enumerate(rows) if r.get("category", "assay") == "assay"}
@@ -321,6 +344,7 @@ def selection_context(rows):
                 "identity": status,
                 "row_indices": group,
                 "relationship_ids": [rows[i]["relationship_id"] for i in group],
+                **_comparison(rows, group),
             }
             for (pmid, endpoint, _), indices in candidates.items()
             for status, group in _shared(rows, indices)
