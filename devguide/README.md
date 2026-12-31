@@ -94,6 +94,7 @@ file. The listed digests pin the contents used for those checkpoints.
 
 | Shared bundle path | Contents and owner | Bytes | `SHA256SUMS` SHA-256 |
 | --- | --- | ---: | --- |
+| `validation/python-review-2026-12-30` | [Python review](pending_proposals/python_researcher_review.md), public participant inputs from `0f5f743a`, loader, task sheet and manifest. Sabueso maintainers under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23). Recheck before the session or after changes to the input APIs. | 5,902,459 | `5e49ebade47b3a9553a0c894eb6961743002f4b6cd1dfb69610a7df2daebb545` |
 | `sources/ttr-ligands-2026-12-29` | Human transthyretin [ligand comparison](TTR_LIGANDS_20261229.md), 478 original responses, licence and replay notes. [Sabueso #23](https://git.uibcdf.org/MolI/sabueso/issues/23) | 1,718,802 | `b60734022a66e1968677068625b0381a18bafdb40b18aa5bb015e80b802d5a90` |
 | `validation/explorer-view-2026-12-24` | [Explorer with View](CHECKPOINT.md#molecular-view-in-explorer), Qt receipts for both original 3PTB files, 1TCD and invalid gzip. [Sabueso #154](https://git.uibcdf.org/MolI/sabueso/issues/154). | 69,773 | `1cb7edc07f6b84bf03c8e870015499ac902585fb0ad69278a78c97ac4941218d` |
 | `validation/q-biolip-2026-12-14` | [Q-BioLiP](CHECKPOINT.md#tctim-ligands-and-activity), ten public search pairs, checks and offline report. Sabueso [#10](https://git.uibcdf.org/MolI/sabueso/issues/10) and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23). | 285,246 | `fc36afc60378fadcbc032fdfa99ebfc3bbe097af30f60c5e908b9b3ad29954e4` |
