@@ -63,7 +63,9 @@ Built, released in 0.8.0 (`sabueso.RetrievalArchive`):
   once per distinct content (compressed, SHA-256), and listed on the card
   (`quality.retrievals`);
 - `archive.reusing(max_age)` (the design's `archive_first`): an answer kept within
-  `max_age` is used instead of asking again;
+  `max_age` is used instead of asking again. A transient server error (500, 502,
+  503 or 504) prompts a new request and remains available for replay. HTTP 429
+  retains the freshness window to respect throttling;
 - `archive.replaying(of=card)`: the network is never asked; a card's build is replayed
   from its answers, and what the archive does not hold is `not_queried`
   (`not_in_archive`);

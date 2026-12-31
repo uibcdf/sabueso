@@ -490,11 +490,19 @@ with archive.reusing(timedelta(days=30)):  # answers younger than 30 days are re
     card, _ = sabueso.resolve("P52270", chembl={}, bindingdb={})
 ```
 
+- `reusing(max_age)` checks the latest matching response for each request.
+  A recent HTTP 404 or 429 remains available for reuse. For HTTP 500, 502,
+  503 and 504 the next lookup asks the provider again. The archive retains
+  the original error for audit and replay. A connection failure without an
+  HTTP response leaves a gap. Use `recording()` when every request needs a
+  new response, including during an explicit refresh.
 - `replaying(of=card)` answers each request with what that card's build received. A
   request the archive does not hold is not asked: the source shows as `not_queried`
   (`not_in_archive`), never as absent.
-- Replaying the TcTIM build above took 4 s instead of 55 s online, and gave the same
-  card.
+- A replay rebuilds knowledge from the retained responses. Its mode and
+  build metadata can produce a different pin. Load the original pin from
+  the knowledge store for the exact saved state. See the
+  [1TCD example](quickstart.md#reuse-responses-when-building-a-deck).
 - Each answer is its source's. `archive.sources()` counts them per source, with what the
   source's licence allows with a copy: `keep` and `share`, with conditions such as
   attribution or share-alike. Sources whose terms are per record, or not recorded, are

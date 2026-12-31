@@ -1,5 +1,14 @@
 # Sabueso — Tests and Quality Gates
 
+## From a direct query to a saved Deck
+
+Run the [1TCD journey](../tests/core/test_molecular_system_query_journey_offline.py)
+with the HTTP, retrieval integrity, archive, acquisition, PDB entity Deck,
+direct property and refresh controls. Serve public bytes at the transport.
+Check original response references, hashes and times across four client
+operations per call. Require zero new attempts on reuse, recovery after a
+503, replay of the failure and exact reopening after a fresh Card build.
+
 ## Python and notebook previews
 
 Run [the preview checks](../tests/core/test_subject_preview_offline.py)

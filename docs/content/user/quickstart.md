@@ -85,6 +85,52 @@ recovers the detailed answer and the exact entry pin.
 :language: python
 ```
 
+### Reuse responses when building a Deck
+
+When the first answer leads to a broader question, use one retrieval
+archive for both calls. This version uses the standard source clients.
+Choose a freshness window for your project. The hour here is an example.
+
+```python
+from datetime import timedelta
+import sabueso as sab
+
+archive = sab.RetrievalArchive("responses.sqlite")
+with archive.reusing(timedelta(hours=1)), sab.attribution() as run:
+    indices, copies = sab.get(
+        "1TCD",
+        selection='molecule_type == "protein"',
+        return_indices=True,
+        canonical_sequence=True,
+        output="both",
+    )
+    deck = sab.get_deck("pdb_id:1TCD")
+
+for record in run.acquisitions:
+    print(
+        record["source"],
+        record["operation"],
+        record["access"],
+        record["network_attempts"],
+    )
+
+store = sab.KnowledgeStore("knowledge.sqlite")
+pin = store.save_deck(deck, "deposit")
+original = store.load_deck(pin)
+```
+
+In the offline control with an empty archive, the first call requests
+the model, entry and header from RCSB and P52270 from UniProt. The Deck
+uses those four responses again. Each of its four operations reports
+`reuse` and zero network attempts. A different query, expired response
+or provider failure can change those counts. The example above this
+section uses fixture clients that read files directly.
+
+The same UniProt assertion supports both copies and the protein Card.
+Each citation identifies its own capture. Keep the saved Deck pin for
+exact reopening. To obtain new responses, open a `recording()` context
+and build a new Deck. See [archive modes and failures](storage.md#what-was-downloaded).
+
 Use `sab.list_properties(direct=True)` to discover which flags a direct
 query accepts. Try [`sab.describe_property("reported_ligands")`](decks.md#how-can-i-get-a-property)
 to inspect its sources and [explain an empty answer](bioactivities.md#why-is-the-ligand-list-empty).

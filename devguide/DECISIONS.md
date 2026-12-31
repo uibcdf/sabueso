@@ -1,5 +1,14 @@
 # Sabueso — Decision Log
 
+## Reuse provider responses across direct and Deck calls (2026-12-30)
+
+Use the caller's `RetrievalArchive` and freshness window for both calls.
+After verifying the latest response, request transient server errors
+again on the next lookup. Keep the failed record for replay. Respect the
+window for throttling and recorded absence. The [1TCD walkthrough](../docs/content/user/quickstart.md#reuse-responses-when-building-a-deck)
+uses the knowledge store for exact reopening and the archive for source
+reuse. Follow [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 ## Keep site observations and native placements on separate axes (2026-12-29)
 
 Count one source site across verified copies. Expand it by original

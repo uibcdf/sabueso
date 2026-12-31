@@ -1,7 +1,10 @@
 """Check the public offline molecular-system query example against its sources."""
 
+import json
+from datetime import timedelta
 from pathlib import Path
 from shutil import copyfile
+from urllib.error import HTTPError
 
 import pytest
 
@@ -33,6 +36,132 @@ def test_from_direct_query_to_a_saved_deck(tmp_path):
     assert len(protein.value) == 251
     assert [(s.name, s.record_id) for s in protein.sources] == [("UniProt", "P52270")]
     assert reopened.tile().get(experimental_methods=True) == ["X-RAY DIFFRACTION"]
+
+
+@pytest.fixture
+def deposit_transport(monkeypatch):
+    """Serve public payloads below the transport, keeping both real clients active."""
+    from sabueso.tools.db import _http, rcsb, uniprot
+
+    data = DATA / "rcsb_structural_context"
+    payloads = {
+        "https://models.rcsb.org/1tcd.bcif.gz": data / "coordinates/1tcd.bcif.gz",
+        rcsb.RCSB_GRAPHQL: data / "wire/1TCD.graphql.json",
+        "https://files.rcsb.org/download/1tcd-noatom.xml.gz": (
+            data / "rcsb_headers/1TCD.xml.gz"
+        ),
+        f"{uniprot.UNIPROT_REST}/P52270.json": DATA / "P52270.json",
+    }
+    requests = []
+
+    def serve(request, timeout):
+        url = request.full_url
+        requests.append(url)
+        body = payloads[url].read_bytes()
+        if url == rcsb.RCSB_GRAPHQL:
+            variables = json.loads(request.data)["variables"]
+            if variables == {"ids": ["1TCD"]}:
+                # Refresh requests a batch. Wrap the same entry in its list envelope.
+                entry = json.loads(body)["data"]["entry"]
+                body = json.dumps({"data": {"entries": [entry]}}).encode()
+            else:
+                assert variables == {"id": "1TCD"}
+        return _http.Answer(body, 200, {}, "")
+
+    monkeypatch.setattr(_http, "_urlopen", serve)
+    return requests
+
+
+def _direct_sequences():
+    return sab.get(
+        "1TCD",
+        selection='molecule_type == "protein"',
+        return_indices=True,
+        canonical_sequence=True,
+        output="both",
+    )
+
+
+def test_direct_to_deck_reuses_responses_and_reopens_the_saved_state(
+    tmp_path, deposit_transport, monkeypatch
+):
+    from sabueso.tools.db import _http
+
+    archive = sab.RetrievalArchive(tmp_path / "responses.db")
+    with archive.reusing(timedelta(hours=1)), sab.attribution() as run:
+        indices, copies = _direct_sequences()
+        initial = run.acquisitions
+        assert indices == [0, 1]
+        assert len(deposit_transport) == len(initial) == 4
+        assert [r["source"] for r in initial].count("RCSB PDB") == 3
+        assert all(r["network_attempts"] == 1 for r in initial)
+        deck = sab.get_deck("pdb_id:1TCD")
+
+    reused = deck.acquisition_trace["records"]
+    assert len(reused) == len(deposit_transport) == archive.stats()["records"] == 4
+    assert all(r["access"] == "reuse" and r["network_attempts"] == 0 for r in reused)
+    originals = {r["requests"][0]["retrieval_ref"]: r["requests"][0] for r in initial}
+    assert len(originals) == 4
+    for record in reused:
+        (request,) = record["requests"]
+        original = originals.pop(request["retrieval_ref"])
+        for key in ("retrieved_at", "response_sha256", "request_sha256"):
+            assert request[key] == original[key]
+    (protein,) = deck.proteins.canonical_sequence(output="both")
+    for copy in copies:
+        assert copy.value == protein.value
+        assert copy.sources[0].assertion_id == protein.sources[0].assertion_id
+
+    store = sab.KnowledgeStore(tmp_path / "knowledge.db")
+    pin = store.save_deck(deck, "deposit")
+    with archive.recording():
+        refreshed = deck.cards[0].refresh(store=store)
+    assert len(deposit_transport) > 4
+    assert refreshed.quality["retrievals"]["mode"] == "record"
+    assert (
+        refreshed.quality["migration"][-1]["refresh_of"] == deck.cards[0].pinned_ref()
+    )
+    assert refreshed.pinned_ref() != deck.cards[0].pinned_ref()
+
+    def blocked(*args, **kwargs):
+        pytest.fail("Opening the saved Deck attempted a provider request.")
+
+    monkeypatch.setattr(_http, "_urlopen", blocked)
+    reopened = store.load_deck(pin)
+    assert reopened.snapshot_id() == deck.snapshot_id()
+    assert reopened.tile().pinned_ref() == deck.tile().pinned_ref()
+    assert reopened.cards[0].pinned_ref() == deck.cards[0].pinned_ref()
+    assert reopened.proteins.canonical_sequence(output="both") == [protein]
+
+
+def test_uniprot_outage_and_recovery_keep_the_original_failure(
+    tmp_path, deposit_transport, monkeypatch
+):
+    from sabueso.tools.db import _http
+
+    archive = sab.RetrievalArchive(tmp_path / "responses.db")
+    serve = _http._urlopen
+
+    def unavailable(request, timeout):
+        if request.full_url.endswith("/P52270.json"):
+            raise HTTPError(request.full_url, 503, "unavailable", {}, None)
+        return serve(request, timeout)
+
+    monkeypatch.setattr(_http, "_urlopen", unavailable)
+    monkeypatch.setattr(_http, "RETRIES", 0)
+    with archive.reusing(timedelta(hours=1)), sab.attribution() as run:
+        indices, copies = _direct_sequences()
+        assert indices == [0, 1]
+        assert all(c.status == "unavailable" and c.value is None for c in copies)
+        failure = run.acquisitions[-1]["requests"][0]
+        assert failure["status"] == 503
+        monkeypatch.setattr(_http, "_urlopen", serve)
+        deck = sab.get_deck("1TCD")
+    assert len(deposit_transport) == 4
+    assert deposit_transport[-1].endswith("/P52270.json")
+    assert len(deck.proteins.canonical_sequence()[0]) == 251
+    assert archive.get(failure["retrieval_ref"])["status"] == 503
+    assert archive.stats()["records"] == 5
 
 
 def test_1tcd_aligns_two_proteins_sites_and_sources_by_native_index():

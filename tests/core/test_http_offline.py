@@ -246,6 +246,34 @@ class _Response:
         return None
 
 
+@pytest.mark.parametrize("status", [429, 500, 502, 503, 504])
+def test_reuse_recovers_from_server_errors_and_respects_throttling(
+    tmp_path, monkeypatch, status
+):
+    url = "https://example.org/record"
+    archive = RetrievalArchive(tmp_path / "responses.db")
+    failure = archive.record("GET", url, None, status, {}, b"original")
+    seen = []
+    monkeypatch.setattr(_http, "_urlopen", _opener([_Response(b"recovered")], seen))
+    with archive.reusing(timedelta(hours=1)):
+        if status == 429:
+            with pytest.raises(HTTPError) as error:
+                _http.urlopen(url)
+            with error.value as response:
+                assert response.code == 429
+            assert not seen
+        else:
+            for _ in range(2):
+                with _http.urlopen(url) as response:
+                    assert response.read() == b"recovered"
+            assert len(seen) == 1
+    with archive.replaying(of={"records": [failure]}):
+        with pytest.raises(HTTPError) as error:
+            _http.urlopen(url)
+        with error.value as response:
+            assert response.code == status and response.read() == b"original"
+
+
 class _SizedResponse(io.BytesIO):
     def __init__(self, body, status=200, length=None):
         super().__init__(body)

@@ -28,11 +28,10 @@ source coverage, alternatives and units independently of presentation.
    deposit. The [placement tests](../tests/core/test_molecular_query_offline.py)
    cover each copy, extraction, missing positions and reopening with
    the original model.
-4. **Continuity and reliability.** Next follow the 1TCD walkthrough where
-   separate direct and Deck calls each request three RCSB reads and
-   one UniProt read from the fixture clients. Measure reuse across the
-   transition, distinguishing client calls from network transfers.
-   Check provider failures, exact reopening and explicit refresh.
+4. **Continuity and reliability.** The [1TCD walkthrough](../docs/content/user/quickstart.md#reuse-responses-when-building-a-deck)
+   now covers direct access, Deck reuse and exact reopening. The
+   [offline transport tests](../tests/core/test_molecular_system_query_journey_offline.py)
+   check four retained responses, provider recovery and explicit refresh.
 5. **Independent acceptance.** Have readers explore one protein and
    one compound, interpret a molecular system, compare two subjects
    and reopen a cited reading unaided. Keep independent Explorer

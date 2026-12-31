@@ -410,6 +410,15 @@ def _urlopen_transport(target: Any, timeout: float, sleep, max_bytes: int | None
         except ResponseTooLargeError:
             _route_observed(mode.name)
             raise
+        # Preserve the failure for replay. A later lookup can recover from
+        # a server outage within the freshness window. Respect rate limits.
+        if (
+            mode.name == "reuse"
+            and kept is not None
+            and kept["status"] in TRANSIENT
+            and kept["status"] >= 500
+        ):
+            kept = None
         if kept is not None:
             _route_observed(mode.name, kept)
             return _from_archive(kept)

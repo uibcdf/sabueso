@@ -1,5 +1,14 @@
 # Sabueso — Checkpoint
 
+## Reusing the 1TCD responses
+
+The [direct query and Deck](../docs/content/user/quickstart.md#reuse-responses-when-building-a-deck)
+each made four client calls in the offline transport control. The second
+used the same four retrieval references with zero new transport attempts.
+The original Deck pin recovered the same Card, Tile and detailed sequence
+after a fresh Card build. The [HTTP controls](../tests/core/test_http_offline.py)
+exercise server recovery and pinned error replay.
+
 ## From a site to each native molecule
 
 The [1TCD notebook](../examples/user_journeys/native_sites.ipynb)

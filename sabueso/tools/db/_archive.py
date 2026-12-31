@@ -15,8 +15,8 @@ content.
 Nothing is archived unless the user asks. Three modes, each a context:
 
 - ``archive.recording()``: every answer is received from the source and kept;
-- ``archive.reusing(max_age)``: an answer kept within ``max_age`` is used instead of
-  asking again; anything else is asked and kept;
+- ``archive.reusing(max_age)``: use the latest answer within ``max_age``.
+  A missing, expired or transient server error response prompts a new request;
 - ``archive.replaying(of=card)``: answers come from the archive only, never from the
   network. With ``of`` (a card, or its ``quality.retrievals``), a request is answered
   with the records that card's build received, in the order it received them, so a
@@ -235,8 +235,7 @@ class RetrievalArchive:
         return self._mode("record")
 
     def reusing(self, max_age: timedelta):
-        """Within the block, an answer archived within ``max_age`` is used instead of
-        asking the source again; the rest is asked and archived."""
+        """Reuse recent answers. Request missing, expired or transient 5xx results anew."""
         if not isinstance(max_age, timedelta) or max_age.total_seconds() <= 0:
             raise ValueError("max_age is a positive datetime.timedelta")
         return self._mode("reuse", max_age)

@@ -1177,7 +1177,8 @@ not promise card enrichment, live availability or public-package delivery.
     for missing sides, unknowns and retrieval times (Forgejo #14).
 - `sabueso.RetrievalArchive(path)` (#100), three contexts: `recording()` (every answer
   a source client receives is archived), `reusing(max_age)` (answers archived within a
-  `datetime.timedelta` are used instead of asking again), `replaying(of=None)` (the
+  `datetime.timedelta` are reused except transient server errors 500, 502, 503
+  and 504), `replaying(of=None)` (the
   network is never asked; `of` a card replays its build). A card built inside lists
   its answers in `quality.retrievals`. Also `get(ref)`, `find(method, url,
   request_body, max_age=None)`, `sources()` (answers per source, with what their
