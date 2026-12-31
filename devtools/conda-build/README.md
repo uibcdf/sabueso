@@ -58,6 +58,14 @@ exact public builds pinned by the staged-package test agree with `pyproject.toml
 without `--release`, allowing only explicitly inventoried required source candidates
 while reporting their release blockers.
 
+**PyUnitWizard dependency (Forgejo #184).** The staged test and verifier
+target `pyunitwizard=0.29.8=py_0` and `argdigest=0.14.0=py_0`.
+The PyUnitWizard coordinate is prospective. The source tag is available
+for development. Before removing the blocker in `dependency_routes.toml`,
+verify the published provider file, exact build, digest and runtime
+compatibility. Update both pins together if the public build differs and
+rerun dependency preflight and installed-artifact checks.
+
 **Immutable coordinates (#78).**
 - A Conda file coordinate (`uibcdf/sabueso/<version>/noarch/<filename>`) is never
   overwritten, under any label, even with the same bytes.

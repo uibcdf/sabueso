@@ -84,8 +84,8 @@ def test_staged_matrix_uses_candidate_verifier_and_supported_lanes():
     assert "uibcdf/label/staging::sabueso=" in workflow
     assert "uibcdf::smonitor=0.17.0=py_0" in workflow
     assert "uibcdf::depdigest=0.11.0=py_2" in workflow
-    assert "uibcdf::pyunitwizard=0.27.0=py_0" in workflow
-    assert "uibcdf::argdigest=0.13.0=py_1" in workflow
+    assert "uibcdf::pyunitwizard=0.29.8=py_0" in workflow
+    assert "uibcdf::argdigest=0.14.0=py_0" in workflow
     assert "uibcdf::ackredit=0.9.0=py_0" in workflow
     assert "pip install" not in workflow
 

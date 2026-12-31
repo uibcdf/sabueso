@@ -1,5 +1,15 @@
 # Sabueso — Decision Log
 
+## Require PyUnitWizard 0.29.8 or later (2026-12-30)
+
+Adopt the [provider minimum](https://git.uibcdf.org/MolI/pyunitwizard/src/commit/0185077ff7654830a2f58be71b4d999e76f034a1/standards/PYUNITWIZARD_GUIDE.md#client-version-and-data-checks)
+for [Sabueso #184](https://git.uibcdf.org/MolI/sabueso/issues/184).
+The provider requires ArgDigest 0.14.0 or later. Use these floors
+across Python and Conda. Check archived measurements against the
+original inputs before relying on their scale. A dependency change
+cannot recover a lost magnitude. Keep the release preflight blocked
+until the public artifact and exact build are verified.
+
 ## Reuse provider responses across direct and Deck calls (2026-12-30)
 
 Use the caller's `RetrievalArchive` and freshness window for both calls.

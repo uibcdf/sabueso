@@ -1,5 +1,17 @@
 # Sabueso — Tests and Quality Gates
 
+## PyUnitWizard adoption
+
+Use the [quantity tests](../tests/core/test_quantities_offline.py)
+and quantity checks with dependency preflight, staged-install,
+bioactivity, ligand, argument and molecular system controls. Verify
+the imported provider path and version outside the checkout. Exercise
+both Pint and the optional `quantities` backend when installed.
+Check scale against stored values in the original order and inspect
+the source units. The development preflight reports the pending
+provider. The release preflight must refuse until the exact public
+artifact is verified under [#184](https://git.uibcdf.org/MolI/sabueso/issues/184).
+
 ## Independent Python review
 
 Run [the public input rehearsal](../tests/core/test_python_researcher_review_offline.py)

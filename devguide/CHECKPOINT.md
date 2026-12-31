@@ -1,5 +1,18 @@
 # Sabueso — Checkpoint
 
+## PyUnitWizard 0.29.8 quantity checks
+
+The editable `MolI_dev@3.14` installation imported
+`0.29.8+1.g0185077`. The provider diff from
+[0.29.8](https://git.uibcdf.org/MolI/pyunitwizard/src/tag/0.29.8)
+contains only documentation. The [scale checks](../tests/core/test_quantities_offline.py)
+cover 2 nm, 2 pM, a Card field, bioactivity measurements, ordered
+columns and reopening with the same pin. Pint supports explicit
+picomolar output. With `quantities` 0.17.0 the concentration is
+available in mol/m³. The backend rejects `picomolar` as a native
+conversion target. Use Pint for that target. See
+[Sabueso #184](https://git.uibcdf.org/MolI/sabueso/issues/184).
+
 ## Python review preparation
 
 The [participant sheet](../examples/researcher_review/tasks.md) uses

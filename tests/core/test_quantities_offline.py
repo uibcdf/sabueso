@@ -16,7 +16,11 @@ import pyunitwizard as puw
 from sabueso import resolve_protein_card
 from sabueso.core.card import CARD_SCHEMA_VERSION, Card
 from sabueso.core.errors import SchemaError, StorageError
-from sabueso.core.quantities import iter_quantity_nodes, normalized_measurement
+from sabueso.core.quantities import (
+    iter_quantity_nodes,
+    normalized_measurement,
+    to_quantity,
+)
 from sabueso.mappings.rcsb_structures import map_structure_entities
 from sabueso.resolver import EntityResolver, FixtureRCSBClient, FixtureUniProtClient
 from sabueso.tools.card.small_molecule import single_molecule_card
@@ -76,6 +80,67 @@ def test_quantity_fields_carry_their_negotiated_unit(molecule, protein):
     # Counts and logarithmic scores are not quantities, and carry no unit.
     assert "unit" not in molecule.get("properties.physchem.hbd")
     assert "unit" not in molecule.get("properties.physchem.logp")
+
+
+@pytest.mark.parametrize("form", ["pint", "quantities"])
+def test_card_scale_in_the_session_form(form, protein, molecule):
+    if form == "quantities":
+        pq = pytest.importorskip("quantities")
+    with puw.context(
+        default_form=form, default_parser="pint", standard_units=["meter", "second"]
+    ):
+        length = to_quantity({"value": 2.0, "unit": "nanometer"})
+        concentration = to_quantity({"value": 2.0, "unit": "picomolar"})
+        if form == "quantities":
+            assert length.simplified.units == pq.m
+            assert float(length.simplified.magnitude) == pytest.approx(
+                2e-9, rel=1e-12, abs=0
+            )
+            # The native unit must be applied once to a text magnitude.
+            text = puw.quantity("2", pq.nm).simplified
+            assert text.units == pq.m
+            assert float(text.magnitude) == pytest.approx(2e-9, rel=1e-12, abs=0)
+        assert puw.get_value(length, to_unit="meter") == pytest.approx(
+            2e-9, rel=1e-12, abs=0
+        )
+        # The optional backend represents picomolar amounts in SI units.
+        assert puw.get_value(concentration, to_unit="mol/m**3") == pytest.approx(
+            2e-9, rel=1e-12, abs=0
+        )
+        field = "properties.physchem.tpsa"
+        area = molecule.quantity(field)
+        assert puw.get_value(area, to_unit="meter**2") == pytest.approx(
+            molecule.get(field)["value"] * 1e-20, rel=1e-12, abs=0
+        )
+        reopened = Card.from_dict(_through_json(protein))
+        assert reopened.pinned_ref() == protein.pinned_ref()
+        template = "relationships.has_bioactivity.measurement.normalized"
+        values = [
+            node["value"]
+            for path, node in iter_quantity_nodes(protein.to_dict())
+            if path == template and node["unit"] == "nanomolar"
+        ]
+        assert values
+        for card in (protein, reopened):
+            column = card.quantity_columns(template)["nanomolar"]
+            assert puw.get_value(column, to_unit="mol/m**3") == pytest.approx(
+                [value * 1e-6 for value in values], rel=1e-12, abs=0
+            )
+            if form == "pint":
+                assert puw.get_value(column, to_unit="picomolar") == pytest.approx(
+                    [value * 1000 for value in values], rel=1e-12, abs=0
+                )
+            measurements = [
+                m
+                for item in card.bioactivities(include_indirect=True)["items"]
+                for m in item["measurements"]
+                if m["units"] == "nM" and m["value"] is not None
+            ]
+            assert measurements
+            for measurement in measurements:
+                assert puw.get_value(
+                    measurement["normalized"], to_unit="mol/m**3"
+                ) == pytest.approx(measurement["value"] * 1e-6, rel=1e-12, abs=0)
 
 
 def test_a_quantity_is_returned_as_a_quantity(molecule):

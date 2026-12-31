@@ -49,11 +49,9 @@ def _edit(path: Path, old: str, new: str) -> None:
 def source_root(root):
     """Rehearse a future unpublished sibling without depending on current delivery."""
     inventory = root / "devtools/dependency_routes.toml"
-    text = inventory.read_text().replace(
-        "[source_routes]\napplicable = false",
-        "[source_routes]\napplicable = true\n"
-        'routes = [".github/workflows/ci.yml:ackredit-pilot", ".github/workflows/ci.yml:test"]',
-    )
+    text = inventory.read_text().split("[unpublished_required_dependencies.", 1)[0]
+    text += "[source_routes]\napplicable = true\n"
+    text += 'routes = [".github/workflows/ci.yml:ackredit-pilot", ".github/workflows/ci.yml:test"]\n'
     text += "\n[unpublished_required_dependencies.ackredit]\n"
     text += 'reason = "Synthetic unpublished-provider rehearsal"\n'
     text += 'issue = "https://github.com/uibcdf/sabueso/issues/108"\n'
@@ -82,8 +80,10 @@ def test_the_repository_passes():
     assert preflight(ROOT) == []
 
 
-def test_the_published_dependency_closure_passes_release_preflight():
-    assert preflight(ROOT, release=True) == []
+def test_release_waits_for_the_public_pyunitwizard_build():
+    (problem,) = preflight(ROOT, release=True)
+    assert "Release blocked: pyunitwizard" in problem
+    assert "0.29.8" in problem
 
 
 def test_release_is_blocked_for_a_future_unpublished_required_provider(source_root):
@@ -173,7 +173,7 @@ def test_an_environment_with_a_stale_floor_fails(root):
 def test_an_unconstrained_dependency_is_weaker(root):
     _edit(
         root / "devtools/conda-envs/test_env.yaml",
-        "pyunitwizard >=0.27.0",
+        "pyunitwizard >=0.29.8",
         "pyunitwizard",
     )
     (problem,) = preflight(root)
@@ -257,7 +257,7 @@ def test_a_stale_verifier_pin_fails(root):
     shutil.copy(ROOT / "devtools/conda-build/verify_staged_install.py", target)
     _edit(
         target,
-        '("pyunitwizard", "0.27.0", "py_0")',
+        '("pyunitwizard", "0.29.8", "py_0")',
         '("pyunitwizard", "0.25.0", "py_0")',
     )
     (problem,) = preflight(root)

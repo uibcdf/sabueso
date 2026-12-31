@@ -12,8 +12,9 @@ from pathlib import Path
 PACKAGE = "sabueso"
 PUBLIC_DEPENDENCIES = (
     ("smonitor", "0.17.0", "py_0"),
-    ("pyunitwizard", "0.27.0", "py_0"),
-    ("argdigest", "0.13.0", "py_1"),
+    # Prospective coordinate. Release preflight blocks until #184 verifies it.
+    ("pyunitwizard", "0.29.8", "py_0"),
+    ("argdigest", "0.14.0", "py_0"),
     ("depdigest", "0.11.0", "py_2"),
     ("ackredit", "0.9.0", "py_0"),
 )

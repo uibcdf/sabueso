@@ -36,6 +36,7 @@ and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
 
 | Forgejo issue | What to carry forward |
 | --- | --- |
+| [#184](https://git.uibcdf.org/MolI/sabueso/issues/184) | [PyUnitWizard 0.29.8](CHECKPOINT.md#pyunitwizard-0298-quantity-checks) is the development minimum. Public build verification remains pending. The earlier GitHub #184 at the bottom of this page concerns bioactivity interpretation. |
 | [#2](https://git.uibcdf.org/MolI/sabueso/issues/2) | The [Card, Deck and Tile decision](DECISIONS.md#cards-decks-and-tiles-2026-12-05) places entry facts on a shared PDB Tile. The molecular Deck retains occurrences. The [complex and reopening tests](../tests/core/test_pdb_entity_deck_offline.py) exercise that choice. |
 | [#14](https://git.uibcdf.org/MolI/sabueso/issues/14) | [Stored property history](CHECKPOINT.md#stored-property-history) covers two local Card revisions. The [optional reference comparison](CHECKPOINT.md#independent-reference-histories) preserves [UniProt](CHECKPOINT.md#comparing-uniprotkb-annotations) and [PDB](CHECKPOINT.md#comparing-pdb-reference-segments) release dates, statements and unknowns separately. |
 | [#16](https://git.uibcdf.org/MolI/sabueso/issues/16) | [Terms profiles](../tests/core/test_terms_offline.py) exclude unapproved retrievals and [refresh](../tests/core/test_refresh_scope_offline.py) retains the request and profile. Broader rights and source coverage remain under [#4](https://git.uibcdf.org/MolI/sabueso/issues/4). |
