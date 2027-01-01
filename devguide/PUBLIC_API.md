@@ -42,6 +42,24 @@ BRENDA and SABIO-RK clients as the Card route.
 denominators and changed provider references by role. Save both
 revisions for later review. Only typed readings support this workflow.
 
+## Inspect one protein position on each copy
+
+Use `card.proteins.at_positions(positions)`, the corresponding Deck
+method or a bound query. The [guide](../docs/content/user/protein_questions.md#where-is-a-reference-residue-in-each-copy)
+shows how to use `"active"` and explicit one-based positions.
+The table retains complete observations behind `summary()`. Each
+observation points to the original answer through its property,
+item index and citations. `group_indices()` returns only verified
+local placements or the requested occurrences saved with a reading.
+`query.proteins.at_groups(indices)` reads in the reverse direction.
+
+A typed reading supports `reading.at_positions(positions, role=...)`
+with the captured canonical sequence. It indexes only retained
+positional properties and supported interface relationships. Read
+each side independently or call `reading.paired_positions()` after
+supplying `residue_map` during capture. The [comparison example](../examples/user_journeys/protein_positions.py)
+checks the original wording behind a reported change.
+
 ## Find and read a protein table
 
 See [Choose a protein table](../docs/content/user/bioactivities.md#choose-a-protein-table).

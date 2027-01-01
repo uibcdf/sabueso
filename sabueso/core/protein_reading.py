@@ -486,6 +486,23 @@ class ProteinReading:
             Tile.from_dict(data["tiles"][pin]) for pin in data["related_tiles"]
         )
 
+    def at_positions(self, positions, *, role="subject"):
+        """Locate saved observations on one role's canonical sequence.
+
+        Capture canonical_sequence and the properties of interest first.
+        Use "active" with reported_sites to select the annotated positions.
+        The group pointers cover only the groups recorded with this reading.
+        """
+        from .protein_positions import saved_positions
+
+        return saved_positions(self, positions, role)
+
+    def paired_positions(self):
+        """Read both sides of the explicitly supplied residue map in map order."""
+        from .protein_positions import paired_positions
+
+        return paired_positions(self)
+
     def plan_ligand_deck(
         self,
         *,

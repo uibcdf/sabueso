@@ -153,6 +153,80 @@ A complete selection can still cover one of 493 target records.
 A limit of one on a selection with two matches leaves that selection
 incomplete. A deferred original assay still needs a separate check.
 
+## Where is a reference residue in each copy?
+
+Start with a UniProt protein Card or a Deck. Reference positions start
+at **1**. MolSysMT molecule, chain and group indices start at **0**.
+Use `"active"` to discover the positions with a supported active-site
+annotation. The selection is local and keeps each protein on its own
+sequence. In a source checkout, load the bundled example inputs.
+
+```python
+from pathlib import Path
+
+import sabueso as sab
+from examples.user_journeys.protein_positions import inputs
+
+deck, human, path = inputs(Path("temp_data"))
+tc = deck.cards[0]
+active = tc.proteins.at_positions("active")
+print(active)
+points = tc.proteins.at_positions([71, 96, 168])
+for point in points:
+    print(point["residue"], point["reference_position"], point["sites"])
+    for observation in point["observations"]:
+        print(observation["property"], observation["item_index"])
+```
+
+The table shows only a few columns. Use `points.summary()` for a
+compact row per request, `points.explain()` for the selection and
+`points[0]["observations"]` for the complete items and their citations.
+The first position above carries a BTS observation in a Card with
+PDBe-KB ligand sites. The observation records 1SUX as its source
+structure. An assay linked by chemical identity has basis
+`associated_binding_site`. The measurement retains its original
+scope and units. A positional overlap alone cannot establish an
+effect on activity.
+
+To recover local indices, bind the 1TCD Deck to its molecular system
+and the original file. This example requires MolSysMT.
+
+```python
+import molsysmt as msm
+
+molsys = msm.convert(str(path))
+query = deck.query(molecular_system=molsys, coordinate_source=path)
+positions = query.proteins.at_positions("active")
+indices = positions.group_indices()
+if indices:
+    names, copies = msm.get(
+        molsys,
+        element="group",
+        selection=indices,
+        group_name=True,
+        molecule_index=True,
+    )
+    print(indices, names, copies)
+```
+
+| 1TCD molecule | His96 group | Glu168 group |
+| ---: | ---: | ---: |
+| 0 | 92 | 164 |
+| 1 | 341 | 413 |
+
+Rows follow the selected copy order and then the requested position
+order, including repeats. A filtered selection, an extracted fragment
+or a missing assignment can leave gaps. Inspect `status`, `reason`
+and `coverage` before using `group_indices()`. Only verified placements
+produce indices. A fragment can have different local indices for the
+same reference residues. A protein with no supported active position
+retains a row explaining the gap. Its activity remains an independent
+question.
+
+Run the complete example from a source checkout with
+`python -m examples.user_journeys.protein_positions`. It uses retained
+responses and coordinates with network access blocked.
+
 ## Which local protein groups have reported observations?
 
 With a 1TCD Deck, a MolSys and its original coordinate file, look up
@@ -280,6 +354,59 @@ Sabueso checks indices and records the mapping basis. The typed
 `card_diff` retains the complete comparison even when the selected
 summary covers only a few properties.
 
+
+## How do I compare annotations at two positions?
+
+Capture the canonical sequence and the properties you want to inspect.
+The following pairs select the two TIMs' active annotations for review.
+They are examples of caller input. Sabueso performs no alignment or
+validation of homology here.
+
+```python
+store = sab.KnowledgeStore("tim.sqlite")
+comparison = sab.KnowledgeQuery("P52270", "P60174", aspects=["sequence_features"])
+pair = comparison.capture(
+    tc,
+    human,
+    canonical_sequence=True,
+    reported_sites=True,
+    site_mutations=True,
+    enzyme_activity=True,
+    interfaces=True,
+    residue_map={96: 96, 168: 166},
+)
+pair_pin = pair.save(store, "tim-residues")
+reopened = store.load_reading(pair_pin)
+print(reopened.paired_positions())
+```
+
+Without a map, read each side independently with
+`reopened.at_positions("active", role="comparator")` and the corresponding
+subject call. A recorded group is a pointer into `reopened.groups`.
+Its index belongs to the original model. Several captured occurrences
+at one position stay in their original order. A missing group request
+gives no information about whether a residue was present in the model.
+
+To check the wording of a human TIM variant, follow its own source.
+The position table retains the complete annotation, its original
+item index and any separate activity observations.
+
+```python
+(point,) = reopened.at_positions(105, role="comparator")
+for item in point["observations"]:
+    if item["property"] == "site_mutations":
+        change = item["value"]
+        print(change["kind"], change["annotation"]["description"])
+        for citation in item["sources"]:
+            if citation.assertion_id in change["source_assertion_ids"]:
+                print(reopened.source_assertion(citation)["asserted_value"])
+```
+
+Look at `point["coverage"]` to distinguish an uncaptured property
+(`not_captured`), a source that was never consulted (`not_queried`)
+and an observation that could not be assigned to the reference
+(`unplaced_indices`). A missing overlap does not rule out a functional
+effect.
 
 ## Which assays can I inspect side by side?
 

@@ -7,6 +7,17 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Review the two directions of a residue lookup
+
+The [position example](CHECKPOINT.md#from-a-reference-position-to-each-observed-copy-2026-12-31)
+now checks the reference, both native copies, partial placements and
+an explicitly mapped comparison. For [#23](https://git.uibcdf.org/MolI/sabueso/issues/23)
+keep the unaided tasks unchanged. During the independent review,
+observe whether the reader can distinguish a source position, a local
+group index, the deposit behind an annotation and a caller-selected
+pair. Under [#9](https://git.uibcdf.org/MolI/sabueso/issues/9) preserve
+the exact role and citation when extending a saved reading.
+
 ### Complete the ligand identities needed for a comparison
 
 The [paired coverage example](CHECKPOINT.md#chemical-coverage-of-paired-protein-readings-2026-12-31)

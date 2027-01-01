@@ -1053,18 +1053,34 @@ class ProteinQueries(_FamilyQueries):
 
     family = "protein"
 
+    def _region_query(self, options):
+        if not isinstance(self._parent, MolecularQuery):
+            return MolecularQuery(self._parent, **options)
+        if options:
+            raise ArgumentError(
+                "Supply the molecular system and options when binding the query."
+            )
+        return self._parent
+
     def at_groups(self, group_indices, **options):
         """Locate reported protein observations for each selected local group."""
         from .protein_regions import at_groups
 
-        parent = self._parent
-        if not isinstance(parent, MolecularQuery):
-            parent = MolecularQuery(parent, **options)
-        elif options:
-            raise ArgumentError(
-                "Supply the molecular system and options when binding the query."
-            )
-        return at_groups(parent, group_indices)
+        return at_groups(self._region_query(options), group_indices)
+
+    def at_positions(self, positions, **options):
+        """Read one-based UniProt positions on each protein or selected native copy.
+
+        Pass an integer, an ordered list, or "active" for annotated active sites.
+        Each row keeps the residue, original observations and citations. Only
+        rows with status "placed" supply a local MolSysMT group index.
+        """
+        from sabueso._private.argdigest.argument.positions import digest_positions
+
+        from .protein_positions import at_positions
+
+        selected = digest_positions(positions)
+        return at_positions(self._region_query(options), selected)
 
     def canonical_sequences(self, **options):
         """Read the complete canonical sequence for each selected protein."""

@@ -286,3 +286,31 @@ def test_unqueried_sources_stay_unqueried_without_creating_an_empty_revision():
     support = reading.enrich_ligand_deck(plan=plan)
     assert not support.cards and not support.acquisition_traces
     assert reading.with_ligand_deck(support) is reading
+
+
+def test_position_retains_assay_scope_and_original_pairing(reading, clients):
+    plan = reading.plan_ligand_deck(ligand_refs=[TESTED, BTS, MONOMER])
+    ligand_deck = reading.enrich_ligand_deck(plan=plan, **clients)
+    augmented = reading.with_ligand_deck(ligand_deck)
+    (point,) = augmented.at_positions(71)
+    (profile,) = [
+        obs
+        for obs in point["observations"]
+        if obs["property"] == "ligand_profiles" and BTS in obs["value"]["records"]
+    ]
+    assert profile["basis"] == "associated_binding_site"
+    assert {m["molecule_ref"] for m in profile["value"]["ligand_measurements"]} == {
+        TESTED,
+        MONOMER,
+    }
+    assert all(
+        augmented.source_assertion(c)["id"] == c.assertion_id
+        for c in profile["sources"]
+    )
+    assert (
+        augmented.paired_positions().summary() == reading.paired_positions().summary()
+    )
+    damaged = deepcopy(reading)
+    damaged._deck.meta["comparison"]["position_pairs"][0]["subject"]["position"] = 97
+    with pytest.raises(sab.StorageError, match="residue map"):
+        damaged.with_ligand_deck(ligand_deck)

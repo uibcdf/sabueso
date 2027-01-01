@@ -122,3 +122,33 @@ def validate_inventory(members, data, entities, start):
         or not all(expected.values())
     ):
         raise StorageError("The input Deck does not match its snapshot or roles.")
+
+
+def declared_position_map(reading):
+    """Recover a caller map only when both retained descriptions match the original axes."""
+    from .card_knowledge_diff_v2 import _mapping
+    from .snapshot import canonical_json
+
+    data = reading._deck.meta["comparison"]
+    if data is None:
+        return None
+    try:
+        rows = data["position_pairs"]
+        declared = data["card_diff"]["residue_map"]
+        pairs = (
+            None
+            if rows is None
+            else [
+                [row["subject"]["position"], row["comparator"]["position"]]
+                for row in rows
+            ]
+        )
+        mapping = None if pairs is None else dict(pairs)
+        expected = _mapping(*reading._deck.cards[:2], mapping)
+        if canonical_json(pairs) == canonical_json(
+            expected["pairs"]
+        ) and canonical_json(declared) == canonical_json(expected):
+            return mapping
+    except (KeyError, TypeError, ValueError) as exc:
+        raise StorageError("Invalid stored reference position map.") from exc
+    raise StorageError("Saved positions disagree with the declared residue map.")

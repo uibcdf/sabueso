@@ -31,6 +31,22 @@ Use the existing `use`, `path`, `deck_name` and `expected_digest`
 contracts for terms and transfer. An import requires the whole logical
 snapshot digest in `sha256:<64 hex>` form.
 
+The [positions digester](../sabueso/_private/argdigest/argument/positions.py)
+accepts a positive integer, a nonempty list, tuple or one-dimensional
+integer array, or the exact string `"active"`. Reject Booleans,
+zero, negative values and numeric strings. Keep position order and
+repetitions. A reference position beyond the sequence yields an
+`out_of_range` row for that protein. This lets a mixed Deck retain
+other proteins at the same requested number. Local `group_indices`
+remain zero-based. A bound query keeps its existing options.
+
+On a typed reading, `at_positions` requires the canonical sequence.
+The active selector also requires `reported_sites` or
+`annotated_active_sites`. `paired_positions()` requires both roles
+and a recorded one-to-one map. Validate the two retained descriptions
+of that map against the original sequence lengths and role identifiers
+before pairing or extending ligand support.
+
 A typed reading with `ligand_profiles` accepts an optional `role` on
 `plan_ligand_deck`. Omission selects all captured roles. The
 `ligand_scope` choices are `tested_and_sites` (default), `tested`,

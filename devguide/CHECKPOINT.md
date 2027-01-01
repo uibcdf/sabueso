@@ -1,5 +1,25 @@
 # Sabueso — Checkpoint
 
+## From a reference position to each observed copy (2026-12-31)
+
+The [offline 1TCD example](../examples/user_journeys/protein_positions.py)
+checks His96 and Glu168 in MolSysMT. Groups 92 and 164 belong to
+molecule 0, groups 341 and 413 to molecule 1. Each inverse lookup
+recovers the original reference position. Within the retained chain B
+fragment, Asn12 maps to local group 3 and Lys14 is outside the fragment.
+The BTS annotation at Arg71 cites 1SUX. Mapping the residue in 1TCD
+preserves that source. The [controls](../tests/core/test_protein_positions_offline.py)
+also cover mixed members, selections, unassigned molecules and
+disagreements between retained maps.
+
+The two TIMs report active positions 96 and 168 on P52270, 96 and
+166 on P60174. The example explicitly supplies two pairs for
+inspection. Reopening retains the individual annotations and the
+full source statement for the human variant at 105. Site, mutation,
+interface and activity observations keep their original scope.
+The [independent Python review](pending_proposals/python_researcher_review.md)
+remains pending.
+
 ## Chemical coverage of paired protein readings (2026-12-31)
 
 The [offline comparison](../examples/user_journeys/ligand_coverage.py)

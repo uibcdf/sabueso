@@ -1,5 +1,31 @@
 # Sabueso — Decision Log
 
+## Read a reference position in either direction (2026-12-31)
+
+`protein_position@1` reads positions on an independently verified
+UniProt sequence for each protein. An explicit position preserves
+order and repetitions. The active selector orders distinct supported
+positions within that protein. Preserve multiple observations at
+each position with the original item indices and citations.
+Record status, source coverage and the indices of observations
+without verified positions. Keep associations through a binding site
+distinct from a direct positional annotation or a checked interface.
+
+Use the existing copy placement and construct rules. The residue
+letter belongs to the reference. A missing position, alternate
+construct, absent assignment, local selection and fragment boundary
+each retain their own scope. Only verified groups can enter a
+MolSysMT selection. A stored reading can point into saved groups
+of its own protein axis. Preserve repeated requests and the indices
+of their original observations.
+
+`paired_protein_positions@1` reads only the explicit pairs of
+`card_knowledge_diff@2`. Check both stored representations before
+using the mapping. Matching residue numbers, letters or annotations
+never supply a pair. Keep scientific validation of the correspondence
+with the caller. These are local views over the existing typed
+reading. They add no source claims or persisted fields.
+
 ## Extend chemical support across a reading (2026-12-31)
 
 A `reading_ligand_plan@1` binds the selected provider references to a

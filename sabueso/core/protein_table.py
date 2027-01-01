@@ -12,6 +12,25 @@ RULE = "protein_table_selection@1"
 
 # These are display preferences. Projectors still own every full row.
 _COLUMNS = {
+    "protein_positions": (
+        "reference",
+        "reference_position",
+        "residue",
+        "molecule_index",
+        "group_index",
+        "captured_group_indices",
+        "status",
+        "reason",
+        "sites",
+        "site_ligands",
+        "annotations",
+    ),
+    "paired_positions": (
+        "subject_label",
+        "comparator_label",
+        "subject_sites",
+        "comparator_sites",
+    ),
     "ligand_profiles": (
         "category",
         "source",
@@ -123,7 +142,10 @@ def _columns(name, rows):
             fields.insert(5, "reference_position")
         if all(row["input_index"] == row["molecule_index"] for row in rows):
             fields.remove("input_index")
-    if len({row.get("protein_ref") for row in rows}) > 1:
+    if (
+        name != "protein_positions"
+        and len({row.get("protein_ref") for row in rows}) > 1
+    ):
         fields.insert(0, "protein_ref")
     if name == "ligand_profiles" and any(not r.get("molecule_ref") for r in rows):
         fields.insert(2, "ligand_ref")
@@ -252,6 +274,16 @@ class ProteinTable(list[dict]):
             r.get("site_count", 0) > 1 for r in preview
         ):
             help_text += "\nsite_count is the number of source observations. Check card.site_table() for contacts."
+        if name == "protein_positions":
+            if any(row.get("captured_groups") is not None for row in self):
+                help_text += "\nRecorded group indices belong to the original model. Only captured groups are available."
+            elif any(row["molecule_index"] is not None for row in self):
+                help_text += "\nUse rows.group_indices() for placed groups only."
+            help_text += (
+                "\nEach observation keeps the original item index and citations."
+            )
+        if name == "paired_positions":
+            help_text += "\nPairs follow the supplied map. Scientific correspondence has not been validated."
         if name == "site_placements":
             help_text += "\nReference and construct positions start at 1. Molecule and group indices start at 0."
             help_text += "\nUse input_index and site_index to find the cited observation. Placement alone does not establish contact."

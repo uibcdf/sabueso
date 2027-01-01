@@ -409,12 +409,9 @@ def recapture(reading, ligand_deck, molecular_system, coordinate_source):
     elif molecular_system is not None or coordinate_source is not None:
         raise ArgumentError("Adding new native observations requires a new capture.")
 
-    mapping = None
-    if data["comparison"] and data["comparison"]["position_pairs"] is not None:
-        mapping = {
-            r["subject"]["position"]: r["comparator"]["position"]
-            for r in data["comparison"]["position_pairs"]
-        }
+    from .reading_inputs import declared_position_map
+
+    mapping = declared_position_map(reading)
     panel = reading.input_deck
     explicit = reading.proteins if panel is None else {}
     return capture(

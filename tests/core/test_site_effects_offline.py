@@ -318,3 +318,24 @@ def test_unrequested_structures_are_distinct_from_sites_without_an_effect():
     assert answer.status == "not_queried" and answer.value is None
     with pytest.raises(ArgumentError):
         curate(c)
+
+
+def test_position_retains_original_site_instance_and_explicit_effect(tmp_path):
+    c = protein()
+    record = curate(c)
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        c, canonical_sequence=True, site_effects=True, enzyme_activity=True
+    )
+    store = sab.KnowledgeStore(tmp_path / "position.sqlite")
+    reopened = store.load_reading(reading.save(store, "instance"))
+    site, other = reopened.at_positions([71, 72])
+    (effect,) = [
+        o
+        for o in site["observations"]
+        if o["property"] == "site_effects" and o["value"]["effects"]
+    ]
+    assert effect["value"]["asym_id"] == "J"
+    assert puw.is_quantity(effect["value"]["residues"][0]["min_distance"])
+    (claim,) = [c for c in effect["sources"] if c.name == "Literature"]
+    assert reopened.source_assertion(claim)["id"] == record["source_assertion_id"]
+    assert not any(o["value"].get("effects") for o in other["observations"])

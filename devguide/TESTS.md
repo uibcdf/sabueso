@@ -1,5 +1,26 @@
 # Sabueso — Tests and Quality Gates
 
+## Read a protein position and verify the local copy
+
+Run [position controls](../tests/core/test_protein_positions_offline.py)
+with molecular queries, site and interface properties, ligand readings,
+site effects, mutations, protein tables and argument contracts.
+Check reordered and repeated inputs, positions outside a fragment
+or selection, unassigned and ambiguous copies, missing annotations,
+stale references and changed pairs. A repeated stored group retains
+its original item index.
+
+```bash
+python -m examples.user_journeys.protein_positions
+```
+
+This [example](../examples/user_journeys/protein_positions.py) blocks
+network access. Verify the [four group indices](CHECKPOINT.md#from-a-reference-position-to-each-observed-copy-2026-12-31)
+and check the names with MolSysMT. Reopen both readings, recover
+the exact variant statement and confirm that the two positions are
+paired only by the declared map. The [synthetic site claim](../tests/core/test_site_effects_offline.py)
+also checks preserved units and the original citation.
+
 ## Compare chemical coverage before and after acquisition
 
 Run [reading ligand tests](../tests/core/test_reading_ligands_offline.py),
