@@ -1,5 +1,58 @@
 # Sabueso — Checkpoint
 
+## Ten checks on saved readings and source identity (2027-01-01)
+
+The [work order](CONTINUATION_PLAN_20261104.md#ten-issue-checks) links
+the ten Forgejo issues to their tests. For the historical reports the
+result concerns current source behavior. The original recovery dossiers
+still require their separate reconciliation.
+
+### Repeat an assay query
+
+The [reading workload](../examples/user_journeys/reading_workload.py)
+runs three consecutive calls on one CPU with the same public inputs.
+For a narrow TTR request, timing the original reader at `d632c8a5`
+attributed 1.746 s of 2.130 s to hashing the complete reading. Restoring
+the typed answer took 0.355 s. This was a single-protein reading with
+no counterpart lookup. The new reader reuses the digest verified at
+capture or opening. It still checks the original counterpart indices
+and source citations. Each public result has detached data.
+
+| Local query | Rows | Previous median (s) | New median (s) | New range (s) |
+| --- | ---: | ---: | ---: | ---: |
+| TIM IC50 by form | 5 | 0.335 | 0.054 | 0.051–0.055 |
+| TTR Kd by form | 30 | 2.426 | 0.437 | 0.431–0.684 |
+| TTR full reading | 3,052 | 2.681 | 0.836 | 0.640–0.922 |
+
+The timings cover the read only. The checks compare quantities, full
+measurements, citations and coverage after the timed section. The
+[isolation regression](../tests/core/test_reading_assays_offline.py)
+mutates caller inputs and returned records, verifies the complete pin
+independently and blocks a second hash. No threshold is imposed.
+
+### Reopen the TcTIM form discrepancy
+
+The [saved assay test](../tests/core/test_ligand_assay_offline.py)
+starts from CHEMBL5198783. Its single IC50 row now leads to a local
+query for PMID 35189560 across forms. The 2022
+[review](https://pubmed.ncbi.nlm.nih.gov/35189560/) is the common
+citation. ChEMBL activity 24815544 reports 13000.0 nM and a two-hour
+assay. BindingDB monomer 50597991 reports 13000 nM without a time
+in this capture. The retained keys are XMRUGIFDPFFCIV-UHFFFAOYSA-N
+and IAFAANQPDPWPHK-UHFFFAOYSA-N respectively. The two rows remain
+distinct. The capture gives no explicit copy link or evidence of
+experimental independence.
+
+The [2010 paper](https://pubmed.ncbi.nlm.nih.gov/20889239/) has its
+own records, ChEMBL 5108671 and BindingDB 50332793, both with the
+second key. The subsequent [study](https://doi.org/10.3109/14756366.2013.765415)
+links compound 3 to the earlier work and reports 13 µM for a
+thiadiazine. This supports the historical comparison. The accessible
+material does not settle the exact sulfur representation intended in
+the 2022 review. Keep the discrepancy open to the original figure or
+provider clarification. This literature check adds no source assertion
+to either Card.
+
 ## Reopen the original TIM inputs (2027-01-01)
 
 The [audit](GLOBAL_AUDIT_20270101.md) reproduced a failure in the

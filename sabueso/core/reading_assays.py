@@ -14,8 +14,10 @@ from sabueso._private.argdigest.argument.role import digest_role
 from .errors import ArgumentError, StorageError
 from .ligand_assay import selection_context
 from .ligand_profile_table import _member, _profile
+from .ligand_report import ENDPOINT_KINDS
 from .ligand_table import _measurement, _selected
 from .protein_table import ProteinTable
+from .snapshot import canonical_json
 from .tables import _protein_context
 
 RULE = "saved_protein_assays@1"
@@ -29,7 +31,7 @@ def _counterparts(reading):
         return {}
     data = reading._deck.meta
     comparison = data["comparison"]["ligands"]
-    if comparison != _compare_ligands(data["answers"]):
+    if canonical_json(comparison) != canonical_json(_compare_ligands(data["answers"])):
         raise StorageError(
             "Saved assay pointers disagree with the retained forms and measurements."
         )
@@ -98,6 +100,38 @@ def _matches(row, filters):
     )
 
 
+def _publication_steps(role, profiles, matching, rows):
+    """Offer a wider local query when a form selection hides a cited record."""
+    selected = {
+        (row["pubmed"], row["type"])
+        for row in rows
+        if row["pubmed_supported"] and row["pubmed"] and row["type"] in ENDPOINT_KINDS
+    }
+    if not selected:
+        return []
+    included = set(matching)
+    outside = set()
+    for i, profile in enumerate(profiles):
+        if i in included:
+            continue
+        for item in profile["ligand_measurements"]:
+            if (item.get("assay_context") or {}).get("pubmed_supported"):
+                key = (
+                    (item.get("document_record") or {}).get("pubmed"),
+                    item.get("type"),
+                )
+                if key in selected:
+                    outside.add(key)
+    return [
+        {
+            "method": "assays",
+            "options": {"role": role, "pubmed": pmid, "endpoint": endpoint},
+            "summary": f"Review other forms for PMID {pmid} and {endpoint} with reading.assays.",
+        }
+        for pmid, endpoint in sorted(outside)
+    ]
+
+
 def assays(
     reading, *, role, ligand_ref, endpoint, pubmed, assay_description, assay_variant
 ):
@@ -135,6 +169,7 @@ def assays(
     anchor = next(iter(anchors)) if verified and len(anchors) == 1 else None
     table = ProteinTable()
     inputs = []
+    steps = []
     for key, answer in answers.items():
         if role is not None and key != role:
             continue
@@ -152,6 +187,8 @@ def assays(
         candidates = list(_rows(key, answer, counterparts, matching))
         start = len(table)
         table.extend(row for row in candidates if _matches(row, filters))
+        if ligand_ref is not None:
+            steps.extend(_publication_steps(key, profiles, matching, table[start:]))
         overlap = selection_context(table[start:])
         if overlap:
             for group in overlap["shared_values"]:
@@ -185,6 +222,6 @@ def assays(
         "summary": "Individual measurements from the retained ligand profiles."
         if table
         else "No captured measurements matched. Check profile and source coverage.",
-        "next_steps": [],
+        "next_steps": steps,
     }
     return table

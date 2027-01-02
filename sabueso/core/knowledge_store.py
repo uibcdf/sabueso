@@ -858,6 +858,10 @@ class KnowledgeStore:
         """The deck a name or reference names: the exact revision if pinned, else the
         latest. Each card comes back in the exact state it was saved in. An absent pin
         fails; another revision is never returned in its place."""
+        return self._load_deck_revision(deck_name)[0]
+
+    def _load_deck_revision(self, deck_name):
+        """Return the detached Deck together with the verified revision digest."""
         from .deck import Deck
 
         name, sid = self._deck_name(deck_name)
@@ -885,14 +889,15 @@ class KnowledgeStore:
             raise StorageError(
                 f"Deck revision {sid} in {self.path} no longer matches its content."
             )
-        return Deck([self.load(ref) for ref in members], meta=meta)
+        return Deck([self.load(ref) for ref in members], meta=meta), sid
 
     @arg_digest()
     def load_reading(self, deck_name: str, skip_digestion: bool = False):
         """Open the exact composite protein reading saved under this Deck name or pin."""
         from .protein_reading import ProteinReading
 
-        return ProteinReading(self.load_deck(deck_name))
+        deck, sid = self._load_deck_revision(deck_name)
+        return ProteinReading._from_owned(deck, verified_snapshot=sid)
 
     @arg_digest()
     def import_reading(self, path, deck_name, *, expected_digest, skip_digestion=False):
@@ -905,7 +910,8 @@ class KnowledgeStore:
         deck = Deck.from_jsonl(path)
         if deck.snapshot_id() != expected_digest:
             raise StorageError("The reading does not match the expected snapshot.")
-        return ProteinReading(deck).save(self, deck_name)
+        reading = ProteinReading._from_owned(deck, verified_snapshot=expected_digest)
+        return reading.save(self, deck_name)
 
     @arg_digest()
     def deck_history(

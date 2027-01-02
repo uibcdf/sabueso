@@ -576,6 +576,39 @@ the two IC50 records. Follow `sources` for the assay and
 The site observations belong to the ligand profile. Their presence
 alone cannot place the measured interaction at a particular site.
 
+### Does the same article report another form?
+
+A form filter can hide a record with the same publication and endpoint.
+Check `rows.explain()["next_steps"]` for a local query across the other
+forms of that protein. Each option selects a verified PMID and endpoint.
+It leaves the original selection intact and makes no request to a provider.
+
+The complete TcTIM assay example uses the public fixtures in the checkout.
+
+```python
+from examples.user_journeys.tctim_ligands import assay_capture
+
+tc, ligands, _ = assay_capture("temp_data")
+reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+    tc, ligand_deck=ligands, ligand_profiles=True
+)
+focused = reading.assays(ligand_ref="chembl:CHEMBL5198783", endpoint="IC50")
+for step in focused.explain()["next_steps"]:
+    paper = reading.assays(**step["options"])
+    context = paper.explain()["inputs"][0]["assay_context"]
+    for group in context["shared_values"]:
+        if group["identity"] == "different_anchors":
+            for index in group["row_indices"]:
+                row = paper[index]
+                print(row["molecule_ref"], row["anchors"], row["normalized"])
+```
+
+For PMID 35189560, ChEMBL activity 24815544 and BindingDB monomer
+50597991 both give 13 µM. Their chemical keys differ. The 2010 source
+has a separate PMID and supports the key of the BindingDB form.
+Keep the two 2022 records distinct. A shared value and article leave
+both the experimental relationship and the choice of structure open.
+
 ## Which protein variant does the assay describe?
 
 Capture `ligand_profiles=True` and `canonical_sequence=True`. Include

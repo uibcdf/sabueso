@@ -76,6 +76,16 @@ def test_sqlite_version_one_and_without_metadata_table_remain_readable(tmp_path)
     assert legacy.meta == {} and legacy.cards[0].to_dict() == deck.cards[0].to_dict()
 
 
+def test_a_member_cannot_disguise_an_unsupported_header(tmp_path):
+    path = tmp_path / "mixed.jsonl"
+    original().to_jsonl(str(path))
+    header, member = map(json.loads, path.read_text().splitlines())
+    header["sabueso_deck"]["format"] = 999
+    path.write_text(json.dumps({**header, **member}) + "\n")
+    with pytest.raises(StorageError, match="header cannot also contain a member"):
+        Deck.from_jsonl(str(path))
+
+
 @pytest.mark.parametrize("placement", ["duplicate", "after_members"])
 def test_jsonl_header_cannot_replace_already_admitted_context(tmp_path, placement):
     path = tmp_path / "headers.jsonl"

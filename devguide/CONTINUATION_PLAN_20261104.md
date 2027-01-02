@@ -7,16 +7,35 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Ten issue checks
+
+The [checkpoint](CHECKPOINT.md#ten-checks-on-saved-readings-and-source-identity-2027-01-01)
+records the work and its limits. Keep these tests as the baseline for
+future changes. Continue the scientific review when a source provides
+a direct link between the 2022 drawing and an exact chemical form.
+
+| Forgejo | Scope and acceptance |
+| --- | --- |
+| [#19](https://git.uibcdf.org/MolI/sabueso/issues/19) | Reuse the verified reading digest and compare repeated TIM and TTR queries with their complete support. |
+| [#9](https://git.uibcdf.org/MolI/sabueso/issues/9) | Isolate inputs and outputs, verify the transferred digest and reject changed content before writing. |
+| [#23](https://git.uibcdf.org/MolI/sabueso/issues/23) | Move from a single form to other records for the same verified publication and endpoint. Preserve the selection. |
+| [#141](https://git.uibcdf.org/MolI/sabueso/issues/141) | Check 13 µM against native activity statements, preserve both chemical keys and replay the six correspondence controls. |
+| [#142](https://git.uibcdf.org/MolI/sabueso/issues/142) | Check direct exclusions and original votes on the public TIM controls under both target policies. |
+| [#147](https://git.uibcdf.org/MolI/sabueso/issues/147) | Refuse mixed JSONL headers and unsupported versions in both formats. Retain legacy inputs. |
+| [#145](https://git.uibcdf.org/MolI/sabueso/issues/145) | Keep typed comparisons and duplicate candidates. Reject a decimal in place of an integer assay pointer. |
+| [#144](https://git.uibcdf.org/MolI/sabueso/issues/144) | Check flag permutations, instance support and legacy replay. |
+| [#143](https://git.uibcdf.org/MolI/sabueso/issues/143) | Filter retained declarations with an unavailable scientific outcome and reopen the exact display. |
+| [#137](https://git.uibcdf.org/MolI/sabueso/issues/137) | Keep typed alternatives and source references through a merge and Card round trip. |
+
 ### Check the retained entry and the next reading cost
 
 The [January 1 follow-up](CHECKPOINT.md#reopen-the-original-tim-inputs-2027-01-01)
 covers the original 1TCD Deck, three Python questions, an independent
 process and an offline workload. Under [#19](https://git.uibcdf.org/MolI/sabueso/issues/19)
-profile the cost of restoring the full answer, checking counterpart
-pointers and selecting one form. Before any change, compare the narrow
-and full readings, including units, source indices, gaps and rejection
-of altered pointers. Keep the downstream consumer check and independent
-review distinct from local MolSysMT verification.
+the profile identified digest calculation as the main cost. The reader
+now reuses the verified digest and preserves both narrow and full answers.
+Keep the downstream consumer check and independent review distinct
+from local MolSysMT verification.
 
 ### Compare the measured sequence with a deposited construct
 

@@ -29,6 +29,43 @@ def saved(tmp_path_factory):
     return store.load_reading(first), store.load_reading(second)
 
 
+def test_reading_owns_its_inputs_and_reuses_the_verified_snapshot(saved, monkeypatch):
+    from sabueso.core.deck import Deck
+    from sabueso.core.protein_reading import ProteinReading
+
+    original = saved[1]
+    deck = deepcopy(original._deck)
+    packet = original.packet
+    reading = ProteinReading(deck, packet)
+    pin = deck.snapshot_id()
+    assert reading.snapshot_id() == pin
+    deck.meta["answers"].clear()
+    deck.cards[0].meta.clear()
+    packet.entities.clear()
+    rows = reading.assays(ligand_ref=FORM, endpoint="IC50")
+    assert len(rows) == 5 and rows.explain()["snapshot"] == pin
+    rows[0]["measurement"].clear()
+    rows[0]["identity"].clear()
+    rows[0]["sources"].clear()
+    reading.proteins["subject"].meta.clear()
+    reading.ligand_deck.meta.clear()
+    reading.packet.entities.clear()
+    reading.answers.clear()
+    reading.comparison.clear()
+    assert reading._deck.snapshot_id() == pin
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("A view rehashed the entire reading.")
+
+    monkeypatch.setattr(Deck, "snapshot_id", unexpected)
+    monkeypatch.setattr("sabueso.core.protein_reading.deck_snapshot_id", unexpected)
+    assert reading.snapshot_id() == pin
+    assert reading.assays(ligand_ref=FORM, endpoint="IC50") == original.assays(
+        ligand_ref=FORM, endpoint="IC50"
+    )
+    assert reading.plan_ligand_deck(limit=1)["reading_snapshot"] == pin
+
+
 def test_compare_one_form_in_either_direction(saved, monkeypatch):
     initial, reading = saved
     monkeypatch.setattr(MolecularQuery, "_read", lambda *_: pytest.fail("new query"))
@@ -163,9 +200,12 @@ def test_reject_unsupported_selections_and_inconsistent_pairs(saved):
     shared = next(
         p for p in pairs if p["subject"] and p["comparator"] and p["endpoints"]
     )
-    shared["endpoints"][0]["subject"][0]["measurement_index"] = 5
-    with pytest.raises(StorageError, match="pointers"):
-        damaged.assays()
+    pointer = shared["endpoints"][0]["subject"][0]
+    index = pointer["measurement_index"]
+    for invalid in (5, float(index)):
+        pointer["measurement_index"] = invalid
+        with pytest.raises(StorageError, match="pointers"):
+            damaged.assays(ligand_ref=FORM)
 
 
 def test_single_protein_and_missing_property(saved):

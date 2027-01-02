@@ -27,7 +27,10 @@ and counts by role. Its `packet_query` describes the original packet.
 An empty list says nothing about source coverage or the result.
 The comparison's endpoint indices point into
 the captured profiles. `source_assertion(source_citation)` follows
-an original citation. `terms(use)` separates packet support, molecular
+an original citation. A form-restricted `reading.assays()` can offer a
+wider local query in `rows.explain()["next_steps"]` for another retained
+profile with the same verified PMID and endpoint. The option preserves the
+protein role and omits the form and text filters. `terms(use)` separates packet support, molecular
 Cards and original assertions. For an authorized transfer, retain
 the result of `reading.to_jsonl(path)` separately. It equals
 `reading.snapshot_id()`. Pass it as `expected_digest` to

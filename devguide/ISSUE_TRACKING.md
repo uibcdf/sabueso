@@ -8,6 +8,13 @@ Numbers cited in the imported source text retain their GitHub meaning.
 
 ## Development review
 
+The [ten issue checks](CONTINUATION_PLAN_20261104.md#ten-issue-checks)
+retest the recovered reports and the current reading workflow.
+The [checkpoint](CHECKPOINT.md#ten-checks-on-saved-readings-and-source-identity-2027-01-01)
+records the scope of the code fixes, local timings and unresolved
+chemical representation. Review of a recovered report does not
+establish the original issue's status.
+
 The [January 1 audit](GLOBAL_AUDIT_20270101.md) found 49 open issues
 and no open pull requests. [#128](https://git.uibcdf.org/MolI/sabueso/issues/128)
 tracks the original 1TCD reconstruction failure. See the

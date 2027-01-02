@@ -302,13 +302,27 @@ def capture(
                 previous._deck.meta["acquisitions"][key]
             )
         meta["ligand_changes"] = changes(previous, answers)
-    return ProteinReading(Deck([c._detached_copy() for c in members], meta), packet)
+    return ProteinReading._from_owned(
+        Deck([c._detached_copy() for c in members], meta), packet
+    )
 
 
 class ProteinReading:
     """Packet and original detailed answers, saved atomically as a named Deck revision."""
 
     def __init__(self, deck, packet=None):
+        # A caller may still hold and mutate an explicitly supplied Deck or packet.
+        deck, packet = deepcopy((deck, packet))
+        self._initialize(deck, packet)
+
+    @classmethod
+    def _from_owned(cls, deck, packet=None, *, verified_snapshot=None):
+        """Adopt freshly constructed inputs. Storage has already checked its digest."""
+        reading = cls.__new__(cls)
+        reading._initialize(deck, packet, verified_snapshot=verified_snapshot)
+        return reading
+
+    def _initialize(self, deck, packet, *, verified_snapshot=None):
         data = deck.meta
         if data.get("kind") not in (LEGACY, FORMAT):
             raise StorageError("Expected a saved protein reading.")
@@ -388,6 +402,8 @@ class ProteinReading:
                     not tag or tag[0] != "PropertyAnswer" for tag in kinds.values()
                 ):
                     raise StorageError("Missing types for a saved answer.")
+
+        self._snapshot = verified_snapshot or deck_snapshot_id(data, pins)
 
     @property
     def input_deck(self):
@@ -508,6 +524,8 @@ class ProteinReading:
         its entire profile, including other tested records of the verified form.
         Check the original measurement, sources and other_role pointers in each
         row. Use explain() for coverage and source overlap within each protein.
+        When another profile has a verified citation to the same article
+        and endpoint, next_steps offers a wider local query.
         """
         from .reading_assays import assays
 
@@ -764,7 +782,7 @@ class ProteinReading:
 
     def snapshot_id(self):
         """Content address of the complete reading, independent of its storage name."""
-        return self._deck.snapshot_id()
+        return self._snapshot
 
     @arg_digest()
     def to_jsonl(self, path, skip_digestion=False):

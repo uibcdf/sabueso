@@ -192,7 +192,7 @@ def plan_for(reading, *, role, ligand_scope, endpoint, ligand_refs, limit, retry
     if scope in ("sites", "enzyme") and endpoint is not None:
         raise ArgumentError("Choose an assay scope to filter measurements by endpoint.")
     prior = reading._deck.meta["ligands"]
-    attempts = _attempts(prior["meta"]) if prior is not None else {}
+    attempts = deepcopy(_attempts(prior["meta"])) if prior is not None else {}
     coverage, records = {}, {}
     conflicts = set()
     selected_refs = set(refs) if refs else None

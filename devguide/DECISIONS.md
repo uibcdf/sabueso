@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Reuse a verified reading digest (2027-01-01)
+
+A protein reading owns its captured data. Detach caller-supplied
+Decks and packets. Use the digest calculated from the complete Deck
+and member pins at capture, or the already verified digest at import
+and store reopening. Return that digest on local reads. Keep Decks and
+Cards mutable outside the reading. A new capture creates a new state.
+A stored or transferred reading still requires its full integrity check.
+
+Compare stored counterpart indices in canonical JSON so an integer
+position cannot be replaced by an equal floating-point number. Reject
+a JSONL record that combines a Deck header with member fields.
+See [#19](https://git.uibcdf.org/MolI/sabueso/issues/19),
+[#9](https://git.uibcdf.org/MolI/sabueso/issues/9) and
+[#147](https://git.uibcdf.org/MolI/sabueso/issues/147).
+
 ## Verify a retained PDB entry in its original producer context (2027-01-01)
 
 For the known `rcsb_ligand_contacts@1` rule use the consistent, nonempty

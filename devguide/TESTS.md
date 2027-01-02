@@ -1,5 +1,22 @@
 # Sabueso — Tests and Quality Gates
 
+## Check the reading digest, assay context and original inputs
+
+Run the [reading controls](../tests/core/test_reading_assays_offline.py)
+with the [store transfer](../tests/core/test_protein_reading_offline.py)
+and [assay review](../tests/core/test_ligand_assay_offline.py). Compare
+the narrow and full results on the same reading. Check the original
+digest independently of the stored value, mutate the caller's inputs
+and the returned rows, and check both an incorrect pointer and a
+floating-point substitute. Follow the suggested PMID and endpoint from
+CHEMBL5198783 to both 13 µM records without changing the first selection.
+
+For the [ten checks](CONTINUATION_PLAN_20261104.md#ten-issue-checks)
+include the Deck envelope, typed Card comparison, ligand investigation,
+retained filter, relationship, measurement correspondence and public
+PubChem BioAssay suites. Repeat the reading workload when changing
+the storage or query route.
+
 ## Reopen original entries and protein readings
 
 Run the [PDB replay controls](../tests/core/test_pdb_entry_replay_offline.py)

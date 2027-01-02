@@ -110,7 +110,9 @@ def _read_deck_jsonl(path: str | Path) -> Tuple[Dict[str, Any], List[dict]]:
             data = json.loads(line)
             if not isinstance(data, dict):
                 raise StorageError("A Deck JSONL record must be an object.")
-            if set(data) == {DECK_HEADER}:
+            if DECK_HEADER in data:
+                if set(data) != {DECK_HEADER}:
+                    raise StorageError("A Deck header cannot also contain a member.")
                 if header_seen or cards:
                     raise StorageError(
                         "A Deck header must appear once before its members."

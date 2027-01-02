@@ -145,6 +145,62 @@ def test_saved_assays_preserve_time_and_publication_context(panel, tmp_path):
             assert row[field] == item[field]
 
 
+def test_publication_review_keeps_the_two_13_micromolar_forms_separate(panel, tmp_path):
+    card, deck, _ = panel
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        card, ligand_deck=deck, ligand_profiles=True
+    )
+    store = sab.KnowledgeStore(tmp_path / "tc.sqlite")
+    saved = store.load_reading(reading.save(store, "tc"))
+    focused = saved.assays(ligand_ref="chembl:CHEMBL5198783", endpoint="IC50")
+    assert [row["activity_id"] for row in focused] == [24815544]
+    (step,) = focused.explain()["next_steps"]
+    assert step["method"] == "assays"
+    assert step["options"] == {
+        "role": "subject",
+        "pubmed": "35189560",
+        "endpoint": "IC50",
+    }
+    rows = saved.assays(**step["options"])
+    assert not rows.explain()["next_steps"]
+    groups = rows.explain()["inputs"][0]["assay_context"]["shared_values"]
+    group = next(
+        g for g in groups if any(r["activity_id"] == 24815544 for r in g["records"])
+    )
+    assert (
+        group["identity"] == "different_anchors"
+        and group["independence"] == "unresolved"
+    )
+    assert not group["declared_copy"]
+    binding, chembl = (rows[index] for index in group["row_indices"])
+    assert binding["anchors"] == "inchikey:IAFAANQPDPWPHK-UHFFFAOYSA-N"
+    assert chembl["anchors"] == "inchikey:XMRUGIFDPFFCIV-UHFFFAOYSA-N"
+    assert binding["molecule_ref"] == "bindingdb:50597991"
+    assert binding["activity_time"] is None
+    assert chembl["activity_time"].to("minute").magnitude == 120
+    for row in (binding, chembl):
+        assert row["normalized"].to("uM").magnitude == 13
+        source = next(
+            c for c in row["sources"] if c.assertion_id == row["activity_assertion_id"]
+        )
+        native = saved.source_assertion(source)["asserted_value"]
+        assert native["object_ref"] == row["molecule_ref"]
+        if row["source"] == "BindingDB":
+            assert native["record"]["affinity"] == "13000"
+        else:
+            assert native["activity"]["standard_value"] == "13000.0"
+            assert native["activity"]["standard_units"] == "nM"
+    earlier = saved.assays(
+        ligand_ref=binding["molecule_ref"], pubmed="20889239", endpoint="IC50"
+    )
+    assert {row["molecule_ref"] for row in earlier} == {
+        "chembl:CHEMBL1630897",
+        "bindingdb:50332793",
+    }
+    assert all(row["anchors"] == binding["anchors"] for row in earlier)
+    assert saved.snapshot_id() == reading.snapshot_id()
+
+
 def test_scope_and_unknown_identity(panel):
     _, _, reading = panel
     other = replace(
