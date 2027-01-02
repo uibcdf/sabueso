@@ -1,5 +1,74 @@
 # Sabueso — Checkpoint
 
+## Captured navigation and source scope (2027-01-02)
+
+The [ten local checks](CONTINUATION_PLAN_20261104.md#captured-navigation-and-source-scope)
+cover identity, original support and navigation. The [decisions](DECISIONS.md#relationship-storage-and-deposit-navigation-2027-01-02)
+retain complete molecular Cards and independent PDB Tiles.
+
+- The [store](../tests/core/test_knowledge_store_offline.py) now checks
+  the requested keys against the pinned row. A synthetic index change
+  previously returned a false positive. The two structural baseline Cards
+  for P52270 and P60174 held 531 and 154 relationships (673,453 and 200,996
+  canonical bytes). On local SQLite, five warm calls after one initial query
+  gave medians of 351 ms for two domain hits, 358 ms for 36 structure hits
+  and 364 ms for 529 bioactivity hits. Each request verifies both snapshots.
+- [Deck navigation](../tests/core/test_pdb_entity_deck_offline.py) follows
+  the occurrence's entry even after filtering and reopening. The five
+  members of 4HHB share one entry pin. An in-memory system with a known
+  protein can still have no deposit. [Selection](../tests/core/test_deck_exploration_offline.py)
+  keeps the original return path after 1,200 sorts. Each view binds its
+  parent reference at construction.
+- The [1TCD replay](../tests/core/test_pdb_entry_replay_offline.py) checks
+  groups 92, 164, 341 and 413 against reference positions 96, 168, 96 and
+  168 and verifies the construct report against the same entry. The
+  [assembly checks](../tests/explorer/test_pdb_assembly_tiles_offline.py)
+  reject a resealed field with missing generators. Declared occurrences
+  remain separate from physical copies. Further model, fragment and region
+  navigation and independent researcher review remain under #128.
+- [Literal search](../tests/core/test_card_exploration_offline.py) reaches
+  the same original statements as the canonical name field. [Glossary replay](../tests/core/test_legacy_card_integrity_offline.py)
+  keeps the historical pin and rejects nontext aliases in new states.
+  The [disease controls](../tests/core/test_disease_cards_offline.py)
+  keep the related EFO:0001360 record distinct. The [EFO decision](DECISIONS.md#disease-equivalence-and-efo-2027-01-02)
+  concerns the documented import table.
+- [Foldseek](../tests/tools/test_foldseek_offline.py) rejects malformed
+  truncation flags before reporting an empty result. The local result
+  examples are synthetic. The original catalogue receipt is in
+  [#183](https://git.uibcdf.org/MolI/sabueso/issues/183). An authorized
+  original web result is still needed. No search was submitted.
+
+### Repeated saving of one P52270 view
+
+[Reproduction](TESTS.md#check-captured-navigation-and-source-scope)
+used the same frozen Card (SHA-256
+`797e77018947dcd5ee606e59fe83df79541c8274a2411466467cc5ffccaf3d0b`)
+and the same `quaternary_structure` view reference in all eight reads.
+Medians in seconds exclude the first run of each scope. The files are
+plain JSON. The counts refer to the logical reading.
+
+| Session | Format | Bytes | Views | Objects | Locations | Save | Verified read |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One topic | @1 | 3,326,602 | 98 | 78 | 94 | 1.605 | 0.959 |
+| Four prior visits | @13 | 25,396,465 | 1,723 | 1,439 | 1,732 | 30.121 | 13.085 |
+
+For one additional mixed session, the unsealed logical @8 representation
+took 59,738,851 canonical bytes. Packing and sealing it as @13 reduced
+this to 25,396,465 bytes in 12.42 s. Unpacking and comparing canonical
+JSON took 5.91 s and reproduced the complete logical value. These two
+intervals exclude independent original-result verification.
+
+The process high-water mark rose from 161,956 to 471,972 KiB including
+inspection and unpacking. The separate 1SUX agent selection produced
+7,699 canonical page bytes and a 1,330,741-byte session. Median times
+were 49 ms for capture, 79 ms for materialization and selection, 1.2 ms
+for a cached page, 700 ms for save and 449 ms for verified read.
+These are local observations with warm caches. History and format both
+differ. The measurements cannot assign costs to the encoding alone.
+The [mixed-topic regression](../tests/core/test_card_saved_quaternary_offline.py)
+checks stable counts on repeated saves. Broader workloads and researcher
+budgets remain under [#138](https://git.uibcdf.org/MolI/sabueso/issues/138).
+
 ## Source integrity and local distribution (2027-01-01)
 
 The [ten checks](CONTINUATION_PLAN_20261104.md#source-integrity-and-local-distribution)

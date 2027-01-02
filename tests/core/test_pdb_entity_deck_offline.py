@@ -139,6 +139,10 @@ def test_public_complex_retains_one_occurrence_per_entity():
     assert [row["component_id"] for row in rows[2:]] == ["HEM", "PO4", "HOH"]
     assert [chain["asym_id"] for chain in rows[2]["instances"]] == list("EGHJ")
     assert rows[-2]["resolution"]["status"] == "not_found"
+    root = deck.explore().overview()
+    assert {member.pdb_entry().pinned_ref() for member in root.items()} == {
+        deck.tile().pinned_ref()
+    }
 
 
 def test_deck_and_tile_reopen_offline_and_keep_original_occurrence(client, tmp_path):
@@ -160,7 +164,15 @@ def test_deck_and_tile_reopen_offline_and_keep_original_occurrence(client, tmp_p
     reading = tmp_path / "reading.gz"
     water_only.explore().overview().save(reading, compression="gzip")
     reopened = sab.read_deck_exploration(reading)
-    assert reopened.items()[0].context["entity_occurrence"]["occurrence"] == 1
+    member = reopened.items()[0]
+    assert member.context["entity_occurrence"]["occurrence"] == 1
+    visit = member.open()
+    assert visit.back() is reopened
+    assert (
+        member.pdb_entry().pinned_ref()
+        == visit.pdb_entry().pinned_ref()
+        == deck.tile().pinned_ref()
+    )
     with pytest.raises(StorageError):
         restored.extend([restored.cards[0], deck.tile()])
     assert len(restored.cards) == 2
@@ -476,5 +488,6 @@ def test_native_assignment_shares_molecular_id_and_keeps_distinct_origins(client
     assert native.cards[0].id == deposited.cards[0].id
     assert native.cards[0].pinned_ref() != deposited.cards[0].pinned_ref()
     assert native.meta["entity_inventory"]["origin"] is None
+    assert native.explore().overview().items()[0].open().pdb_entry() is None
     assert len(native.cards[0].pdb_entries()) == 7
     assert deposited.tile().pinned_ref() == sab.get_tile(entry).pinned_ref()

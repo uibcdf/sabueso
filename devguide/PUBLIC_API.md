@@ -364,7 +364,11 @@ rebuilds from the recorded source requests under the existing
 - `sabueso.get_deck(pdb_accession_or_molsys)` returns a molecular Deck.
   A PDB input captures its deposited inventory and its entry Tile. A native
   MolSys captures the represented entities. Use `Deck.explore()` to read
-  each occurrence and `Deck.tile()` to reopen the stored origin. An acquired
+  each occurrence and `Deck.tile()` to reopen the stored origin.
+  `member.pdb_entry()` and `member.open().pdb_entry()` follow the same
+  captured occurrence, returning its PDB Tile or `None` if absent.
+  See [Deck navigation](../docs/content/user/decks.md#building-a-deck-and-saying-why).
+  An acquired
   RCSB entry can also be supplied directly. The native route accepts
   `sequence_references=` as a mapping from accession to `sequence` and
   `source`, with optional `record` and `version`. An explicit

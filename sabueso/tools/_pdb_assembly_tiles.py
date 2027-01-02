@@ -10,6 +10,7 @@ from sabueso.core.errors import (
     StorageError,
 )
 from sabueso.core.relationship_store import make_relationship
+from sabueso.core.snapshot import canonical_json
 from sabueso.core.source_assertion_store import make_source_assertion
 from sabueso.core.tile import ASSEMBLY_FORMAT, ASSEMBLY_ID, Tile
 
@@ -68,7 +69,8 @@ def assembly_tile(entry, assembly_id):
 
     if entry.kind != "pdb_entry":
         raise ArgumentError("Open a PDB entry Tile before selecting its assembly.")
-    graph = entry.to_dict()["source_records"][0]
+    document = entry.to_dict()
+    graph = document["source_records"][0]
     accession = graph["record"]["rcsb_id"]
     declared_revision = revision(graph["record"].get("rcsb_accession_info"))
     if (
@@ -78,9 +80,15 @@ def assembly_tile(entry, assembly_id):
         or entry.revision != (list(declared_revision) if declared_revision else None)
     ):
         raise StorageError("The assembly source does not match its retained entry.")
+    declarations = graph["record"].get("assemblies")
+    field = document["fields"].get("assemblies")
+    if (field is not None or declarations) and (
+        field is None or canonical_json(field["value"]) != canonical_json(declarations)
+    ):
+        raise StorageError("The assembly field disagrees with its retained source.")
     matches = [
         (position, row)
-        for position, ident, row in _declarations(graph["record"].get("assemblies"))
+        for position, ident, row in _declarations(declarations)
         if ident == assembly_id
     ]
     if not matches:

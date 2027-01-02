@@ -107,6 +107,22 @@ def test_both_assemblies_reopen_in_their_own_view_and_return_to_the_entry(
     )
 
 
+def test_assembly_refuses_a_declaration_that_disagrees_with_the_source(entry):
+    from sabueso.core.errors import StorageError
+    from sabueso.core.tile import Tile
+
+    data = entry.to_dict()
+    original = data["fields"]["assemblies"]["value"]
+    data["fields"]["assemblies"]["value"] = [
+        {**original[0], "pdbx_struct_assembly_gen": []},
+        *original[1:],
+    ]
+    data.pop("pin")
+    changed = Tile(data)
+    with pytest.raises(StorageError, match="assembly"):
+        changed.assembly("1")
+
+
 def test_foreign_revision_and_ambiguous_native_id_are_refused(entry, tmp_path):
     captured = entry.source_entry().sources[0]
     captured["record"]["rcsb_accession_info"]["minor_revision"] += 1

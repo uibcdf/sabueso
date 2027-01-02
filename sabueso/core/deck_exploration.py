@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import secrets
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sabueso._private.argdigest import arg_digest
 
@@ -54,6 +54,10 @@ class DeckCardContext:
             else self.explorer.overview()
         )
 
+    def pdb_entry(self):
+        """Return this occurrence's captured PDB entry, when recorded."""
+        return self._origin.member(self.member_ref).pdb_entry()
+
     def back(self):
         return self._origin
 
@@ -90,6 +94,12 @@ class DeckMember:
     def basis(self):
         return deepcopy(self.context["membership"]["value"])
 
+    def pdb_entry(self):
+        """Follow the occurrence's own Tile pin, independently of the Deck origin."""
+        occurrence = self.context.get("entity_occurrence")
+        pin = occurrence.get("tile_ref") if occurrence else None
+        return self._view._owner._pdb_entry(pin)
+
     def open(self):
         return self._view._owner._open(self._position, self._view)
 
@@ -110,6 +120,7 @@ class DeckView:
     _positions: tuple
     _origin: object = None
     _request: object = None
+    _view_ref: str = field(init=False, repr=False, compare=False)
 
     @property
     def mode(self):
@@ -136,9 +147,9 @@ class DeckView:
             else {"operation": "overview"}
         )
 
-    @property
-    def view_ref(self):
-        return _ref(
+    def __post_init__(self):
+        # Bind the parent once, so long navigation histories never recurse on read.
+        ref = _ref(
             "DV_",
             {
                 "format": "deck_member_selection@1",
@@ -148,6 +159,11 @@ class DeckView:
                 "origin": self._origin.view_ref if self._origin is not None else None,
             },
         )
+        object.__setattr__(self, "_view_ref", ref)
+
+    @property
+    def view_ref(self):
+        return self._view_ref
 
     @property
     def context(self):
@@ -162,11 +178,8 @@ class DeckView:
 
     def pdb_entry(self):
         """The captured deposit of this Deck, if the input named one."""
-        from .tile import Tile
-
         origin = self._owner._metadata.get("entity_inventory", {}).get("origin")
-        captured = self._owner._metadata.get("tiles", {}).get(origin)
-        return Tile.from_dict(captured) if captured else None
+        return self._owner._pdb_entry(origin)
 
     @arg_digest()
     def member(self, member_ref, skip_digestion=False):
@@ -404,6 +417,19 @@ class DeckExplorer:
 
     def overview(self):
         return self._root
+
+    def _pdb_entry(self, pin):
+        from .tile import Tile
+
+        if pin is None:
+            return None
+        captured = self._metadata.get("tiles", {}).get(pin)
+        if captured is None:
+            raise StorageError("Missing PDB entry in the captured Deck.")
+        tile = Tile.from_dict(captured)
+        if tile.kind != "pdb_entry" or tile.pinned_ref() != pin:
+            raise StorageError("The captured PDB entry does not match the Deck pin.")
+        return tile
 
     def _member(self, position):
         capture = self._captures[self._inputs[position]]

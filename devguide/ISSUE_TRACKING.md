@@ -15,6 +15,12 @@ records the scope of the code fixes, local timings and unresolved
 chemical representation. Review of a recovered report does not
 establish the original issue's status.
 
+The [January 2 review](CHECKPOINT.md#captured-navigation-and-source-scope-2027-01-02)
+records the decisions for #1, #2 and #18. The 1TCD replay under #128 and
+the synthetic Foldseek result checks under #183 have bounded scope.
+The five recovery dossiers (#133, #134, #138, #139 and #140) retain their
+historical reconciliation task. See the [work order](CONTINUATION_PLAN_20261104.md#captured-navigation-and-source-scope).
+
 The [January 1 audit](GLOBAL_AUDIT_20270101.md) found 49 open issues
 and no open pull requests. [#128](https://git.uibcdf.org/MolI/sabueso/issues/128)
 tracks the original 1TCD reconstruction failure. See the

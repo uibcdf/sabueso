@@ -7,6 +7,25 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Captured navigation and source scope
+
+See the [checks and limits](CHECKPOINT.md#captured-navigation-and-source-scope-2027-01-02).
+For recovered issues the checks address the technical question. Historical
+reconciliation remains under [MolI-git #3](https://git.uibcdf.org/MolI/MolI-git/issues/3).
+
+| Forgejo | Local acceptance |
+| --- | --- |
+| [#1](https://git.uibcdf.org/MolI/sabueso/issues/1) | Check inverse search hits against the pinned relationships and measure two public Cards. |
+| [#2](https://git.uibcdf.org/MolI/sabueso/issues/2) | Follow the original entry independently of molecular identity. |
+| [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) | Check both directions of the 1TCD site mapping using the retained model. |
+| [#139](https://git.uibcdf.org/MolI/sabueso/issues/139) | Reject contradictory assembly generation and preserve original occurrence axes. |
+| [#140](https://git.uibcdf.org/MolI/sabueso/issues/140) | Verify the historical glossary pin and typed qualifier controls. |
+| [#133](https://git.uibcdf.org/MolI/sabueso/issues/133) | Follow a literal name match to its original statements and return to the search. |
+| [#134](https://git.uibcdf.org/MolI/sabueso/issues/134) | Navigate and reopen a member with its exact entry and selection context. |
+| [#138](https://git.uibcdf.org/MolI/sabueso/issues/138) | Measure fresh and accumulated saves and verified reads for the same focal view. |
+| [#183](https://git.uibcdf.org/MolI/sabueso/issues/183) | Reject invalid truncation flags in locally supplied Foldseek results. |
+| [#18](https://git.uibcdf.org/MolI/sabueso/issues/18) | Evaluate EFO mapping scope and decide whether to expand disease identity. |
+
 ### Source integrity and local distribution
 
 This block uses existing Forgejo issues. The acceptance column gives

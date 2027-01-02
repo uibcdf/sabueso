@@ -166,6 +166,13 @@ def _alignment(row, db, identity, indices):
     }, fact
 
 
+def _truncated(record):
+    flag = record.get("truncated", False)
+    if not isinstance(flag, bool):
+        raise ConnectorError("Expected a Boolean Foldseek truncation flag.")
+    return flag
+
+
 def map_results(native, catalog, identity):
     if native.get("type") != "interfacesearch":
         raise ConnectorError("Expected Foldseek interfacesearch JSON.")
@@ -181,11 +188,12 @@ def map_results(native, catalog, identity):
     seen = set()
     results = []
     assertions = []
+    truncated = _truncated(native)
     incomplete = envelope_incomplete = (
         not groups
         or not queries
         or native.get("status", "COMPLETE") != "COMPLETE"
-        or native.get("truncated") is True
+        or truncated
     )
     for i, group in enumerate(groups):
         path = group.get("db") if isinstance(group, dict) else None
@@ -200,11 +208,12 @@ def map_results(native, catalog, identity):
                 "Foldseek database version differs from the catalogue."
             )
         rows = group.get("alignments")
+        truncated = _truncated(group)
         partial = (
             not db["available"]
             or rows is None
             or group.get("status", "COMPLETE") != "COMPLETE"
-            or group.get("truncated") is True
+            or truncated
             or envelope_incomplete
         )
         if rows is not None and not isinstance(rows, list):

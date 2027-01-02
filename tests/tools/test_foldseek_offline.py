@@ -272,6 +272,11 @@ def test_explicit_empty_is_distinct_from_incomplete_and_unavailable(monkeypatch)
             results=[dict(db="pdb_interface", version="mismatch", alignments=[])],
         ),
         dict(page([]), queries=[{}]),
+        dict(page([]), truncated="true"),
+        dict(
+            page([]),
+            results=[{"db": "pdb_interface", "alignments": [], "truncated": 1}],
+        ),
         page([[dict(alignment(), complexqtm=float("nan"))]]),
     ],
 )

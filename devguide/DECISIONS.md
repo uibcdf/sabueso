@@ -1,5 +1,34 @@
 # Sabueso — Decision Log
 
+## Relationship storage and deposit navigation (2027-01-02)
+
+Keep the complete relationships on a Card. The store shares rows and
+indexes the subject, predicate and object. For inverse searches use the
+index to find candidates, then compare the requested keys against the
+verified relationship at the recorded position. This checks returned hits.
+A missing index entry can still hide a hit. Revisit partial loading when
+a measured workflow needs it and can preserve the full pin and support.
+See [#1](https://git.uibcdf.org/MolI/sabueso/issues/1).
+
+Keep the deposited entry as an independent Tile. Its assembly declarations
+must agree with the retained source, including the native generators and
+operators. A member and its opened Card context can follow the occurrence's
+own pin. A Deck-wide origin describes the input. A Card's PDB associations
+describe known deposits. See [#2](https://git.uibcdf.org/MolI/sabueso/issues/2).
+
+## Disease equivalence and EFO (2027-01-02)
+
+Keep the existing MONDO identity rule. The [EFO 3.97.0 release](https://github.com/EBISPOT/efo/releases/tag/v3.97.0)
+provides a version anchor. The [documented MONDO import](https://github.com/EBISPOT/efo/blob/v3.97.0/README.md)
+uses two URIs and two labels per pair in `mondo_efo_mappings.tsv`.
+Those columns carry no exact-match predicate. This assessment covers the
+documented table. A separate review of a versioned native predicate would
+need to preserve conflicts with MONDO and the original source of each claim.
+[EFO's licence](https://ebispot.github.io/efo/about.html) is Apache 2.0
+subject to [EMBL-EBI terms](https://www.ebi.ac.uk/about/terms-of-use/).
+Review the terms for individual imported content before adoption.
+See [#18](https://git.uibcdf.org/MolI/sabueso/issues/18).
+
 ## Reuse a verified reading digest (2027-01-01)
 
 A protein reading owns its captured data. Detach caller-supplied

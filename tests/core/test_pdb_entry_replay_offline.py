@@ -34,7 +34,11 @@ def check_locations(deck, model, system):
         96,
         168,
     ]
-    tile = deck.tile()
+    root = deck.explore().overview()
+    visit = root.items()[0].open()
+    tile = visit.pdb_entry()
+    assert visit.back() is root
+    assert tile.pinned_ref() == deck.tile().pinned_ref()
     report = deck.cards[0].compare_constructs(
         tile, molecular_system=system, coordinate_source=model
     )

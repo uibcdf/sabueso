@@ -708,11 +708,12 @@ class KnowledgeStore:
         knows under another record (``card.entities()``) is not found through it.
         """
         where, args = [], []
-        for column, value in (
-            ("object_ref", object_ref),
-            ("predicate", predicate),
-            ("subject_ref", subject_ref),
-        ):
+        filters = {
+            "object_ref": object_ref,
+            "predicate": predicate,
+            "subject_ref": subject_ref,
+        }
+        for column, value in filters.items():
             if value is not None:
                 where.append(f"t.{column} = ?")
                 args.append(value)
@@ -728,7 +729,7 @@ class KnowledgeStore:
         with self._session() as conn:
             rows = conn.execute(
                 f"WITH states AS ({states}) "
-                "SELECT s.card_id, s.snapshot_id, t.body FROM states s "
+                "SELECT s.card_id, s.snapshot_id, m.position FROM states s "
                 "JOIN snapshot_numbers n ON n.snapshot_id = s.snapshot_id "
                 "JOIN card_rel m ON m.sno = n.sno "
                 "JOIN rel_rows t ON t.rid = m.rid "
@@ -738,15 +739,25 @@ class KnowledgeStore:
             ).fetchall()
             # Every state a result cites is verified first, in the same transaction:
             # a result is a pinned reference, so it must hold what the pin names (#79).
-            for sid in sorted({sid for _, sid, _ in rows}):
-                self._assemble(conn, sid)
-        return [
-            {
-                "card": pinned_ref(card_id, sid),
-                "relationship": json.loads(_unpack(body)),
-            }
-            for card_id, sid, body in rows
-        ]
+            results = []
+            current = None
+            for card_id, sid, position in rows:
+                if sid != current:
+                    data = self._assemble(conn, sid)
+                    current = sid
+                relationships = data["relationship_store"]
+                if type(position) is not int or not 0 <= position < len(relationships):
+                    raise StorageError("Invalid position in the relationship index.")
+                row = relationships[position]
+                if data["meta"].get("card_id") != card_id or any(
+                    value is not None and row.get(column) != value
+                    for column, value in filters.items()
+                ):
+                    raise StorageError(
+                        "The relationship index disagrees with its captured state."
+                    )
+                results.append({"card": pinned_ref(card_id, sid), "relationship": row})
+        return results
 
     # --- decks ---------------------------------------------------------------------------
 

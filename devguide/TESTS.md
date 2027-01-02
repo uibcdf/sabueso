@@ -1,5 +1,59 @@
 # Sabueso — Tests and Quality Gates
 
+## Check captured navigation and source scope
+
+Use the [inverse lookup controls](../tests/core/test_knowledge_store_offline.py)
+with the Deck exploration, saved Deck, PDB entity Deck and
+[1TCD replay](../tests/core/test_pdb_entry_replay_offline.py) suites.
+Check assembly generation, occurrence, component and operator binding,
+the [assembly Tile](../tests/explorer/test_pdb_assembly_tiles_offline.py),
+legacy glossary integrity, qualifier parents, disease identity coverage
+and [Foldseek](../tests/tools/test_foldseek_offline.py). Include the
+[Card search](../tests/core/test_card_exploration_offline.py), shared values,
+exploration transport and mixed-topic repeated save checks.
+
+For the [workload observation](CHECKPOINT.md#captured-navigation-and-source-scope-2027-01-02)
+run `python devtools/measure_card_exploration.py <new-directory> --repeats 3`
+for the agent. For the human route use the frozen input below and a fresh
+explorer per sample. Compare the two scopes using a new disposable path
+each time. Time save and verified read separately, excluding setup and
+inspection. Exclude one warm-up per scope and take three medians.
+
+```python
+import json
+from pathlib import Path
+import sabueso as sab
+from sabueso.core.card import Card
+
+card = Card.from_dict(
+    json.loads(Path("temp_data/frozen_cards/schema_0.3.9__P52270.json").read_bytes())
+)
+explorer = card.explore()
+if mixed:
+    for topic in ("structures", "coverage", "sources"):
+        explorer.view(topic)
+    explorer.answer("ligand_site_comparisons")
+view = explorer.view("quaternary_structure")
+receipt = view.save(path)
+saved = sab.read_exploration(path, expected_digest=receipt["bundle_digest"])
+assert saved.view_ref == view.view_ref
+assert saved.native_payload == view.native_payload
+assert saved.validation["integrity"] == "verified"
+```
+
+Use `mixed = False` and `mixed = True` with a fresh `path`. Count logical
+records after unpacking the shared-value envelope with
+`sabueso.core.card_exploration_shared_values_v1.unpack` for format @13.
+Record file bytes before unpacking. These timings are observations only.
+
+To isolate the representation cost, take the mixed view before saving.
+Use `_prepare(view)` from `sabueso.core.card_exploration_storage` to obtain
+the logical bundle. Compare the UTF-8 lengths of its canonical JSON and
+that of `_seal(pack(logical))` using `pack` from the shared-value module.
+Unpack the sealed representation and check canonical equality with the
+original logical bundle. This diagnostic requires the separate public
+save and verified read above for scientific admission.
+
 ## Check source integrity and local distribution
 
 Run the retrieval integrity, ChEMBL acquisition, scoped assay and

@@ -15,9 +15,21 @@ import sabueso as sab
 deck = sab.get_deck("pdb_id:1TCD")
 entry = deck.tile()
 print(entry.fields["resolution"])
-for member in deck.explore().overview().items():
+view = deck.explore().overview()
+for member in view.items():
     print(member.context["entity_occurrence"])
+    visit = member.open()
+    deposit = visit.pdb_entry()
+    if deposit is not None:
+        print(deposit.subject_ref, deposit.revision)
+    assert visit.back() is view
 ```
+
+Both `member.pdb_entry()` and `visit.pdb_entry()` follow the exact Tile
+reference recorded for that occurrence. This also works after saving and
+reopening the Deck exploration. They return `None` when the occurrence has
+no recorded deposit. For example, a protein in an in-memory system can have
+several known PDB associations without identifying the origin of its coordinates.
 
 The same accession can select the inputs for MolSysMT and Sabueso. If the
 project needs to verify a shared deposit revision, retain the original file

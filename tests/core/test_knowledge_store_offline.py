@@ -417,6 +417,21 @@ def test_a_relationship_search_never_cites_a_changed_state(tmp_path, tctim):
         store.relationships(predicate="has_structure")
 
 
+def test_inverse_search_rejects_an_index_that_disagrees_with_the_relationship(
+    tmp_path, tctim
+):
+    path = tmp_path / "k.db"
+    store = sabueso.KnowledgeStore(path)
+    store.save(tctim)
+    with closing(sqlite3.connect(path)) as conn, conn:
+        conn.execute(
+            "UPDATE rel_rows SET object_ref = 'pdb:FAKE' WHERE rid = "
+            "(SELECT rid FROM rel_rows WHERE predicate = 'has_structure' LIMIT 1)"
+        )
+    with pytest.raises(StorageError, match="index"):
+        store.relationships(object_ref="pdb:FAKE")
+
+
 def test_the_store_states_its_format(tmp_path):
     path = tmp_path / "knowledge.db"
     sabueso.KnowledgeStore(path)

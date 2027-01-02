@@ -88,6 +88,8 @@ def test_selection_order_filter_back_and_card_return_context():
     )
     assert [item.position for item in selected.items()] == [0, 1]
     visit = selected.items()[0].open()
+    assert selected.items()[0].pdb_entry() is None
+    assert visit.pdb_entry() is None
     assert visit.back() is selected and selected.back() is ordered
     assert ordered.back() is root and root.back() is root
     assert [i.position for i in root.filter("disease").items()] == [1]
@@ -97,6 +99,16 @@ def test_selection_order_filter_back_and_card_return_context():
         selected.member(root.items()[2].member_ref)
     with pytest.raises(ArgumentError):
         root.select([root.items()[0].member_ref] * 2)
+
+
+def test_long_selection_history_keeps_the_exact_return_point():
+    root = Deck([card("a")]).explore().overview()
+    current = root
+    for _ in range(1200):
+        current = current.sort("label")
+    assert current.page()["complete"]
+    assert current.view_ref != current.back().view_ref
+    assert current.items()[0].open().back() is current
 
 
 def test_typed_pages_are_byte_bounded_and_cursor_is_exact_selection_and_session():

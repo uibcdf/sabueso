@@ -280,6 +280,15 @@ def test_public_tctim_opening_and_exact_original_support():
     item = explorer.inspect("names").filter("label", equals="canonical_name").items()[0]
     support = item.explain().native_payload["support"][0]
     assert support["basis"] == "original_field_support"
+    hits = explorer.search("Triosephosphate isomerase, glycosomal")
+    name = next(
+        hit
+        for hit in hits.items()
+        if hit.payload_location["segments"]
+        == [*item.payload_location["segments"], {"type": "Key", "value": "value"}]
+    )
+    assert name.explain().native_payload["support"][0] == support
+    assert name.open().back() is hits
     for statement in support["statements"]:
         record = explorer.inspect(locator=statement["location"]).native_payload
         assert record["id"] == statement["id"]
