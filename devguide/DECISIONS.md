@@ -1,5 +1,16 @@
 # Sabueso — Decision Log
 
+## Verify a retained PDB entry in its original producer context (2027-01-01)
+
+For the known `rcsb_ligand_contacts@1` rule use the consistent, nonempty
+producer label recorded on the original relationships when reconstructing
+the entry. Check the complete pin, including all derivation applications.
+The label identifies provenance. The rule and original data determine
+the content to reproduce. Use the verified original Tile for construct
+reports. Separate `entry_reconstruction_mismatch` from
+`coordinate_declaration_mismatch`. A failed reconstruction leaves the
+position unassigned. See [#128](https://git.uibcdf.org/MolI/sabueso/issues/128).
+
 ## Compare a measured sequence with a deposited chain (2027-01-01)
 
 Use `assay_deposited_construct@1` on an entry Tile retained with

@@ -413,6 +413,8 @@ def _occurrences(report):
 
 
 def compare_constructs(card, tile, references, system, source, operation_budget):
+    from sabueso.tools.tile import verify_pdb_tile
+
     if digest_pdb_entry(tile) is None:
         raise ArgumentError("Supply a captured PDB entry Tile.", argument="pdb_entry")
     source = digest_coordinate_source(source)
@@ -422,12 +424,13 @@ def compare_constructs(card, tile, references, system, source, operation_budget)
         )
     target, sequence, link = reference(card, tile, references)
     entry = tile.source_entry()
-    rebuilt, report, _ = _describe_entry(entry, None, None, budget(operation_budget))
-    if (
-        rebuilt.pinned_ref() != tile.pinned_ref()
-        or report["inventory_reason"] == REVISION_MISMATCH
-    ):
-        raise ArgumentError("The Tile differs from its source records or revision.")
+    if not verify_pdb_tile(tile, entry):
+        raise ArgumentError("The Tile differs from its reconstructed source records.")
+    if entry.inventory["reason"] == REVISION_MISMATCH:
+        raise ArgumentError("The entry and its header have different revisions.")
+    _, report, _ = _describe_entry(
+        entry, None, None, budget(operation_budget), tile=tile
+    )
     report.update(
         rule=RULE,
         card_ref=card.pinned_ref(),

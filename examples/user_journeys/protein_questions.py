@@ -59,6 +59,7 @@ def record(store, fixtures):
         deck=panel,
         ligand_deck=ligands,
         related_tiles=[tile],
+        canonical_sequence=True,
         reported_sites=True,
         ligand_profiles=True,
         site_mutations=True,

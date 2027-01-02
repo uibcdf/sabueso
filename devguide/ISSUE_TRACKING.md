@@ -10,9 +10,11 @@ Numbers cited in the imported source text retain their GitHub meaning.
 
 The [January 1 audit](GLOBAL_AUDIT_20270101.md) found 49 open issues
 and no open pull requests. [#128](https://git.uibcdf.org/MolI/sabueso/issues/128)
-tracks a saved 1TCD Tile that fails reconstruction under a different
-producer label. The impact on the Python tasks belongs to
-[#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+tracks the original 1TCD reconstruction failure. See the
+[replay and workload](CHECKPOINT.md#reopen-the-original-tim-inputs-2027-01-01)
+for the fix and checks under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23),
+[#9](https://git.uibcdf.org/MolI/sabueso/issues/9) and
+[#19](https://git.uibcdf.org/MolI/sabueso/issues/19).
 
 The 2026-12-15 review found downstream confirmations for
 [5ZFX assembly scope](https://git.uibcdf.org/MolI/sabueso/issues/176)

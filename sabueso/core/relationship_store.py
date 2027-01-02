@@ -169,6 +169,8 @@ def make_derivation(
     rule: str,
     inputs: List[str] | None = None,
     parameters: Dict[str, Any] | None = None,
+    *,
+    _producer_version: str | None = None,
 ) -> Derivation:
     """Derivation record for a relationship Sabueso infers."""
     from sabueso import __version__
@@ -177,7 +179,9 @@ def make_derivation(
         "rule": rule,
         "inputs": list(inputs or []),
         "parameters": copy.deepcopy(parameters or {}),
-        "sabueso_version": __version__,
+        "sabueso_version": __version__
+        if _producer_version is None
+        else _producer_version,
     }
 
 

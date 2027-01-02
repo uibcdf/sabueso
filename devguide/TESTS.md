@@ -1,5 +1,25 @@
 # Sabueso — Tests and Quality Gates
 
+## Reopen original entries and protein readings
+
+Run the [PDB replay controls](../tests/core/test_pdb_entry_replay_offline.py)
+with the construct comparison, deposited compounds, positions and protein
+reading suites. Check the shared 1TCD snapshot and the 1SUX BTS identity
+after a producer change. Reject a changed rule, missing producer, changed
+chain and inconsistent application. Check the independent declaration
+mismatch separately.
+
+```bash
+python -m examples.user_journeys.python_review_routes
+python -m examples.user_journeys.reading_workload
+```
+
+Run each from the root with [shared data](README.md#shared-development-data).
+The first checks the original kit, the MolSysMT selection and a second
+interpreter with a new store. The workload compares repeated results and
+reports elapsed seconds without enforcing hardware-specific thresholds.
+Keep these checks separate from independent researcher acceptance.
+
 ## Compare an assay with the deposited chains
 
 Run the [construct reading controls](../tests/core/test_reading_constructs_offline.py)

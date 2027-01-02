@@ -22,7 +22,7 @@ RECORDS = [
 ]
 
 
-def capture(fixtures):
+def inputs(fixtures):
     question = sab.KnowledgeQuery("P52270", "P60174", aspects=["identity"])
     initial = question.capture(*comparison_inputs(fixtures), ligand_profiles=True)
     plan = initial.plan_ligand_deck(ligand_refs=RECORDS)
@@ -32,6 +32,11 @@ def capture(fixtures):
         ccd_client=pdb_ccd.FixtureCCDClient(fixtures),
         unichem_client=unichem.FixtureUniChemClient(fixtures),
     )
+    return initial, support
+
+
+def capture(fixtures):
+    initial, support = inputs(fixtures)
     return initial, initial.with_ligand_deck(support)
 
 

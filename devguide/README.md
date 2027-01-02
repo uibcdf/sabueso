@@ -4,6 +4,8 @@
 GitHub issue mappings and recovery status.
 The [January 1 audit](GLOBAL_AUDIT_20270101.md) compares the independent
 review inputs with a fresh Deck and records the producer mismatch in 1TCD.
+The [follow-up](CHECKPOINT.md#reopen-the-original-tim-inputs-2027-01-01)
+checks the original Deck, the Python routes and repeated reading costs.
 
 The [December 28 API review](GLOBAL_AUDIT_20261228.md) covers property
 discovery, compact protein tables and the checks for retained observations.

@@ -16,6 +16,35 @@ from sabueso.tools.db import rcsb
 
 
 def pdb_tile(entry):
+    return _pdb_tile(entry)
+
+
+def verify_pdb_tile(tile, entry):
+    """Reproduce the original pin using the producer of the known contact rule.
+
+    The recorded label is an input to reconstruction. Every other field,
+    including all applications of the rule, must match the original capture.
+    """
+    from sabueso.mappings.rcsb_ligand_contacts_v1 import RULE
+
+    version = None
+    for row in tile.relationships():
+        if "derivation" not in row:
+            continue
+        rule = row["derivation"]
+        if not isinstance(rule, dict) or rule.get("rule") != RULE:
+            return False
+        recorded = rule.get("sabueso_version")
+        if not isinstance(recorded, str) or not recorded.strip():
+            return False
+        if version is not None and recorded != version:
+            return False
+        version = recorded
+    rebuilt = _pdb_tile(entry, producer_version=version)
+    return rebuilt.pinned_ref() == tile.pinned_ref()
+
+
+def _pdb_tile(entry, *, producer_version=None):
     from sabueso.tools._pdb_assembly_tiles import assembly_links
 
     sources = [
@@ -28,7 +57,9 @@ def pdb_tile(entry):
     native = graph["record"]
     subject = f"pdb:{entry.accession}"
     source_time = graph["retrieved_at"]
-    mapping = map_structure_entities(native, source_time)
+    mapping = map_structure_entities(
+        native, source_time, _producer_version=producer_version
+    )
     assertions = {row["id"]: row for row in mapping["source_assertions"]}
     fields = {}
     values = {

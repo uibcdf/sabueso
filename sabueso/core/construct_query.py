@@ -38,7 +38,7 @@ def _same_declarations(container, header):
 
 def projections(tile, container, atoms, by_id, selected, card_for):
     """Return only checked axes for selected, singly owned native copies."""
-    from sabueso.tools.tile import pdb_tile
+    from sabueso.tools.tile import verify_pdb_tile
 
     entry = tile.source_entry()
     if entry.inventory["status"] != "complete":
@@ -55,13 +55,16 @@ def projections(tile, container, atoms, by_id, selected, card_for):
     if not any(targets.values()):
         return {}
     header = entry.sources[1]["record"]["categories"]
-    if tile.pinned_ref() != pdb_tile(entry).pinned_ref() or not _same_declarations(
-        container, header
-    ):
+    reason = None
+    if not verify_pdb_tile(tile, entry):
+        reason = "entry_reconstruction_mismatch"
+    elif not _same_declarations(container, header):
+        reason = "coordinate_declaration_mismatch"
+    if reason:
         return {
             label: {
                 "status": "conflicting",
-                "reason": "coordinate_declaration_mismatch",
+                "reason": reason,
             }
             for label in selected
         }

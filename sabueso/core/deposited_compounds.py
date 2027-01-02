@@ -171,12 +171,11 @@ def _depiction(msm, original, selected):
 
 def _inventory(tile):
     """Index only the original, reproducible entry and its ligand statements."""
-    from sabueso.tools.tile import pdb_tile
+    from sabueso.tools.tile import verify_pdb_tile
 
     pin = tile.pinned_ref()
-    if (
-        tile.inventory["status"] != "complete"
-        or pin != pdb_tile(tile.source_entry()).pinned_ref()
+    if tile.inventory["status"] != "complete" or not verify_pdb_tile(
+        tile, tile.source_entry()
     ):
         return None
     support = defaultdict(dict)

@@ -98,6 +98,16 @@ def test_pin_every_role_under_one_name_and_reopen_original_citations(inputs, tmp
     assert again.answers == saved and again.comparison == pair
     assert again.summary() == reading.summary() and repr(again) == repr(reading)
     assert list(again.summary()["roles"]) == ["subject", "comparator"]
+    scope = again.summary()
+    assert scope["packet_query"] == query.to_dict()
+    missing = scope["missing_inputs"]
+    assert missing["assays"] == []
+    assert missing["at_positions('active')"] == ["canonical_sequence"]
+    assert missing["assay_constructs"] == ["canonical_sequence"]
+    assert missing["paired_positions"] == ["canonical_sequence", "residue_map"]
+    missing["assays"].append("changed")
+    assert again.summary()["missing_inputs"]["assays"] == []
+
     details = again.summary()["properties"]
     assert details["subject"]["ligand_profiles"]["anchored_profiles"] == 1
     assert details["comparator"]["ligand_profiles"]["anchored_profiles"] == 0
@@ -315,6 +325,8 @@ def test_legacy_json_is_readable_without_inventing_types(inputs, tmp_path):
         del deck.meta[k]
     store = sab.KnowledgeStore(tmp_path / "legacy.sqlite")
     saved = store.load_reading(store.save_deck(deck, "legacy"))
+    assert saved.summary()["missing_inputs"]["at_positions"] == ["typed capture"]
+
     assert not saved.summary()["typed"]
     assert saved.answers["subject"]["canonical_sequence"]["value"] == tc.get(
         canonical_sequence=True

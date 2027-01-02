@@ -14,6 +14,7 @@ from .packets import KnowledgePacket, as_stated, compose_packet
 from .reading_inputs import capture_groups, inventory, select_roles, validate_inventory
 from .reading_values import encode, restore
 from .snapshot import deck_snapshot_id
+from .tile import FORMAT as PDB_ENTRY_FORMAT
 from .tile import Tile
 
 LEGACY = "sabueso.protein_reading@1"
@@ -652,10 +653,54 @@ class ProteinReading:
 
         return terms(self._deck, self._cards_by_pin, self._packet, use)
 
+    def _view_requirements(self):
+        """Report missing inputs, independently of the results of a view."""
+        data = self._deck.meta
+        properties = self.list_properties()
+        typed = [] if data["kind"] == FORMAT else ["typed capture"]
+        profiles = [] if "ligand_profiles" in properties else ["ligand_profiles"]
+        sequence = [] if "canonical_sequence" in properties else ["canonical_sequence"]
+        assays = typed + profiles
+        positions = typed + sequence
+        active = positions.copy()
+        if {"reported_sites", "annotated_active_sites"}.isdisjoint(properties):
+            active.append("reported_sites or annotated_active_sites")
+        variants = assays + sequence
+        constructs = variants.copy()
+        entries = {
+            pin
+            for pin in data["related_tiles"]
+            if data["tiles"][pin]["format"] == PDB_ENTRY_FORMAT
+        }
+        if not entries:
+            constructs.append("related_tiles with a PDB entry")
+        elif len(entries) > 1:
+            constructs.append("pdb_entry argument")
+        paired = positions.copy()
+        if data["comparison"] is None:
+            paired.append("comparator")
+        if data["comparison"] is None or data["comparison"]["position_pairs"] is None:
+            paired.append("residue_map")
+        return {
+            "assays": assays,
+            "plan_ligand_deck": assays.copy(),
+            "assay_variants": variants,
+            "assay_constructs": constructs,
+            "at_positions": positions,
+            "at_positions('active')": active,
+            "paired_positions": paired,
+        }
+
     def summary(self):
-        """Overview of the captured scope without recomputing any knowledge."""
+        """Show the packet scope, saved answers and missing inputs per view.
+
+        An empty missing-input list describes capture prerequisites only.
+        Check the answer status and source coverage before interpreting results.
+        """
         data = self._deck.meta
         return {
+            "packet_query": self._packet.query.to_dict(),
+            "missing_inputs": self._view_requirements(),
             "roles": {role: self._packet.entities[role]["ref"] for role in self._roles},
             "role_indices": self.role_indices,
             "properties": {

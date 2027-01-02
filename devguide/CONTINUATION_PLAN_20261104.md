@@ -7,6 +7,17 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Check the retained entry and the next reading cost
+
+The [January 1 follow-up](CHECKPOINT.md#reopen-the-original-tim-inputs-2027-01-01)
+covers the original 1TCD Deck, three Python questions, an independent
+process and an offline workload. Under [#19](https://git.uibcdf.org/MolI/sabueso/issues/19)
+profile the cost of restoring the full answer, checking counterpart
+pointers and selecting one form. Before any change, compare the narrow
+and full readings, including units, source indices, gaps and rejection
+of altered pointers. Keep the downstream consumer check and independent
+review distinct from local MolSysMT verification.
+
 ### Compare the measured sequence with a deposited construct
 
 The [3TCT replay](CHECKPOINT.md#compare-the-deposited-protein-with-the-assay-sequence-2027-01-01)

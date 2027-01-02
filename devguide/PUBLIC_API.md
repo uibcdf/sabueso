@@ -22,7 +22,10 @@ continues to use `store.save_packet` and `store.load_packet`.
 and independent `tiles` keep their own scope. Reopen a property with
 `reading.get(role="subject", ligand_profiles=True, output="both")`.
 `list_properties()` lists the captured names. `summary()` shows status
-and counts by role. The comparison's endpoint indices point into
+and counts by role. Its `packet_query` describes the original packet.
+`missing_inputs` lists missing capture prerequisites per saved view.
+An empty list says nothing about source coverage or the result.
+The comparison's endpoint indices point into
 the captured profiles. `source_assertion(source_citation)` follows
 an original citation. `terms(use)` separates packet support, molecular
 Cards and original assertions. For an authorized transfer, retain

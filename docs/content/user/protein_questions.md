@@ -7,6 +7,101 @@ human TIM example from the repository root with retained responses.
 python -m examples.user_journeys.protein_questions
 ```
 
+## Three questions with the same inputs
+
+With the shared Python review inputs, run this example from the checkout.
+It checks the input hashes and pins, blocks socket connections and opens
+the transferred reading in a second Python process.
+
+```bash
+python -m examples.user_journeys.python_review_routes
+```
+
+Use `tc`, `human`, `ligands`, `deposit`, `model` and `molsys` from the
+supplied loader. The following are separate questions about that capture.
+
+**Does BTS have a measured affinity?** The two IC50 records report 33 µM
+and share PMID 35189560. The two site observations refer to 1SUX. The
+instance record places BTS J against chains A and B. The affinity
+search finds a Kd of 10.4 µM for CHEMBL567076. For BTS the affinity
+selection is empty within this capture.
+
+```python
+bts = dict(ligand_ref="pdb.ligand:BTS", ligand_deck=ligands)
+print(tc.ligand_profile_table(**bts, category="assay"))
+print(tc.site_table(**bts))
+print(tc.ligand_profile_table(**bts, endpoint="affinity").explain())
+print(tc.ligand_profile_table(ligand_deck=ligands, endpoint="affinity"))
+```
+
+**Which groups can I select?** The protein Card alone leaves the
+assignment open. The deposited Deck and the original file supply the
+chain and residue mapping. Check the reverse mapping before using
+the indices in MolSysMT.
+
+```python
+import molsysmt as msm
+
+print(tc.proteins.at_positions("active", molecular_system=molsys).explain())
+query = deposit.query(molecular_system=molsys, coordinate_source=model)
+sites = query.proteins.at_positions("active")
+groups = sites.group_indices()
+print(groups, msm.get(molsys, element="group", selection=groups, group_name=True))
+print(query.proteins.at_groups(groups))
+```
+
+The groups 92, 164, 341 and 413 map to H96 and E168 in each copy.
+These indices belong to this molecular system.
+
+**Which observations can I cite later?** Keep the digest separately.
+Use a new output file and pass the digest to the receiving process.
+
+```python
+import sabueso as sab
+
+reading = sab.KnowledgeQuery("P52270", "P60174", aspects=["identity"]).capture(
+    tc,
+    human,
+    ligand_deck=ligands,
+    canonical_sequence=True,
+    reported_sites=True,
+    ligand_profiles=True,
+    sequence_changes=True,
+)
+digest = reading.to_jsonl("tim.jsonl")
+print(digest)
+```
+
+```python
+import sabueso as sab
+
+store = sab.KnowledgeStore("receiver.sqlite")
+ref = store.import_reading("tim.jsonl", "received", expected_digest=digest)
+saved = store.load_reading(ref)
+assert saved.snapshot_id() == digest
+print(saved.summary()["missing_inputs"])
+for role in ("subject", "comparator"):
+    print(saved.at_positions("active", role=role))
+rows = saved.assays(ligand_ref="pdb.ligand:BTS")
+for row in rows:
+    citation = next(
+        c for c in row["sources"] if c.assertion_id == row["activity_assertion_id"]
+    )
+    print(row["normalized"], saved.source_assertion(citation))
+print(rows.explain()["inputs"][0]["assay_context"]["shared_values"])
+```
+
+The human Card has H96 and E166. A shared residue label leaves
+correspondence open. The paired view requires an explicit residue map.
+The shared assay report records whether a source declared a copy and
+whether experimental independence is known. Here independence is unresolved.
+
+To check how many site records still need identity support, use
+`plan = saved.plan_ligand_deck(ligand_scope="sites", limit=1)`.
+Inspect `plan["counts"]`, `plan["acquire"]` and `plan["deferred"]` before
+requesting anything. All six site records here have anchors, so the
+request is `None`. An anchored ligand can still lack a site observation.
+
 ## Which measurements and sites belong to this ligand?
 
 Start with a single source record. This direct call consults providers.
@@ -293,6 +388,7 @@ reading = question.capture(
     deck=panel,
     ligand_deck=ligands,
     related_tiles=[entry],
+    canonical_sequence=True,
     ligand_profiles=True,
     reported_sites=True,
     enzyme_activity=True,
@@ -303,9 +399,18 @@ store = sab.KnowledgeStore("tim.sqlite")
 pin = reading.save(store, "tim-proteins")
 saved = store.load_reading(pin)
 print(saved.role_indices)
-print(saved.list_properties())
-print(saved.summary()["properties"])
+scope = saved.summary()
+print(scope["packet_query"])
+print(scope["missing_inputs"])
+print(scope["properties"])
 ```
+
+The packet query describes only the packet. A separately requested
+property can include other sources. Check the property's coverage and
+citations. An empty list in `missing_inputs` means that the capture
+includes the required inputs for that view. A source may still leave
+a measurement or assignment open. For multiple PDB entries, choose the
+retained Tile explicitly with `pdb_entry`.
 
 Pass the panel from the reverse lookup or give the two protein Cards
 in query order. A panel must contain one exact Card state for each

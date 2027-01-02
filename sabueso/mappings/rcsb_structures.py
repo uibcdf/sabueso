@@ -520,6 +520,8 @@ def map_structure_entities(
     subjects: Iterable[str] | None = None,
     reference_lengths: Dict[str, int] | None = None,
     reference_sequences: Dict[str, str] | None = None,
+    *,
+    _producer_version: str | None = None,
 ) -> Dict[str, Any]:
     """Map an RCSB entry (GraphQL ``entry``) to has_structure relationships.
 
@@ -725,6 +727,7 @@ def map_structure_entities(
                 source_assertion_ids=[assertion["id"]],
                 derivation=make_derivation(
                     CONTACT_RULE,
+                    _producer_version=_producer_version,
                     inputs=[assertion["id"]],
                     parameters={
                         "qualifier_paths": ["ligands[].instances"],

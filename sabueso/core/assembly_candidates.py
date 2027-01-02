@@ -325,11 +325,12 @@ def _candidate(tile, assembly_id, labels, inventory_status, budget):
     }, budget
 
 
-def _describe_entry(entry, accession, reference, budget):
+def _describe_entry(entry, accession, reference, budget, *, tile=None):
     """Read deposited assemblies with optional exact Card alignment."""
     from sabueso.tools._pdb_assembly_tiles import _declarations
 
-    tile = pdb_tile(entry)
+    if tile is None:
+        tile = pdb_tile(entry)
     inventory = entry.inventory
     item = {"assemblies": []}
     item.update(

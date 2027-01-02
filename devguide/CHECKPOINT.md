@@ -1,5 +1,62 @@
 # Sabueso — Checkpoint
 
+## Reopen the original TIM inputs (2027-01-01)
+
+The [audit](GLOBAL_AUDIT_20270101.md) reproduced a failure in the
+unmodified Python kit prepared at `0f5f743a`. The
+[replay tests](../tests/core/test_pdb_entry_replay_offline.py) now
+verify the original 1TCD Deck, snapshot
+`sha256:32e255d5984cfd5a256dfab1cd1c91b8dbc4ee4105687481f858c70d8c27e3ed`.
+The same report pin supports both directions of the mapping.
+A changed chain, rule, missing producer or conflicting application
+still fails. The saved BTS identity survives a producer change in 1SUX.
+See [#128](https://git.uibcdf.org/MolI/sabueso/issues/128).
+
+The [three questions](../examples/user_journeys/python_review_routes.py)
+recover 1TCD groups 92, 164, 341 and 413 and their HIS, GLU, HIS, GLU
+names. A separate interpreter recovered the same groups on the original
+model. On 1SUX, local Praxis `select_molecules` and Sabueso
+`find_molecules` both returned molecule 9 for `pdb.ligand:BTS` without
+a remote request. This is a local consumer check. The independent review
+remains open under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
+The [reading transfer](../docs/content/user/protein_questions.md#three-questions-with-the-same-inputs)
+reopens the digest in a separate interpreter and new store. The four
+active-site citations point to UniProt positional declarations. The
+BindingDB record 50597989 gives 33000 nM and ChEMBL activity 24815542
+gives 33000.0 nM. Both are IC50 for the same verified form and cite
+PMID 35189560. Neither retained record declares a copy. Independence
+remains unresolved. The 10.4 µM Kd belongs to CHEMBL567076. The
+reading summary exposes the packet question and missing view inputs
+alongside the supplemental answers. See [#9](https://git.uibcdf.org/MolI/sabueso/issues/9).
+
+### Repeated offline cost
+
+The [workload](../examples/user_journeys/reading_workload.py) timed
+three consecutive reads per operation on one CPU in MolI_dev@3.14.
+Times include the respective public read and exclude input preparation
+and result comparison. The EGFR calls read the REST archive, the TTR
+calls use a saved reading. These local measurements under
+[#19](https://git.uibcdf.org/MolI/sabueso/issues/19) set no threshold.
+
+| Operation | Rows or citations | Median seconds | Range |
+| --- | ---: | ---: | ---: |
+| EGFR monomer 50029668, IC50 | 285 | 0.625 | 0.601–0.720 |
+| EGFR target P00533 | 32,728 | 3.350 | 3.233–3.373 |
+| TIM ligand Deck extension | 7 requested records | 2.415 | 2.379–2.550 |
+| TIM one form, IC50 | 5 | 0.335 | 0.324–0.480 |
+| TTR one form, Kd | 30 | 2.426 | 2.206–2.514 |
+| TTR full reading | 3,052 | 2.681 | 2.669–2.757 |
+| TTR source recovery | 3 | 0.001 | 0.001–0.003 |
+
+Repeating the extension with the original Deck preserved the complete
+reading snapshot. Applying the detached Deck to the initial reading
+preserved answers, ligand changes and the Deck pin. The new reading
+has a different snapshot because the detached input carries no runtime
+acquisition trace. Preserve the original reading to retain that record.
+The narrow TTR read still takes about 90% of the full read. Profile
+restoration and selection before changing storage or adding a cache.
+
 ## Compare the deposited protein with the assay sequence (2027-01-01)
 
 The [3TCT control](../examples/user_journeys/ttr_constructs.py) verifies
