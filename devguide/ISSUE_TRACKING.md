@@ -8,6 +8,12 @@ Numbers cited in the imported source text retain their GitHub meaning.
 
 ## Development review
 
+The [January 1 audit](GLOBAL_AUDIT_20270101.md) found 49 open issues
+and no open pull requests. [#128](https://git.uibcdf.org/MolI/sabueso/issues/128)
+tracks a saved 1TCD Tile that fails reconstruction under a different
+producer label. The impact on the Python tasks belongs to
+[#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
+
 The 2026-12-15 review found downstream confirmations for
 [5ZFX assembly scope](https://git.uibcdf.org/MolI/sabueso/issues/176)
 (`de3a0986`), [1MO0 construct spans](https://git.uibcdf.org/MolI/sabueso/issues/177)

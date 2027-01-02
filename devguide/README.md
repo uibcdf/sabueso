@@ -2,6 +2,9 @@
 
 [Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
 GitHub issue mappings and recovery status.
+The [January 1 audit](GLOBAL_AUDIT_20270101.md) compares the independent
+review inputs with a fresh Deck and records the producer mismatch in 1TCD.
+
 The [December 28 API review](GLOBAL_AUDIT_20261228.md) covers property
 discovery, compact protein tables and the checks for retained observations.
 The [small-molecule review](pending_proposals/compound_properties.md)
