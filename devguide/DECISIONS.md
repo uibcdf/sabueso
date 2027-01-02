@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Inspect captured assays across protein roles (2027-01-01)
+
+Use `saved_protein_assays@1` as a local projection of typed ligand
+profiles. Keep one row per measurement in original order. Validate
+the saved comparison against the original profiles before following
+a pointer. A selected provider reference can span roles only through
+a unique supported full chemical key. An exact endpoint identifies
+the scope of a comparison. Preserve distinct papers, experimental
+conditions, chemical contexts and the source of each quantity.
+
+Keep assay citations on the original protein pin. Retain site and
+identity support separately at profile level. Source overlap is
+evaluated within a protein. Preserve the denominator and distinguish
+unresolved forms, empty selections and missing support. The view
+uses the existing reading format.
+
 ## Read a reference position in either direction (2026-12-31)
 
 `protein_position@1` reads positions on an independently verified

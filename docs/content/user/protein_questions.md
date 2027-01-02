@@ -408,6 +408,69 @@ and an observation that could not be assigned to the reference
 (`unplaced_indices`). A missing overlap does not rule out a functional
 effect.
 
+## Which records support the same endpoint on two proteins?
+
+Use a typed reading with `ligand_profiles=True`. The [offline TIM example](../../../examples/user_journeys/paired_assays.py)
+supplies seven selected records. To inspect it from a source checkout,
+run the following from the repository root.
+
+```python
+from pathlib import Path
+
+from examples.user_journeys.paired_assays import capture
+
+initial, reading = capture(Path("temp_data"))
+rows = reading.assays(ligand_ref="chembl:CHEMBL258634", endpoint="IC50")
+print(rows)
+for row in rows:
+    print(row["role"], row["molecule_ref"], row["source_readout"])
+    print(row["assay_description"], row["activity_time_status"])
+    for citation in row["sources"]:
+        print(reading.source_assertion(citation)["id"])
+```
+
+One verified InChIKey connects the three tested records. The four
+TcTIM rows give 3.5 µM and cite PMIDs 20889239 and 35189560.
+The human TIM row gives 100 µM and cites PMID 23406473. Its tested
+record is `bindingdb:246596`. These are reported values. Check the
+assay design and construct before comparing activity. The ChEMBL
+description for CHEMBL1641188 mentions two hours. The retained
+activity has no structured time for that row.
+
+Each `measurement` retains the full item, including original units,
+limits, target and experiment. The two indices address the original
+profile and measurement within the indicated role. `other_role`
+contains pointers to the same form and endpoint in the other captured
+protein, before filtering. An empty list means no such measurement
+in that capture. `None` means the comparison is unavailable, for
+example when the form lacks a unique supported key.
+
+```python
+print(rows[-1]["other_role"])
+for scope in rows.explain()["inputs"]:
+    print(scope["role"], scope["measurements"], scope["candidates"], scope["matched"])
+    if scope["assay_context"]:
+        print(scope["assay_context"]["shared_values"])
+
+paper = reading.assays(ligand_ref="chembl:CHEMBL258634", pubmed=20889239)
+print(paper.summary())
+print(reading.assays(role="subject", endpoint="IC50", assay_description="after 2 hrs"))
+```
+
+The counts cover all retained measurements, those in the selected
+profiles and those matching all filters. The overlap check runs within
+each protein. A common PMID and value leave experimental independence
+unresolved. A supported PMID, exact variant label or literal description
+substring can narrow the selection. For a ligand with no measurements,
+inspect `matching_profiles` and `coverage`. GOL has site observations
+on both proteins in this example.
+
+For BTS, `reading.assays(ligand_ref="pdb.ligand:BTS")` retrieves
+the two IC50 records. Follow `sources` for the assay and
+`profile_sources` for the broader chemical and site support.
+The site observations belong to the ligand profile. Their presence
+alone cannot place the measured interaction at a particular site.
+
 ## Which assays can I inspect side by side?
 
 In a comparison with `ligand_profiles=True`, each verified form

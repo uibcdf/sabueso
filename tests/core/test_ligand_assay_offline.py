@@ -116,6 +116,35 @@ def test_the_two_projections_keep_all_assays_and_independent_origins(panel):
         assert kd["measurements"] == 1 and not kd["shared_values"]
 
 
+def test_saved_assays_preserve_time_and_publication_context(panel, tmp_path):
+    card, deck, _ = panel
+    reading = sab.KnowledgeQuery("P52270", aspects=["identity"]).capture(
+        card, ligand_deck=deck, ligand_profiles=True
+    )
+    store = sab.KnowledgeStore(tmp_path / "assays.sqlite")
+    saved = store.load_reading(reading.save(store, "tc"))
+    rows = saved.assays(endpoint="IC50")
+    original = sab.ligand_profile_table(
+        saved.get(ligand_profiles=True, output="both"), endpoint="IC50"
+    )
+    context = rows.explain()["inputs"][0]["assay_context"]
+    assert context == original.explain()["assay_context"]
+    assert context["activity_time_statuses"]["reported"] == 4
+    assert len(context["shared_values"]) == 17
+    assert len(rows) == len(original) == 38
+    for row, item in zip(rows, original, strict=True):
+        for field in (
+            "relationship_id",
+            "molecule_ref",
+            "relation",
+            "activity_time",
+            "pubmed",
+            "assay_description",
+            "source_assertion_ids",
+        ):
+            assert row[field] == item[field]
+
+
 def test_scope_and_unknown_identity(panel):
     _, _, reading = panel
     other = replace(

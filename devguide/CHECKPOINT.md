@@ -1,5 +1,27 @@
 # Sabueso — Checkpoint
 
+## Follow the assays of one chemical form across proteins (2027-01-01)
+
+The [paired assay example](../examples/user_journeys/paired_assays.py)
+reopens two TIM readings before and after acquiring seven identifiers.
+The initial ChEMBL selection gives two IC50 records. With support for
+the full key `XXKKENPLAPXKFL-UHFFFAOYSA-N`, each of three provider
+references selects the same five IC50 rows across both proteins.
+
+| Protein | Records | Reported values | PMIDs | Assay descriptions |
+| --- | ---: | --- | --- | ---: |
+| P52270 | 4 | 3.5 µM | 20889239, 35189560 | 2 |
+| P60174 | 1 | 100 µM | 23406473 | 0 |
+
+The two TcTIM papers each have one ChEMBL and one BindingDB row.
+Their experimental independence remains unresolved. CHEMBL1641188
+describes two hours in text. The corresponding structured time is
+missing. The two inhibition percentages remain separate. The control
+also distinguishes the BTS site in 1SUX from the two measurements
+and the GOL profiles with sites only. The [regression](../tests/core/test_reading_assays_offline.py)
+checks all 533 measurement pointers and their item citations.
+The independent interpretation review remains pending.
+
 ## From a reference position to each observed copy (2026-12-31)
 
 The [offline 1TCD example](../examples/user_journeys/protein_positions.py)

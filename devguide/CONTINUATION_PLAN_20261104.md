@@ -2,10 +2,21 @@
 
 ## Current priorities
 
-Updated 2026-12-31. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2027-01-01. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
+
+### Review the measured interaction on each protein
+
+The [paired assay check](CHECKPOINT.md#follow-the-assays-of-one-chemical-form-across-proteins-2027-01-01)
+now follows a provider record through both roles. Under
+[#23](https://git.uibcdf.org/MolI/sabueso/issues/23) observe whether a
+reader can recover the original assay text, distinguish a repeated
+paper from independent support and explain the missing conditions.
+Under [#9](https://git.uibcdf.org/MolI/sabueso/issues/9) check the
+measurement indices after reopening each revision. Keep the existing
+unaided tasks for the independent review.
 
 ### Review the two directions of a residue lookup
 

@@ -1,5 +1,22 @@
 # Sabueso — Tests and Quality Gates
 
+## Trace each assay across a saved protein comparison
+
+Run the [saved assay checks](../tests/core/test_reading_assays_offline.py)
+with protein readings, ligand extension, profiles, assay review, table
+display and argument contracts. Check direct citations, original units,
+supported PMIDs, missing conditions, rejected pointer changes and the
+difference between an empty selection and a profile with sites only.
+
+```bash
+python -m examples.user_journeys.paired_assays
+```
+
+The [offline example](../examples/user_journeys/paired_assays.py)
+blocks sockets and reopens two revisions. Verify the four TcTIM IC50
+rows and one human TIM row against the [checkpoint](CHECKPOINT.md#follow-the-assays-of-one-chemical-form-across-proteins-2027-01-01).
+Check the separate BTS site support and recover each original assay.
+
 ## Read a protein position and verify the local copy
 
 Run [position controls](../tests/core/test_protein_positions_offline.py)

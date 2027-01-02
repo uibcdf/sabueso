@@ -42,6 +42,18 @@ BRENDA and SABIO-RK clients as the Card route.
 denominators and changed provider references by role. Save both
 revisions for later review. Only typed readings support this workflow.
 
+## Inspect assays across saved protein roles
+
+Use `reading.assays(ligand_ref=..., endpoint=...)` on a typed
+`ligand_profiles` capture. See the [TIM walkthrough](../docs/content/user/protein_questions.md#which-records-support-the-same-endpoint-on-two-proteins).
+The default includes all captured roles. Each row carries its original
+measurement, direct citations and separate profile support. Follow
+`other_role` into the opposite role by profile and measurement index.
+The full key and endpoint establish the scope of each pointer.
+`rows.explain()["inputs"]` reports counts and possible source overlap
+within each protein. Use `reading.source_assertion(citation)` to
+read a retained statement.
+
 ## Inspect one protein position on each copy
 
 Use `card.proteins.at_positions(positions)`, the corresponding Deck

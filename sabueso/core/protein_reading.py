@@ -109,6 +109,29 @@ def _summary(answer):
     return summary
 
 
+def _compare_ligands(answers):
+    profiles = {
+        role: _profile_index(answers[role]["ligand_profiles"]["value"] or [])
+        for role in ROLES
+    }
+    anchors = sorted(set(profiles["subject"][0]) | set(profiles["comparator"][0]))
+    ligands = {
+        "basis": "source_backed_exact_inchikey",
+        "profiles": [
+            {
+                "anchor": key,
+                **{role: profiles[role][0].get(key, []) for role in ROLES},
+            }
+            for key in anchors
+        ],
+        "unresolved": {role: profiles[role][1] for role in ROLES},
+        "assay_scope": "reported_endpoint_only",
+    }
+    for pair in ligands["profiles"]:
+        pair.update(_assay_pairs(answers, pair))
+    return ligands
+
+
 def _comparison(cards, query, answers, mapping):
     """Index the two original answer axes. Absence on one side stays scoped to its capture."""
     diff = cards[0].compare_knowledge(
@@ -124,25 +147,7 @@ def _comparison(cards, query, answers, mapping):
         "position_pairs": None,
     }
     if "ligand_profiles" in answers["subject"]:
-        profiles = {
-            role: _profile_index(answers[role]["ligand_profiles"]["value"] or [])
-            for role in ROLES
-        }
-        anchors = sorted(set(profiles["subject"][0]) | set(profiles["comparator"][0]))
-        result["ligands"] = {
-            "basis": "source_backed_exact_inchikey",
-            "profiles": [
-                {
-                    "anchor": key,
-                    **{role: profiles[role][0].get(key, []) for role in ROLES},
-                }
-                for key in anchors
-            ],
-            "unresolved": {role: profiles[role][1] for role in ROLES},
-            "assay_scope": "reported_endpoint_only",
-        }
-        for pair in result["ligands"]["profiles"]:
-            pair.update(_assay_pairs(answers, pair))
+        result["ligands"] = _compare_ligands(answers)
     if mapping is not None:
         if None in diff["residue_map"]["sequence_lengths"]:
             raise ArgumentError("A positional comparison requires both sequence axes.")
@@ -484,6 +489,35 @@ class ProteinReading:
         data = self._deck.meta
         return tuple(
             Tile.from_dict(data["tiles"][pin]) for pin in data["related_tiles"]
+        )
+
+    def assays(
+        self,
+        *,
+        role=None,
+        ligand_ref=None,
+        endpoint=None,
+        pubmed=None,
+        assay_description=None,
+        assay_variant=None,
+    ):
+        """Inspect individual measurements from captured ligand profiles.
+
+        Omit role to inspect all captured proteins. A ligand reference selects
+        its entire profile, including other tested records of the verified form.
+        Check the original measurement, sources and other_role pointers in each
+        row. Use explain() for coverage and source overlap within each protein.
+        """
+        from .reading_assays import assays
+
+        return assays(
+            self,
+            role=role,
+            ligand_ref=ligand_ref,
+            endpoint=endpoint,
+            pubmed=pubmed,
+            assay_description=assay_description,
+            assay_variant=assay_variant,
         )
 
     def at_positions(self, positions, *, role="subject"):

@@ -47,6 +47,14 @@ and a recorded one-to-one map. Validate the two retained descriptions
 of that map against the original sequence lengths and role identifiers
 before pairing or extending ligand support.
 
+On a typed capture with `ligand_profiles`, `reading.assays()` accepts
+the optional exact `role`, a profile `ligand_ref` and the measurement
+table's `endpoint` vocabulary. Use the same `pubmed`, `assay_description`
+and `assay_variant` rules as in `review_assays`. Omitted role means
+all captured roles. A record can follow a unique supported full key
+across roles. Filters apply to individual rows. Other-role pointers
+refer to the original capture before filtering.
+
 A typed reading with `ligand_profiles` accepts an optional `role` on
 `plan_ligand_deck`. Omission selects all captured roles. The
 `ligand_scope` choices are `tested_and_sites` (default), `tested`,

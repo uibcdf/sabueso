@@ -29,9 +29,9 @@ def refuse(argument: str, value: Any, caller: str | None, reason: str) -> Argume
 
 def is_profile_table(caller, view):
     """Scope the broader ligand vocabulary to projections of ligand_profiles."""
-    return (caller and caller.endswith(".ligand_profile_table")) or (
-        caller == "sabueso.core.card.table" and view == "ligand_profiles"
-    )
+    return (
+        caller and caller.endswith((".ligand_profile_table", ".reading_assays"))
+    ) or (caller == "sabueso.core.card.table" and view == "ligand_profiles")
 
 
 def detailed_reading(argument, reading, caller, name, *rules):

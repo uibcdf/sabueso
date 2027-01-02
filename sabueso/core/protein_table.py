@@ -12,6 +12,22 @@ RULE = "protein_table_selection@1"
 
 # These are display preferences. Projectors still own every full row.
 _COLUMNS = {
+    "saved_assays": (
+        "role",
+        "molecule_ref",
+        "source",
+        "type",
+        "relation",
+        "normalized",
+        "normalized_upper",
+        "result_status",
+        "pubmed",
+        "pubmed_supported",
+        "assay",
+        "assay_variant",
+        "site_status",
+        "other_count",
+    ),
     "protein_positions": (
         "reference",
         "reference_position",
@@ -143,7 +159,7 @@ def _columns(name, rows):
         if all(row["input_index"] == row["molecule_index"] for row in rows):
             fields.remove("input_index")
     if (
-        name != "protein_positions"
+        name not in ("protein_positions", "saved_assays")
         and len({row.get("protein_ref") for row in rows}) > 1
     ):
         fields.insert(0, "protein_ref")
@@ -274,6 +290,9 @@ class ProteinTable(list[dict]):
             r.get("site_count", 0) > 1 for r in preview
         ):
             help_text += "\nsite_count is the number of source observations. Check card.site_table() for contacts."
+        if name == "saved_assays":
+            help_text += "\nSites belong to the ligand profile. Other counts cover the same form and endpoint in the other role."
+            help_text += "\nRead each measurement and its sources in rows[i]."
         if name == "protein_positions":
             if any(row.get("captured_groups") is not None for row in self):
                 help_text += "\nRecorded group indices belong to the original model. Only captured groups are available."
