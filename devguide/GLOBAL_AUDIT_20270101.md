@@ -31,10 +31,10 @@ Run this from the checkout in the development environment. The code uses
 the retained inputs, including the original coordinate file.
 
 ```python
-from pathlib import Path
+from devtools.verify_shared_data import shared_data_root
 from examples.researcher_review.start import load_inputs
 
-folder = Path("local_data/validation/python-review-2026-12-30")
+folder = shared_data_root() / "validation/python-review-2026-12-30"
 tc, human, ligands, deposit, model, molsys = load_inputs(folder)
 query = deposit.query(molecular_system=molsys, coordinate_source=model)
 rows = query.proteins.at_positions("active")

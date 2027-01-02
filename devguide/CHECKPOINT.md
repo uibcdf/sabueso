@@ -54,9 +54,10 @@ records the input and coordinate basis.
 
 ### Shared data at the pause
 
-Ixtlilton uses `/fast_data_2/MolI/sabueso/local_data` via the ignored
-`local_data` link. The [inventory](README.md#shared-development-data)
-pins 27 bundles and 2,994 payload files. The new closeout bundle contains
+Ixtlilton uses `/fast_data_2/MolI/sabueso/local_data` directly. Set
+`SABUESO_DATA_ROOT` to the site's Sabueso data path on another host.
+The [inventory](README.md#shared-development-data) pins 28 bundles and
+3,053 payload files. The closeout bundle contains
 the unique December Explorer receipts, workspaces, historical candidate
 material and a verified incremental Git bundle for the earlier assay
 variant. Its `references.tsv` maps 55 former paths to existing shared
@@ -65,16 +66,22 @@ of the 0.17.0 source tree, temporary environments and generated caches
 were removed. Use the shared paths to find the original records.
 
 The [fixture check](sources/FIXTURE_DELIVERY.md) covers 242 tracked inputs.
-The remaining local files are the ignored link and the generated
-`sabueso/_version.py` fallback. For frontend development, restore the
-[locked dependencies](../frontend/explorer/README.md) with `npm ci`
-in `frontend/explorer`.
 The 37 protected originals are absent from their declared paths. Full
-native qualification requires authorized recovery. The historical
-`validation/pdb-entity-deck.wSO9Ks` scratch directory has 57 regular files
-and 424 dangling links outside the registered payloads. Review its files
-against their receipts before retirement under
-[#155](https://git.uibcdf.org/MolI/sabueso/issues/155).
+native qualification requires authorized recovery.
+
+The January 2 cleanup removed the checkout link and the generated
+`sabueso/_version.py` fallback. The editable installation supplies the
+distribution version. For frontend development, restore the
+[locked dependencies](../frontend/explorer/README.md) with `npm ci`
+in `frontend/explorer`. Remove generated outputs at closeout.
+
+Under [#155](https://git.uibcdf.org/MolI/sabueso/issues/155), the stopped
+December 6 run now lives in `validation/pdb-entity-deck-2026-12-06`.
+All 57 original files matched the previous scratch tree byte for byte.
+The inventory `links.tsv` preserves the 434 temporary link targets,
+including 424 dangling links, as text. The old tree was retired. Its
+resource report records a stop after 900 seconds on a modified tree based
+on `5dbc8037`. It records an interrupted run, with no passing result.
 
 ### When development resumes
 
@@ -1815,7 +1822,7 @@ Run the [offline controls](../devtools/qualify_q_biolip.py) using the
 [shared inputs](README.md#shared-development-data) from the checkout root.
 
 ```bash
-d=local_data/validation/q-biolip-2026-12-14
+d="$SABUESO_DATA_ROOT/validation/q-biolip-2026-12-14"
 (cd "$d" && sha256sum -c SHA256SUMS)
 python devtools/qualify_q_biolip.py "$d"
 ```
@@ -1839,7 +1846,7 @@ Run the [offline comparison](../devtools/compare_1sux_sites.py) from
 the checkout root with the [shared data](README.md#shared-development-data).
 
 ```bash
-python devtools/compare_1sux_sites.py local_data/validation/road-1sux-2026-12-14
+python devtools/compare_1sux_sites.py "$SABUESO_DATA_ROOT/validation/road-1sux-2026-12-14"
 ```
 
 The output matches `comparison.json` byte for byte. PDBe bm8 and ROAD
@@ -1864,7 +1871,7 @@ Only reference 749118 also links to enzyme 294748. Keep that intersection
 separate from assay-specific citations and chemical identity links.
 
 The [shared bundle](README.md#shared-development-data) at
-`local_data/validation/tctim-brenda-2026-12-14` contains the updated
+`validation/tctim-brenda-2026-12-14` in the shared data root contains the updated
 HTML, `tctim_modulators.tsv` and an independent UniProt/BRENDA archive.
 The assay and site TSV still matches the earlier file byte for byte.
 Chrome opened the four roles and retained one Kd match in 262 entries.
@@ -1888,7 +1895,7 @@ agree. The mixed input exposed 16 BindingDB identifiers being sent to
 ChEMBL by `ligand_deck`. The client now receives only ChEMBL identifiers.
 
 The [shared data](README.md#shared-development-data) path
-`local_data/validation/tctim-ligands-2026-12-14` contains the offline
+`validation/tctim-ligands-2026-12-14` in the shared data root contains the offline
 HTML and TSV plus a separate online RetrievalArchive and replay instructions.
 The SHA-256 of `SHA256SUMS` is
 `f22b3fed90ebe07ec63d957423e4189e3703c7f5fa1d9fd010b5dbf15993d3f5`.
@@ -1975,11 +1982,12 @@ with the following calls.
 from pathlib import Path
 
 import sabueso as sab
+from devtools.verify_shared_data import shared_data_root
 from sabueso.mappings import eppic as mapping
 from sabueso.tools.db import eppic, pdbe_pisa, rcsb
 
 client = eppic.FixtureEPPICClient(
-    "local_data/sources/eppic-1tcd-2026-12-14", retrieved_at="2026-12-14"
+    shared_data_root() / "sources/eppic-1tcd-2026-12-14", retrieved_at="2026-12-14"
 )
 entry = sab.get_tile(
     "1TCD",
@@ -2022,7 +2030,8 @@ separate sequences manifest in [shared data](README.md#shared-development-data).
 sequences = eppic.get_sequences(
     "1TCD",
     client=eppic.FixtureEPPICClient(
-        "local_data/sources/eppic-sequences-1tcd-2026-12-14", retrieved_at="2026-12-14"
+        shared_data_root() / "sources/eppic-sequences-1tcd-2026-12-14",
+        retrieved_at="2026-12-14",
     ),
 )
 card = sab.create_protein_card("P52270", data_dir=Path("temp_data"))

@@ -56,7 +56,7 @@ end at `MediumSurfaceArea`. The 864 observations also have `Name` and
 more specific group `(TIM);(TIM)`.
 
 ```bash
-python devtools/qualify_protcid.py local_data/sources/protcid-tim-2026-12-31/tim.txt.gz
+python devtools/qualify_protcid.py "$SABUESO_DATA_ROOT/sources/protcid-tim-2026-12-31/tim.txt.gz"
 ```
 
 Under `protcid_tim_recurrence@1`, count distinct `PdbID` and `CfGroupID`
@@ -121,7 +121,7 @@ without network access. The [check](../../devtools/qualify_ppi3d.py)
 rejects changed input hashes before interpretation.
 
 ```bash
-python devtools/qualify_ppi3d.py local_data/sources/ppi3d-1tcd-2026-12-15
+python devtools/qualify_ppi3d.py "$SABUESO_DATA_ROOT/sources/ppi3d-1tcd-2026-12-15"
 ```
 
 ## Receiving criteria

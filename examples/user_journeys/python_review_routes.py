@@ -11,7 +11,6 @@ import molsysmt as msm
 
 import sabueso as sab
 
-KIT = Path("local_data/validation/python-review-2026-12-30")
 BTS = "pdb.ligand:BTS"
 
 
@@ -139,5 +138,10 @@ if __name__ == "__main__":
         if len(sys.argv) == 3:
             reopen(Path(sys.argv[1]), sys.argv[2])
         else:
+            if __package__ is None:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+            from devtools.verify_shared_data import shared_data_root
+
+            kit = shared_data_root() / "validation/python-review-2026-12-30"
             with TemporaryDirectory() as directory:
-                run(KIT, Path(directory))
+                run(kit, Path(directory))

@@ -9,7 +9,7 @@ and builds a TcTIM ligand Deck. Sabueso [#19](https://git.uibcdf.org/MolI/sabues
 
 ```bash
 python devtools/verify_shared_data.py
-python examples/user_journeys/egfr_bindingdb.py
+python -m examples.user_journeys.egfr_bindingdb
 ```
 
 ## Scope and cost

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import ackredit
 
 import sabueso as sab
+from devtools.verify_shared_data import shared_data_root
 
 from .ttr_ligands import LIGAND, focused
 
@@ -138,7 +139,7 @@ if __name__ == "__main__":
         path = Path(folder)
         archive = sab.RetrievalArchive(
             copyfile(
-                "local_data/sources/ttr-ligands-2026-12-29/ttr.sqlite",
+                shared_data_root() / "sources/ttr-ligands-2026-12-29/ttr.sqlite",
                 path / "input.sqlite",
             )
         )

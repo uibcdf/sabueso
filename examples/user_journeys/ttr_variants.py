@@ -9,10 +9,11 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import sabueso as sab
+from devtools.verify_shared_data import shared_data_root
 
 from .ttr_ligands import LIGAND, focused
 
-ARCHIVE = Path("local_data/sources/ttr-ligands-2026-12-29/ttr.sqlite")
+ARCHIVE = shared_data_root() / "sources/ttr-ligands-2026-12-29/ttr.sqlite"
 DIGEST = "653b3410330ab5b54e60cdf6a36bea47de1a0239d9fb5b14f7f865971340c10a"
 
 

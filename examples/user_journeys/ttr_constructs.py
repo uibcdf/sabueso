@@ -8,11 +8,12 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import sabueso as sab
+from devtools.verify_shared_data import shared_data_root
 from sabueso.tools.db.rcsb import OnlineRCSBClient
 
 from .ttr_variants import LIGAND, capture
 
-ENTRY = Path("local_data/sources/ttr-3tct-2027-01-02/entry.sqlite")
+ENTRY = shared_data_root() / "sources/ttr-3tct-2027-01-02/entry.sqlite"
 DIGEST = "34bfad159dff6a28f67ab2fbcae4656c04aaa7db2a488d9eddf679fdbfacede9"
 
 

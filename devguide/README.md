@@ -85,14 +85,16 @@ through `moli-users`. Use setgid directories and `umask 0007` when depositing
 files for the team. [MolI site profile](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/devguide/entornos/uibcdf/README.md#datos-de-desarrollo-compartidos) ·
 [Infrastructure #2](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/2)
 
-Pass the shared data path directly to development tools. When a tool expects
-`local_data` in the checkout, create an ignored local symlink using the root
-from the host's site profile.
+Use the shared path directly. The [development tools](../devtools/verify_shared_data.py)
+and the Python examples accept `SABUESO_DATA_ROOT` as the full path to
+Sabueso's data directory. An existing checkout-local data directory
+remains a fallback for earlier installations. With neither override,
+the tools use Ixtlilton's path. A new checkout needs no local link.
+The `--data-root` argument takes precedence where available.
 
 ```bash
-data_root=/fast_data_2/MolI
-shared_data="$data_root/sabueso/local_data"
-test -d "$shared_data" && ln -sT -- "$shared_data" local_data
+export SABUESO_DATA_ROOT=/fast_data_2/MolI/sabueso/local_data
+python devtools/verify_shared_data.py
 ```
 
 Pass saved workspaces to Explorer with `--reading`, Deck files with
@@ -133,11 +135,12 @@ file. The listed digests pin the contents used for those checkpoints.
 | `validation/0.16.0-linux-2026-12-02` | Linux source-tag qualification, Receptor streams and selectors, workspace recovery receipts, and the internal diagnostic wheel and preliminary Linux Conda artifact. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) | 87,225,690 | `61e826c66aa7871fa12870ac8e9b982d0da608e95910046b1031b6ccc4b08df7` |
 | `validation/0.17.0-linux-2026-12-04` | Linux source-tag qualification with exact-source Receptor streams, selectors, and Qt publication, reference and announcement receipts. [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 17,770,932 | `512b3371cddaa4cb22dc71a54a661979c177ad723a74ed6e9484920574363aac` |
 | `validation/closeout-2027-01-02` | December Explorer receipts, preserved workspaces, earlier assay variant and migration records. Sabueso [#155](https://git.uibcdf.org/MolI/sabueso/issues/155). Review when replacing the Explorer controls or reconciling the source milestones. | 68,785,852 | `13bccc2b6c978a3cbdd78e82017f81167add6adfccf3e2eaf2235eaa88d49cc5` |
+| `validation/pdb-entity-deck-2026-12-06` | Stopped PDB entity Deck run, 57 original files, link inventory and scope note. Sabueso [#155](https://git.uibcdf.org/MolI/sabueso/issues/155) and [#156](https://git.uibcdf.org/MolI/sabueso/issues/156). Review before candidate qualification. | 79,856,309 | `c0d61ce9ed53b48327baf1d1c326d07f2d9241e0e6f976d070dfe9ebb03d2fea` |
 
 The [January 2 closeout](CHECKPOINT.md#shared-data-at-the-pause) consolidates
 the remaining local validation material. The bundle's `references.tsv`
 locates already shared copies and links. For the historic assay variant,
-run `git bundle verify local_data/validation/closeout-2027-01-02/history/assay.bundle`
+run `git bundle verify "$SABUESO_DATA_ROOT/validation/closeout-2027-01-02/history/assay.bundle"`
 from a checkout containing `4043ff26`. Use the tagged source for a new
 working tree. Historical scripts may contain paths from the original host.
 
@@ -151,7 +154,7 @@ from the checkout, verify the 0.17.0 workspaces as follows.
 ```bash
 (
   set -eu
-  bundle=local_data/explorer/researcher-workflows-0.17.0
+  bundle="$SABUESO_DATA_ROOT/explorer/researcher-workflows-0.17.0"
   manifest=877a0fcec771df34bc3913982022a3017a99ea377002508203bd05984e19aaf5
   printf '%s  %s\n' "$manifest" "$bundle/SHA256SUMS" | sha256sum --check
   cd "$bundle"

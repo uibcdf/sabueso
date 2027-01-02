@@ -1,6 +1,7 @@
 """Replay two independent target selections and the exact ChEMBL form across targets."""
 
 import socket
+import sys
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
@@ -69,7 +70,11 @@ def check(path):
 
 
 if __name__ == "__main__":
-    source = Path("local_data/sources/tctim-assays-2026-12-31/scope.sqlite")
+    if __package__ is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from devtools.verify_shared_data import shared_data_root
+
+    source = shared_data_root() / "sources/tctim-assays-2026-12-31/scope.sqlite"
     with TemporaryDirectory() as folder:
         archive = copyfile(source, Path(folder) / "scope.sqlite")
         if (

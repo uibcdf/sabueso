@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 import sabueso as sab
+from devtools.verify_shared_data import shared_data_root
 from examples.researcher_review.start import load_inputs
 from sabueso.core.errors import ArgumentError
 from sabueso.core.tile import Tile
@@ -12,7 +13,7 @@ from sabueso.tools.db import pdb_ccd, rcsb, uniprot
 
 DATA = Path("temp_data")
 MODELS = DATA / "rcsb_structural_context"
-KIT = Path("local_data/validation/python-review-2026-12-30")
+KIT = shared_data_root() / "validation/python-review-2026-12-30"
 GROUPS = [92, 164, 341, 413]
 
 

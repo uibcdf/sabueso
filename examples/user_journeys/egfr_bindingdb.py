@@ -1,5 +1,6 @@
 """Check selective acquisition and local BindingDB replay using the shared inputs."""
 
+import sys
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -12,7 +13,13 @@ from sabueso.resolver import EntityResolver, FixtureUniProtClient
 from sabueso.tools.db import bindingdb, unichem
 from sabueso.tools.db.bindingdb_mirror import MirrorBindingDBClient
 
-BASE = Path("local_data/sources/bindingdb-egfr-2026-12-31")
+if __package__ is None:
+    # The documented script invocation starts with only this folder on sys.path.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from devtools.verify_shared_data import shared_data_root
+
+BASE = shared_data_root() / "sources/bindingdb-egfr-2026-12-31"
 OPTIONS = {"ligand_ref": "bindingdb:50029668", "endpoint": "IC50"}
 
 

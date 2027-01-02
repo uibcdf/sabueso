@@ -14,7 +14,7 @@ from the checkout root in `MolI_dev@3.14`.
 
 ```bash
 python devtools/verify_shared_data.py
-python examples/user_journeys/ttr_ligands.py local_data/sources/ttr-ligands-2026-12-29/ttr.sqlite
+python examples/user_journeys/ttr_ligands.py "$SABUESO_DATA_ROOT/sources/ttr-ligands-2026-12-29/ttr.sqlite"
 ```
 
 The [example](../examples/user_journeys/ttr_ligands.py) replays a copy

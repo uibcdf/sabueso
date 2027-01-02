@@ -9,6 +9,7 @@ import sabueso as sab
 from sabueso.tools.db import eppic, pdbe_pisa, rcsb
 
 from .qualify_protcid import qualify
+from .verify_shared_data import shared_data_root
 
 
 def review(data, sources):
@@ -57,7 +58,7 @@ if __name__ == "__main__":
     with patch.object(
         socket.socket, "connect", side_effect=AssertionError("unexpected network")
     ):
-        reading, recurrence = review(Path("temp_data"), Path("local_data/sources"))
+        reading, recurrence = review(Path("temp_data"), shared_data_root() / "sources")
     print(
         json.dumps(
             {

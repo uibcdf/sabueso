@@ -9,9 +9,9 @@ import tempfile
 from pathlib import Path
 
 if __package__:
-    from .verify_shared_data import verify
+    from .verify_shared_data import shared_data_root, verify
 else:
-    from verify_shared_data import verify
+    from verify_shared_data import shared_data_root, verify
 
 BUNDLE = "visual-receiving-2026-12-01"
 MANIFEST = "c498eceb8e4cce44e277e873a258e7df0124f646619eac79071580623ed02290"
@@ -84,7 +84,7 @@ def main():
     parser.add_argument(
         "--data-root",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "local_data",
+        default=shared_data_root(),
     )
     parser.add_argument(
         "--check",

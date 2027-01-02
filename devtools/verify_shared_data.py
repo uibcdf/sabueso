@@ -2,10 +2,21 @@
 
 import argparse
 import hashlib
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def shared_data_root():
+    """Use the configured site root, an existing local copy or Ixtlilton's mount."""
+    if configured := os.environ.get("SABUESO_DATA_ROOT"):
+        return Path(configured)
+    local = ROOT / "local_data"
+    if local.is_dir():
+        return local
+    return Path("/fast_data_2/MolI/sabueso/local_data")
 
 
 def verify(bundle, expected):
@@ -67,7 +78,7 @@ def inventory():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-root", type=Path, default=ROOT / "local_data")
+    parser.add_argument("--data-root", type=Path, default=shared_data_root())
     args = parser.parse_args()
     entries = inventory()
     root = args.data_root.resolve()
