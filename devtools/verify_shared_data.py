@@ -10,15 +10,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def verify(bundle, expected):
     bundle = bundle.resolve()
-    manifest = (bundle / "SHA256SUMS").read_bytes()
+    index = bundle / "SHA256SUMS"
+    if index.is_symlink():
+        raise ValueError(f"Unexpected manifest link for {bundle.name}")
+    manifest = index.read_bytes()
     if hashlib.sha256(manifest).hexdigest() != expected:
         raise ValueError(f"Unexpected manifest for {bundle.name}")
     seen = set()
     size = 0
     for line in manifest.decode().splitlines():
         digest, relative = line.split("  ", 1)
-        path = (bundle / relative).resolve()
-        if not path.is_relative_to(bundle) or path in seen:
+        member = Path(relative)
+        path = (bundle / member).resolve()
+        if (
+            member.is_absolute()
+            or ".." in member.parts
+            or not path.is_relative_to(bundle)
+            or path == index
+            or path in seen
+        ):
             raise ValueError(f"Invalid payload path {relative}")
         seen.add(path)
         checksum = hashlib.sha256()
@@ -60,9 +70,13 @@ def main():
     parser.add_argument("--data-root", type=Path, default=ROOT / "local_data")
     args = parser.parse_args()
     entries = inventory()
+    root = args.data_root.resolve()
     files = 0
     for name, (digest, size) in entries.items():
-        count, actual = verify(args.data_root / name, digest)
+        bundle = (root / name).resolve()
+        if not bundle.is_relative_to(root):
+            raise ValueError(f"Bundle outside the shared data root: {name}")
+        count, actual = verify(bundle, digest)
         if actual != size:
             raise ValueError(f"{name} has {actual} payload bytes, expected {size}")
         files += count

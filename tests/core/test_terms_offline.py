@@ -209,6 +209,49 @@ def _tctim(**options):
     return card
 
 
+def test_holds_back_a_per_record_source_if_no_depositor_is_admissible(monkeypatch):
+    terms = dict(source_terms())
+    terms["ChEMBL"] = {"licence": "CC-BY-NC-4.0"}
+    terms["PubChem BioAssay"] = {
+        **terms["PubChem BioAssay"],
+        "depositors": {"ChEMBL": "ChEMBL"},
+    }
+    monkeypatch.setattr(terms_module, "source_terms", lambda: terms)
+    profile = terms_module.TermsProfile("commercial")
+    assert not profile.admits("PubChem BioAssay")
+    assert profile.record()["excluded"] == [
+        {"source": "PubChem BioAssay", "reason": "no_admissible_depositor"}
+    ]
+    assert terms_module.TermsProfile("non_commercial").admits("PubChem BioAssay")
+
+
+def test_derived_relationship_terms_require_both_sources(monkeypatch):
+    from sabueso.core.relationship_store import make_derivation, make_relationship
+    from sabueso.core.source_assertion_store import make_source_assertion
+
+    terms = {**source_terms(), "Restricted": {"licence": "CC-BY-NC-4.0"}}
+    monkeypatch.setattr(terms_module, "source_terms", lambda: terms)
+    card = Card(meta={"card_id": "sabueso:protein:test:synthetic"})
+    keys = [
+        card.source_assertion_store.add(
+            make_source_assertion("test", "value", name, "1", "fixture")
+        )
+        for name in ("UniProt", "Restricted")
+    ]
+    rel = make_relationship(
+        "uniprot:P52270",
+        "has_structure",
+        "pdb:1TCD",
+        derivation=make_derivation("synthetic@1", inputs=keys),
+    )
+    card.relationship_store.add(rel)
+    report = card.terms("commercial_product")
+    (lost,) = report["cards"][0]["lost"]
+    assert lost["id"] == rel["id"]
+    assert lost["verdicts"] == {"UniProt": "allowed", "Restricted": "restricted"}
+    assert card.terms("academic_publication")["cards"][0]["status"] == "complete"
+
+
 @pytest.mark.parametrize("profile", ["commercial", "non_commercial"])
 def test_a_profile_keeps_the_records_whose_terms_allow_its_use(profile):
     card = _tctim(terms=profile)

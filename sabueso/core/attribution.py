@@ -156,7 +156,7 @@ def _support(packet, roles):
                 "card_ref": card_ref,
                 "source_assertion_ref": item["source_assertion_ref"],
                 "retrieved_at": assertion.get("retrieved_at"),
-                "acquisition": assertion.get("acquisition"),
+                "acquisition": deepcopy(assertion.get("acquisition")),
             }
             resources[identifier]["uses"].append(usage)
             if assertion.get("field_path") == "literature.article_metadata":

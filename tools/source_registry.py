@@ -377,7 +377,11 @@ def problems(data: Dict[str, Any]) -> List[str]:
         if r.get("via") and by_id.get(r["via"], {}).get("status") != "in_use":
             out.append(f"{rid}: via {r['via']!r} is not an in_use resource")
         for module in r.get("module") or []:
-            if importlib.util.find_spec(module) is None:
+            try:
+                spec = importlib.util.find_spec(module)
+            except ModuleNotFoundError:
+                spec = None
+            if spec is None:
                 out.append(f"{rid}: module {module} does not exist")
         if (
             r.get("status") == "in_use"
@@ -411,7 +415,7 @@ def problems(data: Dict[str, Any]) -> List[str]:
             limit = r["limit"] or {}
             if set(limit) != {"constant", "of"}:
                 out.append(f"{rid}: limit states its constant and what it counts (of)")
-            elif not isinstance(_constant(limit["constant"]), int):
+            elif type(_constant(limit["constant"])) is not int:
                 out.append(f"{rid}: limit constant {limit['constant']} is not an int")
     # Every source module is registered as in use.
     try:

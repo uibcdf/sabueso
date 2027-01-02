@@ -60,6 +60,29 @@ def _references(node: Any) -> tuple[set[str], set[str]]:
     return assertions, relationships
 
 
+def _requirements(rel, relationships, sources):
+    """Keep each required input distinct from alternatives that support one input."""
+    direct = set(rel.get("source_assertion_ids") or [])
+    requirements = [sources(direct)] if direct else []
+    if rel.get("derivation"):
+        inputs, dependencies = _references(
+            {
+                "qualifiers": rel.get("qualifiers"),
+                "derivation": rel["derivation"],
+                "derivation_applications": rel.get("derivation_applications", []),
+            }
+        )
+        covered = set(direct)
+        for dependency in sorted(dependencies):
+            support = set(
+                relationships.get(dependency, {}).get("source_assertion_ids") or []
+            )
+            requirements.append(sources(support))
+            covered.update(support)
+        requirements.extend(sources([i]) for i in sorted(inputs - covered))
+    return requirements
+
+
 def _items(card: Any, facts: dict, role: str, conflicts: list) -> list[dict]:
     """The statements named by views, plus stored relationship dependencies.
 
@@ -149,24 +172,7 @@ def _items(card: Any, facts: dict, role: str, conflicts: list) -> list[dict]:
         if sa.get("field_path") == "literature.article_metadata":
             item["article_terms"] = article_terms(sa["asserted_value"])
     for identifier, rel in sorted(relationships.items()):
-        direct = set(rel.get("source_assertion_ids") or [])
-        requirements = [sources(direct)] if direct else []
-        if rel.get("derivation"):
-            inputs, dependencies = _references(
-                {
-                    "qualifiers": rel.get("qualifiers"),
-                    "derivation": rel["derivation"],
-                    "derivation_applications": rel.get("derivation_applications", []),
-                }
-            )
-            covered = set(direct)
-            for dependency in sorted(dependencies):
-                support = set(
-                    relationships[dependency].get("source_assertion_ids") or []
-                )
-                requirements.append(sources(support))
-                covered.update(support)
-            requirements.extend(sources([i]) for i in sorted(inputs - covered))
+        requirements = _requirements(rel, relationships, sources)
         items.append(
             {
                 "kind": "relationship",

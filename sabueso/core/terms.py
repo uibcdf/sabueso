@@ -346,22 +346,27 @@ def _items(card: Any) -> List[Dict[str, Any]]:
                     "sources": sources(node["source_assertion_ids"]),
                 }
             )
-    for rel in card.relationships():
+    from .packet_terms import _requirements
+
+    relationships = {rel["id"]: rel for rel in card.relationships()}
+    for rel in relationships.values():
         ids = rel.get("source_assertion_ids") or []
         # A record whose terms are its depositor's is judged by them (#94).
         depositor = ((rel.get("qualifiers") or {}).get("assay") or {}).get("depositor")
-        items.append(
-            {
-                "kind": "relationship",
-                "id": rel.get("id"),
-                "predicate": rel.get("predicate"),
-                "object_ref": rel.get("object_ref"),
-                "sources": sorted({record_label(n, depositor) for n in sources(ids)})
-                if ids
-                else [],
-                **({"derived": True} if not ids and rel.get("derivation") else {}),
-            }
-        )
+        item = {
+            "kind": "relationship",
+            "id": rel.get("id"),
+            "predicate": rel.get("predicate"),
+            "object_ref": rel.get("object_ref"),
+            "sources": sorted({record_label(n, depositor) for n in sources(ids)}),
+        }
+        if rel.get("derivation"):
+            requirements = _requirements(rel, relationships, sources)
+            if ids:
+                requirements[0] = item["sources"]
+            item["requirements"] = requirements
+            item["sources"] = sorted({name for group in requirements for name in group})
+        items.append(item)
         # Bibliographic support may allow the relationship while the attached text
         # remains governed by an article's unrecorded licence. Judge each separately.
         if rel.get("predicate") not in {"mentioned_in", "structure_mentioned_in"}:
@@ -573,10 +578,16 @@ class TermsProfile:
         answer = verdict(source, self.use)
         if answer["verdict"] == "allowed":
             return True
-        if answer.get("reason") == "terms_per_record" and (
-            source_terms().get(source) or {}
-        ).get("depositors"):
-            return True
+        if answer.get("reason") == "terms_per_record":
+            depositors = (source_terms().get(source) or {}).get("depositors") or {}
+            if any(
+                verdict(name, self.use)["verdict"] == "allowed"
+                for name in depositors.values()
+            ):
+                return True
+            if depositors:
+                self.excluded[source] = "no_admissible_depositor"
+                return False
         self.excluded[source] = answer.get("reason") or answer["verdict"]
         return False
 

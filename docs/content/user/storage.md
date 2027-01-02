@@ -149,7 +149,9 @@ alternatives. A source can record its own `version`, `entry_revision` and
   may still hold a record that the later answer no longer cites.
   A change to `retrieved_at` alone appears under `retrieval_only` and
   leaves `assertions_changed` false.
-- `coverage_changed` compares status, reason and coverage rows. A release
+- `coverage_changed` compares status, reason and coverage rows. Inspect
+  `request_gaps` on each side for requests that the saved data cannot
+  satisfy. A release
   number or the order of those rows alone has no effect.
 
 To pick a baseline, use a revision number from `history()`, a pinned
@@ -499,6 +501,10 @@ with archive.reusing(timedelta(days=30)):  # answers younger than 30 days are re
 - `replaying(of=card)` answers each request with what that card's build received. A
   request the archive does not hold is not asked: the source shows as `not_queried`
   (`not_in_archive`), never as absent.
+- A damaged compressed response raises `StorageError`. Sabueso requires one
+  complete stream with no trailing data and checks the original size and
+  content hash. A response exceeding a caller's byte limit is reported separately.
+
 - A replay rebuilds knowledge from the retained responses. Its mode and
   build metadata can produce a different pin. Load the original pin from
   the knowledge store for the exact saved state. See the

@@ -56,6 +56,18 @@ def test_changing_body_and_its_valid_hash_still_changes_the_record(archive):
         archive.get(first["ref"])
 
 
+@pytest.mark.parametrize("budget", [None, 7])
+@pytest.mark.parametrize("damage", ["truncated", "invalid", "extra"])
+def test_damaged_compressed_response_is_a_storage_error(archive, budget, damage):
+    ref = put(archive)["ref"]
+    with closing(sqlite3.connect(archive.path)) as conn, conn:
+        body = conn.execute("SELECT body FROM contents").fetchone()[0]
+        broken = {"truncated": body[:-1], "invalid": b"not zlib", "extra": body + b"x"}
+        conn.execute("UPDATE contents SET body=?", (broken[damage],))
+    with pytest.raises(StorageError, match="compressed response"):
+        archive.get(ref, max_response_bytes=budget)
+
+
 def test_reuse_checks_even_a_stale_timestamp_before_treating_it_as_a_miss(archive):
     first = put(archive)
     change(archive, first["ref"], "retrieved_at", "2001-01-01T00:00:00+00:00")

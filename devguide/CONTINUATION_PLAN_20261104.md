@@ -7,6 +7,25 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Source integrity and local distribution
+
+This block uses existing Forgejo issues. The acceptance column gives
+the part that can be verified locally. The [results](CHECKPOINT.md#source-integrity-and-local-distribution-2027-01-01)
+distinguish the checks from the wider source programme.
+
+| Forgejo | Local acceptance |
+| --- | --- |
+| [#20](https://git.uibcdf.org/MolI/sabueso/issues/20) | Refuse damaged, incomplete or trailing compressed data in bounded and ordinary archive reads. |
+| [#22](https://git.uibcdf.org/MolI/sabueso/issues/22) | Preserve original acquisition attribution after an edit to the supplying Card. |
+| [#14](https://git.uibcdf.org/MolI/sabueso/issues/14) | Check the cited source and record against the pinned statement. Show request gaps at each revision. |
+| [#16](https://git.uibcdf.org/MolI/sabueso/issues/16) | Exclude a per-record source before fetching if no known depositor allows the intended use. |
+| [#4](https://git.uibcdf.org/MolI/sabueso/issues/4) | Apply terms to every required input of a retained derived relationship. |
+| [#13](https://git.uibcdf.org/MolI/sabueso/issues/13) | Verify ChEMBL page counts, offsets and limits before fetching assay context. |
+| [#10](https://git.uibcdf.org/MolI/sabueso/issues/10) | Diagnose missing module parents and reject Boolean source limits. Verify the packaged catalogue. |
+| [#155](https://git.uibcdf.org/MolI/sabueso/issues/155) | Verify shared bundle manifests and confine every listed payload to the bundle. |
+| [#6](https://git.uibcdf.org/MolI/sabueso/issues/6) | Measure optional ArgDigest type checking with polymorphic thresholds and establish its order. |
+| [#148](https://git.uibcdf.org/MolI/sabueso/issues/148) | Build a source archive and wheel with SPDX metadata and compare both copies of LICENSE. |
+
 ### Ten issue checks
 
 The [checkpoint](CHECKPOINT.md#ten-checks-on-saved-readings-and-source-identity-2027-01-01)

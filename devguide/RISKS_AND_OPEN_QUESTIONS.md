@@ -100,17 +100,11 @@ availability is an untested usability hypothesis. Review explicit orientation in
 B7 without silently rewriting stored source/native values or earlier formats.
 
 
-Packaging metadata (#112/#35): the corrected wheel/sdist build succeeds with
-setuptools 84.2.1 but warns that the TOML-table `project.license` form is
-deprecated. Review a compatible SPDX metadata transition together with the
-current `setuptools>=68` build floor before installed qualification closes.
-The backend's stated migration date is a warning, not a reproduced enforcement
-failure. Preserve the MIT licence and source-rights contracts. A concrete report
-is retained for private maintainer handoff in
-`b5-package-artifact-build-1/license-metadata-issue112-draft-1.md` under
-`recovered_work/checkpoint_recovery_20261106/`. The current observation is also
-[reported in #154](https://github.com/uibcdf/sabueso/issues/154#issuecomment-6880506906);
-#112/#35 retain packaging ownership, and no metadata conversion is implemented.
+Packaging metadata (Forgejo #148): the earlier setuptools 84.2.1 build
+warned about the deprecated TOML licence table. The development source
+now uses the SPDX expression MIT with the original LICENSE and requires
+setuptools 77 or later. Check wheel and source metadata at the next
+candidate build. This change concerns software licensing only.
 
 Native reference context (#148): the current original focal UniProt sequence
 assertions retain entry/sequence versions and checksums but omit the sequence

@@ -665,6 +665,68 @@ Sabueso digests the arguments of its public tools with ArgDigest, as MOLI's
 support-library policy requires (uibcdf/sabueso#31) and as the sibling components do
 (MolSysMT, MolSysViewer).
 
+## Optional type checking on thresholds
+
+The [Forgejo #6](https://git.uibcdf.org/MolI/sabueso/issues/6) experiment
+used MolI_dev@3.14, ArgDigest 0.17.1+35.g6401c8d, PyUnitWizard
+0.29.8+1.g0185077 and beartype 0.23.1. The optional checker came
+from an isolated local package cache. Production decorators and
+dependencies keep their existing configuration.
+
+The following probe uses Sabueso's actual `thresholds` digester. The
+identity function isolates the cost of argument processing. Run it
+with beartype available in the interpreter and one CPU.
+
+```python
+from statistics import median
+from timeit import repeat
+from typing import Any
+
+import pyunitwizard as puw
+
+from sabueso._private.argdigest import arg_digest
+
+
+def sample(thresholds: dict[str, Any] | None = None, skip_digestion: bool = False):
+    return thresholds
+
+
+plain = arg_digest()(sample)
+checked = arg_digest(type_check=True)(sample)
+for value in (
+    None,
+    {"weak_max": "20 uM"},
+    {"weak_max": puw.quantity(20, "uM")},
+    {"weak_max": {"value": 20, "unit": "uM"}},
+):
+    for call in (plain, checked):
+        elapsed = repeat(lambda: call(value), number=500, repeat=5)
+        print(median(elapsed) * 1e6 / 500)
+```
+
+| Input | Digestion alone (µs) | With type checking (µs) |
+| --- | ---: | ---: |
+| Default | 15.62 | 16.85 |
+| String | 173.56 | 179.89 |
+| Pint | 197.00 | 199.98 |
+| Quantity node | 176.36 | 180.95 |
+
+The checked function also accepted OpenMM and python-quantities
+concentrations. The runtime PyUnitWizard `QuantityLike` alias is
+`Any` in this checkout. The outer dictionary annotation covers the
+accepted input forms, including quantity nodes. Keep dimensionality
+and value checks with the digester. Both paths rejected bare numbers
+and a length supplied as a concentration. A float-only value annotation
+rejected a valid concentration string.
+
+An integer PMID reached a function annotated with `pubmed: str` as a
+string. The decorator checks the digested arguments at invocation.
+The installed implementation has a function-level `type_check` option.
+The checker rejected an incompatible return value and a non-dictionary
+passed with `skip_digestion=True`. These checks detect mistakes beyond
+the normal argument contract. This experiment supplies no basis for
+enabling the checker across the API.
+
 ## Layout
 
 Development MEROPS uses the existing text identifier digester plus strict backend

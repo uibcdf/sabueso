@@ -184,6 +184,38 @@ def test_archive_keeps_versions_hashes_and_original_retrieval(
     ]
 
 
+@pytest.mark.parametrize(
+    "defect", ["missing_count", "changed_count", "wrong_offset", "over_limit"]
+)
+def test_full_target_rejects_inconsistent_pages_before_enrichment(monkeypatch, defect):
+    client = chembl.OnlineChEMBLClient()
+    monkeypatch.setattr(chembl, "_chembl_get", lambda *args: {})
+    monkeypatch.setattr(
+        client, "_context", lambda rows: pytest.fail("invalid page used")
+    )
+
+    def page(selector, limit, offset, timeout, fields):
+        meta = {
+            "total_count": 2,
+            "offset": offset,
+            "next": "next" if not offset else None,
+        }
+        rows = [{"activity_id": offset + 1}]
+        if defect == "missing_count":
+            meta.pop("total_count")
+        elif defect == "changed_count" and offset:
+            meta["total_count"] = 1
+        elif defect == "wrong_offset" and offset:
+            meta["offset"] = 0
+        elif defect == "over_limit":
+            rows.append({"activity_id": 2})
+        return {"page_meta": meta, "activities": rows}, ("activity_id",)
+
+    monkeypatch.setattr(chembl, "_activity_page", page)
+    with pytest.raises(ConnectorError, match="pagination"):
+        client.bioactivities("CHEMBL4880", limit=1 if defect == "over_limit" else 2)
+
+
 def test_recovered_500_and_capping_are_explicit(monkeypatch):
     serve(monkeypatch, fail=lambda p, o, n: p == "activity.json" and n == 2)
     result = chembl.get_bioactivities("CHEMBL4880", limit=1)

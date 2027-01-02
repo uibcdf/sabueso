@@ -250,6 +250,16 @@ def test_a_decision_without_its_basis_is_refused(data, change, message):
     assert any(message in p for p in registry.problems(broken))
 
 
+def test_registry_reports_missing_parent_modules_and_invalid_limits(data, monkeypatch):
+    broken = copy.deepcopy(data)
+    entry = next(r for r in broken["resources"] if r["id"] == "uniprot")
+    entry["module"].append("sabueso.missing_package.uniprot")
+    monkeypatch.setattr(registry, "_constant", lambda _: True)
+    messages = registry.problems(broken)
+    assert any("missing_package.uniprot does not exist" in p for p in messages)
+    assert any("limit constant" in p and "is not an int" in p for p in messages)
+
+
 def test_an_unregistered_source_module_is_refused(data):
     broken = copy.deepcopy(data)
     broken["resources"] = [r for r in broken["resources"] if r["id"] != "alphafold_db"]

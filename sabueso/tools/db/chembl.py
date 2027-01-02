@@ -301,7 +301,7 @@ class OnlineChEMBLClient:
         retrieval = stamp("ChEMBL")
         _chembl_get(f"target/{target}.json", {"only": "target_chembl_id"}, self.timeout)
         activities: list = []
-        total = 0
+        total = None
         offset = 0
         fields = None
         selection = _selection(ligand_ref, endpoint)
@@ -322,25 +322,27 @@ class OnlineChEMBLClient:
                 self.timeout,
                 fields,
             )
-            batch = page.get("activities", [])
-            count = page.get("page_meta", {}).get("total_count")
+            batch = page.get("activities")
+            meta = page.get("page_meta") or {}
+            count = meta.get("total_count")
+            previous = matched if selection else total
+            if (
+                type(count) is not int
+                or count < 0
+                or (previous is not None and count != previous)
+                or meta.get("offset", offset) != offset
+                or not isinstance(batch, list)
+                or len(batch) > min(PAGE_SIZE, limit - offset, count - offset)
+                or any(not isinstance(row, dict) for row in batch)
+            ):
+                raise ConnectorError("Inconsistent ChEMBL activity pagination.")
             if selection:
-                if (
-                    type(count) is not int
-                    or not 0 <= count <= total
-                    or (matched is not None and count != matched)
-                    or not isinstance(batch, list)
-                    or len(batch) > min(limit, count) - offset
-                    or any(
-                        not isinstance(row, dict) or not _matches(row, selector)
-                        for row in batch
-                    )
-                ):
+                if count > total or any(not _matches(row, selector) for row in batch):
                     raise ConnectorError(
                         "ChEMBL returned activities outside the requested selection."
                     )
                 matched = count
-            elif count is not None:
+            else:
                 total = count
             activities.extend(_activity(a, fields) for a in batch)
             offset += len(batch)

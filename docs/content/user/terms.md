@@ -118,10 +118,11 @@ is judged by their terms, and the report says so: `PubChem BioAssay (deposited b
 ChEMBL)`, with its `basis`. An assay of any other depositor stays `unknown`, with the
 reason `depositor_terms_not_recorded`.
 
-A piece of knowledge **remains** for a use when at least one source that states it is
-allowed. For human and *T. cruzi* triosephosphate isomerase, everything remains for a
-commercial product, with attribution and share-alike (ChEMBL, BindingDB, and PubChem
-BioAssay results deposited by ChEMBL).
+An asserted item **remains** for a use when at least one source that states it is
+allowed. For a derived relationship, inspect `requirements` on a lost or unknown
+item. Each required input needs admissible support. A restricted input can block
+the result even when another input has permissive terms. Missing support leaves
+the result unknown. The report describes the recorded inputs of this Card.
 
 Each source's terms, with the statement they come from and the date they were reviewed,
 are listed on the *Data sources* page. A record older than a year is flagged
@@ -177,8 +178,10 @@ card.quality["terms_profile"]  # the profile, and the sources it excluded, with 
 - A source the profile does not admit is not asked. The enrichment records
   `not_queried`, with the profile and the reason, and the knowledge state shows it.
   Sources with unknown terms are excluded too.
-- A source whose records keep their depositor's terms is asked, and each record is kept
-  only if its depositor's terms allow the use. PubChem BioAssay results of other
+- For terms per record, at least one known depositor must allow the use before
+  Sabueso asks the source. Otherwise it records `no_admissible_depositor` when
+  the registry lists depositors, or `terms_per_record` when it lists none.
+  Each record still needs its own depositor's terms. PubChem BioAssay results of other
   depositors are left out, counted in the enrichment record and in
   `terms_profile["excluded_records"]`.
 - Curated statements you apply are yours: the profile does not filter them.

@@ -1,5 +1,38 @@
 # Sabueso — Checkpoint
 
+## Source integrity and local distribution (2027-01-01)
+
+The [ten checks](CONTINUATION_PLAN_20261104.md#source-integrity-and-local-distribution)
+cover the acquisition path, saved knowledge and local distribution.
+The new controls reproduce distinct faults at the previous revision.
+
+- The [archive](../tests/core/test_retrieval_integrity_offline.py)
+  rejects damaged compressed data, incomplete streams and trailing bytes
+  with a storage error. The same rule applies with a response budget.
+  The [ChEMBL controls](../tests/core/test_chembl_acquisition_offline.py)
+  refuse missing or changing totals, inconsistent offsets and oversize
+  batches before retrieving assay context. Expected cuts remain explicit.
+- [Packet attribution](../tests/core/test_attribution_offline.py) keeps a
+  detached acquisition record. [Property comparisons](../tests/core/test_property_history_offline.py)
+  check the cited source and record at each saved pin and retain request
+  gaps on both sides. The coverage comparison still uses status, reason
+  and source rows.
+- [Terms checks](../tests/core/test_terms_offline.py) require support for
+  each input of a derived relationship. A per-record profile excludes a
+  source before access when no known depositor permits the requested use.
+  The terms report remains a statement of recorded conditions.
+- The [registry](../tools/source_registry.py) checks 169 entries, including
+  97 in use, and diagnoses missing parent modules and Boolean limits.
+  The [shared data verifier](../devtools/verify_shared_data.py) verified
+  26 pinned manifests and 693 files in Ixtlilton. Manifest paths are
+  relative to their bundles. The registry is a catalogue of declarations.
+- The [ArgDigest experiment](ARGUMENT_CONTRACTS.md#optional-type-checking-on-thresholds)
+  measured the extra checker cost locally. Production keeps the existing
+  value digesters. [Package metadata](../pyproject.toml) now uses MIT as
+  an SPDX expression with the original licence file and setuptools 77
+  as its build floor. Local artifact checks remain separate from release
+  qualification.
+
 ## Ten checks on saved readings and source identity (2027-01-01)
 
 The [work order](CONTINUATION_PLAN_20261104.md#ten-issue-checks) links

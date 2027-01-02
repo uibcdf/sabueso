@@ -55,6 +55,17 @@ def test_default_composition_has_detached_attribution_without_collector(card, pr
     assert sabueso.KnowledgePacket(document).attribution is None
 
 
+def test_composed_attribution_keeps_the_original_acquisition_after_a_card_edit(card):
+    subject = Card.from_dict(card.to_dict())
+    packet = compose(subject)
+    original = packet.attribution
+    uses = [u for resource in original["resources"] for u in resource["uses"]]
+    use = next(u for u in uses if u["acquisition"])
+    key = use["source_assertion_ref"].split("#")[1]
+    subject.source_assertion_store.get(key)["acquisition"].clear()
+    assert packet.attribution == original
+
+
 def test_support_does_not_rehash_the_entire_card_per_statement(card, monkeypatch):
     packet = compose(card)
     original_pin = card.pinned_ref

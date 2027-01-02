@@ -45,6 +45,25 @@ def protein(value="MASK", *, release="r1", retrieved="2025-01-02", identifier=ID
     return card
 
 
+def test_cited_record_must_match_the_saved_statement(store, monkeypatch):
+    from dataclasses import replace
+
+    store.save(protein())
+    get = Card.get
+
+    def changed(self, *args, **kwargs):
+        answer = get(self, *args, **kwargs)
+        if kwargs.get("output") != "both":
+            return answer
+        return replace(
+            answer, sources=[replace(answer.sources[0], record_id="foreign")]
+        )
+
+    monkeypatch.setattr(Card, "get", changed)
+    with pytest.raises(StorageError, match="cited assertion"):
+        store.compare_property(ID, "canonical_sequence")
+
+
 def test_previous_and_latest_with_unrelated_intervening_saves(store, monkeypatch):
     first = store.save(protein())
     store.save(protein(identifier="sabueso:protein:synthetic:two"))

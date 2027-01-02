@@ -66,7 +66,12 @@ def _read(store, row, name):
         for citation in citations:
             key = citation.assertion_id
             statement = card.source_assertion_store.get(key)
-            if citation.capture_ref != pin or statement is None:
+            if (
+                citation.capture_ref != pin
+                or statement is None
+                or statement["source"]["name"] != citation.name
+                or statement["source"]["record_id"] != citation.record_id
+            ):
                 raise StorageError("The cited assertion is outside the saved Card.")
             assertions[key] = statement
             ref = f"{pin}#{key}"
@@ -98,6 +103,7 @@ def _read(store, row, name):
         "status": answer.status,
         "reason": answer.reason,
         "coverage": answer.coverage,
+        "request_gaps": answer.request_gaps,
         "selection_rule": answer.selection_rule,
         "sources": sources(answer.sources),
         "alternatives": [

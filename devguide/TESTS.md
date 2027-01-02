@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Check source integrity and local distribution
+
+Run the retrieval integrity, ChEMBL acquisition, scoped assay and
+source ceiling suites. For attribution and terms include the packet
+terms, refresh scope, property history and source registry checks.
+Exercise [the shared bundle verifier](../tests/tools/test_shared_data_offline.py)
+on synthetic inputs and run `python devtools/verify_shared_data.py`
+against the active site profile.
+
+For the optional [type experiment](ARGUMENT_CONTRACTS.md#optional-type-checking-on-thresholds)
+use an interpreter with beartype available. Check the wheel and sdist
+from an isolated source tree with `python -m build --no-isolation`.
+Verify `License-Expression: MIT`, `License-File: LICENSE` and the
+unchanged licence bytes in both artifacts. See the
+[work order](CONTINUATION_PLAN_20261104.md#source-integrity-and-local-distribution).
+
 ## Check the reading digest, assay context and original inputs
 
 Run the [reading controls](../tests/core/test_reading_assays_offline.py)

@@ -293,19 +293,21 @@ class RetrievalArchive:
         record = _verified_record(ref, *row[:7])
         source, size, body = row[7:]
         status = record["status"]
-        if max_response_bytes is None:
-            content = zlib.decompress(body)
-        else:
-            if body is None:
-                raise ResponseTooLargeError(max_response_bytes, status)
-            decoder = zlib.decompressobj()
-            content = decoder.decompress(body, max_response_bytes + 1)
-            if len(content) > max_response_bytes:
-                raise ResponseTooLargeError(max_response_bytes, status)
-            if not decoder.eof:
-                raise StorageError(
-                    f"Retrieval {ref} has an incomplete compressed response."
-                )
+        if body is None:
+            raise ResponseTooLargeError(max_response_bytes, status)
+        decoder = zlib.decompressobj()
+        try:
+            content = decoder.decompress(
+                body, 0 if max_response_bytes is None else max_response_bytes + 1
+            )
+        except zlib.error as error:
+            raise StorageError(
+                f"Retrieval {ref} has an invalid compressed response."
+            ) from error
+        if max_response_bytes is not None and len(content) > max_response_bytes:
+            raise ResponseTooLargeError(max_response_bytes, status)
+        if not decoder.eof or decoder.unused_data:
+            raise StorageError(f"Retrieval {ref} has an invalid compressed response.")
         if len(content) != size or _sha256(content) != record["content_hash"]:
             raise StorageError(
                 f"Retrieval {ref} in {self.path} no longer matches its content hash; "
