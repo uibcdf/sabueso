@@ -7,6 +7,16 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Compare the measured sequence with a deposited construct
+
+The [3TCT replay](CHECKPOINT.md#compare-the-deposited-protein-with-the-assay-sequence-2027-01-01)
+now checks the two protein chains and their specific ligand instances.
+Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23) check whether
+a reader can distinguish the deposited sequence, assay sequence and
+the protein material described in the text. Use the 1SUX control for
+a ligand contacting two chains. Keep the original reading and Tile
+pins under [#9](https://git.uibcdf.org/MolI/sabueso/issues/9).
+
 ### Check the structured variant on a measured protein
 
 The [TTR check](CHECKPOINT.md#check-the-assay-sequence-and-the-chain-numbering-2027-01-01)

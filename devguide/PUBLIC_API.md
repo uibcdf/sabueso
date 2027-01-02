@@ -42,6 +42,14 @@ BRENDA and SABIO-RK clients as the Card route.
 denominators and changed provider references by role. Save both
 revisions for later review. Only typed readings support this workflow.
 
+## Compare assay sequences with a deposited protein
+
+Use `reading.assay_constructs(pdb_entry, **filters)` with a retained
+entry Tile and the filters of `assay_variants()`. Read
+`deposited_chains` and each chain's `deposited_sites`. The full
+construct report is in `rows.explain()["inputs"]` by protein role.
+See the [3TCT example](../examples/user_journeys/ttr_constructs.py).
+
 ## Check assay variants
 
 Call `reading.assay_variants(**filters)` with the filters accepted by

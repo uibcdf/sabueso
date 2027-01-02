@@ -1,5 +1,20 @@
 # Sabueso — Checkpoint
 
+## Compare the deposited protein with the assay sequence (2027-01-01)
+
+The [3TCT control](../examples/user_journeys/ttr_constructs.py) verifies
+both chains on the P02766 interval 21–147. Each of three V50M assay
+sequences differs at one mapped residue. The assay has M50 and both
+deposited chains have V30 at that reference position. The deposited
+scheme reports that residue as observed on each chain. The source
+separately records nine contacts for 3MI C with A and nine for D with B.
+The remaining 27 Kd records lack a supported substitution for comparison.
+
+The [1SUX check](../tests/core/test_reading_constructs_offline.py) retains
+one BTS instance J across both protein chains. Selecting 1TCD on the same
+reading keeps the original site observations and returns no 1TCD contacts.
+See the [source scope](TTR_LIGANDS_20261229.md#compare-the-deposited-protein-with-the-assay-sequence).
+
 ## Check the assay sequence and the chain numbering (2027-01-01)
 
 The [TTR replay](../examples/user_journeys/ttr_variants.py) reopens the

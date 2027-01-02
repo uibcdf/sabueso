@@ -109,6 +109,30 @@ sequence matches. V142I corresponds to V122I in the chain and to
 VAR_007600. The counts refer to individual records. Check tags,
 partners and experimental conditions separately.
 
+## Compare the deposited protein with the assay sequence
+
+The [January 2 UTC supplement](README.md#shared-development-data)
+contains a separate RCSB entry request and the no-atom PDBML header.
+The entry graph matches the original TTR batch response. Both identify
+3TCT revision 1.2 dated 2023-09-13. The original batch alone lacks the
+header required for construct comparison. Run
+`python -m examples.user_journeys.ttr_constructs` with both archives.
+
+| Chain | Construct span | UniProt span | Observed reference interval | 3MI instance |
+| --- | --- | --- | --- | --- |
+| A | 1–127 | 21–147 | 31–145 | C |
+| B | 1–127 | 21–147 | 31–144 | D |
+
+The three labelled Kd records give 200, 260 and 138 nM in the order
+of the preceding table. Each provider sequence differs from both
+deposited chains only at reference position 50 within the mapped span.
+At construct position 30 the deposit has valine and the assay sequence
+has methionine. The deposited scheme reports both residues as observed.
+The contact records assign nine positions to each ligand instance on
+its corresponding protein chain. The sequence check uses the entry
+declarations and the scheme. The assignment of an experimental Kd to
+a deposited copy would require a separate source statement.
+
 ## Compare the assay descriptions
 
 With the selected Kd table, run `kd.review_assays(pubmed=27020050)`

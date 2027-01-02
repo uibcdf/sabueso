@@ -513,6 +513,47 @@ wording. An empty label leaves the experimental sequence unspecified.
 Missing sequence fields, conflicting substitutions and unsupported
 labels have separate statuses.
 
+## Does the deposited chain carry the assay substitution?
+
+Include the PDB entry Tile in `related_tiles` when capturing the
+reading with `ligand_profiles=True` and `canonical_sequence=True`.
+With the two TTR archives in the shared data directory, use the
+following example from the source checkout.
+
+```python
+from tempfile import TemporaryDirectory
+
+from examples.user_journeys.ttr_constructs import replay
+
+with TemporaryDirectory() as directory:
+    reading = replay(directory)
+    rows = reading.assay_constructs(
+        ligand_ref="pdb.ligand:3MI", endpoint="Kd", assay_variant="V50M"
+    )
+    print(rows)
+    for chain in rows[0]["deposited_chains"]:
+        print(chain["label_asym_id"], chain["differences"], chain["observed"])
+        for link in chain["deposited_sites"]:
+            site = rows[0]["binding_sites"][link["site_index"]]
+            print(
+                link["asym_id"], [site["residues"][i] for i in link["contact_indices"]]
+            )
+```
+
+Here a single entry is available. With several entries, pass the
+desired retained Tile as `pdb_entry`. The three assay records have
+methionine at UniProt position 50. The two deposited chains have
+valine at construct position 30. The deposited scheme records both
+residues as observed. Each `differences` list covers the mapped
+interval. Check `rows.explain()["inputs"][0]["construct_report"]`
+for the source statements, unaligned regions and declared differences.
+
+The site references describe the deposited instances. In 3TCT,
+3MI C contacts chain A and 3MI D contacts chain B. Each instance
+has nine reported contacts. The measurements retain their own assay
+scope. A missing substitution produces `unverified_assay` and
+keeps the available site observations.
+
 ## Which assays can I inspect side by side?
 
 In a comparison with `ligand_profiles=True`, each verified form

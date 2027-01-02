@@ -531,6 +531,17 @@ class ProteinReading:
 
         return variants(self, self.assays(**filters))
 
+    def assay_constructs(self, pdb_entry=None, **filters):
+        """Compare each verified assay substitution with the deposited protein chains.
+
+        Use a PDB entry Tile retained in this reading. Omit it when exactly
+        one entry is present. The filters are those of assay_variants().
+        Each measurement retains its original scope and separate site records.
+        """
+        from .reading_constructs import constructs
+
+        return constructs(self, pdb_entry, filters)
+
     def at_positions(self, positions, *, role="subject"):
         """Locate saved observations on one role's canonical sequence.
 

@@ -16,7 +16,7 @@ def offline(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", lambda *_: pytest.fail("network"))
 
 
-def capture(*, label="H96A", changes=True, chain=True, **overrides):
+def capture(*, label="H96A", changes=True, chain=True, related_tiles=(), **overrides):
     """Exercise the public route with a labelled synthetic change and chain."""
     protein, _ = FixtureUniProtClient().fetch_entry("P52270")
     sequence = protein["sequence"]["value"]
@@ -78,8 +78,39 @@ def capture(*, label="H96A", changes=True, chain=True, **overrides):
     )
     question = sab.KnowledgeQuery("P52270", aspects=["identity"])
     return question.capture(
-        card, ligand_profiles=True, canonical_sequence=True, sequence_changes=changes
+        card,
+        ligand_profiles=True,
+        canonical_sequence=True,
+        sequence_changes=changes,
+        related_tiles=related_tiles,
     )
+
+
+def test_compare_the_synthetic_assay_on_both_deposited_chains():
+    from sabueso.tools.db import rcsb
+
+    tile = sab.get_tile(
+        "1TCD", rcsb_client=rcsb.FixtureRCSBClient("temp_data/rcsb_structural_context")
+    )
+    reading = capture(related_tiles=[tile])
+    rows = reading.assay_constructs()
+    (row,) = rows
+    assert row["variant_status"] == "sequence_match"
+    assert row["status"] == "different_residue"
+    assert row["deposited_residues"] == ("A H94", "B H94")
+    assert row["entry_ref"] == tile.pinned_ref()
+    report = rows.explain()["inputs"][0]["construct_report"]
+    for chain in row["deposited_chains"]:
+        assert chain["assay_residue"] == "A" and chain["observed"]
+        assert (
+            report["chains"][chain["chain_index"]]["label_asym_id"]
+            == chain["label_asym_id"]
+        )
+        assert any(d["reference_position"] == 96 for d in chain["differences"])
+    assert "H94" in repr(rows) and "<table" in rows._repr_html_()
+    (unverified,) = capture(related_tiles=[tile], sequence="short").assay_constructs()
+    assert unverified["status"] == "unverified_assay"
+    assert all(c["differences"] is None for c in unverified["deposited_chains"])
 
 
 def test_verified_single_replacement_and_chain_numbering(tmp_path):

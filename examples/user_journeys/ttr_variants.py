@@ -16,7 +16,7 @@ ARCHIVE = Path("local_data/sources/ttr-ligands-2026-12-29/ttr.sqlite")
 DIGEST = "653b3410330ab5b54e60cdf6a36bea47de1a0239d9fb5b14f7f865971340c10a"
 
 
-def capture(directory):
+def capture(directory, *, related_tiles=()):
     path = Path(directory)
     copy = Path(copyfile(ARCHIVE, path / "source.sqlite"))
     if sha256(copy.read_bytes()).hexdigest() != DIGEST:
@@ -33,6 +33,7 @@ def capture(directory):
         ligand_profiles=True,
         canonical_sequence=True,
         sequence_changes=True,
+        related_tiles=related_tiles,
     )
     store = sab.KnowledgeStore(path / "reading.sqlite")
     pin = reading.save(store, "ttr")

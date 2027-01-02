@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Compare an assay with the deposited chains
+
+Run the [construct reading controls](../tests/core/test_reading_constructs_offline.py)
+with the [variant controls](../tests/core/test_reading_variants_offline.py)
+and the construct comparison and site placement suites. Check one BTS
+instance across both 1SUX chains, the absence of a 1TCD placement and
+the independent synthetic substitution in both copies.
+
+```bash
+python -m examples.user_journeys.ttr_constructs
+```
+
+Use the [shared data](README.md#shared-development-data) for both
+TTR archives. Verify the entry graph, revision, three substitutions
+and the nine contacts per deposited ligand instance.
+
 ## Verify the variant sequence in a saved assay
 
 Run the [variant checks](../tests/core/test_reading_variants_offline.py)

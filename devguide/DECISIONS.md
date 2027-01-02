@@ -1,5 +1,19 @@
 # Sabueso — Decision Log
 
+## Compare a measured sequence with a deposited chain (2027-01-01)
+
+Use `assay_deposited_construct@1` on an entry Tile retained with
+the reading. Keep a single row per measurement. Use the verified
+construct spans and declared substitutions to compare residues.
+Distinguish a deleted position from an unmapped one and retain
+observation status from the deposited scheme.
+
+Use only verified instance contacts on the same entry revision.
+Check the ligand component, instance, author chain, protein accession
+and construct position. Keep pointers to the original site and contact
+indices. The source of a measurement remains independent of the source
+of a deposited site.
+
 ## Check assay substitutions on the captured sequence (2027-01-01)
 
 Use `assay_variant_sequence@1` over a typed protein reading. Require the

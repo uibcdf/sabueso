@@ -47,6 +47,11 @@ and a recorded one-to-one map. Validate the two retained descriptions
 of that map against the original sequence lengths and role identifiers
 before pairing or extending ligand support.
 
+`reading.assay_constructs()` accepts the `assay_variants` filters
+and a `pdb_entry` Tile pinned in `related_tiles`. Omit the Tile
+when the reading contains exactly one distinct related entry. For a
+protein pair use `role` to select the protein cited for that entry.
+
 `reading.assay_variants()` uses the same filters as `reading.assays()`.
 It requires `canonical_sequence` and `ligand_profiles`. Capture
 `sequence_changes` separately for annotation matches. A structured

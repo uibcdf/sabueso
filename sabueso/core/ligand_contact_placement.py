@@ -37,6 +37,11 @@ def _source_copies(site, coord, card):
         return {}, "entry_revision_mismatch"
     if not coord.get("construct") or not coord.get("auth_asym_id"):
         return {}, "construct_unverified"
+    return _polymer_copies(source), None
+
+
+def _polymer_copies(source):
+    """Index the original protein instances by author chain identifier."""
     copies = defaultdict(list)
     for entity in source["ligand_contact_inputs"]["polymer_entities"]:
         ids = entity.get("rcsb_polymer_entity_container_identifiers") or {}
@@ -47,7 +52,7 @@ def _source_copies(site, coord, card):
             copies[chain.get("auth_asym_id")].append(
                 (ids.get("entity_id"), chain.get("asym_id"))
             )
-    return copies, None
+    return copies
 
 
 def contact_placements(site, binding, card):
