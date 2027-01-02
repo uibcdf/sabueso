@@ -1,5 +1,21 @@
 # Sabueso — Tests and Quality Gates
 
+## Verify the variant sequence in a saved assay
+
+Run the [variant checks](../tests/core/test_reading_variants_offline.py)
+with the assay, protein reading, position, annotation and ligand placement
+controls. The labelled synthetic examples exercise full sequence comparison,
+missing fields and disagreements. Use the [TTR archive](TTR_LIGANDS_20261229.md#reproduce-the-comparison)
+for the public source replay.
+
+```bash
+python -m examples.user_journeys.ttr_variants
+```
+
+Verify the three labelled tafamidis Kd rows, the original descriptions,
+chain interval and variant citations. Compare the two substitutions on
+the complete direct selection with the [checkpoint](CHECKPOINT.md#check-the-assay-sequence-and-the-chain-numbering-2027-01-01).
+
 ## Trace each assay across a saved protein comparison
 
 Run the [saved assay checks](../tests/core/test_reading_assays_offline.py)

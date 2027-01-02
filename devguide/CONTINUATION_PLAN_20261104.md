@@ -7,6 +7,15 @@ and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
 
+### Check the structured variant on a measured protein
+
+The [TTR check](CHECKPOINT.md#check-the-assay-sequence-and-the-chain-numbering-2027-01-01)
+now compares the entire provider sequence, the declared substitution
+and the UniProt annotations. Under [#23](https://git.uibcdf.org/MolI/sabueso/issues/23)
+use the tagged assay to check whether a reader can distinguish chain
+numbering from the experimental construct. Under [#9](https://git.uibcdf.org/MolI/sabueso/issues/9)
+retain the original activity and assay citations after reopening.
+
 ### Review the measured interaction on each protein
 
 The [paired assay check](CHECKPOINT.md#follow-the-assays-of-one-chemical-form-across-proteins-2027-01-01)
@@ -141,8 +150,9 @@ The [second protein comparison](TTR_LIGANDS_20261229.md) now covers
 tested forms, sites, assay conditions and citations on transthyretin.
 The [assay review](SOURCE_ACCESS.md#reviewing-the-measured-interaction)
 helps identify different interactions described under the same endpoint.
-Defer the detailed transthyretin variant review until a comparison
-needs to establish whether an assay names the annotated construct.
+The [variant check](TTR_LIGANDS_20261229.md#check-the-assay-sequence)
+now verifies the two reported substitutions on the reference axis.
+The full experimental construct needs separate source support.
 Retain the [SMILES and native copy checks](CHECKPOINT.md#smiles-input-and-native-copies)
 when adding another source.
 Keep source development separate from presentation. For Tiles, examine the existing entry,

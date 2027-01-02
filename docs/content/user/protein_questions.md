@@ -471,6 +471,48 @@ the two IC50 records. Follow `sources` for the assay and
 The site observations belong to the ligand profile. Their presence
 alone cannot place the measured interaction at a particular site.
 
+## Which protein variant does the assay describe?
+
+Capture `ligand_profiles=True` and `canonical_sequence=True`. Include
+`sequence_changes=True` to look up the corresponding annotations.
+The local TTR example uses a retained archive. Run it from the
+development checkout with the shared TTR data.
+
+```python
+from tempfile import TemporaryDirectory
+
+from examples.user_journeys.ttr_variants import capture
+
+with TemporaryDirectory() as directory:
+    reading = capture(directory)
+    rows = reading.assay_variants(ligand_ref="pdb.ligand:3MI", endpoint="Kd")
+    print(rows.explain()["variant_statuses"])
+    for row in rows:
+        if row["status"] == "sequence_match":
+            print(row["assay"], row["assay_variant"], row["chain_labels"])
+            print(row["assay_description"])
+            for change in row["changes"]:
+                print(change["value"]["annotation"]["feature_id"])
+                for citation in change["sources"]:
+                    print(reading.source_assertion(citation)["id"])
+```
+
+The three structured V50M labels agree with the full sequence of the
+ChEMBL assay record and the UniProt substitution VAR_007554. The
+annotated chain spans residues 21–147. Position 50 on the full sequence
+is position 30 in that chain. Each description contains V30M. One
+also mentions a histidine tag. Use the original description when
+reviewing the material tested.
+
+The query checks a single substitution against the entire sequence.
+Each row retains the provider record in `variant_sequence`, the
+support for the chain interval in `chains` and the source references
+for the matching changes. `assay_variant="V50M"` selects the exact
+structured label. Use `assay_description="V30M"` to search literal
+wording. An empty label leaves the experimental sequence unspecified.
+Missing sequence fields, conflicting substitutions and unsupported
+labels have separate statuses.
+
 ## Which assays can I inspect side by side?
 
 In a comparison with `ligand_profiles=True`, each verified form

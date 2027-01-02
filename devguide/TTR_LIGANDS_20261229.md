@@ -86,6 +86,29 @@ different key and has no site link in this reading.
    126, 128, 130, 137 and 139 on the protein axis. Neither source
    assigns the first or second Kd to a particular deposited copy.
 
+## Check the assay sequence
+
+The January 1 replay uses the same archive and the focused Deck.
+Run `python -m examples.user_journeys.ttr_variants` from the checkout.
+The three labelled Kd records all retain P02766 isoform 1 in the
+ChEMBL assay. Each 147-residue sequence differs from the captured
+UniProt sequence at residue 50 alone. UniProt VAR_007554 specifies
+V to M. Chain PRO_0000035755 covers 21–147. The corresponding chain
+label is V30M, which is also present in each original description.
+
+| ChEMBL assay | Activity ID | Description detail |
+| --- | ---: | --- |
+| CHEMBL4833467 | 23263056 | Isothermal titration calorimetry |
+| CHEMBL5375281 | 25666926 | N-terminal hexa-histidine tag and expression in E. coli |
+| CHEMBL5549067 | 25987488 | ITC analysis |
+
+The other 27 Kd records comprise 12 ChEMBL rows without a structured
+variant and 15 BindingDB rows without this sequence field. The same
+check across all 3,052 direct measurements gives 615 V50M and 25 V142I
+sequence matches. V142I corresponds to V122I in the chain and to
+VAR_007600. The counts refer to individual records. Check tags,
+partners and experimental conditions separately.
+
 ## Compare the assay descriptions
 
 With the selected Kd table, run `kd.review_assays(pubmed=27020050)`

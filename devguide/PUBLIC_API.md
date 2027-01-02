@@ -42,6 +42,15 @@ BRENDA and SABIO-RK clients as the Card route.
 denominators and changed provider references by role. Save both
 revisions for later review. Only typed readings support this workflow.
 
+## Check assay variants
+
+Call `reading.assay_variants(**filters)` with the filters accepted by
+`reading.assays()`. Capture `ligand_profiles` and `canonical_sequence`.
+Include `sequence_changes` for matching annotations. Inspect the
+`status`, original `variant_sequence`, `chains` and `changes` per row.
+See the [TTR example](../examples/user_journeys/ttr_variants.py) for
+the scope of the numbering and the exact source records.
+
 ## Inspect assays across saved protein roles
 
 Use `reading.assays(ligand_ref=..., endpoint=...)` on a typed

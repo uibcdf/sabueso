@@ -520,6 +520,17 @@ class ProteinReading:
             assay_variant=assay_variant,
         )
 
+    def assay_variants(self, **filters):
+        """Check structured assay substitutions against the captured canonical sequence.
+
+        Use the filters of assays(). Capture ligand_profiles and canonical_sequence,
+        and include sequence_changes to inspect matching UniProt annotations.
+        The returned rows keep both the source text and the sequence comparison.
+        """
+        from .reading_variants import variants
+
+        return variants(self, self.assays(**filters))
+
     def at_positions(self, positions, *, role="subject"):
         """Locate saved observations on one role's canonical sequence.
 

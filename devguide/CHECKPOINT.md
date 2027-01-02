@@ -1,5 +1,21 @@
 # Sabueso — Checkpoint
 
+## Check the assay sequence and the chain numbering (2027-01-01)
+
+The [TTR replay](../examples/user_journeys/ttr_variants.py) reopens the
+P02766 reading and checks every direct assay against its retained source.
+Of 3,052 measurements, 615 have V50M and 25 have V142I with a complete
+sequence match. The other 1,734 ChEMBL rows lack a structured variant.
+The 678 BindingDB rows lack this sequence field. These are counts of
+records. See the [source scope](TTR_LIGANDS_20261229.md#check-the-assay-sequence).
+
+The three tafamidis Kd rows carrying V50M match UniProt VAR_007554.
+The chain starts at 21, giving V30M in chain numbering. The description
+of CHEMBL5375281 includes a histidine tag. The comparison verifies the
+provider sequence and leaves the complete experimental construct open.
+The [synthetic controls](../tests/core/test_reading_variants_offline.py)
+exercise mismatched accessions, multiple changes and missing inputs.
+
 ## Follow the assays of one chemical form across proteins (2027-01-01)
 
 The [paired assay example](../examples/user_journeys/paired_assays.py)

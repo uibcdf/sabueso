@@ -47,6 +47,12 @@ and a recorded one-to-one map. Validate the two retained descriptions
 of that map against the original sequence lengths and role identifiers
 before pairing or extending ligand support.
 
+`reading.assay_variants()` uses the same filters as `reading.assays()`.
+It requires `canonical_sequence` and `ligand_profiles`. Capture
+`sequence_changes` separately for annotation matches. A structured
+`assay_variant` filter uses the original provider label, including
+when a chain-relative label is available.
+
 On a typed capture with `ligand_profiles`, `reading.assays()` accepts
 the optional exact `role`, a profile `ligand_ref` and the measurement
 table's `endpoint` vocabulary. Use the same `pubmed`, `assay_description`

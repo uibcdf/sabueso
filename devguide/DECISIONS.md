@@ -1,5 +1,21 @@
 # Sabueso — Decision Log
 
+## Check assay substitutions on the captured sequence (2027-01-01)
+
+Use `assay_variant_sequence@1` over a typed protein reading. Require the
+activity and assay statements, the same accession and a single structured
+replacement that accounts for the entire sequence difference. Retain the
+native provider record, including its isoform and version. The canonical
+axis uses its own UniProt version. Report missing fields and disagreements
+separately. A missing label leaves the construct unknown.
+
+Use the exact supported chain start to calculate a one-based position
+for each containing chain. Keep each source statement on the original
+Card. Match captured changes by original residue, position and replacement.
+The description remains literal. The sequence check establishes agreement
+with the provider's sequence record. Experimental construct details need
+their own support.
+
 ## Inspect captured assays across protein roles (2027-01-01)
 
 Use `saved_protein_assays@1` as a local projection of typed ligand
