@@ -1,6 +1,12 @@
 # Sabueso — Roadmap
 
-**Development after the 0.17.0 source tag, 2026-12-11.** The Forgejo
+**Development after the 0.17.0 source tag, 2027-01-02.** The
+[checkpoint](CHECKPOINT.md#resume-here) records the pause. The current
+[work order](CONTINUATION_PLAN_20261104.md#work-after-the-pause) connects
+saved reading costs, measurement independence and source-bound coordinates
+to the long-term stages.
+
+The Forgejo
 milestones cover the Explorer and its researcher workflows. Work on
 `main` has since added molecular Decks, reusable Tiles, direct property
 queries and source-bound assembly and prediction data for Praxis.

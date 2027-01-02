@@ -8,6 +8,15 @@ Numbers cited in the imported source text retain their GitHub meaning.
 
 ## Development review
 
+At the [January 2 pause](CHECKPOINT.md#resume-here), Forgejo listed
+45 open issues and zero open pull requests. The design decisions
+[#1](https://git.uibcdf.org/MolI/sabueso/issues/1),
+[#2](https://git.uibcdf.org/MolI/sabueso/issues/2) and
+[#18](https://git.uibcdf.org/MolI/sabueso/issues/18) closed on
+[`c8ae162f`](https://git.uibcdf.org/MolI/sabueso/commit/c8ae162fe0f63387d9a9f64ebc55d6cd3be5495b).
+The tables below retain the original migration snapshots. Use the live
+tracker for current issue state.
+
 The [ten issue checks](CONTINUATION_PLAN_20261104.md#ten-issue-checks)
 retest the recovered reports and the current reading workflow.
 The [checkpoint](CHECKPOINT.md#ten-checks-on-saved-readings-and-source-identity-2027-01-01)
@@ -64,7 +73,7 @@ and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23).
 | [#24](https://git.uibcdf.org/MolI/sabueso/issues/24) | Closed after the review above. The seven reported fixture modules and adjacent readers now close their files. [Strict warning checks](CHECKPOINT.md#source-and-fixture-checks) passed on `84e21639`. |
 | [#124](https://git.uibcdf.org/MolI/sabueso/issues/124) and [#153](https://git.uibcdf.org/MolI/sabueso/issues/153) | Both source tags are available. Preserve source and package qualification separately. The Explorer still needs an independent task-only researcher session under #153. |
 | [#149](https://git.uibcdf.org/MolI/sabueso/issues/149) and [#152](https://git.uibcdf.org/MolI/sabueso/issues/152) | [Sketcher decisions D53–D55](https://git.uibcdf.org/MolI/molsyssketcher/src/commit/e481cdfafa736b1ac73338589f8d84173c175b3c/devguide/DECISIONS.md) cover editable preparation and the accepted 1BRS Qt budgets. [Development acceptance and verified CCD revisions](pending_proposals/interactive_2d_component_0160.md#development-acceptance-on-2026-12-15) resolve the editable integration. Speech was retired. Keep the earlier Orca observations as historical results. |
-| [#155](https://git.uibcdf.org/MolI/sabueso/issues/155) | All 26 [documented bundles](README.md#shared-development-data) passed manifest digest, payload hash and size checks on Ixtlilton on 2027-01-01 (693 files) with [the offline check](../devtools/verify_shared_data.py). Revisit a bundle when its owner supersedes an input. |
+| [#155](https://git.uibcdf.org/MolI/sabueso/issues/155) | The [January 2 closeout](CHECKPOINT.md#shared-data-at-the-pause) verified 27 shared manifests and 2,994 payload files. Review the historical PDB entity Deck scratch records and authorized recovery of protected inputs separately. |
 | [#174](https://git.uibcdf.org/MolI/sabueso/issues/174) and [#175](https://git.uibcdf.org/MolI/sabueso/issues/175) | Closed after Praxis received the [local construct comparisons](CHECKPOINT.md#constructs-by-chain-and-assembly-occurrence) in [713c129a](https://git.uibcdf.org/MolI/sabueso/commit/713c129a8e21ff7e6c0847df6ab089238b9004c7). Assembly selection remains with [Praxis #23](https://git.uibcdf.org/MolI/praxis/issues/23). |
 
 The recovered reports for [typed qualifiers #137](https://git.uibcdf.org/MolI/sabueso/issues/137),

@@ -2,10 +2,40 @@
 
 ## Current priorities
 
-Updated 2027-01-01. Use [CHECKPOINT](CHECKPOINT.md) for verified behavior
+Updated 2027-01-02. Use [CHECKPOINT](CHECKPOINT.md#resume-here) for verified behavior
 and the [Forgejo review](ISSUE_TRACKING.md#development-review) for the
 remaining decisions. The November schedule below records the original
 B0–B8 dependencies. Its version targets and estimates are historical.
+
+### Work after the pause
+
+The [January 1 audit](GLOBAL_AUDIT_20270101.md#5-development-order-and-decisions-still-open)
+led to the original 1TCD replay, three executable Python questions,
+a second-process reading and targeted measurement checks. The sections
+below record those results. The following work remains.
+
+1. **Accumulated exploration.** Under [#138](https://git.uibcdf.org/MolI/sabueso/issues/138),
+   repeat the [P52270 workload](CHECKPOINT.md#repeated-saving-of-one-p52270-view)
+   with fixed logical input. Separate packing, sealing, verification and
+   transport. Compare the original and reopened values, citations and
+   navigation. Establish the cost before changing the format or cache.
+2. **Measurement identity.** Under [#19](https://git.uibcdf.org/MolI/sabueso/issues/19)
+   and [#23](https://git.uibcdf.org/MolI/sabueso/issues/23), trace
+   BindingDB 50597989 and ChEMBL 24815542 to their original assay records
+   for PMID 35189560. The [offline example](../examples/user_journeys/python_review_routes.py)
+   retains both assertions. Equal values and a common publication leave
+   independence unresolved. Record any missing link explicitly.
+3. **Correspondence.** Extend the [1TCD control](../tests/core/test_pdb_entry_replay_offline.py)
+   under [#128](https://git.uibcdf.org/MolI/sabueso/issues/128) to a
+   source-bound fragment or region. Check the reverse mapping and a
+   foreign or ambiguous input. Keep declarations separate from coordinates.
+
+The [Foldseek reader](https://git.uibcdf.org/MolI/sabueso/issues/183)
+awaits an authorized original web result. The [independent review](https://git.uibcdf.org/MolI/sabueso/issues/153)
+requires a participant. Both remain separate from the local checks.
+See [shared data](CHECKPOINT.md#shared-data-at-the-pause) for the remaining
+storage review. The next sections are completed technical blocks with
+their original limits.
 
 ### Captured navigation and source scope
 

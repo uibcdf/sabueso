@@ -1,5 +1,94 @@
 # Sabueso — Checkpoint
 
+## Resume here
+
+**Pause on 2027-01-02.** Start from [Forgejo main](https://git.uibcdf.org/MolI/sabueso/src/branch/main).
+The last implementation checkpoint is [`c8ae162f`](https://git.uibcdf.org/MolI/sabueso/commit/c8ae162fe0f63387d9a9f64ebc55d6cd3be5495b).
+This handoff updates the guide and shared inventory. The dated entries
+below preserve earlier results and their original scope.
+
+- **Development.** Use the editable `MolI_dev@3.14` environment on Linux.
+  The checkpoint used Python 3.14.10 and PyUnitWizard
+  `0.29.8+1.g0185077`. The live Card schema is [0.3.15](SCHEMA.md).
+  The editable imports were verified outside the checkout. At the replay,
+  MolSysMT was at `9d591881b`, PyUnitWizard at `0185077`, ArgDigest at
+  `6401c8d`, DepDigest at `00703b0` and SMonitor at `6f402c2`.
+  Record the checkout SHA separately from the installed distribution
+  label. The Sabueso and MolSysMT labels still referred to earlier builds
+  (`d21c8605` and `02cc0e455`). Refresh editable metadata before producing
+  a new version-qualified capture. Keep the labels on existing readings.
+- **Delivery.** The latest public package is 0.14.0. The latest internal
+  source tag is [0.17.0](https://git.uibcdf.org/MolI/sabueso/src/tag/0.17.0)
+  at `0dda8844`. GitHub automation, package publication, native Windows
+  and macOS checks and independent human sessions remain paused. Public
+  PyUnitWizard build verification remains due under
+  [#184](https://git.uibcdf.org/MolI/sabueso/issues/184).
+- **Verification.** The January 2 implementation passed 751 directed
+  offline tests. A further 21 of these ran on the committed revision.
+  The documentation build and local governance, format, property census,
+  dependency and fixture checks passed. Use the [test guide](TESTS.md)
+  to select checks for the next change.
+
+### Restore the working context
+
+From the repository root, compare the checked-out SHA and branch to
+Forgejo. On a new machine follow the [editable setup](TESTS.md#running-the-tests)
+and [shared data instructions](README.md#shared-development-data) first.
+Verify imports from outside the checkout. The [onboarding guide](ONBOARDING.md)
+explains the scientific boundaries.
+
+```bash
+git status -sb
+git rev-parse HEAD origin/main
+python devtools/verify_shared_data.py
+python tools/fixture_delivery.py --check
+python -m examples.user_journeys.python_review_routes
+```
+
+The offline example checks the original inputs and reopens a reading in
+a second process. Expect 1TCD groups 92, 164, 341 and 413, two BTS site
+rows for 1SUX and distinct BindingDB and ChEMBL assertions. The two
+33 µM reports have unresolved independence. This route passed again
+after the local cleanup. The [original replay](#reopen-the-original-tim-inputs-2027-01-01)
+records the input and coordinate basis.
+
+### Shared data at the pause
+
+Ixtlilton uses `/fast_data_2/MolI/sabueso/local_data` via the ignored
+`local_data` link. The [inventory](README.md#shared-development-data)
+pins 27 bundles and 2,994 payload files. The new closeout bundle contains
+the unique December Explorer receipts, workspaces, historical candidate
+material and a verified incremental Git bundle for the earlier assay
+variant. Its `references.tsv` maps 55 former paths to existing shared
+inputs. The implementation reached main in `64f4235e`. The checkout copy
+of the 0.17.0 source tree, temporary environments and generated caches
+were removed. Use the shared paths to find the original records.
+
+The [fixture check](sources/FIXTURE_DELIVERY.md) covers 242 tracked inputs.
+The remaining local files are the ignored link and the generated
+`sabueso/_version.py` fallback. For frontend development, restore the
+[locked dependencies](../frontend/explorer/README.md) with `npm ci`
+in `frontend/explorer`.
+The 37 protected originals are absent from their declared paths. Full
+native qualification requires authorized recovery. The historical
+`validation/pdb-entity-deck.wSO9Ks` scratch directory has 57 regular files
+and 424 dangling links outside the registered payloads. Review its files
+against their receipts before retirement under
+[#155](https://git.uibcdf.org/MolI/sabueso/issues/155).
+
+### When development resumes
+
+The [current work order](CONTINUATION_PLAN_20261104.md#current-priorities)
+distinguishes the next investigations from completed checks. The
+[tracker review](ISSUE_TRACKING.md#development-review) records 45 open
+issues and zero open pull requests at the pause. Start with the cost of
+the accumulated P52270 reading under
+[#138](https://git.uibcdf.org/MolI/sabueso/issues/138). Keep the original
+support, saved outputs and independent verification intact. The next
+scientific question is whether the two 33 µM reports trace to one
+measurement. Preserve the unresolved status until a source supports a
+decision.
+
 ## Captured navigation and source scope (2027-01-02)
 
 The [ten local checks](CONTINUATION_PLAN_20261104.md#captured-navigation-and-source-scope)
@@ -6588,7 +6677,7 @@ applicable API/test guidance in the same change.
 | Hosted receiving | Latest read-only metadata observation, 2026-11-07 03:27 UTC: corrected `896eaf8` run `42311030582` has 13 successful jobs and four queued macOS jobs; overall conclusion remains pending. This observation starts no CI and does not supply missing full logs or qualify newer code. The earlier `7ec81ce` Windows encoding failure and its original receipts remain preserved |
 | Release target | **0.16.0** for the Forgejo source release. Public package delivery and the other native platform lanes remain pending |
 
-## Latest implementation and qualification
+## Implementation and qualification at the November handoff
 
 The [chemical profile contract](pending_proposals/chemical_classification_exploration.md)
 connects source-bound native classification, readable molecule classes/roles,
@@ -6662,7 +6751,7 @@ in 23.57 s at about 1.013 GiB peak owned-tree RSS and zero owned swap. The earli
 serial observation is 60.42 s; this warm, nonrandomized comparison does not
 qualify every workload. Use the [current profiles](TESTS.md#current-workstation-profile).
 
-## Resume here
+## Historical restart instructions (2026-11-06)
 
 1. Preserve the complete shared saved-reader checkpoint, its exact source map,
    original controls and failed/stopped attempts. Proceed to the molecule-to-target

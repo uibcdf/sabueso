@@ -12,7 +12,7 @@ Sabueso is the Knowledge component of MOLI's Scientific Context. A researcher or
 agent uses it to understand what sources say about a molecular system, inspect
 support/conflicts/gaps and make an informed next decision. **Sabueso knows; it does
 not discover.** Read the [current priorities](CONTINUATION_PLAN_20261104.md#current-priorities)
-and [checkpoint](CHECKPOINT.md) before choosing a task.
+and [checkpoint](CHECKPOINT.md#resume-here) before choosing a task.
 
 A Card describes one molecular entity. A Deck holds molecular Cards and
 their occurrence context. A Tile describes a reusable subject such as a
@@ -60,7 +60,7 @@ Read [VISION](VISION.md), [ARCHITECTURE](ARCHITECTURE.md),
 | Human and agent exploration design | Human access is intuitive and explanatory; agent access is compact, structured and economical while reaching the same retained knowledge. The [complete design inventory](pending_proposals/card_exploration_completion_0150.md) is required before 0.15.0 |
 | 2026-11-04 audit | Correctness findings about bioactivity and measurement context took priority over more panels. The [audit](GLOBAL_AUDIT_20261104.md) is dated evidence; the [continuation plan](CONTINUATION_PLAN_20261104.md) owns the current response |
 | Current continuation | Conservative activity interpretation has an earlier technically qualified checkpoint; B2 scientific/default review remains explicitly deferred. Structural journeys and independent chemical native/live/saved work advance the broad plan without closing human/scientific acceptance |
-| Current machine move | Destination restoration and selected receiving are complete. The [handoff](WORKSTATION_HANDOFF_20261106.md) and original manifest preserve source-machine facts; the [destination review](evidence/destination_review_20261106.json) and [current checkpoint](CHECKPOINT.md) own the received state and remaining qualification |
+| Current workspace | Start with the [January 2 checkpoint](CHECKPOINT.md#resume-here) and [shared inventory](README.md#shared-development-data). The [November handoff](WORKSTATION_HANDOFF_20261106.md) records the earlier restoration. |
 
 Use [DECISIONS](DECISIONS.md) to trace a particular rule or issue, not as a required
 sequential reading assignment. Current feature analyses link the original decision,

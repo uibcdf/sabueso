@@ -1,5 +1,12 @@
 # Sabueso — Developer Guide
 
+**Start at [Resume here](CHECKPOINT.md#resume-here).** The January 2
+handoff gives the implementation revision, a reproducible offline check,
+the [shared inputs](#shared-development-data) and the
+[next development tasks](CONTINUATION_PLAN_20261104.md#current-priorities).
+Use the [source and navigation results](CHECKPOINT.md#captured-navigation-and-source-scope-2027-01-02)
+for the latest technical checks.
+
 [Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
 GitHub issue mappings and recovery status.
 The [January 1 audit](GLOBAL_AUDIT_20270101.md) compares the independent
@@ -125,6 +132,14 @@ file. The listed digests pin the contents used for those checkpoints.
 | `sources/openplbind-v2-assessment-2026-12-05` | Three-case source comparison with exact acquisition URLs, SHA-256 fingerprints and recorded outcomes. [Assessment](pending_proposals/openplbind_source_assessment.md) · [Sabueso #151](https://git.uibcdf.org/MolI/sabueso/issues/151) | 27,515 | `fe81f8d4de1c67e0ef6ae8e56fefdee06134defa425aac5c0f5abc242fff575a` |
 | `validation/0.16.0-linux-2026-12-02` | Linux source-tag qualification, Receptor streams and selectors, workspace recovery receipts, and the internal diagnostic wheel and preliminary Linux Conda artifact. [Sabueso #124](https://git.uibcdf.org/MolI/sabueso/issues/124) | 87,225,690 | `61e826c66aa7871fa12870ac8e9b982d0da608e95910046b1031b6ccc4b08df7` |
 | `validation/0.17.0-linux-2026-12-04` | Linux source-tag qualification with exact-source Receptor streams, selectors, and Qt publication, reference and announcement receipts. [Sabueso #153](https://git.uibcdf.org/MolI/sabueso/issues/153) | 17,770,932 | `512b3371cddaa4cb22dc71a54a661979c177ad723a74ed6e9484920574363aac` |
+| `validation/closeout-2027-01-02` | December Explorer receipts, preserved workspaces, earlier assay variant and migration records. Sabueso [#155](https://git.uibcdf.org/MolI/sabueso/issues/155). Review when replacing the Explorer controls or reconciling the source milestones. | 68,785,852 | `13bccc2b6c978a3cbdd78e82017f81167add6adfccf3e2eaf2235eaa88d49cc5` |
+
+The [January 2 closeout](CHECKPOINT.md#shared-data-at-the-pause) consolidates
+the remaining local validation material. The bundle's `references.tsv`
+locates already shared copies and links. For the historic assay variant,
+run `git bundle verify local_data/validation/closeout-2027-01-02/history/assay.bundle`
+from a checkout containing `4043ff26`. Use the tagged source for a new
+working tree. Historical scripts may contain paths from the original host.
 
 Use `python devtools/verify_shared_data.py` to verify all listed manifests,
 files and payload byte counts. Pass `--data-root` for a different site path.
@@ -289,7 +304,7 @@ from scientific results; explicit current detached readings remain available on
 old captures. The [context navigation correction](pending_bugs/molecule_activity_context_display.md)
 also preserves exact visited molecule source routes through display and resaving.
 
-The latest published package is **0.14.0**. Work targets **0.15.0**, including the
+In November the latest published package was **0.14.0**. Work targeted **0.15.0**, including the
 entire agreed human/agent Card exploration design. The maintainer explicitly
 defers the independent researcher trial until after 0.15.0; it no longer blocks
 this version and remains `not_reviewed`. The [bounded decision](pending_proposals/researcher_acceptance_0150.md#post-0150-scheduling-decision--2026-11-12)
@@ -549,6 +564,6 @@ an owning issue when it needs later review. Every release reviews both roadmap
 routes. Public documentation uses generic needs and public systems; confidential
 pilot content stays private. Read [devguide instructions](AGENTS.md) before edits.
 
-The [latest onboarding review](evidence/onboarding_review_20261106.json) records
+The [November onboarding review](evidence/onboarding_review_20261106.json) records
 its navigation/example checks, preserved history and known follow-ups; it does
 not replace runtime, scientific or researcher acceptance.
